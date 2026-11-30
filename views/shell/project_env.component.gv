@@ -1,4 +1,10 @@
 // Aba Variáveis do projeto.
+//
+// A condição de carregamento (@project_loading) fica SÓ na chamada, em
+// project_services.component.gv. Um `if =` na raiz deste componente (o
+// scrollable que enche a área) fazia o glacier-ui dar largura zero à aba
+// inteira: o contador "(2)" aparecia, e a aba ficava vazia (app 0.1.92 a
+// 0.1.96). Ver docs/plano-abas-variaveis-secrets-vazias.md no agregador.
 component {
   resources {
     component(name = SemVariaveis) {
@@ -9,7 +15,6 @@ component {
   scrollable(
     direction = vertical,
     class = u-fill-all,
-    if = @project_loading != "true",
   ) {
   column(class = env--flow) {
     row(class = env__head) {

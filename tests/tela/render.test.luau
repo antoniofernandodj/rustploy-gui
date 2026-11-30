@@ -594,6 +594,18 @@ function test_projeto_cada_aba()
     end
 end
 
+--- as abas Variáveis e Secrets mostram o conteúdo (o contador "Secrets (2)"
+--- aparecia, mas a área da aba ficava vazia — ver
+--- docs/plano-abas-variaveis-secrets-vazias.md no agregador)
+function test_projeto_abas_variaveis_e_secrets_mostram_o_conteudo()
+    local tela = projeto()
+    tela:set("project_tab", "secrets")
+    assert_has_text(tela, "New secret")
+    assert_has_button(tela, "Save secret")
+    tela:set("project_tab", "env")
+    assert_has_text(tela, "# comentário")
+end
+
 --- a aba Jobs do projeto mostra o estado e as ações
 function test_projeto_aba_jobs_mostra_estado_e_acoes()
     local tela = projeto()
