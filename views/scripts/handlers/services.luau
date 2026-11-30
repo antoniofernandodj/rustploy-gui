@@ -626,8 +626,10 @@ local SHAREABLE = {
     mongo = true,
 }
 
--- Preenche service_can_share / service_shared e, se compartilhado, a lista de
--- databases e de projetos (para o <select>).
+-- Preenche service_can_share / service_shared e a aba Databases. No servidor
+-- compartilhado: os databases dele e os projetos (para o <select>). Num serviço
+-- comum: os databases que o projeto dele usa e os servidores que ele pode usar
+-- (docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
     for _, key in ipairs({
@@ -636,6 +638,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
         "service_form_shared_database_env",
         "service_form_shared_database_limit",
         "service_form_shared_database_timeout",
+        "service_form_use_shared_server",
         "shared_database_url",
         "shared_database_url_short",
     }) do
@@ -652,6 +655,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
     if ctx.service_shared_database_projects == nil then
         ctx.service_shared_database_projects = json.array({})
     end
+    shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
     local can_share = SHAREABLE[kind] == true and spec.source.Compose ~= nil
     ctx.service_can_share = can_share and "true" or "false"
@@ -659,12 +663,35 @@ function M.load_shared_state(spec: any, service_id: string): ()
     ctx.service_shared = shared and "true" or "false"
     ctx.service_shared_databases = json.array({})
     ctx.service_shared_databases_count = "0"
-    if not shared or not api then
-        if ctx.tab == "databases" then
+    ctx.service_consumer_databases = json.array({})
+    ctx.service_consumer_databases_count = "0"
+    local servers = format.shared_server_options(service_id, State.last_pairs)
+    ctx.service_shared_servers = format.encode_array(servers)
+    ctx.service_shared_use_visible = (not shared and #servers > 0) and "true" or "false"
+    if not api then
+        ctx.service_databases_tab = shared and "true" or "false"
+        if ctx.tab == "databases" and not shared then
             ctx.tab = "general"
         end
         return
     end
+    if not shared then
+        local all_ok, all_response = api:rpc("ManagedDatabaseListAll")
+        local rows = format.consumer_database_rows(
+            spec.project_id,
+            all_ok and all_response.ManagedDatabases or {},
+            State.last_pairs
+        )
+        ctx.service_consumer_databases = format.encode_array(rows)
+        ctx.service_consumer_databases_count = tostring(#rows)
+        local visible = #servers > 0 or #rows > 0
+        ctx.service_databases_tab = visible and "true" or "false"
+        if ctx.tab == "databases" and not visible then
+            ctx.tab = "general"
+        end
+        return
+    end
+    ctx.service_databases_tab = "true"
     local project_list_ok, project_list_response = api:rpc("ProjectList")
     local names = {}
     local projs = {}
@@ -692,11 +719,125 @@ function M.load_shared_state(spec: any, service_id: string): ()
                     or managed_database.project_id,
                 env_var = managed_database.env_var,
                 url = managed_database.connection_url,
+                limit = managed_database.connection_limit
+                        and tostring(managed_database.connection_limit)
+                    or "",
+                timeout = managed_database.statement_timeout_ms
+                        and tostring(managed_database.statement_timeout_ms)
+                    or "",
             })
         end
     end
     ctx.service_shared_databases = rows
     ctx.service_shared_databases_count = tostring(#rows)
+end
+
+-- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
+local function shared_database_row(shared_database_id: string): any
+    for _, key in ipairs({ "service_shared_databases", "service_consumer_databases" }) do
+        local _, list = Helpers.decode_list(ctx[key])
+        for _, row in ipairs(list) do
+            if row.id == shared_database_id then
+                return row
+            end
+        end
+    end
+    return nil
+end
+
+function shared_database_edit_reset(): ()
+    ctx.shared_database_edit_id = ""
+    ctx.shared_database_edit_name = ""
+    ctx.shared_database_edit_env = ""
+    ctx.shared_database_edit_limit = ""
+    ctx.shared_database_edit_timeout = ""
+    ctx.shared_database_edit_overwrite = "false"
+    ctx.shared_database_edit_skip_env = "false"
+end
+
+-- Abre o formulário de edição com os valores atuais (nas duas pontas).
+function shared_database_edit(shared_database_id: string): ()
+    local row = shared_database_row(shared_database_id)
+    if not row then
+        return
+    end
+    shared_database_edit_reset()
+    ctx.shared_database_edit_id = row.id
+    ctx.shared_database_edit_name = row.name
+    ctx.shared_database_edit_env = row.env_var or ""
+    ctx.shared_database_edit_limit = row.limit or ""
+    ctx.shared_database_edit_timeout = row.timeout or ""
+end
+
+function shared_database_edit_cancel(): ()
+    shared_database_edit_reset()
+end
+
+-- Grava: env var (renomeia sem perder o valor) e limites. Limite vazio = sem
+-- limite (a chave some do JSON e o daemon lê None).
+function shared_database_edit_save(): ()
+    local api = State.api
+    if not api or ctx.shared_database_edit_id == "" then
+        return
+    end
+    local update_ok, update_response = api:rpc_checked {
+        ManagedDatabaseUpdate = {
+            id = ctx.shared_database_edit_id,
+            env_var = Helpers.trim(ctx.shared_database_edit_env),
+            overwrite_env = Helpers.is_true(ctx.shared_database_edit_overwrite),
+            skip_env = Helpers.is_true(ctx.shared_database_edit_skip_env),
+            connection_limit = tonumber(Helpers.trim(ctx.shared_database_edit_limit)),
+            statement_timeout_ms = tonumber(
+                Helpers.trim(ctx.shared_database_edit_timeout)
+            ),
+        },
+    }
+    if update_ok then
+        toast { message = i18n.tr("Database atualizado"), kind = "success" }
+        shared_database_edit_reset()
+        M.fetch_service_detail(ctx.selected_service)
+    else
+        toast { message = tostring(update_response), kind = "error" }
+    end
+end
+
+-- Lado de quem usa: cria o database no servidor escolhido para o projeto deste
+-- serviço (o mesmo ManagedDatabaseCreate da aba do servidor).
+function shared_database_use(): ()
+    local api = State.api
+    local name = Helpers.trim(ctx.service_form_shared_database_name)
+    if not api or name == "" or ctx.service_form_use_shared_server == "" then
+        toast {
+            message = i18n.tr("Escolha o servidor e o nome do database"),
+            kind = "warning",
+        }
+        return
+    end
+    local create_ok, create_response = api:rpc_checked {
+        ManagedDatabaseCreate = {
+            server_service_id = ctx.service_form_use_shared_server,
+            project_id = ctx.service_project_id,
+            name = name,
+            env_var = Helpers.trim(ctx.service_form_shared_database_env),
+            overwrite_env = Helpers.is_true(
+                ctx.service_form_shared_database_overwrite
+            ),
+            skip_env = Helpers.is_true(ctx.service_form_shared_database_skip_env),
+            connection_limit = tonumber(
+                Helpers.trim(ctx.service_form_shared_database_limit)
+            ),
+            statement_timeout_ms = tonumber(
+                Helpers.trim(ctx.service_form_shared_database_timeout)
+            ),
+        },
+    }
+    if create_ok then
+        toast { message = i18n.tr("Database criado"), kind = "success" }
+        ctx.service_form_shared_database_name = ""
+        M.fetch_service_detail(ctx.selected_service)
+    else
+        toast { message = tostring(create_response), kind = "error" }
+    end
 end
 
 function shared_enable(): ()
@@ -726,16 +867,10 @@ function shared_disable(): ()
 end
 
 function shared_database_show(shared_database_id: string): ()
-    local _, shared_databases =
-        Helpers.decode_list(ctx.service_shared_databases)
-    for _, service_shared_database in ipairs(shared_databases) do
-        if service_shared_database.id == shared_database_id then
-            ctx.shared_database_url = service_shared_database.url
-            ctx.shared_database_url_short = service_shared_database.name
-                .. " → "
-                .. service_shared_database.env_var
-            return
-        end
+    local row = shared_database_row(shared_database_id)
+    if row then
+        ctx.shared_database_url = row.url
+        ctx.shared_database_url_short = row.name .. " → " .. row.env_var
     end
 end
 

@@ -388,7 +388,7 @@ component {
           action = tab:deployments,
         )
 
-        if @service_shared == "true" {
+        if @service_databases_tab == "true" {
           TabButton(
             label = t("service.databases"),
             current = @tab,

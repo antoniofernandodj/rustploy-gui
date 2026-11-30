@@ -366,6 +366,47 @@ function M.link_options(spec: any, self_id: string, pairs_list: { any }?): strin
     return Util.encode_array(rows)
 end
 
+-- Servidores de banco compartilhado (de qualquer projeto) para o <select> do lado de quem usa:
+-- "pg-central · infra" (docs/plano-banco-compartilhado-nas-duas-pontas.md).
+function M.shared_server_label(server_id: string, pairs_list: { any }?): string
+    for _, pair in ipairs(pairs_list or {}) do
+        if pair.svc and pair.svc.id == server_id then
+            return (pair.svc.spec and pair.svc.spec.name or server_id) .. " · " .. (pair.proj or "?")
+        end
+    end
+    return server_id
+end
+
+function M.shared_server_options(self_id: string, pairs_list: { any }?): { any }
+    local rows = {}
+    for _, pair in ipairs(pairs_list or {}) do
+        local svc = pair.svc
+        if svc and svc.id ~= self_id and svc.spec and svc.spec.shared ~= nil then
+            table.insert(rows, { id = svc.id, name = M.shared_server_label(svc.id, pairs_list) })
+        end
+    end
+    return rows
+end
+
+-- Os databases gerenciados do projeto (lado de quem usa), com o servidor de origem.
+function M.consumer_database_rows(project_id: string, databases: { any }?, pairs_list: { any }?): { any }
+    local rows = {}
+    for _, database in ipairs(databases or {}) do
+        if database.project_id == project_id then
+            table.insert(rows, {
+                id = database.id,
+                name = database.name,
+                server = M.shared_server_label(database.server_service_id, pairs_list),
+                env_var = database.env_var,
+                url = database.connection_url,
+                limit = database.connection_limit and tostring(database.connection_limit) or "",
+                timeout = database.statement_timeout_ms and tostring(database.statement_timeout_ms) or "",
+            })
+        end
+    end
+    return rows
+end
+
 -- Quem usa este serviço (os vínculos dos outros que apontam para ele).
 function M.consumer_rows(self_id: string, own_project_id: string, pairs_list: { any }?): string
     local rows = {}

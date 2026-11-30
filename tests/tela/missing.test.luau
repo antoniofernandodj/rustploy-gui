@@ -103,12 +103,12 @@ function test_shell_cada_visao__service()
         "services_label",
         "service_action_message",
         "service_can_migrate",
+        "service_databases_tab", -- aba Databases: servidor ou consumidor (load_shared_state)
         "service_deploy_running",
         "service_description_message", -- só depois de gravar (o campo é o header)
         "service_error",
         "service_project",
         "service_project_id",
-        "service_shared",
         "service_status_color",
         "service_status_label",
         "service_warm_reason",

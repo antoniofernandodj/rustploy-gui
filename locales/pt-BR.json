@@ -1582,5 +1582,19 @@
   "Job:": "Job:",
   "Escolha de aquecimento salva": "Escolha de aquecimento salva",
   "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela.": "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela.",
-  "O aquecimento depois da limpeza está desligado em Settings → Manutenção.": "O aquecimento depois da limpeza está desligado em Settings → Manutenção."
+  "O aquecimento depois da limpeza está desligado em Settings → Manutenção.": "O aquecimento depois da limpeza está desligado em Settings → Manutenção.",
+  "databases.edit": "Editar",
+  "databases.consumer_title": "BANCOS COMPARTILHADOS DESTE PROJETO ({service_consumer_databases_count})",
+  "databases.consumer_hint": "A connection string fica numa env var do projeto: vale para todos os serviços dele.",
+  "databases.consumer_none": "Este projeto ainda não usa nenhum banco compartilhado.",
+  "databases.edit_title": "EDITAR DATABASE {name}",
+  "databases.edit_hint": "Renomear a env var grava a nova e tira a antiga só onde ela ainda tem a connection string deste database. Os dados não são tocados.",
+  "databases.env_var": "env var",
+  "databases.record_only": "  Não mexer em env var (só o registro)",
+  "databases.use_title": "USAR UM BANCO COMPARTILHADO",
+  "databases.use_hint": "Cria um database com usuário próprio no servidor escolhido e entrega a connection string numa env var deste projeto.",
+  "databases.shared_server": "servidor compartilhado...",
+  "databases.use_button": "Usar banco compartilhado",
+  "Database atualizado": "Database atualizado",
+  "Escolha o servidor e o nome do database": "Escolha o servidor e o nome do database"
 }

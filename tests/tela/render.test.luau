@@ -1773,3 +1773,56 @@ function test_job_env_tela()
     seta(tela, { job_env_text_open = "true", job_env_text = "A=1" })
     rende(tela)
 end
+
+-- ── banco compartilhado nas duas pontas ─────────────────────────────────────
+-- docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador.
+
+--- num serviço comum, a aba Databases mostra o uso do projeto e "usar um banco"
+function test_databases_lado_de_quem_usa()
+    local tela = app("service", {
+        tab = "databases",
+        service_shared = "false",
+        service_databases_tab = "true",
+        service_consumer_databases = '[{"id":"mdb_1","name":"rdo_itemize",'
+            .. '"server":"pg-central · infra","env_var":"URL_BANCO_DADOS",'
+            .. '"url":"postgresql://x","limit":"","timeout":""}]',
+        service_consumer_databases_count = "1",
+        service_shared_servers = '[{"id":"svc_pg","name":"pg-central · infra"}]',
+        service_shared_use_visible = "true",
+        shared_database_edit_id = "",
+    })
+    rende(tela)
+    local textos = tela:texts()
+    assert_true(tem_trecho(textos, "SHARED DATABASES OF THIS PROJECT (1)"), "título do lado de quem usa")
+    assert_true(tem_trecho(textos, "← pg-central · infra"), "o servidor de origem aparece")
+    assert_true(tem_trecho(textos, "USE A SHARED DATABASE"), "o formulário de usar aparece")
+    assert_eq(#tela:find_all({ text = "Use shared database" }), 1)
+    assert_eq(#tela:find_all({ text = "Create database" }), 0, "o formulário do servidor não aparece")
+    assert_eq(#tela:find_all({ text = "Edit" }), 1, "um Editar por database")
+
+    -- o formulário de edição só abre com um database escolhido
+    assert_false(tem_trecho(tela:texts(), "EDIT DATABASE"))
+    seta(tela, { shared_database_edit_id = "mdb_1", shared_database_edit_name = "rdo_itemize" })
+    rende(tela)
+    assert_true(tem_trecho(tela:texts(), "EDIT DATABASE rdo_itemize"))
+    assert_eq(#tela:find_all({ text = "Save" }), 1)
+end
+
+--- no servidor compartilhado, cada database ganha Editar e o "usar" some
+function test_databases_lado_do_servidor()
+    local tela = app("service", {
+        tab = "databases",
+        service_shared = "true",
+        service_databases_tab = "true",
+        service_shared_databases = '[{"id":"mdb_1","name":"gestao","project":"gestão",'
+            .. '"env_var":"DATABASE_URL","url":"postgresql://x","limit":"","timeout":""}]',
+        service_shared_databases_count = "1",
+        service_shared_use_visible = "false",
+        shared_database_edit_id = "",
+    })
+    rende(tela)
+    assert_true(tem_trecho(tela:texts(), "→ gestão"))
+    assert_eq(#tela:find_all({ text = "Edit" }), 1)
+    assert_eq(#tela:find_all({ text = "Use shared database" }), 0)
+    assert_false(tem_trecho(tela:texts(), "SHARED DATABASES OF THIS PROJECT"))
+end
