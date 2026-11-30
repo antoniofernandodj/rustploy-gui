@@ -12,6 +12,7 @@ local EnvRows = require("env_rows")
 local Registry = require("registry")
 local History = require("history")
 local Volumes = require("volumes")
+local ProjectDatabases = require("project_databases")
 
 -- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function open_project(project_id: string): ()
@@ -25,6 +26,7 @@ function open_project(project_id: string): ()
     ctx.project_env_text_open = "false"
     ctx.project_loading = "true"
     Stream.update_open_project()
+    ProjectDatabases.load()
 end
 
 -- Voltar (history.luau) reabre o projeto pelo mesmo caminho do clique e

@@ -1571,7 +1571,6 @@
   "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela.": "The automatic Docker cleanup is off (Settings → Maintenance): there is nothing to warm after it.",
   "O aquecimento depois da limpeza está desligado em Settings → Manutenção.": "Warming after cleanup is off in Settings → Maintenance.",
   "databases.edit": "Edit",
-  "databases.consumer_title": "SHARED DATABASES OF THIS PROJECT ({service_consumer_databases_count})",
   "databases.consumer_hint": "The connection string lives in a project env var: it applies to all of its services.",
   "databases.consumer_none": "This project does not use any shared database yet.",
   "databases.edit_title": "EDIT DATABASE {name}",
@@ -1583,5 +1582,8 @@
   "databases.shared_server": "shared server...",
   "databases.use_button": "Use shared database",
   "Database atualizado": "Database updated",
-  "Escolha o servidor e o nome do database": "Pick the server and the database name"
+  "Escolha o servidor e o nome do database": "Pick the server and the database name",
+  "project_services.databases": "Shared databases ({project_databases_count})",
+  "project_databases.title": "SHARED DATABASES OF THIS PROJECT ({project_databases_count})",
+  "project_databases.no_servers": "There is no shared database server on this daemon. Mark a database as shared (General tab of the database service) to use it here."
 }

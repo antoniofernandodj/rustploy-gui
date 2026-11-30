@@ -626,10 +626,9 @@ local SHAREABLE = {
     mongo = true,
 }
 
--- Preenche service_can_share / service_shared e a aba Databases. No servidor
--- compartilhado: os databases dele e os projetos (para o <select>). Num serviço
--- comum: os databases que o projeto dele usa e os servidores que ele pode usar
--- (docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador).
+-- Preenche service_can_share / service_shared e, se compartilhado, a aba
+-- Databases: os databases dele e os projetos (para o <select>). O lado de quem
+-- usa fica na tela do projeto (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
     for _, key in ipairs({
@@ -638,7 +637,6 @@ function M.load_shared_state(spec: any, service_id: string): ()
         "service_form_shared_database_env",
         "service_form_shared_database_limit",
         "service_form_shared_database_timeout",
-        "service_form_use_shared_server",
         "shared_database_url",
         "shared_database_url_short",
     }) do
@@ -663,35 +661,15 @@ function M.load_shared_state(spec: any, service_id: string): ()
     ctx.service_shared = shared and "true" or "false"
     ctx.service_shared_databases = json.array({})
     ctx.service_shared_databases_count = "0"
-    ctx.service_consumer_databases = json.array({})
-    ctx.service_consumer_databases_count = "0"
-    local servers = format.shared_server_options(service_id, State.last_pairs)
-    ctx.service_shared_servers = format.encode_array(servers)
-    ctx.service_shared_use_visible = (not shared and #servers > 0) and "true" or "false"
-    if not api then
-        ctx.service_databases_tab = shared and "true" or "false"
+    -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
+    -- tela do projeto (handlers/project_databases.luau).
+    ctx.service_databases_tab = shared and "true" or "false"
+    if not shared or not api then
         if ctx.tab == "databases" and not shared then
             ctx.tab = "general"
         end
         return
     end
-    if not shared then
-        local all_ok, all_response = api:rpc("ManagedDatabaseListAll")
-        local rows = format.consumer_database_rows(
-            spec.project_id,
-            all_ok and all_response.ManagedDatabases or {},
-            State.last_pairs
-        )
-        ctx.service_consumer_databases = format.encode_array(rows)
-        ctx.service_consumer_databases_count = tostring(#rows)
-        local visible = #servers > 0 or #rows > 0
-        ctx.service_databases_tab = visible and "true" or "false"
-        if ctx.tab == "databases" and not visible then
-            ctx.tab = "general"
-        end
-        return
-    end
-    ctx.service_databases_tab = "true"
     local project_list_ok, project_list_response = api:rpc("ProjectList")
     local names = {}
     local projs = {}
@@ -734,7 +712,7 @@ end
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 local function shared_database_row(shared_database_id: string): any
-    for _, key in ipairs({ "service_shared_databases", "service_consumer_databases" }) do
+    for _, key in ipairs({ "service_shared_databases" }) do
         local _, list = Helpers.decode_list(ctx[key])
         for _, row in ipairs(list) do
             if row.id == shared_database_id then
@@ -799,71 +777,6 @@ function shared_database_edit_save(): ()
     else
         toast { message = tostring(update_response), kind = "error" }
     end
-end
-
--- Lado de quem usa: cria o database no servidor escolhido para o projeto deste
--- serviço (o mesmo ManagedDatabaseCreate da aba do servidor).
-function shared_database_use(): ()
-    local api = State.api
-    local name = Helpers.trim(ctx.service_form_shared_database_name)
-    if not api or name == "" or ctx.service_form_use_shared_server == "" then
-        toast {
-            message = i18n.tr("Escolha o servidor e o nome do database"),
-            kind = "warning",
-        }
-        return
-    end
-    local create_ok, create_response = api:rpc_checked {
-        ManagedDatabaseCreate = {
-            server_service_id = ctx.service_form_use_shared_server,
-            project_id = ctx.service_project_id,
-            name = name,
-            env_var = Helpers.trim(ctx.service_form_shared_database_env),
-            overwrite_env = Helpers.is_true(
-                ctx.service_form_shared_database_overwrite
-            ),
-            skip_env = Helpers.is_true(ctx.service_form_shared_database_skip_env),
-            connection_limit = tonumber(
-                Helpers.trim(ctx.service_form_shared_database_limit)
-            ),
-            statement_timeout_ms = tonumber(
-                Helpers.trim(ctx.service_form_shared_database_timeout)
-            ),
-        },
-    }
-    if create_ok then
-        toast { message = i18n.tr("Database criado"), kind = "success" }
-        ctx.service_form_shared_database_name = ""
-        M.fetch_service_detail(ctx.selected_service)
-    else
-        toast { message = tostring(create_response), kind = "error" }
-    end
-end
-
-function shared_enable(): ()
-    with_spec(function(spec: any): ()
-        -- tabela vazia serializa como objeto `{}` (SharedServerConfig)
-        spec.shared = {}
-    end)
-end
-
-function shared_disable(): ()
-    if
-        tonumber(ctx.service_shared_databases_count)
-        and tonumber(ctx.service_shared_databases_count) > 0
-    then
-        toast {
-            message = i18n.tr(
-                "Remova os databases deste servidor antes de deixar de "
-                    .. "compartilhar"
-            ),
-            kind = "warning",
-        }
-        return
-    end
-    with_spec(function(spec: any): ()
-        spec.shared = nil
-    end)
 end
 
 function shared_database_show(shared_database_id: string): ()

@@ -14,6 +14,11 @@ component {
       href = "project_environments.component.gv",
       as = ProjectEnvironmentsTab
     )
+    link(
+      rel = import,
+      href = "project_databases.component.gv",
+      as = ProjectDatabasesTab
+    )
 
     component(name = SemServicosNoProjeto) {
       text(
@@ -133,6 +138,13 @@ component {
           target = environments,
           action = project_tab:environments,
         )
+
+        TabButton(
+          label = t("project_services.databases", project_databases_count = project_databases_count),
+          current = @project_tab,
+          target = databases,
+          action = project_tab:databases,
+        )
       }
     }
 
@@ -158,6 +170,10 @@ component {
 
     if @project_tab == "environments" {
       ProjectEnvironmentsTab
+    }
+
+    if @project_tab == "databases" {
+      ProjectDatabasesTab
     }
 
     if @project_tab == "services" {

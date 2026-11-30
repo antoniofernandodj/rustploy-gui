@@ -1584,7 +1584,6 @@
   "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela.": "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela.",
   "O aquecimento depois da limpeza está desligado em Settings → Manutenção.": "O aquecimento depois da limpeza está desligado em Settings → Manutenção.",
   "databases.edit": "Editar",
-  "databases.consumer_title": "BANCOS COMPARTILHADOS DESTE PROJETO ({service_consumer_databases_count})",
   "databases.consumer_hint": "A connection string fica numa env var do projeto: vale para todos os serviços dele.",
   "databases.consumer_none": "Este projeto ainda não usa nenhum banco compartilhado.",
   "databases.edit_title": "EDITAR DATABASE {name}",
@@ -1596,5 +1595,8 @@
   "databases.shared_server": "servidor compartilhado...",
   "databases.use_button": "Usar banco compartilhado",
   "Database atualizado": "Database atualizado",
-  "Escolha o servidor e o nome do database": "Escolha o servidor e o nome do database"
+  "Escolha o servidor e o nome do database": "Escolha o servidor e o nome do database",
+  "project_services.databases": "Bancos compartilhados ({project_databases_count})",
+  "project_databases.title": "BANCOS COMPARTILHADOS DESTE PROJETO ({project_databases_count})",
+  "project_databases.no_servers": "Não há nenhum servidor de banco compartilhado neste daemon. Marque um banco como compartilhado (aba Geral do serviço de banco) para poder usá-lo aqui."
 }

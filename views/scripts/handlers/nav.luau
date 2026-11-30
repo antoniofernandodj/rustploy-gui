@@ -12,6 +12,7 @@ local Recover = require("recover")
 local RecoveryKey = require("recovery_key")
 local Services = require("services")
 local Environments = require("environments")
+local ProjectDatabases = require("project_databases")
 local Routes = require("routes")
 local Volumes = require("volumes")
 
@@ -113,6 +114,8 @@ function project_tab(tab_name: string): ()
     ctx.project_tab = tab_name
     if tab_name == "environments" then
         Environments.load()
+    elseif tab_name == "databases" then
+        ProjectDatabases.load()
     end
 end
 

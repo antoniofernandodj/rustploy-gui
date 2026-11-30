@@ -231,6 +231,8 @@ function init(): ()
     ctx.service_consumers = ctx.service_consumers or "[]"
     ctx.service_consumers_count = ctx.service_consumers_count or "0"
     ctx.service_consumer_options = ctx.service_consumer_options or "[]"
+    -- Aba "Bancos compartilhados" do projeto (handlers/project_databases.luau).
+    require("project_databases").seed()
     ctx.service_form_link_add_id = ctx.service_form_link_add_id or ""
     ctx.service_form_link_add_kind = ctx.service_form_link_add_kind or ""
     ctx.service_form_link_prefix = ctx.service_form_link_prefix or ""

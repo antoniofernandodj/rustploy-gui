@@ -1,7 +1,6 @@
-// Databases: no servidor compartilhado, os databases dele (para quais projetos);
-// num serviço comum, os databases que o projeto dele usa e "usar um banco
-// compartilhado". A edição vale nas duas pontas
-// (docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador).
+// Databases (só no servidor compartilhado): os databases dele, para quais
+// projetos, com Editar. O lado de quem usa fica na tela do PROJETO
+// (shell/project_databases.component.gv): o database é do projeto.
 component {
   scrollable(
     direction = vertical,
@@ -40,51 +39,6 @@ component {
               text = @d.name
             )
             text("→ @d.project", class = "kv-list__val kv-list__val--compact")
-            text("@d.env_var", class = u-muted)
-            button(
-              t("databases.edit"),
-              class = "btn btn--ghost btn--xs",
-              on_click = shared_database_edit(@d.id),
-              disabled = @busy_shared_database_edit
-            )
-          }
-        }
-      }
-
-      // ── Lado de quem usa ───────────────────────────────────────────────
-      column(width = fill, spacing = 8, if = @service_shared != "true") {
-        text(
-          t("databases.consumer_title", service_consumer_databases_count = service_consumer_databases_count),
-          class = u-label-cap
-        )
-
-        text(t("databases.consumer_hint"), class = u-muted)
-        text(
-          t("databases.consumer_none"),
-          class = u-muted,
-          if = @service_consumer_databases_count == "0"
-        )
-
-        column(class = kv-list) {
-          row(
-            class = kv-list__row,
-            each = @service_consumer_databases as d
-          ) {
-            button(
-              "✕",
-              class = env__del,
-              on_click = shared_database_delete(@d.id),
-              disabled = @busy_shared_database_delete
-            )
-
-            text(class = env__sep)
-            button(
-              class = tabs__tab,
-              on_click = shared_database_show(@d.id),
-              disabled = @busy_shared_database_show,
-              text = @d.name
-            )
-            text("← @d.server", class = "kv-list__val kv-list__val--compact")
             text("@d.env_var", class = u-muted)
             button(
               t("databases.edit"),
@@ -247,77 +201,6 @@ component {
             if = @service_form_shared_database_project != "",
             on_click = shared_database_create,
             disabled = @busy_shared_database_create
-          )
-
-          text("@service_action_message", class = u-muted)
-        }
-      }
-
-      // ── Usar um banco compartilhado (quem usa) ─────────────────────────
-      column(width = fill, spacing = 8, if = @service_shared_use_visible == "true") {
-        text(t("databases.use_title"), class = u-label-cap)
-        text(t("databases.use_hint"), class = u-muted)
-
-        select(
-          class = form-select,
-          :options = service_shared_servers,
-          :value = service_form_use_shared_server,
-          on_change = field:service_form_use_shared_server,
-          placeholder = t("databases.shared_server"),
-          label_field = name,
-          value_field = id,
-        )
-
-        input(
-          class = field__input,
-          form_control = service_form_shared_database_name,
-          :value = service_form_shared_database_name,
-          on_change = field:service_form_shared_database_name,
-          placeholder = t("databases.name_a_z_0_9"),
-        )
-
-        input(
-          class = field__input,
-          form_control = service_form_shared_database_env,
-          :value = service_form_shared_database_env,
-          on_change = field:service_form_shared_database_env,
-          placeholder = t("databases.env_var_default_database_url"),
-        )
-
-        input(
-          class = field__input,
-          form_control = service_form_shared_database_limit,
-          :value = service_form_shared_database_limit,
-          on_change = field:service_form_shared_database_limit,
-          placeholder = t("databases.connection_limit_optional_does_not"),
-        )
-
-        input(
-          class = field__input,
-          form_control = service_form_shared_database_timeout,
-          :value = service_form_shared_database_timeout,
-          on_change = field:service_form_shared_database_timeout,
-          placeholder = t("databases.query_timeout_in_ms_optional"),
-        )
-
-        toggle(
-          :checked = service_form_shared_database_overwrite,
-          on_toggle = field:service_form_shared_database_overwrite,
-          label = t("databases.overwrite_the_env_var_if"),
-        )
-
-        toggle(
-          :checked = service_form_shared_database_skip_env,
-          on_toggle = field:service_form_shared_database_skip_env,
-          label = t("databases.do_not_touch_env_vars"),
-        )
-
-        row(class = env__add) {
-          button(
-            t("databases.use_button"),
-            class = "btn btn--primary",
-            on_click = shared_database_use,
-            disabled = @busy_shared_database_use
           )
 
           text("@service_action_message", class = u-muted)

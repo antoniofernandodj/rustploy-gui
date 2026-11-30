@@ -1,0 +1,202 @@
+// Aba "Bancos compartilhados" do projeto: os databases gerenciados que o
+// projeto usa (a env var é do projeto, vale para todos os serviços dele),
+// editar, remover e "usar um banco compartilhado". Handlers em
+// scripts/handlers/project_databases.luau.
+component {
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(width = fill, spacing = 8, class = form-panel) {
+      text(
+        t("project_databases.title", project_databases_count = project_databases_count),
+        class = u-label-cap
+      )
+
+      text(t("databases.consumer_hint"), class = u-muted)
+      text(
+        t("databases.consumer_none"),
+        class = u-muted,
+        if = @project_databases_count == "0"
+      )
+
+      column(class = kv-list) {
+        row(
+          class = kv-list__row,
+          each = @project_databases as d
+        ) {
+          button(
+            "✕",
+            class = env__del,
+            on_click = project_database_delete(@d.id),
+            disabled = @busy_project_database_delete
+          )
+
+          text(class = env__sep)
+          button(
+            class = tabs__tab,
+            on_click = project_database_show(@d.id),
+            disabled = @busy_project_database_show,
+            text = @d.name
+          )
+          text("← @d.server", class = "kv-list__val kv-list__val--compact")
+          text("@d.env_var", class = u-muted)
+          button(
+            t("databases.edit"),
+            class = "btn btn--ghost btn--xs",
+            on_click = project_database_edit(@d.id),
+            disabled = @busy_project_database_edit
+          )
+        }
+      }
+
+      row(class = kv-list__row, if = @project_database_url != "") {
+        text(t("databases.url"), class = kv-list__key)
+        text(
+          "@project_database_url_short",
+          class = "kv-list__val kv-list__val--compact"
+        )
+
+        button(
+          t("common.copy"),
+          class = "btn btn--ghost btn--xs",
+          on_click = copy_ctx("project_database_url")
+        )
+      }
+
+      // ── Edição ───────────────────────────────────────────────────────
+      column(width = fill, spacing = 8, if = @project_database_edit_id != "") {
+        text(
+          t("databases.edit_title", name = project_database_edit_name),
+          class = u-label-cap
+        )
+
+        text(t("databases.edit_hint"), class = u-muted)
+
+        input(
+          class = field__input,
+          form_control = project_database_edit_env,
+          :value = project_database_edit_env,
+          on_change = field:project_database_edit_env,
+          placeholder = t("databases.env_var"),
+        )
+
+        input(
+          class = field__input,
+          form_control = project_database_edit_limit,
+          :value = project_database_edit_limit,
+          on_change = field:project_database_edit_limit,
+          placeholder = t("databases.connection_limit_optional_does_not"),
+        )
+
+        input(
+          class = field__input,
+          form_control = project_database_edit_timeout,
+          :value = project_database_edit_timeout,
+          on_change = field:project_database_edit_timeout,
+          placeholder = t("databases.query_timeout_in_ms_optional"),
+        )
+
+        toggle(
+          :checked = project_database_edit_overwrite,
+          on_toggle = field:project_database_edit_overwrite,
+          label = t("databases.overwrite_the_env_var_if"),
+        )
+
+        toggle(
+          :checked = project_database_edit_skip_env,
+          on_toggle = field:project_database_edit_skip_env,
+          label = t("databases.record_only"),
+        )
+
+        row(class = env__add) {
+          button(
+            t("common.save"),
+            class = "btn btn--primary",
+            on_click = project_database_edit_save,
+            disabled = @busy_project_database_edit_save
+          )
+
+          button(
+            t("common.cancel"),
+            class = "btn btn--ghost",
+            on_click = project_database_edit_cancel,
+            disabled = @busy_project_database_edit_cancel
+          )
+        }
+      }
+
+      // ── Usar um banco compartilhado ──────────────────────────────────
+      text(t("databases.use_title"), class = u-label-cap)
+      text(
+        t("project_databases.no_servers"),
+        class = u-muted,
+        if = @project_shared_servers_count == "0"
+      )
+
+      column(width = fill, spacing = 8, if = @project_shared_servers_count != "0") {
+        text(t("databases.use_hint"), class = u-muted)
+
+        select(
+          class = form-select,
+          :options = project_shared_servers,
+          :value = project_form_database_server,
+          on_change = field:project_form_database_server,
+          placeholder = t("databases.shared_server"),
+          label_field = name,
+          value_field = id,
+        )
+
+        input(
+          class = field__input,
+          form_control = project_form_database_name,
+          :value = project_form_database_name,
+          on_change = field:project_form_database_name,
+          placeholder = t("databases.name_a_z_0_9"),
+        )
+
+        input(
+          class = field__input,
+          form_control = project_form_database_env,
+          :value = project_form_database_env,
+          on_change = field:project_form_database_env,
+          placeholder = t("databases.env_var_default_database_url"),
+        )
+
+        input(
+          class = field__input,
+          form_control = project_form_database_limit,
+          :value = project_form_database_limit,
+          on_change = field:project_form_database_limit,
+          placeholder = t("databases.connection_limit_optional_does_not"),
+        )
+
+        input(
+          class = field__input,
+          form_control = project_form_database_timeout,
+          :value = project_form_database_timeout,
+          on_change = field:project_form_database_timeout,
+          placeholder = t("databases.query_timeout_in_ms_optional"),
+        )
+
+        toggle(
+          :checked = project_form_database_overwrite,
+          on_toggle = field:project_form_database_overwrite,
+          label = t("databases.overwrite_the_env_var_if"),
+        )
+
+        toggle(
+          :checked = project_form_database_skip_env,
+          on_toggle = field:project_form_database_skip_env,
+          label = t("databases.do_not_touch_env_vars"),
+        )
+
+        row(class = env__add) {
+          button(
+            t("databases.use_button"),
+            class = "btn btn--primary",
+            on_click = project_database_use,
+            disabled = @busy_project_database_use
+          )
+        }
+      }
+    }
+  }
+}
