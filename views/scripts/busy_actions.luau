@@ -258,6 +258,7 @@ return {
     "tcp_port_delete",
     "tcp_port_pick",
     "tcp_port_suggest",
+    "tcp_port_tls_toggle",
     "update_app_apply",
     "update_app_cancel",
     "update_apply",

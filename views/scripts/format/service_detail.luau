@@ -728,14 +728,28 @@ function M.release_diff_groups(changes: { any }?): string
 end
 
 -- Portas TCP do host de um spec (aba Domains): uma linha por porta, com a
--- porta do container efetiva (a própria ou a `port` do serviço) e o rótulo.
-function M.tcp_ports_json(spec: ServiceSpec): string
+-- porta do container efetiva (a própria ou a `port` do serviço), o rótulo e o
+-- HTTPS. Com HTTPS, `url` = https://<host do daemon>:<porta> — o certificado é
+-- o do nome do servidor (docs/plano-porta-tcp-com-https.md).
+function M.tcp_ports_json(spec: ServiceSpec, api_url: string?): string
+    local normalized_url = api_url and api_url:gsub("%s", "") or ""
+    local rest = string.match(normalized_url, "^[%a][%w+.-]*://(.*)$")
+        or normalized_url
+    local host = string.match(rest, "^([^:/]+)")
     local rows = {}
     for _, route in ipairs(Util.tcp_routes(spec)) do
+        local tls = route.tls == true
+        local url = ""
+        if tls and host and host ~= "" and route.host_port ~= 0 then
+            url = "https://" .. host .. ":" .. tostring(route.host_port)
+        end
         table.insert(rows, {
             host_port = tostring(route.host_port),
             container_port = tostring(route.container_port or spec.port),
             label = route.label or "",
+            tls = tls and "true" or "false",
+            tls_label = tls and "HTTPS" or i18n.tr("TCP puro"),
+            url = url,
         })
     end
     return Util.encode_array(rows)

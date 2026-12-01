@@ -122,6 +122,15 @@ component {
                 class = "kv-list__val kv-list__val--compact"
               )
               text("@p.label", class = u-muted)
+              // HTTPS na porta (docs/plano-porta-tcp-com-https.md): o botão
+              // mostra o modo atual e alterna (com confirmação).
+              button(
+                "@p.tls_label",
+                class = "btn btn--ghost",
+                on_click = tcp_port_tls_toggle(@p.host_port),
+                disabled = @busy_tcp_port_tls_toggle
+              )
+              text("@p.url", class = u-muted)
             }
           }
         }
@@ -189,6 +198,14 @@ component {
             placeholder = t("domains.label_placeholder"),
           )
         }
+
+        toggle(
+          :checked = service_form_tcp_tls,
+          on_toggle = field:service_form_tcp_tls,
+          label = t("domains.tcp_https"),
+        )
+
+        text(t("domains.tcp_https_explanation"), class = u-muted)
 
         row(class = env__add) {
           button(

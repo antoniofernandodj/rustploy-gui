@@ -272,6 +272,7 @@ function M.tcp_routes(spec: ServiceSpec): { TcpPortRoute }
                 host_port = route.host_port,
                 container_port = route.container_port,
                 label = route.label,
+                tls = route.tls,
             })
         end
     elseif spec.host_port ~= nil then

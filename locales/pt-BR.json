@@ -1598,5 +1598,14 @@
   "Escolha o servidor e o nome do database": "Escolha o servidor e o nome do database",
   "project_services.databases": "Bancos compartilhados ({project_databases_count})",
   "project_databases.title": "BANCOS COMPARTILHADOS DESTE PROJETO ({project_databases_count})",
-  "project_databases.no_servers": "Não há nenhum servidor de banco compartilhado neste daemon. Marque um banco como compartilhado (aba Geral do serviço de banco) para poder usá-lo aqui."
+  "project_databases.no_servers": "Não há nenhum servidor de banco compartilhado neste daemon. Marque um banco como compartilhado (aba Geral do serviço de banco) para poder usá-lo aqui.",
+  "TCP puro": "TCP puro",
+  "Ligar HTTPS na porta %s?": "Ligar HTTPS na porta %s?",
+  "Desligar HTTPS na porta %s?": "Desligar HTTPS na porta %s?",
+  "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir.": "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir.",
+  "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir.": "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir.",
+  "Ligar HTTPS": "Ligar HTTPS",
+  "Desligar HTTPS": "Desligar HTTPS",
+  "domains.tcp_https": "HTTPS (usa o certificado do servidor)",
+  "domains.tcp_https_explanation": "Só para apps HTTP sem domínio próprio. Não ligue em banco de dados nem fila."
 }

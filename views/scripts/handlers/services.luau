@@ -288,7 +288,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_replicas = tostring(spec.replicas)
     ctx.service_domains = format.domains_json(spec)
     ctx.service_domains_count = tostring(#routes)
-    ctx.service_tcp_ports = format.tcp_ports_json(spec)
+    ctx.service_tcp_ports = format.tcp_ports_json(spec, ctx.api_url)
     ctx.service_tcp_ports_count = tostring(#format.tcp_routes(spec))
     -- Credenciais para a URL externa: mesma fusão que o daemon faz em
     -- resolve_env (projeto = base, serviço sobrescreve). Serviços Compose de
@@ -443,6 +443,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_form_tcp_host_port = ""
     ctx.service_form_tcp_container_port = ""
     ctx.service_form_tcp_label = ""
+    ctx.service_form_tcp_tls = "false"
     ctx.error_service_form_tcp = ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = "0"
@@ -1289,10 +1290,11 @@ function tcp_port_add(): ()
         end
     end
     local label = Helpers.trim(ctx.service_form_tcp_label or "")
+    local tls = Helpers.is_true(ctx.service_form_tcp_tls)
     ctx.error_service_form_tcp = ""
     with_spec(function(spec: any): ()
         materialize_tcp_ports(spec)
-        local route: any = { host_port = host_port }
+        local route: any = { host_port = host_port, tls = tls }
         if container_port then
             route.container_port = container_port
         end
@@ -1315,6 +1317,51 @@ function tcp_port_add(): ()
     ctx.service_form_tcp_host_port = ""
     ctx.service_form_tcp_container_port = ""
     ctx.service_form_tcp_label = ""
+    ctx.service_form_tcp_tls = "false"
+end
+
+-- Liga/desliga o HTTPS de uma porta (docs/plano-porta-tcp-com-https.md). Pede
+-- confirmação: quem usa a porta no outro modo deixa de conseguir conectar.
+function tcp_port_tls_toggle(host_port: string): ()
+    local target = tonumber(host_port)
+    -- O estado atual sai das linhas que a tela mostra (format.tcp_ports_json).
+    local current = false
+    local ok_rows, rows = pcall(json.decode, ctx.service_tcp_ports or "[]")
+    for _, row in ipairs(ok_rows and rows or {}) do
+        if row.host_port == host_port then
+            current = row.tls == "true"
+        end
+    end
+    local enabling = not current
+    local title = enabling
+            and string.format(i18n.tr("Ligar HTTPS na porta %s?"), host_port)
+        or string.format(i18n.tr("Desligar HTTPS na porta %s?"), host_port)
+    local message = enabling
+            and i18n.tr(
+                "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir."
+            )
+        or i18n.tr(
+            "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir."
+        )
+    if
+        not confirm {
+            title = title,
+            message = message,
+            confirm_label = enabling and i18n.tr("Ligar HTTPS")
+                or i18n.tr("Desligar HTTPS"),
+            destructive = true,
+        }
+    then
+        return
+    end
+    with_spec(function(spec: any): ()
+        materialize_tcp_ports(spec)
+        for _, route in ipairs(spec.tcp_ports) do
+            if route.host_port == target then
+                route.tls = enabling
+            end
+        end
+    end)
 end
 
 function tcp_port_delete(host_port: string): ()

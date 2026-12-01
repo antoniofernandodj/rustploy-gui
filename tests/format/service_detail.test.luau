@@ -384,6 +384,23 @@ function test_deployments_e_dominios__portas_tcp_lista_e_legado()
     assert_eq(SD.tcp_ports_json({ port = 80 } :: any), "[]")
 end
 
+--- HTTPS na porta: rótulo do modo e a URL com o host do daemon (sem a porta
+--- da API); sem TLS, sem URL
+function test_deployments_e_dominios__porta_tcp_com_https()
+    local linhas = json.decode(SD.tcp_ports_json({
+        port = 9000,
+        tcp_ports = {
+            { host_port = 20005, tls = true },
+            { host_port = 20006 },
+        },
+    } :: any, "https://rustploy.exemplo.com:9797"))
+    assert_eq(linhas[1].tls, "true")
+    assert_eq(linhas[1].tls_label, "HTTPS")
+    assert_eq(linhas[1].url, "https://rustploy.exemplo.com:20005")
+    assert_eq(linhas[2].tls, "false")
+    assert_eq(linhas[2].url, "")
+end
+
 --- sugestões: o texto do botão traz porta, nome e "escutando agora" ou
 --- "interna"
 function test_deployments_e_dominios__sugestoes_de_porta()

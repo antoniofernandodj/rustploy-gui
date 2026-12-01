@@ -29,6 +29,8 @@ export type TcpPortRoute = {
     host_port: number,
     container_port: number?,
     label: string?,
+    -- HTTPS na porta (docs/plano-porta-tcp-com-https.md). nil = não informado.
+    tls: boolean?,
 }
 
 export type ServiceSpec = {

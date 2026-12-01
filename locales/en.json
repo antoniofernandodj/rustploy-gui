@@ -1585,5 +1585,14 @@
   "Escolha o servidor e o nome do database": "Pick the server and the database name",
   "project_services.databases": "Shared databases ({project_databases_count})",
   "project_databases.title": "SHARED DATABASES OF THIS PROJECT ({project_databases_count})",
-  "project_databases.no_servers": "There is no shared database server on this daemon. Mark a database as shared (General tab of the database service) to use it here."
+  "project_databases.no_servers": "There is no shared database server on this daemon. Mark a database as shared (General tab of the database service) to use it here.",
+  "TCP puro": "plain TCP",
+  "Ligar HTTPS na porta %s?": "Turn on HTTPS on port %s?",
+  "Desligar HTTPS na porta %s?": "Turn off HTTPS on port %s?",
+  "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir.": "The daemon will terminate TLS on this port with the server's certificate. Clients connecting in plain text (HTTP, or a database/queue) will no longer be able to connect.",
+  "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir.": "The port goes back to forwarding bytes as they arrive. Clients connecting via https:// will no longer be able to connect.",
+  "Ligar HTTPS": "Turn on HTTPS",
+  "Desligar HTTPS": "Turn off HTTPS",
+  "domains.tcp_https": "HTTPS (uses the server's certificate)",
+  "domains.tcp_https_explanation": "Only for HTTP apps without their own domain. Don't turn it on for databases or queues."
 }
