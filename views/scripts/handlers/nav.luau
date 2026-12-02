@@ -49,6 +49,9 @@ end
 
 function nav_ingress(): ()
     goto_view("ingress")
+    if (ctx.ingress_tab or "") == "" then
+        ctx.ingress_tab = "domains"
+    end
     Routes.load()
 end
 
@@ -124,6 +127,11 @@ function docker_tab(tab_name: string): ()
     if tab_name == "registry" then
         Registry.refresh_tokens()
     end
+end
+
+-- Abas da tela Ingress: domains, ports, custom.
+function ingress_tab(tab_name: string): ()
+    ctx.ingress_tab = tab_name
 end
 
 function deploy_engine_tab(tab_name: string): ()

@@ -746,6 +746,9 @@ function M.host_ports(service_pairs: { ServicePair }): (string, number)
                 host_port = tostring(route.host_port),
                 host_port_n = route.host_port,
                 container_port = container_port,
+                -- HTTPS feito pelo daemon na entrada (TcpPortRoute.tls); ausente
+                -- = repasse puro.
+                tls = if route.tls == true then "HTTPS" else "—",
             })
         end
     end

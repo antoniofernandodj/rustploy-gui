@@ -50,6 +50,22 @@ function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba()
     assert_eq(outra:get("deploy_engine_tab"), "historico")
 end
 
+--- o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
+function test_visoes__o_ingress_abre_na_aba_de_dominios()
+    local tela = nova()
+    tela:call("nav_ingress")
+    assert_eq(tela:get("view"), "ingress")
+    assert_eq(tela:get("ingress_tab"), "domains")
+
+    local outra = nova()
+    outra:set("ingress_tab", "ports")
+    outra:call("nav_ingress")
+    assert_eq(outra:get("ingress_tab"), "ports")
+
+    outra:call("ingress_tab", "custom")
+    assert_eq(outra:get("ingress_tab"), "custom")
+end
+
 --- as configurações abrem na aba web e semeiam o provedor Git sem pisar no
 --- escolhido
 function test_visoes__as_configuracoes_abrem_na_aba_web_e_semeiam_o_provedor()

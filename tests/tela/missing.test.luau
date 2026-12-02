@@ -139,7 +139,9 @@ function test_shell_cada_visao__ingress()
         app("ingress"),
         MOTOR,
         SESSAO,
-        { "host_ports_sort", "ingress_sort" }
+        -- abre na aba Domínios; a tabela de portas (host_ports_sort) só é
+        -- lida na aba Portas TCP
+        { "ingress_sort" }
     )
 end
 

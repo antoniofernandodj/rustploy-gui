@@ -25,6 +25,7 @@ local KEYS = {
     "project_tab",
     "docker_tab",
     "deploy_engine_tab",
+    "ingress_tab",
     "settings_tab",
 }
 local MAX_DEPTH = 50

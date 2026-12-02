@@ -591,6 +591,20 @@ function test_ingress_portas_e_monitoramento__uma_linha_por_porta_tcp()
     assert_eq(linhas[2].container_port, "9001 (console)")
 end
 
+--- portas de host: a coluna TLS diz HTTPS só quando a porta tem tls ligado
+function test_ingress_portas_e_monitoramento__coluna_tls_das_portas()
+    local s3 = par("s3", "p")
+    s3.svc.spec.tcp_ports = {
+        { host_port = 20001, tls = true },
+        { host_port = 20002, tls = false },
+        { host_port = 20003 },
+    }
+    local linhas = json.decode((Dashboard.host_ports({ s3 })))
+    assert_eq(linhas[1].tls, "HTTPS")
+    assert_eq(linhas[2].tls, "—")
+    assert_eq(linhas[3].tls, "—")
+end
+
 --- monitoramento: só serviços com métricas vivas, com valores crus
 function test_ingress_portas_e_monitoramento__monitoramento_so_servicos_com()
     local linhas = json.decode(

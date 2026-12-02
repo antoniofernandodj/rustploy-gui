@@ -364,6 +364,7 @@ end
 --- portas do host na tela de ingress
 function test_ingress_portas_do_host()
     local tela = app("ingress", {
+        ingress_tab = "ports",
         host_ports_count = "1",
         host_ports = {
             {
@@ -371,9 +372,16 @@ function test_ingress_portas_do_host()
                 project = "acme",
                 host_port = "8081",
                 container_port = "80",
+                tls = "HTTPS",
             },
         },
     })
+    rende(tela)
+
+    -- as outras duas abas
+    tela:set("ingress_tab", "domains")
+    rende(tela)
+    tela:set("ingress_tab", "custom")
     rende(tela)
 end
 

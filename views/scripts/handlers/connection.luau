@@ -143,6 +143,11 @@ function init(): ()
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
     ctx.menu = ctx.menu or "true"
+    -- Aba da tela Ingress (domains | ports | custom); sem ela a tela abriria
+    -- sem nenhuma tabela.
+    if (ctx.ingress_tab or "") == "" then
+        ctx.ingress_tab = "domains"
+    end
     -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
     -- estado ser determinístico e o `do_import` nunca ler `nil`.
     ctx.data_loading = "true"
