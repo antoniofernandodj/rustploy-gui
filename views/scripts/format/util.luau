@@ -261,6 +261,24 @@ function M.source_summary(source: any): string
     return "—"
 end
 
+-- tcp_url(): a URL https de uma porta TCP com HTTPS (TcpPortRoute.tls):
+-- https://<host do daemon>:<porta>, com o host tirado da api_url da conexão
+-- ("https://rustploy.exemplo.com:9797" → "rustploy.exemplo.com"). Vazio sem
+-- HTTPS ou sem host (docs/plano-porta-tcp-com-https.md).
+function M.tcp_url(api_url: string?, route: TcpPortRoute): string
+    if route.tls ~= true or not route.host_port or route.host_port == 0 then
+        return ""
+    end
+    local normalized_url = api_url and api_url:gsub("%s", "") or ""
+    local rest = string.match(normalized_url, "^[%a][%w+.-]*://(.*)$")
+        or normalized_url
+    local host = string.match(rest, "^([^:/]+)")
+    if not host or host == "" then
+        return ""
+    end
+    return "https://" .. host .. ":" .. tostring(route.host_port)
+end
+
 -- tcp_routes(): a lista `tcp_ports` nova, ou o legado `host_port` (uma porta
 -- para a `port` do serviço). Mesmo idioma de `ServiceSpec::tcp_routes` no lado
 -- Rust.

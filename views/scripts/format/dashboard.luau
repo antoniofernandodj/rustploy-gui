@@ -728,13 +728,19 @@ end
 -- host, independente das rotas HTTP de domínio acima (um serviço pode ter as
 -- duas, só uma, ou nenhuma). Não filtrado pela busca (mesma convenção de
 -- `M.ingress`).
-function M.host_ports(service_pairs: { ServicePair }): (string, number)
+--
+-- `api_url` (a conexão atual) dá o host da URL das portas com HTTPS.
+function M.host_ports(
+    service_pairs: { ServicePair },
+    api_url: string?
+): (string, number)
     local column_budgets = Util.column_budgets()
     local rows = {}
     for _, pair in ipairs(service_pairs) do
         local spec = pair.svc.spec
         for _, route in ipairs(Util.tcp_routes(spec)) do
             local container_port = tostring(route.container_port or spec.port)
+            local url = Util.tcp_url(api_url, route)
             if route.label and route.label ~= "" then
                 container_port = container_port .. " (" .. route.label .. ")"
             end
@@ -749,6 +755,13 @@ function M.host_ports(service_pairs: { ServicePair }): (string, number)
                 -- HTTPS feito pelo daemon na entrada (TcpPortRoute.tls); ausente
                 -- = repasse puro.
                 tls = if route.tls == true then "HTTPS" else "—",
+                -- https://<host do daemon>:<porta>; vazio no repasse puro.
+                url = url,
+                -- O que a coluna TLS mostra: a URL, ou "HTTPS"/"—".
+                tls_url = if url ~= ""
+                    then url
+                    elseif route.tls == true then "HTTPS"
+                    else "—",
             })
         end
     end

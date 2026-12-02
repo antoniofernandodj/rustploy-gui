@@ -430,7 +430,7 @@ local function apply_snapshot(
     local ingress, ingress_count = format.ingress(State.last_pairs)
     ctx.ingress = ingress
     ctx.ingress_count = tostring(ingress_count)
-    local host_ports, host_ports_count = format.host_ports(State.last_pairs)
+    local host_ports, host_ports_count = format.host_ports(State.last_pairs, ctx.api_url)
     ctx.host_ports = host_ports
     ctx.host_ports_count = tostring(host_ports_count)
     ctx.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)

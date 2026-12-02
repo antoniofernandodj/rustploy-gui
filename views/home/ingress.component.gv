@@ -391,12 +391,15 @@ component {
         text("@hp.container_port", class = u-muted)
       }
 
+      // Com HTTPS, a URL https://<host do daemon>:<porta> (ou "HTTPS" se o
+      // host não é conhecido); repasse puro, "—". Uma coluna só: duas não
+      // cabem na largura da tabela.
       tablecolumn(
         key = tls,
         label = t("common.tls"),
         class = table__col-start,
       ) {
-        text("@hp.tls", class = u-muted)
+        text("@hp.tls_url", class = u-muted)
       }
 
       SemPortasDeHost

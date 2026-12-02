@@ -605,6 +605,26 @@ function test_ingress_portas_e_monitoramento__coluna_tls_das_portas()
     assert_eq(linhas[3].tls, "—")
 end
 
+--- portas de host: a URL https só nas portas com tls, com o host da conexão
+function test_ingress_portas_e_monitoramento__url_https_das_portas()
+    local s3 = par("s3", "p")
+    s3.svc.spec.tcp_ports = {
+        { host_port = 20001, tls = true },
+        { host_port = 20002 },
+    }
+    local linhas = json.decode(
+        (Dashboard.host_ports({ s3 }, "https://rp.exemplo.com:9797"))
+    )
+    assert_eq(linhas[1].url, "https://rp.exemplo.com:20001")
+    assert_eq(linhas[1].tls_url, "https://rp.exemplo.com:20001")
+    assert_eq(linhas[2].url, "")
+    assert_eq(linhas[2].tls_url, "—")
+    -- sem conexão conhecida, sem URL (nada inventado): a coluna diz só HTTPS
+    local sem_host = json.decode((Dashboard.host_ports({ s3 })))
+    assert_eq(sem_host[1].url, "")
+    assert_eq(sem_host[1].tls_url, "HTTPS")
+end
+
 --- monitoramento: só serviços com métricas vivas, com valores crus
 function test_ingress_portas_e_monitoramento__monitoramento_so_servicos_com()
     local linhas = json.decode(

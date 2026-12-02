@@ -4371,7 +4371,7 @@ dependencies = [
 
 [[package]]
 name = "rustploy-gui"
-version = "0.1.98"
+version = "0.1.99"
 dependencies = [
  "anyhow",
  "chrono",

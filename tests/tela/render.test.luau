@@ -373,6 +373,8 @@ function test_ingress_portas_do_host()
                 host_port = "8081",
                 container_port = "80",
                 tls = "HTTPS",
+                url = "https://rp.exemplo.com:8081",
+                tls_url = "https://rp.exemplo.com:8081",
             },
         },
     })
