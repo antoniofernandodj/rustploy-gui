@@ -33,7 +33,7 @@ component {
     .card__stat-num  { size: 18; bold: true; color: var(--text-2); }
     .card__container { width: fill; spacing: 6; align_y: center; }
     .card__copy {
-      color: var(--border);
+      background: var(--border);
       padding: 0 5;
       size: 11;
       border_radius: 3;
@@ -57,12 +57,12 @@ component {
 
       row(class = [card__badges, u-align-y-end]) {
         rp-badge(
-          if = @has_pending == "true",
+          if = @has_pending,
           color = warn,
           label = "◆ {t('service_card.change_pending_deploy')}"
         )
         rp-badge(
-          if = @has_warm == "true",
+          if = @has_warm,
           color = @warm_color,
           label = "◐ @warm_label"
         )

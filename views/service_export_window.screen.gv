@@ -3,7 +3,7 @@
 screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
     style """
-    .dialog__check { color: var(--surface); padding: 5 10; border_radius: 4; }
+    .dialog__check { background: var(--surface); padding: 5 10; border_radius: 4; }
     .dialog__yaml  {
       width: fill;
       height: 150;
@@ -70,7 +70,7 @@ screen(:title = t("service_export_window.export_service_rustploy")) {
             class = u-muted,
           )
 
-          if @export_has_vars == "true" {
+          if @export_has_vars {
             row(class = dialog__actions) {
               button(
                 t("service_export_window.suggested"),
@@ -120,13 +120,13 @@ screen(:title = t("service_export_window.export_service_rustploy")) {
 
           text(
             t("service_export_window.the_file_will_contain_secrets_in"),
-            if = @export_values == "true",
+            if = @export_values,
             class = u-error,
           )
 
           text(
             t("service_export_window.no_values_the_file_carries"),
-            if = @export_values == "false",
+            if = !@export_values,
             class = u-muted,
           )
 

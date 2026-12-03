@@ -29,7 +29,7 @@ function M.reset(): ()
     ctx.data_backup_checks = ""
     ctx.data_backup_running = "false"
     ctx.data_backup_ready = "false"
-    ctx.data_backup_enabled = "false"
+    ctx.data_backup_enabled = false
     ctx.data_backup_kind = "daily"
     ctx.data_backup_hours = "6"
     ctx.data_backup_time = "03:00"
@@ -92,8 +92,9 @@ function M.form_from_policy(policy: any): { [string]: string }
 end
 
 --- O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do
---- formulário. Pura.
-function M.policy_from_values(form: { [string]: string }): any
+--- formulário. Pura. `enabled` chega bool (flag tipada no `ctx`) ou texto
+--- (formulário antigo) — o `is_true` cobre os dois.
+function M.policy_from_values(form: { [string]: any }): any
     local recurrence: any
     if form.kind == "interval" then
         recurrence = { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
@@ -121,7 +122,7 @@ end
 
 local function fill_form(policy: any): ()
     local form = M.form_from_policy(policy)
-    ctx.data_backup_enabled = form.enabled
+    ctx.data_backup_enabled = Helpers.is_true(form.enabled)
     ctx.data_backup_keep = form.keep
     ctx.data_backup_stop = form.stop
     ctx.data_backup_kind = form.kind

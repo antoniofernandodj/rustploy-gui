@@ -383,15 +383,17 @@ local function docker_cleanup_unpack_recurrence(recurrence: any): (
     return "daily", "6", "3", "0", "0"
 end
 
+-- As flags vão como bool (Frente 1 da glacier-ui): o template testa `if = @x`, e
+-- quem lê no Luau passa por `Helpers.is_true`, que aceita bool e texto.
 local function docker_cleanup_apply_config(config: any): ()
-    ctx.docker_cleanup_enabled = tostring(config.enabled)
-    ctx.docker_cleanup_containers = tostring(config.containers)
-    ctx.docker_cleanup_images = tostring(config.images)
-    ctx.docker_cleanup_images_all = tostring(config.images_all)
-    ctx.docker_cleanup_volumes = tostring(config.volumes)
-    ctx.docker_cleanup_volumes_all = tostring(config.volumes_all)
-    ctx.docker_cleanup_networks = tostring(config.networks)
-    ctx.docker_cleanup_build_cache = tostring(config.build_cache)
+    ctx.docker_cleanup_enabled = config.enabled == true
+    ctx.docker_cleanup_containers = config.containers == true
+    ctx.docker_cleanup_images = config.images == true
+    ctx.docker_cleanup_images_all = config.images_all == true
+    ctx.docker_cleanup_volumes = config.volumes == true
+    ctx.docker_cleanup_volumes_all = config.volumes_all == true
+    ctx.docker_cleanup_networks = config.networks == true
+    ctx.docker_cleanup_build_cache = config.build_cache == true
     ctx.docker_cleanup_build_cache_older_than_hours =
         tostring(config.build_cache_older_than_hours or 168)
     ctx.docker_cleanup_images_older_than_hours =

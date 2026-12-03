@@ -15,12 +15,12 @@ component {
       width: fill;
       padding: 8 12;
       border_radius: 5;
-      color: var(--bg);
+      background: var(--bg);
       cursor: pointer;
     }
     .settings__nav-item:hover { background: var(--raised); }
     .settings__nav-item--active {
-      color: var(--blue);
+      background: var(--blue);
       gradient: var(--blue-a) var(--blue-b);
     }
     .settings__nav-item--active:hover { background: var(--blue-hover); }
@@ -86,7 +86,7 @@ component {
       each @settings_tabs as secao {
         button(
           class = [settings__nav-item, settings__nav-item--active],
-          if = @settings_tab == "@secao.id",
+          if = @settings_tab == @secao.id,
           on_click = settings_tab_pick(@secao.id),
         ) {
           text("@secao.label", class = settings__nav-label)

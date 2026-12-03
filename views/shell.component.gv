@@ -97,8 +97,8 @@ component {
         align_y: center;
       }
       .topbar__menu {
-        color: var(--border);
-        text_color: var(--text);
+        background: var(--border);
+        color: var(--text);
         padding: 9 13;
         border_radius: 5;
       }

@@ -30,7 +30,7 @@ component {
       .login__forget-row { width: fill; align_x: end; padding: 2 0; }
       .login__forget-btn {
         size: 11;
-        color: var(--border);
+        background: var(--border);
         padding: 5 12;
         border_radius: 4;
       }
@@ -38,7 +38,7 @@ component {
       .login__language { spacing: 4; }
       .login__connect {
         width: fill;
-        color: var(--spin);
+        background: var(--spin);
         padding: 14;
         text_align: center;
         border_radius: 3;
@@ -130,14 +130,14 @@ component {
         // GitHub, não ao daemon), para dar para atualizar um app que já não
         // consegue falar com o servidor. A mesma ação da aba Settings →
         // Atualizações (update_app_apply); ver handlers/settings.luau.
-        if @update_app_is_available == "true" {
+        if @update_app_is_available {
           hr
           text(
             t("login.app_update_available", version = update_app_latest_version),
             class = u-label-cap,
           )
 
-          if @update_app_can_update == "true" {
+          if @update_app_can_update {
             row(class = login__status) {
               button(
                 t("settings_updates.update_app"),
@@ -148,17 +148,17 @@ component {
                 t("common.cancel"),
                 class = [btn, btn--ghost, btn--sm],
                 on_click = update_app_cancel(),
-                if = @update_app_running == "true"
+                if = @update_app_running
               )
             }
             progressbar(
-              if = @update_app_running == "true",
+              if = @update_app_running,
               ::value = @update_app_percent
             )
             text("@update_app_message", class = u-muted)
           }
 
-          if @update_app_can_update == "false" {
+          if !@update_app_can_update {
             text(
               t("settings_updates.this_app_was_not_installed"),
               class = u-muted

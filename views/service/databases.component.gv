@@ -8,7 +8,7 @@ component {
   ) {
     column(width = fill, spacing = 8, class = form-panel) {
       // ── Lado do servidor ───────────────────────────────────────────────
-      column(width = fill, spacing = 8, if = @service_shared == "true") {
+      column(width = fill, spacing = 8, if = @service_shared) {
         text(
           t("databases.databases", service_shared_databases_count = service_shared_databases_count),
           class = u-label-cap
@@ -116,7 +116,7 @@ component {
       }
 
       // ── Novo database (servidor) ───────────────────────────────────────
-      column(width = fill, spacing = 8, if = @service_shared == "true") {
+      column(width = fill, spacing = 8, if = @service_shared) {
         field(
           :label = t("databases.new_database"),
           label_class = u-label-cap

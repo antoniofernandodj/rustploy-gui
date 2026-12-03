@@ -2982,8 +2982,7 @@ function service_volume_attach(): ()
             volume = {
                 host_path = source,
                 container_path = target,
-                read_only = ctx.service_volume_form_read_only == true
-                    or ctx.service_volume_form_read_only == "true",
+                read_only = Helpers.is_true(ctx.service_volume_form_read_only),
             },
         },
     }

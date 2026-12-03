@@ -110,7 +110,7 @@ component {
         text("@m.tx", class = u-muted)
       }
 
-      if @data_loading == "true" {
+      if @data_loading {
         LoadingRow
       } else {
         SemMetricas

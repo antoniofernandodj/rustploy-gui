@@ -67,7 +67,7 @@ component {
         )
       }
 
-      if @migration_has == "true" {
+      if @migration_has {
         text(
           t("migrar.progress", migration_status = migration_status),
           class = u-label-cap
@@ -81,7 +81,7 @@ component {
           }
         }
 
-        if @migration_can_finish == "true" {
+        if @migration_can_finish {
           text(
             t("migrar.migration_finished_the_old_database_was"),
             class = u-muted,

@@ -35,7 +35,7 @@ component {
   }
 
   progressbar(
-    if = @archive_upload_active == "true",
+    if = @archive_upload_active,
     ::value = @archive_upload_percent
   )
 
@@ -50,7 +50,7 @@ component {
       t("common.cancel"),
       class = btn-secondary,
       on_click = archive_upload_cancel(),
-      if = @archive_upload_active == "true"
+      if = @archive_upload_active
     )
 
     button(

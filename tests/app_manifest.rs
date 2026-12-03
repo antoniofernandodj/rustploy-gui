@@ -65,7 +65,9 @@ fn new_project_form_window_renders() {
             .form
             .as_ref()
             .and_then(|f| f.form_error_action.as_deref()),
-        Some("new_project_show_validation_errors()"),
+        // 0.171: a forma chamada `nome()` do `on_validation_error` chega ao campo
+        // como o nome do handler, sem os parênteses (o motor resolve a chamada).
+        Some("new_project_show_validation_errors"),
         "o on_validation_error do <form> deve chegar no campo (form_error_action)"
     );
 }

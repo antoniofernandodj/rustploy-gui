@@ -95,7 +95,7 @@ component {
       }
 
       // Sem linha nenhuma: o "carregando" do primeiro snapshot, ou o vazio.
-      if @data_loading == "true" {
+      if @data_loading {
         LoadingRow
       } else {
         SemContainersDocker

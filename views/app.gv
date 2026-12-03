@@ -11,6 +11,14 @@ app(
   toast_period = 250,
   busy_buttons = true,
   busy_release = toast,
+  // Cor do CSS: `background` é o fundo e `color` o conteúdo em todo widget. É o
+  // padrão a partir da glacier-ui 0.171; aqui é explícito enquanto o Cargo.toml
+  // está na 0.170.1 (sai junto com o bump).
+  gss_color = css,
+  // Regra de verdade dos tipos (Frente 1): `false`, `0`, `null`, `""`, `[]` e `{}`
+  // são falsos; "no"/"off"/"não" passam a ser palavras. O `check` não acusa
+  // nenhum teste que mude de valor com ela.
+  truthy = typed,
 ) {
   resources {
     link(rel = theme, href = "views/styles/theme.json")

@@ -50,11 +50,11 @@ component {
           text(class = [table__head-cell, table__col-act])
         }
 
-        if @data_loading == "true" {
+        if @data_loading {
           LoadingRow
         }
 
-        column(if = @data_loading != "true", class = u-fill) {
+        column(if = !@data_loading, class = u-fill) {
           each @deploy_engine_active as a (fallback = SemDeployAtivo) {
             column(class = u-fill) {
               row(class = table__row) {
@@ -79,7 +79,7 @@ component {
 
                 button(
                   t("deploy_engine_executando.details"),
-                  if = @a.is_deploy == "true",
+                  if = @a.is_deploy,
                   class = [btn, btn--ghost, btn--xs],
                   on_click = deploy_engine_open_detail(@a.service_id)
                 )
@@ -94,7 +94,7 @@ component {
                 )
               }
 
-              row(if = @a.is_deploy == "true", class = stepper) {
+              row(if = @a.is_deploy, class = stepper) {
                 each @a.steps as st {
                   text(
                     "@st.text",
@@ -113,7 +113,7 @@ component {
     // Detalhe do deploy: painel na própria aba, abaixo da tabela. Era um
     // `popup` centrado, que não aparecia nesta tela (a chave abria, o overlay
     // não era desenhado); no fluxo normal não depende de overlay.
-    column(class = u-fill, if = @deploy_engine_detail_open == "true") {
+    column(class = u-fill, if = @deploy_engine_detail_open) {
       column(class = [panel, panel--round, detail]) {
         row(class = detail__head) {
           text(

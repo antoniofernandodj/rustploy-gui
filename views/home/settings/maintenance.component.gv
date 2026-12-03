@@ -103,7 +103,7 @@ component {
 
           column(
             class = option-nested,
-            if = @docker_cleanup_images == "true"
+            if = @docker_cleanup_images
           ) {
             checkbox(
               ::checked = @docker_cleanup_images_all,
@@ -144,7 +144,7 @@ component {
 
           column(
             class = option-nested,
-            if = @docker_cleanup_build_cache == "true"
+            if = @docker_cleanup_build_cache
           ) {
             field(
               :label = t("settings_maintenance.keep_the_cache_used_in"),
@@ -178,7 +178,7 @@ component {
 
           // Quem aquecer: um cabeçalho por projeto e cada serviço/job embaixo.
           // As escolhas valem no "Salvar" (handlers/settings.luau).
-          if @docker_cleanup_warm_after == "true" {
+          if @docker_cleanup_warm_after {
             column(class = warm-targets) {
               text(
                 t("settings_maintenance.warm_targets_default"),
@@ -187,7 +187,7 @@ component {
               text(
                 t("settings_maintenance.no_warm_targets"),
                 class = u-muted,
-                if = @warm_targets_empty == "true",
+                if = @warm_targets_empty,
               )
               each @warm_targets as w {
                 text(
@@ -197,14 +197,14 @@ component {
                 )
                 row(class = warm-targets__item, if = @w.kind == "item") {
                   checkbox(
-                    :checked = "@w.bind_checked",
+                    :checked = @w.bind_checked,
                     on_toggle = warm_target_toggle(@w.id),
-                    label = "@w.label",
+                    label = @w.label,
                   )
                   text(
                     t("settings_maintenance.pre_deploy"),
                     class = u-muted,
-                    if = @w.pre_deploy == "true",
+                    if = @w.pre_deploy,
                   )
                 }
               }
@@ -235,7 +235,7 @@ component {
 
           column(
             class = option-nested,
-            if = @docker_cleanup_volumes == "true"
+            if = @docker_cleanup_volumes
           ) {
             checkbox(
               ::checked = @docker_cleanup_volumes_all,
@@ -258,14 +258,14 @@ component {
           button(
             t("settings_maintenance.run_now"),
             class = [btn, btn--ghost],
-            if = @docker_cleanup_running != "true",
+            if = !@docker_cleanup_running,
             on_click = docker_cleanup_run_now()
           )
 
           button(
             t("settings_maintenance.running"),
             class = [btn, btn--ghost],
-            if = @docker_cleanup_running == "true",
+            if = @docker_cleanup_running,
             disabled = true
           )
 

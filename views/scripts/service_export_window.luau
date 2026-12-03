@@ -91,7 +91,7 @@ function init(): ()
     ctx.export_service_count = tostring(#names)
     ctx.export_has_vars = (#(plan.project_env or {}) > 0) and "true" or "false"
 
-    ctx.export_values = "true"
+    ctx.export_values = true
     ctx.export_yaml = ""
     ctx.export_error = ""
     ctx.export_message = ""

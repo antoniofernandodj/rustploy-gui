@@ -37,12 +37,12 @@ component {
       )
     }
 
-    if @data_loading == "true" {
+    if @data_loading {
       LoadingRow
     }
 
     scrollable(
-      if = @data_loading != "true",
+      if = !@data_loading,
       direction = vertical,
       class = u-fill-all,
     ) {

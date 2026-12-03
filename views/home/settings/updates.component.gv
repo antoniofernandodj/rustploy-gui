@@ -40,7 +40,7 @@ component {
           text("@update_message", class = u-muted)
         }
 
-        if @update_is_helper_available == "true" {
+        if @update_is_helper_available {
           column(class = form-panel__body) {
             column(class = form-panel__head) {
               text(
@@ -54,7 +54,7 @@ component {
             }
 
             row(class = form-panel__actions) {
-              if @update_is_available == "true" {
+              if @update_is_available {
                 button(
                   t("settings_updates.update_daemon"),
                   class = [btn, btn--primary],
@@ -77,7 +77,7 @@ component {
           class = u-muted
         )
 
-        if @update_is_available == "true" {
+        if @update_is_available {
           field(
             :label = t("settings_updates.how_to_update_by_hand"),
             label_class = u-label-cap
@@ -142,8 +142,8 @@ component {
 
           text("@update_app_message", class = u-muted)
 
-          if @update_app_is_available == "true" {
-            if @update_app_can_update == "true" {
+          if @update_app_is_available {
+            if @update_app_can_update {
               row(class = form-panel__actions) {
                 button(
                   t("settings_updates.update_app"),
@@ -155,19 +155,19 @@ component {
                   t("common.cancel"),
                   class = [btn, btn--ghost],
                   on_click = update_app_cancel(),
-                  if = @update_app_running == "true"
+                  if = @update_app_running
                 )
               }
 
               progressbar(
-                if = @update_app_running == "true",
+                if = @update_app_running,
                 ::value = @update_app_percent
               )
 
               text("@update_app_apply_hint", class = u-muted)
             }
 
-            if @update_app_can_update == "false" {
+            if !@update_app_can_update {
               column(class = form-panel__head) {
                 text(
                   t("settings_updates.this_app_was_not_installed"),

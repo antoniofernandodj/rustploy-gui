@@ -19,7 +19,7 @@ declare ctx: {
     connected: string,
     data_backup_blocked: string,
     data_backup_checks: string,
-    data_backup_enabled: string,
+    data_backup_enabled: boolean,
     data_backup_hours: string,
     data_backup_keep: string,
     data_backup_kind: string,
@@ -67,7 +67,7 @@ declare ctx: {
     error_service_form_tcp: string,
     export_error: string,
     export_message: string,
-    export_values: string,
+    export_values: boolean,
     export_yaml: string,
     git_provider_base_url: string,
     git_provider_client_id: string,
@@ -466,6 +466,7 @@ declare ctx: {
     volumes_only_orphans: any,
     volumes_show_anonymous: any,
     warm_targets_empty: any,
+    [string]: any,
 }
 
 -- 458 chave(s) em 292 vista(s) pelo scanner da árvore.

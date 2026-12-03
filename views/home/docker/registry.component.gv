@@ -34,13 +34,13 @@ component {
       button(
         t("docker_registry.run_gc"),
         class = [btn, btn--danger],
-        if = @registry_status_enabled == "true",
+        if = @registry_status_enabled,
         on_click = registry_gc()
       )
     }
 
     // Retenção de tags: só faz sentido com o registry ligado.
-    column(class = form-panel, if = @registry_status_enabled == "true") {
+    column(class = form-panel, if = @registry_status_enabled) {
       toggle(
         ::checked = @registry_retention_form_enabled,
         on_toggle = field("registry_retention_form_enabled"),
@@ -151,7 +151,7 @@ component {
           }
         }
 
-        if @data_loading == "true" {
+        if @data_loading {
           LoadingRow
         } else {
           SemRepositorios
@@ -311,7 +311,7 @@ component {
           )
         }
 
-        if @registry_tags_loading == "true" {
+        if @registry_tags_loading {
           LoadingRow
         }
       }

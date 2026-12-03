@@ -17,7 +17,7 @@ component {
     // Execuções anteriores: uma por container. "Ver logs" abre uma janela só
     // dela, com data e hora; "Excluir" e "Limpar selecionados" apagam o log
     // guardado (irreversível).
-    column(class = form-panel, if = @log_executions_visible == "true") {
+    column(class = form-panel, if = @log_executions_visible) {
       row(class = env__head) {
         text(t("logs.previous_executions"), class = u-label-cap)
 
@@ -32,14 +32,14 @@ component {
         button(
           "@log_selected_label",
           class = [btn, btn--danger, btn--sm],
-          if = @log_selected_none == "true",
+          if = @log_selected_none,
           disabled = true
         )
 
         button(
           "@log_selected_label",
           class = [btn, btn--danger, btn--sm],
-          if = @log_selected_none != "true",
+          if = !@log_selected_none,
           on_click = log_exec_delete_selected()
         )
       }

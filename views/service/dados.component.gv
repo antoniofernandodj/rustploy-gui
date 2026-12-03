@@ -95,7 +95,7 @@ component {
         )
 
         checkbox(
-          if = @data_can_export == "true",
+          if = @data_can_export,
           ::checked = @data_encrypt,
           on_toggle = field("data_encrypt"),
           :label = t("dados.encrypt"),
@@ -105,7 +105,7 @@ component {
           button(
             t("dados.export"),
             class = [btn, btn--primary],
-            if = @data_can_export == "true",
+            if = @data_can_export,
             on_click = data_export()
           )
         }
@@ -126,7 +126,7 @@ component {
           class = u-error
         )
 
-        row(class = env__add, if = @data_backup_ready == "true") {
+        row(class = env__add, if = @data_backup_ready) {
           button(
             t("dados.s3_backup_now"),
             class = [btn, btn--primary],
@@ -148,7 +148,7 @@ component {
         column(
           spacing = 6,
           width = fill,
-          if = @data_backup_ready == "true"
+          if = @data_backup_ready
         ) {
           field(
             :label = t("dados.s3_policy_title"),
@@ -164,7 +164,7 @@ component {
           column(
             spacing = 6,
             width = fill,
-            if = @data_backup_enabled == "true"
+            if = @data_backup_enabled
           ) {
             scroll(class = tabs__scroll, direction = horizontal) {
               tabbar(

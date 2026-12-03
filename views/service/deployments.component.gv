@@ -11,7 +11,7 @@ component {
     // Webhook de deploy: servido pelo MESMO listener da API (base
     // derivada de [api] domain/port). Compose não tem webhook.
     column(
-      if = @service_webhook_supported == "true",
+      if = @service_webhook_supported,
       class = form-panel,
     ) {
       text(t("common.deploy_webhook"), class = u-label-cap)

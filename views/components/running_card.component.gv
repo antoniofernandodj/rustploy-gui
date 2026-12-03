@@ -36,7 +36,7 @@ component {
 
       row(class = "card__badges") {
         rp-badge(
-          if = @has_warm == "true",
+          if = @has_warm,
           color = @warm_color,
           label = "◐ @warm_label"
         )
@@ -77,7 +77,7 @@ component {
     text(t("common.deploy_webhook"), class = u-label-cap)
     text("@webhook_shown", class = u-muted)
 
-    row(class = card__actions, if = @has_webhook == "true") {
+    row(class = card__actions, if = @has_webhook) {
       button(
         t("running_card.copy"),
         class = "card__action",

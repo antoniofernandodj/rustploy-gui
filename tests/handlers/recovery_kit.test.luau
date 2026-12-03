@@ -12,9 +12,9 @@ local VECTOR_HEX = "8952504b49540d0a0100070001001200000068747470733a2f2f672e"
     .. "452d5345435245542d4b45592d31580500050000006167653178060003000000767073"
     .. "070014000000323032362d31312d31385431323a30303a30305a1837508b"
 
-local function from_hex(hex)
+local function from_hex(hex: string): string
     return (hex:gsub("..", function(pair)
-        return string.char(tonumber(pair, 16))
+        return string.char(tonumber(pair, 16) or 0)
     end))
 end
 

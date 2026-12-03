@@ -122,7 +122,7 @@ component {
           if = @import_message != ""
         )
 
-        if @import_report == "true" {
+        if @import_report {
           row(class = env__add) {
             text(
               t("new_service.package", import_file = import_file),
@@ -149,10 +149,10 @@ component {
           text(
             t("new_service.a_service_with_that_name"),
             class = u-error,
-            if = @import_conflict == "true",
+            if = @import_conflict,
           )
 
-          if @import_has_warnings == "true" {
+          if @import_has_warnings {
             text(t("new_service.warning"), class = u-label-cap)
             column(class = kv-list) {
               each @import_warnings as w {
@@ -161,7 +161,7 @@ component {
             }
           }
 
-          if @import_has_service_missing == "true" {
+          if @import_has_service_missing {
             text(
               t("new_service.service_variables_with_no_value"),
               class = u-label-cap
@@ -174,7 +174,7 @@ component {
             )
           }
 
-          if @import_has_project_missing == "true" {
+          if @import_has_project_missing {
             text(
               t("new_service.project_variables_with_no_value"),
               class = u-label-cap
@@ -187,7 +187,7 @@ component {
             )
           }
 
-          if @import_has_secret_missing == "true" {
+          if @import_has_secret_missing {
             text(
               t("new_service.secrets_this_project_does_not"),
               class = u-label-cap
@@ -223,7 +223,7 @@ component {
             }
           }
 
-          if @import_has_project_env == "true" {
+          if @import_has_project_env {
             text(
               t("new_service.project_variables_brought_along"),
               class = u-label-cap
@@ -237,7 +237,7 @@ component {
                 row(class = kv-list__row) {
                   text("@v.key", class = env__key)
                   text("@v.info", class = u-muted)
-                  if @v.can_choose == "true" {
+                  if @v.can_choose {
                     button(
                       "@v.choice",
                       class = [btn, btn--ghost],
@@ -484,7 +484,7 @@ component {
               )
             }
 
-            if @new_service_database_has_dbname == "true" {
+            if @new_service_database_has_dbname {
               field(
                 :label = t("new_service.database_name"),
                 label_class = u-label-cap
@@ -497,7 +497,7 @@ component {
               }
             }
 
-            if @new_service_database_has_user == "true" {
+            if @new_service_database_has_user {
               field(
                 :label = t("new_service.user"),
                 label_class = u-label-cap
@@ -512,7 +512,7 @@ component {
 
             // Kafka e NATS não têm senha: o campo só aparece onde ela é usada
             // (igual à webui).
-            if @new_service_database_has_password == "true" {
+            if @new_service_database_has_password {
               field(
                 :label = t("new_service.password_generated_you_can_change"),
                 label_class = u-label-cap
@@ -525,7 +525,7 @@ component {
               }
             }
 
-            if @new_service_database_has_rootpw == "true" {
+            if @new_service_database_has_rootpw {
               field(
                 :label = t("new_service.root_password_generated_you_can"),
                 label_class = u-label-cap
@@ -540,7 +540,7 @@ component {
 
             checkbox(
               :label = t("new_service.use_replica_sets"),
-              if = @new_service_database_has_replica == "true",
+              if = @new_service_database_has_replica,
               ::checked = @new_service_use_replica,
               on_toggle = field("new_service_use_replica"),
             )
@@ -553,7 +553,7 @@ component {
 
             text(
               t("new_service.the_service_will_be_reachable_from"),
-              if = @new_service_expose_external == "true",
+              if = @new_service_expose_external,
               class = u-muted,
             )
 
@@ -635,7 +635,7 @@ component {
 
             each @new_service_template_vars as v {
               column(class = healthcheck__field) {
-                field(label = "@v.label", label_class = u-label-cap) {
+                field(label = @v.label, label_class = u-label-cap) {
                   input(
                     placeholder = @v.placeholder,
                     class = field__input,

@@ -25,17 +25,17 @@ component {
 
         text(
           t("settings_gitsync.git_not_installed"),
-          if = @state_git_git_missing == "true",
+          if = @state_git_git_missing,
           class = u-error,
         )
 
         text(
           t("settings_gitsync.no_recovery_recipient"),
-          if = @state_git_recovery_missing == "true",
+          if = @state_git_recovery_missing,
           class = u-muted,
         )
 
-        row(class = env__add, if = @state_git_recovery_missing == "true") {
+        row(class = env__add, if = @state_git_recovery_missing) {
           button(
             t("settings_recovery_key.generate_key"),
             class = btn-secondary,
@@ -109,7 +109,7 @@ component {
           }
         }
 
-        if @state_git_is_enabled == "true" {
+        if @state_git_is_enabled {
           field(:label = t("common.branch"), label_class = u-label-cap) {
             form(
               error_prefix = error_,
@@ -133,7 +133,7 @@ component {
             on_click = state_git_save()
           )
 
-          if @state_git_is_sync == "true" {
+          if @state_git_is_sync {
             button(
               t("settings_gitsync.sync_now"),
               class = [btn, btn--ghost],
@@ -141,7 +141,7 @@ component {
             )
           }
 
-          if @state_git_is_configured == "true" {
+          if @state_git_is_configured {
             button(
               t("settings_gitsync.clear_config"),
               class = [btn, btn--danger],
@@ -154,7 +154,7 @@ component {
       }
 
       // ── Situação ────────────────────────────────────────────────────────────
-      if @state_git_is_enabled == "true" {
+      if @state_git_is_enabled {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.status"), class = u-label-cap)
 
@@ -164,7 +164,7 @@ component {
               text("@state_git_last_commit_label", class = info-row__value)
             }
 
-            if @state_git_is_sync == "true" {
+            if @state_git_is_sync {
               row(class = info-row) {
                 text(t("settings_gitsync.last_push"), class = info-row__key)
                 text("@state_git_last_push_label", class = info-row__value)
@@ -197,7 +197,7 @@ component {
       }
 
       // ── Divergência: o servidor não decide qual lado vence ──────────────────
-      if @state_git_is_paused == "true" {
+      if @state_git_is_paused {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.diverged_title"), class = u-label-cap)
           text("@state_git_paused_reason", class = u-error)
@@ -229,7 +229,7 @@ component {
       }
 
       // ── Commit do repositório recusado ──────────────────────────────────────
-      if @state_git_has_rejected == "true" {
+      if @state_git_has_rejected {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.rejected_title"), class = u-label-cap)
           text("@state_git_rejected_label", class = u-muted)

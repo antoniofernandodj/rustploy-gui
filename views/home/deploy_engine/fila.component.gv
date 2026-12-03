@@ -19,14 +19,14 @@ component {
 
       button(
         t("deploy_engine_fila.resume_queue"),
-        if = @deploy_engine_paused == "true",
+        if = @deploy_engine_paused,
         class = [btn, btn--ghost, btn--xs],
         on_click = queue_toggle_pause()
       )
 
       button(
         t("deploy_engine_fila.pause_queue"),
-        if = @deploy_engine_paused != "true",
+        if = !@deploy_engine_paused,
         class = [btn, btn--ghost, btn--xs],
         on_click = queue_toggle_pause()
       )
@@ -38,7 +38,7 @@ component {
       alert(
         :description = t("deploy_engine_fila.queue_paused_deploys_wait"),
         variant = warning,
-        if = @deploy_engine_paused == "true",
+        if = @deploy_engine_paused,
       )
     }
 

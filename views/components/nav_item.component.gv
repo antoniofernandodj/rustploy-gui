@@ -22,14 +22,14 @@ component {
       padding: 11 14;
       spacing: 10;
       align_y: center;
-      color: var(--surface);
+      background: var(--surface);
       cursor: pointer;
     }
     /* Item ativo com o mesmo gradiente leve dos botões azuis (`.btn--blue`):
        parada clara em cima, escura embaixo, para dar relevo (`color` fica de
        base, como nos botões). */
     .nav-item--active {
-      color: var(--blue);
+      background: var(--blue);
       gradient: var(--blue-a) var(--blue-b);
     }
     .nav-item__icon   { size: 14; color: var(--faint); }
@@ -48,7 +48,7 @@ component {
   ) {
     text("@icon", class = nav-item__icon)
     text("@label", class = nav-item__label)
-    if @badge == "true" {
+    if @badge {
       text("●", class = nav-item__badge)
     }
   }
@@ -56,7 +56,7 @@ component {
   button(class = nav-item, else, on_click = @action, tooltip = @label) {
     text("@icon", class = nav-item__icon)
     text("@label", class = nav-item__label)
-    if @badge == "true" {
+    if @badge {
       text("●", class = nav-item__badge)
     }
   }

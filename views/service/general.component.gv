@@ -24,8 +24,8 @@ component {
   ) {
     // O scrollable só renderiza o PRIMEIRO filho: os forms ficam numa coluna.
     column(width = fill, spacing = 12) {
-      column(class = form-panel, if = @service_loading == "true") {
-        if @service_loading == "true" {
+      column(class = form-panel, if = @service_loading) {
+        if @service_loading {
           LoadingRow(:note = t("general.loading_service_data"))
         }
       }
@@ -35,7 +35,7 @@ component {
 
       form(
         error_prefix = error_,
-        if = @service_loading != "true",
+        if = !@service_loading,
         name = general,
         on_submit = general_save(),
         class = form-panel,

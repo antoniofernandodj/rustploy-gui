@@ -79,11 +79,11 @@ component {
       )
     }
 
-    row(class = kv-list__row, if = @service_can_share == "true") {
+    row(class = kv-list__row, if = @service_can_share) {
       text(t("connection.shared"), class = kv-list__key)
       text("@service_shared", class = [kv-list__val, kv-list__val--compact])
 
-      if @service_shared == "false" {
+      if !@service_shared {
         button(
           t("connection.share"),
           class = [btn, btn--ghost, btn--xs],
@@ -91,7 +91,7 @@ component {
         )
       }
 
-      if @service_shared == "true" {
+      if @service_shared {
         button(
           t("connection.turn_off"),
           class = [btn, btn--ghost, btn--xs],

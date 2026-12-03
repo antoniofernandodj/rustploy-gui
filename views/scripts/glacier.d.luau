@@ -249,7 +249,9 @@ declare function confirm(opts: any): boolean
 -- Multi-janela (glacier-ui 0.36+/0.37+): abrir janela, mensagear entre janelas
 -- e fechar a própria. `on_broadcast(event, payload)` é definido pelo usuário
 -- (a janela receptora), não injetado — por isso não é declarado aqui.
-declare function open_window(opts: any): ()
+-- Duas formas, como no prelúdio: `open_window({ file = … })` ou
+-- `open_window("componente", { size = … })` — a segunda entra por `mais`.
+declare function open_window(opts: any, mais: any?): ()
 declare function broadcast(event: string, payload: any?): ()
 declare function close_window(): ()
 

@@ -31,7 +31,7 @@ component {
 
         text(" ")
 
-        if @project_env_text_open == "true" {
+        if @project_env_text_open {
           button(
             t("common.close"),
             class = [btn, btn--blue, btn--wide],
@@ -77,7 +77,7 @@ component {
             :placeholder = t("common.key"),
           )
 
-          if @project_env_new_is_secret == "true" {
+          if @project_env_new_is_secret {
             select(
               class = form-select,
               ::options = @project_env_secret_options,
@@ -108,7 +108,7 @@ component {
           )
         }
 
-        if @project_env_new_is_secret == "true" {
+        if @project_env_new_is_secret {
           text(
             t("project_env.no_secret_registered_create_one"),
             if = @project_secrets is empty,
@@ -126,7 +126,7 @@ component {
       column(class = env--flow) {
         column(class = kv-list) {
           each @project_env as e (foreach_fallback = SemVariaveis, on_reorder = project_env_reorder(), key = key) {
-            if @e.__dragging == "true" {
+            if @e.__dragging {
               if @e.kind == "comment" {
                 row(class = [kv-list__row, kv-list__row--dragging]) {
                   text(
@@ -226,16 +226,16 @@ component {
                   // e grava; o ✕ desfaz (handlers/env_rows.luau).
                   input(
                     class = env__inline-key,
-                    :value = "@e.bind_key",
+                    :value = @e.bind_key,
                     on_change = project_env_row_key(@e.key),
                     :placeholder = t("common.key"),
                   )
 
-                  if @e.use_secret == "true" {
+                  if @e.use_secret {
                     select(
                       class = env__secret-select,
                       ::options = @project_env_secret_options,
-                      :value = "@e.bind_secret",
+                      :value = @e.bind_secret,
                       on_change = project_env_row_secret(@e.key),
                       label_field = label,
                       value_field = name,
@@ -244,7 +244,7 @@ component {
                   } else {
                     input(
                       class = env__inline,
-                      :value = "@e.bind_value",
+                      :value = @e.bind_value,
                       on_change = project_env_row_value(@e.key),
                       :placeholder = t("common.value"),
                     )
@@ -252,7 +252,7 @@ component {
 
                   checkbox(
                     class = env__use-secret,
-                    :checked = "@e.bind_use_secret",
+                    :checked = @e.bind_use_secret,
                     on_toggle = project_env_row_use_secret(@e.key),
                     :label = t("environment.use_secret"),
                   )
@@ -261,14 +261,14 @@ component {
                     "OK",
                     class = [btn, btn--primary, btn--sm],
                     on_click = project_env_row_save(@e.key),
-                    if = @e.dirty == "true",
+                    if = @e.dirty,
                   )
 
                   button(
                     "✕",
                     class = [btn, btn--ghost, btn--sm],
                     on_click = project_env_row_reset(@e.key),
-                    if = @e.dirty == "true",
+                    if = @e.dirty,
                     :tooltip = t("environment.undo"),
                     tooltip_delay = "500ms",
                   )
@@ -277,7 +277,7 @@ component {
             }
           }
 
-          if @project_env_text_open == "true" {
+          if @project_env_text_open {
             text(
               t("common.paste_edit_in_the_key"),
               class = u-muted,

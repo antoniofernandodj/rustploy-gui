@@ -280,7 +280,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
                     :placeholder = t("common.key"),
                   )
 
-                  if @new_job_env_is_secret == "true" {
+                  if @new_job_env_is_secret {
                     select(
                       class = form-select,
                       ::options = @new_job_env_secret_options,
@@ -336,12 +336,12 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
 
                       input(
                         class = env__inline-key,
-                        :value = "@e.bind_key",
+                        :value = @e.bind_key,
                         on_change = new_job_env_row_key(@e.index),
                         :placeholder = t("common.key"),
                       )
 
-                      if @e.is_secret == "true" {
+                      if @e.is_secret {
                         text(
                           "🔒 @e.secret",
                           class = [kv-list__val, kv-list__val--compact]
@@ -349,7 +349,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
                       } else {
                         input(
                           class = env__inline,
-                          :value = "@e.bind_value",
+                          :value = @e.bind_value,
                           on_change = new_job_env_row_value(@e.index),
                           :placeholder = t("common.value"),
                         )

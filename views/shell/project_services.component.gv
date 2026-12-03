@@ -147,18 +147,18 @@ component {
 
     hr
 
-    if @project_loading == "true" {
+    if @project_loading {
       LoadingRow
     }
 
     if @project_tab == "env" {
       // ── Variáveis de ambiente do projeto ──────────────────────
-      ProjectEnvTab(if = @project_loading != "true")
+      ProjectEnvTab(if = !@project_loading)
     }
 
     if @project_tab == "secrets" {
       // ── Secrets do projeto ──────────────────────────────────────
-      ProjectSecretsTab(if = @project_loading != "true")
+      ProjectSecretsTab(if = !@project_loading)
     }
 
     if @project_tab == "jobs" {
@@ -175,7 +175,7 @@ component {
 
     if @project_tab == "services" {
       scrollable(
-        if = @project_loading != "true",
+        if = !@project_loading,
         direction = vertical,
         class = u-fill-all,
       ) {

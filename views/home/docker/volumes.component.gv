@@ -118,7 +118,7 @@ component {
         )
       }
 
-      if @data_loading == "true" {
+      if @data_loading {
         LoadingRow
       } else {
         SemVolumes

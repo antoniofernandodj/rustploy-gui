@@ -6,6 +6,7 @@
 -- senha. Ver docs/arquivo/plano-releases-ambientes-rotas-volumes.md §3.
 
 local State = require("../state")
+local Helpers = require("../helpers")
 
 local M = {}
 
@@ -268,8 +269,7 @@ function route_save(): ()
         action = {
             Redirect = {
                 to = (ctx.route_form_to or ""):match("^%s*(.-)%s*$"),
-                permanent = ctx.route_form_permanent == true
-                    or ctx.route_form_permanent == "true",
+                permanent = Helpers.is_true(ctx.route_form_permanent),
             },
         }
     else
@@ -284,13 +284,12 @@ function route_save(): ()
         end
         action = { Forward = { rules = json.array(rules) } }
     end
-    local auth_enabled = ctx.route_form_auth_enabled == true
-        or ctx.route_form_auth_enabled == "true"
+    local auth_enabled = Helpers.is_true(ctx.route_form_auth_enabled)
     local route: any = {
         id = ctx.route_form_id or "",
         project_id = ctx.route_form_project_id or "",
         domain = (ctx.route_form_domain or ""):match("^%s*(.-)%s*$"),
-        tls = ctx.route_form_tls == true or ctx.route_form_tls == "true",
+        tls = Helpers.is_true(ctx.route_form_tls),
         action = action,
     }
     if auth_enabled then

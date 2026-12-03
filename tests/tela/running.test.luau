@@ -1,7 +1,7 @@
 local Running = require("format/running")
 
-local function service(overrides)
-    local base = {
+local function service(overrides: any?)
+    local base: { [string]: any } = {
         service_id = "s1",
         name = "api",
         status = "Running",

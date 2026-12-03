@@ -174,7 +174,7 @@ component {
           each @route_form_rules as rule {
             row(class = route-editor__row) {
               input(
-                :value = "@rule.bind_path",
+                :value = @rule.bind_path,
                 on_change = route_rule_path(@rule.index),
                 placeholder = "/api",
                 class = route-editor__path,
@@ -182,20 +182,20 @@ component {
               select(
                 class = form-select,
                 ::options = @route_service_options,
-                :value = "@rule.bind_service",
+                :value = @rule.bind_service,
                 on_change = route_rule_service(@rule.index),
                 :placeholder = t("ingress.service"),
                 label_field = name,
                 value_field = id,
               )
               input(
-                :value = "@rule.bind_port",
+                :value = @rule.bind_port,
                 on_change = route_rule_port(@rule.index),
                 :placeholder = t("ingress.port"),
                 class = route-editor__port,
               )
               checkbox(
-                :checked = "@rule.bind_strip",
+                :checked = @rule.bind_strip,
                 on_toggle = route_rule_strip(@rule.index),
                 :label = t("ingress.strip_prefix"),
               )
@@ -321,7 +321,7 @@ component {
         text("@i.tls", class = u-muted)
       }
 
-      if @data_loading == "true" {
+      if @data_loading {
         LoadingRow
       }
     }

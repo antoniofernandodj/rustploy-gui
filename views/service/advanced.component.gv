@@ -60,7 +60,7 @@ component {
 
         text(t("advanced.autostart_hint"), class = u-muted)
 
-        if @service_warm_choice_present == "true" {
+        if @service_warm_choice_present {
           toggle(
             ::checked = @service_warm_after_cleanup,
             on_toggle = service_warm_after_cleanup_toggle(),
@@ -71,12 +71,12 @@ component {
           text(
             t("advanced.warm_after_cleanup_hint"),
             class = u-muted,
-            if = @service_warm_choice_locked == "false",
+            if = !@service_warm_choice_locked,
           )
           text(
             "@service_warm_choice_locked_reason",
             class = u-muted,
-            if = @service_warm_choice_locked == "true",
+            if = @service_warm_choice_locked,
           )
         }
 
@@ -479,7 +479,7 @@ component {
           )
         }
 
-        if @service_is_shared_server == "true" {
+        if @service_is_shared_server {
           toggle(
             ::checked = @service_form_accept_links,
             on_toggle = accept_links_toggle("shared"),
@@ -504,7 +504,7 @@ component {
         scrollable(direction = vertical, class = u-fill-all) {
           column(class = kv-list, height = shrink) {
             each @pre_deploy_checks as c (foreach_fallback = SemChecks, on_reorder = pre_deploy_check_reorder(), key = id) {
-              if @c.__dragging == "true" {
+              if @c.__dragging {
                 row(class = [kv-list__row, kv-list__row--dragging]) {
                   text(
                     "⋮",

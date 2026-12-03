@@ -14,7 +14,7 @@ component {
 
         text(
           t("settings_recovery_key.not_configured"),
-          if = @recovery_key_missing == "true",
+          if = @recovery_key_missing,
           class = u-error,
         )
 
@@ -24,7 +24,7 @@ component {
           class = u-error
         )
 
-        column(spacing = 6, if = @recovery_key_configured == "true") {
+        column(spacing = 6, if = @recovery_key_configured) {
           text(t("settings_recovery_key.public_key"), class = u-label-cap)
           container(class = copy-row__value) {
             text("@recovery_key_public", class = copy-row__text)
@@ -34,13 +34,13 @@ component {
         // Ainda não gerou nesta sessão: o botão (gerar, ou trocar se já
         // existe). Elementos soltos, sem coluna condicional por fora: com ela,
         // o botão não aparecia quando o servidor não tinha chave.
-        column(spacing = 0, if = @recovery_key_warn == "true") {
+        column(spacing = 0, if = @recovery_key_warn) {
           text(t("settings_recovery_key.replace_warning"), class = u-muted)
         }
         // O que vai no arquivo junto com a chave: o que a tela Recuperar pede.
         column(
           class = form-panel__body,
-          if = @recovery_key_generated == "false"
+          if = !@recovery_key_generated
         ) {
           column(class = form-panel__head) {
             text(
@@ -93,7 +93,7 @@ component {
 
         row(
           class = form-panel__actions,
-          if = @recovery_key_generated == "false"
+          if = !@recovery_key_generated
         ) {
           button(
             "@recovery_key_generate_label",
@@ -104,7 +104,7 @@ component {
 
         // Acabou de gerar: a privada aparece uma única vez, e o arquivo já foi
         // para Downloads.
-        column(spacing = 8, if = @recovery_key_generated == "true") {
+        column(spacing = 8, if = @recovery_key_generated) {
           text("@recovery_key_saved_message", class = u-ok)
           text(
             "@recovery_key_warning",

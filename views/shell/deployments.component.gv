@@ -98,7 +98,7 @@ component {
           text("@d.start", class = u-muted)
         }
 
-        if @data_loading == "true" {
+        if @data_loading {
           LoadingRow
         } else {
           SemDeployments

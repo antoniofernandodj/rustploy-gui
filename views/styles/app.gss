@@ -132,10 +132,10 @@
 .titlebar__btn {
   width: 48;
   padding: 5 0;
-  color: var(--border);
+  background: var(--border);
   text_align: center;
 }
-.titlebar__btn--close { color: var(--danger); }
+.titlebar__btn--close { background: var(--danger); }
 /* = altura de linha do "—" (16 × 1.3) */
 .titlebar__icon-box {
   width: fill;
@@ -155,19 +155,19 @@
 /* ── Tabs ─────────────────────────────────────────────────────────────── */
 .tabs               { width: fill; spacing: 4; }
 .tabs__tab {
-  color: var(--surface);
+  background: var(--surface);
   padding: 7 14;
   border_radius: 5;
   size: 13;
 }
-.tabs__tab--active  { color: var(--blue); }
+.tabs__tab--active  { background: var(--blue); }
 
 /* ── Buttons ──────────────────────────────────────────────────────────── */
 /* `.btn` é o bloco; a cor vem de um modificador (--primary/--danger/--ghost/
    --blue) e o tamanho de outro (--sm/--xs/--wide). Os de tamanho vêm DEPOIS
    dos de cor porque o `--ghost` fixa o padding. */
 .btn {
-  color: var(--border);
+  background: var(--border);
   padding: 8 15;
   border_radius: 5;
   size: 13;
@@ -175,15 +175,15 @@
 /* `gradient` pinta o fundo do botão (glacier-ui 0.141+); `color` fica de
    base. */
 .btn--primary {
-  color: var(--green);
+  background: var(--green);
   gradient: var(--green-a) var(--green-b);
 }
 .btn--danger {
-  color: var(--danger);
+  background: var(--danger);
   gradient: var(--danger-a) var(--danger-b);
 }
-.btn--ghost    { color: var(--border); padding: 8 14; }
-.btn--blue     { color: var(--blue); gradient: var(--blue-a) var(--blue-b); }
+.btn--ghost    { background: var(--border); padding: 8 14; }
+.btn--blue     { background: var(--blue); gradient: var(--blue-a) var(--blue-b); }
 .btn--wide     { padding: 8 18; }
 .btn--sm       { padding: 6 11; border_radius: 4; size: 12 }
 .btn--xs       { padding: 4 10; border_radius: 4; size: 12 }
@@ -204,18 +204,18 @@
 .titlebar__btn:hover   { background: var(--border-hover); }
 .titlebar__btn--close:hover {
   background: var(--danger);
-  text_color: var(--text);
+  color: var(--text);
 }
 .tabs__tab             { transition: all 150ms ease-out; }
 .tabs__tab:hover       { background: var(--raised); }
 /* A aba ativa é azul: o hover dela clareia o azul (e não cai no cinza da aba
    inativa). */
 .tabs__tab--active:hover { background: var(--blue-hover); }
-.btn:disabled          { text_color: var(--faint); }
-.btn--primary:disabled { color: var(--border); }
-.btn--danger:disabled  { color: var(--border); }
-.btn--blue:disabled    { color: var(--border); }
-.btn--ghost:disabled   { color: var(--surface); }
+.btn:disabled          { color: var(--faint); }
+.btn--primary:disabled { background: var(--border); }
+.btn--danger:disabled  { background: var(--border); }
+.btn--blue:disabled    { background: var(--border); }
+.btn--ghost:disabled   { background: var(--surface); }
 
 /* ── Panels & cards ───────────────────────────────────────────────────── */
 /* Idem: `--bg` é a cor do tema, e o `.content` fica dentro do `.screen`, que
@@ -277,7 +277,6 @@
   height: 66;
   size: 13;
   color: var(--muted);
-  text_color: var(--muted);
   background: var(--bg);
   border_width: 0;
   border_radius: 4;
@@ -474,7 +473,7 @@
 /* Ações do card (projeto e serviço): um botão cheio, no tamanho da coluna. */
 .card__action {
   width: fill;
-  color: var(--border);
+  background: var(--border);
   padding: 7 10;
   text_align: center;
   border_radius: 5;
@@ -483,8 +482,8 @@
 .card__action--auto   { width: shrink; padding: 7 12; }
 .card__action--open   { padding: 7 12; }
 .card__action--icon   { padding: 7 0; }
-.card__action--danger { color: var(--danger); }
-.card__action--deploy { color: var(--green); }
+.card__action--danger { background: var(--danger); }
+.card__action--deploy { background: var(--green); }
 
 /* ── Service detail (compartilhado) ───────────────────────────────────── */
 .kv-list {
@@ -521,7 +520,7 @@
   border_radius: 4;
   border_width: 1;
   border_color: #30363D;
-  color: var(--text-2);
+  background: var(--text-2);
 }
 
 /* Campo de texto na mesma altura do .form-select: os dois lado a lado numa
@@ -611,19 +610,19 @@
   border_radius: 4;
   border_width: 1;
   border_color: #30363D;
-  color: var(--text-2);
+  background: var(--text-2);
   size: 13;
 }
 .env__use-secret  { size: 12; color: var(--muted); }
 .env__drag-handle { color: var(--faint); padding: 0 6 0 0; cursor: grab; }
 .env__drag-handle--dragging { cursor: grabbing; }
 .env__del {
-  color: var(--error);
+  background: var(--error);
   padding: 4 10;
   background: var(--border);
   border_radius: 4;
 }
-.env__del:disabled { color: var(--surface); text_color: var(--faint); }
+.env__del:disabled { background: var(--surface); color: var(--faint); }
 /* Respiro entre o botão ✕ e a chave da variável (evita que o vermelho encoste
    no texto). Usado nas linhas de env de serviço e de projeto. */
 .env__sep         { width: 10; }

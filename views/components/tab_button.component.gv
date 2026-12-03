@@ -7,7 +7,7 @@ component {
     prop(name = action)
   }
 
-  if @current == "@target" {
+  if @current == @target {
     button(
       class = [tabs__tab, tabs__tab--active],
       on_click = @action,

@@ -20,7 +20,7 @@ component {
         row(class = route-editor__row) {
           input(
             ::value = @environment_destroy_typed,
-            placeholder = "@environment_destroy_name",
+            placeholder = @environment_destroy_name,
             class = form-input,
           )
         }
@@ -56,7 +56,6 @@ component {
         row(class = env__add) {
           input(
             ::value = @environment_new_name,
-            on_change = environment_name_change(),
             :placeholder = t("project_environments.environment_name"),
             class = u-fill,
           )

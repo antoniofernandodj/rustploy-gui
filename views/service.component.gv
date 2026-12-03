@@ -85,7 +85,6 @@ component {
         height: 66;
         size: 13;
         color: var(--muted);
-        text_color: var(--muted);
         background: var(--bg);
         border_width: 0;
         border_radius: 4;
@@ -216,16 +215,16 @@ component {
           )
 
           rp-badge(
-            if = @service_pending_deploy_visible == "true",
+            if = @service_pending_deploy_visible,
             color = warn,
             label = "◆ {t('service_card.change_pending_deploy')}"
           )
           rp-badge(
-            if = @service_warm_visible == "true", color = @service_warm_color,
+            if = @service_warm_visible, color = @service_warm_color,
             label = "◐ @service_warm_label"
           )
 
-          row(class = badge, if = @service_deploy_running == "true") {
+          row(class = badge, if = @service_deploy_running) {
             text("⏱", class = status-dot, color = #58A6FF)
             text(
               "@service_deploy_elapsed",
@@ -286,7 +285,7 @@ component {
             menuitem(
               :label = t("service.warm"),
               on_click = service_warm(),
-              if = @service_warm_visible == "true",
+              if = @service_warm_visible,
             )
             menuseparator
             menuitem(
@@ -321,7 +320,7 @@ component {
           menuitem(
             :label = t("service.warm"),
             on_click = service_warm(),
-            if = @service_warm_visible == "true",
+            if = @service_warm_visible,
           )
           menuseparator
           menuitem(
@@ -376,7 +375,7 @@ component {
           action = tab:deployments,
         )
 
-        if @service_databases_tab == "true" {
+        if @service_databases_tab {
           TabButton(
             :label = t("service.databases"),
             current = @tab,
@@ -385,7 +384,7 @@ component {
           )
         }
 
-        if @service_can_migrate == "true" {
+        if @service_can_migrate {
           TabButton(
             :label = t("common.migrate"),
             current = @tab,

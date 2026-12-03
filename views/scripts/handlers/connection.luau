@@ -187,7 +187,9 @@ function init(): ()
     ctx.data_backup_checks = ctx.data_backup_checks or ""
     ctx.data_backup_running = ctx.data_backup_running or "false"
     ctx.data_backup_ready = ctx.data_backup_ready or "false"
-    ctx.data_backup_enabled = ctx.data_backup_enabled or "false"
+    if ctx.data_backup_enabled == nil then
+        ctx.data_backup_enabled = false
+    end
     ctx.data_backup_kind = ctx.data_backup_kind or "daily"
     ctx.data_backup_hours = ctx.data_backup_hours or "6"
     ctx.data_backup_time = ctx.data_backup_time or "03:00"

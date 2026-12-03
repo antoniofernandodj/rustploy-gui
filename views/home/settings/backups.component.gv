@@ -14,13 +14,13 @@ component {
 
         text(
           t("settings_backups.no_recovery_recipient"),
-          if = @backup_destination_recovery_missing == "true",
+          if = @backup_destination_recovery_missing,
           class = u-error,
         )
 
         row(
           class = form-panel__actions,
-          if = @backup_destination_recovery_missing == "true"
+          if = @backup_destination_recovery_missing
         ) {
           button(
             t("settings_recovery_key.generate_key"),
@@ -111,7 +111,7 @@ component {
 
           text(
             t("settings_backups.secret_key_saved"),
-            if = @backup_destination_secret_set == "true",
+            if = @backup_destination_secret_set,
             class = u-muted,
           )
         }
@@ -129,7 +129,7 @@ component {
             on_click = backup_destination_test()
           )
 
-          if @backup_destination_configured == "true" {
+          if @backup_destination_configured {
             button(
               t("common.remove"),
               class = [btn, btn--danger],

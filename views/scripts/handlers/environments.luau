@@ -9,6 +9,7 @@
 local State = require("../state")
 local Stream = require("stream")
 local Projects = require("projects")
+local Helpers = require("../helpers")
 
 local M = {}
 
@@ -173,10 +174,6 @@ function M.load(): ()
     end
 end
 
-function environment_name_change(value: string): ()
-    ctx.environment_new_name = value
-end
-
 function environment_create(): ()
     local api = State.api
     local project = open_project_record()
@@ -330,8 +327,7 @@ function environment_destroy_confirm(): ()
         }
         return
     end
-    local delete_volumes = ctx.environment_destroy_volumes == true
-        or ctx.environment_destroy_volumes == "true"
+    local delete_volumes = Helpers.is_true(ctx.environment_destroy_volumes)
     local destroyed_here = ctx.environment_destroy_project_id == ctx.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
