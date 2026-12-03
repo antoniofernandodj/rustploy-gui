@@ -26,7 +26,7 @@ component {
   }
 
   resources {
-    style """
+    style(global = true) """
     .card__badges    { spacing: 12; }
     .card__stats     { width: fill; spacing: 12; }
     .card__stat      { width: fill; spacing: 4; }
@@ -50,12 +50,12 @@ component {
 
   column(else, class = card) {
     row(class = card__head) {
-      row(class = "u-fill u-align-y-end") {
+      row(class = [u-fill, u-align-y-end]) {
         text("@name", class = card__title)
         text(":@port", class = card__port)
       }
 
-      row(class = "card__badges u-align-y-end") {
+      row(class = [card__badges, u-align-y-end]) {
         rp-badge(
           if = @has_pending == "true",
           color = warn,
@@ -85,7 +85,7 @@ component {
         text(
           "@description",
           slot = anchor,
-          class = "card__description card__description--truncated",
+          class = [card__description, card__description--truncated],
           cursor = pointer,
         )
 
@@ -107,7 +107,7 @@ component {
         class = card__copy,
         if = @container_name_full != "",
         on_click = copy_container_name(@container_name_full),
-        tooltip = t("service_card.copy_name"),
+        :tooltip = t("service_card.copy_name"),
         tooltip_delay = "500ms",
       )
 
@@ -123,7 +123,7 @@ component {
         class = card__copy,
         if = @container_id_full != "",
         on_click = copy_container_id(@container_id_full),
-        tooltip = t("service_card.copy_id"),
+        :tooltip = t("service_card.copy_id"),
         tooltip_delay = "500ms",
       )
 
@@ -157,45 +157,40 @@ component {
     // de janela (grade de 3 colunas).
     button(
       t("common.open"),
-      class = "card__action card__action--open",
-      on_click = open_service(@id),
-      disabled = @busy_open_service
+      class = [card__action, card__action--open],
+      on_click = open_service(@id)
     )
 
     row(class = card__actions) {
       button(
         "▶",
-        class = "card__action card__action--icon card__action--deploy",
+        class = [card__action, card__action--icon, card__action--deploy],
         on_click = service_card_deploy(@id),
-        disabled = @busy_service_card_deploy,
-        tooltip = t("common.deploy"),
+        :tooltip = t("common.deploy"),
         tooltip_delay = "500ms",
       )
 
       button(
         "■",
-        class = "card__action card__action--icon",
+        class = [card__action, card__action--icon],
         on_click = service_stop_id(@id),
-        disabled = @busy_service_stop_id,
-        tooltip = t("common.stop"),
+        :tooltip = t("common.stop"),
         tooltip_delay = "500ms",
       )
 
       button(
         "✕",
-        class = "card__action card__action--icon card__action--danger",
+        class = [card__action, card__action--icon, card__action--danger],
         on_click = stop_delete_service(@id),
-        disabled = @busy_stop_delete_service,
-        tooltip = t("common.remove"),
+        :tooltip = t("common.remove"),
         tooltip_delay = "500ms",
       )
 
       button(
         "⇪",
-        class = "card__action card__action--icon",
+        class = [card__action, card__action--icon],
         on_click = open_export_window(@id),
-        disabled = @busy_open_export_window,
-        tooltip = t("service_card.export_service_a_file_to"),
+        :tooltip = t("service_card.export_service_a_file_to"),
         tooltip_delay = "500ms",
       )
     }

@@ -34,6 +34,3 @@ require("handlers/job_env")
 require("handlers/deploy_queue")
 require("handlers/bundle")
 
--- Trava de ação em andamento (ver busy.luau): por último, com todas as funções
--- já definidas.
-require("busy").install(require("busy_actions"))

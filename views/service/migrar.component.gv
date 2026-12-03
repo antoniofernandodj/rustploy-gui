@@ -13,64 +13,57 @@ component {
       )
 
       field(
-        label = t("migrar.source_database_inside_this_database"),
+        :label = t("migrar.source_database_inside_this_database"),
         label_class = u-label-cap
       ) {
         input(
           class = field__input,
-          form_control = service_form_migration_database,
-          :value = service_form_migration_database,
-          on_change = field:service_form_migration_database,
-          placeholder = t("migrar.database_name"),
+          ::value = @service_form_migration_database,
+          :placeholder = t("migrar.database_name"),
         )
       }
 
-      field(label = t("migrar.destination"), label_class = u-label-cap) {
+      field(:label = t("migrar.destination"), label_class = u-label-cap) {
         select(
           class = form-select,
-          :options = migration_destinations,
-          :value = service_form_migration_destination,
-          on_change = field:service_form_migration_destination,
-          placeholder = t("migrar.destination_database"),
+          ::options = @migration_destinations,
+          ::value = @service_form_migration_destination,
+          :placeholder = t("migrar.destination_database"),
           label_field = name,
           value_field = id,
         )
       }
 
       field(
-        label = t("migrar.env_var_to_replace"),
+        :label = t("migrar.env_var_to_replace"),
         label_class = u-label-cap
       ) {
         input(
           class = field__input,
-          form_control = service_form_migration_env,
-          :value = service_form_migration_env,
-          on_change = field:service_form_migration_env,
-          placeholder = t("migrar.default_database_url_mongodb_uri"),
+          ::value = @service_form_migration_env,
+          :placeholder = t("migrar.default_database_url_mongodb_uri"),
         )
       }
 
       row(class = env__add) {
         button(
           t("common.migrate"),
-          class = "btn btn--primary",
+          class = [btn, btn--primary],
           if = @service_form_migration_destination == "",
           disabled = true
         )
 
         button(
           t("common.migrate"),
-          class = "btn btn--primary",
+          class = [btn, btn--primary],
           if = @service_form_migration_destination != "",
-          on_click = migration_start,
-          disabled = @busy_migration_start
+          on_click = migration_start()
         )
 
         button(
           t("migrar.refresh"),
-          class = "btn btn--ghost",
-          on_click = migration_refresh,
-          disabled = @busy_migration_refresh
+          class = [btn, btn--ghost],
+          on_click = migration_refresh()
         )
       }
 
@@ -83,7 +76,7 @@ component {
         column(class = kv-list) {
           row(class = kv-list__row, each = @migration_steps as s) {
             text("@s.icon", class = env__key)
-            text("@s.name", class = "kv-list__val kv-list__val--compact")
+            text("@s.name", class = [kv-list__val, kv-list__val--compact])
             text("@s.detail", class = u-muted)
           }
         }
@@ -97,16 +90,14 @@ component {
           row(class = env__add) {
             button(
               t("migrar.roll_back"),
-              class = "btn btn--ghost",
-              on_click = migration_rollback,
-              disabled = @busy_migration_rollback
+              class = [btn, btn--ghost],
+              on_click = migration_rollback()
             )
 
             button(
               t("migrar.discard_the_old_database"),
-              class = "btn btn--ghost",
-              on_click = migration_discard,
-              disabled = @busy_migration_discard
+              class = [btn, btn--ghost],
+              on_click = migration_discard()
             )
           }
         }

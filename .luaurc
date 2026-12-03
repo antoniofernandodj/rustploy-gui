@@ -1,7 +1,6 @@
 {
     "languageMode": "strict",
     "globals": [
-        "ctx",
         "value",
         "fetch",
         "clear_cookies",

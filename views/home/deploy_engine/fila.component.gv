@@ -1,6 +1,7 @@
 // Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
   resources {
+    link(rel = import, href = "../../components/table_link.component.gv", as = TableLink)
     component(name = FilaVazia) {
       text(
         t("deploy_engine_fila.no_deploy_in_the_queue"),
@@ -9,7 +10,7 @@ component {
     }
   }
 
-  column(class = "section section--fill") {
+  column(class = [section, section--fill]) {
     row(class = section__head) {
       text(
         t("deploy_engine_fila.queued", deploy_engine_queued_count = deploy_engine_queued_count),
@@ -19,17 +20,15 @@ component {
       button(
         t("deploy_engine_fila.resume_queue"),
         if = @deploy_engine_paused == "true",
-        class = "btn btn--ghost btn--xs",
-        on_click = queue_toggle_pause,
-        disabled = @busy_queue_toggle_pause
+        class = [btn, btn--ghost, btn--xs],
+        on_click = queue_toggle_pause()
       )
 
       button(
         t("deploy_engine_fila.pause_queue"),
         if = @deploy_engine_paused != "true",
-        class = "btn btn--ghost btn--xs",
-        on_click = queue_toggle_pause,
-        disabled = @busy_queue_toggle_pause
+        class = [btn, btn--ghost, btn--xs],
+        on_click = queue_toggle_pause()
       )
     }
 
@@ -37,7 +36,7 @@ component {
       // Uma condição da tela, não um evento: o aviso fica enquanto a fila
       // estiver pausada (alert, glacier-ui 0.161).
       alert(
-        description = t("deploy_engine_fila.queue_paused_deploys_wait"),
+        :description = t("deploy_engine_fila.queue_paused_deploys_wait"),
         variant = warning,
         if = @deploy_engine_paused == "true",
       )
@@ -45,11 +44,11 @@ component {
 
     scrollable(direction = vertical, class = section__scroll) {
       column(class = u-fill) {
-        each @deploy_engine_queued as q (foreach_fallback = FilaVazia, on_reorder = queue_reorder, key = deployment_id) {
+        each @deploy_engine_queued as q (foreach_fallback = FilaVazia, on_reorder = queue_reorder(), key = deployment_id) {
           row(class = table__row) {
             text("⋮", class = env__drag-handle, drag_handle = true)
             row(class = table__col-svc, spacing = 6) {
-              text("@q.pos.", class = "table__cell table__cell--key")
+              text("@q.pos.", class = [table__cell, table__cell--key])
               TableLink(kind = service, id = @q.service_id, label = @q.service)
             }
             row(class = table__col-start) {
@@ -58,16 +57,14 @@ component {
 
             button(
               t("deploy_engine_fila.top"),
-              class = "btn btn--ghost btn--xs",
-              on_click = queue_promote(@q.deployment_id),
-              disabled = @busy_queue_promote
+              class = [btn, btn--ghost, btn--xs],
+              on_click = queue_promote(@q.deployment_id)
             )
 
             button(
               "✕",
               class = env__del,
-              on_click = queue_cancel(@q.deployment_id),
-              disabled = @busy_queue_cancel
+              on_click = queue_cancel(@q.deployment_id)
             )
           }
 

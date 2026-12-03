@@ -54,7 +54,7 @@ component {
 
     button(
       t("template_row.choose"),
-      class = "btn btn--primary",
+      class = [btn, btn--primary],
       on_click = @action
     )
   }

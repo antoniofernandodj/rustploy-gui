@@ -1,7 +1,7 @@
 // Janela "Novo projeto": motor Glacier próprio, aberto por open_window a
 // partir do app principal (handlers/projects.luau → open_new_project_window),
 // que semeia a conexão (api_url/api_token) via open_window({ data = ...
-screen(title = t("new_project_form.new_project_rustploy")) {
+screen(:title = t("new_project_form.new_project_rustploy")) {
   resources {
     style """
     .dialog__wrap  { width: fill; height: fill; padding: 24; spacing: 18; }
@@ -14,7 +14,7 @@ screen(title = t("new_project_form.new_project_rustploy")) {
 
   column(class = dialog__screen) {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window:drag) {
+      row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)
         text(
           t("new_project_form.new_project_rustploy"),
@@ -25,12 +25,12 @@ screen(title = t("new_project_form.new_project_rustploy")) {
       button(
         "—",
         class = titlebar__btn,
-        on_click = window:minimize
+        on_click = window.minimize()
       )
       button(
         "✕",
-        class = "titlebar__btn titlebar__btn--close",
-        on_click = window:close
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = window.close()
       )
     }
 
@@ -47,25 +47,25 @@ screen(title = t("new_project_form.new_project_rustploy")) {
       form(
         error_prefix = error_,
         name = new_project_form,
-        on_submit = submit_project,
-        on_validation_error = new_project_show_validation_errors,
-        class = "form form--gap-14",
+        on_submit = submit_project(),
+        on_validation_error = new_project_show_validation_errors(),
+        class = [form, form--gap-14],
       ) {
-        field(label = t("common.name"), error = @error_new_project_name) {
+        field(:label = t("common.name"), error = @error_new_project_name) {
           input(
             class = dialog__input,
             form_control = new_project_name,
             rules = required,
-            msg = t("common.enter_a_name"),
-            placeholder = t("common.project_name"),
+            :msg = t("common.enter_a_name"),
+            :placeholder = t("common.project_name"),
           )
         }
 
-        field(label = t("new_project_form.description_optional")) {
+        field(:label = t("new_project_form.description_optional")) {
           input(
             class = dialog__input,
             form_control = new_project_description,
-            placeholder = t("new_project_form.description"),
+            :placeholder = t("new_project_form.description"),
           )
         }
 
@@ -86,15 +86,13 @@ screen(title = t("new_project_form.new_project_rustploy")) {
           column(class = u-fill)
           button(
             t("common.cancel"),
-            class = "btn btn--ghost",
-            on_click = cancel,
-            disabled = @busy_cancel
+            class = [btn, btn--ghost],
+            on_click = cancel()
           )
           button(
             t("new_project_form.create_project"),
             type = submit,
-            disabled = @busy_submit_project,
-            class = "btn btn--primary"
+            class = [btn, btn--primary]
           )
         }
       }

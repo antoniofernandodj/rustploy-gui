@@ -188,8 +188,8 @@
 .btn--sm       { padding: 6 11; border_radius: 4; size: 12 }
 .btn--xs       { padding: 4 10; border_radius: 4; size: 12 }
 /* `.btn-secondary` nunca teve regra (botão sem estilo); fica como marcador. */
-/* Ação em andamento (busy.luau liga `disabled = @busy_<ação>`): o botão apaga
-   na hora. */
+/* Ação em andamento (o `busy_buttons` do motor desabilita o botão da ação
+   suspensa): o botão apaga na hora. */
 /* Hover/pressionado com `transition` (glacier-ui 0.145, medido numa janela
    real): a cor sobe em rampa em vez de saltar. A transição vale só para botões
    de cor SÓLIDA (ghost, secundário, barra de título, abas); um gradiente de

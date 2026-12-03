@@ -7,7 +7,7 @@ component {
   }
 
   resources {
-    style """
+    style(global = true) """
     .state-cell {
       spacing: 7;
       align_y: center;

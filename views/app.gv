@@ -2,13 +2,15 @@ app(
   id = rustploy,
   single_instance = true,
   remember_geometry = true,
-  size = "1280 820",
-  min_size = "640 680",
+  size = [1280, 820],
+  min_size = [640, 680],
   icon = "views/assets/rustploy.png",
   decorations = false,
   application_id = "rustploy-gui",
   antialiasing = false,
   toast_period = 250,
+  busy_buttons = true,
+  busy_release = toast,
 ) {
   resources {
     link(rel = theme, href = "views/styles/theme.json")
@@ -23,14 +25,14 @@ app(
     font(src = "assets/fonts/JetBrainsMono-Bold.ttf")
 
     tray(icon = "views/assets/rustploy.png", tooltip = Rustploy) {
-      item(label = "Open Rustploy", on_click = tray:open)
+      item(label = "Open Rustploy", on_click = tray.open())
       check(
         label = Notifications,
         checked = @__notifications,
-        on_click = notifications:toggle
+        on_click = notifications.toggle()
       )
       separator
-      item(label = "Quit Rustploy", on_click = tray:quit)
+      item(label = "Quit Rustploy", on_click = tray.quit())
     }
   }
 
@@ -48,7 +50,7 @@ app(
       // couberem.
       dialog(
         name = deploy_plan,
-        title = t("deploy_plan.title"),
+        :title = t("deploy_plan.title"),
         icon = question
       ) {
         column(spacing = 8, width = fill) {
@@ -68,38 +70,38 @@ app(
       // ── Top edge + top corners (north / nw / ne) ──────────────────────────
       row(class = resize__top) {
         column(
-          class = "resize__corner resize__corner--nw",
-          on_press = window:resize:nw
+          class = [resize__corner, resize__corner--nw],
+          on_press = window.resize("nw")
         )
-        column(class = resize__edge-h, on_press = window:resize:n)
+        column(class = resize__edge-h, on_press = window.resize("n"))
         column(
-          class = "resize__corner resize__corner--ne",
-          on_press = window:resize:ne
+          class = [resize__corner, resize__corner--ne],
+          on_press = window.resize("ne")
         )
       }
 
       // ── Middle band: left edge | body | right edge (west / east) ──────────
       row(class = resize__mid) {
-        column(class = resize__edge-v, on_press = window:resize:w)
+        column(class = resize__edge-v, on_press = window.resize("w"))
 
         column(class = resize__body) {
           // ── Custom titlebar ───────────────────────────────────────────
           row(class = titlebar) {
             row(
               class = titlebar__drag,
-              on_press = window:drag,
-              on_double_click = window:maximize,
+              on_press = window.drag(),
+              on_double_click = window.maximize(),
             ) {
               text("●", class = titlebar__dot)
               text(t("common.rustploy"), class = titlebar__title)
             }
 
-            button("—", class = titlebar__btn, on_click = window:minimize)
+            button("—", class = titlebar__btn, on_click = window.minimize())
             // Quadrado = maximizar; dois sobrepostos = restaurar (a convenção
             // da barra nativa). O estado vem do daemon do glacier, a cada
             // resize.
             if @glacier_window_maximized {
-              button(class = titlebar__btn, on_click = window:maximize) {
+              button(class = titlebar__btn, on_click = window.maximize()) {
                 container(class = titlebar__icon-box) {
                   svg(
                     class = titlebar__icon,
@@ -108,7 +110,7 @@ app(
                 }
               }
             } else {
-              button(class = titlebar__btn, on_click = window:maximize) {
+              button(class = titlebar__btn, on_click = window.maximize()) {
                 container(class = titlebar__icon-box) {
                   svg(
                     class = titlebar__icon,
@@ -119,8 +121,8 @@ app(
             }
             button(
               "✕",
-              class = "titlebar__btn titlebar__btn--close",
-              on_click = window:close
+              class = [titlebar__btn, titlebar__btn--close],
+              on_click = window.close()
             )
           }
 
@@ -131,19 +133,19 @@ app(
           }
         }
 
-        column(class = resize__edge-v, on_press = window:resize:e)
+        column(class = resize__edge-v, on_press = window.resize("e"))
       }
 
       // ── Bottom edge + bottom corners (south / sw / se) ────────────────────
       row(class = resize__bottom) {
         column(
-          class = "resize__corner resize__corner--sw",
-          on_press = window:resize:sw
+          class = [resize__corner, resize__corner--sw],
+          on_press = window.resize("sw")
         )
-        column(class = resize__edge-h, on_press = window:resize:s)
+        column(class = resize__edge-h, on_press = window.resize("s"))
         column(
-          class = "resize__corner resize__corner--se",
-          on_press = window:resize:se
+          class = [resize__corner, resize__corner--se],
+          on_press = window.resize("se")
         )
       }
     }

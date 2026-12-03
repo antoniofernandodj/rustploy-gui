@@ -23,7 +23,7 @@ component {
       as = HomeSchedules
     )
 
-    style """
+    style(global = true) """
       .table__col-icon  { width: 28; }
       .table__col-act   { width: 120; align_x: end; text_align: end; }
       .table__col-act-2 {

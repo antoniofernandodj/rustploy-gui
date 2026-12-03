@@ -124,7 +124,7 @@ local function update_open_project(): ()
             target_still_valid = true
         end
     end
-    ctx.project_service_options = json.encode(service_options)
+    ctx.project_service_options = json.array(service_options)
     if not target_still_valid then
         ctx.move_target_service_id = ""
     end

@@ -29,7 +29,7 @@ component {
     )
     text(
       "@value",
-      class = "stat-card__num stat-card__num--ok",
+      class = [stat-card__num, stat-card__num--ok],
       if = @accent == "1"
     )
     text(

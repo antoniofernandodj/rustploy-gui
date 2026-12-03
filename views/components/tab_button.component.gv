@@ -9,7 +9,7 @@ component {
 
   if @current == "@target" {
     button(
-      class = "tabs__tab tabs__tab--active",
+      class = [tabs__tab, tabs__tab--active],
       on_click = @action,
       text = @label
     )

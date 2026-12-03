@@ -3,17 +3,16 @@ component {
   form(
     error_prefix = error_,
     name = settings,
-    on_submit = settings_save,
+    on_submit = settings_save(),
     class = form
   ) {
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = form-stack) {
-        column(class = "form-panel form-panel--grouped") {
+        column(class = [form-panel, form-panel--grouped]) {
           field(
-            label = t("settings_web.public_api_url"),
+            :label = t("settings_web.public_api_url"),
             label_class = u-label-cap,
-            description =
-              t("settings_web.derived_from_api_domain_port_in"),
+            :description = t("settings_web.derived_from_api_domain_port_in"),
           ) {
             row(class = copy-row) {
               container(class = copy-row__value) {
@@ -22,17 +21,16 @@ component {
 
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("server_settings_public_base")
               )
             }
           }
 
           field(
-            label = t("settings_web.connection_token"),
+            :label = t("settings_web.connection_token"),
             label_class = u-label-cap,
-            description =
-              t("settings_web.base64_of_host_port_token_server"),
+            :description = t("settings_web.base64_of_host_port_token_server"),
           ) {
             row(class = copy-row) {
               container(class = copy-row__value) {
@@ -41,34 +39,32 @@ component {
 
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("server_access_key")
               )
             }
           }
 
           field(
-            label = t("settings_web.let_s_encrypt_email_automatic"),
+            :label = t("settings_web.let_s_encrypt_email_automatic"),
             label_class = u-label-cap,
             error = @error_server_settings_email,
-            description =
-              t("settings_web.tls_certificates_issued_automatically"),
+            :description = t("settings_web.tls_certificates_issued_automatically"),
           ) {
             input(
-              placeholder = t("settings_web.you_example_com"),
+              :placeholder = t("settings_web.you_example_com"),
               class = field__input,
               form_control = server_settings_email,
             )
           }
 
           field(
-            label = t("settings_web.registry_domain_public_exposure"),
+            :label = t("settings_web.registry_domain_public_exposure"),
             label_class = u-label-cap,
-            description =
-              t("settings_web.exposes_the_built_in_docker_registry"),
+            :description = t("settings_web.exposes_the_built_in_docker_registry"),
           ) {
             input(
-              placeholder = t("settings_web.registry_mysite_com"),
+              :placeholder = t("settings_web.registry_mysite_com"),
               class = field__input,
               form_control = server_settings_registry_domain,
             )
@@ -77,15 +73,14 @@ component {
           row(class = form-panel__actions) {
             button(
               t("common.save_2"),
-              class = "btn btn--primary",
-              type = submit,
-              disabled = @busy_settings_save
+              class = [btn, btn--primary],
+              type = submit
             )
             text("@settings_message", class = u-muted)
           }
         }
 
-        column(class = "form-panel form-panel--grouped") {
+        column(class = [form-panel, form-panel--grouped]) {
           column(class = form-panel__head) {
             text(
               t("settings_web.connect_an_ai_agent_mcp"),
@@ -98,7 +93,7 @@ component {
           }
 
           field(
-            label = t("settings_web.claude_code"),
+            :label = t("settings_web.claude_code"),
             label_class = u-label-cap
           ) {
             row(class = copy-row) {
@@ -111,14 +106,14 @@ component {
 
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("server_mcp_command")
               )
             }
           }
 
           field(
-            label = t("settings_web.codex_codex_config_toml"),
+            :label = t("settings_web.codex_codex_config_toml"),
             label_class = u-label-cap
           ) {
             row(class = copy-row) {
@@ -131,14 +126,14 @@ component {
 
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("server_mcp_command_codex")
               )
             }
           }
 
           field(
-            label = t("settings_web.gemini_cli"),
+            :label = t("settings_web.gemini_cli"),
             label_class = u-label-cap
           ) {
             row(class = copy-row) {
@@ -151,7 +146,7 @@ component {
 
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("server_mcp_command_gemini")
               )
             }

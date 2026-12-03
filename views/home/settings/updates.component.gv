@@ -5,7 +5,7 @@ component {
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-stack) {
       // ── Daemon ──
-      column(class = "form-panel form-panel--grouped") {
+      column(class = [form-panel, form-panel--grouped]) {
         text(t("settings_updates.daemon"), class = u-label-cap)
 
         column(class = info-list) {
@@ -34,8 +34,8 @@ component {
         row(class = form-panel__actions) {
           button(
             t("settings_updates.check_for_updates"),
-            class = "btn btn--ghost",
-            on_click = update_check_now
+            class = [btn, btn--ghost],
+            on_click = update_check_now()
           )
           text("@update_message", class = u-muted)
         }
@@ -57,15 +57,15 @@ component {
               if @update_is_available == "true" {
                 button(
                   t("settings_updates.update_daemon"),
-                  class = "btn btn--primary",
-                  on_click = update_apply
+                  class = [btn, btn--primary],
+                  on_click = update_apply()
                 )
               }
 
               button(
                 t("settings_updates.roll_back_to_the_previous"),
-                class = "btn btn--ghost",
-                on_click = update_rollback
+                class = [btn, btn--ghost],
+                on_click = update_rollback()
               )
             }
           }
@@ -79,7 +79,7 @@ component {
 
         if @update_is_available == "true" {
           field(
-            label = t("settings_updates.how_to_update_by_hand"),
+            :label = t("settings_updates.how_to_update_by_hand"),
             label_class = u-label-cap
           ) {
             text(
@@ -93,14 +93,14 @@ component {
               }
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("update_install_command")
               )
             }
           }
 
           field(
-            label = t("settings_updates.release_notes"),
+            :label = t("settings_updates.release_notes"),
             label_class = u-label-cap
           ) {
             row(class = copy-row) {
@@ -109,7 +109,7 @@ component {
               }
               button(
                 t("common.copy"),
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = copy_ctx("update_release_url")
               )
             }
@@ -119,7 +119,7 @@ component {
 
       // ── App desktop ──
       if @update_app_current_version != "" {
-        column(class = "form-panel form-panel--grouped") {
+        column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_updates.desktop_app"), class = u-label-cap)
 
           column(class = info-list) {
@@ -147,21 +147,21 @@ component {
               row(class = form-panel__actions) {
                 button(
                   t("settings_updates.update_app"),
-                  class = "btn btn--primary",
-                  on_click = update_app_apply
+                  class = [btn, btn--primary],
+                  on_click = update_app_apply()
                 )
 
                 button(
                   t("common.cancel"),
-                  class = "btn btn--ghost",
-                  on_click = update_app_cancel,
+                  class = [btn, btn--ghost],
+                  on_click = update_app_cancel(),
                   if = @update_app_running == "true"
                 )
               }
 
               progressbar(
                 if = @update_app_running == "true",
-                :value = update_app_percent
+                ::value = @update_app_percent
               )
 
               text("@update_app_apply_hint", class = u-muted)
@@ -180,7 +180,7 @@ component {
                   }
                   button(
                     t("common.copy"),
-                    class = "btn btn--ghost btn--sm",
+                    class = [btn, btn--ghost, btn--sm],
                     on_click = copy_ctx("update_app_manual_command")
                   )
                 }

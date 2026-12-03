@@ -1,6 +1,8 @@
 // Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
   resources {
+    link(rel = import, href = "../../components/table_link.component.gv", as = TableLink)
+    link(rel = import, href = "../../components/state_cell.component.gv", as = StateCell)
     component(name = SemDeployRecente) {
       text(
         t("deploy_engine_historico.no_deploy_finished_in_the"),
@@ -11,7 +13,7 @@ component {
 
   // Histórico 24h: a única lista que cresce sem limite — é ela que fica
   // com o espaço restante da tela e com o scroll.
-  column(class = "section section--fill") {
+  column(class = [section, section--fill]) {
     row(class = section__head) {
       text(
         t("deploy_engine_historico.history_24h", deploy_engine_recent_count = deploy_engine_recent_count),
@@ -27,8 +29,8 @@ component {
     } else {
       column(class = section__scroll) {
         tableview(
-          :items = deploy_engine_recent,
-          :sort = deploy_engine_recent_sort,
+          ::items = @deploy_engine_recent,
+          ::sort = @deploy_engine_recent_sort,
           var = r,
           header_class = "table__head table__head-cell",
           row_class = "table__row table__cell table__row--divided",
@@ -46,7 +48,7 @@ component {
 
           tablecolumn(
             key = service,
-            label = t("common.service"),
+            :label = t("common.service"),
             class = table__col-svc
           ) {
             TableLink(
@@ -58,7 +60,7 @@ component {
 
           tablecolumn(
             key = project,
-            label = t("common.project"),
+            :label = t("common.project"),
             class = table__col-proj
           ) {
             TableLink(
@@ -70,7 +72,7 @@ component {
 
           tablecolumn(
             key = state_label,
-            label = t("common.state"),
+            :label = t("common.state"),
             class = table__col-state
           ) {
             StateCell(
@@ -82,7 +84,7 @@ component {
           tablecolumn(
             key = duration,
             sort_key = elapsed_secs,
-            label = t("common.duration"),
+            :label = t("common.duration"),
             class = table__col-dur,
           ) {
             text("@r.duration", class = u-muted)
@@ -91,7 +93,7 @@ component {
           tablecolumn(
             key = start,
             sort_key = start_iso,
-            label = t("common.start"),
+            :label = t("common.start"),
             class = table__col-start,
           ) {
             text("@r.start", class = u-muted)

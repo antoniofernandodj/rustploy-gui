@@ -680,7 +680,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
             table.insert(projs, { id = project.id, name = project.name })
         end
     end
-    ctx.service_shared_database_projects = json.encode(projs)
+    ctx.service_shared_database_projects = json.array(projs)
     local managed_database_list_ok, managed_database_list_response =
         api:rpc { ManagedDatabaseList = { server_service_id = service_id } }
     local rows = {}
@@ -778,6 +778,31 @@ function shared_database_edit_save(): ()
     else
         toast { message = tostring(update_response), kind = "error" }
     end
+end
+
+function shared_enable(): ()
+    with_spec(function(spec: any): ()
+        spec.shared = {}
+    end)
+end
+
+function shared_disable(): ()
+    if
+        tonumber(ctx.service_shared_databases_count)
+        and tonumber(ctx.service_shared_databases_count) > 0
+    then
+        toast {
+            message = i18n.tr(
+                "Remova os databases deste servidor antes de deixar de "
+                    .. "compartilhar"
+            ),
+            kind = "warning",
+        }
+        return
+    end
+    with_spec(function(spec: any): ()
+        spec.shared = nil
+    end)
 end
 
 function shared_database_show(shared_database_id: string): ()
@@ -953,7 +978,7 @@ function M.load_migration_state(
             end
         end
     end
-    ctx.migration_destinations = json.encode(dests)
+    ctx.migration_destinations = json.array(dests)
     local migration_list_ok, migration_list_response =
         api:rpc { MigrationList = { project_id = spec.project_id } }
     if migration_list_ok and migration_list_response.Migrations then
@@ -967,7 +992,7 @@ function M.load_migration_state(
                         detail = step.detail or "",
                     })
                 end
-                ctx.migration_steps = json.encode(steps)
+                ctx.migration_steps = json.array(steps)
                 ctx.migration_status = migration.status
                 ctx.migration_id = migration.id
                 ctx.migration_has = "true"

@@ -1,6 +1,8 @@
 // Aba Jobs do projeto.
 component {
   resources {
+    link(rel = import, href = "../components/state_cell.component.gv", as = StateCell)
+    link(rel = import, href = "../components/job_actions.component.gv", as = JobActions)
     component(name = SemJobsNoProjeto) {
       text(t("common.no_jobs_registered_yet"), class = u-muted)
     }
@@ -9,14 +11,13 @@ component {
   row(class = env__head) {
     text(
       t("project_jobs.job_s", project_jobs_count = project_jobs_count),
-      class = "u-muted u-fill"
+      class = [u-muted, u-fill]
     )
 
     button(
       t("common.new_job"),
-      class = "btn btn--primary btn--sm",
-      on_click = open_new_job_window,
-      disabled = @busy_open_new_job_window
+      class = [btn, btn--primary, btn--sm],
+      on_click = open_new_job_window()
     )
   }
 
@@ -25,7 +26,7 @@ component {
       each @project_jobs as j (fallback = SemJobsNoProjeto) {
         row(class = kv-list__row) {
           text("@j.name", class = env__key)
-          text("@j.recurrence", class = "u-muted table__col-dur")
+          text("@j.recurrence", class = [u-muted, table__col-dur])
 
           StateCell(
             kind = @j.last_run_kind,
@@ -34,7 +35,7 @@ component {
 
           text(
             "→ @j.next_run_at",
-            class = "u-muted kv-list__val kv-list__val--compact",
+            class = [u-muted, kv-list__val, kv-list__val--compact],
           )
 
           StateCell(kind = @j.warm_kind, label = @j.warm_label)

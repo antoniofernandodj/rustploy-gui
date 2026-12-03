@@ -2,6 +2,9 @@
 // home.component.gv.
 component {
   resources {
+    link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
+    link(rel = import, href = "../components/state_cell.component.gv", as = StateCell)
+    link(rel = import, href = "../components/job_actions.component.gv", as = JobActions)
     style """
     .schedules__next-run { padding: 0 14 0 0; }
     """
@@ -21,25 +24,24 @@ component {
       )
     }
 
-    row(class = "page-head__stats page-head__stats--hide-md") {
+    row(class = [page-head__stats, page-head__stats--hide-md]) {
       StatCard(
-        label = t("schedules.jobs"),
+        :label = t("schedules.jobs"),
         value = @jobs_count
       )
     }
 
     button(
       t("common.new_job"),
-      class = "btn btn--primary",
-      on_click = open_new_job_window,
-      disabled = @busy_open_new_job_window
+      class = [btn, btn--primary],
+      on_click = open_new_job_window()
     )
   }
 
-  column(class = "panel panel--fill") {
+  column(class = [panel, panel--fill]) {
     tableview(
-      :items = jobs_summary,
-      :sort = jobs_sort,
+      ::items = @jobs_summary,
+      ::sort = @jobs_sort,
       var = j,
       header_class = "table__head table__head-cell",
       row_class = "table__row table__cell table__row--divided",
@@ -47,21 +49,21 @@ component {
     ) {
       tablecolumn(
         key = name,
-        label = t("common.name"),
+        :label = t("common.name"),
         class = table__col-svc
       ) {
-        text("@j.name", class = "table__cell table__cell--key")
+        text("@j.name", class = [table__cell, table__cell--key])
       }
 
       tablecolumn(
         key = owner,
-        label = t("schedules.project_trigger"),
+        :label = t("schedules.project_trigger"),
         class = table__col-proj
       )
 
       tablecolumn(
         key = last_run_label,
-        label = t("common.last_run"),
+        :label = t("common.last_run"),
         class = table__col-state,
       ) {
         StateCell(
@@ -72,7 +74,7 @@ component {
 
       tablecolumn(
         key = recurrence,
-        label = t("common.recurrence"),
+        :label = t("common.recurrence"),
         class = table__col-dur
       ) {
         text("@j.recurrence", class = u-muted)
@@ -80,14 +82,14 @@ component {
 
       tablecolumn(
         key = next_run_at,
-        label = t("schedules.next_run"),
+        :label = t("schedules.next_run"),
         class = table__col-dur,
       ) {
-        text("@j.next_run_at", class = "u-muted schedules__next-run")
+        text("@j.next_run_at", class = [u-muted, schedules__next-run])
       }
 
       tablecolumn(
-        label = t("schedules.warm_up"),
+        :label = t("schedules.warm_up"),
         class = table__col-state
       ) {
         StateCell(
@@ -97,7 +99,7 @@ component {
       }
 
       tablecolumn(
-        label = t("schedules.actions"),
+        :label = t("schedules.actions"),
         class = table__col-act-2,
         align = right
       ) {

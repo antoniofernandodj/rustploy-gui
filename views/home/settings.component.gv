@@ -83,21 +83,21 @@ component {
   // de abas horizontal.
   row(class = settings) {
     column(class = settings__nav) {
-      each @settings_tabs as tab {
+      each @settings_tabs as secao {
         button(
-          class = "settings__nav-item settings__nav-item--active",
-          if = @settings_tab == "@tab.id",
-          on_click = settings_tab_pick(@tab.id),
+          class = [settings__nav-item, settings__nav-item--active],
+          if = @settings_tab == "@secao.id",
+          on_click = settings_tab_pick(@secao.id),
         ) {
-          text("@tab.label", class = settings__nav-label)
+          text("@secao.label", class = settings__nav-label)
         }
 
         button(
           class = settings__nav-item,
           else,
-          on_click = settings_tab_pick(@tab.id)
+          on_click = settings_tab_pick(@secao.id)
         ) {
-          text("@tab.label", class = settings__nav-label)
+          text("@secao.label", class = settings__nav-label)
         }
       }
     }

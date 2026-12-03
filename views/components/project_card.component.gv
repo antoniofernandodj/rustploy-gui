@@ -47,7 +47,7 @@ component {
           text(
             "@description_short",
             slot = anchor,
-            class = "u-muted project-card__description--truncated",
+            class = [u-muted, project-card__description--truncated],
             cursor = pointer,
           )
 
@@ -64,17 +64,15 @@ component {
       // texto/botão fica torto quando o card está estreito.
       button(
         t("common.open"),
-        class = "card__action card__action--open",
-        on_click = open_project(@id),
-        disabled = @busy_open_project
+        class = [card__action, card__action--open],
+        on_click = open_project(@id)
       )
 
       button(
         t("common.remove"),
-        class = "card__action card__action--danger",
+        class = [card__action, card__action--danger],
         if = @can_delete == "1",
-        on_click = delete_project(@id),
-        disabled = @busy_delete_project
+        on_click = delete_project(@id)
       )
 
       text(

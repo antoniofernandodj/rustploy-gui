@@ -3,6 +3,7 @@
 // dono, órfão e backup. Adotar num serviço Application e remover.
 component {
   resources {
+    link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
     component(name = SemVolumesNaTela) {
       text(t("volumes.no_volumes"), class = u-muted)
     }
@@ -16,27 +17,26 @@ component {
         text(t("volumes.where_they_come_from"), class = u-muted)
       }
       row(class = page-head__stats) {
-        StatCard(label = t("shell.volumes"), value = @volumes_count)
+        StatCard(:label = t("shell.volumes"), value = @volumes_count)
       }
     }
 
     row(class = env__toolbar) {
       checkbox(
-        :checked = volumes_only_orphans,
+        ::checked = @volumes_only_orphans,
         on_toggle = volumes_toggle("volumes_only_orphans"),
-        label = t("volumes.orphans_only"),
+        :label = t("volumes.orphans_only"),
       )
       checkbox(
-        :checked = volumes_show_anonymous,
+        ::checked = @volumes_show_anonymous,
         on_toggle = volumes_toggle("volumes_show_anonymous"),
-        label = t("volumes.show_anonymous"),
+        :label = t("volumes.show_anonymous"),
       )
       column(class = u-fill)
       button(
         t("volumes.refresh"),
-        class = "btn btn--ghost btn--sm",
-        on_click = volumes_refresh,
-        disabled = @busy_volumes_refresh
+        class = [btn, btn--ghost, btn--sm],
+        on_click = volumes_refresh()
       )
     }
 
@@ -49,33 +49,29 @@ component {
       row(class = route-editor__row) {
         select(
           class = form-select,
-          :options = volumes_adopt_service_options,
-          :value = volumes_adopt_service,
-          on_change = field:volumes_adopt_service,
-          placeholder = t("volumes.service"),
+          ::options = @volumes_adopt_service_options,
+          ::value = @volumes_adopt_service,
+          :placeholder = t("volumes.service"),
           label_field = label,
           value_field = id,
         )
         input(
-          :value = volumes_adopt_target,
-          on_change = field:volumes_adopt_target,
-          placeholder = t("dados.path_in_the_container"),
+          ::value = @volumes_adopt_target,
+          :placeholder = t("dados.path_in_the_container"),
           class = form-input,
         )
       }
       row(class = route-editor__row) {
-        text(t("volumes.adopt_hint"), class = "u-muted u-fill")
+        text(t("volumes.adopt_hint"), class = [u-muted, u-fill])
         button(
           t("common.cancel"),
-          class = "btn btn--ghost btn--sm",
-          on_click = volumes_adopt_cancel,
-          disabled = @busy_volumes_adopt_cancel
+          class = [btn, btn--ghost, btn--sm],
+          on_click = volumes_adopt_cancel()
         )
         button(
           t("dados.mount"),
-          class = "btn btn--primary btn--sm",
-          on_click = volumes_adopt_confirm,
-          disabled = @busy_volumes_adopt_confirm
+          class = [btn, btn--primary, btn--sm],
+          on_click = volumes_adopt_confirm()
         )
       }
     }
@@ -113,16 +109,14 @@ component {
               button(
                 t("volumes.adopt"),
                 if = @v.can_adopt == "1",
-                class = "btn btn--ghost btn--xs",
-                on_click = volumes_adopt(@v.name),
-                disabled = @busy_volumes_adopt
+                class = [btn, btn--ghost, btn--xs],
+                on_click = volumes_adopt(@v.name)
               )
               button(
                 t("volumes.delete"),
                 if = @v.can_remove == "1",
-                class = "btn btn--danger btn--xs",
-                on_click = volumes_remove(@v.name),
-                disabled = @busy_volumes_remove
+                class = [btn, btn--danger, btn--xs],
+                on_click = volumes_remove(@v.name)
               )
             }
           }

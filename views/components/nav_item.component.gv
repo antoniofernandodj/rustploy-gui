@@ -41,7 +41,7 @@ component {
   }
 
   button(
-    class = "nav-item nav-item--active",
+    class = [nav-item, nav-item--active],
     if = @view in @target,
     on_click = @action,
     tooltip = @label,

@@ -87,7 +87,7 @@ function M.load(): ()
         }
         if not compare_ok or not compare_response.EnvironmentComparison then
             ctx.environment_compare_title = tostring(compare_response)
-            ctx.environment_pairs = json.encode(json.array({}))
+            ctx.environment_pairs = json.array({})
             return
         end
         environment_comparison = compare_response.EnvironmentComparison
@@ -128,7 +128,7 @@ function M.load(): ()
                 can_bring = pair.can_bring_from_origin and "1" or "0",
             })
         end
-        ctx.environment_pairs = json.encode(json.array(rows))
+        ctx.environment_pairs = json.array(rows)
         ctx.environment_project_env_count =
             tostring(#(environment_comparison.project_env_changes or {}))
         ctx.environment_project_env_rows =

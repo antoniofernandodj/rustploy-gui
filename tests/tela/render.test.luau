@@ -1634,7 +1634,8 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     })
     local livre = tela:find_all({ text = "Clear selected (1)" })
     assert_eq(#livre, 1)
-    assert_eq(livre[1].attrs.disabled, false)
+    -- Sem `disabled` à mão (o ocupado é do motor): livre = atributo ausente ou false.
+    assert(livre[1].attrs.disabled ~= true, "com seleção o botão fica livre")
 end
 
 --- as ações do serviço viram ícones quando a janela estreita
@@ -1664,21 +1665,18 @@ end
 -- ── trava de ação em andamento ──────────────────────────────────────────────
 
 --- o botão de uma ação suspensa num fetch fica travado até ela terminar
--- O init semeia `busy_<ação>` e o botão do template o liga em `disabled`.
+-- O motor (`app(busy_buttons = true)`) marca `__busy.<ação>` enquanto a corrotina
+-- da ação está suspensa; o botão dela fica desabilitado sem `disabled` no template.
 function test_acao_em_andamento_trava_o_botao()
     local tela = app()
-    assert_eq(
-        tela:get("busy_connect"),
-        "false",
-        "o init deve semear o flag de cada ação instalada"
-    )
+    assert(tela:get("__busy.connect") ~= "true", "antes do clique, nada ocupado")
 
-    -- `connect` faz o login (fetch): a corrotina suspende com o flag ligado.
+    -- `connect` faz o login (fetch): a corrotina suspende com a ação ocupada.
     -- O token de conexão é o base64 de `127.0.0.1:9::x`.
     tela:set("access_key", "MTI3LjAuMC4xOjk6Ong=")
     tela:call("connect")
     assert_eq(
-        tela:get("busy_connect"),
+        tela:get("__busy.connect"),
         "true",
         "ação suspensa no fetch deve manter o botão bloqueado"
     )
@@ -1709,7 +1707,7 @@ function test_projeto_mover_so_destrava_com_destino()
     tela:set("move_target_service_id", "svc1")
     local livre = tela:find_all({ text = "↓" })
     assert_eq(#livre, 1)
-    assert_eq(livre[1].attrs.disabled, false)
+    assert(livre[1].attrs.disabled ~= true, "com destino o ↓ fica livre")
 end
 
 -- ── variáveis e secrets de um job ───────────────────────────────────────────

@@ -134,6 +134,3 @@ function new_registry_token_create(): ()
     broadcast("registry_token_created", { name = created.name or name })
 end
 
--- Trava de ação em andamento (ver busy.luau): por último, com todas as funções
--- já definidas.
-require("busy").install(require("busy_actions"))

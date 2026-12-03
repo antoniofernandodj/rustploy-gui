@@ -2,42 +2,42 @@
 // stack Compose) ou, se o serviço foi apagado e o volume ficou, de quem era.
 component {
   resources {
+    link(rel = import, href = "../../components/state_cell.component.gv", as = StateCell)
     component(name = SemVolumes) {
       text(t("docker_volumes.no_volumes"), class = u-muted)
     }
   }
 
-  column(class = "panel panel--fill") {
+  column(class = [panel, panel--fill]) {
     row(class = env__toolbar) {
       text(
         t("docker_volumes.volume_s", docker_volumes_count = docker_volumes_count),
-        class = "u-muted u-fill"
+        class = [u-muted, u-fill]
       )
 
       // O filtro mora em format.docker_volumes — ver images.component.gv.
       checkbox(
-        :checked = docker_volumes_only_used,
+        ::checked = @docker_volumes_only_used,
         on_toggle = docker_only_used("docker_volumes_only_used"),
-        label = t("common.in_use_only"),
+        :label = t("common.in_use_only"),
       )
 
       checkbox(
-        :checked = docker_volumes_only_orphan,
+        ::checked = @docker_volumes_only_orphan,
         on_toggle = docker_only_used("docker_volumes_only_orphan"),
-        label = t("docker_volumes.orphans_only"),
+        :label = t("docker_volumes.orphans_only"),
       )
 
       checkbox(
-        :checked = docker_prune_all_volumes,
-        on_toggle = field:docker_prune_all_volumes,
-        label = t("docker_volumes.a_clean_everything_not_just"),
+        ::checked = @docker_prune_all_volumes,
+        on_toggle = field("docker_prune_all_volumes"),
+        :label = t("docker_volumes.a_clean_everything_not_just"),
       )
 
       button(
         t("common.clean_unused"),
-        class = "btn btn--danger",
-        on_click = docker_prune_volumes,
-        disabled = @busy_docker_prune_volumes
+        class = [btn, btn--danger],
+        on_click = docker_prune_volumes()
       )
     }
 
@@ -48,8 +48,8 @@ component {
     )
 
     tableview(
-      :items = docker_volumes,
-      :sort = docker_volumes_sort,
+      ::items = @docker_volumes,
+      ::sort = @docker_volumes_sort,
       var = v,
       header_class = "table__head table__head-cell",
       row_class = "table__row table__cell table__row--divided",
@@ -57,18 +57,18 @@ component {
     ) {
       tablecolumn(
         key = name,
-        label = t("common.name"),
+        :label = t("common.name"),
         class = table__col-svc
       ) {
         text(
           "@v.name",
-          class = "table__cell table__cell--key"
+          class = [table__cell, table__cell--key]
         )
       }
 
       tablecolumn(
         key = owner_label,
-        label = t("docker_volumes.owner"),
+        :label = t("docker_volumes.owner"),
         class = table__col-proj
       ) {
         text(
@@ -86,7 +86,7 @@ component {
       tablecolumn(
         key = size,
         sort_key = size_bytes,
-        label = t("common.size"),
+        :label = t("common.size"),
         class = table__col-dur,
       ) {
         text(
@@ -97,7 +97,7 @@ component {
 
       tablecolumn(
         key = in_use_label,
-        label = t("common.usage"),
+        :label = t("common.usage"),
         class = table__col-state
       ) {
         StateCell(
@@ -107,15 +107,14 @@ component {
       }
 
       tablecolumn(
-        label = t("common.action"),
+        :label = t("common.action"),
         class = table__col-act
       ) {
         button(
           t("common.remove"),
           if = @v.in_use == "0",
-          class = "btn btn--danger btn--xs",
-          on_click = docker_remove_volume(@v.name_full),
-          disabled = @busy_docker_remove_volume
+          class = [btn, btn--danger, btn--xs],
+          on_click = docker_remove_volume(@v.name_full)
         )
       }
 

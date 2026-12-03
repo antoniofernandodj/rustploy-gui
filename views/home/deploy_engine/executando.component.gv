@@ -1,6 +1,8 @@
 // Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
   resources {
+    link(rel = import, href = "../../components/table_link.component.gv", as = TableLink)
+    link(rel = import, href = "../../components/state_cell.component.gv", as = StateCell)
     component(name = SemDeployAtivo) {
       text(
         t("deploy_engine_executando.no_deploy_in_progress"),
@@ -22,30 +24,30 @@ component {
         row(class = table__head, if = @deploy_engine_active is not empty) {
           text(
             t("common.service"),
-            class = "table__head-cell table__col-svc"
+            class = [table__head-cell, table__col-svc]
           )
 
           text(
             t("common.project"),
-            class = "table__head-cell table__col-proj"
+            class = [table__head-cell, table__col-proj]
           )
 
           text(
             t("common.state"),
-            class = "table__head-cell table__col-state"
+            class = [table__head-cell, table__col-state]
           )
 
           text(
             t("deploy_engine_executando.total"),
-            class = "table__head-cell table__col-dur"
+            class = [table__head-cell, table__col-dur]
           )
 
           text(
             t("deploy_engine_executando.phase"),
-            class = "table__head-cell table__col-start"
+            class = [table__head-cell, table__col-start]
           )
 
-          text(class = "table__head-cell table__col-act")
+          text(class = [table__head-cell, table__col-act])
         }
 
         if @data_loading == "true" {
@@ -72,15 +74,14 @@ component {
                 }
                 StateCell(kind = @a.state_kind, label = @a.state_label)
 
-                text("@a.total", class = "u-muted table__col-dur")
-                text("@a.phase", class = "u-muted table__col-start")
+                text("@a.total", class = [u-muted, table__col-dur])
+                text("@a.phase", class = [u-muted, table__col-start])
 
                 button(
                   t("deploy_engine_executando.details"),
                   if = @a.is_deploy == "true",
-                  class = "btn btn--ghost btn--xs",
-                  on_click = deploy_engine_open_detail(@a.service_id),
-                  disabled = @busy_deploy_engine_open_detail
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = deploy_engine_open_detail(@a.service_id)
                 )
 
                 // Mata o deploy em andamento na hora (DeployAbort): derruba o
@@ -89,8 +90,7 @@ component {
                   "■",
                   class = env__del,
                   on_click = queue_cancel(@a.deployment_id),
-                  disabled = @busy_queue_cancel,
-                  tooltip = t("deploy_engine_executando.abort_deploy")
+                  :tooltip = t("deploy_engine_executando.abort_deploy")
                 )
               }
 
@@ -114,7 +114,7 @@ component {
     // `popup` centrado, que não aparecia nesta tela (a chave abria, o overlay
     // não era desenhado); no fluxo normal não depende de overlay.
     column(class = u-fill, if = @deploy_engine_detail_open == "true") {
-      column(class = "panel panel--round detail") {
+      column(class = [panel, panel--round, detail]) {
         row(class = detail__head) {
           text(
             t("deploy_engine_executando.deploy", deploy_engine_detail_title = deploy_engine_detail_title),
@@ -123,9 +123,8 @@ component {
 
           button(
             t("common.close"),
-            class = "btn btn--ghost btn--xs",
-            on_click = deploy_engine_close_detail,
-            disabled = @busy_deploy_engine_close_detail
+            class = [btn, btn--ghost, btn--xs],
+            on_click = deploy_engine_close_detail()
           )
         }
 
@@ -137,14 +136,14 @@ component {
 
         // Sem `sort`: as etapas ficam na ordem em que aconteceram.
         tableview(
-          :items = deploy_engine_detail_rows,
+          ::items = @deploy_engine_detail_rows,
           var = d,
           header_class = "table__head table__head-cell",
           row_class = "table__row table__cell table__row--divided",
           class = u-fill-all,
         ) {
           tablecolumn(
-            label = t("common.state"),
+            :label = t("common.state"),
             class = table__col-state
           ) {
             row(class = "state-cell state-cell--@d.kind") {
@@ -153,14 +152,14 @@ component {
           }
 
           tablecolumn(
-            label = t("common.duration"),
+            :label = t("common.duration"),
             class = table__col-dur
           ) {
             text("@d.dur", class = u-muted)
           }
 
           tablecolumn(
-            label = t("deploy_engine_executando.message"),
+            :label = t("deploy_engine_executando.message"),
             class = table__col-start
           ) {
             text("@d.msg", class = u-muted)

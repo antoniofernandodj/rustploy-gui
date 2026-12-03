@@ -2,6 +2,8 @@
 // home.component.gv.
 component {
   resources {
+    link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
+    link(rel = import, href = "../components/table_link.component.gv", as = TableLink)
     // Vazio das listas Docker/Monitoring e dos repositórios do registry.
     component(name = SemMetricas) {
       text(
@@ -21,32 +23,32 @@ component {
     }
   }
 
-  row(class = "page-head__stats page-head__stats--hide-md") {
+  row(class = [page-head__stats, page-head__stats--hide-md]) {
     StatCard(
-      label = t("common.cpu"),
+      :label = t("common.cpu"),
       value = @host_cpu
     )
 
     StatCard(
-      label = t("monitoring.memory"),
+      :label = t("monitoring.memory"),
       value = @host_memory, accent = 1
     )
 
     StatCard(
-      label = t("monitoring.disk"),
+      :label = t("monitoring.disk"),
       value = @host_disk
     )
 
     StatCard(
-      label = t("monitoring.load"),
+      :label = t("monitoring.load"),
       value = @host_load
     )
   }
 
-  column(class = "panel panel--fill") {
+  column(class = [panel, panel--fill]) {
     tableview(
-      :items = monitoring,
-      :sort = monitoring_sort,
+      ::items = @monitoring,
+      ::sort = @monitoring_sort,
       var = m,
       header_class = "table__head table__head-cell",
       row_class = "table__row table__cell table__row--divided",
@@ -54,7 +56,7 @@ component {
     ) {
       tablecolumn(
         key = name,
-        label = t("monitoring.container"),
+        :label = t("monitoring.container"),
         class = table__col-svc
       ) {
         TableLink(
@@ -66,7 +68,7 @@ component {
 
       tablecolumn(
         key = project,
-        label = t("common.project"),
+        :label = t("common.project"),
         class = table__col-proj
       ) {
         TableLink(
@@ -79,21 +81,21 @@ component {
       tablecolumn(
         key = cpu,
         sort_key = cpu_n,
-        label = t("common.cpu"),
+        :label = t("common.cpu"),
         class = table__col-dur
       )
 
       tablecolumn(
         key = mem,
         sort_key = mem_n,
-        label = t("common.mem"),
+        :label = t("common.mem"),
         class = table__col-dur
       )
 
       tablecolumn(
         key = rx,
         sort_key = rx_n,
-        label = t("monitoring.rx"),
+        :label = t("monitoring.rx"),
         class = table__col-dur
       ) {
         text("@m.rx", class = u-muted)
@@ -102,7 +104,7 @@ component {
       tablecolumn(
         key = tx,
         sort_key = tx_n,
-        label = t("monitoring.tx"),
+        :label = t("monitoring.tx"),
         class = table__col-start
       ) {
         text("@m.tx", class = u-muted)

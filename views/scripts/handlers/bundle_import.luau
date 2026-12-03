@@ -146,7 +146,7 @@ local function render_providers(): ()
             mark = (ctx.import_provider_id == provider.id) and "◉" or "○",
         })
     end
-    ctx.import_providers = json.encode(rows)
+    ctx.import_providers = json.array(rows)
 end
 
 local function show_report(report: any): ()
@@ -160,7 +160,7 @@ local function show_report(report: any): ()
     for _, warning in ipairs(report.warnings or {}) do
         table.insert(warns, { text = "• " .. tostring(warning.message) })
     end
-    ctx.import_warnings = json.encode(warns)
+    ctx.import_warnings = json.array(warns)
     ctx.import_has_warnings = #warns > 0 and "true" or "false"
 
     ctx.import_service_text =
@@ -203,7 +203,7 @@ local function show_report(report: any): ()
             choice = choice_label(status_entry, choices[status_entry.key]),
         })
     end
-    ctx.import_project_env = json.encode(rows)
+    ctx.import_project_env = json.array(rows)
     ctx.import_has_project_env = #rows > 0 and "true" or "false"
 end
 

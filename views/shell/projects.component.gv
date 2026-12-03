@@ -1,6 +1,8 @@
 // Lista de projetos (view = projects); importada por shell.component.gv.
 component {
   resources {
+    link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
+    link(rel = import, href = "../components/project_card.component.gv", as = ProjectCard)
     component(name = SemProjetos) {
       text(t("common.no_projects_yet"), class = u-muted)
     }
@@ -18,9 +20,9 @@ component {
       }
 
       row(class = page-head__stats) {
-        StatCard(label = t("common.services"), value = @services_count)
+        StatCard(:label = t("common.services"), value = @services_count)
         StatCard(
-          label = t("projects.projects_2"),
+          :label = t("projects.projects_2"),
           value = @projects_count,
           accent = 1
         )
@@ -30,9 +32,8 @@ component {
     row(class = env__add) {
       button(
         t("projects.new_project"),
-        class = "btn btn--primary",
-        on_click = open_new_project_window,
-        disabled = @busy_open_new_project_window
+        class = [btn, btn--primary],
+        on_click = open_new_project_window()
       )
     }
 

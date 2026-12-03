@@ -38,7 +38,13 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # num `Stack` fixo — abrir menu/diálogo/toast deixa de zerar a rolagem/foco de
 # um `<scrollable>` (era o pulo pro topo no clique-direito num input).
 # Ver docs/arquivo/plano-reforma-gui-glacier-0.102.md.
-glacier-ui = { version = "0.169.2", features = ["tray"] }
+# 0.170+: a linguagem das frentes do TODO.md do motor — `:`/`::` (uma via e o vínculo
+# que mata o trio `form_control` + `:value` + `on_change = field:x`), ação sempre
+# chamada, `state` por instância no componente, contexto tipado no `ctx` (o
+# `ctx.d.luau` do `glacier check --tipos`) e o botão ocupado no motor:
+# `app(busy_buttons = true, busy_release = toast)`, que aposentou o `busy.luau` e os
+# 275 `disabled = @busy_*` daqui. Ver docs/plano-glacier-0.170.md.
+glacier-ui = { version = "0.170.1", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }

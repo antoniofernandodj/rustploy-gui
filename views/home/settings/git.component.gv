@@ -1,6 +1,7 @@
 // Git: contas conectadas + formulário de conexão
 component {
   resources {
+    link(rel = import, href = "../../components/tab_button.component.gv", as = TabButton)
     component(name = SemContasGit) {
       text(t("settings_git.no_git_account_connected_yet"), class = u-muted)
     }
@@ -27,9 +28,8 @@ component {
 
             button(
               t("common.remove"),
-              class = "btn btn--danger",
-              on_click = git_provider_delete(@p.id),
-              disabled = @busy_git_provider_delete
+              class = [btn, btn--danger],
+              on_click = git_provider_delete(@p.id)
             )
           }
         }
@@ -39,20 +39,20 @@ component {
       // Tipo de provedor: Gitea ou GitHub. Troca a redirect URI (path por
       // provedor) e os textos de ajuda abaixo.
       field(
-        label = t("settings_git.connect_git_account"),
+        :label = t("settings_git.connect_git_account"),
         label_class = u-label-cap
       ) {
         scroll(class = tabs__scroll, direction = horizontal) {
           row(class = tabs__main) {
             TabButton(
-              label = t("settings_git.gitea"),
+              :label = t("settings_git.gitea"),
               current = @git_provider_kind,
               target = gitea,
               action = git_provider_kind:gitea,
             )
 
             TabButton(
-              label = t("settings_git.github"),
+              :label = t("settings_git.github"),
               current = @git_provider_kind,
               target = github,
               action = git_provider_kind:github,
@@ -70,44 +70,40 @@ component {
       button(
         t("settings_git.open_authorization_in_the_browser"),
         if = @git_provider_oauth_url != "",
-        class = "btn btn--primary",
-        on_click = open:git_provider_oauth_url
+        class = [btn, btn--primary],
+        on_click = open("git_provider_oauth_url")
       )
 
       form(
         error_prefix = error_,
         name = git_provider,
-        on_submit = git_provider_connect,
-        class = "form form--gap-10",
+        on_submit = git_provider_connect(),
+        class = [form, form--gap-10],
       ) {
         row(class = healthcheck__grid) {
           column(class = healthcheck__field) {
             field(
-              label = t("common.name"),
+              :label = t("common.name"),
               label_class = u-label-cap,
               error = @error_git_provider_name
             ) {
               input(
-                placeholder = t("settings_git.my_gitea"),
+                :placeholder = t("settings_git.my_gitea"),
                 class = field__input,
-                form_control = git_provider_name,
-                :value = git_provider_name,
-                on_change = field:git_provider_name,
+                ::value = @git_provider_name,
               )
             }
           }
 
           column(class = healthcheck__field) {
             field(
-              label = t("settings_git.base_url"),
+              :label = t("settings_git.base_url"),
               label_class = u-label-cap
             ) {
               input(
-                placeholder = t("settings_git.https_gitea_example_com"),
+                :placeholder = t("settings_git.https_gitea_example_com"),
                 class = field__input,
-                form_control = git_provider_base_url,
-                :value = git_provider_base_url,
-                on_change = field:git_provider_base_url,
+                ::value = @git_provider_base_url,
               )
             }
 
@@ -120,14 +116,14 @@ component {
         }
 
         field(
-          label = t("settings_git.method"),
+          :label = t("settings_git.method"),
           label_class = u-label-cap
         ) {
           scroll(class = tabs__scroll, direction = horizontal) {
             tabbar(
-              :value = git_provider_mode,
+              ::value = @git_provider_mode,
               active = @git_provider_mode,
-              :items = git_provider_modes,
+              ::items = @git_provider_modes,
               tab_class = tabs__tab,
               tab_active_class = "tabs__tab tabs__tab--active",
               padding = "9 16",
@@ -140,29 +136,25 @@ component {
         // OAuth2
         if @git_provider_mode != "pat" {
           field(
-            label = t("settings_git.client_id"),
+            :label = t("settings_git.client_id"),
             label_class = u-label-cap
           ) {
             input(
               placeholder = "",
               class = field__input,
-              form_control = git_provider_client_id,
-              :value = git_provider_client_id,
-              on_change = field:git_provider_client_id,
+              ::value = @git_provider_client_id,
             )
           }
 
           field(
-            label = t("settings_git.client_secret"),
+            :label = t("settings_git.client_secret"),
             label_class = u-label-cap
           ) {
             input(
               placeholder = "",
               secure = true,
               class = field__input,
-              form_control = git_provider_client_secret,
-              :value = git_provider_client_secret,
-              on_change = field:git_provider_client_secret,
+              ::value = @git_provider_client_secret,
             )
           }
 
@@ -174,10 +166,10 @@ component {
           // o valor num campo só de leitura, com o Copiar colado (inputgroup,
           // glacier-ui 0.164)
           inputgroup(
-            action = t("common.copy"),
+            :action = t("common.copy"),
             on_action = copy_ctx("git_provider_redirect")
           ) {
-            input(:value = git_provider_redirect, readonly = true)
+            input(::value = @git_provider_redirect, readonly = true)
           }
 
           text(
@@ -196,16 +188,14 @@ component {
         // PAT
         if @git_provider_mode == "pat" {
           field(
-            label = t("settings_git.personal_access_token"),
+            :label = t("settings_git.personal_access_token"),
             label_class = u-label-cap
           ) {
             input(
               placeholder = "",
               secure = true,
               class = field__input,
-              form_control = git_provider_personal_access_token,
-              :value = git_provider_personal_access_token,
-              on_change = field:git_provider_personal_access_token,
+              ::value = @git_provider_personal_access_token,
             )
           }
 
@@ -255,16 +245,14 @@ component {
         row(class = env__add) {
           button(
             t("settings_git.connect_account"),
-            class = "btn btn--primary",
-            type = submit,
-            disabled = @busy_git_provider_connect
+            class = [btn, btn--primary],
+            type = submit
           )
 
           button(
             t("settings_git.refresh_list"),
             class = tabs__tab,
-            on_click = git_provider_refresh,
-            disabled = @busy_git_provider_refresh
+            on_click = git_provider_refresh()
           )
         }
       }

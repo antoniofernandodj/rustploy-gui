@@ -9,9 +9,8 @@ component {
     row(class = env__add) {
       button(
         t("logs.execution_logs"),
-        class = "btn btn--primary",
-        on_click = open_logs_window,
-        disabled = @busy_open_logs_window
+        class = [btn, btn--primary],
+        on_click = open_logs_window()
       )
     }
 
@@ -26,23 +25,22 @@ component {
 
         button(
           t("logs.select_all"),
-          class = "btn btn--ghost btn--sm",
-          on_click = log_exec_toggle_all
+          class = [btn, btn--ghost, btn--sm],
+          on_click = log_exec_toggle_all()
         )
 
         button(
           "@log_selected_label",
-          class = "btn btn--danger btn--sm",
+          class = [btn, btn--danger, btn--sm],
           if = @log_selected_none == "true",
           disabled = true
         )
 
         button(
           "@log_selected_label",
-          class = "btn btn--danger btn--sm",
+          class = [btn, btn--danger, btn--sm],
           if = @log_selected_none != "true",
-          on_click = log_exec_delete_selected,
-          disabled = @busy_log_exec_delete_selected
+          on_click = log_exec_delete_selected()
         )
       }
 
@@ -52,12 +50,12 @@ component {
             row(class = kv-list__row) {
               button(
                 "@e.mark",
-                class = "btn btn--ghost btn--sm",
+                class = [btn, btn--ghost, btn--sm],
                 on_click = log_exec_toggle(@e.key)
               )
 
               column(class = u-fill, spacing = 2) {
-                text("@e.range", class = "kv-list__val kv-list__val--compact")
+                text("@e.range", class = [kv-list__val, kv-list__val--compact])
                 text("@e.summary", class = u-muted)
               }
 
@@ -70,16 +68,14 @@ component {
 
               button(
                 t("logs.view_logs"),
-                class = "btn btn--ghost btn--sm",
-                on_click = log_exec_open(@e.key),
-                disabled = @busy_log_exec_open
+                class = [btn, btn--ghost, btn--sm],
+                on_click = log_exec_open(@e.key)
               )
 
               button(
                 t("logs.delete"),
-                class = "btn btn--ghost btn--sm",
-                on_click = log_exec_delete(@e.key),
-                disabled = @busy_log_exec_delete
+                class = [btn, btn--ghost, btn--sm],
+                on_click = log_exec_delete(@e.key)
               )
             }
           }

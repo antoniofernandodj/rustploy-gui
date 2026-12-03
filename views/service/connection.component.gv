@@ -10,56 +10,56 @@ component {
   column(class = kv-list) {
     row(class = kv-list__row) {
       text(t("connection.container_port"), class = kv-list__key)
-      text("@service_port", class = "kv-list__val kv-list__val--compact")
+      text("@service_port", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
-        class = "btn btn--ghost btn--xs",
+        class = [btn, btn--ghost, btn--xs],
         on_click = copy_ctx("service_port")
       )
     }
 
     row(class = kv-list__row) {
       text(t("connection.host_port"), class = kv-list__key)
-      text("@service_host_port", class = "kv-list__val kv-list__val--compact")
+      text("@service_host_port", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
-        class = "btn btn--ghost btn--xs",
+        class = [btn, btn--ghost, btn--xs],
         on_click = copy_ctx("service_host_port")
       )
     }
 
     row(class = kv-list__row) {
       text(t("connection.domain"), class = kv-list__key)
-      text("@service_domain", class = "kv-list__val kv-list__val--compact")
+      text("@service_domain", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
-        class = "btn btn--ghost btn--xs",
+        class = [btn, btn--ghost, btn--xs],
         on_click = copy_ctx("service_domain")
       )
     }
 
     row(class = kv-list__row) {
       text(t("common.tls"), class = kv-list__key)
-      text("@service_tls", class = "kv-list__val kv-list__val--compact")
+      text("@service_tls", class = [kv-list__val, kv-list__val--compact])
     }
 
     row(class = kv-list__row) {
       text(t("connection.external_url"), class = kv-list__key)
       text(
         "@service_external_url_short",
-        class = "kv-list__val kv-list__val--compact"
+        class = [kv-list__val, kv-list__val--compact]
       )
       text(" ")
 
       button(
         t("common.copy"),
-        class = "btn btn--ghost btn--xs",
+        class = [btn, btn--ghost, btn--xs],
         on_click = copy_ctx("service_external_url")
       )
     }
@@ -68,36 +68,34 @@ component {
       text(t("connection.internal_url"), class = kv-list__key)
       text(
         "@service_internal_url_short",
-        class = "kv-list__val kv-list__val--compact"
+        class = [kv-list__val, kv-list__val--compact]
       )
       text(" ")
 
       button(
         t("common.copy"),
-        class = "btn btn--ghost btn--xs",
+        class = [btn, btn--ghost, btn--xs],
         on_click = copy_ctx("service_internal_url")
       )
     }
 
     row(class = kv-list__row, if = @service_can_share == "true") {
       text(t("connection.shared"), class = kv-list__key)
-      text("@service_shared", class = "kv-list__val kv-list__val--compact")
+      text("@service_shared", class = [kv-list__val, kv-list__val--compact])
 
       if @service_shared == "false" {
         button(
           t("connection.share"),
-          class = "btn btn--ghost btn--xs",
-          on_click = shared_enable,
-          disabled = @busy_shared_enable
+          class = [btn, btn--ghost, btn--xs],
+          on_click = shared_enable()
         )
       }
 
       if @service_shared == "true" {
         button(
           t("connection.turn_off"),
-          class = "btn btn--ghost btn--xs",
-          on_click = shared_disable,
-          disabled = @busy_shared_disable
+          class = [btn, btn--ghost, btn--xs],
+          on_click = shared_disable()
         )
       }
     }
@@ -106,7 +104,7 @@ component {
       text(t("connection.type"), class = kv-list__key)
       text(
         "@service_database_kind",
-        class = "kv-list__val kv-list__val--compact"
+        class = [kv-list__val, kv-list__val--compact]
       )
     }
 
@@ -121,9 +119,9 @@ component {
     each @service_containers as c (fallback = SemContainers) {
       row(class = kv-list__row) {
         rp-badge(color = @c.state_color, label = @c.state)
-        text("  ", class = "kv-list__val kv-list__val--compact")
-        text("@c.name", class = "kv-list__val kv-list__val--compact")
-        text("  ", class = "kv-list__val kv-list__val--compact")
+        text("  ", class = [kv-list__val, kv-list__val--compact])
+        text("@c.name", class = [kv-list__val, kv-list__val--compact])
+        text("  ", class = [kv-list__val, kv-list__val--compact])
         text("@c.id_short", class = u-muted)
       }
     }

@@ -11,7 +11,7 @@ component {
   textarea(
     class = env__editor,
     font = "JetBrains Mono",
-    :value = service_compose,
+    ::value = @service_compose,
     placeholder = l"""
       services:
         app:
@@ -30,24 +30,21 @@ component {
     row(class = route-editor__row) {
       select(
         class = form-select,
-        :options = compose_volume_options,
-        :value = compose_volume_choice,
-        on_change = field:compose_volume_choice,
-        placeholder = t("dados.existing_volume"),
+        ::options = @compose_volume_options,
+        ::value = @compose_volume_choice,
+        :placeholder = t("dados.existing_volume"),
         label_field = label,
         value_field = name,
       )
       button(
         t("common.cancel"),
-        class = "btn btn--ghost btn--sm",
-        on_click = compose_volume_cancel,
-        disabled = @busy_compose_volume_cancel
+        class = [btn, btn--ghost, btn--sm],
+        on_click = compose_volume_cancel()
       )
       button(
         t("general_compose.insert"),
-        class = "btn btn--primary btn--sm",
-        on_click = compose_volume_insert,
-        disabled = @busy_compose_volume_insert
+        class = [btn, btn--primary, btn--sm],
+        on_click = compose_volume_insert()
       )
     }
   }
@@ -55,23 +52,20 @@ component {
   row(class = env__add) {
     button(
       t("general_compose.use_existing_volume"),
-      class = "btn btn--ghost",
-      on_click = compose_volume_pick,
-      disabled = @busy_compose_volume_pick
+      class = [btn, btn--ghost],
+      on_click = compose_volume_pick()
     )
 
     button(
       t("general_compose.save_compose"),
-      class = "btn btn--primary",
-      on_click = compose_save,
-      disabled = @busy_compose_save
+      class = [btn, btn--primary],
+      on_click = compose_save()
     )
 
     button(
       t("common.cancel"),
-      class = "btn btn--ghost",
-      on_click = compose_cancel,
-      disabled = @busy_compose_cancel
+      class = [btn, btn--ghost],
+      on_click = compose_cancel()
     )
 
     text("@service_action_message", class = u-muted)

@@ -17,8 +17,8 @@ export type StreamHandle = {
     send: (self: StreamHandle, text: string) -> any,
 }
 
--- Contexto global do motor: chave→valor string (o motor coage tudo p/ string).
-declare ctx: { [string]: string }
+-- O `ctx` é declarado em `ctx.d.luau`, gerado por `glacier check --tipos` com o
+-- tipo de cada chave (não declare outro aqui: dois `declare ctx` são erro).
 
 -- Valor do on_change/on_toggle/ação-com-sufixo (nil quando a ação não traz
 -- valor).

@@ -3,6 +3,8 @@
 // Compose / Template).
 component {
   resources {
+    link(rel = import, href = "components/picker_row.component.gv", as = PickerRow)
+    link(rel = import, href = "components/template_row.component.gv", as = TemplateRow)
     component(name = SemTemplates) {
       text(t("new_service.no_template_found"), class = u-muted)
     }
@@ -25,15 +27,13 @@ component {
       row(class = env__add) {
         button(
           t("common.back"),
-          class = "btn btn--ghost",
-          on_click = new_service_back,
-          disabled = @busy_new_service_back
+          class = [btn, btn--ghost],
+          on_click = new_service_back()
         )
         button(
           t("common.cancel"),
-          class = "btn btn--ghost",
-          on_click = new_service_cancel,
-          disabled = @busy_new_service_cancel
+          class = [btn, btn--ghost],
+          on_click = new_service_cancel()
         )
       }
     }
@@ -50,51 +50,51 @@ component {
 
         column(class = kv-list) {
           PickerRow(
-            title = t("new_service.application"),
-            subtitle = t("new_service.web_app_via_git_or"),
-            button_label = t("common.select"),
+            :title = t("new_service.application"),
+            :subtitle = t("new_service.web_app_via_git_or"),
+            :button_label = t("common.select"),
             action = new_service_kind:application,
           )
 
           PickerRow(
-            title = t("new_service.database"),
-            subtitle = t("new_service.managed_database"),
-            button_label = t("common.select"),
+            :title = t("new_service.database"),
+            :subtitle = t("new_service.managed_database"),
+            :button_label = t("common.select"),
             action = new_service_kind:database,
           )
 
           PickerRow(
-            title = t("new_service.broker"),
-            subtitle = t("new_service.messaging_kafka_rabbitmq_nats"),
-            button_label = t("common.select"),
+            :title = t("new_service.broker"),
+            :subtitle = t("new_service.messaging_kafka_rabbitmq_nats"),
+            :button_label = t("common.select"),
             action = new_service_kind:broker,
           )
 
           PickerRow(
-            title = t("new_service.storage"),
-            subtitle = t("new_service.s3_compatible_rustfs_minio"),
-            button_label = t("common.select"),
+            :title = t("new_service.storage"),
+            :subtitle = t("new_service.s3_compatible_rustfs_minio"),
+            :button_label = t("common.select"),
             action = new_service_kind:storage,
           )
 
           PickerRow(
-            title = t("common.compose"),
-            subtitle = t("new_service.docker_compose_stack"),
-            button_label = t("common.select"),
+            :title = t("common.compose"),
+            :subtitle = t("new_service.docker_compose_stack"),
+            :button_label = t("common.select"),
             action = new_service_kind:compose,
           )
 
           PickerRow(
-            title = t("new_service.template"),
-            subtitle = t("new_service.from_a_preset"),
-            button_label = t("common.select"),
+            :title = t("new_service.template"),
+            :subtitle = t("new_service.from_a_preset"),
+            :button_label = t("common.select"),
             action = new_service_kind:template,
           )
 
           PickerRow(
-            title = t("new_service.import"),
-            subtitle = t("new_service.recreate_a_service_exported_from"),
-            button_label = t("common.select"),
+            :title = t("new_service.import"),
+            :subtitle = t("new_service.recreate_a_service_exported_from"),
+            :button_label = t("common.select"),
             action = new_service_kind:import,
           )
         }
@@ -130,21 +130,19 @@ component {
             )
             button(
               t("new_service.change_package"),
-              class = "btn btn--ghost",
-              on_click = import_clear,
-              disabled = @busy_import_clear
+              class = [btn, btn--ghost],
+              on_click = import_clear()
             )
           }
 
           field(
-            label = t("new_service.new_service_name"),
+            :label = t("new_service.new_service_name"),
             label_class = u-label-cap
           ) {
             input(
               class = field__input,
-              :value = import_name,
-              on_change = field:import_name,
-              placeholder = t("new_service.name")
+              ::value = @import_name,
+              :placeholder = t("new_service.name")
             )
           }
 
@@ -172,7 +170,7 @@ component {
             textarea(
               class = env__editor,
               font = "JetBrains Mono",
-              :value = import_service_text
+              ::value = @import_service_text
             )
           }
 
@@ -185,7 +183,7 @@ component {
             textarea(
               class = env__editor,
               font = "JetBrains Mono",
-              :value = import_project_text
+              ::value = @import_project_text
             )
           }
 
@@ -201,7 +199,7 @@ component {
             textarea(
               class = env__editor,
               font = "JetBrains Mono",
-              :value = import_secret_text
+              ::value = @import_secret_text
             )
           }
 
@@ -218,9 +216,8 @@ component {
               each @import_providers as p {
                 button(
                   "@p.mark  @p.label",
-                  class = "btn btn--ghost",
-                  on_click = import_use_provider(@p.id),
-                  disabled = @busy_import_use_provider
+                  class = [btn, btn--ghost],
+                  on_click = import_use_provider(@p.id)
                 )
               }
             }
@@ -243,9 +240,8 @@ component {
                   if @v.can_choose == "true" {
                     button(
                       "@v.choice",
-                      class = "btn btn--ghost",
-                      on_click = import_choice(@v.key),
-                      disabled = @busy_import_choice
+                      class = [btn, btn--ghost],
+                      on_click = import_choice(@v.key)
                     )
                   } else {
                     text(
@@ -259,37 +255,34 @@ component {
           }
 
           checkbox(
-            :checked = import_drop_domains,
-            on_toggle = field:import_drop_domains,
-            label = t("new_service.do_not_bring_the_domains"),
+            ::checked = @import_drop_domains,
+            on_toggle = field("import_drop_domains"),
+            :label = t("new_service.do_not_bring_the_domains"),
           )
 
           checkbox(
-            :checked = import_deploy,
-            on_toggle = field:import_deploy,
-            label = t("new_service.deploy_right_after_creating"),
+            ::checked = @import_deploy,
+            on_toggle = field("import_deploy"),
+            :label = t("new_service.deploy_right_after_creating"),
           )
 
           row(class = env__add) {
             button(
               t("new_service.create_service"),
-              class = "btn btn--primary",
-              on_click = import_create,
-              disabled = @busy_import_create
+              class = [btn, btn--primary],
+              on_click = import_create()
             )
             button(
               t("new_service.refresh_analysis"),
-              class = "btn btn--blue btn--wide",
-              on_click = import_analyze,
-              disabled = @busy_import_analyze
+              class = [btn, btn--blue, btn--wide],
+              on_click = import_analyze()
             )
           }
         } else {
           button(
             t("new_service.choose_file"),
-            class = "btn btn--blue btn--wide",
-            on_click = import_pick_file,
-            disabled = @busy_import_pick_file
+            class = [btn, btn--blue, btn--wide],
+            on_click = import_pick_file()
           )
 
           text(
@@ -299,7 +292,7 @@ component {
           textarea(
             class = env__editor,
             font = "JetBrains Mono",
-            :value = import_text,
+            ::value = @import_text,
             placeholder = l"""
               apiVersion: rustploy/v1
               kind: Service
@@ -309,9 +302,8 @@ component {
 
           button(
             t("new_service.analyze"),
-            class = "btn btn--primary",
-            on_click = import_analyze,
-            disabled = @busy_import_analyze
+            class = [btn, btn--primary],
+            on_click = import_analyze()
           )
         }
       }
@@ -327,7 +319,7 @@ component {
             each = @new_service_databases as d,
             title = @d.label,
             subtitle = @d.image,
-            button_label = t("common.select"),
+            :button_label = t("common.select"),
             action = new_service_database:@d.id,
           )
         }
@@ -344,7 +336,7 @@ component {
             each = @new_service_brokers as b,
             title = @b.label,
             subtitle = @b.image,
-            button_label = t("common.select"),
+            :button_label = t("common.select"),
             action = new_service_broker:@b.id,
           )
         }
@@ -361,7 +353,7 @@ component {
             each = @new_service_storages as st,
             title = @st.label,
             subtitle = @st.image,
-            button_label = t("common.select"),
+            :button_label = t("common.select"),
             action = new_service_storage:@st.id,
           )
         }
@@ -373,35 +365,31 @@ component {
       form(
         error_prefix = error_,
         name = new_service_app,
-        on_submit = new_service_create,
+        on_submit = new_service_create(),
         class = form
       ) {
         column(class = form-panel) {
           text(t("new_service.new_application"), class = u-label-cap)
           field(
-            label = t("common.name"),
+            :label = t("common.name"),
             label_class = u-label-cap,
             error = @error_new_service_name
           ) {
             input(
-              placeholder = t("new_service.my_app"),
+              :placeholder = t("new_service.my_app"),
               class = field__input,
-              form_control = new_service_name,
-              :value = new_service_name,
-              on_change = field:new_service_name,
+              ::value = @new_service_name,
             )
           }
 
           field(
-            label = t("new_service.app_name_optional_used_in"),
+            :label = t("new_service.app_name_optional_used_in"),
             label_class = u-label-cap
           ) {
             input(
-              placeholder = t("common.optional"),
+              :placeholder = t("common.optional"),
               class = field__input,
-              form_control = new_service_app_name,
-              :value = new_service_app_name,
-              on_change = field:new_service_app_name,
+              ::value = @new_service_app_name,
             )
           }
 
@@ -413,9 +401,8 @@ component {
           row(class = env__add) {
             button(
               t("new_service.create_application"),
-              class = "btn btn--primary",
-              type = submit,
-              disabled = @busy_new_service_create
+              class = [btn, btn--primary],
+              type = submit
             )
           }
         }
@@ -427,35 +414,31 @@ component {
       form(
         error_prefix = error_,
         name = new_service_compose,
-        on_submit = new_service_create,
+        on_submit = new_service_create(),
         class = form
       ) {
         column(class = form-panel) {
           text(t("new_service.new_compose_stack"), class = u-label-cap)
           field(
-            label = t("common.name"),
+            :label = t("common.name"),
             label_class = u-label-cap,
             error = @error_new_service_name
           ) {
             input(
-              placeholder = t("new_service.my_stack"),
+              :placeholder = t("new_service.my_stack"),
               class = field__input,
-              form_control = new_service_name,
-              :value = new_service_name,
-              on_change = field:new_service_name,
+              ::value = @new_service_name,
             )
           }
 
           field(
-            label = t("new_service.app_name_optional_used_in"),
+            :label = t("new_service.app_name_optional_used_in"),
             label_class = u-label-cap
           ) {
             input(
-              placeholder = t("common.optional"),
+              :placeholder = t("common.optional"),
               class = field__input,
-              form_control = new_service_app_name,
-              :value = new_service_app_name,
-              on_change = field:new_service_app_name,
+              ::value = @new_service_app_name,
             )
           }
 
@@ -467,9 +450,8 @@ component {
           row(class = env__add) {
             button(
               t("new_service.create_compose_stack"),
-              class = "btn btn--primary",
-              type = submit,
-              disabled = @busy_new_service_create
+              class = [btn, btn--primary],
+              type = submit
             )
           }
         }
@@ -482,7 +464,7 @@ component {
         form(
           error_prefix = error_,
           name = new_service_database,
-          on_submit = new_service_create,
+          on_submit = new_service_create(),
           class = form
         ) {
           column(class = form-panel) {
@@ -491,45 +473,39 @@ component {
               class = u-label-cap
             )
             field(
-              label = t("common.name"),
+              :label = t("common.name"),
               label_class = u-label-cap,
               error = @error_new_service_name
             ) {
               input(
-                placeholder = t("new_service.my_database"),
+                :placeholder = t("new_service.my_database"),
                 class = field__input,
-                form_control = new_service_name,
-                :value = new_service_name,
-                on_change = field:new_service_name,
+                ::value = @new_service_name,
               )
             }
 
             if @new_service_database_has_dbname == "true" {
               field(
-                label = t("new_service.database_name"),
+                :label = t("new_service.database_name"),
                 label_class = u-label-cap
               ) {
                 input(
-                  placeholder = t("new_service.app"),
+                  :placeholder = t("new_service.app"),
                   class = field__input,
-                  form_control = new_service_database_name,
-                  :value = new_service_database_name,
-                  on_change = field:new_service_database_name,
+                  ::value = @new_service_database_name,
                 )
               }
             }
 
             if @new_service_database_has_user == "true" {
               field(
-                label = t("new_service.user"),
+                :label = t("new_service.user"),
                 label_class = u-label-cap
               ) {
                 input(
-                  placeholder = t("new_service.user_2"),
+                  :placeholder = t("new_service.user_2"),
                   class = field__input,
-                  form_control = new_service_database_user,
-                  :value = new_service_database_user,
-                  on_change = field:new_service_database_user,
+                  ::value = @new_service_database_user,
                 )
               }
             }
@@ -538,45 +514,41 @@ component {
             // (igual à webui).
             if @new_service_database_has_password == "true" {
               field(
-                label = t("new_service.password_generated_you_can_change"),
+                :label = t("new_service.password_generated_you_can_change"),
                 label_class = u-label-cap
               ) {
                 input(
-                  placeholder = t("new_service.empty_redis_no_password"),
+                  :placeholder = t("new_service.empty_redis_no_password"),
                   class = field__input,
-                  form_control = new_service_database_password,
-                  :value = new_service_database_password,
-                  on_change = field:new_service_database_password,
+                  ::value = @new_service_database_password,
                 )
               }
             }
 
             if @new_service_database_has_rootpw == "true" {
               field(
-                label = t("new_service.root_password_generated_you_can"),
+                :label = t("new_service.root_password_generated_you_can"),
                 label_class = u-label-cap
               ) {
                 input(
                   placeholder = "",
                   class = field__input,
-                  form_control = new_service_database_root_password,
-                  :value = new_service_database_root_password,
-                  on_change = field:new_service_database_root_password,
+                  ::value = @new_service_database_root_password,
                 )
               }
             }
 
             checkbox(
-              label = t("new_service.use_replica_sets"),
+              :label = t("new_service.use_replica_sets"),
               if = @new_service_database_has_replica == "true",
-              :checked = new_service_use_replica,
-              on_toggle = field:new_service_use_replica,
+              ::checked = @new_service_use_replica,
+              on_toggle = field("new_service_use_replica"),
             )
 
             checkbox(
-              label = t("new_service.generate_an_external_connection_url"),
-              :checked = new_service_expose_external,
-              on_toggle = field:new_service_expose_external,
+              :label = t("new_service.generate_an_external_connection_url"),
+              ::checked = @new_service_expose_external,
+              on_toggle = field("new_service_expose_external"),
             )
 
             text(
@@ -590,16 +562,15 @@ component {
             row(class = kv-list__row) {
               text(
                 "@new_service_image",
-                class = "kv-list__val kv-list__val--compact"
+                class = [kv-list__val, kv-list__val--compact]
               )
             }
 
             row(class = env__add) {
               button(
                 t("new_service.create", new_service_database_label = new_service_database_label),
-                class = "btn btn--primary",
-                type = submit,
-                disabled = @busy_new_service_create
+                class = [btn, btn--primary],
+                type = submit
               )
             }
           }
@@ -612,24 +583,24 @@ component {
       column(class = env) {
         column(class = healthcheck__field) {
           field(
-            label = t("new_service.search"),
+            :label = t("new_service.search"),
             label_class = u-label-cap
           ) {
             input(
-              placeholder = t("new_service.search_templates"),
+              :placeholder = t("new_service.search_templates"),
               class = field__input,
-              :value = new_service_template_search,
-              on_change = new_service_template_search,
+              ::value = @new_service_template_search,
+              on_change = new_service_template_search(),
             )
           }
         }
 
         scrollable(direction = vertical, class = u-fill-all) {
           column(class = kv-list) {
-            each @new_service_templates as t (fallback = SemTemplates) {
+            each @new_service_templates as modelo (fallback = SemTemplates) {
               TemplateRow(
-                spread = @t,
-                action = new_service_pick_template:@t.id
+                spread = @modelo,
+                action = new_service_pick_template:@modelo.id
               )
             }
           }
@@ -643,7 +614,7 @@ component {
         form(
           error_prefix = error_,
           name = new_service_template,
-          on_submit = new_service_create,
+          on_submit = new_service_create(),
           class = form
         ) {
           column(class = form-panel) {
@@ -652,15 +623,13 @@ component {
               class = u-label-cap
             )
             field(
-              label = t("common.service_name"),
+              :label = t("common.service_name"),
               label_class = u-label-cap
             ) {
               input(
                 placeholder = @new_service_template_name,
                 class = field__input,
-                form_control = new_service_name,
-                :value = new_service_name,
-                on_change = field:new_service_name,
+                ::value = @new_service_name,
               )
             }
 
@@ -671,7 +640,7 @@ component {
                     placeholder = @v.placeholder,
                     class = field__input,
                     :value = new_service_template_value_@v.idx,
-                    on_change = field:new_service_template_value_@v.idx,
+                    on_change = field("new_service_template_value_@v.idx"),
                   )
                 }
               }
@@ -680,9 +649,8 @@ component {
             row(class = env__add) {
               button(
                 t("new_service.create_2", new_service_template_name = new_service_template_name),
-                class = "btn btn--primary",
-                type = submit,
-                disabled = @busy_new_service_create
+                class = [btn, btn--primary],
+                type = submit
               )
             }
           }

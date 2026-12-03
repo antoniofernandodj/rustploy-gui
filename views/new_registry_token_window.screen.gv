@@ -1,6 +1,6 @@
 // Janela "Novo token do registry": motor Glacier próprio, aberto por
 // open_window a partir do app principal.
-screen(title = t("new_registry_token_window.new_token_rustploy")) {
+screen(:title = t("new_registry_token_window.new_token_rustploy")) {
   resources {
 
     style """
@@ -20,7 +20,7 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
 
   column(class = dialog__screen) {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window:drag) {
+      row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)
         text(
           t("new_registry_token_window.new_token_rustploy"),
@@ -31,12 +31,12 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
       button(
         "—",
         class = titlebar__btn,
-        on_click = window:minimize
+        on_click = window.minimize()
       )
       button(
         "✕",
-        class = "titlebar__btn titlebar__btn--close",
-        on_click = window:close
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = window.close()
       )
     }
 
@@ -57,29 +57,29 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
           form(
             error_prefix = error_,
             name = new_registry_token_form,
-            on_submit = new_registry_token_create,
-            on_validation_error = new_registry_token_show_validation_errors,
-            class = "form form--gap-10",
+            on_submit = new_registry_token_create(),
+            on_validation_error = new_registry_token_show_validation_errors(),
+            class = [form, form--gap-10],
           ) {
             field(
-              label = t("common.name"),
+              :label = t("common.name"),
               error = @error_new_registry_token_name
             ) {
               input(
                 class = dialog__input,
                 form_control = new_registry_token_name,
                 rules = required,
-                msg = t("common.enter_a_name"),
-                placeholder = t("new_registry_token_window.e_g_ci_deploy"),
+                :msg = t("common.enter_a_name"),
+                :placeholder = t("new_registry_token_window.e_g_ci_deploy"),
               )
             }
 
-            field(label = t("common.scope"), label_class = u-label-cap) {
+            field(:label = t("common.scope"), label_class = u-label-cap) {
               scroll(class = tabs__scroll, direction = horizontal) {
                 tabbar(
-                  :value = new_registry_token_scope,
+                  ::value = @new_registry_token_scope,
                   active = @new_registry_token_scope,
-                  :items = new_registry_token_scopes,
+                  ::items = @new_registry_token_scopes,
                   tab_class = tabs__tab,
                   tab_active_class = "tabs__tab tabs__tab--active",
                   padding = "9 16",
@@ -107,15 +107,14 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
 
               button(
                 t("common.cancel"),
-                class = "btn btn--ghost",
-                on_click = window:close
+                class = [btn, btn--ghost],
+                on_click = window.close()
               )
 
               button(
                 t("new_registry_token_window.create_token"),
                 type = submit,
-                disabled = @busy_new_registry_token_create,
-                class = "btn btn--primary"
+                class = [btn, btn--primary]
               )
             }
           }
@@ -141,14 +140,14 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
 
           column(class = dialog__secret) {
             field(
-              label = t("new_registry_token_window.docker_login_command")
+              :label = t("new_registry_token_window.docker_login_command")
             ) {
               inputgroup(
-                action = t("common.copy"),
+                :action = t("common.copy"),
                 on_action = copy_ctx("new_registry_token_login_command")
               ) {
                 input(
-                  :value = new_registry_token_login_command,
+                  ::value = @new_registry_token_login_command,
                   readonly = true
                 )
               }
@@ -159,8 +158,8 @@ screen(title = t("new_registry_token_window.new_token_rustploy")) {
             column(class = u-fill)
             button(
               t("common.close"),
-              class = "btn btn--primary",
-              on_click = window:close
+              class = [btn, btn--primary],
+              on_click = window.close()
             )
           }
         }

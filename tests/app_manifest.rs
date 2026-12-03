@@ -65,7 +65,7 @@ fn new_project_form_window_renders() {
             .form
             .as_ref()
             .and_then(|f| f.form_error_action.as_deref()),
-        Some("new_project_show_validation_errors"),
+        Some("new_project_show_validation_errors()"),
         "o on_validation_error do <form> deve chegar no campo (form_error_action)"
     );
 }

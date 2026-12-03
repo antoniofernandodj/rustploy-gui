@@ -19,30 +19,27 @@ component {
         text("@environment_destroy_hint", class = u-muted)
         row(class = route-editor__row) {
           input(
-            :value = environment_destroy_typed,
-            on_change = field:environment_destroy_typed,
+            ::value = @environment_destroy_typed,
             placeholder = "@environment_destroy_name",
             class = form-input,
           )
         }
         checkbox(
-          :checked = environment_destroy_volumes,
-          on_toggle = field:environment_destroy_volumes,
-          label = t("project_environments.also_delete_the_data"),
+          ::checked = @environment_destroy_volumes,
+          on_toggle = field("environment_destroy_volumes"),
+          :label = t("project_environments.also_delete_the_data"),
         )
         row(class = route-editor__row) {
           column(class = u-fill)
           button(
             t("common.cancel"),
-            class = "btn btn--ghost btn--sm",
-            on_click = environment_destroy_cancel,
-            disabled = @busy_environment_destroy_cancel
+            class = [btn, btn--ghost, btn--sm],
+            on_click = environment_destroy_cancel()
           )
           button(
             t("project_environments.destroy_environment"),
-            class = "btn btn--danger btn--sm",
-            on_click = environment_destroy_confirm,
-            disabled = @busy_environment_destroy_confirm
+            class = [btn, btn--danger, btn--sm],
+            on_click = environment_destroy_confirm()
           )
         }
       }
@@ -58,16 +55,15 @@ component {
 
         row(class = env__add) {
           input(
-            :value = environment_new_name,
-            on_change = environment_name_change,
-            placeholder = t("project_environments.environment_name"),
+            ::value = @environment_new_name,
+            on_change = environment_name_change(),
+            :placeholder = t("project_environments.environment_name"),
             class = u-fill,
           )
           button(
             t("project_environments.create_environment"),
-            class = "btn btn--primary btn--sm",
-            on_click = environment_create,
-            disabled = @busy_environment_create
+            class = [btn, btn--primary, btn--sm],
+            on_click = environment_create()
           )
         }
 
@@ -75,18 +71,16 @@ component {
           each @environment_list as e (fallback = SemAmbientes) {
             row(class = kv-list__row) {
               text("@e.name", class = env__key)
-              text("@e.project_name", class = "u-muted u-fill")
+              text("@e.project_name", class = [u-muted, u-fill])
               button(
                 t("common.open"),
-                class = "btn btn--ghost btn--xs",
-                on_click = environment_open(@e.project_id),
-                disabled = @busy_environment_open
+                class = [btn, btn--ghost, btn--xs],
+                on_click = environment_open(@e.project_id)
               )
               button(
                 t("project_environments.destroy"),
-                class = "btn btn--danger btn--xs",
-                on_click = environment_destroy_ask(@e.project_id),
-                disabled = @busy_environment_destroy_ask
+                class = [btn, btn--danger, btn--xs],
+                on_click = environment_destroy_ask(@e.project_id)
               )
             }
           }
@@ -98,24 +92,21 @@ component {
         class = environments__block,
       ) {
         row(class = env__head) {
-          text("@environment_compare_title", class = "u-muted u-fill")
+          text("@environment_compare_title", class = [u-muted, u-fill])
           button(
             t("project_environments.open_the_origin"),
-            class = "btn btn--ghost btn--xs",
-            on_click = environment_open_origin,
-            disabled = @busy_environment_open_origin
+            class = [btn, btn--ghost, btn--xs],
+            on_click = environment_open_origin()
           )
           button(
             t("project_environments.refresh"),
-            class = "btn btn--ghost btn--xs",
-            on_click = environment_refresh,
-            disabled = @busy_environment_refresh
+            class = [btn, btn--ghost, btn--xs],
+            on_click = environment_refresh()
           )
           button(
             t("project_environments.destroy_environment"),
-            class = "btn btn--danger btn--xs",
-            on_click = environment_destroy_here,
-            disabled = @busy_environment_destroy_here
+            class = [btn, btn--danger, btn--xs],
+            on_click = environment_destroy_here()
           )
         }
 
@@ -147,16 +138,14 @@ component {
               button(
                 t("project_environments.promote_to_the_origin"),
                 if = @p.can_promote == "1",
-                class = "btn btn--ghost btn--xs",
-                on_click = environment_promote_to_origin(@p.index),
-                disabled = @busy_environment_promote_to_origin
+                class = [btn, btn--ghost, btn--xs],
+                on_click = environment_promote_to_origin(@p.index)
               )
               button(
                 t("project_environments.bring_from_the_origin"),
                 if = @p.can_bring == "1",
-                class = "btn btn--ghost btn--xs",
-                on_click = environment_bring_from_origin(@p.index),
-                disabled = @busy_environment_bring_from_origin
+                class = [btn, btn--ghost, btn--xs],
+                on_click = environment_bring_from_origin(@p.index)
               )
             }
           }

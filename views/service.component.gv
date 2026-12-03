@@ -3,6 +3,7 @@
 // Advanced.
 component {
   resources {
+    link(rel = import, href = "components/tab_button.component.gv", as = TabButton)
     link(rel = import, href = "service/logs.component.gv", as = ServiceLogsTab)
     link(
       rel = import,
@@ -55,7 +56,7 @@ component {
       as = ServiceAdvancedTab
     )
 
-    style """
+    style(global = true) """
       /* Cabeçalho + ações */
       .service__head      { width: fill; align_y: start; }
       .service__title-row { width: fill; spacing: 14; align_y: center; }
@@ -194,18 +195,17 @@ component {
         row(class = service__title-row) {
           button(
             "‹ @service_project",
-            class = "btn btn--ghost",
-            on_click = open_project(@service_project_id),
-            disabled = @busy_open_project
+            class = [btn, btn--ghost],
+            on_click = open_project(@service_project_id)
           )
 
           // Título = input sem borda: edita o nome in loco, sem botão (grava
           // com debounce em service_title_change).
           input(
             class = "service__title-input",
-            :value = edit_service_name,
-            on_change = service_title_change,
-            placeholder = t("general.service_name"),
+            ::value = @edit_service_name,
+            on_change = service_title_change(),
+            :placeholder = t("general.service_name"),
           )
         }
 
@@ -239,10 +239,10 @@ component {
         // campo borderless de 3 linhas que grava sozinho (service_description_change).
         textarea(
           class = service__description,
-          :value = service_description,
-          on_change = service_description_change,
-          placeholder = t("service.description_placeholder"),
-          tooltip = t("service.description_note"),
+          ::value = @service_description,
+          on_change = service_description_change(),
+          :placeholder = t("service.description_placeholder"),
+          :tooltip = t("service.description_note"),
         )
 
         text(
@@ -266,86 +266,74 @@ component {
 
         // As ações num split button (glacier-ui 0.164; pintado pela `.btn`
         // desde a 0.166): Deploy à esquerda, o resto no "▾"; o Stop fica fora
-        // do menu, à mão e em vermelho. Os `disabled = @busy_*` valem nos
-        // itens também (glacier-ui 0.165).
-        row(class = "service__actions service__actions--compact") {
+        // do menu, à mão e em vermelho. O botão ocupado do motor vale nos
+        // itens também.
+        row(class = [service__actions, service__actions--compact]) {
           dropdownbutton(
             label = "▶",
-            on_click = service_deploy,
-            disabled = @busy_service_deploy,
+            on_click = service_deploy(),
             button_class = "btn btn--primary",
-            tooltip = t("service.deploy"),
+            :tooltip = t("service.deploy"),
           ) {
             menuitem(
-              label = t("service.reload"),
-              on_click = service_reload,
-              disabled = @busy_service_reload
+              :label = t("service.reload"),
+              on_click = service_reload()
             )
             menuitem(
-              label = t("service.rebuild"),
-              on_click = service_rebuild,
-              disabled = @busy_service_rebuild
+              :label = t("service.rebuild"),
+              on_click = service_rebuild()
             )
             menuitem(
-              label = t("service.warm"),
-              on_click = service_warm,
-              disabled = @busy_service_warm,
+              :label = t("service.warm"),
+              on_click = service_warm(),
               if = @service_warm_visible == "true",
             )
             menuseparator
             menuitem(
-              label = t("service.export_service"),
-              on_click = open_export_window,
-              disabled = @busy_open_export_window
+              :label = t("service.export_service"),
+              on_click = open_export_window()
             )
           }
 
           button(
             "■",
-            class = "btn btn--danger",
-            on_click = service_stop,
-            disabled = @busy_service_stop,
-            tooltip = t("service.stop")
+            class = [btn, btn--danger],
+            on_click = service_stop(),
+            :tooltip = t("service.stop")
           )
         }
       }
 
-      row(class = "service__actions service__actions--full") {
+      row(class = [service__actions, service__actions--full]) {
         dropdownbutton(
-          label = t("service.deploy"),
-          on_click = service_deploy,
-          disabled = @busy_service_deploy,
+          :label = t("service.deploy"),
+          on_click = service_deploy(),
           button_class = "btn btn--primary",
         ) {
           menuitem(
-            label = t("service.reload"),
-            on_click = service_reload,
-            disabled = @busy_service_reload
+            :label = t("service.reload"),
+            on_click = service_reload()
           )
           menuitem(
-            label = t("service.rebuild"),
-            on_click = service_rebuild,
-            disabled = @busy_service_rebuild
+            :label = t("service.rebuild"),
+            on_click = service_rebuild()
           )
           menuitem(
-            label = t("service.warm"),
-            on_click = service_warm,
-            disabled = @busy_service_warm,
+            :label = t("service.warm"),
+            on_click = service_warm(),
             if = @service_warm_visible == "true",
           )
           menuseparator
           menuitem(
-            label = t("service.export_service"),
-            on_click = open_export_window,
-            disabled = @busy_open_export_window
+            :label = t("service.export_service"),
+            on_click = open_export_window()
           )
         }
 
         button(
           t("service.stop"),
-          class = "btn btn--danger",
-          on_click = service_stop,
-          disabled = @busy_service_stop
+          class = [btn, btn--danger],
+          on_click = service_stop()
         )
       }
     }
@@ -354,35 +342,35 @@ component {
     scroll(class = tabs__scroll, direction = horizontal) {
       row(class = tabs__main) {
         TabButton(
-          label = t("service.general"),
+          :label = t("service.general"),
           current = @tab,
           target = general,
           action = tab:general,
         )
 
         TabButton(
-          label = t("service.connection"),
+          :label = t("service.connection"),
           current = @tab,
           target = connection,
           action = tab:connection,
         )
 
         TabButton(
-          label = t("service.environment"),
+          :label = t("service.environment"),
           current = @tab,
           target = environment,
           action = tab:environment,
         )
 
         TabButton(
-          label = t("service.domains"),
+          :label = t("service.domains"),
           current = @tab,
           target = domains,
           action = tab:domains,
         )
 
         TabButton(
-          label = t("common.deployments"),
+          :label = t("common.deployments"),
           current = @tab,
           target = deployments,
           action = tab:deployments,
@@ -390,7 +378,7 @@ component {
 
         if @service_databases_tab == "true" {
           TabButton(
-            label = t("service.databases"),
+            :label = t("service.databases"),
             current = @tab,
             target = databases,
             action = tab:databases,
@@ -399,7 +387,7 @@ component {
 
         if @service_can_migrate == "true" {
           TabButton(
-            label = t("common.migrate"),
+            :label = t("common.migrate"),
             current = @tab,
             target = migrar,
             action = tab:migrar,
@@ -407,28 +395,28 @@ component {
         }
 
         TabButton(
-          label = t("dados.tab"),
+          :label = t("dados.tab"),
           current = @tab,
           target = dados,
           action = tab:dados,
         )
 
         TabButton(
-          label = t("service.healthcheck"),
+          :label = t("service.healthcheck"),
           current = @tab,
           target = healthcheck,
           action = tab:healthcheck,
         )
 
         TabButton(
-          label = t("service.logs"),
+          :label = t("service.logs"),
           current = @tab,
           target = logs,
           action = tab:logs,
         )
 
         TabButton(
-          label = t("service.advanced"),
+          :label = t("service.advanced"),
           current = @tab,
           target = advanced,
           action = tab:advanced,
@@ -472,7 +460,7 @@ component {
           text("@services_label", class = kv-list__val)
         }
 
-        column(class = "aside-panel aside-panel--fill") {
+        column(class = [aside-panel, aside-panel--fill]) {
           text(t("service.logs_2"), class = u-label-cap)
 
           text(
@@ -484,8 +472,7 @@ component {
             button(
               t("service.runtime_logs"),
               class = tabs__tab,
-              on_click = open_logs_window,
-              disabled = @busy_open_logs_window
+              on_click = open_logs_window()
             )
           }
         }

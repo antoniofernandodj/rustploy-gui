@@ -1,6 +1,7 @@
 // Deployments
 component {
   resources {
+    link(rel = import, href = "../components/state_cell.component.gv", as = StateCell)
     component(name = SemDeploysDoServico) {
       text(t("deployments.no_deploy_yet"), class = u-muted)
     }
@@ -19,18 +20,17 @@ component {
         // a URL inteira num campo só de leitura (rola dentro dele), com o
         // Copiar colado — o `_short` + tooltip só existiam para caber na linha
         inputgroup(
-          action = t("common.copy"),
+          :action = t("common.copy"),
           on_action = copy_ctx("service_webhook_url")
         ) {
-          input(:value = service_webhook_url, readonly = true)
+          input(::value = @service_webhook_url, readonly = true)
         }
 
         row(class = webhook__actions) {
           button(
             t("deployments.regenerate"),
-            class = "btn btn--danger btn--xs",
-            on_click = regenerate_webhook,
-            disabled = @busy_regenerate_webhook
+            class = [btn, btn--danger, btn--xs],
+            on_click = regenerate_webhook()
           )
         }
       }
@@ -51,15 +51,14 @@ component {
     // para esta" mudaria (do declarado agora para a release).
     column(
       if = @release_diff_open == "1",
-      class = "form-panel release-diff",
+      class = [form-panel, release-diff],
     ) {
       row(class = release-diff__head) {
-        text("@release_diff_title", class = "u-label-cap u-fill")
+        text("@release_diff_title", class = [u-label-cap, u-fill])
         button(
           t("common.close"),
-          class = "btn btn--ghost btn--xs",
-          on_click = release_diff_close,
-          disabled = @busy_release_diff_close
+          class = [btn, btn--ghost, btn--xs],
+          on_click = release_diff_close()
         )
       }
 
@@ -92,9 +91,8 @@ component {
       ) {
         button(
           t("deployments.roll_back_to_this"),
-          class = "btn btn--primary btn--xs",
-          on_click = release_rollback(@release_diff_release_id),
-          disabled = @busy_release_rollback
+          class = [btn, btn--primary, btn--xs],
+          on_click = release_rollback(@release_diff_release_id)
         )
       }
     }
@@ -103,88 +101,84 @@ component {
       if = @release_diff_open != "1",
       class = deployments__history,
     ) {
-    text(
-      t("deployments.deployments", service_deployments_count = service_deployments_count),
-      class = u-muted
-    )
+      text(
+        t("deployments.deployments", service_deployments_count = service_deployments_count),
+        class = u-muted
+      )
 
-    scrollable(direction = vertical, class = deployments__list-scroll) {
-      column(class = u-fill) {
-        each @service_deployments as d (fallback = SemDeploysDoServico) {
-          column(class = u-fill) {
-            row(class = table__row) {
-              text(
-                "@d.id",
-                class = "table__cell table__cell--key table__col-dep-id"
-              )
-              StateCell(kind = @d.state_kind, label = @d.state_label)
-              text("@d.duration", class = "table__cell table__col-dur")
-              text("@d.start", class = "u-muted table__col-dep-start")
-
-              row(class = deployments__actions) {
-                button(
-                  "≡",
-                  class = "btn btn--ghost btn--xs",
-                  on_click = deployment_logs(@d.id_full),
-                  disabled = @busy_deployment_logs,
-                  tooltip = t("deployments.view_build_log")
-                )
-
-                button(
-                  "✕",
-                  if = @d.can_delete == "1",
-                  class = "btn btn--danger btn--xs",
-                  on_click = delete_deployment(@d.id_full),
-                  disabled = @busy_delete_deployment,
-                  tooltip = t("deployments.remove_deployment")
-                )
-              }
-            }
-
-            text("@d.image", class = deployments__image)
-            text(
-              "@d.release_restored_label",
-              if = @d.release_restored_label != "",
-              class = deployments__image,
-            )
-            row(
-              if = @d.release_id != "",
-              class = deployments__release-actions,
-            ) {
-              row(class = release-badge) {
-                text("@d.release_label", class = release-badge__number)
+      scrollable(direction = vertical, class = deployments__list-scroll) {
+        column(class = u-fill) {
+          each @service_deployments as d (fallback = SemDeploysDoServico) {
+            column(class = u-fill) {
+              row(class = table__row) {
                 text(
-                  t("deployments.current"),
-                  if = @d.release_is_current == "1",
-                  class = release-badge__current,
+                  "@d.id",
+                  class = [table__cell, table__cell--key, table__col-dep-id]
+                )
+                StateCell(kind = @d.state_kind, label = @d.state_label)
+                text("@d.duration", class = [table__cell, table__col-dur])
+                text("@d.start", class = [u-muted, table__col-dep-start])
+
+                row(class = deployments__actions) {
+                  button(
+                    "≡",
+                    class = [btn, btn--ghost, btn--xs],
+                    on_click = deployment_logs(@d.id_full),
+                    :tooltip = t("deployments.view_build_log")
+                  )
+
+                  button(
+                    "✕",
+                    if = @d.can_delete == "1",
+                    class = [btn, btn--danger, btn--xs],
+                    on_click = delete_deployment(@d.id_full),
+                    :tooltip = t("deployments.remove_deployment")
+                  )
+                }
+              }
+
+              text("@d.image", class = deployments__image)
+              text(
+                "@d.release_restored_label",
+                if = @d.release_restored_label != "",
+                class = deployments__image,
+              )
+              row(
+                if = @d.release_id != "",
+                class = deployments__release-actions,
+              ) {
+                row(class = release-badge) {
+                  text("@d.release_label", class = release-badge__number)
+                  text(
+                    t("deployments.current"),
+                    if = @d.release_is_current == "1",
+                    class = release-badge__current,
+                  )
+                }
+                button(
+                  t("deployments.compare"),
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = release_compare(@d.release_id),
+                  :tooltip = t("deployments.compare_this_release")
+                )
+                button(
+                  t("deployments.roll_back_to_this"),
+                  if = @d.release_can_rollback == "1",
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = release_rollback(@d.release_id),
+                  :tooltip = t("deployments.roll_back_tooltip")
                 )
               }
-              button(
-                t("deployments.compare"),
-                class = "btn btn--ghost btn--xs",
-                on_click = release_compare(@d.release_id),
-                disabled = @busy_release_compare,
-                tooltip = t("deployments.compare_this_release")
+              text(
+                t("deployments.release_image_deleted"),
+                if = @d.release_image_missing == "1",
+                class = deployments__image,
               )
-              button(
-                t("deployments.roll_back_to_this"),
-                if = @d.release_can_rollback == "1",
-                class = "btn btn--ghost btn--xs",
-                on_click = release_rollback(@d.release_id),
-                disabled = @busy_release_rollback,
-                tooltip = t("deployments.roll_back_tooltip")
-              )
+              hr
             }
-            text(
-              t("deployments.release_image_deleted"),
-              if = @d.release_image_missing == "1",
-              class = deployments__image,
-            )
-            hr
           }
         }
       }
-    }
     }
   }
 }

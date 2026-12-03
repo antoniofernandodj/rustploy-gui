@@ -2,7 +2,7 @@
 // do app principal (handlers/jobs.luau → open_new_job_window), que semeia a
 // conexão + os catálogos de projetos/serviços já buscados pela janela
 // principal (open_window({ data = ...
-screen(title = t("new_job_window.new_job_rustploy")) {
+screen(:title = t("new_job_window.new_job_rustploy")) {
   resources {
     component(name = SemProjetosParaJob) {
       text(t("common.no_projects_yet"), class = u-muted)
@@ -29,16 +29,16 @@ screen(title = t("new_job_window.new_job_rustploy")) {
 
   column(class = dialog__screen) {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window:drag) {
+      row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)
         text(t("new_job_window.new_job_rustploy"), class = titlebar__title)
       }
 
-      button("—", class = titlebar__btn, on_click = window:minimize)
+      button("—", class = titlebar__btn, on_click = window.minimize())
       button(
         "✕",
-        class = "titlebar__btn titlebar__btn--close",
-        on_click = window:close
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = window.close()
       )
     }
 
@@ -58,7 +58,7 @@ screen(title = t("new_job_window.new_job_rustploy")) {
               PickerRow(
                 title = @p.name,
                 subtitle = "",
-                button_label = t("common.select"),
+                :button_label = t("common.select"),
                 action = new_job_pick_project:@p.id,
               )
             }
@@ -68,9 +68,8 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             column(class = u-fill)
             button(
               t("common.cancel"),
-              class = "btn btn--ghost",
-              on_click = cancel,
-              disabled = @busy_cancel
+              class = [btn, btn--ghost],
+              on_click = cancel()
             )
           }
         }
@@ -89,9 +88,8 @@ screen(title = t("new_job_window.new_job_rustploy")) {
           row(class = env__add) {
             button(
               t("new_job_window.none_standalone_job"),
-              class = "btn btn--ghost",
-              on_click = new_job_pick_no_service,
-              disabled = @busy_new_job_pick_no_service
+              class = [btn, btn--ghost],
+              on_click = new_job_pick_no_service()
             )
           }
 
@@ -106,7 +104,7 @@ screen(title = t("new_job_window.new_job_rustploy")) {
               each = @new_job_services_filtered as s,
               title = @s.name,
               subtitle = "",
-              button_label = t("common.select"),
+              :button_label = t("common.select"),
               action = new_job_pick_service:@s.id,
             )
           }
@@ -115,9 +113,8 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             column(class = u-fill)
             button(
               t("common.back"),
-              class = "btn btn--ghost",
-              on_click = new_job_back,
-              disabled = @busy_new_job_back
+              class = [btn, btn--ghost],
+              on_click = new_job_back()
             )
           }
         }
@@ -138,34 +135,32 @@ screen(title = t("new_job_window.new_job_rustploy")) {
           form(
             error_prefix = error_,
             name = new_job_form,
-            on_submit = new_job_create,
-            class = "form form--gap-10",
+            on_submit = new_job_create(),
+            class = [form, form--gap-10],
           ) {
-            field(label = t("common.name")) {
+            field(:label = t("common.name")) {
               input(
                 class = dialog__input,
-                form_control = new_job_name,
-                :value = new_job_name,
-                on_change = field:new_job_name,
-                placeholder = t("new_job_window.e_g_backup_db"),
+                ::value = @new_job_name,
+                :placeholder = t("new_job_window.e_g_backup_db"),
               )
             }
 
             field(
-              label = t("new_job_window.compose_source"),
+              :label = t("new_job_window.compose_source"),
               label_class = u-label-cap
             ) {
               scroll(class = tabs__scroll, direction = horizontal) {
                 row(class = tabs__main) {
                   TabButton(
-                    label = t("common.compose"),
+                    :label = t("common.compose"),
                     current = @new_job_source,
                     target = compose,
                     action = new_job_source:compose,
                   )
 
                   TabButton(
-                    label = t("common.git"),
+                    :label = t("common.git"),
                     current = @new_job_source,
                     target = git,
                     action = new_job_source:git,
@@ -175,11 +170,11 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             }
 
             if @new_job_source == "compose" {
-              field(label = t("new_job_window.docker_compose_yml")) {
+              field(:label = t("new_job_window.docker_compose_yml")) {
                 textarea(
                   class = env__editor,
                   font = "JetBrains Mono",
-                  :value = new_job_compose,
+                  ::value = @new_job_compose,
                   placeholder = l"""
                     services:
                       job:
@@ -205,77 +200,71 @@ screen(title = t("new_job_window.new_job_rustploy")) {
               }
 
               field(
-                label = t("new_job_window.git_account"),
-                description = t("common.connect_accounts_in_settings_git"),
+                :label = t("new_job_window.git_account"),
+                :description = t("common.connect_accounts_in_settings_git"),
               ) {
                 select(
                   class = form-select,
-                  :options = new_job_git_providers,
-                  :value = new_job_git_provider_id,
-                  on_change = new_job_git_provider_pick,
-                  placeholder = t("common.select_the_account"),
+                  ::options = @new_job_git_providers,
+                  ::value = @new_job_git_provider_id,
+                  on_change = new_job_git_provider_pick(),
+                  :placeholder = t("common.select_the_account"),
                   label_field = display,
                   value_field = id,
                 )
               }
 
-              field(label = t("common.repository")) {
+              field(:label = t("common.repository")) {
                 select(
                   class = form-select,
-                  :options = new_job_git_repos,
-                  :value = new_job_git_repo,
-                  on_change = new_job_git_repo_pick,
-                  placeholder = t("common.select_the_repository"),
+                  ::options = @new_job_git_repos,
+                  ::value = @new_job_git_repo,
+                  on_change = new_job_git_repo_pick(),
+                  :placeholder = t("common.select_the_repository"),
                   label_field = full_name,
                   value_field = full_name,
                 )
               }
 
-              field(label = t("common.branch")) {
+              field(:label = t("common.branch")) {
                 select(
                   class = form-select,
-                  :options = new_job_git_branches,
-                  :value = new_job_git_branch,
-                  on_change = field:new_job_git_branch,
-                  placeholder = t("common.select_the_branch"),
+                  ::options = @new_job_git_branches,
+                  ::value = @new_job_git_branch,
+                  :placeholder = t("common.select_the_branch"),
                   label_field = name,
                   value_field = name,
                 )
               }
 
-              field(label = t("new_job_window.compose_path_in_the_repo")) {
+              field(:label = t("new_job_window.compose_path_in_the_repo")) {
                 input(
                   class = dialog__input,
-                  form_control = new_job_compose_path,
-                  :value = new_job_compose_path,
-                  on_change = field:new_job_compose_path,
-                  placeholder = t("new_job_window.docker_compose_yml_2"),
+                  ::value = @new_job_compose_path,
+                  :placeholder = t("new_job_window.docker_compose_yml_2"),
                 )
               }
             }
 
             field(
-              label = t("new_job_window.main_service_name_inside_the")
+              :label = t("new_job_window.main_service_name_inside_the")
             ) {
               input(
                 class = dialog__input,
-                form_control = new_job_main_service,
-                :value = new_job_main_service,
-                on_change = field:new_job_main_service,
-                placeholder = t("new_job_window.e_g_job"),
+                ::value = @new_job_main_service,
+                :placeholder = t("new_job_window.e_g_job"),
               )
             }
 
-            field(label = t("new_job_window.env_section")) {
+            field(:label = t("new_job_window.env_section")) {
               if @new_job_edit_id != "" {
                 text(t("new_job_window.env_hint_edit"), class = u-muted)
 
                 row(class = env__add) {
                   button(
                     t("new_job_window.open_env"),
-                    class = "btn btn--ghost",
-                    on_click = new_job_open_env,
-                    disabled = @busy_new_job_open_env
+                    class = [btn, btn--ghost],
+                    on_click = new_job_open_env()
                   )
                 }
               } else {
@@ -287,27 +276,24 @@ screen(title = t("new_job_window.new_job_rustploy")) {
                 row(class = env__add) {
                   input(
                     class = env__input-key,
-                    :value = new_job_env_key,
-                    on_change = field:new_job_env_key,
-                    placeholder = t("common.key"),
+                    ::value = @new_job_env_key,
+                    :placeholder = t("common.key"),
                   )
 
                   if @new_job_env_is_secret == "true" {
                     select(
                       class = form-select,
-                      :options = new_job_env_secret_options,
-                      :value = new_job_env_value,
-                      on_change = field:new_job_env_value,
+                      ::options = @new_job_env_secret_options,
+                      ::value = @new_job_env_value,
                       label_field = label,
                       value_field = name,
-                      placeholder = t("environment.pick_secret"),
+                      :placeholder = t("environment.pick_secret"),
                     )
                   } else {
                     input(
                       class = env__input,
-                      :value = new_job_env_value,
-                      on_change = field:new_job_env_value,
-                      placeholder = t("common.value"),
+                      ::value = @new_job_env_value,
+                      :placeholder = t("common.value"),
                     )
                   }
 
@@ -320,18 +306,17 @@ screen(title = t("new_job_window.new_job_rustploy")) {
                 row(class = env__add) {
                   checkbox(
                     class = env__use-secret,
-                    :checked = new_job_env_is_secret,
-                    on_toggle = new_job_env_use_secret,
-                    label = t("environment.use_secret"),
+                    ::checked = @new_job_env_is_secret,
+                    on_toggle = new_job_env_use_secret(),
+                    :label = t("environment.use_secret"),
                   )
 
                   column(class = u-fill)
 
                   button(
                     t("common.add"),
-                    class = "btn btn--primary",
-                    on_click = new_job_env_add,
-                    disabled = @busy_new_job_env_add
+                    class = [btn, btn--primary],
+                    on_click = new_job_env_add()
                   )
                 }
 
@@ -344,8 +329,7 @@ screen(title = t("new_job_window.new_job_rustploy")) {
                       button(
                         "✕",
                         class = env__del,
-                        on_click = new_job_env_delete(@e.index),
-                        disabled = @busy_new_job_env_delete
+                        on_click = new_job_env_delete(@e.index)
                       )
 
                       text(class = env__sep)
@@ -354,20 +338,20 @@ screen(title = t("new_job_window.new_job_rustploy")) {
                         class = env__inline-key,
                         :value = "@e.bind_key",
                         on_change = new_job_env_row_key(@e.index),
-                        placeholder = t("common.key"),
+                        :placeholder = t("common.key"),
                       )
 
                       if @e.is_secret == "true" {
                         text(
                           "🔒 @e.secret",
-                          class = "kv-list__val kv-list__val--compact"
+                          class = [kv-list__val, kv-list__val--compact]
                         )
                       } else {
                         input(
                           class = env__inline,
                           :value = "@e.bind_value",
                           on_change = new_job_env_row_value(@e.index),
-                          placeholder = t("common.value"),
+                          :placeholder = t("common.value"),
                         )
                       }
                     }
@@ -377,34 +361,34 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             }
 
             field(
-              label = t("common.recurrence"),
+              :label = t("common.recurrence"),
               label_class = u-label-cap
             ) {
               scroll(class = tabs__scroll, direction = horizontal) {
                 row(class = tabs__main) {
                   TabButton(
-                    label = t("new_job_window.manual"),
+                    :label = t("new_job_window.manual"),
                     current = @new_job_kind,
                     target = manual,
                     action = new_job_kind:manual,
                   )
 
                   TabButton(
-                    label = t("new_job_window.interval"),
+                    :label = t("new_job_window.interval"),
                     current = @new_job_kind,
                     target = interval,
                     action = new_job_kind:interval,
                   )
 
                   TabButton(
-                    label = t("new_job_window.daily"),
+                    :label = t("new_job_window.daily"),
                     current = @new_job_kind,
                     target = daily,
                     action = new_job_kind:daily,
                   )
 
                   TabButton(
-                    label = t("new_job_window.weekly"),
+                    :label = t("new_job_window.weekly"),
                     current = @new_job_kind,
                     target = weekly,
                     action = new_job_kind:weekly,
@@ -416,11 +400,11 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             if @new_job_kind == "interval" {
               // Teto de 168 = uma semana, igual ao da limpeza automática em
               // home.component.gv. Acima disso existe a recorrência "Semanal".
-              field(label = t("new_job_window.every_how_many_hours")) {
+              field(:label = t("new_job_window.every_how_many_hours")) {
                 spinbox(
                   field_class = field__spin,
                   form_control = new_job_hours,
-                  :value = new_job_hours,
+                  ::value = @new_job_hours,
                   min = 1,
                   max = 168,
                   width = 90,
@@ -431,8 +415,8 @@ screen(title = t("new_job_window.new_job_rustploy")) {
 
             if @new_job_kind == "daily" {
               row(class = env__add) {
-                field(label = t("common.time")) {
-                  timeedit(:value = new_job_time)
+                field(:label = t("common.time")) {
+                  timeedit(::value = @new_job_time)
                 }
               }
             }
@@ -440,12 +424,12 @@ screen(title = t("new_job_window.new_job_rustploy")) {
             if @new_job_kind == "weekly" {
               // Mesma troca de home.component.gv: sete <TabButton> + handler
               // viraram um <radiogroup>, que grava `new_job_weekday` sozinho.
-              field(label = t("new_job_window.day_of_the_week")) {
+              field(:label = t("new_job_window.day_of_the_week")) {
                 scroll(class = tabs__scroll, direction = horizontal) {
                   row(class = tabs__main) {
                     radiogroup(
-                      :value = new_job_weekday,
-                      :items = weekdays,
+                      ::value = @new_job_weekday,
+                      ::items = @weekdays,
                       layout = row,
                     )
                   }
@@ -453,8 +437,8 @@ screen(title = t("new_job_window.new_job_rustploy")) {
               }
 
               row(class = env__add) {
-                field(label = t("common.time")) {
-                  timeedit(:value = new_job_time)
+                field(:label = t("common.time")) {
+                  timeedit(::value = @new_job_time)
                 }
               }
             }
@@ -475,34 +459,30 @@ screen(title = t("new_job_window.new_job_rustploy")) {
 
               button(
                 t("common.close"),
-                class = "btn btn--ghost",
+                class = [btn, btn--ghost],
                 if = @new_job_edit_id != "",
-                on_click = new_job_back,
-                disabled = @busy_new_job_back
+                on_click = new_job_back()
               )
 
               button(
                 t("common.back"),
-                class = "btn btn--ghost",
+                class = [btn, btn--ghost],
                 if = @new_job_edit_id == "",
-                on_click = new_job_back,
-                disabled = @busy_new_job_back
+                on_click = new_job_back()
               )
 
               button(
                 t("common.save"),
-                class = "btn btn--primary",
+                class = [btn, btn--primary],
                 if = @new_job_edit_id != "",
-                type = submit,
-                disabled = @busy_new_job_create
+                type = submit
               )
 
               button(
                 t("new_job_window.create_job"),
-                class = "btn btn--primary",
+                class = [btn, btn--primary],
                 if = @new_job_edit_id == "",
-                type = submit,
-                disabled = @busy_new_job_create
+                type = submit
               )
             }
           }
@@ -531,17 +511,15 @@ screen(title = t("new_job_window.new_job_rustploy")) {
 
               button(
                 t("common.back"),
-                class = "btn btn--ghost",
+                class = [btn, btn--ghost],
                 if = @new_job_edit_id != "",
-                on_click = new_job_env_back,
-                disabled = @busy_new_job_env_back
+                on_click = new_job_env_back()
               )
 
               button(
                 t("new_job_window.done"),
-                class = "btn btn--primary",
-                on_click = cancel,
-                disabled = @busy_cancel
+                class = [btn, btn--primary],
+                on_click = cancel()
               )
             }
           }

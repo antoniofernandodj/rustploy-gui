@@ -1,6 +1,6 @@
 // Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a
 // partir do app principal (handlers/bundle.luau).
-screen(title = t("service_export_window.export_service_rustploy")) {
+screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
     style """
     .dialog__check { color: var(--surface); padding: 5 10; border_radius: 4; }
@@ -17,7 +17,7 @@ screen(title = t("service_export_window.export_service_rustploy")) {
 
   column(class = dialog__screen) {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window:drag) {
+      row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)
         text(
           t("service_export_window.export_service_rustploy"),
@@ -28,12 +28,12 @@ screen(title = t("service_export_window.export_service_rustploy")) {
       button(
         "—",
         class = titlebar__btn,
-        on_click = window:minimize
+        on_click = window.minimize()
       )
       button(
         "✕",
-        class = "titlebar__btn titlebar__btn--close",
-        on_click = window:close
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = window.close()
       )
     }
 
@@ -74,19 +74,18 @@ screen(title = t("service_export_window.export_service_rustploy")) {
             row(class = dialog__actions) {
               button(
                 t("service_export_window.suggested"),
-                class = "btn btn--ghost",
-                on_click = export_suggested,
-                disabled = @busy_export_suggested
+                class = [btn, btn--ghost],
+                on_click = export_suggested()
               )
               button(
                 t("service_export_window.all"),
-                class = "btn btn--ghost",
-                on_click = export_all, disabled = @busy_export_all
+                class = [btn, btn--ghost],
+                on_click = export_all()
               )
               button(
                 t("service_export_window.none"),
-                class = "btn btn--ghost",
-                on_click = export_none, disabled = @busy_export_none
+                class = [btn, btn--ghost],
+                on_click = export_none()
               )
               text(
                 t("service_export_window.ticked", export_picked_count = export_picked_count),
@@ -100,8 +99,7 @@ screen(title = t("service_export_window.export_service_rustploy")) {
                   button(
                     "@v.mark  @v.key",
                     class = dialog__check,
-                    on_click = export_toggle(@v.key),
-                    disabled = @busy_export_toggle
+                    on_click = export_toggle(@v.key)
                   )
                   text("@v.tag", class = u-muted)
                 }
@@ -115,9 +113,9 @@ screen(title = t("service_export_window.export_service_rustploy")) {
           }
 
           checkbox(
-            :checked = export_values,
-            on_toggle = field:export_values,
-            label = t("service_export_window.include_the_variable_values"),
+            ::checked = @export_values,
+            on_toggle = field("export_values"),
+            :label = t("service_export_window.include_the_variable_values"),
           )
 
           text(
@@ -135,15 +133,13 @@ screen(title = t("service_export_window.export_service_rustploy")) {
           row(class = dialog__actions) {
             button(
               t("service_export_window.save_file"),
-              class = "btn btn--primary",
-              on_click = export_save,
-              disabled = @busy_export_save
+              class = [btn, btn--primary],
+              on_click = export_save()
             )
             button(
               t("service_export_window.show_as_text"),
-              class = "btn btn--blue btn--wide",
-              on_click = export_show,
-              disabled = @busy_export_show
+              class = [btn, btn--blue, btn--wide],
+              on_click = export_show()
             )
           }
 
@@ -163,11 +159,11 @@ screen(title = t("service_export_window.export_service_rustploy")) {
             textarea(
               class = dialog__yaml,
               font = "JetBrains Mono",
-              :value = export_yaml
+              ::value = @export_yaml
             )
             button(
               t("service_export_window.copy_text"),
-              class = "btn btn--ghost btn--xs",
+              class = [btn, btn--ghost, btn--xs],
               on_click = copy_ctx("export_yaml")
             )
           }

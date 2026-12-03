@@ -2,6 +2,8 @@
 // de serviços; cada sub-aba pesada mora em seu arquivo.
 component {
   resources {
+    link(rel = import, href = "../components/tab_button.component.gv", as = TabButton)
+    link(rel = import, href = "../components/service_card.component.gv", as = ServiceCard)
     link(rel = import, href = "project_env.component.gv", as = ProjectEnvTab)
     link(
       rel = import,
@@ -34,9 +36,8 @@ component {
         row(class = proj-bar) {
           button(
             t("project_services.projects"),
-            class = "btn btn--ghost",
-            on_click = nav_projects,
-            disabled = @busy_nav_projects
+            class = [btn, btn--ghost],
+            on_click = nav_projects()
           )
 
           column(class = u-fill)
@@ -44,31 +45,27 @@ component {
           flow(class = proj-bar__actions) {
             button(
               t("project_services.reorder_services"),
-              class = "btn btn--ghost btn--sm",
-              on_click = open_services_reorder_window,
-              disabled = @busy_open_services_reorder_window
+              class = [btn, btn--ghost, btn--sm],
+              on_click = open_services_reorder_window()
             )
 
             button(
               t("project_services.deploy"),
-              class = "btn btn--ghost btn--sm",
-              on_click = project_deploy,
-              disabled = @busy_project_deploy
+              class = [btn, btn--ghost, btn--sm],
+              on_click = project_deploy()
             )
 
             button(
               t("project_services.new_service"),
-              class = "btn btn--primary btn--sm",
-              on_click = open_new_service_window,
-              disabled = @busy_open_new_service_window
+              class = [btn, btn--primary, btn--sm],
+              on_click = open_new_service_window()
             )
 
             if @project_can_delete == "1" {
               button(
                 t("project_services.remove_project"),
-                class = "btn btn--danger btn--sm",
-                on_click = delete_project(@selected_project_id),
-                disabled = @busy_delete_project
+                class = [btn, btn--danger, btn--sm],
+                on_click = delete_project(@selected_project_id)
               )
             }
           }
@@ -79,18 +76,18 @@ component {
         // project_description_change) — o mesmo jeito do título do serviço.
         input(
           class = "page-head__title-input",
-          :value = edit_project_name,
-          on_change = project_title_change,
-          placeholder = t("common.project_name"),
+          ::value = @edit_project_name,
+          on_change = project_title_change(),
+          :placeholder = t("common.project_name"),
         )
 
         // textarea de ~3 linhas (rola se passar): a descrição longa não cabe
         // numa linha só. Mesmo visual sem borda do input do título.
         textarea(
           class = "page-head__subtitle-textarea",
-          :value = edit_project_description,
-          on_change = project_description_change,
-          placeholder = t("project_services.description_optional"),
+          ::value = @edit_project_description,
+          on_change = project_description_change(),
+          :placeholder = t("project_services.description_optional"),
         )
 
         text(
@@ -105,42 +102,42 @@ component {
     scroll(class = tabs__scroll, direction = horizontal) {
       row(class = tabs__main) {
         TabButton(
-          label = t("project_services.services"),
+          :label = t("project_services.services"),
           current = @project_tab,
           target = services,
           action = project_tab:services,
         )
 
         TabButton(
-          label = t("project_services.variables", project_env_count = project_env_count),
+          :label = t("project_services.variables", project_env_count = project_env_count),
           current = @project_tab,
           target = env,
           action = project_tab:env,
         )
 
         TabButton(
-          label = t("project_services.secrets", project_secrets_count = project_secrets_count),
+          :label = t("project_services.secrets", project_secrets_count = project_secrets_count),
           current = @project_tab,
           target = secrets,
           action = project_tab:secrets,
         )
 
         TabButton(
-          label = t("project_services.jobs", project_jobs_count = project_jobs_count),
+          :label = t("project_services.jobs", project_jobs_count = project_jobs_count),
           current = @project_tab,
           target = jobs,
           action = project_tab:jobs,
         )
 
         TabButton(
-          label = t("project_services.environments"),
+          :label = t("project_services.environments"),
           current = @project_tab,
           target = environments,
           action = project_tab:environments,
         )
 
         TabButton(
-          label = t("project_services.databases", project_databases_count = project_databases_count),
+          :label = t("project_services.databases", project_databases_count = project_databases_count),
           current = @project_tab,
           target = databases,
           action = project_tab:databases,
@@ -156,12 +153,12 @@ component {
 
     if @project_tab == "env" {
       // ── Variáveis de ambiente do projeto ──────────────────────
-    ProjectEnvTab(if = @project_loading != "true")
+      ProjectEnvTab(if = @project_loading != "true")
     }
 
     if @project_tab == "secrets" {
       // ── Secrets do projeto ──────────────────────────────────────
-    ProjectSecretsTab(if = @project_loading != "true")
+      ProjectSecretsTab(if = @project_loading != "true")
     }
 
     if @project_tab == "jobs" {

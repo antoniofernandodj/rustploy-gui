@@ -24,39 +24,38 @@ component {
     }
   }
 
-  column(class = "panel panel--fill") {
+  column(class = [panel, panel--fill]) {
     row(class = env__head) {
       text(
         t("docker_registry.registry_repository_ies", registry_status_label = registry_status_label, registry_repos_count = registry_repos_count, registry_storage_human = registry_storage_human),
-        class = "u-muted u-fill",
+        class = [u-muted, u-fill],
       )
 
       button(
         t("docker_registry.run_gc"),
-        class = "btn btn--danger",
+        class = [btn, btn--danger],
         if = @registry_status_enabled == "true",
-        on_click = registry_gc,
-        disabled = @busy_registry_gc
+        on_click = registry_gc()
       )
     }
 
     // Retenção de tags: só faz sentido com o registry ligado.
     column(class = form-panel, if = @registry_status_enabled == "true") {
       toggle(
-        :checked = registry_retention_form_enabled,
-        on_toggle = field:registry_retention_form_enabled,
-        label = t("docker_registry.retention_toggle"),
+        ::checked = @registry_retention_form_enabled,
+        on_toggle = field("registry_retention_form_enabled"),
+        :label = t("docker_registry.retention_toggle"),
       )
 
       row(class = env__add) {
         field(
-          label = t("docker_registry.retention_keep"),
+          :label = t("docker_registry.retention_keep"),
           label_class = u-label-cap
         ) {
           spinbox(
             field_class = field__spin,
             form_control = registry_retention_form_keep_last,
-            :value = registry_retention_form_keep_last,
+            ::value = @registry_retention_form_keep_last,
             min = 1,
             max = 1000,
             width = 90,
@@ -66,9 +65,8 @@ component {
 
         button(
           t("common.save_2"),
-          class = "btn btn--primary",
-          on_click = registry_retention_save,
-          disabled = @busy_registry_retention_save
+          class = [btn, btn--primary],
+          on_click = registry_retention_save()
         )
       }
 
@@ -82,12 +80,12 @@ component {
     )
 
     column(
-      class = "panel panel--fill",
+      class = [panel, panel--fill],
       if = @registry_selected_repo == ""
     ) {
       tableview(
-        :items = registry_repos,
-        :sort = registry_repos_sort,
+        ::items = @registry_repos,
+        ::sort = @registry_repos_sort,
         var = r,
         header_class = "table__head table__head-cell",
         row_class = "table__row table__cell table__row--divided",
@@ -95,23 +93,23 @@ component {
       ) {
         tablecolumn(
           key = name,
-          label = t("common.repository"),
+          :label = t("common.repository"),
           class = table__col-svc
         ) {
           text(
             "@r.name",
-            class = "table__cell table__cell--key"
+            class = [table__cell, table__cell--key]
           )
         }
 
         tablecolumn(
           key = tag_count,
-          label = t("common.tags"),
+          :label = t("common.tags"),
           class = table__col-proj)
 
         tablecolumn(
           key = size,
-          label = t("common.size"),
+          :label = t("common.size"),
           class = table__col-dur
         ) {
           text(
@@ -122,7 +120,7 @@ component {
 
         tablecolumn(
           key = created,
-          label = t("docker_registry.created"),
+          :label = t("docker_registry.created"),
           class = table__col-dur
         ) {
           text(
@@ -132,25 +130,23 @@ component {
         }
 
         tablecolumn(
-          label = t("common.action"),
+          :label = t("common.action"),
           class = table__col-act-2,
           align = right
         ) {
           row(class = table__col-act-2) {
             button(
               "≡",
-              class = "btn btn--ghost btn--xs",
+              class = [btn, btn--ghost, btn--xs],
               on_click = registry_open_repo(@r.name),
-              disabled = @busy_registry_open_repo,
-              tooltip = t("docker_registry.view_tags")
+              :tooltip = t("docker_registry.view_tags")
             )
 
             button(
               "✕",
               class = env__del,
               on_click = registry_remove_repo(@r.name),
-              disabled = @busy_registry_remove_repo,
-              tooltip = t("common.remove")
+              :tooltip = t("common.remove")
             )
           }
         }
@@ -170,14 +166,13 @@ component {
       row(class = env__head) {
         text(
           t("docker_registry.basic_auth_docker_login_the_secret"),
-          class = "u-muted u-fill",
+          class = [u-muted, u-fill],
         )
 
         button(
           t("docker_registry.new_token"),
-          class = "btn btn--primary",
-          on_click = registry_open_token_window,
-          disabled = @busy_registry_open_token_window
+          class = [btn, btn--primary],
+          on_click = registry_open_token_window()
         )
       }
 
@@ -187,7 +182,7 @@ component {
         SemTokens
       } else {
         tableview(
-          :items = registry_tokens,
+          ::items = @registry_tokens,
           var = tk,
           header_class = "table__head table__head-cell",
           row_class = "table__row table__cell table__row--divided",
@@ -195,23 +190,23 @@ component {
         ) {
           tablecolumn(
             key = name,
-            label = t("common.name"),
+            :label = t("common.name"),
             class = table__col-svc
           ) {
             text(
               "@tk.name",
-              class = "table__cell table__cell--key")
+              class = [table__cell, table__cell--key])
           }
 
           tablecolumn(
             key = scope,
-            label = t("common.scope"),
+            :label = t("common.scope"),
             class = table__col-proj
           )
 
           tablecolumn(
             key = created,
-            label = t("docker_registry.created"),
+            :label = t("docker_registry.created"),
             class = table__col-dur
           ) {
             text(
@@ -221,7 +216,7 @@ component {
 
           tablecolumn(
             key = last_used,
-            label = t("docker_registry.last_used"),
+            :label = t("docker_registry.last_used"),
             class = table__col-dur
           ) {
             text(
@@ -231,15 +226,14 @@ component {
           }
 
           tablecolumn(
-            label = t("common.action"),
+            :label = t("common.action"),
             class = table__col-act
           ) {
             button(
               "✕",
               class = env__del,
               on_click = registry_remove_token(@tk.name),
-              disabled = @busy_registry_remove_token,
-              tooltip = t("docker_registry.revoke")
+              :tooltip = t("docker_registry.revoke")
             )
           }
         }
@@ -247,26 +241,25 @@ component {
     }
 
     column(
-      class = "panel panel--fill",
+      class = [panel, panel--fill],
       if = @registry_selected_repo != "",
     ) {
       row(class = env__head) {
         text(
           t("docker_registry.tag_s", registry_selected_repo = registry_selected_repo, registry_tags_count = registry_tags_count),
-          class = "u-muted u-fill",
+          class = [u-muted, u-fill],
         )
 
         button(
           t("docker_registry.back"),
-          class = "btn btn--ghost",
-          on_click = registry_close_repo,
-          disabled = @busy_registry_close_repo
+          class = [btn, btn--ghost],
+          on_click = registry_close_repo()
         )
       }
 
       tableview(
-        :items = registry_tags,
-        :sort = registry_tags_sort,
+        ::items = @registry_tags,
+        ::sort = @registry_tags_sort,
         var = t,
         header_class = "table__head table__head-cell",
         row_class = "table__row table__cell table__row--divided",
@@ -274,18 +267,18 @@ component {
       ) {
         tablecolumn(
           key = tag,
-          label = t("docker_registry.tag"),
+          :label = t("docker_registry.tag"),
           class = table__col-svc
         ) {
           text(
             "@t.tag",
-            class = "table__cell table__cell--key"
+            class = [table__cell, table__cell--key]
           )
         }
 
         tablecolumn(
           key = digest,
-          label = t("docker_registry.digest"),
+          :label = t("docker_registry.digest"),
           class = table__col-proj
         ) {
           text("@t.digest", class = u-muted)
@@ -293,7 +286,7 @@ component {
 
         tablecolumn(
           key = size,
-          label = t("common.size"),
+          :label = t("common.size"),
           class = table__col-dur
         ) {
           text("@t.size", class = u-muted)
@@ -301,21 +294,20 @@ component {
 
         tablecolumn(
           key = updated,
-          label = t("docker_registry.updated"),
+          :label = t("docker_registry.updated"),
           class = table__col-dur
         ) {
           text("@t.updated", class = u-muted)
         }
 
         tablecolumn(
-          label = t("common.action"),
+          :label = t("common.action"),
           class = table__col-act
         ) {
           button(
             t("common.remove"),
-            class = "btn btn--danger btn--xs",
-            on_click = registry_remove_tag(@t.tag),
-            disabled = @busy_registry_remove_tag
+            class = [btn, btn--danger, btn--xs],
+            on_click = registry_remove_tag(@t.tag)
           )
         }
 

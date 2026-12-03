@@ -1,13 +1,13 @@
 // Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a
 // partir do app principal (handlers/projects.luau).
-screen(title = t("services_reorder_window.reorder_services_rustploy")) {
+screen(:title = t("services_reorder_window.reorder_services_rustploy")) {
   resources {
     script(src = "scripts/services_reorder_window.luau")
   }
 
   column(class = dialog__screen) {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window:drag) {
+      row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)
         text(
           t("services_reorder_window.reorder_services_rustploy"),
@@ -18,12 +18,12 @@ screen(title = t("services_reorder_window.reorder_services_rustploy")) {
       button(
         "—",
         class = titlebar__btn,
-        on_click = window:minimize
+        on_click = window.minimize()
       )
       button(
         "✕",
-        class = "titlebar__btn titlebar__btn--close",
-        on_click = window:close
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = window.close()
       )
     }
 
@@ -36,17 +36,17 @@ screen(title = t("services_reorder_window.reorder_services_rustploy")) {
 
         scrollable(direction = vertical, class = u-fill-all) {
           column(class = kv-list, height = shrink) {
-            each @reorder_rows as s (on_reorder = services_reorder_drag, key = id) {
+            each @reorder_rows as s (on_reorder = services_reorder_drag(), key = id) {
               if @s.__dragging == "true" {
-                row(class = "kv-list__row kv-list__row--dragging") {
+                row(class = [kv-list__row, kv-list__row--dragging]) {
                   text(
                     "⋮",
-                    class = "env__drag-handle env__drag-handle--dragging",
+                    class = [env__drag-handle, env__drag-handle--dragging],
                     drag_handle = true,
                   )
 
                   text("@s.index.", class = reorder__index)
-                  text("@s.name", class = "kv-list__val kv-list__val--compact")
+                  text("@s.name", class = [kv-list__val, kv-list__val--compact])
                 }
               } else {
                 row(class = kv-list__row) {
@@ -57,7 +57,7 @@ screen(title = t("services_reorder_window.reorder_services_rustploy")) {
                   )
 
                   text("@s.index.", class = reorder__index)
-                  text("@s.name", class = "kv-list__val kv-list__val--compact")
+                  text("@s.name", class = [kv-list__val, kv-list__val--compact])
                 }
               }
             }
@@ -73,14 +73,13 @@ screen(title = t("services_reorder_window.reorder_services_rustploy")) {
         row(class = dialog__actions) {
           button(
             t("services_reorder_window.reorder"),
-            class = "btn btn--primary",
-            on_click = services_reorder_apply,
-            disabled = @busy_services_reorder_apply
+            class = [btn, btn--primary],
+            on_click = services_reorder_apply()
           )
           button(
             t("services_reorder_window.cancel"),
-            class = "btn btn--ghost",
-            on_click = cancel
+            class = [btn, btn--ghost],
+            on_click = cancel()
           )
         }
       }

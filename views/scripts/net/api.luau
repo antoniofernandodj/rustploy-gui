@@ -23,7 +23,7 @@ local M = {}
 M.__index = M
 
 -- Teto de cada requisição (ms). Sem ele um daemon que não responde deixaria a
--- ação suspensa para sempre — e o botão (busy.luau) bloqueado junto. Estourar
+-- ação suspensa para sempre — e o botão dela (o ocupado do motor) bloqueado junto. Estourar
 -- vira `(false, erro)` como qualquer outra falha de transporte.
 M.RPC_TIMEOUT_MS = 60000
 M.UPLOAD_TIMEOUT_MS = 600000
