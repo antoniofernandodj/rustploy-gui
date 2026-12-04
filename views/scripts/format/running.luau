@@ -14,7 +14,7 @@ local M = {}
 local COLUMNS = 2
 
 -- Agrupa os cards em linhas de COLUMNS; a última é completada com espaçadores
--- (`filler = "1"`) para os cards não esticarem (glacier não tem grid).
+-- (`filler = true`) para os cards não esticarem (glacier não tem grid).
 local function in_rows(services: { any }): { any }
     local rows = {}
     for row_start = 1, #services, COLUMNS do
@@ -28,7 +28,7 @@ local function in_rows(services: { any }): { any }
             for key in pairs(services[1]) do
                 filler[key] = ""
             end
-            filler.filler = "1"
+            filler.filler = true
             table.insert(cards, filler)
         end
         table.insert(rows, { cards = cards })
@@ -108,7 +108,7 @@ function M.running(
                 local degraded = service.status == "Degraded"
                 local domains = table.concat(service.domains, ", ")
                 table.insert(services, {
-                    filler = "0",
+                    filler = false,
                     id = service.service_id,
                     name = service.name,
                     port = tostring(service.port),

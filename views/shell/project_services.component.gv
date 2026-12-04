@@ -61,7 +61,7 @@ component {
               on_click = open_new_service_window()
             )
 
-            if @project_can_delete == "1" {
+            if @project_can_delete {
               button(
                 t("project_services.remove_project"),
                 class = [btn, btn--danger, btn--sm],

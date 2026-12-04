@@ -23,7 +23,7 @@ component {
   // volume que já existe (um órfão, um banco antigo); a montagem no serviço
   // (`- chave:/caminho`) é a pessoa que escreve.
   column(
-    if = @compose_volume_open == "1",
+    if = @compose_volume_open,
     class = route-editor,
   ) {
     text(t("general_compose.existing_volume_hint"), class = u-muted)

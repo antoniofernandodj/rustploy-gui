@@ -81,14 +81,14 @@ component {
         // ainda roda: para-se aqui e depois remove-se.
         button(
           t("docker_containers.stop"),
-          if = @c.can_stop == "1",
+          if = @c.can_stop,
           class = [btn, btn--danger, btn--xs],
           on_click = docker_stop_container(@c.id_full)
         )
 
         button(
           t("common.remove"),
-          if = @c.can_remove == "1",
+          if = @c.can_remove,
           class = [btn, btn--danger, btn--xs],
           on_click = docker_remove_container(@c.id_full)
         )

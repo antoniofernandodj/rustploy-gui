@@ -84,13 +84,13 @@ component {
 
     text(
       t("ingress.no_custom_route"),
-      if = @custom_routes_count == "0",
+      if = @custom_routes_count == 0,
       class = u-muted,
     )
 
     each @custom_routes as r {
       row(
-        if = @route_editor_open != "1",
+        if = !@route_editor_open,
         class = kv-list__row,
       ) {
         text("@r.domain", class = env__key)
@@ -117,7 +117,7 @@ component {
 
     // Editor (painel): projeto, domínio, TLS, caminhos ou redirect, senha.
     scrollable(
-      if = @route_editor_open == "1",
+      if = @route_editor_open,
       direction = vertical,
       class = route-editor__scroll,
     ) {
@@ -201,7 +201,7 @@ component {
               )
               button(
                 "✕",
-                if = @rule.can_remove == "1",
+                if = @rule.can_remove,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = route_rule_remove(@rule.index)
               )

@@ -301,7 +301,7 @@ end
 function test_deploy_engine_abas()
     local tela = app("deploy_engine", {
         deploy_engine_tab = "fila",
-        deploy_engine_queued_count = "2",
+        deploy_engine_queued_count = 2,
         deploy_engine_paused = "true",
         deploy_engine_queued = {
             {
@@ -322,7 +322,7 @@ function test_deploy_engine_abas()
 
     seta(tela, {
         deploy_engine_tab = "executando",
-        deploy_engine_active_count = "1",
+        deploy_engine_active_count = 1,
         deploy_engine_active = {
             {
                 service = "api",
@@ -365,7 +365,7 @@ end
 function test_ingress_portas_do_host()
     local tela = app("ingress", {
         ingress_tab = "ports",
-        host_ports_count = "1",
+        host_ports_count = 1,
         host_ports = {
             {
                 service = "web",
@@ -391,7 +391,7 @@ end
 
 local function docker()
     return app("docker", {
-        docker_containers_count = "1",
+        docker_containers_count = 1,
         docker_containers = {
             {
                 id_full = "c1",
@@ -400,10 +400,10 @@ local function docker()
                 owner = "acme / api",
                 state_kind = "ok",
                 state_label = "running",
-                can_remove = "0",
+                can_remove = false,
             },
         },
-        docker_images_count = "1",
+        docker_images_count = 1,
         docker_images = {
             {
                 id_full = "i1",
@@ -415,7 +415,7 @@ local function docker()
                 in_use_label = "EM USO",
             },
         },
-        docker_volumes_count = "1",
+        docker_volumes_count = 1,
         docker_volumes = {
             {
                 name = "pgdata",
@@ -425,7 +425,7 @@ local function docker()
                 in_use_label = "EM USO",
             },
         },
-        docker_networks_count = "1",
+        docker_networks_count = 1,
         docker_networks = {
             {
                 name = "rp_net_acme",
@@ -437,7 +437,7 @@ local function docker()
         registry_status_label = "ativo em 127.0.0.1:5100",
         registry_status_enabled = "true",
         registry_storage_human = "340 MB",
-        registry_repos_count = "1",
+        registry_repos_count = 1,
         registry_repos = {
             { name = "acme/api", tag_count = "3", size = "340 MB" },
         },
@@ -447,7 +447,7 @@ local function docker()
         },
         registry_selected_repo = "",
         registry_tags_loading = "false",
-        registry_tags_count = "0",
+        registry_tags_count = 0,
         registry_tags = json.array({}),
     })
 end
@@ -475,7 +475,7 @@ function test_docker_registry_com_repositorio_selecionado()
     seta(tela, {
         docker_tab = "registry",
         registry_selected_repo = "acme/api",
-        registry_tags_count = "1",
+        registry_tags_count = 1,
         registry_tags = {
             {
                 tag = "latest",
@@ -542,7 +542,7 @@ local JOB_RODANDO = {
 -- que sumisse aqui sumiria da tela.
 function test_agenda_job_parado()
     local tela =
-        app("schedules", { jobs_count = "1", jobs_summary = JOB_PARADO })
+        app("schedules", { jobs_count = 1, jobs_summary = JOB_PARADO })
     assert_has_text(tela, "frio")
     assert_has_text(tela, "nunca aquecido")
     for _, botao in
@@ -563,7 +563,7 @@ end
 --- job rodando: quente, cancelável, e não oferece rodar de novo
 function test_agenda_job_rodando()
     local tela =
-        app("schedules", { jobs_count = "1", jobs_summary = JOB_RODANDO })
+        app("schedules", { jobs_count = 1, jobs_summary = JOB_RODANDO })
     assert_has_text(tela, "quente")
     assert_has_text(tela, "warmed 12/07 03:00")
     assert_has_button(tela, "■  Cancel run")
@@ -586,9 +586,9 @@ local function projeto()
                 kind = "plain",
             },
         },
-        project_jobs_count = "1",
+        project_jobs_count = 1,
         project_jobs = JOB_PARADO,
-        project_secrets_count = "1",
+        project_secrets_count = 1,
         project_secrets = {
             { name = "GITHUB_TOKEN", name_display = "GITHUB_TOKEN" },
         },
@@ -633,7 +633,7 @@ function test_projeto_env_em_modo_secret_e_sem_secrets()
     rende(tela)
     seta(
         tela,
-        { project_secrets_count = "0", project_secrets = json.array({}) }
+        { project_secrets_count = 0, project_secrets = json.array({}) }
     )
     for _, aba in { "env", "secrets" } do
         tela:set("project_tab", aba)
@@ -753,7 +753,7 @@ function test_projeto_secrets_mover_so_com_secret()
     seta(tela, {
         project_tab = "secrets",
         project_secrets = json.array({}),
-        project_secrets_count = "0",
+        project_secrets_count = 0,
     })
     rende(tela)
     assert_true(
@@ -763,7 +763,7 @@ function test_projeto_secrets_mover_so_com_secret()
     assert_true(tem_trecho(tela:texts(), "New secret"), "rótulo do formulário")
     seta(tela, {
         project_secrets = Format.secret_rows({ "TOKEN" }, "project", {}),
-        project_secrets_count = "1",
+        project_secrets_count = 1,
     })
     rende(tela)
     assert_true(
@@ -780,7 +780,7 @@ function test_projeto_secret_ver_valor()
     seta(tela, {
         project_tab = "secrets",
         project_secrets = Format.secret_rows({ "TOKEN" }, "project", {}),
-        project_secrets_count = "1",
+        project_secrets_count = 1,
     })
     assert_true(
         tem_trecho(tela:buttons(), "👁"),
@@ -840,7 +840,7 @@ end
 
 --- Git: provedor OAuth e token
 function test_configuracoes_git()
-    local tela = app("settings", { gitea_count = "1", settings_tab = "git" })
+    local tela = app("settings", { gitea_count = 1, settings_tab = "git" })
     for _, modo in { "oauth", "pat" } do
         tela:set("git_provider_mode", modo)
         rende(tela)
@@ -1124,7 +1124,7 @@ local function servico(aba)
             .. "svc_01ABC/f4b53d4d9d574a55",
         service_webhook_url_short = "https://rustploy.meusite.com/webhook/"
             .. "svc_01ABC…",
-        gitea_count = "1",
+        gitea_count = 1,
         provider_tab = "gitea",
     })
 end
@@ -1159,7 +1159,7 @@ function test_servico_domains_portas_tcp()
     }
     seta(tela, {
         service_tcp_ports = Format.tcp_ports_json(spec :: any),
-        service_tcp_ports_count = "2",
+        service_tcp_ports_count = 2,
         service_port_suggestions = Format.port_suggestions_json({
             {
                 port = 15692,
@@ -1168,7 +1168,7 @@ function test_servico_domains_portas_tcp()
                 internal = false,
             },
         }),
-        service_port_suggestions_count = "1",
+        service_port_suggestions_count = 1,
     })
     local textos = tela:texts()
     assert_true(
@@ -1189,7 +1189,7 @@ function test_servico_domains_portas_tcp()
     )
     assert_true(tem_trecho(botoes, "Add port"), "botão de adicionar ausente")
     -- sem portas: o estado vazio aparece
-    seta(tela, { service_tcp_ports = "[]", service_tcp_ports_count = "0" })
+    seta(tela, { service_tcp_ports = "[]", service_tcp_ports_count = 0 })
     assert_true(
         tem_trecho(tela:texts(), "No TCP port configured."),
         "estado vazio ausente"
@@ -1205,7 +1205,7 @@ function test_servico_environment_secrets_do_servico()
             "service",
             require("format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
         )
-        ctx.service_secrets_count = "2"
+        ctx.service_secrets_count = 2
     ]])
     rende(tela)
     -- o nome é um campo sem borda (renomeia sozinho), sem botão ✏️
@@ -1231,7 +1231,7 @@ function test_servico_environment_secrets_do_servico()
         "botão de voltar a variável ausente"
     )
     -- sem secrets: o estado vazio aparece
-    seta(tela, { service_secrets = "[]", service_secrets_count = "0" })
+    seta(tela, { service_secrets = "[]", service_secrets_count = 0 })
     assert_true(
         tem_trecho(tela:texts(), "No secret in this service yet."),
         "estado vazio ausente"
@@ -1256,7 +1256,7 @@ function test_servico_advanced_dependencias()
             "svc_api",
             servicos
         ),
-        service_dependencies_count = "1",
+        service_dependencies_count = 1,
         service_form_autostart = "true",
     })
     local textos = tela:texts()
@@ -1271,7 +1271,7 @@ function test_servico_advanced_dependencias()
             { depends_on = {} },
             servicos
         ),
-        service_dependencies_count = "0",
+        service_dependencies_count = 0,
     })
     assert_true(
         tem_trecho(tela:texts(), "No dependencies."),
@@ -1363,7 +1363,7 @@ function test_grades_de_cards_com_spread()
     }
     -- O card de preenchimento: todas as props que o componente exige, vazias.
     local function filler()
-        local card = { filler = "1", has_warm = "false" }
+        local card = { filler = true, has_warm = "false" }
         for _, campo in campos do
             card[campo] = ""
         end
@@ -1375,13 +1375,13 @@ function test_grades_de_cards_com_spread()
         {
             cards = {
                 {
-                    filler = "0",
+                    filler = false,
                     id = "prj_1",
                     name = "acme",
                     description = "loja",
                     service_count = "3",
-                    running_count = "2",
-                    can_delete = "0",
+                    running_count = 2,
+                    can_delete = false,
                 },
                 filler(),
             },
@@ -1401,7 +1401,7 @@ function test_grades_de_cards_com_spread()
             {
                 cards = {
                     {
-                        filler = "0",
+                        filler = false,
                         id = "svc_1",
                         name = "api",
                         project = "acme",
@@ -1435,7 +1435,7 @@ end
 --- a tela Em execução: o each aninhado (projeto -> serviços) chega aos cards
 function test_em_execucao_cards_aninhados()
     local tela = app("running", {
-        running_count = "1",
+        running_count = 1,
         running = {
             {
                 project_id = "prj_1",
@@ -1445,7 +1445,7 @@ function test_em_execucao_cards_aninhados()
                     {
                         cards = {
                             {
-                                filler = "0",
+                                filler = false,
                                 id = "svc_1",
                                 name = "api",
                                 port = "8080",
@@ -1721,9 +1721,9 @@ function test_job_env_tela()
             { key = "OLA", value = { Plain = "mundo" } },
             { key = "TOKEN", value = { Secret = "TOKEN" } },
         }, {}),
-        job_env_count = "2",
+        job_env_count = 2,
         job_secrets = Format.secret_rows({ "TOKEN" }, "job:job_1"),
-        job_secrets_count = "1",
+        job_secrets_count = 1,
     })
     tela:set("job_env_job_id", "job_1")
     tela:eval([[
@@ -1784,7 +1784,7 @@ function test_job_env_tela()
     assert_true(tem_trecho(tela:buttons(), "OK"), "depois de mexer falta o OK")
     assert_eq(tela:get(valores[1].attrs.value_var), "terra")
     -- sem secrets: o estado vazio aparece
-    seta(tela, { job_secrets = "[]", job_secrets_count = "0" })
+    seta(tela, { job_secrets = "[]", job_secrets_count = 0 })
     assert_true(
         tem_trecho(tela:texts(), "No secret in this job yet."),
         "estado vazio ausente"
@@ -1805,9 +1805,9 @@ function test_databases_aba_do_projeto()
         project_databases = '[{"id":"mdb_1","name":"rdo_itemize",'
             .. '"server":"pg-central · infra","env_var":"URL_BANCO_DADOS",'
             .. '"url":"postgresql://x","limit":"","timeout":""}]',
-        project_databases_count = "1",
+        project_databases_count = 1,
         project_shared_servers = '[{"id":"svc_pg","name":"pg-central · infra"}]',
-        project_shared_servers_count = "1",
+        project_shared_servers_count = 1,
         project_database_edit_id = "",
     })
     rende(tela)
@@ -1825,7 +1825,7 @@ function test_databases_aba_do_projeto()
     assert_eq(#tela:find_all({ text = "Save" }), 1)
 
     -- sem servidor compartilhado: o aviso no lugar do formulário
-    seta(tela, { project_shared_servers = "[]", project_shared_servers_count = "0" })
+    seta(tela, { project_shared_servers = "[]", project_shared_servers_count = 0 })
     rende(tela)
     assert_eq(#tela:find_all({ text = "Use shared database" }), 0)
     assert_true(tem_trecho(tela:texts(), "There is no shared database server"))
@@ -1846,7 +1846,7 @@ function test_databases_lado_do_servidor()
         service_databases_tab = "true",
         service_shared_databases = '[{"id":"mdb_1","name":"gestao","project":"gestão",'
             .. '"env_var":"DATABASE_URL","url":"postgresql://x","limit":"","timeout":""}]',
-        service_shared_databases_count = "1",
+        service_shared_databases_count = 1,
         shared_database_edit_id = "",
     })
     rende(tela)
@@ -1854,4 +1854,19 @@ function test_databases_lado_do_servidor()
     assert_eq(#tela:find_all({ text = "Edit" }), 1)
     assert_eq(#tela:find_all({ text = "Use shared database" }), 0)
     assert_false(tem_trecho(tela:texts(), "SHARED DATABASES OF THIS PROJECT"))
+end
+
+--- contador ainda carregando não afirma vazio; o editor segue o booleano
+function test_ingress_rotas_proprias__contador_e_editor_tipados()
+    local tela = app("ingress", { ingress_tab = "custom", custom_routes_count = "…" })
+    assert_not_nil(tela:render())
+    assert_false(tem_trecho(tela:texts(), "No custom route"))
+    tela:set("custom_routes_count", 0)
+    assert_not_nil(tela:render())
+    assert_true(tem_trecho(tela:texts(), "No custom route"))
+    assert_false(tem_trecho(tela:buttons(), "Close"))
+    seta(tela, { route_editor_open = true, route_editor_title = "Editor de rota" })
+    assert_not_nil(tela:render())
+    assert_true(tem_trecho(tela:texts(), "Editor de rota"))
+    assert_true(tem_trecho(tela:buttons(), "Close"))
 end

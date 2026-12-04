@@ -38,7 +38,7 @@ local function rebuild_lists(): ()
         State.running_revealed
     )
     ctx.running = running
-    ctx.running_count = tostring(running_count)
+    ctx.running_count = running_count
     -- ctx.docker_rows: a antiga sub-aba Containers (só serviços rustploy) foi
     -- substituída pela lista host-wide (docker_containers). format.docker_rows
     -- fica disponível para reuso; não recalculamos aqui à toa. ctx.docker_rows
@@ -101,7 +101,7 @@ local function update_open_project(): ()
         ctx.edit_project_name = found_project.name
         ctx.edit_project_description = found_project.description or ""
     end
-    ctx.project_can_delete = (#project_pairs == 0) and "1" or "0"
+    ctx.project_can_delete = #project_pairs == 0
     ctx.project_loading = "false"
     ctx.project_services = format.service_rows(
         project_pairs,
@@ -138,7 +138,7 @@ local function update_open_project(): ()
         "project",
         format.env_json_with_comments(project_env_vars, project_comments)
     )
-    ctx.project_env_count = tostring(#project_env_vars)
+    ctx.project_env_count = #project_env_vars
     -- O snapshot chega ~1x/s; se reescrevêssemos project_env_text (o value do
     -- textarea) toda vez, o que o usuário digita seria resetado. Só
     -- ressincroniza o editor .env quando ele está fechado.
@@ -157,7 +157,7 @@ local function update_open_project(): ()
         "project",
         format.secret_rows(secrets, "project", State.revealed_secrets)
     )
-    ctx.project_secrets_count = tostring(#secrets)
+    ctx.project_secrets_count = #secrets
     -- O "usar secret" de uma variável do projeto só oferece os secrets do
     -- projeto.
     local secret_options = {}
@@ -177,7 +177,7 @@ local function update_open_project(): ()
     local jobs_json, jobs_count =
         format.job_summaries(project_jobs, State.jobs_inflight)
     ctx.project_jobs = jobs_json
-    ctx.project_jobs_count = tostring(jobs_count)
+    ctx.project_jobs_count = jobs_count
 end
 
 M.update_open_project = update_open_project
@@ -195,7 +195,7 @@ local function refresh_jobs_summary_local(): ()
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
     ctx.jobs_summary = jobs_summary
-    ctx.jobs_count = tostring(jobs_count)
+    ctx.jobs_count = jobs_count
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
 
@@ -258,7 +258,7 @@ end
 -- todo tick (uptime e `elapsed_secs`).
 local function apply_engine_section(engine: any): ()
     if engine then
-        ctx.deploy_engine_active_count = tostring(#(engine.active or {}))
+        ctx.deploy_engine_active_count = #(engine.active or {})
         ctx.deploy_engine_success_24h = tostring(engine.successful_24h or 0)
         ctx.deploy_engine_failed_24h = tostring(engine.failed_24h or 0)
         ctx.deploy_engine_total_24h = tostring(engine.total_24h or 0)
@@ -268,11 +268,11 @@ local function apply_engine_section(engine: any): ()
         M.refresh_deploy_engine_detail(engine.active)
         ctx.deploy_engine_recent =
             format.deploy_engine_recent(engine.recent, State.last_pairs)
-        ctx.deploy_engine_recent_count = tostring(#(engine.recent or {}))
+        ctx.deploy_engine_recent_count = #(engine.recent or {})
         -- Fila global (um por vez): itens esperando + estado pausado.
         ctx.deploy_engine_queued =
             format.deploy_engine_queued(engine.queued, State.last_pairs)
-        ctx.deploy_engine_queued_count = tostring(#(engine.queued or {}))
+        ctx.deploy_engine_queued_count = #(engine.queued or {})
         ctx.deploy_engine_paused = (engine.paused and "true" or "false")
 
         -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
@@ -375,13 +375,13 @@ local function apply_snapshot(
     apply_engine_section(snapshot.engine)
 
     -- Contagens.
-    ctx.deployments_count = tostring(#(snapshot.deployments or {}))
-    ctx.projects_count = tostring(#(snapshot.projects or {}))
-    ctx.services_count = tostring(#State.last_pairs)
-    ctx.docker_images_count = tostring(#(snapshot.docker_images or {}))
-    ctx.docker_volumes_count = tostring(#(snapshot.docker_volumes or {}))
-    ctx.docker_networks_count = tostring(#(snapshot.docker_networks or {}))
-    ctx.docker_containers_count = tostring(#(snapshot.docker_containers or {}))
+    ctx.deployments_count = #(snapshot.deployments or {})
+    ctx.projects_count = #(snapshot.projects or {})
+    ctx.services_count = #State.last_pairs
+    ctx.docker_images_count = #(snapshot.docker_images or {})
+    ctx.docker_volumes_count = #(snapshot.docker_volumes or {})
+    ctx.docker_networks_count = #(snapshot.docker_networks or {})
+    ctx.docker_containers_count = #(snapshot.docker_containers or {})
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
     -- específico são buscadas sob demanda (ver handlers/registry.luau), não
@@ -424,15 +424,15 @@ local function apply_snapshot(
             end
         end
     end
-    ctx.registry_repos_count = tostring(#(snapshot.registry_repos or {}))
+    ctx.registry_repos_count = #(snapshot.registry_repos or {})
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
     ctx.ingress = ingress
-    ctx.ingress_count = tostring(ingress_count)
+    ctx.ingress_count = ingress_count
     local host_ports, host_ports_count = format.host_ports(State.last_pairs, ctx.api_url)
     ctx.host_ports = host_ports
-    ctx.host_ports_count = tostring(host_ports_count)
+    ctx.host_ports_count = host_ports_count
     ctx.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
 
     -- Jobs one-shot (tela global "Schedules"): guarda o Job cru por id
@@ -446,7 +446,7 @@ local function apply_snapshot(
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
     ctx.jobs_summary = jobs_summary
-    ctx.jobs_count = tostring(jobs_count)
+    ctx.jobs_count = jobs_count
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
     local update_info = snapshot.update

@@ -3,7 +3,7 @@
 // pré-deploy checks, o webhook (mascarado até pedir) e os atalhos.
 component {
   props {
-    prop(name = filler)
+    prop(name = filler, type = bool)
     prop(name = id)
     prop(name = name)
     prop(name = port)
@@ -25,7 +25,7 @@ component {
     prop(name = warm_color)
   }
 
-  column(if = @filler == "1", class = u-fill)
+  column(if = @filler, class = u-fill)
 
   column(else, class = card) {
     row(class = card__head) {

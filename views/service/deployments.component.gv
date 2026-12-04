@@ -50,7 +50,7 @@ component {
     // Janela "Comparar" de uma release, na própria aba: o que um "voltar
     // para esta" mudaria (do declarado agora para a release).
     column(
-      if = @release_diff_open == "1",
+      if = @release_diff_open,
       class = [form-panel, release-diff],
     ) {
       row(class = release-diff__head) {
@@ -64,7 +64,7 @@ component {
 
       text(
         t("deployments.nothing_changes"),
-        if = @release_diff_is_empty == "1",
+        if = @release_diff_is_empty,
         class = u-muted,
       )
 
@@ -86,7 +86,7 @@ component {
       }
 
       row(
-        if = @release_diff_can_rollback == "1",
+        if = @release_diff_can_rollback,
         class = release-diff__actions,
       ) {
         button(
@@ -98,7 +98,7 @@ component {
     }
 
     column(
-      if = @release_diff_open != "1",
+      if = !@release_diff_open,
       class = deployments__history,
     ) {
       text(
@@ -129,7 +129,7 @@ component {
 
                   button(
                     "✕",
-                    if = @d.can_delete == "1",
+                    if = @d.can_delete,
                     class = [btn, btn--danger, btn--xs],
                     on_click = delete_deployment(@d.id_full),
                     :tooltip = t("deployments.remove_deployment")
@@ -151,7 +151,7 @@ component {
                   text("@d.release_label", class = release-badge__number)
                   text(
                     t("deployments.current"),
-                    if = @d.release_is_current == "1",
+                    if = @d.release_is_current,
                     class = release-badge__current,
                   )
                 }
@@ -163,7 +163,7 @@ component {
                 )
                 button(
                   t("deployments.roll_back_to_this"),
-                  if = @d.release_can_rollback == "1",
+                  if = @d.release_can_rollback,
                   class = [btn, btn--ghost, btn--xs],
                   on_click = release_rollback(@d.release_id),
                   :tooltip = t("deployments.roll_back_tooltip")
@@ -171,7 +171,7 @@ component {
               }
               text(
                 t("deployments.release_image_deleted"),
-                if = @d.release_image_missing == "1",
+                if = @d.release_image_missing,
                 class = deployments__image,
               )
               hr

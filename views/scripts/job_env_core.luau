@@ -149,7 +149,7 @@ function Core.load(): ()
         "job",
         format.env_json_with_comments(job.env_vars, job.env_comments)
     )
-    ctx.job_env_count = tostring(#(job.env_vars or {}))
+    ctx.job_env_count = #(job.env_vars or {})
     local dotenv =
         format.env_dotenv_with_comments(job.env_vars, job.env_comments)
     ctx.job_env_text = dotenv
@@ -169,7 +169,7 @@ function Core.load(): ()
         "job",
         format.secret_rows(names, "job:" .. job_id, revealed)
     )
-    ctx.job_secrets_count = tostring(#names)
+    ctx.job_secrets_count = #names
     EnvRows.set_secret_options("job", secret_options(job, names))
 end
 

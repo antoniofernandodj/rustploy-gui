@@ -27,11 +27,11 @@ function registry_open_repo(name: string): ()
         ctx.registry_tags =
             format.registry_tags(registry_tag_list_response.RegistryTags)
         ctx.registry_tags_count =
-            tostring(#registry_tag_list_response.RegistryTags)
+            #registry_tag_list_response.RegistryTags
         ctx.registry_message = ""
     else
         ctx.registry_tags = json.array({})
-        ctx.registry_tags_count = "0"
+        ctx.registry_tags_count = 0
         ctx.registry_message = i18n.tr("erro: ")
             .. tostring(registry_tag_list_response)
     end
@@ -41,7 +41,7 @@ end
 function registry_close_repo(): ()
     ctx.registry_selected_repo = ""
     ctx.registry_tags = json.array({})
-    ctx.registry_tags_count = "0"
+    ctx.registry_tags_count = 0
 end
 
 -- ── Remoção ──────────────────────────────────────────────────────────────
@@ -229,7 +229,7 @@ function registry_refresh_tokens(): ()
         ctx.registry_tokens =
             format.registry_tokens(registry_token_list_response.RegistryTokens)
         ctx.registry_tokens_count =
-            tostring(#registry_token_list_response.RegistryTokens)
+            #registry_token_list_response.RegistryTokens
     end
 end
 M.refresh_tokens = registry_refresh_tokens

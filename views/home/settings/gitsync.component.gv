@@ -240,7 +240,7 @@ component {
 
       // ── Removidos no git: o container, os volumes e os dados NÃO foram
       // tocados ───────────
-      if @state_git_removed_count != "0" {
+      if @state_git_removed_count != 0 {
         column(class = [form-panel, form-panel--grouped]) {
           column(class = form-panel__head) {
             text(t("settings_gitsync.removed_title"), class = u-label-cap)
@@ -289,14 +289,14 @@ component {
 
               button(
                 t("settings_gitsync.not_a_secret"),
-                if = @finding.can_allow == "1",
+                if = @finding.can_allow,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = state_git_allow_finding(@finding.index)
               )
 
               button(
                 t("settings_gitsync.block_again"),
-                if = @finding.can_block_again == "1",
+                if = @finding.can_block_again,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = state_git_block_again(@finding.index)
               )

@@ -104,7 +104,7 @@ function open_service(service_id: string): ()
         ctx.service_deploy_elapsed = ""
     end
     ctx.service_loading = "true"
-    ctx.release_diff_open = "0"
+    ctx.release_diff_open = false
     M.fetch_service_detail(service_id)
 end
 
@@ -273,7 +273,7 @@ function M.fetch_service_detail(service_id: string): ()
         end
     end
     ctx.service_containers = format.containers(service_containers)
-    ctx.service_containers_count = tostring(#service_containers)
+    ctx.service_containers_count = #service_containers
     ctx.service_source_kind = source_kind
     ctx.service_source_detail = source_detail
     ctx.service_compose = compose_content
@@ -287,9 +287,9 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_tls = pr_tls and "enabled" or "disabled"
     ctx.service_replicas = tostring(spec.replicas)
     ctx.service_domains = format.domains_json(spec)
-    ctx.service_domains_count = tostring(#routes)
+    ctx.service_domains_count = #routes
     ctx.service_tcp_ports = format.tcp_ports_json(spec, ctx.api_url)
-    ctx.service_tcp_ports_count = tostring(#format.tcp_routes(spec))
+    ctx.service_tcp_ports_count = #format.tcp_routes(spec)
     -- Credenciais para a URL externa: mesma fusão que o daemon faz em
     -- resolve_env (projeto = base, serviço sobrescreve). Serviços Compose de
     -- banco têm spec.env_vars vazio — os ${POSTGRES_*} vêm do projeto. Como
@@ -355,7 +355,7 @@ function M.fetch_service_detail(service_id: string): ()
         "service",
         format.env_json_with_comments(spec.env_vars, spec.env_comments)
     )
-    ctx.service_env_count = tostring(#(spec.env_vars or {}))
+    ctx.service_env_count = #(spec.env_vars or {})
     local dotenv =
         format.env_dotenv_with_comments(spec.env_vars, spec.env_comments)
     ctx.service_env_text = dotenv
@@ -381,7 +381,7 @@ function M.fetch_service_detail(service_id: string): ()
             State.revealed_secrets
         )
     )
-    ctx.service_secrets_count = tostring(#service_secret_names)
+    ctx.service_secrets_count = #service_secret_names
     -- O "usar secret" de uma variável do serviço oferece os secrets dele e os
     -- do projeto — menos os do projeto que um do serviço com o mesmo nome
     -- esconde (no deploy o do serviço vale antes).
@@ -416,7 +416,7 @@ function M.fetch_service_detail(service_id: string): ()
     end
     ctx.service_deployments = format.deployments_detail(deployments, releases)
     M.publish_volumes(service_record)
-    ctx.service_deployments_count = tostring(#deployments)
+    ctx.service_deployments_count = #deployments
     -- Webhook de deploy (aba Deployments). Só serviços Application (Git ou
     -- Registry) têm token, e ele nasce no PRIMEIRO deploy — antes disso o
     -- daemon devolve WebhookUrl=null e a UI mostra o aviso em vez da URL.
@@ -446,7 +446,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_form_tcp_tls = "false"
     ctx.error_service_form_tcp = ""
     ctx.service_port_suggestions = "[]"
-    ctx.service_port_suggestions_count = "0"
+    ctx.service_port_suggestions_count = 0
     ctx.service_form_healthcheck_kind = healthcheck_kind
     ctx.service_form_healthcheck_path = healthcheck_path
     ctx.service_form_healthcheck_status = healthcheck_status
@@ -483,7 +483,7 @@ function M.fetch_service_detail(service_id: string): ()
         api:rpc { JobList = { project_id = spec.project_id } }
     local project_jobs = job_list_ok and job_list_response.Jobs or nil
     ctx.pre_deploy_checks = format.pre_deploy_queue(spec, project_jobs)
-    ctx.pre_deploy_checks_count = tostring(#(pre_deploy_checks_ids(spec)))
+    ctx.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
     ctx.pre_deploy_available_jobs =
         format.pre_deploy_available(spec, project_jobs)
 
@@ -497,7 +497,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_dependencies = format.dependency_rows(spec, project_services)
     ctx.service_dependency_options =
         format.dependency_options(spec, service_id, project_services)
-    ctx.service_dependencies_count = tostring(#(spec.depends_on or {}))
+    ctx.service_dependencies_count = #(spec.depends_on or {})
     ctx.service_form_dependency_add_id = ""
 
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
@@ -531,7 +531,7 @@ function M.fetch_service_detail(service_id: string): ()
     if git_provider_list_ok and git_provider_list_response.GitProviders then
         ctx.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
-        ctx.gitea_count = tostring(#git_provider_list_response.GitProviders)
+        ctx.gitea_count = #git_provider_list_response.GitProviders
         -- Serviço já ligado a um provedor: pré-carrega repos/branches.
         if gen_provider_id ~= "" then
             local git_repo_list_ok, git_repo_list_response =
@@ -661,7 +661,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
     local shared = can_share and spec.shared ~= nil
     ctx.service_shared = shared and "true" or "false"
     ctx.service_shared_databases = json.array({})
-    ctx.service_shared_databases_count = "0"
+    ctx.service_shared_databases_count = 0
     -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
     -- tela do projeto (handlers/project_databases.luau).
     ctx.service_databases_tab = shared and "true" or "false"
@@ -708,7 +708,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
         end
     end
     ctx.service_shared_databases = rows
-    ctx.service_shared_databases_count = tostring(#rows)
+    ctx.service_shared_databases_count = #rows
 end
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
@@ -1444,7 +1444,7 @@ function tcp_port_suggest(): ()
         suggestion_labels[tostring(suggestion.port)] = suggestion.label or ""
     end
     ctx.service_port_suggestions = format.port_suggestions_json(suggestions)
-    ctx.service_port_suggestions_count = tostring(#suggestions)
+    ctx.service_port_suggestions_count = #suggestions
     if #suggestions == 0 then
         toast {
             message = tostring(
@@ -1602,11 +1602,11 @@ function M.refresh_links(spec: any, service_id: string): ()
     link_origins = format.typed_env_origins(spec, project_env)
     link_spec = spec
     ctx.service_links = format.link_rows(spec, pairs_list, link_origins)
-    ctx.service_links_count = tostring(#(spec.links or {}))
+    ctx.service_links_count = #(spec.links or {})
     ctx.service_link_options = format.link_options(spec, service_id, pairs_list)
     ctx.service_consumers = format.consumer_rows(service_id, spec.project_id, pairs_list)
     local consumers = json.decode(ctx.service_consumers) or {}
-    ctx.service_consumers_count = tostring(#consumers)
+    ctx.service_consumers_count = #consumers
     ctx.service_consumer_options =
         format.consumer_options(spec, service_id, pairs_list)
     link_form_reset()
@@ -2910,7 +2910,7 @@ local service_volume_mounts: { any } = {}
 function M.publish_volumes(service_record: any): ()
     local spec = service_record.spec
     local supported = spec.source.Compose == nil
-    ctx.service_volumes_supported = supported and "1" or "0"
+    ctx.service_volumes_supported = supported
     service_volume_mounts = spec.volumes or {}
     local rows = {}
     for index, mount in ipairs(service_volume_mounts) do
@@ -2922,7 +2922,7 @@ function M.publish_volumes(service_record: any): ()
         })
     end
     ctx.service_volume_rows = json.array(rows)
-    ctx.service_volume_count = tostring(#rows)
+    ctx.service_volume_count = #rows
     local options = {}
     local snap = State.snap
     for _, volume in ipairs((snap and snap.docker_volumes) or {}) do
@@ -3059,22 +3059,18 @@ function release_compare(release_id: string): ()
     local release = service_releases_by_id[release_id]
     local number = release and tostring(release.number) or "?"
     local changes = release_diff_response.ReleaseDiff.changes or {}
-    ctx.release_diff_open = "1"
+    ctx.release_diff_open = true
     ctx.release_diff_release_id = release_id
     ctx.release_diff_title = string.format(i18n.tr("Atual → v%s"), number)
     ctx.release_diff_groups = format.release_diff_groups(changes)
-    ctx.release_diff_is_empty = #changes == 0 and "1" or "0"
-    ctx.release_diff_can_rollback = (
-        release ~= nil
+    ctx.release_diff_is_empty = #changes == 0
+    ctx.release_diff_can_rollback = release ~= nil
         and release.is_current ~= true
         and release.image_status ~= "Missing"
-    )
-            and "1"
-        or "0"
 end
 
 function release_diff_close(): ()
-    ctx.release_diff_open = "0"
+    ctx.release_diff_open = false
     ctx.release_diff_release_id = ""
 end
 
@@ -3570,7 +3566,7 @@ local function render_log_executions(): ()
         format.log_execution_rows(past_executions, selected_executions)
     )
     ctx.log_executions_visible = #past_executions > 0 and "true" or "false"
-    ctx.log_selected_count = tostring(selected_count)
+    ctx.log_selected_count = selected_count
     ctx.log_selected_none = selected_count == 0 and "true" or "false"
     ctx.log_selected_label = i18n.tr("Limpar selecionados")
         .. " ("

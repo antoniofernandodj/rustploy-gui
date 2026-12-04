@@ -308,20 +308,20 @@ function test_deployments_e_dominios__linha_de_deployment_id_estado_duracao_e()
     assert_eq(linhas[1].state_label, "LIVE")
     assert_eq(linhas[1].state_kind, "ok")
     assert_eq(linhas[1].duration, "1m 5s")
-    assert_eq(linhas[1].can_delete, "1")
-    assert_eq(linhas[2].can_delete, "0")
+    assert_eq(linhas[1].can_delete, true)
+    assert_eq(linhas[2].can_delete, false)
 end
 
 --- todo estado terminal pode ser apagado, nenhum em andamento
 function test_deployments_e_dominios__todo_estado_terminal_pode_ser_apagado()
     for estado, esperado in
         {
-            Live = "1",
-            Stopped = "1",
-            Failed = "1",
-            Pruning = "1",
-            PreDeployCheck = "0",
-            BuildingImage = "0",
+            Live = true,
+            Stopped = true,
+            Failed = true,
+            Pruning = true,
+            PreDeployCheck = false,
+            BuildingImage = false,
         }
     do
         local linha = json.decode(SD.deployments_detail({

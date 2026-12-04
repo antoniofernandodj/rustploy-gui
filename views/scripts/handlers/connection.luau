@@ -180,7 +180,7 @@ function init(): ()
     -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
     -- handlers/service_backup.luau.
     ctx.data_backups = ctx.data_backups or json.array {}
-    ctx.data_backups_count = ctx.data_backups_count or "0"
+    ctx.data_backups_count = ctx.data_backups_count or 0
     ctx.data_backup_blocked = ctx.data_backup_blocked or ""
     ctx.data_backup_list_error = ctx.data_backup_list_error or ""
     ctx.data_backup_run_label = ctx.data_backup_run_label or ""
@@ -205,11 +205,11 @@ function init(): ()
     ctx.recover_branch = ctx.recover_branch or ""
     ctx.recover_key = ctx.recover_key or ""
     ctx.recover_phase = ctx.recover_phase or "idle"
-    ctx.recover_projects = ctx.recover_projects or "0"
+    ctx.recover_projects = ctx.recover_projects or 0
     ctx.recover_destination_error = ctx.recover_destination_error or ""
     ctx.recover_message = ctx.recover_message or ""
     ctx.recover_services = ctx.recover_services or json.array {}
-    ctx.recover_services_count = ctx.recover_services_count or "0"
+    ctx.recover_services_count = ctx.recover_services_count or 0
     -- Aba Backups (destino S3 dos backups de dados): o formulário; os valores
     -- reais vêm de `BackupDestinationGet` ao abrir Settings
     -- (handlers/data_backup.luau). A chave secreta nunca volta.
@@ -231,12 +231,12 @@ function init(): ()
     ctx.backup_destination_message = ctx.backup_destination_message or ""
     ctx.service_dependencies = ctx.service_dependencies or "[]"
     ctx.service_dependency_options = ctx.service_dependency_options or "[]"
-    ctx.service_dependencies_count = ctx.service_dependencies_count or "0"
+    ctx.service_dependencies_count = ctx.service_dependencies_count or 0
     ctx.service_links = ctx.service_links or "[]"
-    ctx.service_links_count = ctx.service_links_count or "0"
+    ctx.service_links_count = ctx.service_links_count or 0
     ctx.service_link_options = ctx.service_link_options or "[]"
     ctx.service_consumers = ctx.service_consumers or "[]"
-    ctx.service_consumers_count = ctx.service_consumers_count or "0"
+    ctx.service_consumers_count = ctx.service_consumers_count or 0
     ctx.service_consumer_options = ctx.service_consumer_options or "[]"
     -- Aba "Bancos compartilhados" do projeto (handlers/project_databases.luau).
     require("project_databases").seed()
@@ -277,7 +277,7 @@ function init(): ()
     ctx.log_executions = ctx.log_executions or "[]"
     ctx.log_executions_visible = ctx.log_executions_visible or "false"
     ctx.log_selected_none = ctx.log_selected_none or "true"
-    ctx.log_selected_count = ctx.log_selected_count or "0"
+    ctx.log_selected_count = ctx.log_selected_count or 0
     ctx.log_selected_label = ctx.log_selected_label or ""
     ctx.service_form_autostart = ctx.service_form_autostart or "true"
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
@@ -355,11 +355,11 @@ function init(): ()
         { id = "pat", label = "Token (PAT)" },
     }
     -- Editor de rota própria (tela Ingress) nasce fechado.
-    ctx.route_editor_open = ctx.route_editor_open or "0"
+    ctx.route_editor_open = ctx.route_editor_open or false
     -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
-    ctx.volumes_adopt_open = ctx.volumes_adopt_open or "0"
-    ctx.compose_volume_open = ctx.compose_volume_open or "0"
-    ctx.environment_destroy_open = ctx.environment_destroy_open or "0"
+    ctx.volumes_adopt_open = ctx.volumes_adopt_open or false
+    ctx.compose_volume_open = ctx.compose_volume_open or false
+    ctx.environment_destroy_open = ctx.environment_destroy_open or false
     ctx.healthcheck_kinds = {
         { id = "none", label = "None" },
         { id = "tcp", label = "Tcp" },
@@ -399,7 +399,7 @@ function init(): ()
     -- "Projects (2)", e mensagens como "Nenhum job cadastrado ainda" apareciam
     -- durante o carregamento. O snapshot troca todos por número
     -- (apply_snapshot em handlers/stream.luau, junto de `data_loading =
-    -- "false"`). Os `equals="0"` dos templates continuam valendo: com "…" não
+    -- "false"`). Os `== 0` dos templates continuam valendo: com "…" não
     -- casam, então o estado vazio só pinta quando o dado realmente chegou e é
     -- zero.
     for _, key in ipairs {
@@ -521,7 +521,7 @@ local function load_settings(): ()
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        ctx.gitea_count = tostring(#git_provider_list_response.GitProviders)
+        ctx.gitea_count = #git_provider_list_response.GitProviders
     end
     Settings.docker_cleanup_load()
 end

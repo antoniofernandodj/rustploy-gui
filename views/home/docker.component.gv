@@ -56,7 +56,7 @@ component {
       )
       StatCard(
         :label = t("docker.networks"),
-        value = @docker_networks_count, accent = 1
+        value = @docker_networks_count, accent = true
       )
     }
   }

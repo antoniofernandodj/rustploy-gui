@@ -36,9 +36,9 @@ end
 function M.seed(): ()
     if ctx.project_databases == nil then
         ctx.project_databases = json.array({})
-        ctx.project_databases_count = "0"
+        ctx.project_databases_count = 0
         ctx.project_shared_servers = json.array({})
-        ctx.project_shared_servers_count = "0"
+        ctx.project_shared_servers_count = 0
         ctx.project_database_url = ""
         ctx.project_database_url_short = ""
         reset_edit()
@@ -52,7 +52,7 @@ function M.load(): ()
     local project_id = ctx.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
     ctx.project_shared_servers = format.encode_array(servers)
-    ctx.project_shared_servers_count = tostring(#servers)
+    ctx.project_shared_servers_count = #servers
     local api = State.api
     if not api or project_id == "" then
         return
@@ -64,7 +64,7 @@ function M.load(): ()
         State.last_pairs
     )
     ctx.project_databases = format.encode_array(rows)
-    ctx.project_databases_count = tostring(#rows)
+    ctx.project_databases_count = #rows
 end
 
 local function row_by_id(database_id: string): any

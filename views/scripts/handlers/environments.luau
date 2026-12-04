@@ -82,7 +82,7 @@ function M.load(): ()
     end
     ctx.environment_new_name = ctx.environment_new_name or ""
     if project.environment ~= nil then
-        ctx.environment_is_environment = "1"
+        ctx.environment_is_environment = true
         local compare_ok, compare_response = api:rpc {
             EnvironmentCompare = { project_id = project.id },
         }
@@ -125,13 +125,13 @@ function M.load(): ()
                     else "none",
                 note_label = note_label(pair.note),
                 changes = json.array(change_rows(pair.changes)),
-                can_promote = pair.can_promote_to_origin and "1" or "0",
-                can_bring = pair.can_bring_from_origin and "1" or "0",
+                can_promote = pair.can_promote_to_origin == true,
+                can_bring = pair.can_bring_from_origin == true,
             })
         end
         ctx.environment_pairs = json.array(rows)
         ctx.environment_project_env_count =
-            tostring(#(environment_comparison.project_env_changes or {}))
+            #(environment_comparison.project_env_changes or {})
         ctx.environment_project_env_rows =
             json.encode(json.array(change_rows(environment_comparison.project_env_changes)))
         local only = {}
@@ -155,7 +155,7 @@ function M.load(): ()
         end
         ctx.environment_only_label = table.concat(only, " · ")
     else
-        ctx.environment_is_environment = "0"
+        ctx.environment_is_environment = false
         local list_ok, list_response = api:rpc {
             EnvironmentList = { project_id = project.id },
         }
@@ -170,7 +170,7 @@ function M.load(): ()
             end
         end
         ctx.environment_list = json.encode(json.array(rows))
-        ctx.environment_list_count = tostring(#rows)
+        ctx.environment_list_count = #rows
     end
 end
 
@@ -277,7 +277,7 @@ end
 -- dentro do ambiente ou de uma linha da lista da origem.
 
 local function open_destroy(project_id: string, name: string): ()
-    ctx.environment_destroy_open = "1"
+    ctx.environment_destroy_open = true
     ctx.environment_destroy_project_id = project_id
     ctx.environment_destroy_name = name
     ctx.environment_destroy_title = string.format(i18n.tr("Destruir o ambiente %s"), name)
@@ -310,7 +310,7 @@ function environment_destroy_ask(project_id: string): ()
 end
 
 function environment_destroy_cancel(): ()
-    ctx.environment_destroy_open = "0"
+    ctx.environment_destroy_open = false
 end
 
 function environment_destroy_confirm(): ()
@@ -340,7 +340,7 @@ function environment_destroy_confirm(): ()
         toast { message = tostring(destroy_response), kind = "error" }
         return
     end
-    ctx.environment_destroy_open = "0"
+    ctx.environment_destroy_open = false
     toast {
         message = string.format(i18n.tr("ambiente %s destruído"), name),
         kind = "success",

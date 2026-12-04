@@ -140,11 +140,9 @@ function M.audit_rows(findings: { any }?): string
             index = tostring(index),
             what = finding.what or "",
             detail = detail,
-            can_allow = (not finding.definite and not finding.allowed) and "1"
-                or "0",
-            can_block_again = (not finding.definite and finding.allowed)
-                    and "1"
-                or "0",
+            can_allow = not finding.definite and not finding.allowed,
+            can_block_again = not finding.definite
+                and finding.allowed == true,
         })
     end
     return Util.encode_array(rows)
@@ -174,7 +172,7 @@ end
 -- Todos os valores de ctx que a tela precisa, calculados do status. Booleanos
 -- viram "true"/"false" (o ctx do glacier só guarda strings). `plain` = sem
 -- `Util`/`i18n` quando não há status ainda.
-function M.context(status: Status?, findings: { any }?): { [string]: string }
+function M.context(status: Status?, findings: { any }?): { [string]: any }
     local s: Status = status or {}
     local mode = s.mode or "off"
     local last_commit = s.last_commit
@@ -225,9 +223,9 @@ function M.context(status: Status?, findings: { any }?): { [string]: string }
             or "",
         state_git_has_rejected = flag(s.incoming_rejected ~= nil),
         state_git_removed = M.removed_rows(status),
-        state_git_removed_count = tostring(#(s.removed_in_git or {})),
+        state_git_removed_count = #(s.removed_in_git or {}),
         state_git_audit = M.audit_rows(findings),
-        state_git_audit_count = tostring(#(findings or {})),
+        state_git_audit_count = #(findings or {}),
     }
 end
 

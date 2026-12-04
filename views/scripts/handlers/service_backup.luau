@@ -22,7 +22,7 @@ function M.reset(): ()
         poll_timer = nil
     end
     ctx.data_backups = json.array {}
-    ctx.data_backups_count = "0"
+    ctx.data_backups_count = 0
     ctx.data_backup_blocked = ""
     ctx.data_backup_list_error = ""
     ctx.data_backup_run_label = ""
@@ -153,7 +153,7 @@ local function apply(list: any, fill: boolean): ()
         })
     end
     ctx.data_backups = rows
-    ctx.data_backups_count = tostring(#rows)
+    ctx.data_backups_count = #rows
     ctx.data_backup_blocked = list.blocked or ""
     ctx.data_backup_list_error = list.list_error or ""
     ctx.data_backup_run_label = M.run_label(list.last_run)

@@ -56,7 +56,7 @@ end
 
 local function apply(info: any): ()
     ctx.recover_phase = tostring(info.phase or "idle")
-    ctx.recover_projects = tostring(info.projects or 0)
+    ctx.recover_projects = info.projects or 0
     ctx.recover_destination_error = info.destination_error or ""
     ctx.recover_message = info.message or ""
     local rows = json.array {}
@@ -64,7 +64,7 @@ local function apply(info: any): ()
         table.insert(rows, M.service_row(service))
     end
     ctx.recover_services = rows
-    ctx.recover_services_count = tostring(#rows)
+    ctx.recover_services_count = #rows
 end
 
 --- Lê em que ponto a recuperação está e, enquanto roda, repolla.

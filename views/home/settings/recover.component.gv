@@ -15,7 +15,7 @@ component {
         // falhou).
         column(
           class = form-panel__body,
-          if = @recover_services_count == "0"
+          if = @recover_services_count == 0
         ) {
           field(:description = t("settings_recover.load_file_hint")) {
             row(class = form-panel__actions) {
@@ -90,7 +90,7 @@ component {
         }
 
         // Resumo e acompanhamento.
-        column(spacing = 6, if = @recover_services_count != "0") {
+        column(spacing = 6, if = @recover_services_count != 0) {
           text(
             t("settings_recover.found", recover_projects = recover_projects),
             class = u-label-cap,

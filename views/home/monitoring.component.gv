@@ -31,7 +31,7 @@ component {
 
     StatCard(
       :label = t("monitoring.memory"),
-      value = @host_memory, accent = 1
+      value = @host_memory, accent = true
     )
 
     StatCard(

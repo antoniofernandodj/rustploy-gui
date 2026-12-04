@@ -86,7 +86,7 @@ end
 
 --- o contador já publicado não é trocado por …
 function test_init__o_contador_ja_publicado_nao_e_trocado_por()
-    local tela = nova({ projects_count = "7" })
+    local tela = nova({ projects_count = 7 })
     assert_eq(tela:get("projects_count"), "7")
 end
 

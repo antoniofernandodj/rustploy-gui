@@ -161,7 +161,7 @@ component {
         column(
           class = kv-list,
           height = shrink,
-          if = @service_port_suggestions_count != "0",
+          if = @service_port_suggestions_count != 0,
         ) {
           each @service_port_suggestions as s {
             button(

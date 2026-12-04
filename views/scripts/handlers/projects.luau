@@ -375,7 +375,7 @@ local function with_project_env(mutate: (project_env_record: any) -> ()): ()
                 project_env_record.env_comments
             )
         )
-        ctx.project_env_count = tostring(#project_env_record.env_vars)
+        ctx.project_env_count = #project_env_record.env_vars
         -- Não sobrescrever o textarea enquanto o usuário edita (ver
         -- stream.luau).
         if not Helpers.is_true(ctx.project_env_text_open) then

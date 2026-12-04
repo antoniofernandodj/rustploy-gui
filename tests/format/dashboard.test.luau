@@ -80,7 +80,7 @@ function test_cards_de_servico__status_porta_e_metricas()
     assert_eq(cartoes[1].status_label, "Running")
     assert_eq(cartoes[1].cpu, "12.3%")
     assert_eq(cartoes[1].mem, "5 MB")
-    assert_eq(cartoes[1].filler, "0")
+    assert_eq(cartoes[1].filler, false)
 end
 
 --- sem métricas o card mostra —
@@ -130,16 +130,16 @@ function test_cards_de_servico__descricao_cortada_leva_o_popover()
         json.decode(Dashboard.services({ com_duas_linhas, curta }, nil, ""))
     assert_eq(cards[1].description, "Processa a fila de e-mails.")
     assert_eq(cards[1].description_whole, inteira)
-    assert_eq(cards[1].description_truncated, "1")
+    assert_eq(cards[1].description_truncated, true)
     assert_eq(cards[1].description_popover_key, "service_description_open_id-a")
     assert_eq(cards[2].description, "Curta.")
-    assert_eq(cards[2].description_truncated, "0")
+    assert_eq(cards[2].description_truncated, false)
 
     -- uma linha só, mais longa que o cartão, também corta e ganha popover
     local linha_longa = par("c", "p")
     linha_longa.svc.spec.description = string.rep("palavra ", 30)
     local cortada = json.decode(Dashboard.services({ linha_longa }, nil, ""))[1]
-    assert_eq(cortada.description_truncated, "1")
+    assert_eq(cortada.description_truncated, true)
     assert_eq(string.sub(cortada.description, -3), "…")
 end
 
@@ -193,7 +193,7 @@ function test_grade__a_ultima_fileira_e_completada_com_cards_vazios_a_grade()
     local reais, vazios = 0, 0
     for _, linha in linhas do
         for _, card in linha.cards do
-            if card.filler == "1" then
+            if card.filler then
                 vazios += 1
             else
                 reais += 1
@@ -210,7 +210,7 @@ function test_grade__o_card_vazio_carrega_os_campos_dos_dois_contratos_como()
     local linhas = linhas_para(1)
     local vazio
     for _, card in linhas[1].cards do
-        if card.filler == "1" then
+        if card.filler then
             vazio = card
         end
     end
@@ -281,10 +281,10 @@ function test_projetos__conta_servicos_e_os_que_estao_rodando_e_so_deixa()
     local cartoes = json.decode(Dashboard.projects(projetos, pares, ""))
     assert_eq(cartoes[1].service_count, "2")
     assert_eq(cartoes[1].running_count, "1")
-    assert_eq(cartoes[1].can_delete, "0")
+    assert_eq(cartoes[1].can_delete, false)
     assert_eq(cartoes[1].description, "meu projeto")
     assert_eq(cartoes[2].service_count, "0")
-    assert_eq(cartoes[2].can_delete, "1")
+    assert_eq(cartoes[2].can_delete, true)
     assert_eq(cartoes[2].description, "")
 end
 
@@ -298,11 +298,11 @@ function test_projetos__descricao_longa_vem_cortada_com_popover()
         { id = "p-2", name = "curto", description = "curta" },
     }, {}, ""))
     assert_eq(cartoes[1].description, string.rep("palavra ", 40))
-    assert_eq(cartoes[1].description_truncated, "1")
+    assert_eq(cartoes[1].description_truncated, true)
     assert_eq(utf8.len(cartoes[1].description_short), 95)
     assert_eq(string.sub(cartoes[1].description_short, -3), "…")
     assert_eq(cartoes[1].description_popover_key, "project_description_open_p-1")
-    assert_eq(cartoes[2].description_truncated, "0")
+    assert_eq(cartoes[2].description_truncated, false)
     assert_eq(cartoes[2].description_short, "curta")
 end
 
@@ -322,8 +322,8 @@ function test_projetos__orcamento_da_descricao_segue_a_largura_do_card()
     assert_true(utf8.len(largo.description_short) > utf8.len(estreito.description_short),
         "com a grade mais larga o card deve caber mais caracteres")
     -- nos dois o texto que sobra vai para o popover
-    assert_eq(estreito.description_truncated, "1")
-    assert_eq(largo.description_truncated, "1")
+    assert_eq(estreito.description_truncated, true)
+    assert_eq(largo.description_truncated, true)
 end
 
 --- a busca olha nome e descrição
@@ -503,13 +503,13 @@ function test_docker__containers_dono_removivel_so_parado_imagem_sem_sha256()
     assert_eq(linhas[1].owner, "—")
     assert_eq(linhas[2].id, "0123456789ab")
     assert_eq(linhas[2].image, "abcdef")
-    assert_eq(linhas[2].can_remove, "0")
+    assert_eq(linhas[2].can_remove, false)
     assert_eq(linhas[2].state_kind, "ok")
     assert_eq(
         linhas[3].owner,
         Util.ellipsis("rustploy", Util.column_budgets().state)
     )
-    assert_eq(linhas[3].can_remove, "1")
+    assert_eq(linhas[3].can_remove, true)
 end
 
 --- containers: a busca olha nome, imagem, estado e dono

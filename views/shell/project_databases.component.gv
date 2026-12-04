@@ -14,7 +14,7 @@ component {
       text(
         t("databases.consumer_none"),
         class = u-muted,
-        if = @project_databases_count == "0"
+        if = @project_databases_count == 0
       )
 
       column(class = kv-list) {
@@ -117,10 +117,10 @@ component {
       text(
         t("project_databases.no_servers"),
         class = u-muted,
-        if = @project_shared_servers_count == "0"
+        if = @project_shared_servers_count == 0
       )
 
-      column(width = fill, spacing = 8, if = @project_shared_servers_count != "0") {
+      column(width = fill, spacing = 8, if = @project_shared_servers_count != 0) {
         text(t("databases.use_hint"), class = u-muted)
 
         select(

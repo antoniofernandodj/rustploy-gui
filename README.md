@@ -456,13 +456,23 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
   `MissingProp` e derruba a tela inteira, não um `{placeholder}` vazio como antes. O
   caso perigoso é o **filler** (o card vazio que completa a fileira): ele nasce de
   um único `FILLER` compartilhado pelas duas grades, e em Lua um campo `= nil`
-  simplesmente não existe — por isso ele carrega a união dos dois contratos como
-  string vazia, e é isso que o teste tranca. Ele fixa `data_loading = "false"`
+  simplesmente não existe — por isso ele carrega a união dos dois contratos (texto
+  vazio, e `false` nas flags), e é isso que o teste tranca. Ele fixa `data_loading = "false"`
   porque o `connection.luau` semeia `"true"` no `init` e o `<scrollable>` da grade
   fica escondido atrás disso — sem a correção o `for-each` nunca roda e o teste
   passaria sem ter avaliado um card sequer. A fileira de teste é um card real mais
   um filler, exatamente a forma que `M.project_rows` produz com 1 projeto numa grade
   de 2 colunas.
+
+### Flags são booleanos, contadores são números
+
+Uma flag nasce no Luau como `true`/`false` e o markup a testa nua (`if = @route_editor_open`,
+`if = !@v.is_orphan`). Um contador nasce como número (`ctx.custom_routes_count = #rows`) e o
+markup compara com número (`== 0`, `!= 0`). Os contadores do snapshot nascem `"…"` em
+`handlers/connection.luau` para a tela não afirmar vazio durante a carga: por isso o teste de
+vazio é `@x_count == 0`, e **não** `!@x_count` nem `is empty`, que dariam verdadeiro também antes
+de a chave existir. Cuidado no Luau: o número `0` é verdadeiro em Lua. Contagens que só são
+texto de uma linha de lista (`service_count`, `running_count`, `tag_count`) seguem como string.
 
 ---
 
@@ -976,9 +986,9 @@ props.
   fileira mais próximos em altura mesmo quando só um tem descrição. O `service_card` é o análogo do
   `project_card` na aba "Serviços" de um projeto, e o crachá de estado reaproveita o `rp-badge`.
   As regras `.card_ctr_id`/`.card_ctr_extra` (cor `--text-3`) ficaram desativadas.
-- **`stat_card`** — tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…). Com `accent = "1"` o
-  número usa o realce verde (`stat_num_g`); sem `accent`, o neutro (`stat_num`). A prop ausente
-  vira string vazia, então `!= "1"` → neutro; por isso `accent` é opcional com `default = ""`.
+- **`stat_card`** — tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…). Com `accent = true` o
+  número usa o realce verde (`stat-card__num--ok`); sem `accent`, o neutro. A prop é
+  `type = bool` com `default = false`.
 - **`state_cell`** — a célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na
   mesma cor. Usada em Deployments, Docker (containers/images/volumes/networks) e na lista de
   deployments do serviço. A cor vem da camada GSS: `kind` é um token semântico

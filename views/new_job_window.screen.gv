@@ -322,7 +322,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
 
                 column(
                   class = kv-list,
-                  if = @new_job_env_count != "0"
+                  if = @new_job_env_count != 0
                 ) {
                   each @new_job_env_rows as e {
                     row(class = kv-list__row) {

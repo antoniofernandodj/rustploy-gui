@@ -24,7 +24,7 @@ component {
         StatCard(
           :label = t("common.status"),
           value = @services_label,
-          accent = 1
+          accent = true
         )
         StatCard(:label = t("common.uptime"), value = @daemon_uptime)
       }

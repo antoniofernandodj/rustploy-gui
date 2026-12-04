@@ -12,7 +12,7 @@ component {
     column(class = environments) {
       // Destruir ambiente: o nome digitado é a confirmação.
       column(
-        if = @environment_destroy_open == "1",
+        if = @environment_destroy_open,
         class = route-editor,
       ) {
         text("@environment_destroy_title", class = u-label-cap)
@@ -45,7 +45,7 @@ component {
       }
 
       column(
-        if = @environment_is_environment != "1",
+        if = !@environment_is_environment,
         class = environments__block,
       ) {
         text(
@@ -87,7 +87,7 @@ component {
       }
 
       column(
-        if = @environment_is_environment == "1",
+        if = @environment_is_environment,
         class = environments__block,
       ) {
         row(class = env__head) {
@@ -136,13 +136,13 @@ component {
             row(class = environments__actions) {
               button(
                 t("project_environments.promote_to_the_origin"),
-                if = @p.can_promote == "1",
+                if = @p.can_promote,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = environment_promote_to_origin(@p.index)
               )
               button(
                 t("project_environments.bring_from_the_origin"),
-                if = @p.can_bring == "1",
+                if = @p.can_bring,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = environment_bring_from_origin(@p.index)
               )
@@ -151,7 +151,7 @@ component {
         }
 
         column(
-          if = @environment_project_env_count != "0",
+          if = @environment_project_env_count != 0,
           class = environments__pair,
         ) {
           text(

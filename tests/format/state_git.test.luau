@@ -107,12 +107,12 @@ function test_state_git__audit_rows()
         },
     }))
     assert_eq(#rows, 3)
-    assert_eq(rows[1].can_allow, "0")
-    assert_eq(rows[1].can_block_again, "0")
-    assert_eq(rows[2].can_allow, "1")
+    assert_eq(rows[1].can_allow, false)
+    assert_eq(rows[1].can_block_again, false)
+    assert_eq(rows[2].can_allow, true)
     assert_eq(rows[2].index, "2")
-    assert_eq(rows[3].can_allow, "0")
-    assert_eq(rows[3].can_block_again, "1")
+    assert_eq(rows[3].can_allow, false)
+    assert_eq(rows[3].can_block_again, true)
     assert_eq(StateGit.audit_rows(nil), "[]")
 end
 
@@ -143,7 +143,7 @@ function test_state_git__context_padroes_e_booleans()
     assert_eq(empty.state_git_is_paused, "false")
     assert_eq(empty.state_git_git_missing, "false")
     assert_eq(empty.state_git_removed, "[]")
-    assert_eq(empty.state_git_audit_count, "0")
+    assert_eq(empty.state_git_audit_count, 0)
     local full = StateGit.context({
         mode = "sync",
         git_available = false,
@@ -186,8 +186,8 @@ function test_state_git__context_padroes_e_booleans()
         full.state_git_last_commit_label,
         "da3da09 · Atualiza projeto E2E"
     )
-    assert_eq(full.state_git_removed_count, "1")
-    assert_eq(full.state_git_audit_count, "1")
+    assert_eq(full.state_git_removed_count, 1)
+    assert_eq(full.state_git_audit_count, 1)
     assert_eq(full.state_git_rejected_reason, "motivo")
 end
 
@@ -224,13 +224,13 @@ function test_state_git__docker_containers_can_stop_so_no_orfao_rodando()
     for _, row in ipairs(rows) do
         by_name[row.id_full] = row
     end
-    assert_eq(by_name["a"].can_stop, "1")
-    assert_eq(by_name["a"].can_remove, "0")
-    assert_eq(by_name["b"].can_stop, "0")
-    assert_eq(by_name["b"].can_remove, "1")
+    assert_eq(by_name["a"].can_stop, true)
+    assert_eq(by_name["a"].can_remove, false)
+    assert_eq(by_name["b"].can_stop, false)
+    assert_eq(by_name["b"].can_remove, true)
     assert_eq(
         by_name["c"].can_stop,
-        "0",
+        false,
         "container de serviço vivo nunca oferece Parar aqui"
     )
 end

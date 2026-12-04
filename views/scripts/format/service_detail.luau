@@ -667,16 +667,11 @@ function M.deployments_detail(deployments: { any }?, releases: { any }?): string
         table.insert(rows, {
             release_id = release and release.id or "",
             release_label = release and ("v" .. tostring(release.number)) or "",
-            release_is_current = (release and release.is_current == true)
-                    and "1"
-                or "0",
+            release_is_current = release ~= nil and release.is_current == true,
             release_restored_label = release_restored_label,
-            release_can_rollback = release_can_rollback and "1" or "0",
-            release_image_missing = (
-                release and release.image_status == "Missing"
-            )
-                    and "1"
-                or "0",
+            release_can_rollback = release_can_rollback,
+            release_image_missing = release ~= nil
+                and release.image_status == "Missing",
             id = string.sub(deployment.id, 1, 12),
             id_full = deployment.id,
             image = deployment.image,
@@ -686,7 +681,7 @@ function M.deployments_detail(deployments: { any }?, releases: { any }?): string
             start = Time.date_day_month_hour_minute_second(
                 deployment.started_at
             ),
-            can_delete = is_terminal(deployment.state) and "1" or "0",
+            can_delete = is_terminal(deployment.state),
         })
     end
     return Util.encode_array(rows)

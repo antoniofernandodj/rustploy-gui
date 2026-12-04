@@ -24,7 +24,7 @@ component {
         StatCard(
           :label = t("projects.projects_2"),
           value = @projects_count,
-          accent = 1
+          accent = true
         )
       }
     }

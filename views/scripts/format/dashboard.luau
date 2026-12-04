@@ -56,7 +56,7 @@ end
 -- que o motor recusa. Como um filler serve às DUAS grades (serviços e
 -- projetos), ele carrega a união dos dois contratos.
 local FILLER: GridCard = {
-    filler = "1",
+    filler = true,
     id = "",
     name = "",
     project = "",
@@ -80,11 +80,11 @@ local FILLER: GridCard = {
     description = "",
     description_short = "",
     description_whole = "",
-    description_truncated = "0",
+    description_truncated = false,
     description_popover_key = "",
     service_count = "",
     running_count = "",
-    can_delete = "",
+    can_delete = false,
 }
 
 -- Deployments (aba Deployments). `list` = Vec<DeploymentSummary>. Nomes
@@ -213,7 +213,7 @@ local function service_card(
     local description = description_first_line(service.spec.description)
     local description_whole_text = description_whole(service.spec.description)
     return {
-        filler = "0",
+        filler = false,
         -- "Mudança pendente de deploy": um commit do repositório mudou o
         -- serviço (preenchido em handlers/stream.luau::apply_snapshot).
         has_pending = pending and "true" or "false",
@@ -227,8 +227,7 @@ local function service_card(
         -- O cartão mostra a primeira linha cortada; clicar abre um popover com
         -- o texto inteiro (o mesmo mecanismo do cartão de projeto).
         description_whole = description_whole_text,
-        description_truncated = description ~= description_whole_text
-            and "1" or "0",
+        description_truncated = description ~= description_whole_text,
         description_popover_key = "service_description_open_" .. service.id,
         project = project_name,
         port = tostring(service.spec.port),
@@ -370,7 +369,7 @@ local function project_card(project: any, service_pairs: { ServicePair })
     local description = project.description or ""
     local budget = description_budget()
     return {
-        filler = "0",
+        filler = false,
         id = project.id,
         name = project.name,
         description = description,
@@ -379,11 +378,11 @@ local function project_card(project: any, service_pairs: { ServicePair })
         description_short = Util.ellipsis(description, budget),
         description_truncated = (
             utf8.len(description) or 0
-        ) > budget and "1" or "0",
+        ) > budget,
         description_popover_key = "project_description_open_" .. project.id,
         service_count = tostring(count),
         running_count = tostring(running),
-        can_delete = (count == 0) and "1" or "0",
+        can_delete = count == 0,
         environment_label = project.environment
                 and string.format(
                     i18n.tr("ambiente: %s"),
@@ -530,7 +529,7 @@ function M.docker_images(
                 in_use_label = in_use and i18n.tr("EM USO")
                     or i18n.tr("SEM USO"),
                 in_use_kind = Util.in_use_kind(in_use),
-                in_use = in_use and "1" or "0",
+                in_use = in_use,
             })
         end
     end
@@ -575,10 +574,10 @@ function M.docker_volumes(
             end
             table.insert(rows, {
                 owner_label = owner_label,
-                is_orphan = item.orphan_of and "1" or "0",
+                is_orphan = item.orphan_of ~= nil,
                 -- Não traduzido: o template decide o botão Remover por aqui
                 -- (comparar com o rótulo "SEM USO" falhava em inglês).
-                in_use = item.in_use and "1" or "0",
+                in_use = item.in_use == true,
                 -- Nome truncado só pra exibição; a ação de remover usa v.name
                 -- completo via `name_full`.
                 name = Util.ellipsis(item.name, column_budgets.svc),
@@ -630,7 +629,7 @@ function M.docker_networks(
                 in_use_label = item.in_use and i18n.tr("EM USO")
                     or i18n.tr("SEM USO"),
                 in_use_kind = Util.in_use_kind(item.in_use),
-                in_use = item.in_use and "1" or "0",
+                in_use = item.in_use == true,
             })
         end
     end
@@ -639,7 +638,7 @@ end
 
 -- Containers do host (DockerContainerInfo): todos, rodando + parados.
 -- `can_remove`
--- = "1" só nos parados (o Docker recusa remover um rodando sem force). `owner`
+-- só nos parados (o Docker recusa remover um rodando sem force). `owner`
 -- mostra projeto/serviço quando atribuído (label rustploy.service_id), senão
 -- "rustploy" (managed) ou "—".
 function M.docker_containers(containers: { any }?, term: string?): string
@@ -685,11 +684,10 @@ function M.docker_containers(containers: { any }?, term: string?): string
                 owner = Util.ellipsis(owner, column_budgets.state),
                 state_label = label,
                 state_kind = kind,
-                can_remove = Util.container_stopped(item.state) and "1" or "0",
+                can_remove = Util.container_stopped(item.state),
                 -- Só o órfão que ainda roda oferece "Parar" (depois,
                 -- "Remover").
-                can_stop = (is_orphan and item.state == "running") and "1"
-                    or "0",
+                can_stop = is_orphan and item.state == "running",
             })
         end
     end

@@ -9,14 +9,14 @@ component {
     prop(name = running_count)
     prop(name = description)
     prop(name = description_short, default = "")
-    prop(name = description_truncated, default = "0")
+    prop(name = description_truncated, type = bool, default = false)
     prop(name = description_popover_key, default = "")
-    prop(name = can_delete)
-    prop(name = filler)
+    prop(name = can_delete, type = bool)
+    prop(name = filler, type = bool)
     prop(name = environment_label, default = "")
   }
 
-  if @filler == "1" {
+  if @filler {
     column(class = u-fill)
   } else {
     column(class = card) {
@@ -37,7 +37,7 @@ component {
 
       // A descrição longa vem cortada (format/dashboard.luau); clicar nela
       // abre um popover com o texto inteiro. Curta, é só o texto.
-      if @description_truncated == "1" {
+      if @description_truncated {
         popover(
           :value = @description_popover_key,
           placement = bottom,
@@ -71,14 +71,14 @@ component {
       button(
         t("common.remove"),
         class = [card__action, card__action--danger],
-        if = @can_delete == "1",
+        if = @can_delete,
         on_click = delete_project(@id)
       )
 
       text(
         t("project_card.cannot_be_removed_it_has"),
         class = u-muted,
-        if = @can_delete != "1",
+        if = !@can_delete,
       )
     }
   }

@@ -52,7 +52,7 @@ end
 local function set_full(): ()
     local text = format.join_log_lines(log_rows, with_date())
     ctx.log_window_logs_text = (#log_rows > 0) and (text .. "\n") or ""
-    ctx.log_window_count = tostring(#log_rows)
+    ctx.log_window_count = #log_rows
 end
 
 -- Aplica um lote de eventos novos: appenda no fim (barato) ou, se estourou o
@@ -74,7 +74,7 @@ local function push_batch(events: { any }): ()
             "log_window_logs_text",
             format.join_log_lines(events) .. "\n"
         )
-        ctx.log_window_count = tostring(#log_rows)
+        ctx.log_window_count = #log_rows
     end
 end
 

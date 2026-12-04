@@ -73,12 +73,12 @@ component {
       ) {
         text(
           "@v.owner_label",
-          if = @v.is_orphan == "1",
+          if = @v.is_orphan,
           class = u-warn,
         )
         text(
           "@v.owner_label",
-          if = @v.is_orphan != "1",
+          if = !@v.is_orphan,
           class = u-muted,
         )
       }
@@ -112,7 +112,7 @@ component {
       ) {
         button(
           t("common.remove"),
-          if = @v.in_use == "0",
+          if = !@v.in_use,
           class = [btn, btn--danger, btn--xs],
           on_click = docker_remove_volume(@v.name_full)
         )

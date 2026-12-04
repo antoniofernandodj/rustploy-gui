@@ -83,7 +83,7 @@ local function git_provider_refresh_list(): ()
     if git_provider_list_ok and git_provider_list_response.GitProviders then
         ctx.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
-        ctx.gitea_count = tostring(#git_provider_list_response.GitProviders)
+        ctx.gitea_count = #git_provider_list_response.GitProviders
     end
 end
 

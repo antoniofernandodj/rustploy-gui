@@ -65,7 +65,7 @@ local function publish_rules(): ()
             bind_service = base .. "_service",
             bind_port = base .. "_port",
             bind_strip = base .. "_strip",
-            can_remove = #rule_rows > 1 and "1" or "0",
+            can_remove = #rule_rows > 1,
         })
     end
     ctx.route_form_rules = json.array(rows)
@@ -113,7 +113,7 @@ function M.load(): ()
         end
     end
     ctx.custom_routes = json.array(rows)
-    ctx.custom_routes_count = tostring(#rows)
+    ctx.custom_routes_count = #rows
 end
 
 local function open_editor(route: any?): ()
@@ -133,7 +133,7 @@ local function open_editor(route: any?): ()
         ctx.route_form_auth_enabled = false
         ctx.route_form_auth_user = ""
         ctx.route_form_auth_password = ""
-        ctx.route_form_had_password = "0"
+        ctx.route_form_had_password = false
         rule_rows = {
             { path_prefix = "/", service_id = "", port = "", strip_prefix = false },
         }
@@ -151,7 +151,7 @@ local function open_editor(route: any?): ()
         ctx.route_form_auth_enabled = route.basic_auth ~= nil
         ctx.route_form_auth_user = route.basic_auth and route.basic_auth.user or ""
         ctx.route_form_auth_password = ""
-        ctx.route_form_had_password = route.basic_auth and "1" or "0"
+        ctx.route_form_had_password = route.basic_auth ~= nil
         rule_rows = {}
         for _, rule in ipairs((route.action.Forward and route.action.Forward.rules) or {}) do
             table.insert(rule_rows, {
@@ -170,7 +170,7 @@ local function open_editor(route: any?): ()
     ctx.route_service_options =
         json.array(service_options(ctx.route_form_project_id or ""))
     publish_rules()
-    ctx.route_editor_open = "1"
+    ctx.route_editor_open = true
 end
 
 function route_new(): ()
@@ -185,7 +185,7 @@ function route_edit(route_id: string): ()
 end
 
 function route_editor_close(): ()
-    ctx.route_editor_open = "0"
+    ctx.route_editor_open = false
 end
 
 function route_form_project_change(value: string): ()
@@ -307,7 +307,7 @@ function route_save(): ()
             message = string.format(i18n.tr("rota %s salva"), route.domain),
             kind = "success",
         }
-        ctx.route_editor_open = "0"
+        ctx.route_editor_open = false
         M.load()
     else
         ctx.route_editor_error = tostring(save_response)

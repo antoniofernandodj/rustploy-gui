@@ -99,7 +99,7 @@ component {
       tablecolumn(:label = t("common.action"), class = table__col-act) {
         button(
           t("common.remove"),
-          if = @i.in_use == "0",
+          if = !@i.in_use,
           class = [btn, btn--danger, btn--xs],
           on_click = docker_remove_image(@i.id_full)
         )

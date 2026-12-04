@@ -84,7 +84,7 @@ function init(): ()
     ctx.new_job_env_is_secret = "false"
     ctx.new_job_env_secret_options = json.array({})
     ctx.new_job_env_rows = json.array({})
-    ctx.new_job_env_count = "0"
+    ctx.new_job_env_count = 0
 
     -- Fonte do compose: "compose" (colado, default) | "git" (clona um repo
     -- a cada execução — mesmo picker conta→repo→branch da aba Gitea de
@@ -195,7 +195,7 @@ local function draft_env_publish(): ()
         })
     end
     ctx.new_job_env_rows = json.encode(json.array(rows))
-    ctx.new_job_env_count = tostring(#draft_env)
+    ctx.new_job_env_count = #draft_env
 end
 
 -- Os secrets que a variável pode usar, na ordem em que o daemon procura:

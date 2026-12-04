@@ -95,17 +95,16 @@ function M.publish(): ()
                 status = status,
                 status_kind = kind,
                 backup = volume.has_backup_policy and i18n.tr("backup ligado") or "",
-                can_remove = volume.in_use and "0" or "1",
+                can_remove = not volume.in_use,
                 -- Sem uso de ninguém: adotar um volume em uso poria dois
                 -- containers nos mesmos dados.
-                can_adopt = (#(volume.mounts or {}) == 0 and not volume.in_use)
-                        and "1"
-                    or "0",
+                can_adopt = #(volume.mounts or {}) == 0
+                    and not volume.in_use,
             })
         end
     end
     ctx.volumes_rows = json.array(rows)
-    ctx.volumes_count = tostring(#rows)
+    ctx.volumes_count = #rows
 end
 
 function M.load(): ()
@@ -122,7 +121,7 @@ function M.load(): ()
             volumes_by_name[volume.name] = volume
         end
     end
-    ctx.volumes_adopt_open = ctx.volumes_adopt_open or "0"
+    ctx.volumes_adopt_open = ctx.volumes_adopt_open or false
     M.publish()
 end
 
@@ -180,7 +179,7 @@ function volumes_toggle(key: string?, value: any): ()
 end
 
 function volumes_adopt(volume_name: string): ()
-    ctx.volumes_adopt_open = "1"
+    ctx.volumes_adopt_open = true
     ctx.volumes_adopt_name = volume_name
     ctx.volumes_adopt_title = string.format(i18n.tr("Adotar %s num serviço"), volume_name)
     ctx.volumes_adopt_service_options = json.array(application_service_options())
@@ -189,7 +188,7 @@ function volumes_adopt(volume_name: string): ()
 end
 
 function volumes_adopt_cancel(): ()
-    ctx.volumes_adopt_open = "0"
+    ctx.volumes_adopt_open = false
 end
 
 function volumes_adopt_confirm(): ()
@@ -222,7 +221,7 @@ function volumes_adopt_confirm(): ()
             ),
             kind = "success",
         }
-        ctx.volumes_adopt_open = "0"
+        ctx.volumes_adopt_open = false
         M.load()
     else
         toast { message = tostring(attach_response), kind = "error" }
@@ -263,11 +262,11 @@ function compose_volume_pick(): ()
     M.load()
     ctx.compose_volume_options = json.array(M.unused_options())
     ctx.compose_volume_choice = ""
-    ctx.compose_volume_open = "1"
+    ctx.compose_volume_open = true
 end
 
 function compose_volume_cancel(): ()
-    ctx.compose_volume_open = "0"
+    ctx.compose_volume_open = false
 end
 
 function compose_volume_insert(): ()
@@ -284,7 +283,7 @@ function compose_volume_insert(): ()
     }
     if insert_ok and insert_response.ComposeWithVolume then
         ctx.service_compose = insert_response.ComposeWithVolume.content
-        ctx.compose_volume_open = "0"
+        ctx.compose_volume_open = false
         toast {
             message = string.format(
                 i18n.tr("Volume declarado. Monte num serviço com `- %s:/caminho` e salve."),

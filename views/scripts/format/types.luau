@@ -76,7 +76,7 @@ export type ServicePair = {
     pending_deploy: boolean?,
 }
 
-export type GridCard = { filler: string, [string]: any }
+export type GridCard = { filler: boolean, [string]: any }
 
 export type MetricsMap = { [string]: MetricEntry }
 

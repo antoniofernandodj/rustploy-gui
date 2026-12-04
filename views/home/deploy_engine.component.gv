@@ -36,7 +36,7 @@ component {
     row(class = [page-head__stats, page-head__stats--hide-xl]) {
       StatCard(
         :label = t("deploy_engine.active"),
-        value = @deploy_engine_active_count, accent = 1
+        value = @deploy_engine_active_count, accent = true
       )
 
       StatCard(

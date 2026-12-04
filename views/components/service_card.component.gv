@@ -5,7 +5,7 @@ component {
     prop(name = name)
     prop(name = description, default = "")
     prop(name = description_whole, default = "")
-    prop(name = description_truncated, default = "0")
+    prop(name = description_truncated, type = bool, default = false)
     prop(name = description_popover_key, default = "")
     prop(name = port)
     prop(name = status_color)
@@ -17,7 +17,7 @@ component {
     prop(name = warm_reason)
     prop(name = cpu)
     prop(name = mem)
-    prop(name = filler)
+    prop(name = filler, type = bool)
     prop(name = container_name)
     prop(name = container_id)
     prop(name = container_name_full)
@@ -46,7 +46,7 @@ component {
     """
   }
 
-  column(if = @filler == "1", class = u-fill)
+  column(if = @filler, class = u-fill)
 
   column(else, class = card) {
     row(class = card__head) {
@@ -75,7 +75,7 @@ component {
 
     // A primeira linha cortada no cartão; clicar abre um popover com a
     // descrição inteira — o mesmo do cartão de projeto (project_card).
-    if @description_truncated == "1" {
+    if @description_truncated {
       popover(
         :value = @description_popover_key,
         placement = bottom,

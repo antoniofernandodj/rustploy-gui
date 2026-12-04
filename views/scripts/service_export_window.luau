@@ -51,7 +51,7 @@ local function render(): ()
     end
 
     ctx.export_vars = json.encode(rows)
-    ctx.export_picked_count = tostring(picked_count)
+    ctx.export_picked_count = picked_count
 end
 
 local function pick(rule: (env_var: any) -> boolean): ()
@@ -88,7 +88,7 @@ function init(): ()
     end
     ctx.export_service_vars = #names > 0 and table.concat(names, ", ")
         or i18n.tr("(este serviço não tem variáveis próprias)")
-    ctx.export_service_count = tostring(#names)
+    ctx.export_service_count = #names
     ctx.export_has_vars = (#(plan.project_env or {}) > 0) and "true" or "false"
 
     ctx.export_values = true

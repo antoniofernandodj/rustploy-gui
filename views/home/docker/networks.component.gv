@@ -89,7 +89,7 @@ component {
       ) {
         button(
           t("common.remove"),
-          if = @n.in_use == "0",
+          if = !@n.in_use,
           class = [btn, btn--danger, btn--xs],
           on_click = docker_remove_network(@n.id_full)
         )

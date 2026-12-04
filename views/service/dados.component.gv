@@ -12,17 +12,17 @@ component {
         text(t("dados.volumes"), class = u-label-cap)
         text(
           t("dados.compose_declares_volumes"),
-          if = @service_volumes_supported != "1",
+          if = !@service_volumes_supported,
           class = u-muted,
         )
         column(
-          if = @service_volumes_supported == "1",
+          if = @service_volumes_supported,
           width = fill,
           spacing = 8,
         ) {
           text(
             t("dados.no_volume_mounted"),
-            if = @service_volume_count == "0",
+            if = @service_volume_count == 0,
             class = u-muted,
           )
           each @service_volume_rows as m {
@@ -264,7 +264,7 @@ component {
         column(
           spacing = 4,
           width = fill,
-          if = @data_backups_count != "0"
+          if = @data_backups_count != 0
         ) {
           each @data_backups as b {
             row(class = kv-list__row) {
@@ -287,7 +287,7 @@ component {
 
         text(
           t("dados.s3_backup_none"),
-          if = @data_backups_count == "0",
+          if = @data_backups_count == 0,
           class = u-muted,
         )
 

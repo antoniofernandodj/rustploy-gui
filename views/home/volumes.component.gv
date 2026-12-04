@@ -42,7 +42,7 @@ component {
 
     // Adotar: escolher o serviço (Application) e o caminho.
     column(
-      if = @volumes_adopt_open == "1",
+      if = @volumes_adopt_open,
       class = route-editor,
     ) {
       text("@volumes_adopt_title", class = u-label-cap)
@@ -108,13 +108,13 @@ component {
             row(class = environments__actions) {
               button(
                 t("volumes.adopt"),
-                if = @v.can_adopt == "1",
+                if = @v.can_adopt,
                 class = [btn, btn--ghost, btn--xs],
                 on_click = volumes_adopt(@v.name)
               )
               button(
                 t("volumes.delete"),
-                if = @v.can_remove == "1",
+                if = @v.can_remove,
                 class = [btn, btn--danger, btn--xs],
                 on_click = volumes_remove(@v.name)
               )
