@@ -3,7 +3,8 @@
 component {
   resources {
     style """
-    .settings           { width: fill; height: fill; spacing: 24; }
+    .settings           { width: fill; height: fill; spacing: 16; }
+    .settings__split    { width: fill; height: fill; spacing: 24; }
     .settings__nav {
       width: 220;
       height: fill;
@@ -27,6 +28,24 @@ component {
     .settings__nav-label { size: 13; color: var(--muted); }
     .settings__nav-item--active > .settings__nav-label { color: var(--text); }
     .settings__body     { width: fill; height: fill; }
+    /* Dois arranjos que se alternam por largura, como o service__actions
+       (o motor não troca row↔column via @media, então os dois navs existem e
+       um some):
+         • >1100px → menu vertical à esquerda (settings__nav);
+         • ≤1100px → abas acima da seção (settings__tabs), com rolagem
+           horizontal se não couberem.
+       Com a gaveta aberta (264) e o padding do .content, 1100px de janela
+       deixam ~530px para o formulário ao lado do menu de 220; abaixo disso
+       ele era esmagado (campos quebrando em várias linhas). */
+    .settings__tabs     { display: none; }
+    /* A barra de rolagem horizontal fica logo abaixo das abas e encostava
+       nelas: um respiro embaixo. */
+    .settings__tabs-row { padding: 0 0 10 0; }
+    @media (max-width: 1100) {
+      .settings__tabs { display: flex; }
+      .settings__nav  { display: none; }
+      .settings__split { spacing: 0; }
+    }
     """
     link(rel = import, href = "settings/web.component.gv", as = SettingsWebTab)
     link(rel = import, href = "settings/git.component.gv", as = SettingsGitTab)
@@ -79,64 +98,88 @@ component {
   }
 
   // Menu vertical, como o "Settings" de um IDE: a lista das seções à esquerda,
-  // a seção aberta à direita (cada seção tem o próprio scroll). Era uma barra
-  // de abas horizontal.
-  row(class = settings) {
-    column(class = settings__nav) {
-      each @settings_tabs as secao {
-        button(
-          class = [settings__nav-item, settings__nav-item--active],
-          if = @settings_tab == @secao.id,
-          on_click = settings_tab_pick(@secao.id),
-        ) {
-          text("@secao.label", class = settings__nav-label)
-        }
+  // a seção aberta à direita (cada seção tem o próprio scroll). Abaixo de
+  // 1100px de janela o menu some e as seções voltam a ser abas acima do
+  // conteúdo (o formulário era esmagado ao lado do menu de 220).
+  column(class = settings) {
+    // Janela estreita: as seções viram abas acima do conteúdo (ver @media).
+    scroll(class = [tabs__scroll, settings__tabs], direction = horizontal) {
+      row(class = [tabs__main, settings__tabs-row]) {
+        each @settings_tabs as secao {
+          button(
+            "@secao.label",
+            class = [tabs__tab, tabs__tab--active],
+            if = @settings_tab == @secao.id,
+            on_click = settings_tab_pick(@secao.id),
+          )
 
-        button(
-          class = settings__nav-item,
-          else,
-          on_click = settings_tab_pick(@secao.id)
-        ) {
-          text("@secao.label", class = settings__nav-label)
+          button(
+            "@secao.label",
+            class = tabs__tab,
+            else,
+            on_click = settings_tab_pick(@secao.id)
+          )
         }
       }
     }
 
-    column(class = settings__body) {
-      if @settings_tab == "web" {
-        SettingsWebTab
+    row(class = settings__split) {
+      column(class = settings__nav) {
+        each @settings_tabs as secao {
+          button(
+            class = [settings__nav-item, settings__nav-item--active],
+            if = @settings_tab == @secao.id,
+            on_click = settings_tab_pick(@secao.id),
+          ) {
+            text("@secao.label", class = settings__nav-label)
+          }
+
+          button(
+            class = settings__nav-item,
+            else,
+            on_click = settings_tab_pick(@secao.id)
+          ) {
+            text("@secao.label", class = settings__nav-label)
+          }
+        }
       }
 
-      if @settings_tab == "git" {
-        SettingsGitTab
-      }
+      column(class = settings__body) {
+        if @settings_tab == "web" {
+          SettingsWebTab
+        }
 
-      if @settings_tab == "maintenance" {
-        SettingsMaintenanceTab
-      }
+        if @settings_tab == "git" {
+          SettingsGitTab
+        }
 
-      if @settings_tab == "gitsync" {
-        SettingsGitSyncTab
-      }
+        if @settings_tab == "maintenance" {
+          SettingsMaintenanceTab
+        }
 
-      if @settings_tab == "backups" {
-        SettingsBackupsTab
-      }
+        if @settings_tab == "gitsync" {
+          SettingsGitSyncTab
+        }
 
-      if @settings_tab == "recoverykey" {
-        SettingsRecoveryKeyTab
-      }
+        if @settings_tab == "backups" {
+          SettingsBackupsTab
+        }
 
-      if @settings_tab == "recover" {
-        SettingsRecoverTab
-      }
+        if @settings_tab == "recoverykey" {
+          SettingsRecoveryKeyTab
+        }
 
-      if @settings_tab == "updates" {
-        SettingsUpdatesTab
-      }
+        if @settings_tab == "recover" {
+          SettingsRecoverTab
+        }
 
-      if @settings_tab == "language" {
-        SettingsLanguageTab
+        if @settings_tab == "updates" {
+          SettingsUpdatesTab
+        }
+
+        if @settings_tab == "language" {
+          SettingsLanguageTab
+        }
       }
     }
   }

@@ -838,6 +838,31 @@ function test_configuracoes_menu_vertical()
     assert_eq(#tela:find_all({ class = "settings__nav-item--active" }), 1)
 end
 
+--- Settings: abaixo de 1100px de janela o menu vertical some e as seções
+--- viram abas acima do conteúdo (o formulário era esmagado ao lado do menu)
+function test_configuracoes_abas_quando_estreito()
+    local tela = app("settings", { settings_tab = "web" })
+
+    -- quem está visível: o menu vertical e a barra de abas (`display: none`
+    -- do @media chega no nó como `hidden`)
+    local function arranjo()
+        local nav = tela:find_all({ class = "settings__nav" })[1]
+        local abas = tela:find_all({ class = "settings__tabs" })[1]
+        return { not nav.hidden, not abas.hidden }
+    end
+
+    tela:set_viewport(1400, 820)
+    rende(tela)
+    assert_eq(arranjo(), { true, false }, "em 1400px espera o menu vertical")
+
+    tela:set_viewport(980, 820)
+    rende(tela)
+    assert_eq(arranjo(), { false, true }, "em 980px espera as abas")
+    assert_eq(#tela:find_all({ class = "tabs__tab--active" }), 1)
+    tela:call("settings_tab_pick:git")
+    assert_eq(tela:get("settings_tab"), "git")
+end
+
 --- Git: provedor OAuth e token
 function test_configuracoes_git()
     local tela = app("settings", { gitea_count = 1, settings_tab = "git" })
