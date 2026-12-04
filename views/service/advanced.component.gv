@@ -1,3 +1,6 @@
+// Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências
+// (ordem de subida) e links para outros serviços (bucket, banco), com quem
+// consome este serviço.
 component {
   resources {
     component(name = SemDependencias) {

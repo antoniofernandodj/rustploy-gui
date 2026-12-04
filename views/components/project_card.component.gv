@@ -1,3 +1,6 @@
+// Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição
+// (cortada, com popover para o texto inteiro), Abrir e Remover.
+//
 // Template "fragment": dois nós de topo (o slot vazio e o card) — o glacier-ui
 // (0.4.12+) embrulha múltiplas raízes num Fragment e aplica os filhos no pai,
 // then o par if/else vira dois irmãos do grid, sem nó wrapper.

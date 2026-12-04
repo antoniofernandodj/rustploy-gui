@@ -1,3 +1,6 @@
+// Raiz do app: a janela (tamanho, decorações), tema, fontes e bandeja, a tela
+// principal (login → shell, com o script scripts/app.luau) e as janelas
+// secundárias, uma `screen(name = …, src = …)` por arquivo *.screen.gv.
 app(
   id = rustploy,
   single_instance = true,
