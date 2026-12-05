@@ -37,15 +37,36 @@ app(
     }
   }
 
-  screen(name = app, initial = true, src = "main_window.screen.gv")
-  screen(name = log, src = "log_window.screen.gv")
-  screen(name = new_job, src = "new_job_window.screen.gv")
-  screen(name = new_service, src = "new_service_window.screen.gv")
-  screen(name = new_project, src = "new_project_form.screen.gv")
+  screen(
+    name = app, initial = true,
+    src = "main_window.screen.gv"
+  )
+  screen(
+    name = log,
+    src = "log_window.screen.gv"
+  )
+  screen(
+    name = new_job,
+    src = "new_job_window.screen.gv"
+  )
+  screen(
+    name = new_service,
+    src = "new_service_window.screen.gv"
+  )
+  screen(
+    name = new_project,
+    src = "new_project_form.screen.gv"
+  )
   screen(
     name = new_registry_token,
     src = "new_registry_token_window.screen.gv"
   )
-  screen(name = service_export, src = "service_export_window.screen.gv")
-  screen(name = services_reorder, src = "services_reorder_window.screen.gv")
+  screen(
+    name = service_export,
+    src = "service_export_window.screen.gv"
+  )
+  screen(
+    name = services_reorder,
+    src = "services_reorder_window.screen.gv"
+  )
 }
