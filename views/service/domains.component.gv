@@ -29,7 +29,7 @@ component {
         )
 
         column(class = kv-list, height = shrink) {
-          each @service_domains as d (fallback = SemDominios) {
+          each @service_domains as d (key = domain, fallback = SemDominios) {
             row(class = kv-list__row) {
               button(
                 "✕",

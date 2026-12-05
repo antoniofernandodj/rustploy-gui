@@ -281,19 +281,26 @@ component {
       }
 
       // Content
-      if @view == "deployments" {
-        DeploymentsView
-      } else if @view == "projects" {
-        ProjectsView
-      } else if @view == "project_services" {
-        ProjectServicesView
-      } else if @view == "job_env" {
-        JobEnvView
-      } else if @view == "service" {
-        // ── Service detail / demais views ────────────────────────────
-        ServiceDetail
-      } else {
-        HomeViews
+      match @view {
+        "deployments" {
+          DeploymentsView
+        }
+        "projects" {
+          ProjectsView
+        }
+        "project_services" {
+          ProjectServicesView
+        }
+        "job_env" {
+          JobEnvView
+        }
+        "service" {
+          // ── Service detail / demais views ────────────────────────────
+          ServiceDetail
+        }
+        else {
+          HomeViews
+        }
       }
     }
   }

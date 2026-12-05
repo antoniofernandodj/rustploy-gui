@@ -88,7 +88,7 @@ component {
       class = u-muted,
     )
 
-    each @custom_routes as r {
+    each @custom_routes as r (key = id) {
       row(
         if = !@route_editor_open,
         class = kv-list__row,

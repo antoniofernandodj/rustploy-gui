@@ -290,7 +290,7 @@ component {
           }
         }
 
-        each @job_secrets as s (fallback = SemSecretsDoJob) {
+        each @job_secrets as s (key = name, fallback = SemSecretsDoJob) {
           row(class = kv-list__row) {
             button(
               "✕",

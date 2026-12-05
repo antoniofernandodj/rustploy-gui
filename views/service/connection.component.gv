@@ -116,7 +116,7 @@ component {
       class = u-label-cap,
     )
 
-    each @service_containers as c (fallback = SemContainers) {
+    each @service_containers as c (key = id, fallback = SemContainers) {
       row(class = kv-list__row) {
         rp-badge(color = @c.state_color, label = @c.state)
         text("  ", class = [kv-list__val, kv-list__val--compact])

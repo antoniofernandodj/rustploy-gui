@@ -108,7 +108,7 @@ component {
 
       scrollable(direction = vertical, class = deployments__list-scroll) {
         column(class = u-fill) {
-          each @service_deployments as d (fallback = SemDeploysDoServico) {
+          each @service_deployments as d (key = id_full, fallback = SemDeploysDoServico) {
             column(class = u-fill) {
               row(class = table__row) {
                 text(

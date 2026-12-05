@@ -872,6 +872,20 @@ function test_configuracoes_git()
     end
 end
 
+--- Git: o texto do token segue o provedor (o `computed` is_github)
+function test_configuracoes_git__o_texto_do_token_segue_o_provedor()
+    local tela = app("settings", { gitea_count = 1, settings_tab = "git" })
+    tela:set("git_provider_mode", "pat")
+    tela:set("git_provider_kind", "github")
+    local github = tela:texts()
+    assert_true(tem_trecho(github, "On GitHub:"), "ajuda do GitHub ausente")
+    assert_false(tem_trecho(github, "On Gitea:"), "ajuda do Gitea sobrando")
+    tela:set("git_provider_kind", "gitea")
+    local gitea = tela:texts()
+    assert_true(tem_trecho(gitea, "On Gitea:"), "ajuda do Gitea ausente")
+    assert_false(tem_trecho(gitea, "On GitHub:"), "ajuda do GitHub sobrando")
+end
+
 --- Web Server
 function test_configuracoes_web()
     local tela = app("settings", {

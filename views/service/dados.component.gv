@@ -25,7 +25,7 @@ component {
             if = @service_volume_count == 0,
             class = u-muted,
           )
-          each @service_volume_rows as m {
+          each @service_volume_rows as m (key = target) {
             row(class = kv-list__row) {
               text("@m.source", class = env__key)
               text("→ @m.target", class = [custom-routes__target, u-fill])
@@ -266,7 +266,7 @@ component {
           width = fill,
           if = @data_backups_count != 0
         ) {
-          each @data_backups as b {
+          each @data_backups as b (key = key) {
             row(class = kv-list__row) {
               button(
                 "✕",

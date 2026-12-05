@@ -7,6 +7,11 @@ component {
     }
   }
 
+  // O formulário muda de texto conforme o provedor escolhido.
+  computed {
+    is_github = @git_provider_kind == "github"
+  }
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-panel) {
       text(
@@ -15,7 +20,7 @@ component {
       )
 
       column(class = kv-list) {
-        each @gitea_providers as p (foreach_fallback = SemContasGit) {
+        each @gitea_providers as p (key = id, foreach_fallback = SemContasGit) {
           row(class = kv-list__row) {
             column(class = page-head__titles) {
               text("@p.name", class = env__key)
@@ -109,7 +114,7 @@ component {
 
             text(
               t("settings_git.leave_empty_for_github_com_only"),
-              if = @git_provider_kind == "github",
+              if = @is_github,
               class = u-muted,
             )
           }
@@ -174,13 +179,13 @@ component {
 
           text(
             t("settings_git.on_gitea_settings_applications_create_an"),
-            if = @git_provider_kind != "github",
+            if = !@is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.on_github_settings_developer_settings_oauth"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
         }
@@ -201,43 +206,43 @@ component {
 
           text(
             t("settings_git.on_gitea_settings_applications_generate_new"),
-            if = @git_provider_kind != "github",
+            if = !@is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.on_github_developer_settings_personal"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.github_pat_repository_access"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.github_pat_required_permissions"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.github_pat_future_permissions"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.github_pat_avoid_permissions"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
 
           text(
             t("settings_git.github_pat_classic_alternative"),
-            if = @git_provider_kind == "github",
+            if = @is_github,
             class = u-muted,
           )
         }
