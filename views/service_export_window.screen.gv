@@ -2,15 +2,15 @@
 // partir do app principal (handlers/bundle.luau).
 screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
-    style """
-    .dialog__check { background: var(--surface); padding: 5 10; border_radius: 4; }
-    .dialog__yaml  {
-      width: fill;
-      height: 150;
-      padding: 10 12;
-      font: JetBrains Mono;
+    style {
+      .dialog__check { background: var(--surface); padding: 5 10; border_radius: 4; }
+      .dialog__yaml  {
+        width: fill;
+        height: 150;
+        padding: 10 12;
+        font: JetBrains Mono;
+      }
     }
-    """
 
     script(src = "scripts/service_export_window.luau")
   }

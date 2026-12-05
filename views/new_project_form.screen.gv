@@ -3,11 +3,11 @@
 // que semeia a conexão (api_url/api_token) via open_window({ data = ...
 screen(:title = t("new_project_form.new_project_rustploy")) {
   resources {
-    style """
-    .dialog__wrap  { width: fill; height: fill; padding: 24; spacing: 18; }
-    .dialog__head  { width: fill; spacing: 5; }
-    .dialog__title { size: 20; bold: true; color: var(--text); }
-    """
+    style {
+      .dialog__wrap  { width: fill; height: fill; padding: 24; spacing: 18; }
+      .dialog__head  { width: fill; spacing: 5; }
+      .dialog__title { size: 20; bold: true; color: var(--text); }
+    }
 
     script(src = "scripts/new_project_window.luau")
   }

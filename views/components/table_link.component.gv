@@ -11,16 +11,16 @@ component {
   }
 
   resources {
-    style """
-    .table-link {
-      background: var(--surface);
-      padding: 0;
-      cursor: pointer;
-      size: 13;
-      color: var(--accent);
+    style {
+      .table-link {
+        background: var(--surface);
+        padding: 0;
+        cursor: pointer;
+        size: 13;
+        color: var(--accent);
+      }
+      .table-link:hover { color: #A5D6FF; }
     }
-    .table-link:hover { color: #A5D6FF; }
-    """
   }
 
   button(

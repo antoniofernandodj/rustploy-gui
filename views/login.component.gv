@@ -3,7 +3,7 @@
 // o campo) e, sob o campo, para onde o token aponta.
 component {
   resources {
-    style(global = true) """
+    style(global = true) {
       .login           { width: fill; height: fill; }
       .login__body {
         width: fill;
@@ -43,7 +43,7 @@ component {
         text_align: center;
         border_radius: 3;
       }
-    """
+    }
   }
 
   column(class = login) {

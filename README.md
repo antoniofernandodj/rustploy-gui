@@ -39,7 +39,8 @@ A configuração de janela, de aplicativo e as telas moram no **markup** de
   lembrada e o diretório de dados do `storage` do Luau;
 - a janela principal: `size`, `min_size`, `decorations`, `icon`;
 - a `tray`, com o menu da bandeja;
-- as `screen`s: a principal e as cinco janelas auxiliares, abertas por
+- as `screen`s, uma por arquivo `*.screen.gv`: a principal
+  (`main_window.screen.gv`) e as janelas auxiliares, abertas por
   `open_window{ component = "…", size = "…" }`.
 
 O runner `GlacierDaemon` lê isso antes de abrir qualquer janela. A partir do
@@ -600,8 +601,12 @@ vem da camada GSS, nunca de hex vindos do Rust.
 
 ### 6.2 O manifesto (`views/app.gv`)
 
-A raiz do arquivo é o `app(...)` e as telas — a janela principal e as cinco auxiliares —
-são filhas dele (glacier-ui 0.117+).
+A raiz do arquivo é o `app(...)` e as telas são filhas dele (glacier-ui 0.117+), todas por
+`src`: a principal em `main_window.screen.gv` (importa `Login` e `Shell`, carrega o
+`scripts/app.luau`, declara o diálogo `deploy_plan` e desenha a titlebar e as bordas de resize)
+e uma por janela auxiliar. O manifesto fica só com o que é do aplicativo. Os testes Luau
+continuam chamando `component("views/app.gv")`: o glacier-ui 0.173 acha o script na tela
+inicial.
 
 - **`id`** nomeia o diretório de dados (`~/.local/share/rustploy`, onde moram o `storage`
   do Luau — o login lembrado — e a geometria da janela) e é a chave da **instância

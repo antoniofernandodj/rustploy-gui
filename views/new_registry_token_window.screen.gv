@@ -3,17 +3,17 @@
 screen(:title = t("new_registry_token_window.new_token_rustploy")) {
   resources {
 
-    style """
-    .dialog__secret {
-      width: fill;
-      background: var(--raised);
-      border_radius: 4;
-      border_width: 1;
-      border_color: var(--accent);
-      padding: 12;
-      spacing: 8;
+    style {
+      .dialog__secret {
+        width: fill;
+        background: var(--raised);
+        border_radius: 4;
+        border_width: 1;
+        border_color: var(--accent);
+        padding: 12;
+        spacing: 8;
+      }
     }
-    """
 
     script(src = "scripts/new_registry_token_window.luau")
   }

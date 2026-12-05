@@ -3,7 +3,7 @@
 // (open_logs_window / open_build_logs_window).
 screen {
   resources {
-    style """
+    style {
       .log-window__body {
         width: fill;
         height: fill;
@@ -28,7 +28,7 @@ screen {
         padding: 10 12;
         font: JetBrains Mono;
       }
-    """
+    }
 
     script(src = "scripts/log_window.luau")
   }

@@ -5,9 +5,9 @@ component {
     link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
     link(rel = import, href = "../components/state_cell.component.gv", as = StateCell)
     link(rel = import, href = "../components/job_actions.component.gv", as = JobActions)
-    style """
-    .schedules__next-run { padding: 0 14 0 0; }
-    """
+    style {
+      .schedules__next-run { padding: 0 14 0 0; }
+    }
 
     component(name = SemJobs) {
       text(t("common.no_jobs_registered_yet"), class = u-muted)

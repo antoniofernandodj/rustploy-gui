@@ -76,7 +76,7 @@ component {
       as = TemplateRow
     )
 
-    style(global = true) """
+    style(global = true) {
       .sidebar          { background: var(--surface); }
       .brand            { spacing: 2; padding: 0 8 18 8; }
       .brand__name      { size: 21; bold: true; color: var(--text); }
@@ -125,7 +125,7 @@ component {
         .topbar__search { display: none; }
         .topbar__status { display: none; }
       }
-    """
+    }
   }
 
   row(class = screen) {

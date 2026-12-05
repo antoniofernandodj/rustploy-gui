@@ -18,21 +18,21 @@ component {
 
   resources {
     link(rel = import, href = "state_cell.component.gv", as = StateCell)
-    style """
-    .job-actions__panel {
-      background: var(--raised);
-      border_width: 1;
-      border_color: var(--border);
-      border_radius: 8;
-      padding: 18 20;
-      spacing: 8;
-      width: 340;
-    }
+    style {
+      .job-actions__panel {
+        background: var(--raised);
+        border_width: 1;
+        border_color: var(--border);
+        border_radius: 8;
+        padding: 18 20;
+        spacing: 8;
+        width: 340;
+      }
 
-    .job-actions__title  { size: 14; bold: true; color: var(--text); }
-    .job-actions__status { spacing: 4; padding: 0 0 8 0; }
-    .job-actions__item   { width: fill; }
-    """
+      .job-actions__title  { size: 14; bold: true; color: var(--text); }
+      .job-actions__status { spacing: 4; padding: 0 0 8 0; }
+      .job-actions__item   { width: fill; }
+    }
   }
 
   popup(value = "job_actions_open_@job_id") {

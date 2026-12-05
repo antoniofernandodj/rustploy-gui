@@ -2,33 +2,33 @@
 // home.component.gv.
 component {
   resources {
-    style """
-    .settings           { width: fill; height: fill; spacing: 16; }
-    .settings__split    { width: fill; height: fill; spacing: 24; }
-    .settings__nav {
-      width: 220;
-      height: fill;
-      spacing: 2;
-      padding: 0 12 0 0;
-      border_width: 0;
-    }
-    .settings__nav-item {
-      width: fill;
-      padding: 8 12;
-      border_radius: 5;
-      background: var(--bg);
-      cursor: pointer;
-    }
-    .settings__nav-item:hover { background: var(--raised); }
-    .settings__nav-item--active {
-      background: var(--blue);
-      gradient: var(--blue-a) var(--blue-b);
-    }
-    .settings__nav-item--active:hover { background: var(--blue-hover); }
-    .settings__nav-label { size: 13; color: var(--muted); }
-    .settings__nav-item--active > .settings__nav-label { color: var(--text); }
-    .settings__body     { width: fill; height: fill; }
-    /* Dois arranjos que se alternam por largura, como o service__actions
+    style {
+      .settings           { width: fill; height: fill; spacing: 16; }
+      .settings__split    { width: fill; height: fill; spacing: 24; }
+      .settings__nav {
+        width: 220;
+        height: fill;
+        spacing: 2;
+        padding: 0 12 0 0;
+        border_width: 0;
+      }
+      .settings__nav-item {
+        width: fill;
+        padding: 8 12;
+        border_radius: 5;
+        background: var(--bg);
+        cursor: pointer;
+      }
+      .settings__nav-item:hover { background: var(--raised); }
+      .settings__nav-item--active {
+        background: var(--blue);
+        gradient: var(--blue-a) var(--blue-b);
+      }
+      .settings__nav-item--active:hover { background: var(--blue-hover); }
+      .settings__nav-label { size: 13; color: var(--muted); }
+      .settings__nav-item--active > .settings__nav-label { color: var(--text); }
+      .settings__body     { width: fill; height: fill; }
+      /* Dois arranjos que se alternam por largura, como o service__actions
        (o motor não troca row↔column via @media, então os dois navs existem e
        um some):
          • >1100px → menu vertical à esquerda (settings__nav);
@@ -37,16 +37,16 @@ component {
        Com a gaveta aberta (264) e o padding do .content, 1100px de janela
        deixam ~530px para o formulário ao lado do menu de 220; abaixo disso
        ele era esmagado (campos quebrando em várias linhas). */
-    .settings__tabs     { display: none; }
-    /* A barra de rolagem horizontal fica logo abaixo das abas e encostava
+      .settings__tabs     { display: none; }
+      /* A barra de rolagem horizontal fica logo abaixo das abas e encostava
        nelas: um respiro embaixo. */
-    .settings__tabs-row { padding: 0 0 10 0; }
-    @media (max-width: 1100) {
-      .settings__tabs { display: flex; }
-      .settings__nav  { display: none; }
-      .settings__split { spacing: 0; }
+      .settings__tabs-row { padding: 0 0 10 0; }
+      @media (max-width: 1100) {
+        .settings__tabs { display: flex; }
+        .settings__nav  { display: none; }
+        .settings__split { spacing: 0; }
+      }
     }
-    """
     link(rel = import, href = "settings/web.component.gv", as = SettingsWebTab)
     link(rel = import, href = "settings/git.component.gv", as = SettingsGitTab)
     link(

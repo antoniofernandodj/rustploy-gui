@@ -11,21 +11,21 @@ component {
   }
 
   resources {
-    style """
-    .tpl-row {
-      width: fill;
-      padding: 12 0;
-      align_y: center;
-      spacing: 14;
+    style {
+      .tpl-row {
+        width: fill;
+        padding: 12 0;
+        align_y: center;
+        spacing: 14;
+      }
+      .tpl-row__logo-box {
+        width: 34;
+        height: 34;
+        align_x: center;
+        align_y: center;
+      }
+      .tpl-row__logo    { width: 30; height: 30; }
     }
-    .tpl-row__logo-box {
-      width: 34;
-      height: 34;
-      align_x: center;
-      align_y: center;
-    }
-    .tpl-row__logo    { width: 30; height: 30; }
-    """
   }
 
   row(class = tpl-row) {

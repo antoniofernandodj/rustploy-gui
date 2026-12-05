@@ -7,19 +7,19 @@ component {
   }
 
   resources {
-    style """
-    .stat-card {
-      background: var(--surface);
-      border_radius: 6;
-      border_width: 1;
-      border_color: var(--border);
-      padding: 16 22;
-      spacing: 6;
-    }
+    style {
+      .stat-card {
+        background: var(--surface);
+        border_radius: 6;
+        border_width: 1;
+        border_color: var(--border);
+        padding: 16 22;
+        spacing: 6;
+      }
 
-    .stat-card__num     { size: 26; bold: true; color: var(--accent); }
-    .stat-card__num--ok { color: var(--ok); }
-    """
+      .stat-card__num     { size: 26; bold: true; color: var(--accent); }
+      .stat-card__num--ok { color: var(--ok); }
+    }
   }
 
   column(class = stat-card) {

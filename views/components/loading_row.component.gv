@@ -5,11 +5,11 @@ component {
   }
 
   resources {
-    style """
-    .loading-row        { spacing: 9; align_y: center; padding: 8; }
-    .loading-row__spin  { width: 16; height: 16; color: var(--spin); }
-    .loading-row__note  { size: 13; color: var(--muted); }
-    """
+    style {
+      .loading-row        { spacing: 9; align_y: center; padding: 8; }
+      .loading-row__spin  { width: 16; height: 16; color: var(--spin); }
+      .loading-row__note  { size: 13; color: var(--muted); }
+    }
   }
 
   row(class = loading-row) {

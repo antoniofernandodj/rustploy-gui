@@ -56,7 +56,7 @@ component {
       as = ServiceAdvancedTab
     )
 
-    style(global = true) """
+    style(global = true) {
       /* Cabeçalho + ações */
       .service__head      { width: fill; align_y: start; }
       .service__title-row { width: fill; spacing: 14; align_y: center; }
@@ -184,7 +184,7 @@ component {
       @media (max-width: 560) {
         .service__aside { width: 170; }
       }
-    """
+    }
   }
 
   column(class = content) {
