@@ -67,7 +67,10 @@ end
 -- e, embaixo, cada serviço e job dele (`kind = "item"`), na ordem do daemon.
 -- `pending`: id → escolha ainda não salva, que vence a do daemon. Devolve a
 -- tabela (o handler liga cada checkbox a uma chave do ctx antes de codificar).
-function M.warm_target_rows(targets: { any }?, pending: { [string]: boolean }?): { any }
+function M.warm_target_rows(
+    targets: { any }?,
+    pending: { [string]: boolean }?
+): { any }
     local rows = {}
     local current_project: string? = nil
     for _, target in ipairs(targets or {}) do
@@ -77,8 +80,8 @@ function M.warm_target_rows(targets: { any }?, pending: { [string]: boolean }?):
                 kind = "project",
                 id = "project:" .. tostring(target.project_id),
                 label = tostring(target.project_name),
-                checked = "false",
-                pre_deploy = "false",
+                checked = false,
+                pre_deploy = false,
             })
         end
         local warm = target.warm == true
@@ -93,8 +96,8 @@ function M.warm_target_rows(targets: { any }?, pending: { [string]: boolean }?):
             kind = "item",
             id = tostring(target.id),
             label = label,
-            checked = warm and "true" or "false",
-            pre_deploy = target.pre_deploy == true and "true" or "false",
+            checked = warm and true or false,
+            pre_deploy = target.pre_deploy == true and true or false,
         })
     end
     return rows
@@ -103,7 +106,10 @@ end
 -- O toggle da aba Advanced de um serviço: se ele está na lista (só serviço com
 -- build está), o valor e se dá para escolher agora. `response`:
 -- `WarmAfterCleanupTargets` (nil antes do primeiro load).
-function M.service_warm_choice(response: any, service_id: string): { [string]: string }
+function M.service_warm_choice(
+    response: any,
+    service_id: string
+): { [string]: string }
     local target = nil
     for _, candidate in ipairs(response and response.targets or {}) do
         if candidate.id == service_id then
@@ -111,7 +117,8 @@ function M.service_warm_choice(response: any, service_id: string): { [string]: s
             break
         end
     end
-    local cleanup_enabled = response ~= nil and response.cleanup_enabled == true
+    local cleanup_enabled = response ~= nil
+        and response.cleanup_enabled == true
     local warm_after = response ~= nil and response.warm_after_cleanup == true
     local editable = cleanup_enabled and warm_after
     local locked_reason = ""
@@ -125,10 +132,12 @@ function M.service_warm_choice(response: any, service_id: string): { [string]: s
         )
     end
     return {
-        present = target ~= nil and "true" or "false",
-        checked = (editable and target ~= nil and target.warm == true) and "true" or "false",
-        editable = editable and "true" or "false",
-        locked = editable and "false" or "true",
+        present = target ~= nil and true or false,
+        checked = (editable and target ~= nil and target.warm == true)
+                and true
+            or false,
+        editable = editable and true or false,
+        locked = not editable,
         locked_reason = locked_reason,
     }
 end

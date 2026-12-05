@@ -49,7 +49,7 @@ function M.git_providers(providers: { any }?): string
             auth_mode = auth_mode,
             account = account_lbl,
             account_login = account_login,
-            connected = connected and "true" or "false",
+            connected = connected and true or false,
         })
     end
     return Util.encode_array(rows)

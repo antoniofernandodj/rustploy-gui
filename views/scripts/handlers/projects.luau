@@ -21,10 +21,10 @@ function open_project(project_id: string): ()
     ctx.selected_project_id = project_id
     ctx.view = "project_services"
     ctx.project_tab = "services"
-    ctx.project_edit_pending = "false"
+    ctx.project_edit_pending = false
     ctx.project_action_message = ""
-    ctx.project_env_text_open = "false"
-    ctx.project_loading = "true"
+    ctx.project_env_text_open = false
+    ctx.project_loading = true
     Stream.update_open_project()
     ProjectDatabases.load()
 end
@@ -278,7 +278,7 @@ local function project_edit_save(): ()
             and description == (ctx.project_description or "")
         )
     then
-        ctx.project_edit_pending = "false"
+        ctx.project_edit_pending = false
         return
     end
     local project_update_ok, project_update_response = api:rpc_checked {
@@ -288,7 +288,7 @@ local function project_edit_save(): ()
             description = (description ~= "" and description or nil),
         },
     }
-    ctx.project_edit_pending = "false"
+    ctx.project_edit_pending = false
     if project_update_ok then
         ctx.project_action_message = ""
         ctx.project_name = name
@@ -311,7 +311,7 @@ local function project_edit_save(): ()
 end
 
 local function project_edit_schedule(): ()
-    ctx.project_edit_pending = "true"
+    ctx.project_edit_pending = true
     if project_save_timer then
         project_save_timer:cancel()
     end
@@ -493,7 +493,7 @@ function project_env_add(): ()
     end)
     ctx.project_env_new_key = ""
     ctx.project_env_new_value = ""
-    ctx.project_env_new_is_secret = "false"
+    ctx.project_env_new_is_secret = false
 end
 
 function project_env_delete(key: string): ()
@@ -551,20 +551,20 @@ end
 -- ── Editor .env do projeto (mesmo fluxo do serviço) ─────────────────────
 
 function project_env_text_toggle(): ()
-    ctx.project_env_text_open = (Helpers.is_true(ctx.project_env_text_open))
-            and "false"
-        or "true"
+    ctx.project_env_text_open = not (
+        Helpers.is_true(ctx.project_env_text_open)
+    )
 end
 
 function project_env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do snapshot em
     -- project_env_text).
-    ctx.project_env_text_open = "true"
+    ctx.project_env_text_open = true
 end
 
 function project_env_text_cancel(): ()
     ctx.project_env_text = ctx.project_env_text_original or ""
-    ctx.project_env_text_open = "false"
+    ctx.project_env_text_open = false
 end
 
 function project_env_import(): ()
@@ -592,7 +592,7 @@ function project_env_import(): ()
         project_env_record.env_vars = vars
         project_env_record.env_comments = comments
     end)
-    ctx.project_env_text_open = "false"
+    ctx.project_env_text_open = false
 end
 
 -- ── Ações de serviço a partir de um card do grid do projeto ─────────────
@@ -689,7 +689,9 @@ function stop_delete_service(service_id: string): ()
     -- Segunda pergunta: os volumes (os dados) vão junto? Não = ficam no
     -- servidor e aparecem como órfãos em Docker → Volumes.
     local delete_volumes = confirm {
-        title = i18n.tr("Apagar também os volumes deste serviço (os dados)?"),
+        title = i18n.tr(
+            "Apagar também os volumes deste serviço (os dados)?"
+        ),
         message = i18n.tr(
             "Apagar = os dados são apagados, sem volta. Manter = os volumes "
                 .. "ficam no servidor e aparecem como órfãos na tela Docker → "

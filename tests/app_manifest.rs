@@ -73,7 +73,7 @@ fn new_project_form_window_renders() {
 }
 
 /// A sidebar é uma `<drawer>` ligada à chave `menu`: o `<Reveal axis="x">` dela
-/// abre com `menu=true` e fecha com `menu=""`. O texto e o botão da gaveta são
+/// abre com `menu` verdadeiro e fecha com `false` ou vazio. O texto e o botão da gaveta são
 /// conferidos em `tests/tela/render.test.luau`; o atributo `open` do `Reveal` é
 /// que o Luau ainda não expõe.
 #[test]
@@ -94,7 +94,7 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
     let mut m = boot();
     m.define_data("screen", "shell");
     m.define_data("view", "deployments");
-    m.define_data("menu", "true");
+    m.define_value("menu", true);
     m.reevaluate_all().expect("eval shell");
     let _ = m.dispatch(&EngineMessage::Viewport {
         width: 731.0,
@@ -106,13 +106,16 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
         "esperava o <Reveal axis=\"x\"> da <drawer> com open=\"true\" quando menu=true"
     );
 
-    m.define_data("menu", "");
-    m.reevaluate_all().expect("eval shell menu fechado");
-    assert_eq!(
-        reveal_open(m.evaluated("app").expect("app evaluated")).as_deref(),
-        Some(""),
-        "esperava o <Reveal axis=\"x\"> da <drawer> com open vazio quando menu=\"\""
-    );
+    // `false` é o que o app grava; `""` é o que o toggle da `<drawer>` grava.
+    for fechado in [serde_json::json!(false), serde_json::json!("")] {
+        m.define_value("menu", fechado.clone());
+        m.reevaluate_all().expect("eval shell menu fechado");
+        assert_eq!(
+            reveal_open(m.evaluated("app").expect("app evaluated")).as_deref(),
+            Some("false"),
+            "esperava o <Reveal axis=\"x\"> da <drawer> fechado quando menu={fechado}"
+        );
+    }
 }
 
 /// Cada visão do shell e cada janela auxiliar constrói os widgets do iced. O

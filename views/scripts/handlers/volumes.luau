@@ -69,7 +69,10 @@ local function application_service_options(): { any }
         if service.spec.source.Compose == nil then
             table.insert(options, {
                 id = service.id,
-                label = service.spec.name .. " (" .. (pair.project_name or "") .. ")",
+                label = service.spec.name
+                    .. " ("
+                    .. (pair.project_name or "")
+                    .. ")",
             })
         end
     end
@@ -81,12 +84,13 @@ end
 
 function M.publish(): ()
     local show_anonymous = ctx.volumes_show_anonymous == true
-        or ctx.volumes_show_anonymous == "true"
     local only_orphans = ctx.volumes_only_orphans == true
-        or ctx.volumes_only_orphans == "true"
     local rows = {}
     for _, volume in ipairs(volume_list) do
-        if (show_anonymous or not volume.anonymous) and (not only_orphans or volume.orphan_of) then
+        if
+            (show_anonymous or not volume.anonymous)
+            and (not only_orphans or volume.orphan_of)
+        then
             local status, kind = status_label(volume)
             table.insert(rows, {
                 name = volume.name,
@@ -94,12 +98,12 @@ function M.publish(): ()
                 size = format_bytes(volume.size_bytes),
                 status = status,
                 status_kind = kind,
-                backup = volume.has_backup_policy and i18n.tr("backup ligado") or "",
+                backup = volume.has_backup_policy and i18n.tr("backup ligado")
+                    or "",
                 can_remove = not volume.in_use,
                 -- Sem uso de ninguém: adotar um volume em uso poria dois
                 -- containers nos mesmos dados.
-                can_adopt = #(volume.mounts or {}) == 0
-                    and not volume.in_use,
+                can_adopt = #(volume.mounts or {}) == 0 and not volume.in_use,
             })
         end
     end
@@ -130,10 +134,16 @@ end
 function M.unused_options(): { any }
     local options = {}
     for _, volume in ipairs(volume_list) do
-        if not volume.anonymous and #(volume.mounts or {}) == 0 and not volume.in_use then
+        if
+            not volume.anonymous
+            and #(volume.mounts or {}) == 0
+            and not volume.in_use
+        then
             local label = volume.name
             if volume.orphan_of then
-                label = label .. " — " .. string.format(i18n.tr("órfão: %s"), volume.orphan_of)
+                label = label
+                    .. " — "
+                    .. string.format(i18n.tr("órfão: %s"), volume.orphan_of)
             end
             table.insert(options, {
                 name = volume.name,
@@ -181,8 +191,10 @@ end
 function volumes_adopt(volume_name: string): ()
     ctx.volumes_adopt_open = true
     ctx.volumes_adopt_name = volume_name
-    ctx.volumes_adopt_title = string.format(i18n.tr("Adotar %s num serviço"), volume_name)
-    ctx.volumes_adopt_service_options = json.array(application_service_options())
+    ctx.volumes_adopt_title =
+        string.format(i18n.tr("Adotar %s num serviço"), volume_name)
+    ctx.volumes_adopt_service_options =
+        json.array(application_service_options())
     ctx.volumes_adopt_service = ""
     ctx.volumes_adopt_target = ""
 end
@@ -194,7 +206,9 @@ end
 function volumes_adopt_confirm(): ()
     local api = State.api
     local service_id = ctx.volumes_adopt_service or ""
-    local target = (tostring(ctx.volumes_adopt_target or "")):match("^%s*(.-)%s*$") or ""
+    local target = (tostring(ctx.volumes_adopt_target or "")):match(
+        "^%s*(.-)%s*$"
+    ) or ""
     if not api or service_id == "" or target == "" then
         toast {
             message = i18n.tr("Escolha o serviço e o caminho no container."),
@@ -286,7 +300,9 @@ function compose_volume_insert(): ()
         ctx.compose_volume_open = false
         toast {
             message = string.format(
-                i18n.tr("Volume declarado. Monte num serviço com `- %s:/caminho` e salve."),
+                i18n.tr(
+                    "Volume declarado. Monte num serviço com `- %s:/caminho` e salve."
+                ),
                 insert_response.ComposeWithVolume.key
             ),
             kind = "success",

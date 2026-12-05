@@ -135,13 +135,13 @@ function test_state_git__container_owner()
     assert_eq(StateGit.container_owner({}), "—")
 end
 
---- contexto: booleans viram "true"/"false" e os padrões não deixam `nil`
+--- contexto: as flags saem booleanas e os padrões não deixam `nil`
 function test_state_git__context_padroes_e_booleans()
     local empty = StateGit.context(nil, nil)
     assert_eq(empty.state_git_mode, "off")
-    assert_eq(empty.state_git_is_enabled, "false")
-    assert_eq(empty.state_git_is_paused, "false")
-    assert_eq(empty.state_git_git_missing, "false")
+    assert_eq(empty.state_git_is_enabled, false)
+    assert_eq(empty.state_git_is_paused, false)
+    assert_eq(empty.state_git_git_missing, false)
     assert_eq(empty.state_git_removed, "[]")
     assert_eq(empty.state_git_audit_count, 0)
     local full = StateGit.context({
@@ -176,11 +176,11 @@ function test_state_git__context_padroes_e_booleans()
             what = "env X",
         },
     })
-    assert_eq(full.state_git_is_sync, "true")
-    assert_eq(full.state_git_git_missing, "true")
-    assert_eq(full.state_git_recovery_missing, "true")
-    assert_eq(full.state_git_is_paused, "true")
-    assert_eq(full.state_git_has_rejected, "true")
+    assert_eq(full.state_git_is_sync, true)
+    assert_eq(full.state_git_git_missing, true)
+    assert_eq(full.state_git_recovery_missing, true)
+    assert_eq(full.state_git_is_paused, true)
+    assert_eq(full.state_git_has_rejected, true)
     assert_eq(full.state_git_ahead_behind_label, "1 / 2")
     assert_eq(
         full.state_git_last_commit_label,

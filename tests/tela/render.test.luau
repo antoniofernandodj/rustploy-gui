@@ -180,10 +180,10 @@ local function wizard(dados)
     local base = {
         selected_project_id = "p1",
         project_name = "demo",
-        new_service_database_has_dbname = "true",
-        new_service_database_has_user = "true",
-        new_service_database_has_rootpw = "true",
-        new_service_database_has_replica = "true",
+        new_service_database_has_dbname = true,
+        new_service_database_has_user = true,
+        new_service_database_has_rootpw = true,
+        new_service_database_has_replica = true,
         new_service_databases = {
             { id = "postgres", label = "PostgreSQL", image = "postgres:18" },
         },
@@ -237,37 +237,37 @@ end
 function test_janela_novo_servico_relatorio_de_importacao()
     local tela = wizard({
         new_service_step = "import_form",
-        import_report = "true",
+        import_report = true,
         import_file = "api.rustploy-service.yml",
         import_name = "api",
-        import_conflict = "true",
-        import_has_warnings = "true",
+        import_conflict = true,
+        import_has_warnings = true,
         import_warnings = { { text = "• Domínios trazidos: a.tech." } },
-        import_has_service_missing = "true",
+        import_has_service_missing = true,
         import_service_text = "CACHE=\nOWN=",
-        import_has_project_missing = "true",
+        import_has_project_missing = true,
         import_project_text = "REDIS_URL=",
-        import_has_secret_missing = "true",
+        import_has_secret_missing = true,
         import_secret_text = "SENTRY_DSN=",
         import_missing_provider = "github-acme",
         import_providers = { { id = "gp_1", label = "github", mark = "○" } },
-        import_has_project_env = "true",
+        import_has_project_env = true,
         import_project_env = {
             {
                 key = "REDIS_URL",
                 info = "em conflito",
-                can_choose = "true",
+                can_choose = true,
                 choice = "manter a do projeto",
             },
             {
                 key = "SENTRY",
                 info = "secret · igual",
-                can_choose = "false",
+                can_choose = false,
                 choice = "x",
             },
         },
-        import_drop_domains = "false",
-        import_deploy = "false",
+        import_drop_domains = false,
+        import_deploy = false,
     })
     rende(tela)
 end
@@ -302,7 +302,7 @@ function test_deploy_engine_abas()
     local tela = app("deploy_engine", {
         deploy_engine_tab = "fila",
         deploy_engine_queued_count = 2,
-        deploy_engine_paused = "true",
+        deploy_engine_paused = true,
         deploy_engine_queued = {
             {
                 deployment_id = "dep_1",
@@ -339,7 +339,7 @@ function test_deploy_engine_abas()
                 service_id = "svc_1",
             },
         },
-        deploy_engine_detail_open = "true",
+        deploy_engine_detail_open = true,
         deploy_engine_detail_title = "api",
         deploy_engine_detail_steps = {
             { text = "✓ Fila", status = "done" },
@@ -435,7 +435,7 @@ local function docker()
             },
         },
         registry_status_label = "ativo em 127.0.0.1:5100",
-        registry_status_enabled = "true",
+        registry_status_enabled = true,
         registry_storage_human = "340 MB",
         registry_repos_count = 1,
         registry_repos = {
@@ -446,7 +446,7 @@ local function docker()
             { name = "ci", scope = "pull", created = "12/07" },
         },
         registry_selected_repo = "",
-        registry_tags_loading = "false",
+        registry_tags_loading = false,
         registry_tags_count = 0,
         registry_tags = json.array({}),
     })
@@ -575,7 +575,7 @@ end
 
 local function projeto()
     return app("project_services", {
-        project_loading = "false",
+        project_loading = false,
         project_env = {
             { key = "__c0", value = "# comentário", kind = "comment" },
             {
@@ -629,12 +629,9 @@ end
 --- variáveis em modo secret, e sem nenhum secret cadastrado
 function test_projeto_env_em_modo_secret_e_sem_secrets()
     local tela = projeto()
-    seta(tela, { project_tab = "env", project_env_new_is_secret = "true" })
+    seta(tela, { project_tab = "env", project_env_new_is_secret = true })
     rende(tela)
-    seta(
-        tela,
-        { project_secrets_count = 0, project_secrets = json.array({}) }
-    )
+    seta(tela, { project_secrets_count = 0, project_secrets = json.array({}) })
     for _, aba in { "env", "secrets" } do
         tela:set("project_tab", aba)
         rende(tela)
@@ -760,7 +757,10 @@ function test_projeto_secrets_mover_so_com_secret()
         not tem_trecho(tela:texts(), "Move to service"),
         "seletor de destino sem nenhum secret"
     )
-    assert_true(tem_trecho(tela:texts(), "New secret"), "rótulo do formulário")
+    assert_true(
+        tem_trecho(tela:texts(), "New secret"),
+        "rótulo do formulário"
+    )
     seta(tela, {
         project_secrets = Format.secret_rows({ "TOKEN" }, "project", {}),
         project_secrets_count = 1,
@@ -900,15 +900,15 @@ end
 function test_configuracoes_backups_chave_e_recuperar()
     local tela = app("settings", {
         settings_tab = "backups",
-        backup_destination_secret_set = "true",
-        backup_destination_configured = "true",
-        backup_destination_recovery_missing = "false",
+        backup_destination_secret_set = true,
+        backup_destination_configured = true,
+        backup_destination_recovery_missing = false,
     })
     rende(tela)
-    for _, gerada in { "false", "true" } do
+    for _, gerada in { false, true } do
         seta(tela, {
             settings_tab = "recoverykey",
-            recovery_key_configured = "true",
+            recovery_key_configured = true,
             recovery_key_public = "age1exemplo",
             recovery_key_generated = gerada,
             recovery_key_private = "AGE-SECRET-KEY-1EXEMPLO",
@@ -921,7 +921,7 @@ function test_configuracoes_backups_chave_e_recuperar()
         -- antes de gerar, o formulário do arquivo de recuperação
         assert_eq(
             tem_trecho(tela:texts(), "RECOVERY FILE"),
-            gerada == "false",
+            gerada == false,
             "formulário do arquivo"
         )
     end
@@ -944,24 +944,24 @@ end
 function test_configuracoes_manutencao()
     local tela = app("settings", {
         settings_tab = "maintenance",
-        docker_cleanup_enabled = "true",
+        docker_cleanup_enabled = true,
         docker_cleanup_hours = "6",
         docker_cleanup_time = "03:00",
         docker_cleanup_weekday = "0",
         weekdays = SEMANA,
-        docker_cleanup_containers = "true",
-        docker_cleanup_images = "true",
-        docker_cleanup_images_all = "false",
-        docker_cleanup_volumes = "false",
-        docker_cleanup_volumes_all = "false",
-        docker_cleanup_networks = "true",
-        docker_cleanup_build_cache = "true",
+        docker_cleanup_containers = true,
+        docker_cleanup_images = true,
+        docker_cleanup_images_all = false,
+        docker_cleanup_volumes = false,
+        docker_cleanup_volumes_all = false,
+        docker_cleanup_networks = true,
+        docker_cleanup_build_cache = true,
         docker_cleanup_build_cache_older_than_hours = "168",
         docker_cleanup_images_older_than_hours = "168",
         docker_cleanup_next_run_label = "hoje às 03:00",
         docker_cleanup_last_run_text = "12/07 03:00 · 3 removidos · 120 MB "
             .. "liberados",
-        docker_cleanup_running = "false",
+        docker_cleanup_running = false,
         docker_cleanup_message = "",
     })
     for _, tipo in { "interval", "daily", "weekly" } do
@@ -1065,14 +1065,14 @@ function test_configuracoes_atualizacoes()
         update_current_version = "0.1.7",
         update_latest_version = "0.1.8",
         update_checked_at_label = "25/10 14:03",
-        update_is_available = "true",
+        update_is_available = true,
         update_release_url = "https://github.com/o/r/releases/tag/v0.1.8",
         update_message = "Há uma versão nova: 0.1.8",
     })
     rende(tela)
 
     seta(tela, {
-        update_is_available = "false",
+        update_is_available = false,
         update_message = "UpdateCheckFailed: não consegui consultar o GitHub",
     })
     rende(tela)
@@ -1081,12 +1081,12 @@ function test_configuracoes_atualizacoes()
     -- resultado da última tentativa (lido do daemon depois que a janela volta
     -- ao login).
     seta(tela, {
-        update_is_helper_available = "true",
-        update_is_available = "true",
+        update_is_helper_available = true,
+        update_is_available = true,
         update_progress_message = "A atualização falhou: assinatura inválida",
     })
     rende(tela)
-    seta(tela, { update_is_available = "false", update_progress_message = "" })
+    seta(tela, { update_is_available = false, update_progress_message = "" })
     rende(tela)
 
     -- Atualização do app: sem consulta, com versão nova instalável (.deb +
@@ -1100,8 +1100,8 @@ function test_configuracoes_atualizacoes()
     rende(tela)
     seta(tela, {
         update_app_latest_version = "0.1.22",
-        update_app_is_available = "true",
-        update_app_can_update = "true",
+        update_app_is_available = true,
+        update_app_can_update = true,
         update_app_message = "Há uma versão nova do app: 0.1.22",
     })
     rende(tela)
@@ -1114,7 +1114,7 @@ function test_configuracoes_atualizacoes()
     })
     rende(tela)
     seta(tela, {
-        update_app_can_update = "false",
+        update_app_can_update = false,
         update_app_manual_command = "irm https://raw.githubusercontent.com/"
             .. "antoniofernandodj/rustploy/main/install.ps1 | iex",
     })
@@ -1126,7 +1126,7 @@ end
 local function servico(aba)
     return app("service", {
         tab = aba or "general",
-        env_text_open = "true",
+        env_text_open = true,
         service_env = {
             { key = "__c0", value = "# comentário", kind = "comment" },
             {
@@ -1144,7 +1144,7 @@ local function servico(aba)
             },
         },
         deployment_selected = "abc123",
-        service_webhook_supported = "true",
+        service_webhook_supported = true,
         service_webhook_url = "https://rustploy.meusite.com/webhook/"
             .. "svc_01ABC/f4b53d4d9d574a55",
         service_webhook_url_short = "https://rustploy.meusite.com/webhook/"
@@ -1282,7 +1282,7 @@ function test_servico_advanced_dependencias()
             servicos
         ),
         service_dependencies_count = 1,
-        service_form_autostart = "true",
+        service_form_autostart = true,
     })
     local textos = tela:texts()
     assert_true(tem_trecho(textos, "db"), "dependência atual ausente")
@@ -1349,7 +1349,7 @@ function test_servico_webhook()
     local tela = servico("deployments")
     tela:set("service_webhook_url", "")
     rende(tela)
-    tela:set("service_webhook_supported", "false")
+    tela:set("service_webhook_supported", false)
     rende(tela)
 end
 
@@ -1388,14 +1388,14 @@ function test_grades_de_cards_com_spread()
     }
     -- O card de preenchimento: todas as props que o componente exige, vazias.
     local function filler()
-        local card = { filler = true, has_warm = "false" }
+        local card = { filler = true, has_warm = false }
         for _, campo in campos do
             card[campo] = ""
         end
         return card
     end
 
-    local tela = app("projects", { data_loading = "false" })
+    local tela = app("projects", { data_loading = false })
     tela:set("project_rows", {
         {
             cards = {
@@ -1421,7 +1421,7 @@ function test_grades_de_cards_com_spread()
     seta(tela, {
         view = "project_services",
         project_tab = "services",
-        project_loading = "false",
+        project_loading = false,
         project_services = {
             {
                 cards = {
@@ -1438,7 +1438,7 @@ function test_grades_de_cards_com_spread()
                         container_name = "acme-api",
                         container_id = "abc123",
                         container_extra = "+1",
-                        has_warm = "false",
+                        has_warm = false,
                         warm_label = "",
                         warm_color = "",
                         warm_reason = "",
@@ -1483,12 +1483,12 @@ function test_em_execucao_cards_aninhados()
                                 cpu = "1.0%",
                                 mem = "10 MB",
                                 checks = "1. migrate",
-                                has_webhook = "true",
+                                has_webhook = true,
                                 webhook = "https://h/webhook/svc_1/tok",
                                 webhook_shown = "https://h/webhook/svc_1/"
                                     .. "••••••••",
                                 reveal_label = "Mostrar",
-                                has_warm = "true",
+                                has_warm = true,
                                 warm_label = "frio",
                                 warm_color = "muted",
                             },
@@ -1546,9 +1546,9 @@ function test_nav_settings_mostra_ponto_com_versao_nova()
         end
         return total
     end
-    local tela = app("projects", { update_is_available = "false" })
+    local tela = app("projects", { update_is_available = false })
     local antes = pontos(tela)
-    tela:set("update_is_available", "true")
+    tela:set("update_is_available", true)
     assert_eq(pontos(tela), antes + 1, "versão nova acende um ponto a mais")
 end
 
@@ -1573,7 +1573,7 @@ end
 
 --- a sidebar é uma <drawer> ligada à chave `menu`
 function test_sidebar_e_uma_gaveta_ligada_a_chave_menu()
-    local tela = app("deployments", { menu = "true" })
+    local tela = app("deployments", { menu = true })
     tela:set_viewport(731, 680)
 
     local gatilhos = 0
@@ -1622,13 +1622,13 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     -- sem execuções passadas: só o botão dos "Logs de execução"
     seta(
         tela,
-        { log_executions_visible = "false", log_executions = json.array({}) }
+        { log_executions_visible = false, log_executions = json.array({}) }
     )
     assert_has_button(tela, "Execution logs")
     assert_no_button(tela, "View logs")
     seta(tela, {
-        log_executions_visible = "true",
-        log_selected_none = "true",
+        log_executions_visible = true,
+        log_selected_none = true,
         log_selected_label = "Clear selected (0)",
         log_executions = json.array(SD.log_execution_rows({
             {
@@ -1654,13 +1654,16 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     assert_eq(#travado, 1)
     assert_eq(travado[1].attrs.disabled, true)
     seta(tela, {
-        log_selected_none = "false",
+        log_selected_none = false,
         log_selected_label = "Clear selected (1)",
     })
     local livre = tela:find_all({ text = "Clear selected (1)" })
     assert_eq(#livre, 1)
     -- Sem `disabled` à mão (o ocupado é do motor): livre = atributo ausente ou false.
-    assert(livre[1].attrs.disabled ~= true, "com seleção o botão fica livre")
+    assert(
+        livre[1].attrs.disabled ~= true,
+        "com seleção o botão fica livre"
+    )
 end
 
 --- as ações do serviço viram ícones quando a janela estreita
@@ -1694,7 +1697,10 @@ end
 -- da ação está suspensa; o botão dela fica desabilitado sem `disabled` no template.
 function test_acao_em_andamento_trava_o_botao()
     local tela = app()
-    assert(tela:get("__busy.connect") ~= "true", "antes do clique, nada ocupado")
+    assert(
+        tela:get("__busy.connect") ~= "true",
+        "antes do clique, nada ocupado"
+    )
 
     -- `connect` faz o login (fetch): a corrotina suspende com a ação ocupada.
     -- O token de conexão é o base64 de `127.0.0.1:9::x`.
@@ -1815,7 +1821,7 @@ function test_job_env_tela()
         "estado vazio ausente"
     )
     -- editor .env aberto
-    seta(tela, { job_env_text_open = "true", job_env_text = "A=1" })
+    seta(tela, { job_env_text_open = true, job_env_text = "A=1" })
     rende(tela)
 end
 
@@ -1837,20 +1843,39 @@ function test_databases_aba_do_projeto()
     })
     rende(tela)
     local textos = tela:texts()
-    assert_eq(#tela:find_all({ text = "Shared databases (1)" }), 1, "a aba no projeto, com a contagem")
-    assert_true(tem_trecho(textos, "SHARED DATABASES OF THIS PROJECT (1)"), "título da aba")
-    assert_true(tem_trecho(textos, "← pg-central · infra"), "o servidor de origem aparece")
+    assert_eq(
+        #tela:find_all({ text = "Shared databases (1)" }),
+        1,
+        "a aba no projeto, com a contagem"
+    )
+    assert_true(
+        tem_trecho(textos, "SHARED DATABASES OF THIS PROJECT (1)"),
+        "título da aba"
+    )
+    assert_true(
+        tem_trecho(textos, "← pg-central · infra"),
+        "o servidor de origem aparece"
+    )
     assert_eq(#tela:find_all({ text = "Use shared database" }), 1)
     assert_eq(#tela:find_all({ text = "Edit" }), 1, "um Editar por database")
 
     assert_false(tem_trecho(tela:texts(), "EDIT DATABASE"))
-    seta(tela, { project_database_edit_id = "mdb_1", project_database_edit_name = "rdo_itemize" })
+    seta(
+        tela,
+        {
+            project_database_edit_id = "mdb_1",
+            project_database_edit_name = "rdo_itemize",
+        }
+    )
     rende(tela)
     assert_true(tem_trecho(tela:texts(), "EDIT DATABASE rdo_itemize"))
     assert_eq(#tela:find_all({ text = "Save" }), 1)
 
     -- sem servidor compartilhado: o aviso no lugar do formulário
-    seta(tela, { project_shared_servers = "[]", project_shared_servers_count = 0 })
+    seta(
+        tela,
+        { project_shared_servers = "[]", project_shared_servers_count = 0 }
+    )
     rende(tela)
     assert_eq(#tela:find_all({ text = "Use shared database" }), 0)
     assert_true(tem_trecho(tela:texts(), "There is no shared database server"))
@@ -1858,7 +1883,8 @@ end
 
 --- num serviço comum, a aba Databases não aparece mais
 function test_databases_sem_aba_no_servico_comum()
-    local tela = app("service", { tab = "general", service_databases_tab = "false" })
+    local tela =
+        app("service", { tab = "general", service_databases_tab = false })
     rende(tela)
     assert_eq(#tela:find_all({ text = "Databases" }), 0)
 end
@@ -1867,8 +1893,8 @@ end
 function test_databases_lado_do_servidor()
     local tela = app("service", {
         tab = "databases",
-        service_shared = "true",
-        service_databases_tab = "true",
+        service_shared = true,
+        service_databases_tab = true,
         service_shared_databases = '[{"id":"mdb_1","name":"gestao","project":"gestão",'
             .. '"env_var":"DATABASE_URL","url":"postgresql://x","limit":"","timeout":""}]',
         service_shared_databases_count = 1,
@@ -1883,14 +1909,18 @@ end
 
 --- contador ainda carregando não afirma vazio; o editor segue o booleano
 function test_ingress_rotas_proprias__contador_e_editor_tipados()
-    local tela = app("ingress", { ingress_tab = "custom", custom_routes_count = "…" })
+    local tela =
+        app("ingress", { ingress_tab = "custom", custom_routes_count = "…" })
     assert_not_nil(tela:render())
     assert_false(tem_trecho(tela:texts(), "No custom route"))
     tela:set("custom_routes_count", 0)
     assert_not_nil(tela:render())
     assert_true(tem_trecho(tela:texts(), "No custom route"))
     assert_false(tem_trecho(tela:buttons(), "Close"))
-    seta(tela, { route_editor_open = true, route_editor_title = "Editor de rota" })
+    seta(
+        tela,
+        { route_editor_open = true, route_editor_title = "Editor de rota" }
+    )
     assert_not_nil(tela:render())
     assert_true(tem_trecho(tela:texts(), "Editor de rota"))
     assert_true(tem_trecho(tela:buttons(), "Close"))

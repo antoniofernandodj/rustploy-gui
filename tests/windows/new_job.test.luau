@@ -41,7 +41,7 @@ function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario()
     assert_eq(tela:get("new_job_main_service"), "")
     assert_eq(tela:get("new_job_edit_id"), "")
     assert_eq(tela:get("new_job_error"), "")
-    assert_eq(tela:get("new_job_busy"), "")
+    assert_eq(tela:get("new_job_busy"), "false")
 end
 
 --- os padrões da recorrência: manual, a cada 6h, 03:00, segunda
@@ -430,7 +430,7 @@ end
 --- o formulário recusado não deixa o botão travado
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario()
     local _, tela = erro_ao_criar({ new_job_name = "migrar" })
-    assert_eq(tela:get("new_job_busy"), "")
+    assert_eq(tela:get("new_job_busy"), "false")
     assert_eq(tela:get("new_job_message"), "")
 end
 
@@ -466,13 +466,13 @@ function test_novo_job_envs_na_criacao__adicionar_editar_e_remover()
         "o form esvazia depois de adicionar"
     )
     tela:set("new_job_env_key", "TOKEN")
-    tela:set("new_job_env_is_secret", "true")
+    tela:set("new_job_env_is_secret", true)
     tela:set("new_job_env_value", "API_TOKEN")
     tela:call("new_job_env_add")
     local linhas = json.decode(tela:get("new_job_env_rows"))
     assert_eq(#linhas, 2)
     assert_eq(linhas[1].key, "OLA")
-    assert_eq(linhas[2].is_secret, "true")
+    assert_eq(linhas[2].is_secret, true)
     assert_eq(linhas[2].secret, "API_TOKEN")
     -- a linha é editável no lugar: o campo lê a chave do ctx da posição
     assert_not_nil(tela:render())
@@ -496,7 +496,7 @@ function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora()
     tela:set("new_job_env_key", "")
     tela:call("new_job_env_add")
     tela:set("new_job_env_key", "X")
-    tela:set("new_job_env_is_secret", "true")
+    tela:set("new_job_env_is_secret", true)
     tela:set("new_job_env_value", "")
     tela:call("new_job_env_add")
     assert_eq(tela:get("new_job_env_count"), "0")

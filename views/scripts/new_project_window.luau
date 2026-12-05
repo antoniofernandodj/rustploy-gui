@@ -30,7 +30,7 @@ function init(): ()
     ctx.new_project_description = ctx.new_project_description or ""
     ctx.new_project_error = ""
     ctx.new_project_message = ""
-    ctx.new_project_busy = ""
+    ctx.new_project_busy = false
 end
 
 -- on_validation_error do form(...): as falhas já vêm prontas em JSON
@@ -59,7 +59,7 @@ function submit_project(): ()
     local name = Helpers.trim(ctx.new_project_name)
     local description = Helpers.trim(ctx.new_project_description)
     ctx.new_project_message = i18n.tr("criando…")
-    ctx.new_project_busy = "true"
+    ctx.new_project_busy = true
 
     local project_create_ok, project_create_response = api:rpc_checked {
         ProjectCreate = {
@@ -67,7 +67,7 @@ function submit_project(): ()
             description = (description ~= "" and description or nil),
         },
     }
-    ctx.new_project_busy = ""
+    ctx.new_project_busy = false
     if not project_create_ok then
         ctx.new_project_message = ""
         ctx.new_project_error = "erro: " .. tostring(project_create_response)
@@ -92,4 +92,3 @@ end
 function cancel(): ()
     close_window()
 end
-

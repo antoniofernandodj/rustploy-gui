@@ -89,7 +89,7 @@ function init(): ()
     ctx.export_service_vars = #names > 0 and table.concat(names, ", ")
         or i18n.tr("(este serviço não tem variáveis próprias)")
     ctx.export_service_count = #names
-    ctx.export_has_vars = (#(plan.project_env or {}) > 0) and "true" or "false"
+    ctx.export_has_vars = (#(plan.project_env or {}) > 0) and true or false
 
     ctx.export_values = true
     ctx.export_yaml = ""
@@ -202,4 +202,3 @@ function export_show(): ()
         ctx.export_yaml = yaml
     end
 end
-

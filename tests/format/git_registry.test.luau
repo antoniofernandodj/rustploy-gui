@@ -18,7 +18,7 @@ function test_provedor_conectado_mostra_o_login()
     assert_eq(#rows, 1)
     assert_eq(rows[1].display, "gh (@ana)")
     assert_eq(rows[1].account, "@ana")
-    assert_eq(rows[1].connected, "true")
+    assert_eq(rows[1].connected, true)
     assert_eq(rows[1].kind, "GitHub")
     assert_eq(rows[1].auth_mode, "OAuth2")
 end
@@ -28,7 +28,7 @@ function test_provedor_sem_conta_diz_que_nao_esta_conectado()
     local rows = json.decode(Git.git_providers({
         { id = "p2", name = "meu-gitea", kind = "Gitea", auth_mode = "Pat" },
     }))
-    assert_eq(rows[1].connected, "false")
+    assert_eq(rows[1].connected, false)
     assert_eq(rows[1].display, "meu-gitea — not connected")
     assert_eq(rows[1].account_login, "not connected")
     assert_eq(rows[1].auth_mode, "PAT")

@@ -127,7 +127,7 @@ function M.running(
                             and Time.format_bytes(metrics_point.mem_used_bytes)
                         or "—",
                     checks = checks_text(service.pre_deploy_checks),
-                    has_webhook = webhook ~= nil and "true" or "false",
+                    has_webhook = webhook ~= nil and true or false,
                     webhook = webhook or "",
                     webhook_shown = webhook ~= nil
                             and (is_revealed and webhook or M.mask_webhook(
@@ -135,7 +135,7 @@ function M.running(
                             ))
                         or i18n.tr("sem webhook"),
                     reveal_label = is_revealed and "Ocultar" or "Mostrar",
-                    has_warm = warm ~= nil and "true" or "false",
+                    has_warm = warm ~= nil and true or false,
                     warm_label = warm_label,
                     warm_color = warm_color,
                 })

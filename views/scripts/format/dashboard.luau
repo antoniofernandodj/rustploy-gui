@@ -30,7 +30,7 @@ local CARD_GAP = 16
 local function grid_metrics(): (number, number, number)
     local viewport_width = viewport().width
     local menu = (ctx :: any).menu
-    local sidebar = if menu == "true" or menu == true then SIDEBAR else 0
+    local sidebar = if menu == true then SIDEBAR else 0
     -- Mesmos breakpoints do app.gss: padding lateral do `.content` e vão entre
     -- cards.
     local horizontal_padding, card_gap = 64, CARD_GAP
@@ -64,8 +64,8 @@ local FILLER: GridCard = {
     port = "",
     status_label = "",
     status_color = "",
-    has_warm = "false",
-    has_pending = "false",
+    has_warm = false,
+    has_pending = false,
     warm_label = "",
     warm_color = "",
     warm_reason = "",
@@ -216,8 +216,8 @@ local function service_card(
         filler = false,
         -- "Mudança pendente de deploy": um commit do repositório mudou o
         -- serviço (preenchido em handlers/stream.luau::apply_snapshot).
-        has_pending = pending and "true" or "false",
-        has_warm = warm ~= nil and "true" or "false",
+        has_pending = pending and true or false,
+        has_warm = warm ~= nil and true or false,
         warm_label = warm_label,
         warm_color = warm_color,
         warm_reason = warm ~= nil and Jobs.warm_reason(warm.reason) or "",
@@ -321,7 +321,8 @@ local function order_with_environments(projects: { any }?): { any }
             for _, environment in ipairs(list) do
                 if
                     environment.environment ~= nil
-                    and environment.environment.origin_project_id == origin.id
+                    and environment.environment.origin_project_id
+                        == origin.id
                 then
                     table.insert(ordered, environment)
                     placed[environment.id] = true
@@ -342,18 +343,15 @@ end
 -- do card (a mesma conta de `grid_metrics`), para caber em DESCRIPTION_LINES
 -- linhas em qualquer janela. O texto inteiro fica no popover.
 local DESCRIPTION_LINES = 2
-local DESCRIPTION_CHAR_PX = 7   -- largura média de um glifo na sans de 13 px
+local DESCRIPTION_CHAR_PX = 7 -- largura média de um glifo na sans de 13 px
 local CARD_HORIZONTAL_PADDING = 36
 local function description_budget(): number
     local columns, available_width, card_gap = grid_metrics()
-    local card_width =
-        (available_width - card_gap * (columns - 1)) / columns
-    local chars_per_line =
-        math.floor((card_width - CARD_HORIZONTAL_PADDING) / DESCRIPTION_CHAR_PX)
-    return math.max(
-        DESCRIPTION_LINES * 10,
-        chars_per_line * DESCRIPTION_LINES
+    local card_width = (available_width - card_gap * (columns - 1)) / columns
+    local chars_per_line = math.floor(
+        (card_width - CARD_HORIZONTAL_PADDING) / DESCRIPTION_CHAR_PX
     )
+    return math.max(DESCRIPTION_LINES * 10, chars_per_line * DESCRIPTION_LINES)
 end
 
 local function project_card(project: any, service_pairs: { ServicePair })
@@ -376,19 +374,15 @@ local function project_card(project: any, service_pairs: { ServicePair })
         -- O card mostra só o começo (o `text` do glacier não corta por
         -- linhas); quando cortou, clicar abre um popover com o texto inteiro.
         description_short = Util.ellipsis(description, budget),
-        description_truncated = (
-            utf8.len(description) or 0
-        ) > budget,
+        description_truncated = (utf8.len(description) or 0) > budget,
         description_popover_key = "project_description_open_" .. project.id,
         service_count = tostring(count),
         running_count = tostring(running),
         can_delete = count == 0,
-        environment_label = project.environment
-                and string.format(
-                    i18n.tr("ambiente: %s"),
-                    project.environment.name
-                )
-            or "",
+        environment_label = project.environment and string.format(
+            i18n.tr("ambiente: %s"),
+            project.environment.name
+        ) or "",
     }
 end
 
@@ -962,7 +956,7 @@ function M.deploy_engine_active(
         end
         table.insert(rows, {
             service = item_label(info, column_budgets.svc),
-            is_deploy = tostring(is_deploy),
+            is_deploy = is_deploy,
             project = Util.ellipsis(info.project_name, column_budgets.proj),
             project_id = project_by_service[info.service_id] or "",
             state_label = label,

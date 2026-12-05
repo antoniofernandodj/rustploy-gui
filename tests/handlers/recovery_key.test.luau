@@ -24,7 +24,7 @@ end
 --- da tela
 function test_recovery_key__dismiss_esquece_a_privada()
     local tela = nova({
-        recovery_key_generated = "true",
+        recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
         recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })
@@ -38,7 +38,7 @@ end
 --- fechar pede confirmação: recusar mantém a chave privada na tela
 function test_recovery_key__recusar_a_confirmacao_mantem_a_privada()
     local tela = nova({
-        recovery_key_generated = "true",
+        recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
         recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })

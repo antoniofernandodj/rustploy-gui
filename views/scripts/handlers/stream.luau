@@ -97,12 +97,12 @@ local function update_open_project(): ()
     ctx.project_description = found_project.description or ""
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects.luau → project_title_change).
-    if ctx.project_edit_pending ~= "true" then
+    if ctx.project_edit_pending ~= true then
         ctx.edit_project_name = found_project.name
         ctx.edit_project_description = found_project.description or ""
     end
     ctx.project_can_delete = #project_pairs == 0
-    ctx.project_loading = "false"
+    ctx.project_loading = false
     ctx.project_services = format.service_rows(
         project_pairs,
         State.metrics_by_id,
@@ -214,7 +214,7 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
         end
     end
     ctx.deploy_engine_detail_id = ""
-    ctx.deploy_engine_detail_open = "false"
+    ctx.deploy_engine_detail_open = false
 end
 M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 
@@ -227,8 +227,7 @@ function M.apply_update_info(update_info: any): ()
     State.update_checked_at = update_info.checked_at
     ctx.update_current_version = update_info.current_version
     ctx.update_latest_version = update_info.latest_version
-    ctx.update_is_available = update_info.is_update_available and "true"
-        or "false"
+    ctx.update_is_available = update_info.is_update_available and true or false
     ctx.update_release_url = update_info.release_url
     ctx.update_checked_at_label =
         format.date_day_month_hour_minute(update_info.checked_at)
@@ -273,7 +272,7 @@ local function apply_engine_section(engine: any): ()
         ctx.deploy_engine_queued =
             format.deploy_engine_queued(engine.queued, State.last_pairs)
         ctx.deploy_engine_queued_count = #(engine.queued or {})
-        ctx.deploy_engine_paused = (engine.paused and "true" or "false")
+        ctx.deploy_engine_paused = (engine.paused and true or false)
 
         -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
         -- 2s — sem timer no Luau, vem do próprio snapshot; ver o plano de
@@ -288,7 +287,7 @@ local function apply_engine_section(engine: any): ()
                     active_deployment.service_id
                     == State.deploy_track.service_id
                 then
-                    ctx.service_deploy_running = "true"
+                    ctx.service_deploy_running = true
                     ctx.service_deploy_elapsed =
                         format.format_seconds(active_deployment.elapsed_secs)
                     break
@@ -340,8 +339,8 @@ local function apply_snapshot(
         last_pair.pending_deploy = pending_by_id[last_pair.svc.id] == true
     end
     ctx.service_pending_deploy_visible = pending_by_id[ctx.service_id] == true
-            and "true"
-        or "false"
+            and true
+        or false
     for key, value in
         pairs(
             format.state_git_context(snapshot.state_git, snapshot.infra_audit)
@@ -351,19 +350,19 @@ local function apply_snapshot(
     end
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
     -- usuário).
-    if snapshot.state_git ~= nil and ctx.state_git_form_loaded ~= "true" then
+    if snapshot.state_git ~= nil and ctx.state_git_form_loaded ~= true then
         local status = snapshot.state_git
         ctx.state_git_form_mode = status.mode or "off"
         ctx.state_git_form_remote = status.remote or ""
         ctx.state_git_form_branch = status.branch or "main"
         ctx.state_git_form_provider_id = status.provider_id or ""
-        ctx.state_git_form_loaded = "true"
+        ctx.state_git_form_loaded = true
     end
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.
     local open_warm = warm_by_id[ctx.service_id]
     local open_warm_label, open_warm_color =
         format.service_warm_status(open_warm)
-    ctx.service_warm_visible = open_warm ~= nil and "true" or "false"
+    ctx.service_warm_visible = open_warm ~= nil and true or false
     ctx.service_warm_label = open_warm_label
     ctx.service_warm_color = open_warm_color
     ctx.service_warm_reason = open_warm ~= nil
@@ -388,7 +387,7 @@ local function apply_snapshot(
     -- fazem parte do snapshot.
     local registry_status = snapshot.registry_status
     if registry_status then
-        ctx.registry_status_enabled = tostring(registry_status.enabled)
+        ctx.registry_status_enabled = registry_status.enabled == true
         ctx.registry_host = (
             registry_status.domain and registry_status.domain ~= ""
         )
@@ -408,8 +407,7 @@ local function apply_snapshot(
             local seen = tostring(retention.enabled == true)
                 .. "/"
                 .. tostring(retention.keep_last or 10)
-            ctx.registry_retention_saved_enabled =
-                tostring(retention.enabled == true)
+            ctx.registry_retention_saved_enabled = retention.enabled == true
             ctx.registry_retention_saved_keep_last =
                 tostring(retention.keep_last or 10)
             -- O formulário parte do servidor e o segue quando o salvo muda
@@ -430,7 +428,8 @@ local function apply_snapshot(
     local ingress, ingress_count = format.ingress(State.last_pairs)
     ctx.ingress = ingress
     ctx.ingress_count = ingress_count
-    local host_ports, host_ports_count = format.host_ports(State.last_pairs, ctx.api_url)
+    local host_ports, host_ports_count =
+        format.host_ports(State.last_pairs, ctx.api_url)
     ctx.host_ports = host_ports
     ctx.host_ports_count = host_ports_count
     ctx.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
@@ -459,7 +458,7 @@ local function apply_snapshot(
 
     rebuild_lists()
     update_open_project()
-    ctx.data_loading = "false"
+    ctx.data_loading = false
 end
 
 -- Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o
@@ -628,7 +627,7 @@ local function apply_bus_event(bus_event: any): ()
         -- este arquivo (`Stream = require("stream")`), e um require cíclico
         -- devolveria um módulo incompleto. Atualiza os 3 campos direto.
         local cleanup_event = bus_event.DockerCleanupCompleted
-        ctx.docker_cleanup_running = "false"
+        ctx.docker_cleanup_running = false
         ctx.docker_cleanup_last_run_text =
             format.docker_cleanup_last_run_summary({
                 at = cleanup_event.at,
@@ -740,7 +739,7 @@ local function apply_bus_event(bus_event: any): ()
                     }
                 end
                 if deploy_event.service_id == ctx.selected_service then
-                    ctx.service_deploy_running = "false"
+                    ctx.service_deploy_running = false
                     local failed_message = if failure_reason ~= ""
                         then i18n.tr("deploy falhou: ") .. failure_reason
                         else "deploy: " .. tostring(deploy_event.state)
@@ -751,7 +750,7 @@ local function apply_bus_event(bus_event: any): ()
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
             elseif deploy_event.service_id == ctx.selected_service then
-                ctx.service_deploy_running = "true"
+                ctx.service_deploy_running = true
                 ctx.service_action_message = i18n.tr("deploy · ")
                     .. tostring(deploy_event.state)
                 ctx.service_action_color = "#58A6FF"
@@ -862,7 +861,7 @@ function M.open_stream(): ()
             else
                 ctx.status_line = i18n.tr("conexão encerrada")
             end
-            ctx.connected = "false"
+            ctx.connected = false
             ctx.screen = "login"
         end,
     })

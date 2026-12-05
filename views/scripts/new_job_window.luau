@@ -81,7 +81,7 @@ function init(): ()
     -- aqui para o markup nunca ler chave inexistente.
     ctx.new_job_env_key = ""
     ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = "false"
+    ctx.new_job_env_is_secret = false
     ctx.new_job_env_secret_options = json.array({})
     ctx.new_job_env_rows = json.array({})
     ctx.new_job_env_count = 0
@@ -102,8 +102,8 @@ function init(): ()
     ctx.new_job_git_branch = ""
     ctx.new_job_compose_path = "docker-compose.yml"
     ctx.new_job_git_message = ""
-    ctx.new_job_git_busy = ""
-    ctx.new_job_busy = ""
+    ctx.new_job_git_busy = false
+    ctx.new_job_busy = false
 
     -- Envs e secrets do job: no passo "env" (painel compartilhado,
     -- scripts/job_env_core.luau), que mexe direto no daemon por `job_id` — por
@@ -129,7 +129,7 @@ function init(): ()
     -- JSON) — pula os passos 1/2 (projeto/serviço gatilho não são editáveis
     -- via JobUpdate) e preenche o passo 3 inteiro com o job existente.
     ctx.new_job_edit_id = ""
-    ctx.new_job_enabled = "true"
+    ctx.new_job_enabled = true
     if ctx.new_job_edit_job and ctx.new_job_edit_job ~= "" then
         local json_decode_ok, job = pcall(json.decode, ctx.new_job_edit_job)
         if json_decode_ok and type(job) == "table" then
@@ -145,7 +145,7 @@ function init(): ()
             ctx.new_job_step = "form"
             ctx.new_job_name = job.name or ""
             ctx.new_job_main_service = job.main_service or ""
-            ctx.new_job_enabled = job.enabled and "true" or "false"
+            ctx.new_job_enabled = job.enabled and true or false
 
             if job.git_source then
                 ctx.new_job_source = "git"
@@ -189,7 +189,7 @@ local function draft_env_publish(): ()
             index = tostring(index),
             key = env_var.key,
             secret = env_var.secret or "",
-            is_secret = env_var.secret ~= nil and "true" or "false",
+            is_secret = env_var.secret ~= nil and true or false,
             bind_key = base .. "_key",
             bind_value = base .. "_value",
         })
@@ -241,13 +241,13 @@ function draft_env_start(): ()
     draft_env = {}
     ctx.new_job_env_key = ""
     ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = "false"
+    ctx.new_job_env_is_secret = false
     draft_env_publish()
     draft_env_secret_options()
 end
 
 function new_job_env_use_secret(value: any): ()
-    ctx.new_job_env_is_secret = Helpers.is_true(value) and "true" or "false"
+    ctx.new_job_env_is_secret = Helpers.is_true(value) and true or false
     ctx.new_job_env_value = ""
 end
 
@@ -279,7 +279,7 @@ function new_job_env_add(): ()
     draft_env = kept
     ctx.new_job_env_key = ""
     ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = "false"
+    ctx.new_job_env_is_secret = false
     draft_env_publish()
 end
 
@@ -344,10 +344,10 @@ function new_job_source(kind: string): ()
             return
         end
         ctx.new_job_git_message = i18n.tr("carregando contas…")
-        ctx.new_job_git_busy = "true"
+        ctx.new_job_git_busy = true
         local git_provider_list_ok, git_provider_list_response =
             api:rpc("GitProviderList")
-        ctx.new_job_git_busy = ""
+        ctx.new_job_git_busy = false
         if
             git_provider_list_ok and git_provider_list_response.GitProviders
         then
@@ -371,11 +371,11 @@ function new_job_git_provider_pick(provider_id: string): ()
         return
     end
     ctx.new_job_git_message = i18n.tr("carregando repositórios…")
-    ctx.new_job_git_busy = "true"
+    ctx.new_job_git_busy = true
     local git_repo_list_ok, git_repo_list_response = api:rpc {
         GitRepoList = { provider_id = ctx.new_job_git_provider_id },
     }
-    ctx.new_job_git_busy = ""
+    ctx.new_job_git_busy = false
     if git_repo_list_ok and git_repo_list_response.GitRepos then
         ctx.new_job_git_repos =
             format.git_repos(git_repo_list_response.GitRepos)
@@ -411,14 +411,14 @@ function new_job_git_repo_pick(full_name: string): ()
         return
     end
     ctx.new_job_git_message = i18n.tr("carregando branches…")
-    ctx.new_job_git_busy = "true"
+    ctx.new_job_git_busy = true
     local git_branch_list_ok, git_branch_list_response = api:rpc {
         GitBranchList = {
             provider_id = provider_id,
             repo_full_name = full_name,
         },
     }
-    ctx.new_job_git_busy = ""
+    ctx.new_job_git_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
         ctx.new_job_git_branches =
             format.git_branches(git_branch_list_response.GitBranches)
@@ -616,7 +616,7 @@ function new_job_create(): ()
 
     ctx.new_job_message = editing and i18n.tr("salvando…")
         or i18n.tr("criando…")
-    ctx.new_job_busy = "true"
+    ctx.new_job_busy = true
     local save_ok, save_response
     if editing then
         save_ok, save_response = api:rpc_checked {
@@ -647,7 +647,7 @@ function new_job_create(): ()
             },
         }
     end
-    ctx.new_job_busy = ""
+    ctx.new_job_busy = false
     if not save_ok then
         ctx.new_job_message = ""
         ctx.new_job_error = "erro: " .. tostring(save_response)
@@ -699,4 +699,3 @@ end
 function cancel(): ()
     close_window()
 end
-

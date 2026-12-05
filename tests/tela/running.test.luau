@@ -93,7 +93,7 @@ function test_servico_sem_webhook_avisa()
     without_webhook.webhook = nil
     local encoded = Running.running(dashboard({ without_webhook }), {}, "", {})
     local card = json.decode(encoded)[1].rows[1].cards[1]
-    assert_eq(card.has_webhook, "false")
+    assert_eq(card.has_webhook, false)
     assert_eq(card.webhook_shown, "no webhook")
 end
 

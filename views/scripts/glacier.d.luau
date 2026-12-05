@@ -22,7 +22,9 @@ export type StreamHandle = {
 
 -- Valor do on_change/on_toggle/ação-com-sufixo (nil quando a ação não traz
 -- valor).
-declare value: string?
+-- O valor do evento: `boolean` de um checkbox/toggle, `number` de um
+-- slider/rating/spinbox/pagination, `string` do resto.
+declare value: any
 
 -- Tamanho atual da janela em px lógicos (o que também alimenta @media no GSS).
 export type Viewport = {

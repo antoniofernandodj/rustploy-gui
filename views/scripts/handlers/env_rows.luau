@@ -154,16 +154,16 @@ function M.publish(scope: string, rows_json: string?): ()
             local base = "env_row_" .. scope .. "_" .. tostring(position)
             ctx[base .. "_key"] = state.key
             ctx[base .. "_value"] = state.value
-            ctx[base .. "_use_secret"] = state.use_secret and "true" or "false"
+            ctx[base .. "_use_secret"] = state.use_secret and true or false
             ctx[base .. "_secret"] = state.secret
             row.bind_key = base .. "_key"
             row.bind_value = base .. "_value"
             row.bind_use_secret = base .. "_use_secret"
             row.bind_secret = base .. "_secret"
-            row.use_secret = state.use_secret and "true" or "false"
+            row.use_secret = state.use_secret and true or false
             local rename_to, new_value = M.changes(row, state)
-            row.dirty = (rename_to ~= nil or new_value ~= nil) and "true"
-                or "false"
+            row.dirty = (rename_to ~= nil or new_value ~= nil) and true
+                or false
             -- Um secret que a variável usa mas que sumiu continua na lista,
             -- marcado, para a pessoa ver o que está gravado.
             if state.secret ~= "" and not known[state.secret] then

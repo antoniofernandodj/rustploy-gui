@@ -46,7 +46,7 @@ function init(): ()
     ctx.new_service_name = ""
     ctx.new_service_app_name = ""
     ctx.new_service_message = ""
-    ctx.new_service_busy = ""
+    ctx.new_service_busy = false
     ctx.error_new_service_name = ""
     ctx.new_service_template_search = ""
     ctx.new_service_step = (ctx.new_service_start == "import")
@@ -57,13 +57,13 @@ function init(): ()
     ctx.import_text = ""
     ctx.import_file = ""
     ctx.import_name = ""
-    ctx.import_report = "false"
+    ctx.import_report = false
     ctx.import_error = ""
     ctx.import_message = ""
-    ctx.import_busy = ""
+    ctx.import_busy = false
     ctx.import_provider_id = ""
-    ctx.import_drop_domains = "false"
-    ctx.import_deploy = "false"
+    ctx.import_drop_domains = false
+    ctx.import_deploy = false
 end
 
 -- Setter genérico de campo (on_change="field:<chave>" dos inputs do wizard).
@@ -76,4 +76,3 @@ function field(key: string?, value: string?): ()
         ctx[key] = value or ""
     end
 end
-

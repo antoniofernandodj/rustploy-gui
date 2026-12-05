@@ -113,7 +113,7 @@ end
 function deploy_engine_open_detail(service_id: string): ()
     local snap = State.snap
     ctx.deploy_engine_detail_id = service_id
-    ctx.deploy_engine_detail_open = "true"
+    ctx.deploy_engine_detail_open = true
     Stream.refresh_deploy_engine_detail(
         snap and snap.engine and snap.engine.active
     )
@@ -121,5 +121,5 @@ end
 
 function deploy_engine_close_detail(): ()
     ctx.deploy_engine_detail_id = ""
-    ctx.deploy_engine_detail_open = "false"
+    ctx.deploy_engine_detail_open = false
 end

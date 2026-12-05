@@ -27,15 +27,15 @@ function M.reset(): ()
     ctx.data_backup_list_error = ""
     ctx.data_backup_run_label = ""
     ctx.data_backup_checks = ""
-    ctx.data_backup_running = "false"
-    ctx.data_backup_ready = "false"
+    ctx.data_backup_running = false
+    ctx.data_backup_ready = false
     ctx.data_backup_enabled = false
     ctx.data_backup_kind = "daily"
     ctx.data_backup_hours = "6"
     ctx.data_backup_time = "03:00"
     ctx.data_backup_weekday = "0"
     ctx.data_backup_keep = "7"
-    ctx.data_backup_stop = "true"
+    ctx.data_backup_stop = true
     ctx.data_backup_next = ""
 end
 
@@ -65,13 +65,13 @@ function M.run_label(run: any): string
     return what .. " · " .. i18n.tr("concluído") .. " " .. finished .. size
 end
 
---- O formulário (valores em texto, como moram no `ctx`) a partir da política
---- do daemon. Pura.
-function M.form_from_policy(policy: any): { [string]: string }
+--- O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da
+--- política do daemon. Pura.
+function M.form_from_policy(policy: any): { [string]: any }
     local form = {
-        enabled = tostring(policy ~= nil and policy.enabled == true),
+        enabled = policy ~= nil and policy.enabled == true,
         keep = tostring((policy and policy.keep) or 7),
-        stop = tostring(policy == nil or policy.stop ~= false),
+        stop = policy == nil or policy.stop ~= false,
         kind = "daily",
         hours = "6",
         time = "03:00",
@@ -162,9 +162,9 @@ local function apply(list: any, fill: boolean): ()
     ctx.data_backup_running = (
         list.last_run ~= nil and list.last_run.state == "running"
     )
-            and "true"
-        or "false"
-    ctx.data_backup_ready = "true"
+            and true
+        or false
+    ctx.data_backup_ready = true
     ctx.data_backup_next = if list.next_run_at ~= nil
         then format.date_time_full(list.next_run_at)
         else ""
@@ -191,7 +191,7 @@ function M.load(fill: boolean?): ()
         return
     end
     apply(response.ServiceBackups, fill == true)
-    if ctx.data_backup_running == "true" and ctx.tab == "dados" then
+    if ctx.data_backup_running == true and ctx.tab == "dados" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             if (ctx.selected_service or "") == service_id then

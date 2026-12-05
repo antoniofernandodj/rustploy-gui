@@ -36,7 +36,7 @@ end
 function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto()
     local tela = nova({
         view = "docker",
-        menu = "false",
+        menu = false,
         search = "api",
         status_line = "x",
     })
@@ -190,7 +190,7 @@ function test_disconnect__apaga_o_contexto_da_sessao_e_volta_ao_login()
     tela:set("running", '[{"p":1}]')
     tela:set("projeto_aberto", "loja")
     tela:set("screen", "shell")
-    tela:set("connected", "true")
+    tela:set("connected", true)
     tela:call("disconnect")
     assert_eq(tela:get("screen"), "login")
     assert_eq(tela:get("connected"), "false")

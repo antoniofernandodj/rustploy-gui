@@ -36,17 +36,16 @@ end
 
 -- Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
 local function apply_view(view: any): ()
-    ctx.backup_destination_configured = tostring(view.configured == true)
-    ctx.backup_destination_secret_set = tostring(view.secret_set == true)
-    ctx.backup_destination_recovery_missing =
-        tostring(view.recovery_configured ~= true)
+    ctx.backup_destination_configured = view.configured == true
+    ctx.backup_destination_secret_set = view.secret_set == true
+    ctx.backup_destination_recovery_missing = view.recovery_configured ~= true
     ctx.backup_destination_secret_key = ""
     if view.configured == true then
         ctx.backup_destination_endpoint = view.endpoint or ""
         ctx.backup_destination_region = view.region or ""
         ctx.backup_destination_bucket = view.bucket or ""
         ctx.backup_destination_prefix = view.prefix or ""
-        ctx.backup_destination_path_style = tostring(view.path_style == true)
+        ctx.backup_destination_path_style = view.path_style == true
         ctx.backup_destination_access_key = view.access_key or ""
     end
 end
@@ -133,8 +132,8 @@ function backup_destination_clear(): ()
     end
     local ok, response = api:rpc_checked("BackupDestinationClear")
     if ok then
-        ctx.backup_destination_configured = "false"
-        ctx.backup_destination_secret_set = "false"
+        ctx.backup_destination_configured = false
+        ctx.backup_destination_secret_set = false
         ctx.backup_destination_secret_key = ""
         ctx.backup_destination_message = i18n.tr("destino removido")
         toast {

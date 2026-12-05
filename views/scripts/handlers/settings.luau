@@ -398,8 +398,7 @@ local function docker_cleanup_apply_config(config: any): ()
         tostring(config.build_cache_older_than_hours or 168)
     ctx.docker_cleanup_images_older_than_hours =
         tostring(config.images_older_than_hours or 168)
-    ctx.docker_cleanup_warm_after =
-        tostring(config.warm_after_cleanup ~= false)
+    ctx.docker_cleanup_warm_after = config.warm_after_cleanup ~= false
     local kind, hours, hour, minute, weekday =
         docker_cleanup_unpack_recurrence(config.recurrence)
     ctx.docker_cleanup_kind = kind
@@ -438,7 +437,7 @@ local function warm_targets_publish(): ()
         end
     end
     ctx.warm_targets = format.encode_array(rows)
-    ctx.warm_targets_empty = (#targets == 0) and "true" or "false"
+    ctx.warm_targets_empty = (#targets == 0) and true or false
     local choice = format.docker_cleanup_service_warm_choice(
         response,
         ctx.service_id or ""
@@ -493,7 +492,7 @@ end
 
 -- Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
 function service_warm_after_cleanup_toggle(value: any): ()
-    if ctx.service_warm_choice_editable ~= "true" then
+    if ctx.service_warm_choice_editable ~= true then
         warm_targets_publish()
         return
     end
@@ -638,7 +637,9 @@ function docker_cleanup_save(): ()
     then
         -- As escolhas da lista têm comando próprio: manda só as que mudaram.
         local saved: { [string]: boolean } = {}
-        for _, target in ipairs(State.warm_targets and State.warm_targets.targets or {}) do
+        for _, target in
+            ipairs(State.warm_targets and State.warm_targets.targets or {})
+        do
             saved[target.id] = target.warm == true
         end
         for id, warm in pairs(State.warm_targets_pending) do
@@ -700,12 +701,12 @@ function docker_cleanup_run_now(): ()
     if not confirmed then
         return
     end
-    ctx.docker_cleanup_running = "true"
+    ctx.docker_cleanup_running = true
     ctx.docker_cleanup_message = i18n.tr("executando…")
     local docker_cleanup_run_now_ok, docker_cleanup_run_now_response =
         api:rpc_checked("DockerCleanupRunNow")
     if not docker_cleanup_run_now_ok then
-        ctx.docker_cleanup_running = "false"
+        ctx.docker_cleanup_running = false
         ctx.docker_cleanup_message = i18n.tr("erro: ")
             .. tostring(docker_cleanup_run_now_response)
         toast {
@@ -786,9 +787,9 @@ function M.update_app_check(): ()
     end
     local info = native.info()
     ctx.update_app_current_version = info.version
-    ctx.update_app_running = ctx.update_app_running or "false"
+    ctx.update_app_running = ctx.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
-    ctx.update_app_can_update = info.can_update and "true" or "false"
+    ctx.update_app_can_update = info.can_update and true or false
     ctx.update_app_install_kind = info.install_kind
     ctx.update_app_manual_command = info.os == "windows"
             and APP_MANUAL_COMMAND_WINDOWS
@@ -829,8 +830,7 @@ function M.update_app_check(): ()
     end
     ctx.update_app_latest_version = plan.latest_version
     ctx.update_app_release_url = plan.html_url
-    ctx.update_app_is_available = plan.is_update_available and "true"
-        or "false"
+    ctx.update_app_is_available = plan.is_update_available and true or false
     ctx.update_app_deb_url = plan.deb_url or ""
     ctx.update_app_deb_name = plan.deb_name or ""
     ctx.update_app_signature_url = plan.signature_url or ""
@@ -859,7 +859,7 @@ local function update_app_poll(is_zip: boolean): ()
         return
     end
 
-    ctx.update_app_running = "false"
+    ctx.update_app_running = false
     if not status.ok then
         ctx.update_app_message = i18n.tr("A atualização do app falhou: ")
             .. tostring(status.message)
@@ -928,7 +928,7 @@ function update_app_apply(): ()
         toast { message = tostring(start_error), kind = "error" }
         return
     end
-    ctx.update_app_running = "true"
+    ctx.update_app_running = true
     update_app_poll(is_zip)
 end
 
@@ -978,8 +978,8 @@ function M.update_load_progress(): ()
         return
     end
     ctx.update_is_helper_available = update_progress.is_helper_available
-            and "true"
-        or "false"
+            and true
+        or false
     ctx.update_progress_message = update_progress_text(update_progress)
 end
 

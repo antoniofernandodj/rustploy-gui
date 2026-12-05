@@ -141,8 +141,7 @@ function M.audit_rows(findings: { any }?): string
             what = finding.what or "",
             detail = detail,
             can_allow = not finding.definite and not finding.allowed,
-            can_block_again = not finding.definite
-                and finding.allowed == true,
+            can_block_again = not finding.definite and finding.allowed == true,
         })
     end
     return Util.encode_array(rows)
@@ -170,7 +169,7 @@ function M.container_owner(container: any): string
 end
 
 -- Todos os valores de ctx que a tela precisa, calculados do status. Booleanos
--- viram "true"/"false" (o ctx do glacier só guarda strings). `plain` = sem
+-- vão como booleanos. `plain` = sem
 -- `Util`/`i18n` quando não há status ainda.
 function M.context(status: Status?, findings: { any }?): { [string]: any }
     local s: Status = status or {}
@@ -182,8 +181,8 @@ function M.context(status: Status?, findings: { any }?): { [string]: any }
             .. " · "
             .. time_label(s.last_push_at)
     end
-    local flag = function(value: boolean): string
-        return value and "true" or "false"
+    local flag = function(value: boolean): boolean
+        return value
     end
     return {
         state_git_alert_message = M.alert_message(status),

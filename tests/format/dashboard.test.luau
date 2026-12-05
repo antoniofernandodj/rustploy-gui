@@ -6,7 +6,7 @@ local env = _G :: any
 
 -- grid_cols lê o global `ctx` (a gaveta lateral come largura da grade).
 local function com_menu(aberto)
-    env.ctx = { menu = aberto and "true" or "false" }
+    env.ctx = { menu = aberto == true }
 end
 
 -- O orçamento da descrição sai da largura da janela; o teste fixa a sua para o
@@ -131,14 +131,18 @@ function test_cards_de_servico__descricao_cortada_leva_o_popover()
     assert_eq(cards[1].description, "Processa a fila de e-mails.")
     assert_eq(cards[1].description_whole, inteira)
     assert_eq(cards[1].description_truncated, true)
-    assert_eq(cards[1].description_popover_key, "service_description_open_id-a")
+    assert_eq(
+        cards[1].description_popover_key,
+        "service_description_open_id-a"
+    )
     assert_eq(cards[2].description, "Curta.")
     assert_eq(cards[2].description_truncated, false)
 
     -- uma linha só, mais longa que o cartão, também corta e ganha popover
     local linha_longa = par("c", "p")
     linha_longa.svc.spec.description = string.rep("palavra ", 30)
-    local cortada = json.decode(Dashboard.services({ linha_longa }, nil, ""))[1]
+    local cortada =
+        json.decode(Dashboard.services({ linha_longa }, nil, ""))[1]
     assert_eq(cortada.description_truncated, true)
     assert_eq(string.sub(cortada.description, -3), "…")
 end
@@ -149,10 +153,10 @@ function test_cards_de_servico__o_selo_de_aquecimento_so_existe_quando_ha()
     quente.warm = { warm = true, reason = "build ok" }
     local linhas =
         json.decode(Dashboard.services({ quente, par("b", "p") }, nil, ""))
-    assert_eq(linhas[1].has_warm, "true")
+    assert_eq(linhas[1].has_warm, true)
     assert_eq(linhas[1].warm_label, "warm")
     assert_eq(linhas[1].warm_reason, "build ok")
-    assert_eq(linhas[2].has_warm, "false")
+    assert_eq(linhas[2].has_warm, false)
     assert_eq(linhas[2].warm_label, "")
 end
 
@@ -294,14 +298,21 @@ function test_projetos__descricao_longa_vem_cortada_com_popover()
     com_largura(1200)
     -- 1200px sem gaveta → 3 colunas de ~368px → 2 linhas de 47 caracteres.
     local cartoes = json.decode(Dashboard.projects({
-        { id = "p-1", name = "longo", description = string.rep("palavra ", 40) },
+        {
+            id = "p-1",
+            name = "longo",
+            description = string.rep("palavra ", 40),
+        },
         { id = "p-2", name = "curto", description = "curta" },
     }, {}, ""))
     assert_eq(cartoes[1].description, string.rep("palavra ", 40))
     assert_eq(cartoes[1].description_truncated, true)
     assert_eq(utf8.len(cartoes[1].description_short), 95)
     assert_eq(string.sub(cartoes[1].description_short, -3), "…")
-    assert_eq(cartoes[1].description_popover_key, "project_description_open_p-1")
+    assert_eq(
+        cartoes[1].description_popover_key,
+        "project_description_open_p-1"
+    )
     assert_eq(cartoes[2].description_truncated, false)
     assert_eq(cartoes[2].description_short, "curta")
 end
@@ -319,8 +330,11 @@ function test_projetos__orcamento_da_descricao_segue_a_largura_do_card()
     local largo = json.decode(Dashboard.projects({
         { id = "p", name = "p", description = description },
     }, {}, ""))[1]
-    assert_true(utf8.len(largo.description_short) > utf8.len(estreito.description_short),
-        "com a grade mais larga o card deve caber mais caracteres")
+    assert_true(
+        utf8.len(largo.description_short)
+            > utf8.len(estreito.description_short),
+        "com a grade mais larga o card deve caber mais caracteres"
+    )
     -- nos dois o texto que sobra vai para o popover
     assert_eq(estreito.description_truncated, true)
     assert_eq(largo.description_truncated, true)
@@ -880,8 +894,8 @@ function test_motor_de_deploy__job_e_aquecimento_levam_selo_nas_tres_listas()
         info("BuildingImage"),
     }))
     assert_match(ativos[1].service, "^%[job%]")
-    assert_eq(ativos[1].is_deploy, "false")
-    assert_eq(ativos[2].is_deploy, "true", "deploy segue com o Detalhes")
+    assert_eq(ativos[1].is_deploy, false)
+    assert_eq(ativos[2].is_deploy, true, "deploy segue com o Detalhes")
     assert_eq(#ativos[1].steps, 0, "job não tem a faixa de etapas do deploy")
     assert_eq(#ativos[2].steps, 8, "deploy segue com a faixa")
     assert_eq(ativos[1].state_label, "RUNNING", "job executa, não constrói")

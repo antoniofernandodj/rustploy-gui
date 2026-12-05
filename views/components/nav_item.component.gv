@@ -7,9 +7,9 @@ component {
     prop(name = icon)
     prop(name = target)
     prop(name = action)
-    // "true" mostra um ponto ao lado do rótulo (ex.: há versão nova em
+    // verdadeiro mostra um ponto ao lado do rótulo (ex.: há versão nova em
     // Settings).
-    prop(name = badge, default = "false")
+    prop(name = badge, default = false)
   }
 
   resources {

@@ -12,7 +12,7 @@ end
 
 --- cancelar, promover, reordenar e pausar são inertes
 function test_deploy_queue_sem_conexao__cancelar_promover_reordenar_e_pausar()
-    local tela = nova({ deploy_engine_paused = "false" })
+    local tela = nova({ deploy_engine_paused = false })
     tela:call("queue_cancel", "d1")
     tela:call("queue_promote", "d1")
     tela:call("queue_reorder", '["d1","d2"]')
@@ -45,7 +45,7 @@ end
 function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca()
     local tela = nova({
         deploy_engine_detail_id = "svc-9",
-        deploy_engine_detail_open = "true",
+        deploy_engine_detail_open = true,
     })
     tela:call("deploy_engine_close_detail")
     assert_eq(tela:get("deploy_engine_detail_id"), "")
@@ -205,7 +205,7 @@ end
 function test_atualizacoes__o_init_nao_pisa_no_resultado_anterior()
     local tela = nova({
         update_latest_version = "0.2.0",
-        update_is_available = "true",
+        update_is_available = true,
     })
     assert_eq(tela:get("update_latest_version"), "0.2.0")
     assert_eq(tela:get("update_is_available"), "true")

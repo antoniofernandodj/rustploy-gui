@@ -12,7 +12,7 @@ end
 --- sem conexão, salvar não faz nada (nem mensagem, nem toast)
 function test_registry_retention__salvar_sem_conexao_e_inerte()
     local tela = nova({
-        registry_retention_form_enabled = "true",
+        registry_retention_form_enabled = true,
         registry_retention_form_keep_last = "5",
         registry_message = "",
     })

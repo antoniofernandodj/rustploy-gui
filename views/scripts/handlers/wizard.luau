@@ -134,21 +134,21 @@ function new_service_database(database_kind: string): ()
             ctx.new_service_database_user = database_option.user or ""
             ctx.new_service_database_password = ""
             ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = "false"
-            ctx.new_service_expose_external = "false"
+            ctx.new_service_use_replica = false
+            ctx.new_service_expose_external = false
             ctx.new_service_database_has_dbname = database_option.has_db_name
-                    and "true"
-                or "false"
+                    and true
+                or false
             ctx.new_service_database_has_user = database_option.has_user
-                    and "true"
-                or "false"
-            ctx.new_service_database_has_password = "true"
+                    and true
+                or false
+            ctx.new_service_database_has_password = true
             ctx.new_service_database_has_rootpw = database_option.has_rootpw
-                    and "true"
-                or "false"
+                    and true
+                or false
             ctx.new_service_database_has_replica = database_option.has_replica
-                    and "true"
-                or "false"
+                    and true
+                or false
             ctx.new_service_name = ""
             ctx.new_service_step = "db_form"
             return
@@ -174,13 +174,13 @@ function new_service_storage(storage_kind: string): ()
             ctx.new_service_database_user = storage_option.user or ""
             ctx.new_service_database_password = ""
             ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = "false"
-            ctx.new_service_expose_external = "false"
-            ctx.new_service_database_has_dbname = "false"
-            ctx.new_service_database_has_user = "true"
-            ctx.new_service_database_has_password = "true"
-            ctx.new_service_database_has_rootpw = "false"
-            ctx.new_service_database_has_replica = "false"
+            ctx.new_service_use_replica = false
+            ctx.new_service_expose_external = false
+            ctx.new_service_database_has_dbname = false
+            ctx.new_service_database_has_user = true
+            ctx.new_service_database_has_password = true
+            ctx.new_service_database_has_rootpw = false
+            ctx.new_service_database_has_replica = false
             ctx.new_service_name = ""
             ctx.new_service_step = "db_form"
             return
@@ -204,16 +204,15 @@ function new_service_broker(broker_kind: string): ()
             ctx.new_service_database_user = broker_option.user or ""
             ctx.new_service_database_password = ""
             ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = "false"
-            ctx.new_service_expose_external = "false"
-            ctx.new_service_database_has_dbname = "false"
-            ctx.new_service_database_has_user = broker_option.has_user
-                    and "true"
-                or "false"
+            ctx.new_service_use_replica = false
+            ctx.new_service_expose_external = false
+            ctx.new_service_database_has_dbname = false
+            ctx.new_service_database_has_user = broker_option.has_user and true
+                or false
             ctx.new_service_database_has_password =
                 ctx.new_service_database_has_user
-            ctx.new_service_database_has_rootpw = "false"
-            ctx.new_service_database_has_replica = "false"
+            ctx.new_service_database_has_rootpw = false
+            ctx.new_service_database_has_replica = false
             ctx.new_service_name = ""
             ctx.new_service_step = "db_form"
             return
@@ -331,10 +330,10 @@ function new_service_create(): ()
         expose_external = (Helpers.is_true(ctx.new_service_expose_external)),
     }
     ctx.new_service_message = i18n.tr("criando…")
-    ctx.new_service_busy = "true"
+    ctx.new_service_busy = true
     local wizard_create_ok, wizard_create_response =
         api:rpc_checked { WizardCreate = create_request }
-    ctx.new_service_busy = ""
+    ctx.new_service_busy = false
     if wizard_create_ok and wizard_create_response.Service then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
         -- do projeto aberto) e fecha esta janela do wizard.

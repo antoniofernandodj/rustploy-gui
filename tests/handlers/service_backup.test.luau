@@ -61,13 +61,13 @@ end
 --- "nunca configurada" (UTC)
 function test_service_backup__formulario_da_politica_ida_e_volta()
     local semanal = ServiceBackup.policy_from_values({
-        enabled = "true",
+        enabled = true,
         kind = "weekly",
         weekday = "2",
         time = "04:30",
         hours = "6",
         keep = "5",
-        stop = "false",
+        stop = false,
     })
     assert_eq(semanal.enabled, true)
     assert_eq(semanal.keep, 5)
@@ -104,9 +104,9 @@ function test_service_backup__formulario_da_politica_ida_e_volta()
 
     -- nunca configurada: o formulário nasce desligado, com os padrões
     local vazio = ServiceBackup.form_from_policy(nil)
-    assert_eq(vazio.enabled, "false")
+    assert_eq(vazio.enabled, false)
     assert_eq(vazio.keep, "7")
-    assert_eq(vazio.stop, "true")
+    assert_eq(vazio.stop, true)
 end
 
 --- sem sessão, salvar a política não faz nada

@@ -79,8 +79,12 @@ local function target_label(route: any): string
             .. (redirect.permanent and " (301)" or " (302)")
     end
     local parts = {}
-    for _, rule in ipairs((route.action.Forward and route.action.Forward.rules) or {}) do
-        local part = rule.path_prefix .. " → " .. service_name(rule.service_id)
+    for _, rule in
+        ipairs((route.action.Forward and route.action.Forward.rules) or {})
+    do
+        local part = rule.path_prefix
+            .. " → "
+            .. service_name(rule.service_id)
         if rule.port then
             part = part .. ":" .. tostring(rule.port)
         end
@@ -135,7 +139,12 @@ local function open_editor(route: any?): ()
         ctx.route_form_auth_password = ""
         ctx.route_form_had_password = false
         rule_rows = {
-            { path_prefix = "/", service_id = "", port = "", strip_prefix = false },
+            {
+                path_prefix = "/",
+                service_id = "",
+                port = "",
+                strip_prefix = false,
+            },
         }
     else
         ctx.route_editor_title = i18n.tr("Editar rota")
@@ -144,16 +153,21 @@ local function open_editor(route: any?): ()
         ctx.route_form_domain = route.domain
         ctx.route_form_tls = route.tls == true
         ctx.route_form_mode = route.action.Redirect and "redirect" or "forward"
-        ctx.route_form_to = route.action.Redirect and route.action.Redirect.to or ""
+        ctx.route_form_to = route.action.Redirect and route.action.Redirect.to
+            or ""
         ctx.route_form_permanent = (
-            route.action.Redirect == nil or route.action.Redirect.permanent == true
+            route.action.Redirect == nil
+            or route.action.Redirect.permanent == true
         )
         ctx.route_form_auth_enabled = route.basic_auth ~= nil
-        ctx.route_form_auth_user = route.basic_auth and route.basic_auth.user or ""
+        ctx.route_form_auth_user = route.basic_auth and route.basic_auth.user
+            or ""
         ctx.route_form_auth_password = ""
         ctx.route_form_had_password = route.basic_auth ~= nil
         rule_rows = {}
-        for _, rule in ipairs((route.action.Forward and route.action.Forward.rules) or {}) do
+        for _, rule in
+            ipairs((route.action.Forward and route.action.Forward.rules) or {})
+        do
             table.insert(rule_rows, {
                 path_prefix = rule.path_prefix,
                 service_id = rule.service_id,
@@ -163,7 +177,12 @@ local function open_editor(route: any?): ()
         end
         if #rule_rows == 0 then
             rule_rows = {
-                { path_prefix = "/", service_id = "", port = "", strip_prefix = false },
+                {
+                    path_prefix = "/",
+                    service_id = "",
+                    port = "",
+                    strip_prefix = false,
+                },
             }
         end
     end
@@ -254,7 +273,7 @@ end
 function route_rule_strip(index_text: string, value: any): ()
     local rule = rule_at(index_text)
     if rule then
-        rule.strip_prefix = value == true or value == "true"
+        rule.strip_prefix = value == true
         publish_rules()
     end
 end
@@ -301,7 +320,8 @@ function route_save(): ()
             password = password ~= "" and password or nil,
         }
     end
-    local save_ok, save_response = api:rpc_checked { RouteSave = { route = route } }
+    local save_ok, save_response =
+        api:rpc_checked { RouteSave = { route = route } }
     if save_ok then
         toast {
             message = string.format(i18n.tr("rota %s salva"), route.domain),

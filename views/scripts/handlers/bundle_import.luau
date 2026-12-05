@@ -150,8 +150,8 @@ local function render_providers(): ()
 end
 
 local function show_report(report: any): ()
-    ctx.import_report = "true"
-    ctx.import_conflict = report.name_conflict and "true" or "false"
+    ctx.import_report = true
+    ctx.import_conflict = report.name_conflict and true or false
     if Helpers.trim(ctx.import_name) == "" then
         ctx.import_name = report.service_name
     end
@@ -161,7 +161,7 @@ local function show_report(report: any): ()
         table.insert(warns, { text = "• " .. tostring(warning.message) })
     end
     ctx.import_warnings = json.array(warns)
-    ctx.import_has_warnings = #warns > 0 and "true" or "false"
+    ctx.import_has_warnings = #warns > 0 and true or false
 
     ctx.import_service_text =
         key_value_text(report.missing_service_vars or {}, service_values)
@@ -170,21 +170,21 @@ local function show_report(report: any): ()
     ctx.import_secret_text =
         key_value_text(report.missing_secrets or {}, secret_vals)
     ctx.import_has_service_missing = #(report.missing_service_vars or {}) > 0
-            and "true"
-        or "false"
+            and true
+        or false
     ctx.import_has_project_missing = #(report.missing_project_vars or {}) > 0
-            and "true"
-        or "false"
+            and true
+        or false
     ctx.import_has_secret_missing = #(report.missing_secrets or {}) > 0
-            and "true"
-        or "false"
+            and true
+        or false
     ctx.import_has_missing = (
         #(report.missing_service_vars or {})
             + #(report.missing_project_vars or {})
         > 0
     )
-            and "true"
-        or "false"
+            and true
+        or false
 
     ctx.import_missing_provider = report.missing_git_provider or ""
 
@@ -199,12 +199,12 @@ local function show_report(report: any): ()
         table.insert(rows, {
             key = status_entry.key,
             info = info,
-            can_choose = status_entry.state ~= "Same" and "true" or "false",
+            can_choose = status_entry.state ~= "Same" and true or false,
             choice = choice_label(status_entry, choices[status_entry.key]),
         })
     end
     ctx.import_project_env = json.array(rows)
-    ctx.import_has_project_env = #rows > 0 and "true" or "false"
+    ctx.import_has_project_env = #rows > 0 and true or false
 end
 
 -- Pré-visualização (nada é gravado). Devolve se o relatório chegou.
@@ -221,10 +221,10 @@ local function analyze_core(): boolean
 
     ctx.import_error = ""
     ctx.import_message = i18n.tr("analisando…")
-    ctx.import_busy = "true"
+    ctx.import_busy = true
     local service_import_ok, service_import_response =
         api:rpc_checked { ServiceImport = build_import_request(true) }
-    ctx.import_busy = ""
+    ctx.import_busy = false
     ctx.import_message = ""
 
     if
@@ -232,7 +232,7 @@ local function analyze_core(): boolean
         or type(service_import_response) ~= "table"
         or not service_import_response.ServiceImportReport
     then
-        ctx.import_report = "false"
+        ctx.import_report = false
         ctx.import_error = "erro: " .. tostring(service_import_response)
         return false
     end
@@ -284,12 +284,12 @@ function import_clear(): ()
     ctx.import_text = ""
     ctx.import_file = ""
     ctx.import_name = ""
-    ctx.import_report = "false"
+    ctx.import_report = false
     ctx.import_error = ""
     ctx.import_message = ""
     ctx.import_provider_id = ""
-    ctx.import_drop_domains = "false"
-    ctx.import_deploy = "false"
+    ctx.import_drop_domains = false
+    ctx.import_deploy = false
 end
 
 -- Passa para a próxima escolha da variável do projeto (ciclo). Sobrescrever
@@ -364,10 +364,10 @@ function import_create(): ()
 
     ctx.import_error = ""
     ctx.import_message = i18n.tr("criando…")
-    ctx.import_busy = "true"
+    ctx.import_busy = true
     local service_import_ok, service_import_response =
         api:rpc_checked { ServiceImport = build_import_request(false) }
-    ctx.import_busy = ""
+    ctx.import_busy = false
     ctx.import_message = ""
 
     if

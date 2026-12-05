@@ -20,14 +20,13 @@ function registry_open_repo(name: string): ()
         return
     end
     ctx.registry_selected_repo = name
-    ctx.registry_tags_loading = "true"
+    ctx.registry_tags_loading = true
     local registry_tag_list_ok, registry_tag_list_response =
         api:rpc_checked { RegistryTagList = { repo = name } }
     if registry_tag_list_ok and registry_tag_list_response.RegistryTags then
         ctx.registry_tags =
             format.registry_tags(registry_tag_list_response.RegistryTags)
-        ctx.registry_tags_count =
-            #registry_tag_list_response.RegistryTags
+        ctx.registry_tags_count = #registry_tag_list_response.RegistryTags
         ctx.registry_message = ""
     else
         ctx.registry_tags = json.array({})
@@ -35,7 +34,7 @@ function registry_open_repo(name: string): ()
         ctx.registry_message = i18n.tr("erro: ")
             .. tostring(registry_tag_list_response)
     end
-    ctx.registry_tags_loading = "false"
+    ctx.registry_tags_loading = false
 end
 
 function registry_close_repo(): ()
@@ -136,7 +135,7 @@ function registry_gc(): ()
     )
     -- Com a retenção ligada o GC manual também a aplica: a confirmação tem de
     -- dizer.
-    if ctx.registry_retention_saved_enabled == "true" then
+    if ctx.registry_retention_saved_enabled == true then
         message = message
             .. " "
             .. string.format(

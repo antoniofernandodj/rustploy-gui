@@ -20,7 +20,7 @@ local function nova()
             end,
             rpc = function() return false, "sem snapshot no teste" end,
         }
-        ctx.job_actions_open_job_1 = "true"
+        ctx.job_actions_open_job_1 = true
     ]])
     return tela
 end

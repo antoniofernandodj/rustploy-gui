@@ -42,7 +42,7 @@ function init(): ()
     }
     ctx.new_registry_token_error = ""
     ctx.new_registry_token_message = ""
-    ctx.new_registry_token_busy = ""
+    ctx.new_registry_token_busy = false
     ctx.new_registry_token_login_command = ""
 end
 
@@ -70,7 +70,7 @@ function new_registry_token_create(): ()
     local name = Helpers.trim(ctx.new_registry_token_name)
     ctx.new_registry_token_error = ""
     ctx.new_registry_token_message = i18n.tr("criando…")
-    ctx.new_registry_token_busy = "true"
+    ctx.new_registry_token_busy = true
 
     local registry_token_create_ok, registry_token_create_response =
         api:rpc_checked {
@@ -79,7 +79,7 @@ function new_registry_token_create(): ()
                 scope = ctx.new_registry_token_scope,
             },
         }
-    ctx.new_registry_token_busy = ""
+    ctx.new_registry_token_busy = false
     if not registry_token_create_ok then
         ctx.new_registry_token_message = ""
         ctx.new_registry_token_error = "erro: "
@@ -133,4 +133,3 @@ function new_registry_token_create(): ()
     -- demorar pra copiar o segredo, ou nunca fechar explicitamente).
     broadcast("registry_token_created", { name = created.name or name })
 end
-

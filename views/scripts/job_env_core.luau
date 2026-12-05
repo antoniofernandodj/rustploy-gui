@@ -69,12 +69,12 @@ local function changed(): ()
 end
 
 function Core.reset_forms(): ()
-    ctx.job_env_text_open = "false"
+    ctx.job_env_text_open = false
     ctx.job_env_edit_id = ""
     ctx.job_env_edit_draft = ""
     ctx.job_env_new_key = ""
     ctx.job_env_new_value = ""
-    ctx.job_env_new_is_secret = "false"
+    ctx.job_env_new_is_secret = false
     ctx.job_secret_new_name = ""
     ctx.job_secret_new_value = ""
 end
@@ -248,7 +248,7 @@ function Core.add(): ()
     then
         ctx.job_env_new_key = ""
         ctx.job_env_new_value = ""
-        ctx.job_env_new_is_secret = "false"
+        ctx.job_env_new_is_secret = false
     end
 end
 
@@ -256,7 +256,7 @@ end
 -- valor — num modo ele é o texto digitado, no outro o NOME do secret escolhido
 -- na lista.
 function Core.new_use_secret(value: any): ()
-    ctx.job_env_new_is_secret = Helpers.is_true(value) and "true" or "false"
+    ctx.job_env_new_is_secret = Helpers.is_true(value) and true or false
     ctx.job_env_new_value = ""
 end
 
@@ -293,13 +293,12 @@ function Core.delete(key: string): ()
 end
 
 function Core.text_toggle(): ()
-    ctx.job_env_text_open = Helpers.is_true(ctx.job_env_text_open) and "false"
-        or "true"
+    ctx.job_env_text_open = not (Helpers.is_true(ctx.job_env_text_open))
 end
 
 function Core.text_cancel(): ()
     ctx.job_env_text = ctx.job_env_text_original or ""
-    ctx.job_env_text_open = "false"
+    ctx.job_env_text_open = false
 end
 
 function Core.import(): ()
@@ -325,7 +324,7 @@ function Core.import(): ()
         return
     end
     if save_env(vars, comments, i18n.tr("Variáveis salvas")) then
-        ctx.job_env_text_open = "false"
+        ctx.job_env_text_open = false
     end
 end
 

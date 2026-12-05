@@ -96,14 +96,14 @@ function open_service(service_id: string): ()
     ctx.deployment_selected = ""
     ctx.service_action_message = ""
     ctx.service_action_color = "#8B949E"
-    ctx.archive_upload_active = "false"
+    ctx.archive_upload_active = false
     ctx.archive_upload_percent = 0
     M.data_reset()
     if State.deploy_track.service_id ~= service_id then
-        ctx.service_deploy_running = "false"
+        ctx.service_deploy_running = false
         ctx.service_deploy_elapsed = ""
     end
-    ctx.service_loading = "true"
+    ctx.service_loading = true
     ctx.release_diff_open = false
     M.fetch_service_detail(service_id)
 end
@@ -126,7 +126,7 @@ function M.fetch_service_detail(service_id: string): ()
     local service_get_ok, service_get_response =
         api:rpc { ServiceGet = { id = service_id } }
     if not service_get_ok or not service_get_response.Service then
-        ctx.service_loading = "false"
+        ctx.service_loading = false
         ctx.service_error = service_get_ok
                 and i18n.tr("serviço não encontrado")
             or service_get_response
@@ -235,7 +235,7 @@ function M.fetch_service_detail(service_id: string): ()
     local pr_domain = primary_route and primary_route.domain or nil
     local pr_tls = primary_route and primary_route.tls == true or false
 
-    ctx.service_loading = "false"
+    ctx.service_loading = false
     ctx.service_error = ""
     ctx.service_id = service_record.id
     ctx.service_name = spec.name
@@ -420,7 +420,7 @@ function M.fetch_service_detail(service_id: string): ()
     -- Webhook de deploy (aba Deployments). Só serviços Application (Git ou
     -- Registry) têm token, e ele nasce no PRIMEIRO deploy — antes disso o
     -- daemon devolve WebhookUrl=null e a UI mostra o aviso em vez da URL.
-    ctx.service_webhook_supported = spec.source.Compose and "false" or "true"
+    ctx.service_webhook_supported = not spec.source.Compose
     ctx.service_webhook_url = ""
     ctx.service_webhook_url_short = ""
     if not spec.source.Compose then
@@ -437,13 +437,13 @@ function M.fetch_service_detail(service_id: string): ()
     -- Campos editáveis.
     ctx.service_form_domain = ""
     ctx.service_form_port = ""
-    ctx.service_form_tls = "false"
+    ctx.service_form_tls = false
     ctx.service_form_host_port = spec.host_port and tostring(spec.host_port)
         or ""
     ctx.service_form_tcp_host_port = ""
     ctx.service_form_tcp_container_port = ""
     ctx.service_form_tcp_label = ""
-    ctx.service_form_tcp_tls = "false"
+    ctx.service_form_tcp_tls = false
     ctx.error_service_form_tcp = ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
@@ -464,8 +464,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_form_credentials = source_fields.credentials
     ctx.service_form_build_path = source_fields.build_path
     ctx.service_form_watch_paths = source_fields.watch_paths
-    ctx.service_form_submodules = source_fields.submodules and "true"
-        or "false"
+    ctx.service_form_submodules = source_fields.submodules and true or false
     ctx.service_form_dockerfile = source_fields.dockerfile
     ctx.service_form_context_path = source_fields.context_path
     ctx.service_form_build_stage = source_fields.build_stage
@@ -503,11 +502,10 @@ function M.fetch_service_detail(service_id: string): ()
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
     -- os candidatos vêm de todos os projetos (snapshot), não só deste.
     M.refresh_links(spec, service_id)
-    ctx.service_form_autostart = (spec.autostart ~= false) and "true"
-        or "false"
+    ctx.service_form_autostart = (spec.autostart ~= false) and true or false
     ctx.service_form_registry_auto_deploy = (spec.registry_auto_deploy == true)
-            and "true"
-        or "false"
+            and true
+        or false
 
     -- Toggle "aquecer depois da limpeza" (aba Advanced). A lista é do daemon
     -- (Command::WarmAfterCleanupTargets); o toggle grava na hora, em
@@ -517,8 +515,10 @@ function M.fetch_service_detail(service_id: string): ()
     if warm_targets_ok and warm_targets_response.WarmAfterCleanupTargets then
         State.warm_targets = warm_targets_response.WarmAfterCleanupTargets
     end
-    local warm_choice =
-        format.docker_cleanup_service_warm_choice(State.warm_targets, service_id)
+    local warm_choice = format.docker_cleanup_service_warm_choice(
+        State.warm_targets,
+        service_id
+    )
     ctx.service_warm_choice_present = warm_choice.present
     ctx.service_warm_after_cleanup = warm_choice.checked
     ctx.service_warm_choice_editable = warm_choice.editable
@@ -646,10 +646,10 @@ function M.load_shared_state(spec: any, service_id: string): ()
         end
     end
     if ctx.service_form_shared_database_overwrite == nil then
-        ctx.service_form_shared_database_overwrite = "false"
+        ctx.service_form_shared_database_overwrite = false
     end
     if ctx.service_form_shared_database_skip_env == nil then
-        ctx.service_form_shared_database_skip_env = "false"
+        ctx.service_form_shared_database_skip_env = false
     end
     if ctx.service_shared_database_projects == nil then
         ctx.service_shared_database_projects = json.array({})
@@ -657,14 +657,14 @@ function M.load_shared_state(spec: any, service_id: string): ()
     shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
     local can_share = SHAREABLE[kind] == true and spec.source.Compose ~= nil
-    ctx.service_can_share = can_share and "true" or "false"
+    ctx.service_can_share = can_share and true or false
     local shared = can_share and spec.shared ~= nil
-    ctx.service_shared = shared and "true" or "false"
+    ctx.service_shared = shared and true or false
     ctx.service_shared_databases = json.array({})
     ctx.service_shared_databases_count = 0
     -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
     -- tela do projeto (handlers/project_databases.luau).
-    ctx.service_databases_tab = shared and "true" or "false"
+    ctx.service_databases_tab = shared and true or false
     if not shared or not api then
         if ctx.tab == "databases" and not shared then
             ctx.tab = "general"
@@ -730,8 +730,8 @@ function shared_database_edit_reset(): ()
     ctx.shared_database_edit_env = ""
     ctx.shared_database_edit_limit = ""
     ctx.shared_database_edit_timeout = ""
-    ctx.shared_database_edit_overwrite = "false"
-    ctx.shared_database_edit_skip_env = "false"
+    ctx.shared_database_edit_overwrite = false
+    ctx.shared_database_edit_skip_env = false
 end
 
 -- Abre o formulário de edição com os valores atuais (nas duas pontas).
@@ -763,9 +763,13 @@ function shared_database_edit_save(): ()
         ManagedDatabaseUpdate = {
             id = ctx.shared_database_edit_id,
             env_var = Helpers.trim(ctx.shared_database_edit_env),
-            overwrite_env = Helpers.is_true(ctx.shared_database_edit_overwrite),
+            overwrite_env = Helpers.is_true(
+                ctx.shared_database_edit_overwrite
+            ),
             skip_env = Helpers.is_true(ctx.shared_database_edit_skip_env),
-            connection_limit = tonumber(Helpers.trim(ctx.shared_database_edit_limit)),
+            connection_limit = tonumber(
+                Helpers.trim(ctx.shared_database_edit_limit)
+            ),
             statement_timeout_ms = tonumber(
                 Helpers.trim(ctx.shared_database_edit_timeout)
             ),
@@ -930,9 +934,9 @@ function M.load_migration_state(
     local can_migrate = SHAREABLE[kind] == true
         and spec.source.Compose ~= nil
         and spec.shared == nil
-    ctx.service_can_migrate = can_migrate and "true" or "false"
-    ctx.migration_has = "false"
-    ctx.migration_can_finish = "false"
+    ctx.service_can_migrate = can_migrate and true or false
+    ctx.migration_has = false
+    ctx.migration_can_finish = false
     if not can_migrate or not api then
         if ctx.tab == "migrar" then
             ctx.tab = "general"
@@ -995,10 +999,10 @@ function M.load_migration_state(
                 ctx.migration_steps = json.array(steps)
                 ctx.migration_status = migration.status
                 ctx.migration_id = migration.id
-                ctx.migration_has = "true"
+                ctx.migration_has = true
                 ctx.migration_can_finish = migration.status == "Completed"
-                        and "true"
-                    or "false"
+                        and true
+                    or false
                 return
             end
         end
@@ -1342,7 +1346,7 @@ function tcp_port_add(): ()
     ctx.service_form_tcp_host_port = ""
     ctx.service_form_tcp_container_port = ""
     ctx.service_form_tcp_label = ""
-    ctx.service_form_tcp_tls = "false"
+    ctx.service_form_tcp_tls = false
 end
 
 -- Liga/desliga o HTTPS de uma porta (docs/plano-porta-tcp-com-https.md). Pede
@@ -1354,7 +1358,7 @@ function tcp_port_tls_toggle(host_port: string): ()
     local ok_rows, rows = pcall(json.decode, ctx.service_tcp_ports or "[]")
     for _, row in ipairs(ok_rows and rows or {}) do
         if row.host_port == host_port then
-            current = row.tls == "true"
+            current = row.tls == true
         end
     end
     local enabling = not current
@@ -1392,7 +1396,10 @@ end
 function tcp_port_delete(host_port: string): ()
     if
         not confirm {
-            title = string.format(i18n.tr("Remover a porta TCP %s?"), host_port),
+            title = string.format(
+                i18n.tr("Remover a porta TCP %s?"),
+                host_port
+            ),
             message = i18n.tr(
                 "A porta do host deixa de encaminhar para este serviço agora."
             ),
@@ -1554,11 +1561,11 @@ local function link_form_reset(): ()
     ctx.service_form_link_add_kind = ""
     ctx.service_form_link_prefix = ""
     ctx.service_form_link_resource = ""
-    ctx.service_form_link_public_read = "false"
+    ctx.service_form_link_public_read = false
     for _, suffix in ipairs(LINK_SUFFIXES) do
         local key = string.lower(suffix)
         ctx["service_form_link_name_" .. key] = ""
-        ctx["service_form_link_deliver_" .. key] = "true"
+        ctx["service_form_link_deliver_" .. key] = true
         ctx["service_form_link_placeholder_" .. key] = ""
         ctx["service_form_link_warning_" .. key] = ""
     end
@@ -1573,7 +1580,8 @@ local function link_form_hints(): ()
             target_name = pair.svc.spec.name or ""
         end
     end
-    local prefix = string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
+    local prefix =
+        string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
     if prefix == "" then
         prefix = format.link_env_prefix(target_name)
     end
@@ -1581,7 +1589,9 @@ local function link_form_hints(): ()
         local key = string.lower(suffix)
         local default_name = prefix .. "_" .. suffix
         ctx["service_form_link_placeholder_" .. key] = default_name
-        local typed = string.upper(Helpers.trim(ctx["service_form_link_name_" .. key] or ""))
+        local typed = string.upper(
+            Helpers.trim(ctx["service_form_link_name_" .. key] or "")
+        )
         local warning = ""
         if Helpers.is_true(ctx["service_form_link_deliver_" .. key]) then
             local effective = if typed ~= "" then typed else default_name
@@ -1603,18 +1613,22 @@ function M.refresh_links(spec: any, service_id: string): ()
     link_spec = spec
     ctx.service_links = format.link_rows(spec, pairs_list, link_origins)
     ctx.service_links_count = #(spec.links or {})
-    ctx.service_link_options = format.link_options(spec, service_id, pairs_list)
-    ctx.service_consumers = format.consumer_rows(service_id, spec.project_id, pairs_list)
+    ctx.service_link_options =
+        format.link_options(spec, service_id, pairs_list)
+    ctx.service_consumers =
+        format.consumer_rows(service_id, spec.project_id, pairs_list)
     local consumers = json.decode(ctx.service_consumers) or {}
     ctx.service_consumers_count = #consumers
     ctx.service_consumer_options =
         format.consumer_options(spec, service_id, pairs_list)
     link_form_reset()
     ctx.service_form_consumer_add_id = ""
-    ctx.service_is_shared_server = (spec.shared ~= nil) and "true" or "false"
-    ctx.service_form_accept_links = (spec.shared ~= nil and spec.shared.accept_links ~= false)
-            and "true"
-        or "false"
+    ctx.service_is_shared_server = (spec.shared ~= nil) and true or false
+    ctx.service_form_accept_links = (
+        spec.shared ~= nil and spec.shared.accept_links ~= false
+    )
+            and true
+        or false
 end
 
 -- Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o
@@ -1626,7 +1640,10 @@ local function with_other_spec(other_id: string, mutate: (spec: any) -> ()): ()
     end
     local get_ok, get_response = api:rpc { ServiceGet = { id = other_id } }
     if not get_ok or not get_response.Service then
-        toast { message = tostring(i18n.tr("erro ao carregar o serviço")), kind = "error" }
+        toast {
+            message = tostring(i18n.tr("erro ao carregar o serviço")),
+            kind = "error",
+        }
         return
     end
     local spec = get_response.Service.spec
@@ -1653,7 +1670,8 @@ end
 function link_target_pick(target_id: string): ()
     link_form_reset()
     ctx.service_form_link_add_id = target_id or ""
-    ctx.service_form_link_add_kind = format.link_target_kind(target_id, State.last_pairs)
+    ctx.service_form_link_add_kind =
+        format.link_target_kind(target_id, State.last_pairs)
     link_form_hints()
 end
 
@@ -1661,7 +1679,7 @@ end
 -- "Entregar"): grava e recalcula.
 function link_form_field(key: string?, value: any): ()
     if key then
-        ctx[key] = if type(value) == "boolean" then tostring(value) else (value or "")
+        ctx[key] = if type(value) == "boolean" then value else (value or "")
     end
     link_form_hints()
 end
@@ -1681,16 +1699,19 @@ function link_edit(target_id: string): ()
     link_form_reset()
     ctx.service_form_link_editing = target_id
     ctx.service_form_link_add_id = target_id
-    ctx.service_form_link_add_kind = format.link_target_kind(target_id, State.last_pairs)
+    ctx.service_form_link_add_kind =
+        format.link_target_kind(target_id, State.last_pairs)
     for _, pair in ipairs(State.last_pairs or {}) do
         if pair.svc and pair.svc.id == target_id then
-            ctx.service_form_link_editing_name = pair.svc.spec.name or target_id
+            ctx.service_form_link_editing_name = pair.svc.spec.name
+                or target_id
         end
     end
     ctx.service_form_link_prefix = link.env_prefix or ""
     if link.resource then
         ctx.service_form_link_resource = link.resource.name or ""
-        ctx.service_form_link_public_read = link.resource.public_read and "true" or "false"
+        ctx.service_form_link_public_read = link.resource.public_read and true
+            or false
     end
     if type(link.env_names) == "table" then
         for _, suffix in ipairs(LINK_SUFFIXES) do
@@ -1698,7 +1719,7 @@ function link_edit(target_id: string): ()
             if name ~= nil then
                 local key = string.lower(suffix)
                 ctx["service_form_link_name_" .. key] = tostring(name)
-                ctx["service_form_link_deliver_" .. key] = if name == "" then "false" else "true"
+                ctx["service_form_link_deliver_" .. key] = name ~= ""
             end
         end
     end
@@ -1716,19 +1737,24 @@ function link_add(): ()
     if target_id == "" then
         return
     end
-    local prefix = string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
+    local prefix =
+        string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
     local kind = ctx.service_form_link_add_kind or ""
     local resource_name = ""
     if kind ~= "" then
-        resource_name = string.lower(Helpers.trim(ctx.service_form_link_resource or ""))
+        resource_name =
+            string.lower(Helpers.trim(ctx.service_form_link_resource or ""))
     end
-    local public_read = kind == "bucket" and Helpers.is_true(ctx.service_form_link_public_read)
+    local public_read = kind == "bucket"
+        and Helpers.is_true(ctx.service_form_link_public_read)
     -- Nomes trocados: só os que a pessoa mexeu (em branco + entregar = o padrão,
     -- fica fora do mapa). Só os sufixos que este tipo de serviço entrega.
     local env_names = {}
     for _, suffix in ipairs(format.link_suffixes(kind, kind ~= "")) do
         local key = string.lower(suffix)
-        local typed = string.upper(Helpers.trim(ctx["service_form_link_name_" .. key] or ""))
+        local typed = string.upper(
+            Helpers.trim(ctx["service_form_link_name_" .. key] or "")
+        )
         if not Helpers.is_true(ctx["service_form_link_deliver_" .. key]) then
             env_names[suffix] = ""
         elseif typed ~= "" then
@@ -2006,10 +2032,10 @@ local function registry_picker_fetch_tags(repo: string): ()
     if not api or repo == "" then
         return
     end
-    ctx.registry_picker_busy = "true"
+    ctx.registry_picker_busy = true
     ctx.registry_picker_message = i18n.tr("carregando tags…")
     local ok, response = api:rpc_checked { RegistryTagList = { repo = repo } }
-    ctx.registry_picker_busy = ""
+    ctx.registry_picker_busy = false
     if ok and response.RegistryTags then
         ctx.registry_picker_tags = format.registry_tags(response.RegistryTags)
         ctx.registry_picker_message = ""
@@ -2140,7 +2166,7 @@ function archive_upload(): ()
     local filename = path:match("([^/\\]+)$") or "archive.zip"
     archive_upload_abort = abort_controller()
     ctx.archive_upload_percent = 0
-    ctx.archive_upload_active = "true"
+    ctx.archive_upload_active = true
     ctx.service_action_message = i18n.tr("enviando zip…")
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
@@ -2153,7 +2179,7 @@ function archive_upload(): ()
             end,
         })
     archive_upload_abort = nil
-    ctx.archive_upload_active = "false"
+    ctx.archive_upload_active = false
 
     if upload_archive_ok and upload_archive_response.Service then
         ctx.service_action_message = i18n.tr("zip enviado")
@@ -2175,8 +2201,8 @@ function M.data_reset(): ()
     ctx.data_parts_text = ""
     ctx.data_blocked = ""
     ctx.data_notes_text = ""
-    ctx.data_can_export = "false"
-    ctx.data_encrypt = "false"
+    ctx.data_can_export = false
+    ctx.data_encrypt = false
     ctx.data_file_name = ""
     ctx.data_file_path = ""
     ctx.data_preview_text = ""
@@ -2214,10 +2240,10 @@ function M.data_load(): ()
     ctx.data_parts_text = M.data_parts_text(plan.parts)
     ctx.data_blocked = plan.blocked or ""
     ctx.data_notes_text = table.concat(plan.notes or {}, "\n")
-    ctx.data_encrypt = plan.encrypt_default and "true" or "false"
+    ctx.data_encrypt = plan.encrypt_default and true or false
     ctx.data_can_export = (plan.blocked == nil and #(plan.parts or {}) > 0)
-            and "true"
-        or "false"
+            and true
+        or false
 end
 
 function data_export(): ()
@@ -2422,7 +2448,7 @@ function env_add(): ()
     end)
     ctx.env_new_key = ""
     ctx.env_new_value = ""
-    ctx.env_new_is_secret = "false"
+    ctx.env_new_is_secret = false
 end
 
 -- on_validation_error do form(name = service_secret_add) — nome e valor são
@@ -2794,23 +2820,22 @@ function env_import(): ()
         spec.env_vars = vars
         spec.env_comments = comments
     end)
-    ctx.env_text_open = "false"
+    ctx.env_text_open = false
 end
 
 function env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do fetch em
     -- service_env_text).
-    ctx.env_text_open = "true"
+    ctx.env_text_open = true
 end
 
 function env_text_toggle(): ()
-    ctx.env_text_open = (Helpers.is_true(ctx.env_text_open)) and "false"
-        or "true"
+    ctx.env_text_open = not (Helpers.is_true(ctx.env_text_open))
 end
 
 function env_text_cancel(): ()
     ctx.service_env_text = ctx.service_env_text_original or ""
-    ctx.env_text_open = "false"
+    ctx.env_text_open = false
 end
 
 -- Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
@@ -2928,7 +2953,8 @@ function M.publish_volumes(service_record: any): ()
     for _, volume in ipairs((snap and snap.docker_volumes) or {}) do
         -- Sem dono, e não anônimo (nome de 64 hex: o motor criou para um
         -- VOLUME da imagem; não há o que adotar).
-        local anonymous = #volume.name == 64 and volume.name:match("^%x+$") ~= nil
+        local anonymous = #volume.name == 64
+            and volume.name:match("^%x+$") ~= nil
         if volume.service == nil and not anonymous then
             local label = volume.name
             if volume.orphan_of then
@@ -2953,7 +2979,8 @@ function M.publish_volumes(service_record: any): ()
     ctx.service_volume_form_existing = ctx.service_volume_form_existing or ""
     ctx.service_volume_form_name = ctx.service_volume_form_name or ""
     ctx.service_volume_form_target = ctx.service_volume_form_target or ""
-    ctx.service_volume_form_read_only = ctx.service_volume_form_read_only or false
+    ctx.service_volume_form_read_only = ctx.service_volume_form_read_only
+        or false
 end
 
 function service_volume_attach(): ()
@@ -2971,7 +2998,9 @@ function service_volume_attach(): ()
     local target = trim(ctx.service_volume_form_target)
     if source == "" or target == "" then
         toast {
-            message = i18n.tr("Escolha um volume (ou digite um nome) e o caminho no container."),
+            message = i18n.tr(
+                "Escolha um volume (ou digite um nome) e o caminho no container."
+            ),
             kind = "error",
         }
         return
@@ -3034,7 +3063,10 @@ function service_volume_detach(index_text: string): ()
         },
     }
     if detach_ok then
-        toast { message = i18n.tr("desmontado: vale no próximo deploy"), kind = "success" }
+        toast {
+            message = i18n.tr("desmontado: vale no próximo deploy"),
+            kind = "success",
+        }
     else
         toast { message = tostring(detach_response), kind = "error" }
     end
@@ -3227,7 +3259,7 @@ local function deploy_single(requested_service_id: string?): ()
             running = true,
             name = service_name,
         }
-        ctx.service_deploy_running = "true"
+        ctx.service_deploy_running = true
         ctx.service_deploy_elapsed = "0s"
         ctx.service_action_message = i18n.tr("deploy iniciado · ")
             .. tostring(deploy_start_response.Deployment.state)
@@ -3486,10 +3518,10 @@ function gitea_provider_pick(provider_id: string): ()
         return
     end
     ctx.gitea_message = i18n.tr("carregando repositórios…")
-    ctx.gitea_busy = "true"
+    ctx.gitea_busy = true
     local git_repo_list_ok, git_repo_list_response =
         api:rpc { GitRepoList = { provider_id = provider_id } }
-    ctx.gitea_busy = ""
+    ctx.gitea_busy = false
     if git_repo_list_ok and git_repo_list_response.GitRepos then
         ctx.gitea_repos = format.git_repos(git_repo_list_response.GitRepos)
         ctx.gitea_message = tostring(#git_repo_list_response.GitRepos)
@@ -3526,14 +3558,14 @@ function gitea_repo_pick(full_name: string): ()
         return
     end
     ctx.gitea_message = i18n.tr("carregando branches…")
-    ctx.gitea_busy = "true"
+    ctx.gitea_busy = true
     local git_branch_list_ok, git_branch_list_response = api:rpc {
         GitBranchList = {
             provider_id = provider_id,
             repo_full_name = full_name,
         },
     }
-    ctx.gitea_busy = ""
+    ctx.gitea_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
         ctx.gitea_branches =
             format.git_branches(git_branch_list_response.GitBranches)
@@ -3565,9 +3597,9 @@ local function render_log_executions(): ()
     ctx.log_executions = json.array(
         format.log_execution_rows(past_executions, selected_executions)
     )
-    ctx.log_executions_visible = #past_executions > 0 and "true" or "false"
+    ctx.log_executions_visible = #past_executions > 0 and true or false
     ctx.log_selected_count = selected_count
-    ctx.log_selected_none = selected_count == 0 and "true" or "false"
+    ctx.log_selected_none = selected_count == 0 and true or false
     ctx.log_selected_label = i18n.tr("Limpar selecionados")
         .. " ("
         .. tostring(selected_count)

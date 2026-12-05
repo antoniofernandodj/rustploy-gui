@@ -18,27 +18,51 @@ local function projeto()
     tela:call("init")
     tela:set("screen", "shell")
     tela:set("view", "project_services")
-    for k, v in {
-        project_loading = "false",
-        project_env_count = 2,
-        project_env = {
-            { key = "APP_ENV", key_display = "APP_ENV", value = "development", kind = "plain" },
-            { key = "PORT", key_display = "PORT", value = "8090", kind = "plain" },
-        },
-        project_secrets_count = 2,
-        project_secrets = {
-            { name = "JWT_SECRET", name_display = "JWT_SECRET", bind_name = "JWT_SECRET", revealed = "false" },
-            { name = "CERT_CHAVE_MESTRA", name_display = "CERT_CHAVE_MESTRA", bind_name = "CERT_CHAVE_MESTRA", revealed = "false" },
-        },
-        project_jobs_count = 0,
-        project_jobs = json.array({}),
-    } do
+    for k, v in
+        {
+            project_loading = false,
+            project_env_count = 2,
+            project_env = {
+                {
+                    key = "APP_ENV",
+                    key_display = "APP_ENV",
+                    value = "development",
+                    kind = "plain",
+                },
+                {
+                    key = "PORT",
+                    key_display = "PORT",
+                    value = "8090",
+                    kind = "plain",
+                },
+            },
+            project_secrets_count = 2,
+            project_secrets = {
+                {
+                    name = "JWT_SECRET",
+                    name_display = "JWT_SECRET",
+                    bind_name = "JWT_SECRET",
+                    revealed = false,
+                },
+                {
+                    name = "CERT_CHAVE_MESTRA",
+                    name_display = "CERT_CHAVE_MESTRA",
+                    bind_name = "CERT_CHAVE_MESTRA",
+                    revealed = false,
+                },
+            },
+            project_jobs_count = 0,
+            project_jobs = json.array({}),
+        }
+    do
         tela:set(k, v)
     end
     return tela
 end
 
-for _, aba in { "services", "env", "secrets", "jobs", "environments", "databases" } do
+for _, aba in
+    { "services", "env", "secrets", "jobs", "environments", "databases" }
+do
     _G["test_aba_" .. aba .. "_tem_area"] = function()
         local tela = projeto()
         tela:set("project_tab", aba)

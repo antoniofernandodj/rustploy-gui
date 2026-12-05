@@ -18,8 +18,8 @@ local function reset_edit(): ()
     ctx.project_database_edit_env = ""
     ctx.project_database_edit_limit = ""
     ctx.project_database_edit_timeout = ""
-    ctx.project_database_edit_overwrite = "false"
-    ctx.project_database_edit_skip_env = "false"
+    ctx.project_database_edit_overwrite = false
+    ctx.project_database_edit_skip_env = false
 end
 
 local function reset_form(): ()
@@ -28,8 +28,8 @@ local function reset_form(): ()
     ctx.project_form_database_env = ""
     ctx.project_form_database_limit = ""
     ctx.project_form_database_timeout = ""
-    ctx.project_form_database_overwrite = "false"
-    ctx.project_form_database_skip_env = "false"
+    ctx.project_form_database_overwrite = false
+    ctx.project_form_database_skip_env = false
 end
 
 -- Semeia as chaves que a aba lê (antes do primeiro load).
@@ -112,9 +112,13 @@ function project_database_edit_save(): ()
         ManagedDatabaseUpdate = {
             id = ctx.project_database_edit_id,
             env_var = Helpers.trim(ctx.project_database_edit_env),
-            overwrite_env = Helpers.is_true(ctx.project_database_edit_overwrite),
+            overwrite_env = Helpers.is_true(
+                ctx.project_database_edit_overwrite
+            ),
             skip_env = Helpers.is_true(ctx.project_database_edit_skip_env),
-            connection_limit = tonumber(Helpers.trim(ctx.project_database_edit_limit)),
+            connection_limit = tonumber(
+                Helpers.trim(ctx.project_database_edit_limit)
+            ),
             statement_timeout_ms = tonumber(
                 Helpers.trim(ctx.project_database_edit_timeout)
             ),
@@ -145,9 +149,13 @@ function project_database_use(): ()
             project_id = ctx.selected_project_id,
             name = name,
             env_var = Helpers.trim(ctx.project_form_database_env),
-            overwrite_env = Helpers.is_true(ctx.project_form_database_overwrite),
+            overwrite_env = Helpers.is_true(
+                ctx.project_form_database_overwrite
+            ),
             skip_env = Helpers.is_true(ctx.project_form_database_skip_env),
-            connection_limit = tonumber(Helpers.trim(ctx.project_form_database_limit)),
+            connection_limit = tonumber(
+                Helpers.trim(ctx.project_form_database_limit)
+            ),
             statement_timeout_ms = tonumber(
                 Helpers.trim(ctx.project_form_database_timeout)
             ),

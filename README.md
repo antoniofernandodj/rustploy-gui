@@ -383,7 +383,7 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
 - **A sidebar é uma `<drawer>`** (Onda 2 da reforma,
   `docs/arquivo/plano-reforma-gui-glacier-0.102.md`), não mais um trilho de ícones
   colapsável por `@media`. O teste trava três coisas: (1) o `<drawer>` (um
-  `<Reveal axis="x">` após o eval) reflete `{menu}` no seu `open` — `"true"` abre,
+  `<Reveal axis="x">` após o eval) reflete `{menu}` no seu `open` — verdadeiro abre,
   vazio fecha; (2) o gatilho ☰ da topbar dispara `drawer::toggle:menu`, a ação que o
   builtin `Drawer` consome de qualquer lugar da tela; (3) abaixo de 900 px os
   rótulos dos `NavItem` **não** são forçados a `hidden` por um `@media` — era o bug
@@ -457,8 +457,8 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
   caso perigoso é o **filler** (o card vazio que completa a fileira): ele nasce de
   um único `FILLER` compartilhado pelas duas grades, e em Lua um campo `= nil`
   simplesmente não existe — por isso ele carrega a união dos dois contratos (texto
-  vazio, e `false` nas flags), e é isso que o teste tranca. Ele fixa `data_loading = "false"`
-  porque o `connection.luau` semeia `"true"` no `init` e o `<scrollable>` da grade
+  vazio, e `false` nas flags), e é isso que o teste tranca. Ele fixa `data_loading = false`
+  porque o `connection.luau` semeia `true` no `init` e o `<scrollable>` da grade
   fica escondido atrás disso — sem a correção o `for-each` nunca roda e o teste
   passaria sem ter avaliado um card sequer. A fileira de teste é um card real mais
   um filler, exatamente a forma que `M.project_rows` produz com 1 projeto numa grade
@@ -551,7 +551,7 @@ principal.
 **A condição vai na chamada, não na raiz do componente.** Até o glacier-ui 0.168 o `if`
 do nó raiz de um componente extraído não era aplicado (o conteúdo aparecia sempre); desde a
 0.169 vale, mas a convenção ficou: as abas se escrevem `ServiceLogsTab(if = @tab == "logs")`
-e as abas de projeto `ProjectEnvTab(if = @project_loading != "true")`, com o `if` no ponto
+e as abas de projeto `ProjectEnvTab(if = !@project_loading)`, com o `if` no ponto
 de uso, onde quem lê a tela vê de que cada uma depende. O
 mesmo raciocínio vale para o `LoadingRow` (ver [6.7](#67-os-componentes)).
 
@@ -681,7 +681,7 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
   `<drawer>` no markup; o CSS só dá a cor (o painel carrega `drawer-panel` + `sidebar`). A
   gaveta **empurra** o conteúdo (não cobre) e não desenha gatilho: o ☰ mora na topbar e
   `drawer::toggle:menu` funciona de qualquer lugar. O `init()` (`connection.luau`) semeia
-  `menu = "true"` para começar aberta.
+  `menu = true` para começar aberta.
 - **Responsivo** (glacier-ui 0.9.0+): em janela estreita a sidebar-gaveta **fecha** pelo ☰
   (o motor anima a largura 264→0), em vez do antigo trilho de ícones. Sobra só o aperto da
   própria topbar; abaixo de 560 px somem a busca e o status do daemon (baixa prioridade)

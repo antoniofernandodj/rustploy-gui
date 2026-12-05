@@ -1,6 +1,6 @@
 [package]
 name = "rustploy-gui"
-version = "0.1.102"
+version = "0.1.103"
 edition = "2024"
 default-run = "rustploy-gui"
 description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
@@ -45,13 +45,14 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # `app(busy_buttons = true, busy_release = toast)`, que aposentou o `busy.luau` e os
 # 275 `disabled = @busy_*` daqui. Ver docs/plano-glacier-0.170.md.
 # 0.171+: quebras migradas — cor do CSS no `.gss` (`color` é texto,
-# `background` é fundo), forma antiga do `.gv` é erro de parse, e a verdade
-# tipada (`app(truthy = typed)`): flag testada como `@x` / `!@x`, nunca
-# `@x == "true"`. O `ctx.d.luau` (gerado pelo `glacier check --tipos`, com a
+# `background` é fundo), forma antiga do `.gv` é erro de parse e flag testada
+# como `@x` / `!@x`, nunca `@x == "true"`. O `ctx.d.luau` (gerado pelo `glacier check --tipos`, com a
 # reserva `[string]: any`) chega ao luau-lsp pelo `definitionFiles` do
 # `.vscode/settings.json` do agregador — `ctx` NÃO vai em `globals` do
 # `.luaurc`, que anularia o tipo dele. Ver docs/plano-glacier-0.171.md.
-glacier-ui = { version = "0.171.1", features = ["tray"] }
+# 0.172+: a verdade vem do tipo — o TEXTO "false"/"0" é verdadeiro, então flag
+# vai ao `ctx` como boolean. Ver docs/plano-glacier-0.172.md no agregador.
+glacier-ui = { version = "0.172.0", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }

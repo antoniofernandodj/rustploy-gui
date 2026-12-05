@@ -147,7 +147,7 @@ function M.secret_rows(
             name = name,
             name_display = Util.ellipsis(name, ENV_KEY_MAX),
             ref = ref,
-            revealed = value ~= nil and "true" or "false",
+            revealed = value ~= nil and true or false,
             value = value or "",
         })
     end
@@ -228,7 +228,12 @@ end
 local function display_name(pair: any, own_project_id: string): string
     local name = pair.svc.spec and pair.svc.spec.name or pair.svc.id
     if pair.svc.spec and pair.svc.spec.project_id ~= own_project_id then
-        return name .. " (" .. i18n.tr("projeto") .. " " .. (pair.proj or "?") .. ")"
+        return name
+            .. " ("
+            .. i18n.tr("projeto")
+            .. " "
+            .. (pair.proj or "?")
+            .. ")"
     end
     return name
 end
@@ -239,7 +244,12 @@ function M.resource_kind(product: string?): string?
     local p = string.lower(product or "")
     if p == "rustfs" or p == "minio" then
         return "bucket"
-    elseif p == "postgres" or p == "postgresql" or p == "mysql" or p == "mariadb" then
+    elseif
+        p == "postgres"
+        or p == "postgresql"
+        or p == "mysql"
+        or p == "mariadb"
+    then
         return "database"
     end
     return nil
@@ -259,7 +269,11 @@ end
 -- O nome com que a variável `suffix` entra no container (o mesmo de
 -- `ServiceLink::env_name` no daemon): trocado em `env_names` ("" = não entregar
 -- → nil), senão prefixo + sufixo. Ver docs/arquivo/plano-nomes-das-variaveis-do-vinculo.md.
-function M.link_env_name(link: any, default_prefix: string, suffix: string): string?
+function M.link_env_name(
+    link: any,
+    default_prefix: string,
+    suffix: string
+): string?
     local names = link.env_names
     if type(names) == "table" and names[suffix] ~= nil then
         local name = tostring(names[suffix])
@@ -281,7 +295,10 @@ end
 
 -- As variáveis digitadas no projeto e no serviço: nome → onde. Elas ganham das
 -- do vínculo, então um nome entregue que está aqui não chega ao container.
-function M.typed_env_origins(spec: any, project_env: { any }?): { [string]: string }
+function M.typed_env_origins(
+    spec: any,
+    project_env: { any }?
+): { [string]: string }
     local origins = {}
     for _, variable in ipairs(project_env or {}) do
         origins[variable.key] = i18n.tr("projeto")
@@ -293,7 +310,10 @@ function M.typed_env_origins(spec: any, project_env: { any }?): { [string]: stri
 end
 
 -- "Já digitada, a digitada ganha: X (projeto)" para os nomes que já existem; "" se nenhum.
-function M.link_shadow_warning(names: { string }, origins: { [string]: string }?): string
+function M.link_shadow_warning(
+    names: { string },
+    origins: { [string]: string }?
+): string
     local shadowed = {}
     for _, name in ipairs(names) do
         local origin = origins and origins[name]
@@ -304,19 +324,29 @@ function M.link_shadow_warning(names: { string }, origins: { [string]: string }?
     if #shadowed == 0 then
         return ""
     end
-    return i18n.tr("Já digitada, a digitada ganha: ") .. table.concat(shadowed, ", ")
+    return i18n.tr("Já digitada, a digitada ganha: ")
+        .. table.concat(shadowed, ", ")
 end
 
 -- Os vínculos deste serviço, com as variáveis que cada um entrega (nomes efetivos)
 -- e o aviso das que já estão digitadas.
-function M.link_rows(spec: any, pairs_list: { any }?, origins: { [string]: string }?): string
+function M.link_rows(
+    spec: any,
+    pairs_list: { any }?,
+    origins: { [string]: string }?
+): string
     local by_id = pair_by_id(pairs_list)
     local rows = {}
     for position, link in ipairs(spec.links or {}) do
         local pair = by_id[link.service_id]
         local name = pair and display_name(pair, spec.project_id)
-            or (i18n.tr("(serviço removido: ") .. tostring(link.service_id) .. ")")
-        local default_prefix = M.link_env_prefix(pair and pair.svc.spec.name or "")
+            or (
+                i18n.tr("(serviço removido: ")
+                .. tostring(link.service_id)
+                .. ")"
+            )
+        local default_prefix =
+            M.link_env_prefix(pair and pair.svc.spec.name or "")
         local kind = M.resource_kind(pair and pair.svc.spec.product)
         if link.resource and kind == "bucket" then
             name = name .. " · bucket " .. link.resource.name
@@ -337,7 +367,9 @@ function M.link_rows(spec: any, pairs_list: { any }?, origins: { [string]: strin
             id = link.service_id,
             index = tostring(position),
             name = name,
-            vars = if #names > 0 then table.concat(names, " · ") else i18n.tr("nenhuma variável"),
+            vars = if #names > 0
+                then table.concat(names, " · ")
+                else i18n.tr("nenhuma variável"),
             warning = M.link_shadow_warning(names, origins),
         })
     end
@@ -346,7 +378,11 @@ end
 
 -- Quem pode virar vínculo: os outros serviços do projeto e os bancos
 -- compartilhados de outros projetos com a trava aceitando; nenhum já vinculado.
-function M.link_options(spec: any, self_id: string, pairs_list: { any }?): string
+function M.link_options(
+    spec: any,
+    self_id: string,
+    pairs_list: { any }?
+): string
     local already = {}
     for _, link in ipairs(spec.links or {}) do
         already[link.service_id] = true
@@ -359,7 +395,10 @@ function M.link_options(spec: any, self_id: string, pairs_list: { any }?): strin
             local shared = svc.spec.shared
             local open = shared ~= nil and shared.accept_links ~= false
             if same or open then
-                table.insert(rows, { id = svc.id, name = display_name(pair, spec.project_id) })
+                table.insert(
+                    rows,
+                    { id = svc.id, name = display_name(pair, spec.project_id) }
+                )
             end
         end
     end
@@ -371,36 +410,63 @@ end
 function M.shared_server_label(server_id: string, pairs_list: { any }?): string
     for _, pair in ipairs(pairs_list or {}) do
         if pair.svc and pair.svc.id == server_id then
-            return (pair.svc.spec and pair.svc.spec.name or server_id) .. " · " .. (pair.proj or "?")
+            return (pair.svc.spec and pair.svc.spec.name or server_id)
+                .. " · "
+                .. (pair.proj or "?")
         end
     end
     return server_id
 end
 
-function M.shared_server_options(self_id: string, pairs_list: { any }?): { any }
+function M.shared_server_options(
+    self_id: string,
+    pairs_list: { any }?
+): { any }
     local rows = {}
     for _, pair in ipairs(pairs_list or {}) do
         local svc = pair.svc
-        if svc and svc.id ~= self_id and svc.spec and svc.spec.shared ~= nil then
-            table.insert(rows, { id = svc.id, name = M.shared_server_label(svc.id, pairs_list) })
+        if
+            svc
+            and svc.id ~= self_id
+            and svc.spec
+            and svc.spec.shared ~= nil
+        then
+            table.insert(
+                rows,
+                {
+                    id = svc.id,
+                    name = M.shared_server_label(svc.id, pairs_list),
+                }
+            )
         end
     end
     return rows
 end
 
 -- Os databases gerenciados do projeto (lado de quem usa), com o servidor de origem.
-function M.consumer_database_rows(project_id: string, databases: { any }?, pairs_list: { any }?): { any }
+function M.consumer_database_rows(
+    project_id: string,
+    databases: { any }?,
+    pairs_list: { any }?
+): { any }
     local rows = {}
     for _, database in ipairs(databases or {}) do
         if database.project_id == project_id then
             table.insert(rows, {
                 id = database.id,
                 name = database.name,
-                server = M.shared_server_label(database.server_service_id, pairs_list),
+                server = M.shared_server_label(
+                    database.server_service_id,
+                    pairs_list
+                ),
                 env_var = database.env_var,
                 url = database.connection_url,
-                limit = database.connection_limit and tostring(database.connection_limit) or "",
-                timeout = database.statement_timeout_ms and tostring(database.statement_timeout_ms) or "",
+                limit = database.connection_limit and tostring(
+                    database.connection_limit
+                ) or "",
+                timeout = database.statement_timeout_ms
+                        and tostring(database.statement_timeout_ms)
+                    or "",
             })
         end
     end
@@ -408,12 +474,22 @@ function M.consumer_database_rows(project_id: string, databases: { any }?, pairs
 end
 
 -- Quem usa este serviço (os vínculos dos outros que apontam para ele).
-function M.consumer_rows(self_id: string, own_project_id: string, pairs_list: { any }?): string
+function M.consumer_rows(
+    self_id: string,
+    own_project_id: string,
+    pairs_list: { any }?
+): string
     local rows = {}
     for _, pair in ipairs(pairs_list or {}) do
         for _, link in ipairs(pair.svc and pair.svc.spec.links or {}) do
             if link.service_id == self_id then
-                table.insert(rows, { id = pair.svc.id, name = display_name(pair, own_project_id) })
+                table.insert(
+                    rows,
+                    {
+                        id = pair.svc.id,
+                        name = display_name(pair, own_project_id),
+                    }
+                )
             end
         end
     end
@@ -422,7 +498,11 @@ end
 
 -- Quem ainda pode passar a usar este serviço: os outros serviços do projeto e,
 -- se este for um banco compartilhado, também os de outros projetos.
-function M.consumer_options(spec: any, self_id: string, pairs_list: { any }?): string
+function M.consumer_options(
+    spec: any,
+    self_id: string,
+    pairs_list: { any }?
+): string
     local rows = {}
     for _, pair in ipairs(pairs_list or {}) do
         local svc = pair.svc
@@ -435,7 +515,10 @@ function M.consumer_options(spec: any, self_id: string, pairs_list: { any }?): s
             end
             local same = svc.spec.project_id == spec.project_id
             if not uses and (same or spec.shared ~= nil) then
-                table.insert(rows, { id = svc.id, name = display_name(pair, spec.project_id) })
+                table.insert(
+                    rows,
+                    { id = svc.id, name = display_name(pair, spec.project_id) }
+                )
             end
         end
     end
@@ -645,7 +728,10 @@ end
 -- Histórico de deployments de um serviço (aba Deployments). `releases` (o
 -- `ReleaseList`) dá o "v12" de cada deploy que chegou a Live e as ações
 -- Comparar / Voltar para esta.
-function M.deployments_detail(deployments: { any }?, releases: { any }?): string
+function M.deployments_detail(
+    deployments: { any }?,
+    releases: { any }?
+): string
     local release_by_deployment = {}
     for _, release in ipairs(releases or {}) do
         release_by_deployment[release.deployment_id] = release
@@ -666,7 +752,8 @@ function M.deployments_detail(deployments: { any }?, releases: { any }?): string
             and release.image_status ~= "Missing"
         table.insert(rows, {
             release_id = release and release.id or "",
-            release_label = release and ("v" .. tostring(release.number)) or "",
+            release_label = release and ("v" .. tostring(release.number))
+                or "",
             release_is_current = release ~= nil and release.is_current == true,
             release_restored_label = release_restored_label,
             release_can_rollback = release_can_rollback,
@@ -690,7 +777,8 @@ end
 -- Janela "Comparar" de uma release (`ReleaseDiff`): as mudanças agrupadas na
 -- ordem da tela. Os títulos ficam no texto de origem e são traduzidos aqui,
 -- no ponto de uso (nunca numa tabela no topo do módulo).
-local RELEASE_DIFF_SCOPES = { "image", "service", "service_env", "project_env" }
+local RELEASE_DIFF_SCOPES =
+    { "image", "service", "service_env", "project_env" }
 local RELEASE_DIFF_TITLES = {
     image = "Imagem",
     service = "Configuração do serviço",
@@ -706,7 +794,8 @@ function M.release_diff_groups(changes: { any }?): string
             if change.scope == scope then
                 table.insert(rows, {
                     field = change.field,
-                    before = "− " .. (change.before or i18n.tr("(não existia)")),
+                    before = "− "
+                        .. (change.before or i18n.tr("(não existia)")),
                     after = "+ " .. (change.after or i18n.tr("(removida)")),
                 })
             end
@@ -735,7 +824,7 @@ function M.tcp_ports_json(spec: ServiceSpec, api_url: string?): string
             host_port = tostring(route.host_port),
             container_port = tostring(route.container_port or spec.port),
             label = route.label or "",
-            tls = tls and "true" or "false",
+            tls = tls and true or false,
             tls_label = tls and "HTTPS" or i18n.tr("TCP puro"),
             url = url,
         })
@@ -769,7 +858,7 @@ function M.port_suggestions_json(suggestions: { any }): string
             port = tostring(suggestion.port),
             label = suggestion.label or "",
             text = table.concat(parts, " "),
-            internal = suggestion.internal and "true" or "false",
+            internal = suggestion.internal and true or false,
         })
     end
     return Util.encode_array(rows)
@@ -783,7 +872,7 @@ function M.domains_json(spec: ServiceSpec): string
         table.insert(rows, {
             domain = route.domain,
             port = tostring(route_port),
-            tls = route.tls and "true" or "false",
+            tls = route.tls and true or false,
             tls_label = route.tls and "TLS" or "—",
         })
     end

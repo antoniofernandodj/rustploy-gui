@@ -346,10 +346,10 @@ function test_deployments_e_dominios__a_rota_sem_porta_propria_herda_a_do()
         },
     } :: any))
     assert_eq(linhas[1].port, "8080")
-    assert_eq(linhas[1].tls, "true")
+    assert_eq(linhas[1].tls, true)
     assert_eq(linhas[1].tls_label, "TLS")
     assert_eq(linhas[2].port, "80")
-    assert_eq(linhas[2].tls, "false")
+    assert_eq(linhas[2].tls, false)
     assert_eq(linhas[2].tls_label, "—")
 end
 
@@ -387,17 +387,20 @@ end
 --- HTTPS na porta: rótulo do modo e a URL com o host do daemon (sem a porta
 --- da API); sem TLS, sem URL
 function test_deployments_e_dominios__porta_tcp_com_https()
-    local linhas = json.decode(SD.tcp_ports_json({
-        port = 9000,
-        tcp_ports = {
-            { host_port = 20005, tls = true },
-            { host_port = 20006 },
-        },
-    } :: any, "https://rustploy.exemplo.com:9797"))
-    assert_eq(linhas[1].tls, "true")
+    local linhas = json.decode(SD.tcp_ports_json(
+        {
+            port = 9000,
+            tcp_ports = {
+                { host_port = 20005, tls = true },
+                { host_port = 20006 },
+            },
+        } :: any,
+        "https://rustploy.exemplo.com:9797"
+    ))
+    assert_eq(linhas[1].tls, true)
     assert_eq(linhas[1].tls_label, "HTTPS")
     assert_eq(linhas[1].url, "https://rustploy.exemplo.com:20005")
-    assert_eq(linhas[2].tls, "false")
+    assert_eq(linhas[2].tls, false)
     assert_eq(linhas[2].url, "")
 end
 
@@ -424,7 +427,7 @@ function test_deployments_e_dominios__sugestoes_de_porta()
     assert_eq(linhas[1].text, "9001 console (listening now)")
     assert_eq(linhas[2].text, "3000")
     assert_eq(linhas[3].text, "25672 cluster (internal)")
-    assert_eq(linhas[3].internal, "true")
+    assert_eq(linhas[3].internal, true)
     assert_eq(SD.port_suggestions_json({}), "[]")
 end
 

@@ -231,7 +231,7 @@ function test_janela_novo_projeto__criar_sem_a_conexao_semeada_manda_reabrir()
         tela:get("new_project_error"),
         "no connection — reopen the window from the app"
     )
-    assert_eq(tela:get("new_project_busy"), "")
+    assert_eq(tela:get("new_project_busy"), "false")
 end
 
 -- ── Novo token do registry ──────────────────────────────────────────────────
@@ -303,7 +303,7 @@ function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario()
     assert_eq(tela:get("new_service_step"), "pick_type")
     assert_eq(tela:get("new_service_name"), "")
     assert_eq(tela:get("new_service_template_search"), "")
-    assert_eq(tela:get("new_service_busy"), "")
+    assert_eq(tela:get("new_service_busy"), "false")
 end
 
 --- pedida para importar, abre direto no passo de importação

@@ -116,7 +116,7 @@ end
 -- (handlers/projects.luau), que nesse modo monta { Secret = nome } em vez de {
 -- Plain = valor }.
 function secret_use(name: string): ()
-    ctx.project_env_new_is_secret = "true"
+    ctx.project_env_new_is_secret = true
     ctx.project_env_new_value = name
     if Helpers.trim(ctx.project_env_new_key) == "" then
         ctx.project_env_new_key = name
@@ -125,7 +125,7 @@ end
 
 function project_env_secret_toggle(): ()
     local on = Helpers.is_true(ctx.project_env_new_is_secret)
-    ctx.project_env_new_is_secret = on and "false" or "true"
+    ctx.project_env_new_is_secret = not on
     ctx.project_env_new_value = ""
 end
 
@@ -133,13 +133,12 @@ end
 -- liga/desliga o modo e limpa o valor — num modo ele é o texto digitado, no
 -- outro o NOME do secret escolhido na lista.
 function project_env_new_use_secret(value: any): ()
-    ctx.project_env_new_is_secret = Helpers.is_true(value) and "true"
-        or "false"
+    ctx.project_env_new_is_secret = Helpers.is_true(value) and true or false
     ctx.project_env_new_value = ""
 end
 
 function env_new_use_secret(value: any): ()
-    ctx.env_new_is_secret = Helpers.is_true(value) and "true" or "false"
+    ctx.env_new_is_secret = Helpers.is_true(value) and true or false
     ctx.env_new_value = ""
 end
 

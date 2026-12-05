@@ -136,13 +136,15 @@ function init(): ()
     if not ctx.view or ctx.view == "" then
         ctx.view = "deployments"
     end
-    ctx.connected = ctx.connected or "false"
+    ctx.connected = ctx.connected or false
     ctx.status_line = ctx.status_line or i18n.tr("pronto para conectar")
     ctx.error = ctx.error or ""
     ctx.search = ctx.search or ""
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
-    ctx.menu = ctx.menu or "true"
+    if ctx.menu == nil then
+        ctx.menu = true
+    end
     -- Aba da tela Ingress (domains | ports | custom); sem ela a tela abriria
     -- sem nenhuma tabela.
     if (ctx.ingress_tab or "") == "" then
@@ -150,7 +152,7 @@ function init(): ()
     end
     -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
     -- estado ser determinístico e o `do_import` nunca ler `nil`.
-    ctx.data_loading = "true"
+    ctx.data_loading = true
     -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
     -- aqui, e não no docker_cleanup_apply_config, porque não depende da config
     -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
@@ -185,8 +187,8 @@ function init(): ()
     ctx.data_backup_list_error = ctx.data_backup_list_error or ""
     ctx.data_backup_run_label = ctx.data_backup_run_label or ""
     ctx.data_backup_checks = ctx.data_backup_checks or ""
-    ctx.data_backup_running = ctx.data_backup_running or "false"
-    ctx.data_backup_ready = ctx.data_backup_ready or "false"
+    ctx.data_backup_running = ctx.data_backup_running or false
+    ctx.data_backup_ready = ctx.data_backup_ready or false
     if ctx.data_backup_enabled == nil then
         ctx.data_backup_enabled = false
     end
@@ -195,7 +197,9 @@ function init(): ()
     ctx.data_backup_time = ctx.data_backup_time or "03:00"
     ctx.data_backup_weekday = ctx.data_backup_weekday or "0"
     ctx.data_backup_keep = ctx.data_backup_keep or "7"
-    ctx.data_backup_stop = ctx.data_backup_stop or "true"
+    if ctx.data_backup_stop == nil then
+        ctx.data_backup_stop = true
+    end
     ctx.data_backup_next = ctx.data_backup_next or ""
     -- Aba Recuperar (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 4);
     -- handlers/recover.luau. A chave e o token só moram no campo: o handler os
@@ -218,16 +222,17 @@ function init(): ()
         or "us-east-1"
     ctx.backup_destination_bucket = ctx.backup_destination_bucket or ""
     ctx.backup_destination_prefix = ctx.backup_destination_prefix or ""
-    ctx.backup_destination_path_style = ctx.backup_destination_path_style
-        or "true"
+    if ctx.backup_destination_path_style == nil then
+        ctx.backup_destination_path_style = true
+    end
     ctx.backup_destination_access_key = ctx.backup_destination_access_key or ""
     ctx.backup_destination_secret_key = ctx.backup_destination_secret_key or ""
     ctx.backup_destination_configured = ctx.backup_destination_configured
-        or "false"
+        or false
     ctx.backup_destination_secret_set = ctx.backup_destination_secret_set
-        or "false"
+        or false
     local recovery_missing = ctx.backup_destination_recovery_missing
-    ctx.backup_destination_recovery_missing = recovery_missing or "false"
+    ctx.backup_destination_recovery_missing = recovery_missing or false
     ctx.backup_destination_message = ctx.backup_destination_message or ""
     ctx.service_dependencies = ctx.service_dependencies or "[]"
     ctx.service_dependency_options = ctx.service_dependency_options or "[]"
@@ -244,21 +249,27 @@ function init(): ()
     ctx.service_form_link_add_kind = ctx.service_form_link_add_kind or ""
     ctx.service_form_link_prefix = ctx.service_form_link_prefix or ""
     ctx.service_form_link_resource = ctx.service_form_link_resource or ""
-    ctx.service_form_link_public_read = ctx.service_form_link_public_read or "false"
+    ctx.service_form_link_public_read = ctx.service_form_link_public_read
+        or false
     ctx.service_form_link_editing = ctx.service_form_link_editing or ""
-    ctx.service_form_link_editing_name = ctx.service_form_link_editing_name or ""
+    ctx.service_form_link_editing_name = ctx.service_form_link_editing_name
+        or ""
     for _, suffix in ipairs({ "host", "port", "url", "bucket", "database" }) do
-        ctx["service_form_link_name_" .. suffix] = ctx["service_form_link_name_" .. suffix] or ""
-        ctx["service_form_link_deliver_" .. suffix] = ctx["service_form_link_deliver_" .. suffix]
-            or "true"
-        ctx["service_form_link_placeholder_" .. suffix] = ctx["service_form_link_placeholder_"
-            .. suffix] or ""
+        ctx["service_form_link_name_" .. suffix] = ctx["service_form_link_name_" .. suffix]
+            or ""
+        if ctx["service_form_link_deliver_" .. suffix] == nil then
+            ctx["service_form_link_deliver_" .. suffix] = true
+        end
+        ctx["service_form_link_placeholder_" .. suffix] = ctx["service_form_link_placeholder_" .. suffix]
+            or ""
         ctx["service_form_link_warning_" .. suffix] = ctx["service_form_link_warning_" .. suffix]
             or ""
     end
     ctx.service_form_consumer_add_id = ctx.service_form_consumer_add_id or ""
-    ctx.service_is_shared_server = ctx.service_is_shared_server or "false"
-    ctx.service_form_accept_links = ctx.service_form_accept_links or "true"
+    ctx.service_is_shared_server = ctx.service_is_shared_server or false
+    if ctx.service_form_accept_links == nil then
+        ctx.service_form_accept_links = true
+    end
     ctx.service_form_dependency_add_id = ctx.service_form_dependency_add_id
         or ""
     -- Valor nulo dos selects: os botões ligados a eles (`if = @chave, empty`)
@@ -275,43 +286,54 @@ function init(): ()
     end
     -- Aba Logs: lista "Execuções anteriores" (handlers/services.luau).
     ctx.log_executions = ctx.log_executions or "[]"
-    ctx.log_executions_visible = ctx.log_executions_visible or "false"
-    ctx.log_selected_none = ctx.log_selected_none or "true"
+    ctx.log_executions_visible = ctx.log_executions_visible or false
+    if ctx.log_selected_none == nil then
+        ctx.log_selected_none = true
+    end
     ctx.log_selected_count = ctx.log_selected_count or 0
     ctx.log_selected_label = ctx.log_selected_label or ""
-    ctx.service_form_autostart = ctx.service_form_autostart or "true"
+    if ctx.service_form_autostart == nil then
+        ctx.service_form_autostart = true
+    end
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings.luau::warm_targets_publish).
     ctx.warm_targets = ctx.warm_targets or "[]"
-    ctx.warm_targets_empty = ctx.warm_targets_empty or "true"
-    ctx.service_warm_choice_present = ctx.service_warm_choice_present or "false"
-    ctx.service_warm_after_cleanup = ctx.service_warm_after_cleanup or "false"
+    if ctx.warm_targets_empty == nil then
+        ctx.warm_targets_empty = true
+    end
+    ctx.service_warm_choice_present = ctx.service_warm_choice_present or false
+    ctx.service_warm_after_cleanup = ctx.service_warm_after_cleanup or false
     ctx.service_warm_choice_editable = ctx.service_warm_choice_editable
-        or "false"
+        or false
     ctx.service_warm_choice_locked_reason = ctx.service_warm_choice_locked_reason
         or ""
-    ctx.service_warm_choice_locked = ctx.service_warm_choice_locked or "true"
+    if ctx.service_warm_choice_locked == nil then
+        ctx.service_warm_choice_locked = true
+    end
     local registry_auto_deploy = ctx.service_form_registry_auto_deploy
-    ctx.service_form_registry_auto_deploy = registry_auto_deploy or "false"
+    ctx.service_form_registry_auto_deploy = registry_auto_deploy or false
     ctx.project_service_options = ctx.project_service_options or "[]"
     ctx.move_target_service_id = ctx.move_target_service_id or ""
     ctx.state_git_form_mode = ctx.state_git_form_mode or "off"
     ctx.state_git_form_remote = ctx.state_git_form_remote or ""
     ctx.state_git_form_branch = ctx.state_git_form_branch or "main"
     ctx.state_git_form_provider_id = ctx.state_git_form_provider_id or ""
-    ctx.state_git_form_loaded = ctx.state_git_form_loaded or "false"
+    ctx.state_git_form_loaded = ctx.state_git_form_loaded or false
     ctx.state_git_message = ctx.state_git_message or ""
     ctx.service_pending_deploy_visible = ctx.service_pending_deploy_visible
-        or "false"
+        or false
     for key, value in pairs(format.state_git_context(nil, nil)) do
-        (ctx :: any)[key] = (ctx :: any)[key] or value
+        -- `== nil`, não `or`: uma flag já em `false` não pode voltar à semente.
+        if (ctx :: any)[key] == nil then
+            (ctx :: any)[key] = value
+        end
     end
     -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
     -- nunca ler `nil`; `update_check` as preenche.
     ctx.update_current_version = ctx.update_current_version or ""
     ctx.update_latest_version = ctx.update_latest_version or ""
     ctx.update_checked_at_label = ctx.update_checked_at_label or ""
-    ctx.update_is_available = ctx.update_is_available or "false"
+    ctx.update_is_available = ctx.update_is_available or false
     ctx.update_release_url = ctx.update_release_url or ""
     ctx.update_message = ctx.update_message or ""
     ctx.update_progress_message = ctx.update_progress_message or ""
@@ -319,10 +341,10 @@ function init(): ()
     -- handlers/settings.luau::update_app_check.
     ctx.update_app_current_version = ctx.update_app_current_version or ""
     ctx.update_app_latest_version = ctx.update_app_latest_version or ""
-    ctx.update_app_is_available = ctx.update_app_is_available or "false"
-    ctx.update_app_running = ctx.update_app_running or "false"
+    ctx.update_app_is_available = ctx.update_app_is_available or false
+    ctx.update_app_running = ctx.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
-    ctx.update_app_can_update = ctx.update_app_can_update or "false"
+    ctx.update_app_can_update = ctx.update_app_can_update or false
     ctx.update_app_release_url = ctx.update_app_release_url or ""
     ctx.update_app_message = ctx.update_app_message or ""
     ctx.update_app_deb_url = ctx.update_app_deb_url or ""
@@ -340,7 +362,7 @@ function init(): ()
                 .. "sistema e a instala; só um pacote assinado pelo projeto é "
                 .. "aceito. Depois ele reabre sozinho."
         )
-    ctx.update_is_helper_available = ctx.update_is_helper_available or "false"
+    ctx.update_is_helper_available = ctx.update_is_helper_available or false
     ctx.update_install_command = "curl -fsSL "
         .. "https://raw.githubusercontent.com/"
         .. "antoniofernandodj/rustploy/main/install.sh "
@@ -595,7 +617,7 @@ function connect(): ()
                 .. decoded_key.address
             )
         ctx.status_line = i18n.tr("falha na conexão")
-        ctx.connected = "false"
+        ctx.connected = false
         return
     end
     local token = decoded_key.token
@@ -612,7 +634,7 @@ function connect(): ()
         State.api = nil
         ctx.error = daemon_status_response
         ctx.status_line = i18n.tr("falha na conexão")
-        ctx.connected = "false"
+        ctx.connected = false
         return
     end
 
@@ -622,7 +644,7 @@ function connect(): ()
     publish_access_key_target()
 
     History.clear()
-    ctx.connected = "true"
+    ctx.connected = true
     ctx.status_line = i18n.tr("conectado")
     ctx.screen = "shell"
     if not ctx.view or ctx.view == "" then
@@ -681,7 +703,7 @@ function disconnect(): ()
     end
 
     init()
-    ctx.connected = "false"
+    ctx.connected = false
     ctx.screen = "login"
     ctx.status_line = i18n.tr("desconectado")
 end
