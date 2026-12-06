@@ -508,6 +508,14 @@ Esta seção reúne o que antes estava nos comentários dos `.gv`, agrupado por 
 A estrutura de arquivos (um roteador fino por tela, um arquivo por view ou aba) e as
 regras de divisão estão no `AGENTS.md`, em "Dividir um template grande em arquivos".
 
+### 6.0 Model, ViewModel e `ctx`
+
+Desde o glacier-ui 0.175 uma aba pode ter o estado dela num ViewModel. O piloto é a aba Domains:
+`views/scripts/models/service_spec.luau` fala com a API e transforma o spec (sem `ctx`, toast ou diálogo);
+`views/service/domains.vm.luau` guarda o que se digita, valida e tem os comandos; o `.gv` recebe o dado do
+servidor por `props`. Os handlers são pedidos com `require` dentro do comando (o topo do módulo é puro). A
+convenção está no `AGENTS.md` do agregador; o estado da migração, em `docs/plano-viewmodel.md`.
+
 ### 6.1 Regras que valem para todos os templates
 
 **Um só script, um só contexto.** Toda a lógica de rede e de estado (login, navegação,
