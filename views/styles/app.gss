@@ -628,6 +628,9 @@
 .env__sep         { width: 10; }
 .reorder__index   { size: 13; bold: true; color: var(--accent); width: 32; }
 .env__key         { size: 13; bold: true; color: var(--accent); width: 400; }
+/* Chave seguida de mais texto na mesma linha (domínio, volume): ocupa o que
+   sobra, em vez dos 400 fixos que espremiam o resto. */
+.env__key--fill   { width: fill; }
 /* Editor .env (textarea + toggle), compartilhado por service.component.gv e
    shell.component.gv. */
 .env__editor {

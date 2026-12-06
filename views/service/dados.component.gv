@@ -27,7 +27,7 @@ component {
           )
           each @service_volume_rows as m (key = target) {
             row(class = kv-list__row) {
-              text("@m.source", class = env__key)
+              text("@m.source", class = [env__key, env__key--fill])
               text("→ @m.target", class = [custom-routes__target, u-fill])
               text("@m.mode", class = u-muted)
               button(

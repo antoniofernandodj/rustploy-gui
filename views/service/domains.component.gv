@@ -38,7 +38,7 @@ component {
               )
 
               text(class = env__sep)
-              text("@d.domain", class = env__key)
+              text("@d.domain", class = [env__key, env__key--fill])
               text("→ @d.port", class = [kv-list__val, kv-list__val--compact])
               text("@d.tls_label", class = u-muted)
             }
