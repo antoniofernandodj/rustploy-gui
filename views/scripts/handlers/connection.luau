@@ -342,6 +342,7 @@ function init(): ()
         .. "https://raw.githubusercontent.com/"
         .. "antoniofernandodj/rustploy/main/install.sh "
         .. "| sudo sh"
+    ctx.docker_cleanup_form = ctx.docker_cleanup_form or ""
     ctx.docker_cleanup_kinds = {
         { id = "interval", label = i18n.tr("A cada N horas") },
         { id = "daily", label = i18n.tr("Todo dia") },

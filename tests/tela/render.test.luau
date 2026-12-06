@@ -941,28 +941,21 @@ end
 function test_configuracoes_manutencao()
     local tela = app("settings", {
         settings_tab = "maintenance",
-        docker_cleanup_enabled = true,
-        docker_cleanup_hours = "6",
-        docker_cleanup_time = "03:00",
-        docker_cleanup_weekday = "0",
         weekdays = SEMANA,
-        docker_cleanup_containers = true,
-        docker_cleanup_images = true,
-        docker_cleanup_images_all = false,
-        docker_cleanup_volumes = false,
-        docker_cleanup_volumes_all = false,
-        docker_cleanup_networks = true,
-        docker_cleanup_build_cache = true,
-        docker_cleanup_build_cache_older_than_hours = "168",
-        docker_cleanup_images_older_than_hours = "168",
+        docker_cleanup_form = json.encode({
+            enabled = true, kind = "daily", hours = "6", time = "03:00",
+            weekday = "0", containers = true, images = true, images_all = false,
+            images_older_than_hours = "168", volumes = false, volumes_all = false,
+            networks = true, build_cache = true,
+            build_cache_older_than_hours = "168", warm_after = true,
+        }),
         docker_cleanup_next_run_label = "hoje às 03:00",
         docker_cleanup_last_run_text = "12/07 03:00 · 3 removidos · 120 MB "
             .. "liberados",
         docker_cleanup_running = false,
-        docker_cleanup_message = "",
     })
     for _, tipo in { "interval", "daily", "weekly" } do
-        tela:set("docker_cleanup_kind", tipo)
+        tela:vm("SettingsMaintenanceTab"):set("kind", tipo)
         rende(tela)
     end
 end

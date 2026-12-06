@@ -269,19 +269,6 @@ declare ctx: {
     deploy_engine_active: any,
     deploy_engine_paused: any,
     deployments_message: any,
-    docker_cleanup_build_cache: any,
-    docker_cleanup_build_cache_older_than_hours: any,
-    docker_cleanup_containers: any,
-    docker_cleanup_enabled: any,
-    docker_cleanup_hours: any,
-    docker_cleanup_images: any,
-    docker_cleanup_images_all: any,
-    docker_cleanup_images_older_than_hours: any,
-    docker_cleanup_kind: any,
-    docker_cleanup_networks: any,
-    docker_cleanup_volumes: any,
-    docker_cleanup_volumes_all: any,
-    docker_cleanup_warm_after: any,
     docker_images_only_used: any,
     docker_message: any,
     docker_networks_only_used: any,
@@ -404,4 +391,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 392 chave(s) em 254 vista(s) pelo scanner da árvore.
+-- 379 chave(s) em 254 vista(s) pelo scanner da árvore.

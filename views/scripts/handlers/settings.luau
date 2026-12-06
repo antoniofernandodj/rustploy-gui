@@ -4,6 +4,7 @@
 -- Gitea: conectar via OAuth/PAT, atualizar lista, remover).
 
 local State = require("../state")
+local DockerCleanup = require("../models/docker_cleanup")
 local Helpers = require("../helpers")
 local format = require("../format")
 local Stream = require("stream")
@@ -181,63 +182,11 @@ end
 -- saves pra um agendamento `IntervalHours` não reiniciar a contagem toda vez
 -- que o usuário aperta "Save" sem ter mudado nada de agendamento.
 
--- Recorrência (Option<Recurrence>, externally-tagged) → (kind, hours, hour,
--- minute, weekday) — mesmo formato de new_job_window.luau::unpack_recurrence,
--- mas aqui a recorrência nunca é `nil` (a config sempre tem uma, mesmo com o
--- interruptor geral desligado).
-local function docker_cleanup_unpack_recurrence(recurrence: any): (
-    string,
-    string,
-    string,
-    string,
-    string
-)
-    if recurrence ~= nil and recurrence.IntervalHours ~= nil then
-        return "interval", tostring(recurrence.IntervalHours), "3", "0", "0"
-    end
-    if recurrence ~= nil and recurrence.Weekly ~= nil then
-        return "weekly",
-            "6",
-            tostring(recurrence.Weekly.hour),
-            tostring(recurrence.Weekly.minute),
-            tostring(recurrence.Weekly.weekday)
-    end
-    if recurrence ~= nil and recurrence.Daily ~= nil then
-        return "daily",
-            "6",
-            tostring(recurrence.Daily.hour),
-            tostring(recurrence.Daily.minute),
-            "0"
-    end
-    return "daily", "6", "3", "0", "0"
-end
-
--- As flags vão como bool (Frente 1 da glacier-ui): o template testa `if = @x`, e
--- quem lê no Luau passa por `Helpers.is_true`, que aceita bool e texto.
+-- A config gravada vira o formulário da aba (JSON, para a prop `saved` do
+-- ViewModel de Manutenção — views/home/settings/maintenance.vm.luau) e o rótulo
+-- da próxima execução.
 local function docker_cleanup_apply_config(config: any): ()
-    ctx.docker_cleanup_enabled = config.enabled == true
-    ctx.docker_cleanup_containers = config.containers == true
-    ctx.docker_cleanup_images = config.images == true
-    ctx.docker_cleanup_images_all = config.images_all == true
-    ctx.docker_cleanup_volumes = config.volumes == true
-    ctx.docker_cleanup_volumes_all = config.volumes_all == true
-    ctx.docker_cleanup_networks = config.networks == true
-    ctx.docker_cleanup_build_cache = config.build_cache == true
-    ctx.docker_cleanup_build_cache_older_than_hours =
-        tostring(config.build_cache_older_than_hours or 168)
-    ctx.docker_cleanup_images_older_than_hours =
-        tostring(config.images_older_than_hours or 168)
-    ctx.docker_cleanup_warm_after = config.warm_after_cleanup ~= false
-    local kind, hours, hour, minute, weekday =
-        docker_cleanup_unpack_recurrence(config.recurrence)
-    ctx.docker_cleanup_kind = kind
-    ctx.docker_cleanup_hours = hours
-    -- Uma chave só, "HH:MM", porque quem edita agora é o <timeedit> em
-    -- home.component.gv. `docker_cleanup_unpack_recurrence` continua
-    -- devolvendo hora e minuto separados (é o formato do daemon); a junção
-    -- acontece aqui, na fronteira.
-    ctx.docker_cleanup_time = format.hour_minute_join(hour, minute)
-    ctx.docker_cleanup_weekday = weekday
+    ctx.docker_cleanup_form = json.encode(DockerCleanup.form(config))
     ctx.docker_cleanup_next_run_label = config.next_run_at
             and format.date_day_month_hour_minute(config.next_run_at)
         or "—"
@@ -365,184 +314,62 @@ function M.docker_cleanup_load(): ()
     end
 end
 
--- Órfão desde que a aba virou <tabbar>: a barra grava `docker_cleanup_kind`
--- sozinha. function docker_cleanup_kind(k: string): ()
---     ctx.docker_cleanup_kind = k
--- end
-
--- Órfão desde que o seletor de dia da semana virou um <radiogroup> em
--- home.component.gv: o builtin grava `docker_cleanup_weekday` sozinho, no
--- update dele em Rust, e ninguém mais dispara esta ação. Fica comentado porque
--- volta a ser necessário se algum dia o grupo voltar a ser markup à mão (ex.:
--- para recuperar a fileira de pílulas). function docker_cleanup_weekday(w:
--- string): ()
---     ctx.docker_cleanup_weekday = w
--- end
-
-local function docker_cleanup_build_recurrence(): any
-    if ctx.docker_cleanup_kind == "interval" then
-        return {
-            IntervalHours = math.max(
-                1,
-                tonumber(ctx.docker_cleanup_hours) or 1
-            ),
-        }
-    end
-    -- O caminho de volta do <timeedit>: a chave única vira os dois campos que
-    -- Recurrence::Daily/Weekly declaram no daemon.
-    local hour, minute = format.hour_minute_split(ctx.docker_cleanup_time)
-    if ctx.docker_cleanup_kind == "weekly" then
-        return {
-            Weekly = {
-                weekday = tonumber(ctx.docker_cleanup_weekday) or 0,
-                hour = hour,
-                minute = minute,
-            },
-        }
-    end
-    return {
-        Daily = {
-            hour = hour,
-            minute = minute,
-        },
-    }
-end
-
--- Horas de retenção do formulário → inteiro >= 0; vazio ou inválido volta ao
--- padrão (168 = uma semana).
-local function docker_cleanup_retention_hours(value: string): number
-    local hours = tonumber(value)
-    if hours == nil then
-        return 168
-    end
-    return math.max(0, math.floor(hours))
-end
-
-function docker_cleanup_save(): ()
+-- Grava a config (já no formato do protocolo, vinda do ViewModel). As escolhas
+-- da lista "aquecer depois da limpeza" têm comando próprio: manda só as que
+-- mudaram. Devolve o erro (ou nil se gravou); o toast já foi mostrado.
+function M.docker_cleanup_save(config: any): string?
     local api = State.api
     if not api then
-        return
+        return "sem conexão"
     end
-    ctx.docker_cleanup_message = i18n.tr("salvando…")
-    local cache_hours = docker_cleanup_retention_hours(
-        ctx.docker_cleanup_build_cache_older_than_hours
-    )
-    local images_hours = docker_cleanup_retention_hours(
-        ctx.docker_cleanup_images_older_than_hours
-    )
-    local docker_cleanup_config_set_ok, docker_cleanup_config_set_response =
-        api:rpc_checked {
-            DockerCleanupConfigSet = {
-                config = {
-                    enabled = Helpers.is_true(ctx.docker_cleanup_enabled),
-                    recurrence = docker_cleanup_build_recurrence(),
-                    containers = Helpers.is_true(
-                        ctx.docker_cleanup_containers
-                    ),
-                    images = Helpers.is_true(ctx.docker_cleanup_images),
-                    images_all = Helpers.is_true(
-                        ctx.docker_cleanup_images_all
-                    ),
-                    volumes = Helpers.is_true(ctx.docker_cleanup_volumes),
-                    volumes_all = Helpers.is_true(
-                        ctx.docker_cleanup_volumes_all
-                    ),
-                    networks = Helpers.is_true(ctx.docker_cleanup_networks),
-                    build_cache = Helpers.is_true(
-                        ctx.docker_cleanup_build_cache
-                    ),
-                    build_cache_older_than_hours = cache_hours,
-                    images_older_than_hours = images_hours,
-                    warm_after_cleanup = not Helpers.is_false(
-                        ctx.docker_cleanup_warm_after
-                    ),
-                    last_run_at = State.docker_cleanup_last_run_at_raw,
-                },
-            },
-        }
-    if
-        docker_cleanup_config_set_ok
-        and docker_cleanup_config_set_response.DockerCleanupConfig
-    then
-        -- As escolhas da lista têm comando próprio: manda só as que mudaram.
-        local saved: { [string]: boolean } = {}
-        for _, target in
-            ipairs(State.warm_targets and State.warm_targets.targets or {})
-        do
-            saved[target.id] = target.warm == true
-        end
-        for id, warm in pairs(State.warm_targets_pending) do
-            if saved[id] ~= warm and not warm_target_choice_set(id, warm) then
-                break
-            end
-        end
-        M.warm_targets_load()
-        docker_cleanup_apply_config(
-            docker_cleanup_config_set_response.DockerCleanupConfig.config
-        )
-        ctx.docker_cleanup_last_run_text =
-            format.docker_cleanup_last_run_summary(
-                docker_cleanup_config_set_response.DockerCleanupConfig.last_run
-            )
-        ctx.docker_cleanup_message = i18n.tr("configurações salvas")
-        toast {
-            message = tostring(i18n.tr("Limpeza automática salva")),
-            kind = "success",
-        }
-    else
-        ctx.docker_cleanup_message = i18n.tr("erro: ")
-            .. tostring(docker_cleanup_config_set_response)
-        toast {
-            message = tostring(docker_cleanup_config_set_response),
-            kind = "error",
-        }
+    config.last_run_at = State.docker_cleanup_last_run_at_raw
+    local ok, response =
+        api:rpc_checked { DockerCleanupConfigSet = { config = config } }
+    if not ok or not response.DockerCleanupConfig then
+        toast { message = tostring(response), kind = "error" }
+        return tostring(response)
     end
+    local saved: { [string]: boolean } = {}
+    for _, target in
+        ipairs(State.warm_targets and State.warm_targets.targets or {})
+    do
+        saved[target.id] = target.warm == true
+    end
+    for id, warm in pairs(State.warm_targets_pending) do
+        if saved[id] ~= warm and not warm_target_choice_set(id, warm) then
+            break
+        end
+    end
+    M.warm_targets_load()
+    docker_cleanup_apply_config(response.DockerCleanupConfig.config)
+    ctx.docker_cleanup_last_run_text = format.docker_cleanup_last_run_summary(
+        response.DockerCleanupConfig.last_run
+    )
+    toast {
+        message = tostring(i18n.tr("Limpeza automática salva")),
+        kind = "success",
+    }
+    return nil
 end
 
--- Botão "Executar agora": roda os recursos marcados fora do horário agendado,
--- independente do interruptor geral (é um botão de teste). Roda em background
--- no daemon — `ctx.docker_cleanup_running` volta a "false" quando
--- `Event::DockerCleanupCompleted` chega (stream.luau::apply_bus_event), não
--- pela resposta deste RPC.
-function docker_cleanup_run_now(): ()
+-- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
+-- marcados fora do horário agendado, independente do interruptor geral. Roda
+-- em background no daemon — `ctx.docker_cleanup_running` volta a "false"
+-- quando `Event::DockerCleanupCompleted` chega (stream.luau), não pela
+-- resposta deste RPC. Devolve o erro (ou nil).
+function M.docker_cleanup_run_now(): string?
     local api = State.api
     if not api then
-        return
-    end
-    local any_selected = Helpers.is_true(ctx.docker_cleanup_containers)
-        or Helpers.is_true(ctx.docker_cleanup_images)
-        or Helpers.is_true(ctx.docker_cleanup_volumes)
-        or Helpers.is_true(ctx.docker_cleanup_networks)
-        or Helpers.is_true(ctx.docker_cleanup_build_cache)
-    if not any_selected then
-        ctx.docker_cleanup_message = i18n.tr("marque pelo menos um recurso")
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Executar limpeza agora?"),
-        message = i18n.tr(
-            "Roda a limpeza dos recursos marcados imediatamente, fora do "
-                .. "horário agendado. Ação irreversível."
-        ),
-        confirm_label = i18n.tr("Executar"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
+        return "sem conexão"
     end
     ctx.docker_cleanup_running = true
-    ctx.docker_cleanup_message = i18n.tr("executando…")
-    local docker_cleanup_run_now_ok, docker_cleanup_run_now_response =
-        api:rpc_checked("DockerCleanupRunNow")
-    if not docker_cleanup_run_now_ok then
+    local ok, response = api:rpc_checked("DockerCleanupRunNow")
+    if not ok then
         ctx.docker_cleanup_running = false
-        ctx.docker_cleanup_message = i18n.tr("erro: ")
-            .. tostring(docker_cleanup_run_now_response)
-        toast {
-            message = tostring(docker_cleanup_run_now_response),
-            kind = "error",
-        }
+        toast { message = tostring(response), kind = "error" }
+        return tostring(response)
     end
+    return nil
 end
 
 -- ── Settings → Atualizações ──────────────────────────────────────────────

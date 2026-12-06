@@ -2,6 +2,14 @@
 // docs/arquivo/plano-limpeza-automatica-docker.md) — mesmas funções dos botões
 // manuais da aba Runtime, disparadas por agendamento em vez de clique.
 component {
+  props {
+    prop(name = saved)
+  }
+
+  resources {
+    viewmodel(src = "maintenance.vm.luau")
+  }
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-stack) {
       // ── Quando ──
@@ -12,8 +20,7 @@ component {
           :description = t("settings_maintenance.runs_by_itself_at_the_time"),
         ) {
           toggle(
-            ::checked = @docker_cleanup_enabled,
-            on_toggle = field("docker_cleanup_enabled"),
+            ::checked = @enabled,
             :label = t("settings_maintenance.enable_automatic_cleanup"),
           )
         }
@@ -24,8 +31,8 @@ component {
         ) {
           scroll(class = tabs__scroll, direction = horizontal) {
             tabbar(
-              ::value = @docker_cleanup_kind,
-              active = @docker_cleanup_kind,
+              ::value = @kind,
+              active = @kind,
               ::items = @docker_cleanup_kinds,
               tab_class = tabs__tab,
               tab_active_class = "tabs__tab tabs__tab--active",
@@ -39,14 +46,13 @@ component {
         // Teto de 168 = uma semana. Acima disso o usuário quer a frequência
         // "semanal", que é a aba ao lado.
         field(
-          if = @docker_cleanup_kind == "interval",
+          if = @kind == "interval",
           :label = t("settings_maintenance.every_hours"),
           label_class = u-label-cap
         ) {
           spinbox(
             field_class = field__spin,
-            form_control = docker_cleanup_hours,
-            ::value = @docker_cleanup_hours,
+            ::value = @hours,
             min = 1,
             max = 168,
             width = 90,
@@ -57,11 +63,11 @@ component {
         scroll(
           class = tabs__scroll,
           direction = horizontal,
-          if = @docker_cleanup_kind == "weekly"
+          if = @kind == "weekly"
         ) {
           row(class = tabs__main) {
             radiogroup(
-              ::value = @docker_cleanup_weekday,
+              ::value = @weekday,
               ::items = @weekdays,
               layout = row
             )
@@ -69,17 +75,17 @@ component {
         }
 
         field(
-          if = @docker_cleanup_kind != "interval",
+          if = @kind != "interval",
           :label = t("common.time"),
           label_class = u-label-cap,
           :description = t("settings_maintenance.next_scheduled_run", docker_cleanup_next_run_label = docker_cleanup_next_run_label),
         ) {
-          timeedit(::value = @docker_cleanup_time)
+          timeedit(::value = @time)
         }
 
         text(
           t("settings_maintenance.next_scheduled_run", docker_cleanup_next_run_label = docker_cleanup_next_run_label),
-          if = @docker_cleanup_kind == "interval",
+          if = @kind == "interval",
           class = u-muted,
         )
       }
@@ -89,25 +95,22 @@ component {
         text(t("settings_maintenance.what_to_clean"), class = u-label-cap)
 
         checkbox(
-          ::checked = @docker_cleanup_containers,
-          on_toggle = field("docker_cleanup_containers"),
+          ::checked = @containers,
           :label = t("settings_maintenance.stopped_containers"),
         )
 
         column(class = option-group) {
           checkbox(
-            ::checked = @docker_cleanup_images,
-            on_toggle = field("docker_cleanup_images"),
+            ::checked = @images,
             :label = t("settings_maintenance.unused_images"),
           )
 
           column(
             class = option-nested,
-            if = @docker_cleanup_images
+            if = @images
           ) {
             checkbox(
-              ::checked = @docker_cleanup_images_all,
-              on_toggle = field("docker_cleanup_images_all"),
+              ::checked = @images_all,
               :label = t("settings_maintenance.include_all_unused_not_just"),
             )
 
@@ -118,8 +121,7 @@ component {
             ) {
               spinbox(
                 field_class = field__spin,
-                form_control = docker_cleanup_images_older_than_hours,
-                ::value = @docker_cleanup_images_older_than_hours,
+                ::value = @images_older_than_hours,
                 min = 0,
                 max = 8760,
                 width = 110,
@@ -130,21 +132,19 @@ component {
         }
 
         checkbox(
-          ::checked = @docker_cleanup_networks,
-          on_toggle = field("docker_cleanup_networks"),
+          ::checked = @networks,
           :label = t("settings_maintenance.unused_networks"),
         )
 
         column(class = option-group) {
           checkbox(
-            ::checked = @docker_cleanup_build_cache,
-            on_toggle = field("docker_cleanup_build_cache"),
+            ::checked = @build_cache,
             :label = t("settings_maintenance.build_cache"),
           )
 
           column(
             class = option-nested,
-            if = @docker_cleanup_build_cache
+            if = @build_cache
           ) {
             field(
               :label = t("settings_maintenance.keep_the_cache_used_in"),
@@ -153,8 +153,7 @@ component {
             ) {
               spinbox(
                 field_class = field__spin,
-                form_control = docker_cleanup_build_cache_older_than_hours,
-                ::value = @docker_cleanup_build_cache_older_than_hours,
+                ::value = @build_cache_older_than_hours,
                 min = 0,
                 max = 8760,
                 width = 110,
@@ -166,8 +165,7 @@ component {
 
         column(class = option-group) {
           checkbox(
-            ::checked = @docker_cleanup_warm_after,
-            on_toggle = field("docker_cleanup_warm_after"),
+            ::checked = @warm_after,
             :label = t("settings_maintenance.warm_the_builds_after_cleanup"),
           )
 
@@ -178,7 +176,7 @@ component {
 
           // Quem aquecer: um cabeçalho por projeto e cada serviço/job embaixo.
           // As escolhas valem no "Salvar" (handlers/settings.luau).
-          if @docker_cleanup_warm_after {
+          if @warm_after {
             column(class = warm-targets) {
               text(
                 t("settings_maintenance.warm_targets_default"),
@@ -228,18 +226,16 @@ component {
 
         column(class = option-group) {
           checkbox(
-            ::checked = @docker_cleanup_volumes,
-            on_toggle = field("docker_cleanup_volumes"),
+            ::checked = @volumes,
             :label = t("settings_maintenance.unused_volumes"),
           )
 
           column(
             class = option-nested,
-            if = @docker_cleanup_volumes
+            if = @volumes
           ) {
             checkbox(
-              ::checked = @docker_cleanup_volumes_all,
-              on_toggle = field("docker_cleanup_volumes_all"),
+              ::checked = @volumes_all,
               :label = t("settings_maintenance.include_all_unused_not_just_2"),
             )
           }
@@ -252,14 +248,14 @@ component {
           button(
             t("common.save"),
             class = [btn, btn--primary],
-            on_click = docker_cleanup_save()
+            on_click = save()
           )
 
           button(
             t("settings_maintenance.run_now"),
             class = [btn, btn--ghost],
             if = !@docker_cleanup_running,
-            on_click = docker_cleanup_run_now()
+            on_click = run_now()
           )
 
           button(
@@ -269,7 +265,7 @@ component {
             disabled = true
           )
 
-          text("@docker_cleanup_message", class = u-muted)
+          text("@message", class = u-muted)
         }
 
         field(
