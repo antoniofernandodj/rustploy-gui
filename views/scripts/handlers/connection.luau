@@ -354,10 +354,6 @@ function init(): ()
     }
     -- Editor de rota própria (tela Ingress) nasce fechado.
     ctx.route_editor_open = ctx.route_editor_open or false
-    ctx.route_editor_title = ctx.route_editor_title or ""
-    ctx.route_editor_route = ctx.route_editor_route or ""
-    ctx.route_project_options = ctx.route_project_options or "[]"
-    ctx.route_service_all = ctx.route_service_all or "[]"
     -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
     ctx.volumes_adopt_open = ctx.volumes_adopt_open or false
     ctx.compose_volume_open = ctx.compose_volume_open or false
