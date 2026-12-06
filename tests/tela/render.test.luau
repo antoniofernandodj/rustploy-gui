@@ -900,9 +900,6 @@ end
 function test_configuracoes_backups_chave_e_recuperar()
     local tela = app("settings", {
         settings_tab = "backups",
-        backup_destination_secret_set = true,
-        backup_destination_configured = true,
-        backup_destination_recovery_missing = false,
     })
     rende(tela)
     for _, gerada in { false, true } do

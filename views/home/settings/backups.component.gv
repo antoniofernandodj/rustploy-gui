@@ -4,6 +4,10 @@
 // "Backups"): mude os dois juntos. A chave secreta nunca volta do daemon: o
 // campo fica vazio e, vazio, mantém a que já está gravada.
 component {
+  resources {
+    viewmodel(src = "backups.vm.luau")
+  }
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-stack) {
       column(class = [form-panel, form-panel--grouped]) {
@@ -14,13 +18,13 @@ component {
 
         text(
           t("settings_backups.no_recovery_recipient"),
-          if = @backup_destination_recovery_missing,
+          if = @recovery_missing,
           class = u-error,
         )
 
         row(
           class = form-panel__actions,
-          if = @backup_destination_recovery_missing
+          if = @recovery_missing
         ) {
           button(
             t("settings_recovery_key.generate_key"),
@@ -36,7 +40,7 @@ component {
           input(
             placeholder = "https://s3.us-east-005.backblazeb2.com",
             class = [field__input, u-mono],
-            ::value = @backup_destination_endpoint,
+            ::value = @endpoint,
           )
         }
 
@@ -49,7 +53,7 @@ component {
               input(
                 placeholder = "meu-bucket",
                 class = field__input,
-                ::value = @backup_destination_bucket,
+                ::value = @bucket,
               )
             }
           }
@@ -62,7 +66,7 @@ component {
               input(
                 placeholder = "us-east-1",
                 class = field__input,
-                ::value = @backup_destination_region,
+                ::value = @region,
               )
             }
           }
@@ -75,14 +79,13 @@ component {
           input(
             placeholder = "rustploy/meu-servidor",
             class = field__input,
-            ::value = @backup_destination_prefix,
+            ::value = @prefix,
           )
         }
 
         field(:description = t("settings_backups.path_style_hint")) {
           toggle(
-            ::checked = @backup_destination_path_style,
-            on_toggle = field("backup_destination_path_style"),
+            ::checked = @path_style,
             :label = t("settings_backups.path_style"),
           )
         }
@@ -94,7 +97,7 @@ component {
           input(
             placeholder = "",
             class = field__input,
-            ::value = @backup_destination_access_key,
+            ::value = @access_key,
           )
         }
 
@@ -106,12 +109,12 @@ component {
             :placeholder = t("settings_backups.secret_key_placeholder"),
             secure = true,
             class = field__input,
-            ::value = @backup_destination_secret_key,
+            ::value = @secret_key,
           )
 
           text(
             t("settings_backups.secret_key_saved"),
-            if = @backup_destination_secret_set,
+            if = @secret_set,
             class = u-muted,
           )
         }
@@ -120,24 +123,24 @@ component {
           button(
             t("common.save"),
             class = [btn, btn--primary],
-            on_click = backup_destination_save()
+            on_click = save()
           )
 
           button(
             t("settings_backups.test_connection"),
             class = [btn, btn--ghost],
-            on_click = backup_destination_test()
+            on_click = test_connection()
           )
 
-          if @backup_destination_configured {
+          if @configured {
             button(
               t("common.remove"),
               class = [btn, btn--danger],
-              on_click = backup_destination_clear()
+              on_click = clear()
             )
           }
 
-          text("@backup_destination_message", class = u-muted)
+          text("@message", class = u-muted)
         }
       }
     }

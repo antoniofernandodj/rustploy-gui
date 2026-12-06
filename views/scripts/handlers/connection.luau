@@ -214,26 +214,6 @@ function init(): ()
     ctx.recover_message = ctx.recover_message or ""
     ctx.recover_services = ctx.recover_services or json.array {}
     ctx.recover_services_count = ctx.recover_services_count or 0
-    -- Aba Backups (destino S3 dos backups de dados): o formulário; os valores
-    -- reais vêm de `BackupDestinationGet` ao abrir Settings
-    -- (handlers/data_backup.luau). A chave secreta nunca volta.
-    ctx.backup_destination_endpoint = ctx.backup_destination_endpoint or ""
-    ctx.backup_destination_region = ctx.backup_destination_region
-        or "us-east-1"
-    ctx.backup_destination_bucket = ctx.backup_destination_bucket or ""
-    ctx.backup_destination_prefix = ctx.backup_destination_prefix or ""
-    if ctx.backup_destination_path_style == nil then
-        ctx.backup_destination_path_style = true
-    end
-    ctx.backup_destination_access_key = ctx.backup_destination_access_key or ""
-    ctx.backup_destination_secret_key = ctx.backup_destination_secret_key or ""
-    ctx.backup_destination_configured = ctx.backup_destination_configured
-        or false
-    ctx.backup_destination_secret_set = ctx.backup_destination_secret_set
-        or false
-    local recovery_missing = ctx.backup_destination_recovery_missing
-    ctx.backup_destination_recovery_missing = recovery_missing or false
-    ctx.backup_destination_message = ctx.backup_destination_message or ""
     ctx.service_dependencies = ctx.service_dependencies or "[]"
     ctx.service_dependency_options = ctx.service_dependency_options or "[]"
     ctx.service_dependencies_count = ctx.service_dependencies_count or 0

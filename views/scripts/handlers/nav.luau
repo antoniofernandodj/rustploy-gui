@@ -7,7 +7,6 @@ local Stream = require("stream")
 local Registry = require("registry")
 local History = require("history")
 local Settings = require("settings")
-local DataBackup = require("data_backup")
 local Recover = require("recover")
 local RecoveryKey = require("recovery_key")
 local Services = require("services")
@@ -75,7 +74,6 @@ function nav_settings(): ()
     -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
     -- carregada.
     Settings.git_provider_refresh_list()
-    DataBackup.load()
     Recover.load()
     RecoveryKey.load()
 end

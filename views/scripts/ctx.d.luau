@@ -10,11 +10,7 @@ declare ctx: {
     access_key: string,
     archive_upload_active: boolean,
     archive_upload_percent: number,
-    backup_destination_configured: boolean,
-    backup_destination_path_style: boolean,
     backup_destination_recovery_missing: boolean,
-    backup_destination_secret_key: string,
-    backup_destination_secret_set: boolean,
     compose_volume_choice: string,
     compose_volume_open: boolean,
     connected: boolean,
@@ -298,11 +294,6 @@ declare ctx: {
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     access_key_target: any,
-    backup_destination_access_key: any,
-    backup_destination_bucket: any,
-    backup_destination_endpoint: any,
-    backup_destination_prefix: any,
-    backup_destination_region: any,
     compose_volume_options: any,
     custom_routes_count: any,
     deploy_engine_active: any,
@@ -451,4 +442,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 439 chave(s) em 288 vista(s) pelo scanner da árvore.
+-- 430 chave(s) em 284 vista(s) pelo scanner da árvore.
