@@ -1836,7 +1836,6 @@ function test_databases_aba_do_projeto()
         project_databases_count = 1,
         project_shared_servers = '[{"id":"svc_pg","name":"pg-central · infra"}]',
         project_shared_servers_count = 1,
-        project_database_edit_id = "",
     })
     rende(tela)
     local textos = tela:texts()
@@ -1857,13 +1856,7 @@ function test_databases_aba_do_projeto()
     assert_eq(#tela:find_all({ text = "Edit" }), 1, "um Editar por database")
 
     assert_false(tem_trecho(tela:texts(), "EDIT DATABASE"))
-    seta(
-        tela,
-        {
-            project_database_edit_id = "mdb_1",
-            project_database_edit_name = "rdo_itemize",
-        }
-    )
+    tela:vm("ProjectDatabasesTab"):call("edit", "mdb_1")
     rende(tela)
     assert_true(tem_trecho(tela:texts(), "EDIT DATABASE rdo_itemize"))
     assert_eq(#tela:find_all({ text = "Save" }), 1)

@@ -170,7 +170,13 @@ component {
     }
 
     if @project_tab == "databases" {
-      ProjectDatabasesTab
+      ProjectDatabasesTab(
+        project_id = @selected_project_id,
+        databases = @project_databases,
+        databases_count = @project_databases_count,
+        servers = @project_shared_servers,
+        servers_count = @project_shared_servers_count,
+      )
     }
 
     if @project_tab == "services" {

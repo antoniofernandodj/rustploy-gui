@@ -3,10 +3,22 @@
 // editar, remover e "usar um banco compartilhado". Handlers em
 // scripts/handlers/project_databases.luau.
 component {
+  props {
+    prop(name = project_id, type = string)
+    prop(name = databases)
+    prop(name = databases_count)
+    prop(name = servers)
+    prop(name = servers_count)
+  }
+
+  resources {
+    viewmodel(src = "project_databases.vm.luau")
+  }
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(width = fill, spacing = 8, class = form-panel) {
       text(
-        t("project_databases.title", project_databases_count = project_databases_count),
+        t("project_databases.title", project_databases_count = @databases_count),
         class = u-label-cap
       )
 
@@ -14,24 +26,24 @@ component {
       text(
         t("databases.consumer_none"),
         class = u-muted,
-        if = @project_databases_count == 0
+        if = @databases_count == 0
       )
 
       column(class = kv-list) {
         row(
           class = kv-list__row,
-          each = @project_databases as d
+          each = @databases as d
         ) {
           button(
             "✕",
             class = env__del,
-            on_click = project_database_delete(@d.id)
+            on_click = delete(@d.id)
           )
 
           text(class = env__sep)
           button(
             class = tabs__tab,
-            on_click = project_database_show(@d.id),
+            on_click = show(@d.id),
             text = @d.name
           )
           text("← @d.server", class = [kv-list__val, kv-list__val--compact])
@@ -39,29 +51,29 @@ component {
           button(
             t("databases.edit"),
             class = [btn, btn--ghost, btn--xs],
-            on_click = project_database_edit(@d.id)
+            on_click = edit(@d.id)
           )
         }
       }
 
-      row(class = kv-list__row, if = @project_database_url != "") {
+      row(class = kv-list__row, if = @url != "") {
         text(t("databases.url"), class = kv-list__key)
         text(
-          "@project_database_url_short",
+          "@url_short",
           class = [kv-list__val, kv-list__val--compact]
         )
 
         button(
           t("common.copy"),
           class = [btn, btn--ghost, btn--xs],
-          on_click = copy_ctx("project_database_url")
+          on_click = copy_url()
         )
       }
 
       // ── Edição ───────────────────────────────────────────────────────
-      column(width = fill, spacing = 8, if = @project_database_edit_id != "") {
+      column(width = fill, spacing = 8, if = @edit_id != "") {
         text(
-          t("databases.edit_title", name = project_database_edit_name),
+          t("databases.edit_title", name = @edit_name),
           class = u-label-cap
         )
 
@@ -69,31 +81,29 @@ component {
 
         input(
           class = field__input,
-          ::value = @project_database_edit_env,
+          ::value = @edit_env,
           :placeholder = t("databases.env_var"),
         )
 
         input(
           class = field__input,
-          ::value = @project_database_edit_limit,
+          ::value = @edit_limit,
           :placeholder = t("databases.connection_limit_optional_does_not"),
         )
 
         input(
           class = field__input,
-          ::value = @project_database_edit_timeout,
+          ::value = @edit_timeout,
           :placeholder = t("databases.query_timeout_in_ms_optional"),
         )
 
         toggle(
-          ::checked = @project_database_edit_overwrite,
-          on_toggle = field("project_database_edit_overwrite"),
+          ::checked = @edit_overwrite,
           :label = t("databases.overwrite_the_env_var_if"),
         )
 
         toggle(
-          ::checked = @project_database_edit_skip_env,
-          on_toggle = field("project_database_edit_skip_env"),
+          ::checked = @edit_skip_env,
           :label = t("databases.record_only"),
         )
 
@@ -101,13 +111,13 @@ component {
           button(
             t("common.save"),
             class = [btn, btn--primary],
-            on_click = project_database_edit_save()
+            on_click = save_edit()
           )
 
           button(
             t("common.cancel"),
             class = [btn, btn--ghost],
-            on_click = project_database_edit_cancel()
+            on_click = cancel_edit()
           )
         }
       }
@@ -117,16 +127,16 @@ component {
       text(
         t("project_databases.no_servers"),
         class = u-muted,
-        if = @project_shared_servers_count == 0
+        if = @servers_count == 0
       )
 
-      column(width = fill, spacing = 8, if = @project_shared_servers_count != 0) {
+      column(width = fill, spacing = 8, if = @servers_count != 0) {
         text(t("databases.use_hint"), class = u-muted)
 
         select(
           class = form-select,
-          ::options = @project_shared_servers,
-          ::value = @project_form_database_server,
+          ::options = @servers,
+          ::value = @server,
           :placeholder = t("databases.shared_server"),
           label_field = name,
           value_field = id,
@@ -134,37 +144,35 @@ component {
 
         input(
           class = field__input,
-          ::value = @project_form_database_name,
+          ::value = @name,
           :placeholder = t("databases.name_a_z_0_9"),
         )
 
         input(
           class = field__input,
-          ::value = @project_form_database_env,
+          ::value = @env,
           :placeholder = t("databases.env_var_default_database_url"),
         )
 
         input(
           class = field__input,
-          ::value = @project_form_database_limit,
+          ::value = @limit,
           :placeholder = t("databases.connection_limit_optional_does_not"),
         )
 
         input(
           class = field__input,
-          ::value = @project_form_database_timeout,
+          ::value = @timeout,
           :placeholder = t("databases.query_timeout_in_ms_optional"),
         )
 
         toggle(
-          ::checked = @project_form_database_overwrite,
-          on_toggle = field("project_form_database_overwrite"),
+          ::checked = @overwrite,
           :label = t("databases.overwrite_the_env_var_if"),
         )
 
         toggle(
-          ::checked = @project_form_database_skip_env,
-          on_toggle = field("project_form_database_skip_env"),
+          ::checked = @skip_env,
           :label = t("databases.do_not_touch_env_vars"),
         )
 
@@ -172,7 +180,7 @@ component {
           button(
             t("databases.use_button"),
             class = [btn, btn--primary],
-            on_click = project_database_use()
+            on_click = use()
           )
         }
       }
