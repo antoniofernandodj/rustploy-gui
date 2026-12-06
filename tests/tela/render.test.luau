@@ -1279,7 +1279,6 @@ function test_servico_advanced_dependencias()
             servicos
         ),
         service_dependencies_count = 1,
-        service_form_autostart = true,
     })
     local textos = tela:texts()
     assert_true(tem_trecho(textos, "db"), "dependência atual ausente")

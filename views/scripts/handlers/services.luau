@@ -16,6 +16,7 @@ local ServiceBackup = require("service_backup")
 local ServiceDescription = require("service_description")
 local ServiceSpec = require("../models/service_spec")
 local Healthcheck = require("../models/healthcheck")
+local ServiceRuntime = require("../models/service_runtime")
 
 -- `open_service` (logo abaixo) chama estas três antes de elas serem definidas
 -- (mais adiante no arquivo), e o Luau só conhece um campo de `M` depois do
@@ -425,8 +426,7 @@ function M.fetch_service_detail(service_id: string): ()
         or ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
-    ctx.service_form_replicas = tostring(spec.replicas)
-    ctx.service_form_run_command = spec.run_command or ""
+    ctx.service_runtime_form = json.encode(ServiceRuntime.form(spec))
     ctx.service_form_pre_deploy_check_add_job_id = ""
     ctx.service_form_repo_url = source_fields.repo_url
     ctx.service_form_branch = source_fields.branch
@@ -472,10 +472,6 @@ function M.fetch_service_detail(service_id: string): ()
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
     -- os candidatos vêm de todos os projetos (snapshot), não só deste.
     M.refresh_links(spec, service_id)
-    ctx.service_form_autostart = (spec.autostart ~= false) and true or false
-    ctx.service_form_registry_auto_deploy = (spec.registry_auto_deploy == true)
-            and true
-        or false
 
     -- Toggle "aquecer depois da limpeza" (aba Advanced). A lista é do daemon
     -- (Command::WarmAfterCleanupTargets); o toggle grava na hora, em
@@ -1198,21 +1194,6 @@ end
 
 function compose_cancel(): ()
     ctx.service_compose = ctx.service_compose_original or ""
-end
-
-function advanced_save(): ()
-    with_spec(function(spec: any): ()
-        local replicas = tonumber(Helpers.trim(ctx.service_form_replicas)) or 1
-        if replicas < 1 then
-            replicas = 1
-        end
-        spec.replicas = math.floor(replicas)
-        local run_command = Helpers.trim(ctx.service_form_run_command)
-        spec.run_command = (run_command ~= "") and run_command or nil
-        spec.autostart = Helpers.is_true(ctx.service_form_autostart)
-        spec.registry_auto_deploy =
-            Helpers.is_true(ctx.service_form_registry_auto_deploy)
-    end)
 end
 
 -- ── Vínculos ────────────────────────────────────────────────────────────────

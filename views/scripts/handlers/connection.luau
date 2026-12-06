@@ -272,9 +272,6 @@ function init(): ()
     end
     ctx.log_selected_count = ctx.log_selected_count or 0
     ctx.log_selected_label = ctx.log_selected_label or ""
-    if ctx.service_form_autostart == nil then
-        ctx.service_form_autostart = true
-    end
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings.luau::warm_targets_publish).
     ctx.warm_targets = ctx.warm_targets or "[]"
@@ -290,8 +287,6 @@ function init(): ()
     if ctx.service_warm_choice_locked == nil then
         ctx.service_warm_choice_locked = true
     end
-    local registry_auto_deploy = ctx.service_form_registry_auto_deploy
-    ctx.service_form_registry_auto_deploy = registry_auto_deploy or false
     ctx.project_service_options = ctx.project_service_options or "[]"
     ctx.move_target_service_id = ctx.move_target_service_id or ""
     ctx.state_git_form_mode = ctx.state_git_form_mode or "off"

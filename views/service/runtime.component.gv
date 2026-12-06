@@ -1,0 +1,98 @@
+// O formulário de execução da aba Avançado: réplicas, comando de execução,
+// autostart e auto-deploy pelo registry. Os campos são do ViewModel
+// (runtime.vm.luau); o resto da aba continua em advanced.component.gv.
+component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = saved)
+    prop(name = source_kind, default = "")
+    prop(name = run_args, default = "")
+    prop(name = warm_present, default = false)
+    prop(name = warm_checked, default = false)
+    prop(name = warm_locked, default = true)
+    prop(name = warm_locked_reason, default = "")
+    prop(name = action_message, default = "")
+  }
+
+  resources {
+    viewmodel(src = "runtime.vm.luau")
+  }
+
+  form(
+    name = runtime,
+    on_submit = save(),
+    class = form-panel
+  ) {
+    field(:label = t("advanced.replicas"), label_class = u-label-cap) {
+      spinbox(
+        field_class = field__spin,
+        ::value = @replicas,
+        min = 1,
+        max = 20,
+        width = 90,
+        placeholder = 1,
+      )
+    }
+
+    field(
+      :label = t("advanced.run_command"),
+      label_class = u-label-cap
+    ) {
+      input(
+        class = field__input,
+        ::value = @run_command,
+        :placeholder = t("advanced.image_default"),
+      )
+    }
+
+    text(
+      t("advanced.current_run_args", service_run_args = @run_args),
+      class = u-muted
+    )
+
+    toggle(
+      ::checked = @autostart,
+      :label = t("advanced.autostart"),
+    )
+
+    text(t("advanced.autostart_hint"), class = u-muted)
+
+    if @warm_present {
+      toggle(
+        ::checked = @warm_checked,
+        on_toggle = service_warm_after_cleanup_toggle(),
+        :label = t("advanced.warm_after_cleanup"),
+        disabled = @warm_locked,
+      )
+
+      text(
+        t("advanced.warm_after_cleanup_hint"),
+        class = u-muted,
+        if = !@warm_locked,
+      )
+      text(
+        "@warm_locked_reason",
+        class = u-muted,
+        if = @warm_locked,
+      )
+    }
+
+    if @source_kind == "Registry" {
+      toggle(
+        ::checked = @registry_auto_deploy,
+        :label = t("advanced.registry_auto_deploy"),
+      )
+
+      text(t("advanced.registry_auto_deploy_hint"), class = u-muted)
+    }
+
+    row(class = env__add) {
+      button(
+        t("common.save_2"),
+        class = [btn, btn--primary],
+        type = submit
+      )
+      text("@action_message", class = u-muted)
+    }
+  }
+}

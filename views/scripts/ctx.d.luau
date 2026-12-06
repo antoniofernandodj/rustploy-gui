@@ -215,7 +215,6 @@ declare ctx: {
     service_error: string,
     service_form_accept_links: boolean,
     service_form_archive_path: string,
-    service_form_autostart: boolean,
     service_form_consumer_add_id: string,
     service_form_dependency_add_id: string,
     service_form_link_add_id: string,
@@ -394,10 +393,7 @@ declare ctx: {
     service_form_migration_database: any,
     service_form_migration_destination: any,
     service_form_migration_env: any,
-    service_form_registry_auto_deploy: any,
-    service_form_replicas: any,
     service_form_repo_url: any,
-    service_form_run_command: any,
     service_form_shared_database_env: any,
     service_form_shared_database_limit: any,
     service_form_shared_database_project: any,
@@ -412,7 +408,6 @@ declare ctx: {
     service_volume_count: any,
     service_volume_options: any,
     service_volumes_supported: any,
-    service_warm_after_cleanup: any,
     service_warm_reason: any,
     service_warm_visible: any,
     service_webhook_supported: any,
@@ -426,4 +421,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 414 chave(s) em 269 vista(s) pelo scanner da árvore.
+-- 409 chave(s) em 268 vista(s) pelo scanner da árvore.
