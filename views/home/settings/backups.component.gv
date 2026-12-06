@@ -4,9 +4,7 @@
 // "Backups"): mude os dois juntos. A chave secreta nunca volta do daemon: o
 // campo fica vazio e, vazio, mantém a que já está gravada.
 component {
-  resources {
-    viewmodel(src = "backups.vm.luau")
-  }
+  viewmodel(src = "backups.vm.luau")
 
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-stack) {

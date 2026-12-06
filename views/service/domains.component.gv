@@ -13,7 +13,6 @@ component {
   }
 
   resources {
-    viewmodel(src = "domains.vm.luau")
 
     component(name = SemDominios) {
       text(t("domains.no_domain_configured"), class = u-muted)
@@ -22,6 +21,8 @@ component {
       text(t("domains.no_tcp_port"), class = u-muted)
     }
   }
+
+  viewmodel(src = "domains.vm.luau")
 
   // A aba inteira rola (como a Avançado): os dois painéis juntos passam da
   // altura da janela.

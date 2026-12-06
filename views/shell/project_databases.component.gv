@@ -11,9 +11,7 @@ component {
     prop(name = servers_count)
   }
 
-  resources {
-    viewmodel(src = "project_databases.vm.luau")
-  }
+  viewmodel(src = "project_databases.vm.luau")
 
   scrollable(direction = vertical, class = u-fill-all) {
     column(width = fill, spacing = 8, class = form-panel) {

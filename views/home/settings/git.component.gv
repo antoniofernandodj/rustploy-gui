@@ -8,11 +8,12 @@ component {
   }
 
   resources {
-    viewmodel(src = "git.vm.luau")
     component(name = SemContasGit) {
       text(t("settings_git.no_git_account_connected_yet"), class = u-muted)
     }
   }
+
+  viewmodel(src = "git.vm.luau")
 
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-panel) {

@@ -8,9 +8,7 @@ component {
     prop(name = secret_options)
   }
 
-  resources {
-    viewmodel(src = "env_row.vm.luau")
-  }
+  viewmodel(src = "env_row.vm.luau")
 
   row(class = env__edit) {
     input(
