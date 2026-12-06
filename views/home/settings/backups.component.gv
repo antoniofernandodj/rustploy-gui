@@ -97,7 +97,7 @@ component {
           input(
             placeholder = "",
             class = field__input,
-            ::value = @access_key,
+            ::value = @s3_access_key,
           )
         }
 

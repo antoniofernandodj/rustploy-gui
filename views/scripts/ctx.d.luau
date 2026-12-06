@@ -234,10 +234,6 @@ declare ctx: {
     service_secret_new_name: string,
     service_secret_new_value: string,
     service_shared_databases_count: number,
-    service_volume_form_existing: string,
-    service_volume_form_name: string,
-    service_volume_form_read_only: boolean,
-    service_volume_form_target: string,
     service_warm_choice_locked: boolean,
     service_webhook_url: string,
     service_webhook_url_short: string,
@@ -406,7 +402,6 @@ declare ctx: {
     service_shared: any,
     service_shared_database_projects: any,
     service_volume_count: any,
-    service_volume_options: any,
     service_volumes_supported: any,
     service_warm_reason: any,
     service_warm_visible: any,
@@ -421,4 +416,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 409 chave(s) em 268 vista(s) pelo scanner da árvore.
+-- 404 chave(s) em 264 vista(s) pelo scanner da árvore.

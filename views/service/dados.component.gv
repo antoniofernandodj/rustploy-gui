@@ -1,5 +1,13 @@
 // Dados do serviço: exportar/importar os volumes (ou o dump do banco)
 component {
+  resources {
+    link(
+      rel = import,
+      href = "volume_attach.component.gv",
+      as = VolumeAttachForm
+    )
+  }
+
   scrollable(
     direction = vertical,
     class = u-fill-all,
@@ -38,38 +46,10 @@ component {
               )
             }
           }
-          row(class = route-editor__row) {
-            select(
-              class = form-select,
-              ::options = @service_volume_options,
-              ::value = @service_volume_form_existing,
-              :placeholder = t("dados.existing_volume"),
-              label_field = label,
-              value_field = name,
-            )
-            input(
-              ::value = @service_volume_form_name,
-              :placeholder = t("dados.or_a_new_name"),
-              class = form-input,
-            )
-          }
-          row(class = route-editor__row) {
-            input(
-              ::value = @service_volume_form_target,
-              :placeholder = t("dados.path_in_the_container"),
-              class = form-input,
-            )
-            checkbox(
-              ::checked = @service_volume_form_read_only,
-              on_toggle = field("service_volume_form_read_only"),
-              :label = t("dados.read_only"),
-            )
-            button(
-              t("dados.mount"),
-              class = [btn, btn--primary, btn--sm],
-              on_click = service_volume_attach()
-            )
-          }
+          VolumeAttachForm(
+            service_id = @selected_service,
+            options = @service_volume_options,
+          )
           text(t("dados.applies_on_next_deploy"), class = u-muted)
         }
       }

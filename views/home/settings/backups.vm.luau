@@ -16,7 +16,7 @@ local function form(vm: any): any
         bucket = vm.bucket,
         prefix = vm.prefix,
         path_style = vm.path_style,
-        access_key = vm.access_key,
+        access_key = vm.s3_access_key,
         secret_key = vm.secret_key,
     }
 end
@@ -33,7 +33,7 @@ local function apply_view(vm: any, view: any)
         vm.bucket = view.bucket or ""
         vm.prefix = view.prefix or ""
         vm.path_style = view.path_style == true
-        vm.access_key = view.access_key or ""
+        vm.s3_access_key = view.access_key or ""
     end
 end
 
@@ -49,7 +49,7 @@ return viewmodel {
         bucket = "",
         prefix = "",
         path_style = true,
-        access_key = "",
+        s3_access_key = "",
         secret_key = "",
         configured = false,
         secret_set = false,

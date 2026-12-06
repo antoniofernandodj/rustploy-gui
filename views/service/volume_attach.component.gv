@@ -1,0 +1,46 @@
+// O formulário "montar volume" da aba Data: um volume existente (ou um nome
+// novo), o caminho no container e só-leitura. Os campos são do ViewModel.
+component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = options)
+  }
+
+  resources {
+    viewmodel(src = "volume_attach.vm.luau")
+  }
+
+  column(spacing = 8, width = fill) {
+    row(class = route-editor__row) {
+      select(
+        class = form-select,
+        ::options = @options,
+        ::value = @existing,
+        :placeholder = t("dados.existing_volume"),
+        label_field = label,
+        value_field = name,
+      )
+      input(
+        ::value = @name,
+        :placeholder = t("dados.or_a_new_name"),
+        class = form-input,
+      )
+    }
+    row(class = route-editor__row) {
+      input(
+        ::value = @target,
+        :placeholder = t("dados.path_in_the_container"),
+        class = form-input,
+      )
+      checkbox(
+        ::checked = @read_only,
+        :label = t("dados.read_only"),
+      )
+      button(
+        t("dados.mount"),
+        class = [btn, btn--primary, btn--sm],
+        on_click = attach()
+      )
+    }
+  }
+}

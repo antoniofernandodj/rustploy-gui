@@ -2630,62 +2630,6 @@ function M.publish_volumes(service_record: any): ()
         return left.name < right.name
     end)
     ctx.service_volume_options = json.array(options)
-    ctx.service_volume_form_existing = ctx.service_volume_form_existing or ""
-    ctx.service_volume_form_name = ctx.service_volume_form_name or ""
-    ctx.service_volume_form_target = ctx.service_volume_form_target or ""
-    ctx.service_volume_form_read_only = ctx.service_volume_form_read_only
-        or false
-end
-
-function service_volume_attach(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local trim = function(text: any): string
-        return (tostring(text or "")):match("^%s*(.-)%s*$") or ""
-    end
-    local source = trim(ctx.service_volume_form_name)
-    if source == "" then
-        source = trim(ctx.service_volume_form_existing)
-    end
-    local target = trim(ctx.service_volume_form_target)
-    if source == "" or target == "" then
-        toast {
-            message = i18n.tr(
-                "Escolha um volume (ou digite um nome) e o caminho no container."
-            ),
-            kind = "error",
-        }
-        return
-    end
-    local attach_ok, attach_response = api:rpc_checked {
-        ServiceVolumeAttach = {
-            service_id = ctx.selected_service,
-            volume = {
-                host_path = source,
-                container_path = target,
-                read_only = Helpers.is_true(ctx.service_volume_form_read_only),
-            },
-        },
-    }
-    if attach_ok then
-        toast {
-            message = string.format(
-                i18n.tr("%s montado em %s: vale no próximo deploy"),
-                source,
-                target
-            ),
-            kind = "success",
-        }
-        ctx.service_volume_form_existing = ""
-        ctx.service_volume_form_name = ""
-        ctx.service_volume_form_target = ""
-        ctx.service_volume_form_read_only = false
-    else
-        toast { message = tostring(attach_response), kind = "error" }
-    end
-    M.fetch_service_detail(ctx.selected_service)
 end
 
 function service_volume_detach(index_text: string): ()
