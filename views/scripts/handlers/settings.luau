@@ -12,67 +12,6 @@ local M = {}
 
 -- ── Settings (Web Server) ────────────────────────────────────────────────
 
--- Órfão desde que a aba virou <tabbar>: a barra grava `settings_tab` sozinha.
--- function settings_tab(t: string): ()
---     ctx.settings_tab = t
--- end
-
-function settings_save(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local email = Helpers.trim(ctx.server_settings_email)
-    local registry_domain = Helpers.trim(ctx.server_settings_registry_domain)
-    ctx.settings_message = i18n.tr("salvando…")
-    local set_daemon_settings_ok, set_daemon_settings_response =
-        api:rpc_checked {
-            SetDaemonSettings = {
-                acme_email = (email ~= "" and email or nil),
-                registry_domain = (
-                    registry_domain ~= "" and registry_domain or nil
-                ),
-            },
-        }
-    ctx.settings_message = set_daemon_settings_ok
-            and i18n.tr("configurações salvas")
-        or ("erro: " .. set_daemon_settings_response)
-    if set_daemon_settings_ok then
-        toast {
-            message = tostring(i18n.tr("Configurações salvas")),
-            kind = "success",
-        }
-    else
-        toast {
-            message = tostring(set_daemon_settings_response),
-            kind = "error",
-        }
-    end
-end
-
--- ── Settings → Git (provedores Gitea / GitHub) ───────────────────────────
-
--- Órfão desde que a aba virou <tabbar>: a barra grava `git_provider_mode`
--- sozinha. function git_provider_mode(m: string): ()
---     ctx.git_provider_mode = m
--- end
-
--- Alterna o tipo de provedor (gitea | github) e recomputa a redirect URI, que
--- tem path por provedor (/oauth/gitea/callback vs /oauth/github/callback).
-function git_provider_kind(selected_kind: string): ()
-    local kind = (selected_kind == "github") and "github" or "gitea"
-    ctx.git_provider_kind = kind
-    ctx.git_provider_redirect =
-        Helpers.oauth_redirect_uri(ctx.server_settings_public_base, kind)
-    -- GitHub conecta ao github.com por padrão; Base URL só p/ Enterprise.
-    if kind == "github" and Helpers.trim(ctx.git_provider_base_url) == "" then
-        ctx.git_provider_name = (
-            Helpers.trim(ctx.git_provider_name) == "" and "GitHub"
-            or ctx.git_provider_name
-        )
-    end
-end
-
 local function git_provider_refresh_list(): ()
     local api = State.api
     if not api then
@@ -89,113 +28,6 @@ end
 
 -- Exposta para o nav: abrir Settings carrega a lista sem depender da aba Git.
 M.git_provider_refresh_list = git_provider_refresh_list
-
-function git_provider_refresh(): ()
-    if not State.api then
-        return
-    end
-    git_provider_refresh_list()
-end
-
-function git_provider_connect(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    ctx.git_provider_oauth_url = ""
-    local is_github = (ctx.git_provider_kind or "gitea") == "github"
-    local kind_wire = is_github and "Github" or "Gitea"
-    local label = is_github and "GitHub" or "Gitea"
-    local base = Helpers.trim(ctx.git_provider_base_url)
-    -- GitHub conecta ao github.com por padrão; a Base URL só é preenchida para
-    -- GitHub Enterprise Server. Gitea sempre exige a Base URL.
-    if base == "" then
-        if is_github then
-            base = "https://github.com"
-        else
-            ctx.git_provider_message = i18n.tr("informe a Base URL do Gitea")
-            return
-        end
-    end
-    local name = Helpers.trim(ctx.git_provider_name)
-    if name == "" then
-        name = label
-    end
-    local is_oauth = (ctx.git_provider_mode or "oauth") ~= "pat"
-    local provider_command: any
-    if is_oauth then
-        local client_id = Helpers.trim(ctx.git_provider_client_id)
-        local client_secret = ctx.git_provider_client_secret or ""
-        if client_id == "" or Helpers.trim(client_secret) == "" then
-            ctx.git_provider_message =
-                i18n.tr("Client ID e Client Secret são obrigatórios")
-            return
-        end
-        provider_command = {
-            GitProviderCreate = {
-                kind = kind_wire,
-                name = name,
-                base_url = base,
-                auth_mode = "OAuth",
-                oauth_client_id = client_id,
-                oauth_client_secret = client_secret,
-                pat = nil,
-            },
-        }
-    else
-        local personal_access_token = ctx.git_provider_personal_access_token
-            or ""
-        if Helpers.trim(personal_access_token) == "" then
-            ctx.git_provider_message =
-                i18n.tr("informe o Personal Access Token")
-            return
-        end
-        provider_command = {
-            GitProviderCreate = {
-                kind = kind_wire,
-                name = name,
-                base_url = base,
-                auth_mode = "Pat",
-                oauth_client_id = nil,
-                oauth_client_secret = nil,
-                pat = personal_access_token,
-            },
-        }
-    end
-    ctx.git_provider_message = i18n.tr("conectando…")
-    local rpc_ok, rpc_response = api:rpc(provider_command)
-    if not rpc_ok or not rpc_response.GitProviderInfo then
-        ctx.git_provider_message = i18n.tr("erro: ")
-            .. (rpc_ok and i18n.tr("resposta inesperada") or rpc_response)
-        return
-    end
-    local provider_id = rpc_response.GitProviderInfo.id
-    if is_oauth then
-        -- OAuth precisa de round-trip no navegador. O Luau não abre o browser;
-        -- surface a URL para o usuário abrir (built-in open:<chave> no
-        -- template) e depois clicar em "Atualizar lista".
-        local git_o_auth_start_ok, git_o_auth_start_response =
-            api:rpc { GitOAuthStart = { provider_id = provider_id } }
-        if git_o_auth_start_ok and git_o_auth_start_response.OAuthUrl then
-            ctx.git_provider_oauth_url = git_o_auth_start_response.OAuthUrl
-            ctx.git_provider_message = i18n.tr("abra para autorizar: ")
-                .. git_o_auth_start_response.OAuthUrl
-        else
-            ctx.git_provider_message =
-                i18n.tr("provider criado; inicie o OAuth manualmente")
-        end
-    else
-        ctx.git_provider_message = i18n.tr("conta ")
-            .. label
-            .. i18n.tr(" conectada ✓")
-    end
-    ctx.git_provider_name = ""
-    ctx.git_provider_base_url = ""
-    ctx.git_provider_client_id = ""
-    ctx.git_provider_client_secret = ""
-    ctx.git_provider_personal_access_token = ""
-    git_provider_refresh_list()
-end
 
 -- Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do
 -- snapshot. Sem a conta o próximo deploy deles falha no clone. O daemon também
@@ -272,15 +104,12 @@ function git_provider_delete(provider_id: string): ()
         api:rpc_checked {
             GitProviderDelete = { id = provider_id, force = #users > 0 },
         }
-    ctx.git_provider_message = git_provider_delete_ok
-            and i18n.tr("provider removido")
-        or ("erro: " .. git_provider_delete_response)
-    if not git_provider_delete_ok then
-        toast {
-            message = tostring(git_provider_delete_response),
-            kind = "error",
-        }
-    end
+    toast {
+        message = if git_provider_delete_ok
+            then i18n.tr("provider removido")
+            else tostring(git_provider_delete_response),
+        kind = if git_provider_delete_ok then "success" else "error",
+    }
     git_provider_refresh_list()
 end
 

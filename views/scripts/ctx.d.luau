@@ -68,15 +68,7 @@ declare ctx: {
     export_message: string,
     export_values: boolean,
     export_yaml: string,
-    git_provider_base_url: string,
-    git_provider_client_id: string,
-    git_provider_client_secret: string,
-    git_provider_kind: string,
-    git_provider_mode: string,
     git_provider_modes: { [any]: any },
-    git_provider_name: string,
-    git_provider_oauth_url: string,
-    git_provider_personal_access_token: string,
     gitea_busy: boolean,
     gitea_repo: string,
     healthcheck_kinds: { [any]: any },
@@ -347,8 +339,6 @@ declare ctx: {
     error_project_env_new_key: any,
     error_project_secret_new_name: any,
     error_project_secret_new_value: any,
-    git_provider_message: any,
-    git_provider_redirect: any,
     gitea_branches: any,
     gitea_message: any,
     gitea_providers: any,
@@ -467,4 +457,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 455 chave(s) em 296 vista(s) pelo scanner da árvore.
+-- 445 chave(s) em 288 vista(s) pelo scanner da árvore.

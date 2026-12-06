@@ -494,7 +494,6 @@ local function load_settings(): ()
         ctx.server_settings_email = daemon_settings.acme_email or ""
         ctx.server_settings_registry_domain = daemon_settings.registry_domain
             or ""
-        ctx.git_provider_redirect = Helpers.oauth_redirect_uri(base)
     end
     -- O token de conexão deste servidor, para Settings → Web Server → copiar.
     -- Montado aqui (já temos url + token da sessão) em vez de pedida ao

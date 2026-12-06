@@ -72,13 +72,6 @@ end
 function nav_settings(): ()
     goto_view("settings")
     ctx.settings_tab = "web"
-    -- Defaults do form de conexão Git (destaca a aba certa e o método OAuth).
-    if (ctx.git_provider_kind or "") == "" then
-        ctx.git_provider_kind = "gitea"
-    end
-    if (ctx.git_provider_mode or "") == "" then
-        ctx.git_provider_mode = "oauth"
-    end
     -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
     -- carregada.
     Settings.git_provider_refresh_list()

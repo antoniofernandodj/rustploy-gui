@@ -66,22 +66,12 @@ function test_visoes__o_ingress_abre_na_aba_de_dominios()
     assert_eq(outra:get("ingress_tab"), "custom")
 end
 
---- as configurações abrem na aba web e semeiam o provedor Git sem pisar no
---- escolhido
-function test_visoes__as_configuracoes_abrem_na_aba_web_e_semeiam_o_provedor()
+--- as configurações abrem na aba web
+function test_visoes__as_configuracoes_abrem_na_aba_web()
     local tela = nova()
     tela:call("nav_settings")
     assert_eq(tela:get("view"), "settings")
     assert_eq(tela:get("settings_tab"), "web")
-    assert_eq(tela:get("git_provider_kind"), "gitea")
-    assert_eq(tela:get("git_provider_mode"), "oauth")
-
-    local escolhido = nova()
-    escolhido:set("git_provider_kind", "github")
-    escolhido:set("git_provider_mode", "pat")
-    escolhido:call("nav_settings")
-    assert_eq(escolhido:get("git_provider_kind"), "github")
-    assert_eq(escolhido:get("git_provider_mode"), "pat")
 end
 
 --- nav genérico vai para a visão pedida e ignora valor vazio
