@@ -436,16 +436,8 @@ function M.fetch_service_detail(service_id: string): ()
         end
     end
     -- Campos editáveis.
-    ctx.service_form_domain = ""
-    ctx.service_form_port = ""
-    ctx.service_form_tls = false
     ctx.service_form_host_port = spec.host_port and tostring(spec.host_port)
         or ""
-    ctx.service_form_tcp_host_port = ""
-    ctx.service_form_tcp_container_port = ""
-    ctx.service_form_tcp_label = ""
-    ctx.service_form_tcp_tls = false
-    ctx.error_service_form_tcp = ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
     ctx.service_form_healthcheck_kind = healthcheck_kind
@@ -576,11 +568,14 @@ end
 
 -- `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o
 -- fetch do detalhe.
-local function with_spec(mutate: (spec: any) -> (), quiet: boolean?): ()
+local function with_spec(
+    mutate: (spec: any) -> (),
+    quiet: boolean?
+): boolean
     local service_id = ctx.selected_service
     local api = State.api
     if not api or service_id == "" then
-        return
+        return false
     end
     local ok, message, load_failed =
         ServiceSpec.update(api, service_id, mutate)
@@ -600,7 +595,11 @@ local function with_spec(mutate: (spec: any) -> (), quiet: boolean?): ()
         ctx.service_action_message = i18n.tr("erro: ") .. (message or "")
         toast { message = tostring(message), kind = "error" }
     end
+    return ok
 end
+
+-- O mesmo, para os comandos de ViewModel (service/domains.vm.luau).
+M.save_spec = with_spec
 
 -- ── Servidor de banco compartilhado (aba Databases) ─────────────────────────
 -- Ver docs/arquivo/plano-banco-compartilhado.md. O daemon cria database + usuário,
@@ -1166,40 +1165,6 @@ function save_service_name(): ()
     end)
 end
 
-function domain_add(): ()
-    local route, problem = ServiceSpec.domain_route(
-        ctx.service_form_domain or "",
-        ctx.service_form_port or "",
-        Helpers.is_true(ctx.service_form_tls)
-    )
-    if not route then
-        ctx.error_service_form_domain = problem
-        return
-    end
-    ctx.error_service_form_domain = ""
-    with_spec(function(spec: any): ()
-        ServiceSpec.put_domain(spec, route)
-    end)
-end
-
-function domain_delete(domain: string): ()
-    if
-        not confirm {
-            title = string.format(i18n.tr("Remover o domínio %s?"), domain),
-            message = i18n.tr(
-                "O domínio deixa de apontar para este serviço agora."
-            ),
-            confirm_label = i18n.tr("Remover"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    with_spec(function(spec: any): ()
-        ServiceSpec.remove_domain(spec, domain)
-    end)
-end
-
 -- TODO(portas-tcp): substituídos pela lista de portas
 -- (tcp_port_add/tcp_port_delete), 2026-11. Mantidos comentados: editavam o
 -- `host_port` único, que agora é só espelho. function domain_hostport_save():
@@ -1215,97 +1180,8 @@ end
 --     end)
 -- end
 
--- ── Portas TCP do host (o formato está em models/service_spec.luau) ─────────
-
-function tcp_port_add(): ()
-    local route, problem = ServiceSpec.tcp_route(
-        ctx.service_form_tcp_host_port or "",
-        ctx.service_form_tcp_container_port or "",
-        ctx.service_form_tcp_label or "",
-        Helpers.is_true(ctx.service_form_tcp_tls)
-    )
-    if not route then
-        ctx.error_service_form_tcp = problem
-        return
-    end
-    ctx.error_service_form_tcp = ""
-    with_spec(function(spec: any): ()
-        ServiceSpec.put_tcp_port(spec, route)
-    end)
-    ctx.service_form_tcp_host_port = ""
-    ctx.service_form_tcp_container_port = ""
-    ctx.service_form_tcp_label = ""
-    ctx.service_form_tcp_tls = false
-end
-
--- Liga/desliga o HTTPS de uma porta (docs/plano-porta-tcp-com-https.md). Pede
--- confirmação: quem usa a porta no outro modo deixa de conseguir conectar.
-function tcp_port_tls_toggle(host_port: string): ()
-    local target = tonumber(host_port)
-    -- O estado atual sai das linhas que a tela mostra (format.tcp_ports_json).
-    local current = false
-    local ok_rows, rows = pcall(json.decode, ctx.service_tcp_ports or "[]")
-    for _, row in ipairs(ok_rows and rows or {}) do
-        if row.host_port == host_port then
-            current = row.tls == true
-        end
-    end
-    local enabling = not current
-    local title = enabling
-            and string.format(i18n.tr("Ligar HTTPS na porta %s?"), host_port)
-        or string.format(i18n.tr("Desligar HTTPS na porta %s?"), host_port)
-    local message = enabling
-            and i18n.tr(
-                "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir."
-            )
-        or i18n.tr(
-            "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir."
-        )
-    if
-        not confirm {
-            title = title,
-            message = message,
-            confirm_label = enabling and i18n.tr("Ligar HTTPS")
-                or i18n.tr("Desligar HTTPS"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    with_spec(function(spec: any): ()
-        ServiceSpec.set_tcp_port_tls(spec, target, enabling)
-    end)
-end
-
-function tcp_port_delete(host_port: string): ()
-    if
-        not confirm {
-            title = string.format(
-                i18n.tr("Remover a porta TCP %s?"),
-                host_port
-            ),
-            message = i18n.tr(
-                "A porta do host deixa de encaminhar para este serviço agora."
-            ),
-            confirm_label = i18n.tr("Remover"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    local target = tonumber(host_port)
-    with_spec(function(spec: any): ()
-        ServiceSpec.remove_tcp_port(spec, target)
-    end)
-end
-
--- Rótulo de cada sugestão, por porta, para o tcp_port_pick preencher junto.
-local suggestion_labels: { [string]: string } = {}
-
--- "Sugerir portas": pergunta ao daemon quais portas o container provavelmente
--- tem (o que ele escuta, o que a imagem e o compose declaram, e a tabela do
--- produto).
-function tcp_port_suggest(): ()
+-- Sugestões de porta do container, para a aba Domains.
+function M.suggest_ports(): ()
     local api = State.api
     local service_id = ctx.selected_service
     if not api or not service_id or service_id == "" then
@@ -1323,10 +1199,6 @@ function tcp_port_suggest(): ()
         return
     end
     local suggestions = response.ServicePortSuggestions
-    suggestion_labels = {}
-    for _, suggestion in ipairs(suggestions) do
-        suggestion_labels[tostring(suggestion.port)] = suggestion.label or ""
-    end
     ctx.service_port_suggestions = format.port_suggestions_json(suggestions)
     ctx.service_port_suggestions_count = #suggestions
     if #suggestions == 0 then
@@ -1336,16 +1208,6 @@ function tcp_port_suggest(): ()
             ),
             kind = "info",
         }
-    end
-end
-
--- Clicar numa sugestão preenche a porta do container (e o rótulo, se a porta
--- tem nome).
-function tcp_port_pick(port: string): ()
-    ctx.service_form_tcp_container_port = port
-    local label = suggestion_labels[port]
-    if label and label ~= "" then
-        ctx.service_form_tcp_label = label
     end
 end
 

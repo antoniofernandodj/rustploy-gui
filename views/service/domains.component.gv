@@ -1,7 +1,20 @@
 // Domains (editável): lista de rotas HTTP (domínio → porta de container,
 // TLS por rota), mais o form de adição e a lista de portas TCP do host.
 component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = domains)
+    prop(name = domains_count)
+    prop(name = tcp_ports)
+    prop(name = tcp_ports_count)
+    prop(name = suggestions)
+    prop(name = suggestions_count)
+    prop(name = action_message, default = "")
+  }
+
   resources {
+    viewmodel(src = "domains.vm.luau")
+
     component(name = SemDominios) {
       text(t("domains.no_domain_configured"), class = u-muted)
     }
@@ -19,7 +32,7 @@ component {
     column(class = service__main) {
       column(class = form-panel) {
         text(
-          t("domains.domains", service_domains_count = service_domains_count),
+          t("domains.domains", service_domains_count = domains_count),
           class = u-label-cap
         )
 
@@ -29,12 +42,12 @@ component {
         )
 
         column(class = kv-list, height = shrink) {
-          each @service_domains as d (key = domain, fallback = SemDominios) {
+          each @domains as d (key = domain, fallback = SemDominios) {
             row(class = kv-list__row) {
               button(
                 "✕",
                 class = env__del,
-                on_click = domain_delete(@d.domain)
+                on_click = remove_domain(@d.domain)
               )
 
               text(class = env__sep)
@@ -48,30 +61,28 @@ component {
         field(
           :label = t("domains.add_domain"),
           label_class = u-label-cap,
-          error = @error_service_form_domain
+          error = @errors.domain
         ) {
           input(
             class = field__input,
-            ::value = @service_form_domain,
+            ::value = @domain,
             :placeholder = t("domains.app_example_com"),
           )
         }
 
         field(
           :label = t("domains.container_port_optional"),
-          label_class = u-label-cap,
-          error = @error_service_form_port
+          label_class = u-label-cap
         ) {
           input(
             class = field__input,
-            ::value = @service_form_port,
+            ::value = @port,
             :placeholder = t("domains.service_default"),
           )
         }
 
         toggle(
-          ::checked = @service_form_tls,
-          on_toggle = field("service_form_tls"),
+          ::checked = @tls,
           :label = t("domains.https_tls"),
         )
 
@@ -79,10 +90,10 @@ component {
           button(
             t("domains.add_domain_2"),
             class = [btn, btn--primary],
-            on_click = domain_add()
+            on_click = add_domain()
           )
 
-          text("@service_action_message", class = u-muted)
+          text("@action_message", class = u-muted)
         }
       }
 
@@ -91,19 +102,19 @@ component {
         // liga uma porta do host a uma porta do container. Host vazio =
         // Automática; container vazio = a porta padrão do serviço.
         text(
-          t("domains.tcp_ports", service_tcp_ports_count = service_tcp_ports_count),
+          t("domains.tcp_ports", service_tcp_ports_count = tcp_ports_count),
           class = u-label-cap
         )
 
         text(t("domains.tcp_ports_explanation"), class = u-muted)
 
         column(class = kv-list, height = shrink) {
-          each @service_tcp_ports as p (fallback = SemPortasTcp) {
+          each @tcp_ports as p (fallback = SemPortasTcp) {
             row(class = kv-list__row) {
               button(
                 "✕",
                 class = env__del,
-                on_click = tcp_port_delete(@p.host_port)
+                on_click = remove_tcp_port(@p.host_port)
               )
 
               text(class = env__sep)
@@ -120,7 +131,7 @@ component {
               button(
                 "@p.tls_label",
                 class = [btn, btn--ghost],
-                on_click = tcp_port_tls_toggle(@p.host_port)
+                on_click = toggle_tcp_tls(@p.host_port)
               )
               text("@p.url", class = u-muted)
             }
@@ -129,22 +140,24 @@ component {
 
         field(
           :label = t("domains.host_tcp_port_passthrough_optional"),
-          label_class = u-label-cap
+          label_class = u-label-cap,
+          error = @errors.tcp_host_port
         ) {
           input(
             class = field__input,
-            ::value = @service_form_tcp_host_port,
+            ::value = @tcp_host_port,
             :placeholder = t("domains.automatic"),
           )
         }
 
         field(
           :label = t("domains.container_port_optional"),
-          label_class = u-label-cap
+          label_class = u-label-cap,
+          error = @errors.tcp_container_port
         ) {
           input(
             class = field__input,
-            ::value = @service_form_tcp_container_port,
+            ::value = @tcp_container_port,
             :placeholder = t("domains.service_default"),
           )
         }
@@ -152,7 +165,7 @@ component {
         button(
           t("domains.suggest_ports"),
           class = [btn, btn--ghost],
-          on_click = tcp_port_suggest()
+          on_click = suggest_ports()
         )
 
         // Sugestões: clicar preenche a porta do container (e o rótulo, se a
@@ -161,32 +174,30 @@ component {
         column(
           class = kv-list,
           height = shrink,
-          if = @service_port_suggestions_count != 0,
+          if = @suggestions_count != 0,
         ) {
-          each @service_port_suggestions as s {
+          each @suggestions as s {
             button(
               "@s.text",
               class = [btn, btn--ghost],
-              on_click = tcp_port_pick(@s.port)
+              on_click = pick_port(@s.port)
             )
           }
         }
 
         field(
           :label = t("domains.label_optional"),
-          label_class = u-label-cap,
-          error = @error_service_form_tcp
+          label_class = u-label-cap
         ) {
           input(
             class = field__input,
-            ::value = @service_form_tcp_label,
+            ::value = @tcp_label,
             :placeholder = t("domains.label_placeholder"),
           )
         }
 
         toggle(
-          ::checked = @service_form_tcp_tls,
-          on_toggle = field("service_form_tcp_tls"),
+          ::checked = @tcp_tls,
           :label = t("domains.tcp_https"),
         )
 
@@ -196,7 +207,7 @@ component {
           button(
             t("domains.add_tcp_port"),
             class = [btn, btn--primary],
-            on_click = tcp_port_add()
+            on_click = add_tcp_port()
           )
         }
 

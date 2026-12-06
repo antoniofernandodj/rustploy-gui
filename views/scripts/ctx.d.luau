@@ -64,8 +64,6 @@ declare ctx: {
     error_edit_service_name: string,
     error_new_project_inline_name: string,
     error_new_service_name: string,
-    error_service_form_domain: string,
-    error_service_form_tcp: string,
     export_error: string,
     export_message: string,
     export_values: boolean,
@@ -248,7 +246,6 @@ declare ctx: {
     service_form_autostart: boolean,
     service_form_consumer_add_id: string,
     service_form_dependency_add_id: string,
-    service_form_domain: string,
     service_form_link_add_id: string,
     service_form_link_add_kind: string,
     service_form_link_editing: string,
@@ -256,16 +253,10 @@ declare ctx: {
     service_form_link_prefix: string,
     service_form_link_public_read: boolean,
     service_form_link_resource: string,
-    service_form_port: string,
     service_form_pre_deploy_check_add_job_id: string,
     service_form_shared_database_name: string,
     service_form_shared_database_overwrite: boolean,
     service_form_shared_database_skip_env: boolean,
-    service_form_tcp_container_port: string,
-    service_form_tcp_host_port: string,
-    service_form_tcp_label: string,
-    service_form_tcp_tls: boolean,
-    service_form_tls: boolean,
     service_loading: boolean,
     service_port_suggestions: string,
     service_port_suggestions_count: number,
@@ -312,6 +303,7 @@ declare ctx: {
     can_delete: boolean,
     description_truncated: boolean,
     filler: boolean,
+    service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     access_key_target: any,
     backup_destination_access_key: any,
@@ -475,4 +467,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 463 chave(s) em 304 vista(s) pelo scanner da árvore.
+-- 455 chave(s) em 296 vista(s) pelo scanner da árvore.

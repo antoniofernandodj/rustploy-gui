@@ -126,6 +126,25 @@ function M.parse_port(text: string): number?
     return nil
 end
 
+-- O que há de errado com o texto de uma porta do formulário (vazio vale).
+function M.host_port_problem(text: string): string?
+    if Helpers.trim(text) == "" or M.parse_port(text) then
+        return nil
+    end
+    return i18n.tr(
+        "porta do host inválida (1 a 65535, ou vazia para automática)"
+    )
+end
+
+function M.container_port_problem(text: string): string?
+    if Helpers.trim(text) == "" or M.parse_port(text) then
+        return nil
+    end
+    return i18n.tr(
+        "porta do container inválida (1 a 65535, ou vazia para a " .. "padrão)"
+    )
+end
+
 -- A rota TCP digitada no formulário.
 function M.tcp_route(
     host_text: string,
@@ -133,31 +152,14 @@ function M.tcp_route(
     label_text: string,
     tls: boolean
 ): (any, string?)
-    local host = Helpers.trim(host_text)
-    local container = Helpers.trim(container_text)
-    local host_port = 0
-    if host ~= "" then
-        local parsed = M.parse_port(host)
-        if not parsed then
-            return nil,
-                i18n.tr(
-                    "porta do host inválida (1 a 65535, ou vazia para automática)"
-                )
-        end
-        host_port = parsed
+    local problem = M.host_port_problem(host_text)
+        or M.container_port_problem(container_text)
+    if problem then
+        return nil, problem
     end
-    local route: any = { host_port = host_port, tls = tls }
-    if container ~= "" then
-        local parsed = M.parse_port(container)
-        if not parsed then
-            return nil,
-                i18n.tr(
-                    "porta do container inválida (1 a 65535, ou vazia para a "
-                        .. "padrão)"
-                )
-        end
-        route.container_port = parsed
-    end
+    local route: any =
+        { host_port = M.parse_port(host_text) or 0, tls = tls }
+    route.container_port = M.parse_port(container_text)
     local label = Helpers.trim(label_text)
     if label ~= "" then
         route.label = label

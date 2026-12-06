@@ -436,7 +436,17 @@ component {
         ServiceGeneralTab(if = @tab == "general")
         ServiceConnectionTab(if = @tab == "connection")
         ServiceEnvironmentTab(if = @tab == "environment")
-        ServiceDomainsTab(if = @tab == "domains")
+        ServiceDomainsTab(
+          if = @tab == "domains",
+          service_id = @selected_service,
+          domains = @service_domains,
+          domains_count = @service_domains_count,
+          tcp_ports = @service_tcp_ports,
+          tcp_ports_count = @service_tcp_ports_count,
+          suggestions = @service_port_suggestions,
+          suggestions_count = @service_port_suggestions_count,
+          action_message = @service_action_message
+        )
         ServiceMigrarTab(if = @tab == "migrar")
         ServiceDadosTab(if = @tab == "dados")
         ServiceDatabasesTab(if = @tab == "databases")
