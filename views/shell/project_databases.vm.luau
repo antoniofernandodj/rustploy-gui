@@ -42,7 +42,7 @@ local function form(vm: any, prefix: string): any
     }
 end
 
-return viewmodel {
+return {
     state = {
         -- usar um banco compartilhado
         server = "",

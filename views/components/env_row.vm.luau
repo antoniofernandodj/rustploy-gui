@@ -50,7 +50,7 @@ local function load(vm: any)
     vm.secret = saved.secret
 end
 
-return viewmodel {
+return {
     state = {
         key = "",
         value = "",

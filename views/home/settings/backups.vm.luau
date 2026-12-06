@@ -42,7 +42,7 @@ local function failed(vm: any, problem: string)
     toast { message = problem, kind = "error" }
 end
 
-return viewmodel {
+return {
     state = {
         endpoint = "",
         region = "us-east-1",

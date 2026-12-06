@@ -33,7 +33,7 @@ local function form(vm: any): any
     return current
 end
 
-return viewmodel {
+return {
     state = {
         enabled = false,
         kind = "daily",

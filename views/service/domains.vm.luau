@@ -25,7 +25,7 @@ local function find_row(list: any, field: string, value: string): any
     return nil
 end
 
-return viewmodel {
+return {
     state = {
         domain = "",
         port = "",

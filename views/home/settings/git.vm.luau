@@ -14,7 +14,7 @@ local function api(): any
     return require("../../scripts/state").api
 end
 
-return viewmodel {
+return {
     state = {
         kind = "gitea",
         mode = "oauth",
