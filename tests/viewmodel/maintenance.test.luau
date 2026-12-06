@@ -108,3 +108,22 @@ function test_executar_agora_confirma_antes()
     assert_eq(enviados(tela)[1], "run_now")
     assert_eq(tela:get("docker_cleanup_running"), "true")
 end
+
+local function campo(tela, kind, name)
+    for _, node in tela:find_all({ kind = kind }) do
+        local chave = node.attrs.value_var or node.attrs.checked_var or ""
+        if string.match(chave, "^__estado%..+%." .. name .. "$") then
+            return chave
+        end
+    end
+    fail(`sem {kind} ligado a {name}`)
+    return ""
+end
+
+function test_marcar_pelos_widgets()
+    local tela = tela_manutencao()
+    tela:input(campo(tela, "toggle", "enabled"), "false", "bool")
+    assert_eq(aba(tela):get("enabled"), false)
+    tela:input(campo(tela, "checkbox", "images"), "true", "bool")
+    assert_eq(aba(tela):get("images"), true)
+end

@@ -22,7 +22,7 @@ component {
     if @use_secret {
       select(
         class = env__secret-select,
-        :options = @secret_options,
+        ::options = @secret_options,
         ::value = @secret,
         label_field = label,
         value_field = name,

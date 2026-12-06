@@ -9,7 +9,6 @@ component {
 
   resources {
     viewmodel(src = "git.vm.luau")
-    link(rel = import, href = "../../components/tab_button.component.gv", as = TabButton)
     component(name = SemContasGit) {
       text(t("settings_git.no_git_account_connected_yet"), class = u-muted)
     }
@@ -52,18 +51,18 @@ component {
       ) {
         scroll(class = tabs__scroll, direction = horizontal) {
           row(class = tabs__main) {
-            TabButton(
-              :label = t("settings_git.gitea"),
-              current = @kind,
-              target = gitea,
-              action = pick_kind:gitea,
+            button(
+              t("settings_git.gitea"),
+              class = tabs__tab,
+              :class.tabs__tab--active = @kind == "gitea",
+              on_click = pick_kind("gitea")
             )
 
-            TabButton(
-              :label = t("settings_git.github"),
-              current = @kind,
-              target = github,
-              action = pick_kind:github,
+            button(
+              t("settings_git.github"),
+              class = tabs__tab,
+              :class.tabs__tab--active = @kind == "github",
+              on_click = pick_kind("github")
             )
           }
         }
@@ -175,7 +174,7 @@ component {
             :action = t("common.copy"),
             on_action = copy_redirect()
           ) {
-            input(:value = @redirect, readonly = true)
+            text("@redirect", class = [field__input, u-mono])
           }
 
           text(
