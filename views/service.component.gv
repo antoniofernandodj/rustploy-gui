@@ -451,7 +451,12 @@ component {
         ServiceDadosTab(if = @tab == "dados")
         ServiceDatabasesTab(if = @tab == "databases")
         ServiceDeploymentsTab(if = @tab == "deployments")
-        ServiceHealthcheckTab(if = @tab == "healthcheck")
+        ServiceHealthcheckTab(
+          if = @tab == "healthcheck",
+          service_id = @selected_service,
+          saved = @service_healthcheck_form,
+          kinds = @healthcheck_kinds,
+        )
         ServiceLogsTab(if = @tab == "logs")
         ServiceAdvancedTab(if = @tab == "advanced")
       }

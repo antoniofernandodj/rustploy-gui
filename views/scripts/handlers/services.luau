@@ -15,6 +15,7 @@ local SecretRows = require("secret_rows")
 local ServiceBackup = require("service_backup")
 local ServiceDescription = require("service_description")
 local ServiceSpec = require("../models/service_spec")
+local Healthcheck = require("../models/healthcheck")
 
 -- `open_service` (logo abaixo) chama estas três antes de elas serem definidas
 -- (mais adiante no arquivo), e o Luau só conhece um campo de `M` depois do
@@ -206,23 +207,6 @@ function M.fetch_service_detail(service_id: string): ()
         compose_content = spec.source.Compose.content or ""
     end
 
-    -- Healthcheck → campos do form.
-    local healthcheck = spec.healthcheck
-    local healthcheck_kind, healthcheck_path, healthcheck_status =
-        "tcp", "", ""
-    if type(healthcheck.kind) == "table" and healthcheck.kind.Http then
-        healthcheck_kind, healthcheck_path, healthcheck_status =
-            "http",
-            healthcheck.kind.Http.path or "",
-            tostring(healthcheck.kind.Http.expected_status)
-    elseif healthcheck.kind == "None" then
-        healthcheck_kind = "none"
-    elseif healthcheck.kind == "DockerNative" then
-        healthcheck_kind = "docker"
-    else
-        healthcheck_kind = "tcp"
-    end
-
     -- Rota primária (Connection) + provedores Gitea conectados.
     local routes = {}
     if spec.domains and #spec.domains > 0 then
@@ -346,6 +330,7 @@ function M.fetch_service_detail(service_id: string): ()
     M.load_shared_state(spec, service_id)
     M.load_migration_state(spec, service_id, project_env)
     ctx.service_healthcheck = format.healthcheck_summary(spec.healthcheck)
+    ctx.service_healthcheck_form = json.encode(Healthcheck.form(spec.healthcheck))
     ctx.service_run_command = spec.run_command or "—"
     ctx.service_run_args = (spec.run_args and #spec.run_args > 0)
             and table.concat(spec.run_args, " ")
@@ -440,14 +425,6 @@ function M.fetch_service_detail(service_id: string): ()
         or ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
-    ctx.service_form_healthcheck_kind = healthcheck_kind
-    ctx.service_form_healthcheck_path = healthcheck_path
-    ctx.service_form_healthcheck_status = healthcheck_status
-    ctx.service_form_healthcheck_interval = tostring(healthcheck.interval_secs)
-    ctx.service_form_healthcheck_timeout = tostring(healthcheck.timeout_secs)
-    ctx.service_form_healthcheck_retries = tostring(healthcheck.retries)
-    ctx.service_form_healthcheck_start =
-        tostring(healthcheck.start_period_secs)
     ctx.service_form_replicas = tostring(spec.replicas)
     ctx.service_form_run_command = spec.run_command or ""
     ctx.service_form_pre_deploy_check_add_job_id = ""
@@ -1221,49 +1198,6 @@ end
 
 function compose_cancel(): ()
     ctx.service_compose = ctx.service_compose_original or ""
-end
-
-function healthcheck_save(): ()
-    with_spec(function(spec: any): ()
-        local kind = ctx.service_form_healthcheck_kind
-        local healthcheck_kind: any
-        if kind == "none" then
-            healthcheck_kind = "None"
-        elseif kind == "http" then
-            local path = Helpers.trim(ctx.service_form_healthcheck_path)
-            if path == "" then
-                path = "/"
-            end
-            healthcheck_kind = {
-                Http = {
-                    path = path,
-                    expected_status = tonumber(
-                        Helpers.trim(ctx.service_form_healthcheck_status)
-                    ) or 200,
-                },
-            }
-        elseif kind == "docker" then
-            healthcheck_kind = "DockerNative"
-        else
-            healthcheck_kind = "Tcp"
-        end
-        local current_healthcheck = spec.healthcheck
-        spec.healthcheck = {
-            kind = healthcheck_kind,
-            interval_secs = tonumber(
-                Helpers.trim(ctx.service_form_healthcheck_interval)
-            ) or current_healthcheck.interval_secs,
-            timeout_secs = tonumber(
-                Helpers.trim(ctx.service_form_healthcheck_timeout)
-            ) or current_healthcheck.timeout_secs,
-            retries = tonumber(
-                Helpers.trim(ctx.service_form_healthcheck_retries)
-            ) or current_healthcheck.retries,
-            start_period_secs = tonumber(
-                Helpers.trim(ctx.service_form_healthcheck_start)
-            ) or current_healthcheck.start_period_secs,
-        }
-    end)
 end
 
 function advanced_save(): ()

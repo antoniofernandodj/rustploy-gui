@@ -401,12 +401,6 @@ declare ctx: {
     service_form_credentials: any,
     service_form_dockerfile: any,
     service_form_general_port: any,
-    service_form_healthcheck_interval: any,
-    service_form_healthcheck_path: any,
-    service_form_healthcheck_retries: any,
-    service_form_healthcheck_start: any,
-    service_form_healthcheck_status: any,
-    service_form_healthcheck_timeout: any,
     service_form_link_deliver_bucket: any,
     service_form_link_deliver_database: any,
     service_form_link_deliver_host: any,
@@ -457,4 +451,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 445 chave(s) em 288 vista(s) pelo scanner da árvore.
+-- 439 chave(s) em 288 vista(s) pelo scanner da árvore.

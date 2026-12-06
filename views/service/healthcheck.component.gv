@@ -1,6 +1,13 @@
 // Healthcheck (editável)
 component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = saved)
+    prop(name = kinds)
+  }
+
   resources {
+    viewmodel(src = "healthcheck.vm.luau")
     component(name = SemChecks) {
       text(
         t("healthcheck.no_check_configured_the_deploy"),
@@ -10,17 +17,16 @@ component {
   }
 
   form(
-    error_prefix = error_,
     name = healthcheck,
-    on_submit = healthcheck_save(),
+    on_submit = save(),
     class = form-panel,
   ) {
     field(:label = t("healthcheck.kind"), label_class = u-label-cap) {
       scroll(class = tabs__scroll, direction = horizontal) {
         tabbar(
-          ::value = @service_form_healthcheck_kind,
-          active = @service_form_healthcheck_kind,
-          ::items = @healthcheck_kinds,
+          ::value = @kind,
+          active = @kind,
+          ::items = @kinds,
           tab_class = tabs__tab,
           tab_active_class = "tabs__tab tabs__tab--active",
           padding = "9 16",
@@ -29,14 +35,14 @@ component {
       }
     }
 
-    if @service_form_healthcheck_kind == "http" {
+    if @kind == "http" {
       field(
         :label = t("healthcheck.http_path"),
         label_class = u-label-cap
       ) {
         input(
           class = field__input,
-          ::value = @service_form_healthcheck_path,
+          ::value = @path,
           :placeholder = t("healthcheck.health"),
         )
       }
@@ -47,8 +53,7 @@ component {
       ) {
         spinbox(
           field_class = field__spin,
-          form_control = service_form_healthcheck_status,
-          ::value = @service_form_healthcheck_status,
+          ::value = @status,
           min = 100,
           max = 599,
           width = 90,
@@ -65,8 +70,7 @@ component {
         ) {
           spinbox(
             field_class = field__spin,
-            form_control = service_form_healthcheck_interval,
-            ::value = @service_form_healthcheck_interval,
+            ::value = @interval,
             min = 1,
             max = 3600,
             width = 90,
@@ -81,8 +85,7 @@ component {
         ) {
           spinbox(
             field_class = field__spin,
-            form_control = service_form_healthcheck_timeout,
-            ::value = @service_form_healthcheck_timeout,
+            ::value = @timeout,
             min = 1,
             max = 3600,
             width = 90,
@@ -99,8 +102,7 @@ component {
         ) {
           spinbox(
             field_class = field__spin,
-            form_control = service_form_healthcheck_retries,
-            ::value = @service_form_healthcheck_retries,
+            ::value = @retries,
             min = 1,
             max = 10,
             width = 90,
@@ -115,8 +117,7 @@ component {
         ) {
           spinbox(
             field_class = field__spin,
-            form_control = service_form_healthcheck_start,
-            ::value = @service_form_healthcheck_start,
+            ::value = @start,
             min = 0,
             max = 3600,
             width = 90,
