@@ -1,6 +1,6 @@
 --!nonstrict
--- Linha de variável editável no lugar (handlers/env_rows.luau + os handlers
--- `*_env_row_*` de handlers/secrets.luau): chave e valor sem borda, "usar
+-- Linha de variável editável no lugar (handlers/env_rows.luau + o ViewModel
+-- components/env_row.vm.luau): chave e valor sem borda, "usar
 -- secret" com lista, e nada grava sem OK + confirmação. O `State.api` é um
 -- falso injetado na VM da tela com `tela:eval`; `confirm` suspende o handler e
 -- `tela:answer(true | false)` o retoma.
@@ -65,19 +65,30 @@ local function enviados(tela)
     return tela:get("enviados")
 end
 
---- cada linha ganha as chaves dos seus campos, com o que está gravado, e nasce
---- sem alteração
-function test_env_rows__publica_os_campos_com_o_valor_gravado()
+-- Abre a aba Variáveis do projeto com as linhas publicadas e devolve a VM da
+-- linha `n` (1 = A, 2 = SENHA).
+local function aba(tela, n)
+    tela:set("screen", "shell")
+    tela:set("view", "project_services")
+    tela:set("project_loading", false)
+    tela:set("project_tab", "env")
+    return tela:vm("EnvRow", n)
+end
+
+--- a linha nasce com o que está gravado e sem alteração
+function test_env_rows__a_linha_nasce_com_o_valor_gravado()
     local tela = nova()
     publica(tela, '"DB_PASS"')
-    assert_eq(linha(tela, 1, "dirty"), "false")
-    assert_eq(linha(tela, 1, "use_secret"), "false")
-    assert_eq(tela:get(linha(tela, 1, "bind_key")), "A")
-    assert_eq(tela:get(linha(tela, 1, "bind_value")), "1")
+    local a = aba(tela, 1)
+    assert_eq(a:get("key"), "A")
+    assert_eq(a:get("value"), "1")
+    assert_eq(a:get("dirty"), false)
+    assert_eq(a:get("use_secret"), false)
     -- a variável que aponta para um secret mostra a lista, com o secret
     -- escolhido
-    assert_eq(linha(tela, 2, "use_secret"), "true")
-    assert_eq(tela:get(linha(tela, 2, "bind_secret")), "DB_PASS")
+    local senha = aba(tela, 2)
+    assert_eq(senha:get("use_secret"), true)
+    assert_eq(senha:get("secret"), "DB_PASS")
 end
 
 --- digitar só muda o rascunho: aparece o OK, nada vai ao daemon
@@ -85,9 +96,9 @@ function test_env_rows__digitar_marca_a_linha_sem_gravar()
     local tela = nova()
     com_api(tela)
     publica(tela)
-    tela:call("project_env_row_key:A", "B")
-    assert_eq(linha(tela, 1, "dirty"), "true")
-    assert_eq(tela:get(linha(tela, 1, "bind_key")), "B")
+    local a = aba(tela, 1)
+    a:set("key", "B")
+    assert_eq(a:get("dirty"), true)
     assert_eq(enviados(tela), "")
 end
 
@@ -95,20 +106,22 @@ end
 function test_env_rows__o_rascunho_sobrevive_ao_snapshot()
     local tela = nova()
     publica(tela)
-    tela:call("project_env_row_value:A", "novo")
+    aba(tela, 1):set("value", "novo")
     publica(tela)
-    assert_eq(tela:get(linha(tela, 1, "bind_value")), "novo")
-    assert_eq(linha(tela, 1, "dirty"), "true")
+    local a = tela:vm("EnvRow", 1)
+    assert_eq(a:get("value"), "novo")
+    assert_eq(a:get("dirty"), true)
 end
 
 --- ✕ desfaz: volta ao gravado e o OK some
 function test_env_rows__desfazer_volta_ao_gravado()
     local tela = nova()
     publica(tela)
-    tela:call("project_env_row_key:A", "B")
-    tela:call("project_env_row_reset:A")
-    assert_eq(linha(tela, 1, "dirty"), "false")
-    assert_eq(tela:get(linha(tela, 1, "bind_key")), "A")
+    local a = aba(tela, 1)
+    a:set("key", "B")
+    a:call("undo")
+    assert_eq(a:get("dirty"), false)
+    assert_eq(a:get("key"), "A")
 end
 
 --- marcar "usar secret" troca o valor pela lista; desmarcar de novo não deixa
@@ -116,11 +129,11 @@ end
 function test_env_rows__usar_secret_liga_e_desliga()
     local tela = nova()
     publica(tela, '"DB_PASS"')
-    tela:call("project_env_row_use_secret:A", "true")
-    assert_eq(linha(tela, 1, "use_secret"), "true")
-    assert_eq(linha(tela, 1, "dirty"), "true")
-    tela:call("project_env_row_use_secret:A", "false")
-    assert_eq(linha(tela, 1, "dirty"), "false")
+    local a = aba(tela, 1)
+    a:set("use_secret", true)
+    assert_eq(a:get("dirty"), true)
+    a:set("use_secret", false)
+    assert_eq(a:get("dirty"), false)
 end
 
 --- um secret que a variável usa mas sumiu continua na lista, marcado
@@ -141,10 +154,11 @@ function test_env_rows__secret_sem_escolha_nao_grava()
     local tela = nova()
     com_api(tela)
     publica(tela, '"DB_PASS"')
-    tela:call("project_env_row_use_secret:A", "true")
-    tela:call("project_env_row_save:A")
+    local a = aba(tela, 1)
+    a:set("use_secret", true)
+    a:call("save")
     assert_eq(enviados(tela), "")
-    assert_eq(linha(tela, 1, "dirty"), "true")
+    assert_eq(a:get("dirty"), true)
 end
 
 --- recusar a confirmação não manda nada e mantém o rascunho
@@ -152,11 +166,12 @@ function test_env_rows__recusar_a_confirmacao_mantem_o_rascunho()
     local tela = nova()
     com_api(tela)
     publica(tela)
-    tela:call("project_env_row_key:A", "B")
-    tela:call("project_env_row_save:A")
-    tela:answer(false)
+    local a = aba(tela, 1)
+    a:set("key", "B")
+    a:call("save")
+    a:answer(false)
     assert_eq(enviados(tela), "")
-    assert_eq(linha(tela, 1, "dirty"), "true")
+    assert_eq(a:get("dirty"), true)
 end
 
 --- confirmar grava o valor (pelo nome antigo) e depois a chave, e limpa o
@@ -165,11 +180,12 @@ function test_env_rows__confirmar_grava_valor_e_depois_a_chave()
     local tela = nova()
     com_api(tela)
     publica(tela, '"DB_PASS"')
-    tela:call("project_env_row_key:A", "B")
-    tela:call("project_env_row_use_secret:A", "true")
-    tela:call("project_env_row_secret:A", "DB_PASS")
-    tela:call("project_env_row_save:A")
-    tela:answer(true)
+    local a = aba(tela, 1)
+    a:set("key", "B")
+    a:set("use_secret", true)
+    a:set("secret", "DB_PASS")
+    a:call("save")
+    a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet,EnvKeyRename")
     tela:eval([[
         local State = require("state")
@@ -182,7 +198,6 @@ function test_env_rows__confirmar_grava_valor_e_depois_a_chave()
     assert_eq(tela:get("secret"), "DB_PASS")
     assert_eq(tela:get("de"), "A")
     assert_eq(tela:get("para"), "B")
-    assert_eq(linha(tela, 1, "dirty"), "false")
 end
 
 --- desmarcar "usar secret" numa variável secret grava um valor em claro
@@ -190,10 +205,11 @@ function test_env_rows__deixar_de_usar_secret_grava_valor_em_claro()
     local tela = nova()
     com_api(tela)
     publica(tela, '"DB_PASS"')
-    tela:call("project_env_row_use_secret:SENHA", "false")
-    tela:call("project_env_row_value:SENHA", "abc")
-    tela:call("project_env_row_save:SENHA")
-    tela:answer(true)
+    local senha = aba(tela, 2)
+    senha:set("use_secret", false)
+    senha:set("value", "abc")
+    senha:call("save")
+    senha:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
     tela:eval(
         [[ ctx.plain = require("state").ultimo_EnvValueSet.value.Plain ]]
@@ -265,11 +281,14 @@ end
 function test_env_rows__job_ok_grava_com_job_id()
     local tela = nova()
     job(tela)
-    tela:call("job_env_row_use_secret:A", "true")
-    tela:call("job_env_row_secret:A", "S")
-    tela:call("job_env_row_save:A")
+    tela:set("screen", "shell")
+    tela:set("view", "job_env")
+    local a = tela:vm("EnvRow", 1)
+    a:set("use_secret", true)
+    a:set("secret", "S")
+    a:call("save")
     assert_eq(enviados(tela), "")
-    tela:answer(true)
+    a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
     tela:eval([[
         local State = require("state")

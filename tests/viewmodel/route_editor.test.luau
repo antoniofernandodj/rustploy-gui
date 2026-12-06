@@ -138,7 +138,7 @@ function test_recusa_do_daemon_mostra_o_erro_e_mantem_o_editor()
     tela:eval([[ require("state").recusa = true ]])
     local vm = aba(tela)
     vm:call("save")
-    assert_eq(vm:get("error"), "domínio em uso")
+    assert_eq(vm:get("problem"), "domínio em uso")
     assert_eq(tela:get("route_editor_open"), "true")
 end
 

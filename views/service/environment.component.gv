@@ -1,6 +1,7 @@
 // Environment
 component {
   resources {
+    link(rel = import, href = "../components/env_row.component.gv", as = EnvRow)
     component(name = SemVariaveisDoServico) {
       text(t("common.no_variables"), class = u-muted)
     }
@@ -188,56 +189,12 @@ component {
 
               text(class = env__sep)
 
-              // Chave e valor editáveis no lugar (sem borda). Nada grava
-              // sozinho: o OK aparece quando a linha muda, pede confirmação e
-              // grava; o ✕ desfaz (handlers/env_rows.luau).
-              input(
-                class = env__inline-key,
-                :value = @e.bind_key,
-                on_change = service_env_row_key(@e.key),
-                :placeholder = t("common.key"),
-              )
-
-              if @e.use_secret {
-                select(
-                  class = env__secret-select,
-                  ::options = @service_env_secret_options,
-                  :value = @e.bind_secret,
-                  on_change = service_env_row_secret(@e.key),
-                  label_field = label,
-                  value_field = name,
-                  :placeholder = t("environment.pick_secret"),
-                )
-              } else {
-                input(
-                  class = env__inline,
-                  :value = @e.bind_value,
-                  on_change = service_env_row_value(@e.key),
-                  :placeholder = t("common.value"),
-                )
-              }
-
-              checkbox(
-                class = env__use-secret,
-                :checked = @e.bind_use_secret,
-                on_toggle = service_env_row_use_secret(@e.key),
-                :label = t("environment.use_secret"),
-              )
-
-              button(
-                "OK",
-                class = [btn, btn--primary, btn--sm],
-                on_click = service_env_row_save(@e.key),
-                if = @e.dirty,
-              )
-
-              button(
-                "✕",
-                class = [btn, btn--ghost, btn--sm],
-                on_click = service_env_row_reset(@e.key),
-                if = @e.dirty,
-                :tooltip = t("environment.undo"),
-                tooltip_delay = "500ms",
+              // Chave e valor editáveis no lugar: a linha é um componente com o rascunho
+              // no ViewModel dela (components/env_row.component.gv).
+              EnvRow(
+                scope = "service",
+                row = @e,
+                secret_options = @service_env_secret_options,
               )
             }
           }

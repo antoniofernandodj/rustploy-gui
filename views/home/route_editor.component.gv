@@ -149,8 +149,8 @@ component {
       }
 
       text(
-        "@error",
-        if = @error != "",
+        "@problem",
+        if = @problem != "",
         class = u-error,
       )
 

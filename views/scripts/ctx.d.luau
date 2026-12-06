@@ -188,18 +188,7 @@ declare ctx: {
     release_diff_release_id: string,
     reorder_busy: boolean,
     reorder_error: string,
-    route_editor_error: string,
     route_editor_open: boolean,
-    route_form_auth_enabled: boolean,
-    route_form_auth_password: string,
-    route_form_auth_user: string,
-    route_form_domain: string,
-    route_form_had_password: boolean,
-    route_form_id: string,
-    route_form_mode: string,
-    route_form_permanent: boolean,
-    route_form_tls: boolean,
-    route_form_to: string,
     saved_server_choice: string,
     screen: string,
     selected_project_id: string,
@@ -271,6 +260,7 @@ declare ctx: {
     description_truncated: boolean,
     filler: boolean,
     project_id: string,
+    scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     access_key_target: any,
@@ -352,8 +342,6 @@ declare ctx: {
     registry_status_enabled: any,
     release_diff_can_rollback: any,
     release_diff_is_empty: any,
-    route_project_options: any,
-    route_service_options: any,
     saved_servers: any,
     search: any,
     service_can_share: any,
@@ -416,4 +404,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 404 chave(s) em 264 vista(s) pelo scanner da árvore.
+-- 392 chave(s) em 254 vista(s) pelo scanner da árvore.

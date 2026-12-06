@@ -59,7 +59,6 @@ export type State = {
     -- secret}), as linhas cruas de cada escopo ("project" | "service" → JSON
     -- de format.env_json_with_comments) e os secrets que o select de cada
     -- escopo oferece.
-    env_drafts: { [string]: any },
     env_rows_raw: { [string]: string },
     env_secret_options: { [string]: { any } },
     -- service_id → ServiceWarmStatus (snapshot)
@@ -111,7 +110,6 @@ local shared_state: State = {
     new_service_templates_all = {},
     running_revealed = {},
     revealed_secrets = {},
-    env_drafts = {},
     env_rows_raw = {},
     env_secret_options = {},
     service_warm_by_id = {},

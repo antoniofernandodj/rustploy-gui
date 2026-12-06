@@ -838,3 +838,7 @@
 .route-editor__rules     { width: fill; spacing: 8; }
 .route-editor__path      { width: 140; padding: 10 12; size: 14; }
 .route-editor__port      { width: 90; padding: 10 12; size: 14; }
+
+/* O miolo editável de uma variável (components/env_row.component.gv): ocupa o
+   que sobra da linha da lista e espaça como ela. */
+.env__edit { width: fill; align_y: center; spacing: 6; }

@@ -63,7 +63,7 @@ return viewmodel {
         had_password = false,
         rules = json.array({}),
         service_options = json.array({}),
-        error = "",
+        problem = "",
     },
     reset_on = { "route" },
 
@@ -148,7 +148,7 @@ return viewmodel {
             })
             local problem = Route.save(api, route)
             if problem ~= nil then
-                vm.error = problem
+                vm.problem = problem
                 return
             end
             toast {

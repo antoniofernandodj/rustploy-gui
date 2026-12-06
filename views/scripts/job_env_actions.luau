@@ -29,24 +29,6 @@ function job_env_reorder(reorder_json: string?): ()
     Core.reorder(reorder_json)
 end
 -- Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_env_row_key(key: string, value: string): ()
-    Core.row_change(key, "key", value)
-end
-function job_env_row_value(key: string, value: string): ()
-    Core.row_change(key, "value", value)
-end
-function job_env_row_use_secret(key: string, value: any): ()
-    Core.row_change(key, "use_secret", value)
-end
-function job_env_row_secret(key: string, value: string): ()
-    Core.row_change(key, "secret", value)
-end
-function job_env_row_save(key: string): ()
-    Core.row_save(key)
-end
-function job_env_row_reset(key: string): ()
-    Core.row_reset(key)
-end
 function job_env_new_use_secret(value: any): ()
     Core.new_use_secret(value)
 end

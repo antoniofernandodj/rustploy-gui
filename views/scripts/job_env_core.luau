@@ -392,37 +392,11 @@ end
 -- grava: EnvValueSet (o valor) e depois EnvKeyRename (a chave — o EnvValueSet
 -- ainda acha a variável pelo nome antigo).
 
-function Core.row_change(key: string, field: string, value: any): ()
-    local row = EnvRows.row("job", key)
-    if row ~= nil then
-        EnvRows.set_draft("job", row, field, value)
-    end
-end
-
-function Core.row_reset(key: string): ()
-    EnvRows.reset("job", key)
-end
-
-function Core.row_save(key: string): ()
-    local row = EnvRows.row("job", key)
-    if not api or row == nil or job_id == "" then
-        return
-    end
-    local rename_to, new_value =
-        EnvRows.changes(row, EnvRows.row_state("job", row))
-    if rename_to == nil and new_value == nil then
-        return
-    end
-    if
-        not EnvRows.confirm_save(
-            key,
-            row,
-            rename_to,
-            new_value,
-            i18n.tr("Vale na próxima execução.")
-        )
-    then
-        return
+-- Grava a variável do job editada no lugar (a linha é o ViewModel
+-- components/env_row.vm.luau, que já confirmou). Devolve se gravou tudo.
+function Core.row_apply(key: string, rename_to: string?, new_value: any?): boolean
+    if not api or job_id == "" then
+        return false
     end
     if new_value ~= nil then
         local value_ok, value_response = api:rpc_checked {
@@ -434,10 +408,8 @@ function Core.row_save(key: string): ()
             },
         }
         if not value_ok then
-            -- O rascunho fica: o que foi digitado não se perde numa recusa do
-            -- daemon.
             toast { message = tostring(value_response), kind = "error" }
-            return
+            return false
         end
     end
     if rename_to ~= nil then
@@ -450,19 +422,18 @@ function Core.row_save(key: string): ()
             },
         }
         if not rename_ok then
-            -- O valor (se mudou) já foi gravado; o rascunho fica, com a chave
-            -- nova por gravar.
+            -- O valor (se mudou) já foi gravado; a chave nova fica por gravar.
             toast { message = tostring(rename_response), kind = "error" }
             changed()
-            return
+            return false
         end
     end
-    EnvRows.reset("job", key)
     toast {
         message = i18n.tr("Variável salva: ") .. (rename_to or key),
         kind = "success",
     }
     changed()
+    return true
 end
 
 -- Substituído pela linha editável com OK + confirmação (logo acima),

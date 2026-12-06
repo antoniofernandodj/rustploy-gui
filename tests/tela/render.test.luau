@@ -665,8 +665,8 @@ function test_projeto_linha_editavel_no_lugar()
     local chaves =
         tela:find_all({ kind = "textinput", class = "env__inline-key" })
     assert_eq(#chaves, 2)
-    assert_eq(tela:get(chaves[1].attrs.value_var), "A")
-    assert_eq(tela:get(chaves[2].attrs.value_var), "S")
+    assert_eq(tela:vm("EnvRow", 1):get("key"), "A")
+    assert_eq(tela:vm("EnvRow", 2):get("key"), "S")
     local valores =
         tela:find_all({ kind = "textinput", class = "env__inline" })
     assert_eq(
@@ -674,7 +674,7 @@ function test_projeto_linha_editavel_no_lugar()
         1,
         "a variável secret mostra a lista, não o campo do valor"
     )
-    assert_eq(tela:get(valores[1].attrs.value_var), "x")
+    assert_eq(tela:vm("EnvRow", 1):get("value"), "x")
     assert_eq(#tela:find_all({ class = "env__secret-select" }), 1)
     assert_eq(
         #tela:find_all({ kind = "checkbox", class = "env__use-secret" }),
@@ -686,10 +686,10 @@ function test_projeto_linha_editavel_no_lugar()
         "sem alteração não há OK"
     )
 
-    tela:call("project_env_row_value:A", "y")
+    tela:vm("EnvRow", 1):set("value", "y")
     rende(tela)
     assert_true(tem_trecho(tela:buttons(), "OK"), "depois de mexer falta o OK")
-    assert_eq(tela:get(valores[1].attrs.value_var), "y")
+    assert_eq(tela:vm("EnvRow", 1):get("value"), "y")
 end
 
 --- projeto: botões de mover (🔒 ↓ nas variáveis em claro, 🔓 nas que apontam
@@ -1795,7 +1795,7 @@ function test_job_env_tela()
         1,
         "a variável secret mostra a lista, não o campo do valor"
     )
-    assert_eq(tela:get(valores[1].attrs.value_var), "mundo")
+    assert_eq(tela:vm("EnvRow", 1):get("value"), "mundo")
     assert_eq(#tela:find_all({ class = "env__secret-select" }), 1)
     assert_eq(
         #tela:find_all({ kind = "checkbox", class = "env__use-secret" }),
@@ -1806,10 +1806,10 @@ function test_job_env_tela()
         tem_trecho(tela:buttons(), "OK"),
         "sem alteração não há OK"
     )
-    tela:call("job_env_row_value:OLA", "terra")
+    tela:vm("EnvRow", 1):set("value", "terra")
     rende(tela)
     assert_true(tem_trecho(tela:buttons(), "OK"), "depois de mexer falta o OK")
-    assert_eq(tela:get(valores[1].attrs.value_var), "terra")
+    assert_eq(tela:vm("EnvRow", 1):get("value"), "terra")
     -- sem secrets: o estado vazio aparece
     seta(tela, { job_secrets = "[]", job_secrets_count = 0 })
     assert_true(

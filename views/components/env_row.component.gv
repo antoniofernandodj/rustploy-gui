@@ -1,0 +1,61 @@
+// Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e
+// valor sem borda, "usar secret" com a lista, OK (confirma e grava) e ✕ (desfaz).
+// O rascunho é o estado do ViewModel (env_row.vm.luau).
+component {
+  props {
+    prop(name = scope, type = string)
+    prop(name = row)
+    prop(name = secret_options)
+  }
+
+  resources {
+    viewmodel(src = "env_row.vm.luau")
+  }
+
+  row(class = env__edit) {
+    input(
+      class = env__inline-key,
+      ::value = @key,
+      :placeholder = t("common.key"),
+    )
+
+    if @use_secret {
+      select(
+        class = env__secret-select,
+        :options = @secret_options,
+        ::value = @secret,
+        label_field = label,
+        value_field = name,
+        :placeholder = t("environment.pick_secret"),
+      )
+    } else {
+      input(
+        class = env__inline,
+        ::value = @value,
+        :placeholder = t("common.value"),
+      )
+    }
+
+    checkbox(
+      class = env__use-secret,
+      ::checked = @use_secret,
+      :label = t("environment.use_secret"),
+    )
+
+    button(
+      "OK",
+      class = [btn, btn--primary, btn--sm],
+      on_click = save(),
+      if = @dirty,
+    )
+
+    button(
+      "✕",
+      class = [btn, btn--ghost, btn--sm],
+      on_click = undo(),
+      if = @dirty,
+      :tooltip = t("environment.undo"),
+      tooltip_delay = "500ms",
+    )
+  }
+}
