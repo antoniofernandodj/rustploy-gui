@@ -14,6 +14,7 @@ local EnvRows = require("env_rows")
 local SecretRows = require("secret_rows")
 local ServiceBackup = require("service_backup")
 local ServiceDescription = require("service_description")
+local ServiceSpec = require("../models/service_spec")
 
 -- `open_service` (logo abaixo) chama estas três antes de elas serem definidas
 -- (mais adiante no arquivo), e o Luau só conhece um campo de `M` depois do
@@ -573,44 +574,31 @@ end
 
 -- ── Mutações de spec/env (ServiceGet → muta → ServiceUpdate) ────────────────
 
--- Busca o spec fresco, aplica `mutate(spec)`, envia ServiceUpdate e refaz o
--- fetch do detalhe. As validações (campo vazio etc.) vivem nos handlers, antes
--- de chamar with_spec; os closures só mutam o spec em lugar, sem retornar
--- erro.
+-- `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o
+-- fetch do detalhe.
 local function with_spec(mutate: (spec: any) -> (), quiet: boolean?): ()
     local service_id = ctx.selected_service
     local api = State.api
     if not api or service_id == "" then
         return
     end
-    local service_get_ok, service_get_response =
-        api:rpc { ServiceGet = { id = service_id } }
-    if not service_get_ok or not service_get_response.Service then
+    local ok, message, load_failed =
+        ServiceSpec.update(api, service_id, mutate)
+    if load_failed then
         ctx.service_action_message = i18n.tr("erro ao carregar spec")
         toast {
             message = tostring(i18n.tr("erro ao carregar o serviço")),
             kind = "error",
         }
-        return
-    end
-    local spec = service_get_response.Service.spec
-    mutate(spec)
-    local service_update_ok, service_update_response = api:rpc_checked {
-        ServiceUpdate = {
-            id = service_id,
-            spec = spec,
-        },
-    }
-    if service_update_ok then
+    elseif ok then
         ctx.service_action_message = i18n.tr("salvo")
         if not quiet then
             toast { message = tostring("Salvo"), kind = "success" }
         end
         M.fetch_service_detail(service_id)
     else
-        ctx.service_action_message = i18n.tr("erro: ")
-            .. service_update_response
-        toast { message = tostring(service_update_response), kind = "error" }
+        ctx.service_action_message = i18n.tr("erro: ") .. (message or "")
+        toast { message = tostring(message), kind = "error" }
     end
 end
 
@@ -1178,47 +1166,19 @@ function save_service_name(): ()
     end)
 end
 
--- Move o domínio legado (domain/tls_enabled) para a lista `domains`.
-local function materialize_domains(spec: any): ()
-    if not spec.domains or #spec.domains == 0 then
-        local routes = json.array {}
-        if spec.domain and spec.domain ~= "" then
-            table.insert(
-                routes,
-                { domain = spec.domain, tls = spec.tls_enabled == true }
-            )
-        end
-        spec.domains = routes
-    end
-    spec.domain = nil
-    spec.tls_enabled = false
-end
-
 function domain_add(): ()
-    local domain = Helpers.trim(ctx.service_form_domain)
-    if domain == "" then
-        ctx.error_service_form_domain = i18n.tr("domínio vazio")
+    local route, problem = ServiceSpec.domain_route(
+        ctx.service_form_domain or "",
+        ctx.service_form_port or "",
+        Helpers.is_true(ctx.service_form_tls)
+    )
+    if not route then
+        ctx.error_service_form_domain = problem
         return
     end
     ctx.error_service_form_domain = ""
     with_spec(function(spec: any): ()
-        materialize_domains(spec)
-        local route = {
-            domain = domain,
-            port = tonumber(Helpers.trim(ctx.service_form_port)),
-            tls = Helpers.is_true(ctx.service_form_tls),
-        }
-        local found = false
-        for index, existing_route in ipairs(spec.domains) do
-            if existing_route.domain == domain then
-                spec.domains[index] = route
-                found = true
-                break
-            end
-        end
-        if not found then
-            table.insert(spec.domains, route)
-        end
+        ServiceSpec.put_domain(spec, route)
     end)
 end
 
@@ -1236,14 +1196,7 @@ function domain_delete(domain: string): ()
         return
     end
     with_spec(function(spec: any): ()
-        materialize_domains(spec)
-        local kept = json.array {}
-        for _, route in ipairs(spec.domains) do
-            if route.domain ~= domain then
-                table.insert(kept, route)
-            end
-        end
-        spec.domains = kept
+        ServiceSpec.remove_domain(spec, domain)
     end)
 end
 
@@ -1262,86 +1215,22 @@ end
 --     end)
 -- end
 
--- ── Portas TCP do host (docs/arquivo/plano-multiplas-portas-tcp.md) ─────────────────
--- Cada porta liga uma porta do host a uma porta do container. Porta do host
--- vazia = "Automática" (sentinela 0: o daemon troca por uma livre da faixa
--- [external_ports] e a libera no firewall).
-
--- Mesmo idioma de `materialize_domains`: move o `host_port` legado para a
--- lista. O `host_port` **fica** no spec: o `/api/rpc` recusa (HTTP 400) um
--- update que omite um campo que o serviço tem gravado, e o Luau não tem como
--- mandar `null` (um `nil` some do JSON). Ele é só espelho: o daemon o
--- recalcula a partir da lista e, se a lista chegar vazia com o espelho antigo,
--- entende que a última porta foi removida (`clear_stale_mirror` no daemon).
-local function materialize_tcp_ports(spec: any): ()
-    if not spec.tcp_ports or #spec.tcp_ports == 0 then
-        local routes = json.array {}
-        if spec.host_port ~= nil then
-            table.insert(routes, { host_port = spec.host_port })
-        end
-        spec.tcp_ports = routes
-    end
-end
-
--- Porta válida (1..65535) ou nil.
-local function parse_port(text: string): number?
-    local port = tonumber(Helpers.trim(text))
-    if port and port >= 1 and port <= 65535 and port == math.floor(port) then
-        return port
-    end
-    return nil
-end
+-- ── Portas TCP do host (o formato está em models/service_spec.luau) ─────────
 
 function tcp_port_add(): ()
-    local host_text = Helpers.trim(ctx.service_form_tcp_host_port or "")
-    local container_text =
-        Helpers.trim(ctx.service_form_tcp_container_port or "")
-    local host_port = 0
-    if host_text ~= "" then
-        local parsed = parse_port(host_text)
-        if not parsed then
-            ctx.error_service_form_tcp = i18n.tr(
-                "porta do host inválida (1 a 65535, ou vazia para automática)"
-            )
-            return
-        end
-        host_port = parsed
+    local route, problem = ServiceSpec.tcp_route(
+        ctx.service_form_tcp_host_port or "",
+        ctx.service_form_tcp_container_port or "",
+        ctx.service_form_tcp_label or "",
+        Helpers.is_true(ctx.service_form_tcp_tls)
+    )
+    if not route then
+        ctx.error_service_form_tcp = problem
+        return
     end
-    local container_port: number? = nil
-    if container_text ~= "" then
-        container_port = parse_port(container_text)
-        if not container_port then
-            ctx.error_service_form_tcp = i18n.tr(
-                "porta do container inválida (1 a 65535, ou vazia para a "
-                    .. "padrão)"
-            )
-            return
-        end
-    end
-    local label = Helpers.trim(ctx.service_form_tcp_label or "")
-    local tls = Helpers.is_true(ctx.service_form_tcp_tls)
     ctx.error_service_form_tcp = ""
     with_spec(function(spec: any): ()
-        materialize_tcp_ports(spec)
-        local route: any = { host_port = host_port, tls = tls }
-        if container_port then
-            route.container_port = container_port
-        end
-        if label ~= "" then
-            route.label = label
-        end
-        -- mesma porta do host (manual) = editar a que existe
-        local found = false
-        for index, existing in ipairs(spec.tcp_ports) do
-            if host_port ~= 0 and existing.host_port == host_port then
-                spec.tcp_ports[index] = route
-                found = true
-                break
-            end
-        end
-        if not found then
-            table.insert(spec.tcp_ports, route)
-        end
+        ServiceSpec.put_tcp_port(spec, route)
     end)
     ctx.service_form_tcp_host_port = ""
     ctx.service_form_tcp_container_port = ""
@@ -1384,12 +1273,7 @@ function tcp_port_tls_toggle(host_port: string): ()
         return
     end
     with_spec(function(spec: any): ()
-        materialize_tcp_ports(spec)
-        for _, route in ipairs(spec.tcp_ports) do
-            if route.host_port == target then
-                route.tls = enabling
-            end
-        end
+        ServiceSpec.set_tcp_port_tls(spec, target, enabling)
     end)
 end
 
@@ -1411,14 +1295,7 @@ function tcp_port_delete(host_port: string): ()
     end
     local target = tonumber(host_port)
     with_spec(function(spec: any): ()
-        materialize_tcp_ports(spec)
-        local kept = json.array {}
-        for _, route in ipairs(spec.tcp_ports) do
-            if route.host_port ~= target then
-                table.insert(kept, route)
-            end
-        end
-        spec.tcp_ports = kept
+        ServiceSpec.remove_tcp_port(spec, target)
     end)
 end
 
