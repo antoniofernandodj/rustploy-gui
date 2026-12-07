@@ -375,7 +375,14 @@ local function apply_snapshot(
 
     -- Contagens.
     ctx.deployments_count = #(snapshot.deployments or {})
-    ctx.projects_count = #(snapshot.projects or {})
+    -- Os que só hospedam itens de infra aparecem na seção Infra.
+    local listed_projects = 0
+    for _, project in ipairs(snapshot.projects or {}) do
+        if not project.infra_host then
+            listed_projects += 1
+        end
+    end
+    ctx.projects_count = listed_projects
     ctx.services_count = #State.last_pairs
     ctx.docker_images_count = #(snapshot.docker_images or {})
     ctx.docker_volumes_count = #(snapshot.docker_volumes or {})

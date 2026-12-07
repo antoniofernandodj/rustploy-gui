@@ -14,6 +14,7 @@ local Environments = require("environments")
 local ProjectDatabases = require("project_databases")
 local Routes = require("routes")
 local Volumes = require("volumes")
+local Infra = require("infra")
 
 local function goto_view(view: string): ()
     if (ctx.view or "") ~= view or (ctx.selected_service or "") ~= "" then
@@ -57,6 +58,11 @@ end
 function nav_volumes(): ()
     goto_view("volumes")
     Volumes.load()
+end
+
+function nav_infra(): ()
+    goto_view("infra")
+    Infra.load()
 end
 
 function nav_docker(): ()

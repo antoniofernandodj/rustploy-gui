@@ -16,6 +16,7 @@ component {
     )
     link(rel = import, href = "home/docker.component.gv", as = HomeDocker)
     link(rel = import, href = "home/volumes.component.gv", as = HomeVolumes)
+    link(rel = import, href = "home/infra.component.gv", as = HomeInfra)
     link(rel = import, href = "home/settings.component.gv", as = HomeSettings)
     link(
       rel = import,
@@ -77,6 +78,10 @@ component {
     // ── Volumes (os dados: quem monta, dono, órfão, backup) ───────────
     if @view == "volumes" {
       HomeVolumes
+    }
+
+    if @view == "infra" {
+      HomeInfra
     }
 
     // ── Settings: sub-abas Web Server | Git ────────────────────────────

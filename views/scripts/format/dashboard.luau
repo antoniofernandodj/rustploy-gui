@@ -393,7 +393,10 @@ function M.projects(
 ): string
     local rows = {}
     for _, project in ipairs(order_with_environments(projects)) do
-        if Util.matches(term, { project.name, project.description or "" }) then
+        if
+            not project.infra_host
+            and Util.matches(term, { project.name, project.description or "" })
+        then
             table.insert(rows, project_card(project, service_pairs))
         end
     end
@@ -407,7 +410,10 @@ function M.project_rows(
 ): string
     local filtered: { GridCard } = {}
     for _, project in ipairs(order_with_environments(projects)) do
-        if Util.matches(term, { project.name, project.description or "" }) then
+        if
+            not project.infra_host
+            and Util.matches(term, { project.name, project.description or "" })
+        then
             table.insert(filtered, project_card(project, service_pairs))
         end
     end

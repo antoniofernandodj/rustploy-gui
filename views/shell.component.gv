@@ -209,6 +209,13 @@ component {
         action = nav_projects,
       )
 
+      NavItem(
+        label = "Infra",
+        icon = "◈",
+        target = infra,
+        action = nav_infra,
+      )
+
       column(class = sidebar__spacer)
       hr
 
