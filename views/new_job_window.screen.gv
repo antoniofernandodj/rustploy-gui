@@ -147,6 +147,17 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
             }
 
             field(
+              :label = t("new_job_window.description"),
+              :description = t("new_job_window.description_hint"),
+            ) {
+              textarea(
+                class = env__editor,
+                ::value = @new_job_description,
+                :placeholder = t("new_job_window.description_placeholder"),
+              )
+            }
+
+            field(
               :label = t("new_job_window.compose_source"),
               label_class = u-label-cap
             ) {

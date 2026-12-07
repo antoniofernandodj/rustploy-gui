@@ -182,7 +182,7 @@ end
 
 M.update_open_project = update_open_project
 
--- Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Schedules")
+-- Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Jobs")
 -- a partir do último snapshot em cache — sem RPC. Chamada por
 -- handlers/jobs.luau::job_run_now logo após tocar `State.jobs_inflight`,
 -- pra o botão desabilitar na hora, sem esperar o round-trip do
@@ -434,7 +434,7 @@ local function apply_snapshot(
     ctx.host_ports_count = host_ports_count
     ctx.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
 
-    -- Jobs one-shot (tela global "Schedules"): guarda o Job cru por id
+    -- Jobs one-shot (tela global "Jobs"): guarda o Job cru por id
     -- (job_toggle precisa do compose/name/main_service completos pra
     -- reenviar o JobUpdate) e formata as linhas de exibição.
     local jobs_by_id = {}

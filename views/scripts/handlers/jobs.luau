@@ -1,6 +1,6 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/jobs.luau — ações da tela global "Schedules" (sidebar) e da aba
+-- handlers/jobs.luau — ações da tela global "Jobs" (sidebar) e da aba
 -- "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover, abrir a
 -- janela "Novo job".
 
@@ -21,7 +21,7 @@ end
 -- Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do
 -- backend chegar) e trava double-click: `State.jobs_inflight[id] = true` +
 -- os dois recomputos locais (sem RPC) fazem `j.running` virar `true` na
--- HORA em ambas as telas (sidebar Schedules e aba Jobs do projeto) — sem
+-- HORA em ambas as telas (sidebar Jobs e aba Jobs do projeto) — sem
 -- isso o botão só desabilitava quando `refresh_now()` (rede) terminava,
 -- alguns segundos depois do click. Só desbloqueia em erro (na hora, sem
 -- esperar `refresh_now()`) ou depois que `refresh_now()` confirma o

@@ -1,6 +1,6 @@
 --!strict
 -- format/jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via
--- docker-compose) pra exibição: tela global "Schedules" (sidebar) e aba
+-- docker-compose) pra exibição: tela global "Jobs" (sidebar) e aba
 -- "Jobs" do detalhe do projeto. Recorrência é estruturada (Interval/Daily/
 -- Weekly, ou nil = só manual) — resumida em texto curto pra tabela.
 
@@ -113,7 +113,12 @@ function M.warm_status(warm: any): (string, string)
     return i18n.tr("frio"), "muted"
 end
 
--- Tela global "Schedules": uma linha por job, de todos os projetos.
+-- Primeira linha não vazia da descrição, para as listas.
+function M.description_line(description: string?): string
+    return string.match(description or "", "%s*([^\n]*)") or ""
+end
+
+-- Tela global "Jobs": uma linha por job, de todos os projetos.
 -- `inflight` (opcional): `State.jobs_inflight` — job_id → true entre o click
 -- em "Rodar agora" e a confirmação do servidor (ver handlers/jobs.luau::
 -- job_run_now). Sem isso, `running` só reflete o snapshot já confirmado
@@ -133,6 +138,11 @@ function M.summaries(
             id = job.id,
             name = Util.ellipsis(job.name, column_budgets.svc),
             name_full = job.name,
+            description = job.description or "",
+            description_line = Util.ellipsis(
+                M.description_line(job.description),
+                column_budgets.svc + column_budgets.proj
+            ),
             project = job_summary.project_name,
             trigger_service = job_summary.trigger_service_name,
             -- trigger_service_name é nil quando o job é autônomo (sem
@@ -181,7 +191,7 @@ end
 -- configurada, com o nome resolvido a partir dos Jobs do projeto — mesmo
 -- idioma de retrocompat do `ServiceSpec::pre_deploy_checks` no lado Rust
 -- (`Util.pre_deploy_checks`, que cai no `pre_deploy_job_id` legado quando a
--- fila nova está vazia). Um job apagado por fora (Schedules) mas ainda
+-- fila nova está vazia). Um job apagado por fora (tela Jobs) mas ainda
 -- referenciado aparece com rótulo "(job removido)" em vez de sumir — assim
 -- dá pra removê-lo da fila pela própria UI.
 function M.pre_deploy_queue(spec: any, jobs: { any }?): string

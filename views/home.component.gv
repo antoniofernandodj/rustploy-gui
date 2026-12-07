@@ -1,5 +1,5 @@
 // Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring,
-// Ingress, Deploy Engine, Docker (e Registry), Settings, Schedules e Suporte.
+// Ingress, Deploy Engine, Docker (e Registry), Settings, Jobs e Suporte.
 component {
   resources {
     link(rel = import, href = "home/running.component.gv", as = HomeRunning)
@@ -84,7 +84,7 @@ component {
       HomeSettings
     }
 
-    // ── Schedules: jobs one-shot via docker-compose, de todos os projetos ──
+    // ── Jobs: tarefas one-shot via docker-compose, de todos os projetos ──
     if @view == "schedules" {
       HomeSchedules
     }

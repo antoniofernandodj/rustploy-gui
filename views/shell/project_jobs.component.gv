@@ -25,7 +25,10 @@ component {
     column(class = kv-list) {
       each @project_jobs as j (key = id, fallback = SemJobsNoProjeto) {
         row(class = kv-list__row) {
-          text("@j.name", class = env__key)
+          column {
+            text("@j.name", class = env__key)
+            text("@j.description_line", class = u-muted, if = @j.description_line != "")
+          }
           text("@j.recurrence", class = [u-muted, table__col-dur])
 
           StateCell(
@@ -43,6 +46,7 @@ component {
           JobActions(
             job_id = @j.id,
             job_name = @j.name_full,
+            job_description = @j.description,
             running = @j.running,
             enabled = @j.enabled,
             enabled_label = @j.enabled_label,

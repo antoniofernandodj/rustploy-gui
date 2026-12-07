@@ -4,6 +4,7 @@ component {
   props {
     prop(name = job_id)
     prop(name = job_name)
+    prop(name = job_description)
     prop(name = running)
     prop(name = enabled)
     prop(name = enabled_label)
@@ -45,6 +46,7 @@ component {
 
     column(class = job-actions__panel) {
       text("@job_name", class = job-actions__title)
+      text("@job_description", class = u-muted, if = @job_description != "")
 
       column(class = job-actions__status) {
         StateCell(kind = @warm_kind, label = @warm_label)

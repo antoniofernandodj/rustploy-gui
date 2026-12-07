@@ -99,6 +99,7 @@ declare ctx: {
     new_job_compose: string,
     new_job_compose_path: string,
     new_job_created_id: string,
+    new_job_description: string,
     new_job_edit_id: string,
     new_job_enabled: boolean,
     new_job_env_count: number,

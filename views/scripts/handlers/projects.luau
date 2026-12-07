@@ -642,7 +642,7 @@ function service_stop_id(service_id: string): ()
 end
 
 function stop_delete_service(service_id: string): ()
-    -- Jobs de Schedules gatilhados por este serviço são removidos em cascata
+    -- Jobs gatilhados por este serviço são removidos em cascata
     -- pelo daemon — avisa quais no confirm (jobs_by_id vem do snapshot).
     local deployment_names = {}
     for _, job in State.jobs_by_id do
@@ -655,7 +655,7 @@ function stop_delete_service(service_id: string): ()
         table.sort(deployment_names)
         message = message
             .. i18n.tr(
-                "Os jobs de Schedules que dependem dele também serão "
+                "Os jobs que dependem dele também serão "
                     .. "removidos, com histórico: "
             )
             .. table.concat(deployment_names, ", ")

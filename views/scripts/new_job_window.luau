@@ -75,6 +75,7 @@ function init(): ()
     ctx.new_job_service_id = ""
     ctx.new_job_service_name = ""
     ctx.new_job_name = ""
+    ctx.new_job_description = ""
     ctx.new_job_compose = ""
     ctx.new_job_main_service = ""
     -- Variáveis do job novo (lista local, ver draft_env_start): publicadas já
@@ -144,6 +145,7 @@ function init(): ()
             })
             ctx.new_job_step = "form"
             ctx.new_job_name = job.name or ""
+            ctx.new_job_description = job.description or ""
             ctx.new_job_main_service = job.main_service or ""
             ctx.new_job_enabled = job.enabled and true or false
 
@@ -623,6 +625,7 @@ function new_job_create(): ()
             JobUpdate = {
                 id = ctx.new_job_edit_id,
                 name = name,
+                description = Helpers.trim(ctx.new_job_description),
                 compose = compose,
                 git_source = git_source,
                 main_service = main_service,
@@ -638,6 +641,7 @@ function new_job_create(): ()
                 project_id = ctx.new_job_project_id,
                 trigger_service_id = ctx.new_job_service_id,
                 name = name,
+                description = Helpers.trim(ctx.new_job_description),
                 compose = compose,
                 git_source = git_source,
                 main_service = main_service,
