@@ -48,27 +48,29 @@ local function service_options(project_id: string): { any }
     return options
 end
 
--- Um campo de linha do `each` lê o valor de uma chave do ctx (não do item):
--- cada linha ganha as suas (`route_rule_<n>_*`) e o item leva o NOME delas
--- (`bind_*`), como em handlers/env_rows.luau.
-local function publish_rules(): ()
+-- Contadores do script: `session` semeia o editor a cada abertura e `stamp`
+-- semeia as linhas quando a lista muda (o `disconnect` apaga o ctx, e um
+-- número repetido não semearia).
+local editor_session = 0
+local rules_stamp = 0
+
+-- Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada
+-- linha guarda o próprio rascunho.
+function M.publish_rules(): ()
     local rows = {}
     for index, rule in ipairs(rule_rows) do
-        local base = "route_rule_" .. tostring(index)
-        ctx[base .. "_path"] = rule.path_prefix
-        ctx[base .. "_service"] = rule.service_id
-        ctx[base .. "_port"] = rule.port
-        ctx[base .. "_strip"] = rule.strip_prefix == true
         table.insert(rows, {
             index = tostring(index),
-            bind_path = base .. "_path",
-            bind_service = base .. "_service",
-            bind_port = base .. "_port",
-            bind_strip = base .. "_strip",
+            path_prefix = rule.path_prefix,
+            service_id = rule.service_id,
+            port = rule.port,
+            strip_prefix = rule.strip_prefix == true,
             can_remove = #rule_rows > 1,
         })
     end
     ctx.route_form_rules = json.array(rows)
+    rules_stamp += 1
+    ctx.route_rules_stamp = rules_stamp
 end
 
 local function target_label(route: any): string
@@ -123,21 +125,20 @@ end
 local function open_editor(route: any?): ()
     ctx.route_project_options = json.array(project_options())
     ctx.route_editor_error = ""
+    local form: any = {}
     if route == nil then
         local options = project_options()
         local project_id = options[1] and options[1].id or ""
         ctx.route_editor_title = i18n.tr("Nova rota")
-        ctx.route_form_id = ""
-        ctx.route_form_project_id = project_id
-        ctx.route_form_domain = ""
-        ctx.route_form_tls = true
-        ctx.route_form_mode = "forward"
-        ctx.route_form_to = ""
-        ctx.route_form_permanent = true
-        ctx.route_form_auth_enabled = false
-        ctx.route_form_auth_user = ""
-        ctx.route_form_auth_password = ""
-        ctx.route_form_had_password = false
+        form.route_id = ""
+        form.owner_project = project_id
+        form.domain_name = ""
+        form.use_tls = true
+        form.editor_mode = "forward"
+        form.redirect_to = ""
+        form.permanent = true
+        form.auth_on = false
+        form.auth_user = ""
         rule_rows = {
             {
                 path_prefix = "/",
@@ -148,22 +149,20 @@ local function open_editor(route: any?): ()
         }
     else
         ctx.route_editor_title = i18n.tr("Editar rota")
-        ctx.route_form_id = route.id
-        ctx.route_form_project_id = route.project_id
-        ctx.route_form_domain = route.domain
-        ctx.route_form_tls = route.tls == true
-        ctx.route_form_mode = route.action.Redirect and "redirect" or "forward"
-        ctx.route_form_to = route.action.Redirect and route.action.Redirect.to
+        form.route_id = route.id
+        form.owner_project = route.project_id
+        form.domain_name = route.domain
+        form.use_tls = route.tls == true
+        form.editor_mode = route.action.Redirect and "redirect" or "forward"
+        form.redirect_to = route.action.Redirect and route.action.Redirect.to
             or ""
-        ctx.route_form_permanent = (
+        form.permanent = (
             route.action.Redirect == nil
             or route.action.Redirect.permanent == true
         )
-        ctx.route_form_auth_enabled = route.basic_auth ~= nil
-        ctx.route_form_auth_user = route.basic_auth and route.basic_auth.user
+        form.auth_on = route.basic_auth ~= nil
+        form.auth_user = route.basic_auth and route.basic_auth.user
             or ""
-        ctx.route_form_auth_password = ""
-        ctx.route_form_had_password = route.basic_auth ~= nil
         rule_rows = {}
         for _, rule in
             ipairs((route.action.Forward and route.action.Forward.rules) or {})
@@ -187,8 +186,11 @@ local function open_editor(route: any?): ()
         end
     end
     ctx.route_service_options =
-        json.array(service_options(ctx.route_form_project_id or ""))
-    publish_rules()
+        json.array(service_options(form.owner_project or ""))
+    M.publish_rules()
+    ctx.route_editor_seed = json.encode(form)
+    editor_session += 1
+    ctx.route_editor_session = editor_session
     ctx.route_editor_open = true
 end
 
@@ -203,92 +205,52 @@ function route_edit(route_id: string): ()
     end
 end
 
-function route_editor_close(): ()
-    ctx.route_editor_open = false
-end
-
-function route_form_project_change(value: string): ()
-    ctx.route_form_project_id = value or ""
-    ctx.route_service_options = json.array(service_options(value or ""))
+function M.project_changed(project_id: string): ()
+    ctx.route_service_options = json.array(service_options(project_id or ""))
     for _, rule in ipairs(rule_rows) do
         rule.service_id = ""
     end
-    publish_rules()
+    M.publish_rules()
 end
 
-function route_form_mode_forward(): ()
-    ctx.route_form_mode = "forward"
-end
-
-function route_form_mode_redirect(): ()
-    ctx.route_form_mode = "redirect"
-end
-
-function route_rule_add(): ()
+function M.rule_add(): ()
     table.insert(
         rule_rows,
         { path_prefix = "", service_id = "", port = "", strip_prefix = false }
     )
-    publish_rules()
+    M.publish_rules()
 end
 
-function route_rule_remove(index_text: string): ()
+function M.rule_remove(index_text: string): ()
     local index = tonumber(index_text)
     if index and rule_rows[index] and #rule_rows > 1 then
         table.remove(rule_rows, index)
-        publish_rules()
+        M.publish_rules()
     end
 end
 
-local function rule_at(index_text: string): any
+function M.rule_at(index_text: any): any
     return rule_rows[tonumber(index_text) or 0]
 end
 
--- Durante a digitação só o estado local muda: republicar a lista a cada tecla
--- recriaria os inputs e tiraria o foco.
-function route_rule_path(index_text: string, value: string): ()
-    local rule = rule_at(index_text)
+function M.set_rule(index_text: string, field_name: string, value: any): ()
+    local rule = rule_rows[tonumber(index_text) or 0]
     if rule then
-        rule.path_prefix = value or ""
-        ctx["route_rule_" .. index_text .. "_path"] = rule.path_prefix
+        rule[field_name] = value
     end
 end
 
-function route_rule_service(index_text: string, value: string): ()
-    local rule = rule_at(index_text)
-    if rule then
-        rule.service_id = value or ""
-        publish_rules()
-    end
-end
-
-function route_rule_port(index_text: string, value: string): ()
-    local rule = rule_at(index_text)
-    if rule then
-        rule.port = value or ""
-        ctx["route_rule_" .. index_text .. "_port"] = rule.port
-    end
-end
-
-function route_rule_strip(index_text: string, value: any): ()
-    local rule = rule_at(index_text)
-    if rule then
-        rule.strip_prefix = value == true
-        publish_rules()
-    end
-end
-
-function route_save(): ()
+function M.save(form: any): ()
     local api = State.api
     if not api then
         return
     end
     local action: any
-    if ctx.route_form_mode == "redirect" then
+    if form.editor_mode == "redirect" then
         action = {
             Redirect = {
-                to = (ctx.route_form_to or ""):match("^%s*(.-)%s*$"),
-                permanent = Helpers.is_true(ctx.route_form_permanent),
+                to = (form.redirect_to or ""):match("^%s*(.-)%s*$"),
+                permanent = Helpers.is_true(form.permanent),
             },
         }
     else
@@ -303,20 +265,20 @@ function route_save(): ()
         end
         action = { Forward = { rules = json.array(rules) } }
     end
-    local auth_enabled = Helpers.is_true(ctx.route_form_auth_enabled)
+    local auth_enabled = Helpers.is_true(form.auth_on)
     local route: any = {
-        id = ctx.route_form_id or "",
-        project_id = ctx.route_form_project_id or "",
-        domain = (ctx.route_form_domain or ""):match("^%s*(.-)%s*$"),
-        tls = Helpers.is_true(ctx.route_form_tls),
+        id = form.route_id or "",
+        project_id = form.owner_project or "",
+        domain = (form.domain_name or ""):match("^%s*(.-)%s*$"),
+        tls = Helpers.is_true(form.use_tls),
         action = action,
     }
     if auth_enabled then
-        local password = ctx.route_form_auth_password or ""
+        local password = form.auth_password or ""
         -- Senha vazia numa edição = manter a gravada (o campo `password` some do
         -- JSON, que o daemon lê como `None`).
         route.basic_auth = {
-            user = (ctx.route_form_auth_user or ""):match("^%s*(.-)%s*$"),
+            user = (form.auth_user or ""):match("^%s*(.-)%s*$"),
             password = password ~= "" and password or nil,
         }
     end

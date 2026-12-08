@@ -149,16 +149,6 @@ declare ctx: {
     reorder_error: string,
     route_editor_error: string,
     route_editor_open: boolean,
-    route_form_auth_enabled: boolean,
-    route_form_auth_password: string,
-    route_form_auth_user: string,
-    route_form_domain: string,
-    route_form_had_password: boolean,
-    route_form_id: string,
-    route_form_mode: string,
-    route_form_permanent: boolean,
-    route_form_tls: boolean,
-    route_form_to: string,
     saved_server_choice: string,
     screen: string,
     selected_project_id: string,
@@ -335,4 +325,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 323 chave(s) em 233 vista(s) pelo scanner da árvore.
+-- 313 chave(s) em 223 vista(s) pelo scanner da árvore.
