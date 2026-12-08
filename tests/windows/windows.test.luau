@@ -45,9 +45,7 @@ function test_janela_exportar_servico__o_init_resume_o_plano()
     assert_eq(tela:get("export_service_vars"), "A, S 🔒")
     assert_eq(tela:get("export_service_count"), "2")
     assert_eq(tela:get("export_has_vars"), "true")
-    assert_eq(tela:get("export_values"), "true")
     assert_eq(tela:get("export_error"), "")
-    assert_eq(tela:get("export_yaml"), "")
 end
 
 --- as variáveis do projeto nascem marcadas só quando o serviço as cita
@@ -124,19 +122,18 @@ end
 --- mostrar o pacote sem conexão explica o que fazer
 function test_janela_exportar_servico__mostrar_o_pacote_sem_conexao_explica_o()
     local tela = exportar()
-    tela:call("export_show")
+    tela:vm("ExportActions"):call("show")
     assert_eq(
         tela:get("export_error"),
         "no connection — reopen the window from the app"
     )
-    assert_eq(tela:get("export_yaml"), "")
+    assert_eq(tela:vm("ExportActions"):get("yaml_preview"), "")
 end
 
---- o setter field grava a chave pedida
-function test_janela_exportar_servico__o_setter_field_grava_a_chave_pedida()
+--- os valores vão no pacote por padrão
+function test_janela_exportar_servico__os_valores_vao_por_padrao()
     local tela = exportar()
-    tela:call("field", "export_values")
-    assert_eq(tela:get("export_values"), "")
+    assert_eq(tela:vm("ExportActions"):get("include_values"), true)
 end
 
 -- ── Logs ao vivo ────────────────────────────────────────────────────────────
@@ -198,35 +195,28 @@ end
 
 -- ── Novo projeto ────────────────────────────────────────────────────────────
 
---- o init zera mensagens e semeia os campos sem pisar no que veio
-function test_janela_novo_projeto__o_init_zera_mensagens_e_semeia_os_campos()
+--- o init zera as mensagens
+function test_janela_novo_projeto__o_init_zera_as_mensagens()
     local tela = janela("views/new_project_form.screen.gv")
-    assert_eq(tela:get("new_project_name"), "")
-    assert_eq(tela:get("new_project_description"), "")
     assert_eq(tela:get("new_project_error"), "")
     assert_eq(tela:get("new_project_message"), "")
-    local preenchida = janela(
-        "views/new_project_form.screen.gv",
-        { new_project_name = "loja" }
-    )
-    assert_eq(preenchida:get("new_project_name"), "loja")
 end
 
---- a falha de validação só avisa
-function test_janela_novo_projeto__a_falha_de_validacao_so_avisa()
+--- sem nome, o erro fica no campo e nada é enviado
+function test_janela_novo_projeto__sem_nome_o_erro_fica_no_campo()
     local tela = janela("views/new_project_form.screen.gv")
-    tela:call("new_project_show_validation_errors", "[]")
-    assert_eq(tela:toasts()[1].message, "Fix the highlighted fields")
-    assert_eq(tela:toasts()[1].kind, "warning")
+    local form = tela:vm("NewProjectFields")
+    form:call("submit")
+    assert_eq(form:get("title_failure"), "enter a name")
+    assert_eq(tela:get("new_project_error"), "")
 end
 
 --- criar sem a conexão semeada manda reabrir a janela
 function test_janela_novo_projeto__criar_sem_a_conexao_semeada_manda_reabrir()
-    local tela = janela(
-        "views/new_project_form.screen.gv",
-        { new_project_name = "loja" }
-    )
-    tela:call("submit_project")
+    local tela = janela("views/new_project_form.screen.gv")
+    local form = tela:vm("NewProjectFields")
+    form:set("project_title", "loja")
+    form:call("submit")
     assert_eq(
         tela:get("new_project_error"),
         "no connection — reopen the window from the app"
@@ -240,9 +230,6 @@ end
 function test_janela_novo_token_do_registry__o_init_abre_no_formulario_com()
     local tela = janela("views/new_registry_token_window.screen.gv")
     assert_eq(tela:get("new_registry_token_step"), "form")
-    assert_eq(tela:get("new_registry_token_scope"), "pull")
-    assert_eq(tela:get("new_registry_token_name"), "")
-    assert_eq(tela:get("new_registry_token_login_command"), "")
 end
 
 --- os escopos oferecidos são pull e push
@@ -277,14 +264,17 @@ end
 --- criar sem conexão e a falha de validação
 function test_janela_novo_token_do_registry__criar_sem_conexao_e_a_falha_de()
     local tela = janela("views/new_registry_token_window.screen.gv")
-    tela:call("new_registry_token_create")
+    local form = tela:vm("RegistryTokenSteps")
+    assert_eq(form:get("access_scope"), "pull")
+    form:call("submit")
+    assert_eq(form:get("title_failure"), "enter a name")
+    form:set("token_title", "ci")
+    form:call("submit")
     assert_eq(
         tela:get("new_registry_token_error"),
         "no connection — reopen the window from the app"
     )
     assert_eq(tela:get("new_registry_token_step"), "form")
-    tela:call("new_registry_token_show_validation_errors", "[]")
-    assert_eq(tela:toasts()[1].message, "Enter the token name")
 end
 
 -- ── Novo serviço ────────────────────────────────────────────────────────────

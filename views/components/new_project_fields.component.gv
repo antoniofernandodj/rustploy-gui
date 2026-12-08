@@ -1,0 +1,70 @@
+// Campos da janela "Novo projeto".
+component {
+  viewmodel {
+    --!strict
+    local Project = require("../scripts/handlers/new_project")
+
+    return {
+      state = { project_title = "", summary = "", title_failure = "" },
+      commands = {
+        submit = function(vm)
+          local title = vm.project_title :: string
+          if title:match("^%s*$") then
+            vm.title_failure = i18n.tr("informe um nome")
+            return
+          end
+          vm.title_failure = ""
+          Project.create(title, vm.summary)
+        end,
+      },
+    }
+  }
+
+  form(
+    on_submit = submit(),
+    class = [form, form--gap-14],
+  ) {
+    field(:label = t("common.name"), error = @title_failure) {
+      input(
+        class = dialog__input,
+        ::value = @project_title,
+        :placeholder = t("common.project_name"),
+      )
+    }
+
+    field(:label = t("new_project_form.description_optional")) {
+      input(
+        class = dialog__input,
+        ::value = @summary,
+        :placeholder = t("new_project_form.description"),
+      )
+    }
+
+    // Erros de rede/RPC (não de campo) e o status "criando…" — spinner
+    // enquanto o RPC está no ar ({new_project_busy}).
+    text(
+      "@new_project_error",
+      if = @new_project_error != "",
+      class = u-error
+    )
+
+    row(class = busy-row, if = @new_project_message != "") {
+      spinner(class = busy-row__spin, if = @new_project_busy)
+      text("@new_project_message", class = u-muted)
+    }
+
+    row(class = dialog__actions) {
+      column(class = u-fill)
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost],
+        on_click = cancel()
+      )
+      button(
+        t("new_project_form.create_project"),
+        type = submit,
+        class = [btn, btn--primary]
+      )
+    }
+  }
+}

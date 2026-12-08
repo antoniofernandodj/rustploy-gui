@@ -40,36 +40,6 @@ fn new_project_form_window_renders() {
     m.set_initial_screen("new_project");
     m.reevaluate_all().expect("eval new_project_form");
     assert!(m.render("new_project").is_ok(), "render new_project_form");
-
-    fn find_control<'a>(
-        node: &'a glacier_ui::parser::UiNode,
-        name: &str,
-    ) -> Option<&'a glacier_ui::parser::UiNode> {
-        if node.form_control() == Some(name) {
-            return Some(node);
-        }
-        node.children.iter().find_map(|c| find_control(c, name))
-    }
-    let ast = m.evaluated("new_project").expect("evaluated");
-    let new_project_name = find_control(ast, "new_project_name")
-        .expect("o form_control \"new_project_name\" deve existir na árvore avaliada");
-    assert!(
-        new_project_name
-            .rules()
-            .is_some_and(|r| r.contains("required")),
-        "new_project_name deve carregar rules=\"required\", achei {:?}",
-        new_project_name.rules()
-    );
-    assert_eq!(
-        new_project_name
-            .form
-            .as_ref()
-            .and_then(|f| f.form_error_action.as_deref()),
-        // 0.171: a forma chamada `nome()` do `on_validation_error` chega ao campo
-        // como o nome do handler, sem os parênteses (o motor resolve a chamada).
-        Some("new_project_show_validation_errors"),
-        "o on_validation_error do <form> deve chegar no campo (form_error_action)"
-    );
 }
 
 /// A sidebar é uma `<drawer>` ligada à chave `menu`: o `<Reveal axis="x">` dela

@@ -56,7 +56,6 @@
   "common.dockerfile_2": "Dockerfile",
   "common.driver": "DRIVER",
   "common.duration": "DURAÇÃO",
-  "common.enter_a_name": "informe um nome",
   "common.enter_the_key": "informe a chave",
   "common.env": ".env",
   "common.export": "Exportar",

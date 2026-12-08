@@ -56,8 +56,6 @@ declare ctx: {
     error_new_service_name: string,
     export_error: string,
     export_message: string,
-    export_values: boolean,
-    export_yaml: string,
     git_provider_modes: { [any]: any },
     gitea_busy: boolean,
     gitea_repo: string,
@@ -100,10 +98,7 @@ declare ctx: {
     new_project_message: string,
     new_registry_token_busy: boolean,
     new_registry_token_error: string,
-    new_registry_token_login_command: string,
     new_registry_token_message: string,
-    new_registry_token_name: string,
-    new_registry_token_scope: string,
     new_registry_token_scopes: { [any]: any },
     new_registry_token_step: string,
     new_service_busy: boolean,
@@ -317,4 +312,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 305 chave(s) em 219 vista(s) pelo scanner da árvore.
+-- 300 chave(s) em 214 vista(s) pelo scanner da árvore.

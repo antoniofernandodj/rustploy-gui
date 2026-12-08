@@ -2,6 +2,7 @@
 // partir do app principal (handlers/bundle.luau).
 screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
+    link(rel = import, href = "components/export_actions.component.gv", as = ExportActions)
     style {
       .dialog__check { background: var(--surface); padding: 5 10; border_radius: 4; }
       .dialog__yaml  {
@@ -112,61 +113,7 @@ screen(:title = t("service_export_window.export_service_rustploy")) {
             )
           }
 
-          checkbox(
-            ::checked = @export_values,
-            on_toggle = field("export_values"),
-            :label = t("service_export_window.include_the_variable_values"),
-          )
-
-          text(
-            t("service_export_window.the_file_will_contain_secrets_in"),
-            if = @export_values,
-            class = u-error,
-          )
-
-          text(
-            t("service_export_window.no_values_the_file_carries"),
-            if = !@export_values,
-            class = u-muted,
-          )
-
-          row(class = dialog__actions) {
-            button(
-              t("service_export_window.save_file"),
-              class = [btn, btn--primary],
-              on_click = export_save()
-            )
-            button(
-              t("service_export_window.show_as_text"),
-              class = [btn, btn--blue, btn--wide],
-              on_click = export_show()
-            )
-          }
-
-          text(
-            "@export_message",
-            class = u-muted,
-            if = @export_message != ""
-          )
-
-          text(
-            "@export_error",
-            class = u-error,
-            if = @export_error != ""
-          )
-
-          if @export_yaml != "" {
-            textarea(
-              class = dialog__yaml,
-              font = "JetBrains Mono",
-              ::value = @export_yaml
-            )
-            button(
-              t("service_export_window.copy_text"),
-              class = [btn, btn--ghost, btn--xs],
-              on_click = copy_ctx("export_yaml")
-            )
-          }
+          ExportActions
         }
       }
     }

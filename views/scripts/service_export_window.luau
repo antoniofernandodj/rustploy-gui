@@ -9,19 +9,9 @@
 -- o app lê: o container recebe todas) e escolhe incluir ou não os valores; o
 -- daemon gera o pacote (YAML) — aqui só se escolhe e se grava.
 
-local Api = require("net/api")
-local Helpers = require("helpers")
 
 local plan: any = {}
 local picked: { [string]: boolean } = {}
-
-local function client(): Api.Client?
-    local url = ctx.api_url or ""
-    if url == "" then
-        return nil
-    end
-    return Api.new(url, ctx.api_token)
-end
 
 -- Reconstrói a lista exibida (☑/☐ por variável do projeto) a partir de
 -- `picked`.
@@ -62,15 +52,6 @@ local function pick(rule: (env_var: any) -> boolean): ()
     render()
 end
 
--- Botão "Copiar" da markup: copia a chave de contexto e avisa por toast.
-function copy_ctx(key: string): ()
-    copy(ctx[key] or "")
-    toast {
-        message = i18n.tr("Copiado para a área de transferência"),
-        kind = "success",
-    }
-end
-
 function init(): ()
     local json_decode_ok, decoded = pcall(json.decode, ctx.export_plan or "{}")
     plan = (json_decode_ok and type(decoded) == "table") and decoded or {}
@@ -91,20 +72,12 @@ function init(): ()
     ctx.export_service_count = #names
     ctx.export_has_vars = (#(plan.project_env or {}) > 0) and true or false
 
-    ctx.export_values = true
-    ctx.export_yaml = ""
     ctx.export_error = ""
     ctx.export_message = ""
 
     pick(function(env_var: any): boolean
         return env_var.suggested == true
     end)
-end
-
-function field(key: string?, value: string?): ()
-    if key then
-        ctx[key] = value or ""
-    end
 end
 
 function export_toggle(key: string): ()
@@ -128,77 +101,4 @@ function export_none(): ()
     pick(function(_v: any): boolean
         return false
     end)
-end
-
--- Pede o pacote ao daemon com as escolhas da tela. `(yaml, nome_de_arquivo)`
--- ou `nil` (com ctx.export_error preenchido).
-local function generate(): (string?, string?)
-    local api = client()
-    if not api then
-        ctx.export_error = i18n.tr("sem conexão — reabra a janela pelo app")
-        return nil, nil
-    end
-
-    local keys = json.array {}
-    for _, env_var in ipairs(plan.project_env or {}) do
-        if picked[env_var.key] then
-            table.insert(keys, env_var.key)
-        end
-    end
-
-    ctx.export_error = ""
-    ctx.export_message = i18n.tr("gerando…")
-    local service_export_ok, service_export_response = api:rpc_checked {
-        ServiceExport = {
-            service_id = ctx.export_service_id,
-            include_values = Helpers.is_true(ctx.export_values),
-            project_env_keys = keys,
-        },
-    }
-    ctx.export_message = ""
-
-    if
-        not service_export_ok
-        or type(service_export_response) ~= "table"
-        or not service_export_response.ServiceBundleYaml
-    then
-        ctx.export_error = "erro: " .. tostring(service_export_response)
-        return nil, nil
-    end
-
-    return service_export_response.ServiceBundleYaml.yaml,
-        service_export_response.ServiceBundleYaml.filename
-end
-
-function export_save(): ()
-    local yaml, filename = generate()
-    if not yaml then
-        return
-    end
-
-    -- `save_file` (SUSPENDE): o usuário escolhe onde gravar.
-    local path = save_file {
-        title = i18n.tr("Salvar pacote do serviço"),
-        default_name = filename or "servico.rustploy-service.yml",
-        filters = { { name = "YAML", extensions = { "yml", "yaml" } } },
-    }
-    if not path then
-        return
-    end
-
-    local write_ok, write_error = write_file(path, yaml)
-    if not write_ok then
-        ctx.export_error = i18n.tr("falha ao gravar: ")
-            .. tostring(write_error)
-        return
-    end
-    ctx.export_message = i18n.tr("salvo em ") .. path
-end
-
--- Mostra o pacote como texto (com o botão Copiar) para quem não quer arquivo.
-function export_show(): ()
-    local yaml = generate()
-    if yaml then
-        ctx.export_yaml = yaml
-    end
 end

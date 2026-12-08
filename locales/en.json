@@ -323,7 +323,6 @@
   "common.dockerfile_2": "Dockerfile",
   "common.driver": "DRIVER",
   "common.duration": "DURATION",
-  "common.enter_a_name": "enter a name",
   "common.enter_the_key": "enter the key",
   "common.env": ".env",
   "common.export": "Export",

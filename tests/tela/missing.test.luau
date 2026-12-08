@@ -217,7 +217,7 @@ function test_janelas_auxiliares__novo_projeto()
     -- regras.
     confere(
         janela("views/new_project_form.screen.gv"),
-        { "error_new_project_description" }
+        {}
     )
 end
 

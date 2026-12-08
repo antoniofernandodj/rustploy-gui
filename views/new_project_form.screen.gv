@@ -3,6 +3,7 @@
 // que semeia a conexão (api_url/api_token) via open_window({ data = ...
 screen(:title = t("new_project_form.new_project_rustploy")) {
   resources {
+    link(rel = import, href = "components/new_project_fields.component.gv", as = NewProjectFields)
     style {
       .dialog__wrap  { width: fill; height: fill; padding: 24; spacing: 18; }
       .dialog__head  { width: fill; spacing: 5; }
@@ -44,58 +45,7 @@ screen(:title = t("new_project_form.new_project_rustploy")) {
         )
       }
 
-      form(
-        error_prefix = error_,
-        name = new_project_form,
-        on_submit = submit_project(),
-        on_validation_error = new_project_show_validation_errors(),
-        class = [form, form--gap-14],
-      ) {
-        field(:label = t("common.name"), error = @error_new_project_name) {
-          input(
-            class = dialog__input,
-            form_control = new_project_name,
-            rules = required,
-            :msg = t("common.enter_a_name"),
-            :placeholder = t("common.project_name"),
-          )
-        }
-
-        field(:label = t("new_project_form.description_optional")) {
-          input(
-            class = dialog__input,
-            form_control = new_project_description,
-            :placeholder = t("new_project_form.description"),
-          )
-        }
-
-        // Erros de rede/RPC (não de campo) e o status "criando…" — spinner
-        // enquanto o RPC está no ar ({new_project_busy}).
-        text(
-          "@new_project_error",
-          if = @new_project_error != "",
-          class = u-error
-        )
-
-        row(class = busy-row, if = @new_project_message != "") {
-          spinner(class = busy-row__spin, if = @new_project_busy)
-          text("@new_project_message", class = u-muted)
-        }
-
-        row(class = dialog__actions) {
-          column(class = u-fill)
-          button(
-            t("common.cancel"),
-            class = [btn, btn--ghost],
-            on_click = cancel()
-          )
-          button(
-            t("new_project_form.create_project"),
-            type = submit,
-            class = [btn, btn--primary]
-          )
-        }
-      }
+      NewProjectFields
     }
   }
 }
