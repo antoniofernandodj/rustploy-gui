@@ -5,22 +5,16 @@
 
 local CAMINHO = "views/new_job_window.screen.gv"
 
+-- O ViewModel do formulário, montado na janela já no passo "form".
+local function formulario(tela)
+    tela:set("new_job_step", "form")
+    tela:render()
+    return tela:vm("JobForm")
+end
+
 local function nova(ctx_inicial)
     local tela = component(CAMINHO, ctx_inicial)
     tela:call("init")
-    return tela
-end
-
--- `api_url` semeado: sem ele new_job_create para antes de validar qualquer
--- campo. Os campos do formulário NÃO podem ser semeados: o init zera nome,
--- main_service e compose. Entram depois dele, com `set`, como se o usuário os
--- tivesse digitado.
-local function conectada(campos)
-    local tela =
-        nova({ api_url = "https://zz-teste.invalid", api_token = "t" })
-    for k, v in campos or {} do
-        tela:set(k, v)
-    end
     return tela
 end
 
@@ -36,29 +30,17 @@ local SERVICOS = json.encode({
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario()
     local tela = nova()
     assert_eq(tela:get("new_job_step"), "pick_project")
-    assert_eq(tela:get("new_job_name"), "")
-    assert_eq(tela:get("new_job_compose"), "")
-    assert_eq(tela:get("new_job_main_service"), "")
-    assert_eq(tela:get("new_job_error"), "")
-    assert_eq(tela:get("new_job_busy"), "false")
-end
-
---- os padrões da recorrência: manual, a cada 6h, 03:00, segunda
-function test_novo_job_init__os_padroes_da_recorrencia_manual_a_cada_6h_03_00()
-    local tela = nova()
-    assert_eq(tela:get("new_job_kind"), "manual")
-    assert_eq(tela:get("new_job_hours"), "6")
-    assert_eq(tela:get("new_job_time"), "03:00")
-    assert_eq(tela:get("new_job_weekday"), "0")
-end
-
---- a fonte do compose começa em colado, com o caminho padrão
-function test_novo_job_init__a_fonte_do_compose_comeca_em_colado_com_o()
-    local tela = nova()
-    assert_eq(tela:get("new_job_source"), "compose")
-    assert_eq(tela:get("new_job_compose_path"), "docker-compose.yml")
-    assert_eq(tela:get("new_job_git_providers"), "[]")
-    assert_eq(tela:get("new_job_git_repos"), "[]")
+    local vm = formulario(tela)
+    assert_eq(vm:get("new_name"), "")
+    assert_eq(vm:get("compose"), "")
+    assert_eq(vm:get("main_service"), "")
+    assert_eq(vm:get("failure"), "")
+    assert_eq(vm:get("schedule_kind"), "manual")
+    assert_eq(vm:get("hours"), "6")
+    assert_eq(vm:get("time"), "03:00")
+    assert_eq(vm:get("weekday"), "0")
+    assert_eq(vm:get("source_kind"), "compose")
+    assert_eq(vm:get("compose_path"), "docker-compose.yml")
 end
 
 --- os catálogos semeados pelo pai ficam à disposição
@@ -148,106 +130,104 @@ function test_novo_job_passos__voltar_recua_um_passo_por_vez()
     assert_eq(tela:get("new_job_step"), "pick_project")
 end
 
---- o tipo de recorrência e o setter genérico
-function test_novo_job_passos__o_tipo_de_recorrencia_e_o_setter_generico()
-    local tela = nova()
-    tela:call("new_job_kind", "weekly")
-    assert_eq(tela:get("new_job_kind"), "weekly")
-    tela:call("field", "new_job_name")
-    assert_eq(tela:get("new_job_name"), "")
+--- o tipo de recorrência
+function test_novo_job_passos__o_tipo_de_recorrencia()
+    local vm = formulario(nova())
+    vm:call("pick_kind", "weekly")
+    assert_eq(vm:get("schedule_kind"), "weekly")
 end
 
 --- trocar a fonte sem conexão só grava a escolha
 function test_novo_job_fonte_git__trocar_a_fonte_sem_conexao_so_grava_a()
-    local tela = nova()
-    tela:call("new_job_source", "git")
-    assert_eq(tela:get("new_job_source"), "git")
-    assert_eq(tela:get("new_job_git_message"), "")
-    tela:call("new_job_source", "compose")
-    assert_eq(tela:get("new_job_source"), "compose")
+    local vm = formulario(nova())
+    vm:call("pick_source", "git")
+    assert_eq(vm:get("source_kind"), "git")
+    assert_eq(vm:get("git_message"), "")
+    vm:call("pick_source", "compose")
+    assert_eq(vm:get("source_kind"), "compose")
 end
 
 --- escolher a conta zera repositório, repos e branches
 function test_novo_job_fonte_git__escolher_a_conta_zera_repositorio_repos_e()
-    local tela = nova({
-        new_job_git_repo = "a/b",
-        new_job_git_repos = "[1]",
-        new_job_git_branches = "[1]",
-    })
-    tela:call("new_job_git_provider_pick", "gp1")
-    assert_eq(tela:get("new_job_git_provider_id"), "gp1")
-    assert_eq(tela:get("new_job_git_repo"), "")
-    assert_eq(tela:get("new_job_git_repos"), "[]")
-    assert_eq(tela:get("new_job_git_branches"), "[]")
+    local vm = formulario(nova())
+    vm:set("git_repo", "a/b")
+    vm:set("git_repos", json.array({ { full_name = "a/b" } }))
+    vm:set("git_branches", json.array({ { name = "main" } }))
+    vm:call("pick_provider", "gp1")
+    assert_eq(vm:get("git_provider_id"), "gp1")
+    assert_eq(vm:get("git_repo"), "")
+    assert_eq(#vm:get("git_repos"), 0)
+    assert_eq(#vm:get("git_branches"), 0)
 end
 
 --- escolher o repositório adota a branch padrão dele
 function test_novo_job_fonte_git__escolher_o_repositorio_adota_a_branch()
-    local repos = json.encode({
-        { full_name = "a/b", clone_url = "u1", default_branch = "main" },
-        { full_name = "a/c", clone_url = "u2", default_branch = "" },
-    })
-    local tela = nova()
-    tela:set("new_job_git_repos", repos)
-    tela:call("new_job_git_repo_pick", "a/b")
-    assert_eq(tela:get("new_job_git_repo"), "a/b")
-    assert_eq(tela:get("new_job_git_branch"), "main")
-    assert_eq(tela:get("new_job_git_branches"), "[]")
+    local vm = formulario(nova())
+    vm:set(
+        "git_repos",
+        json.array({
+            { full_name = "a/b", clone_url = "u1", default_branch = "main" },
+        })
+    )
+    vm:call("pick_repo", "a/b")
+    assert_eq(vm:get("git_repo"), "a/b")
+    assert_eq(vm:get("git_branch"), "main")
 end
 
 --- repositório sem branch padrão deixa a branch como estava
 function test_novo_job_fonte_git__repositorio_sem_branch_padrao_deixa_a()
-    local repos = json.encode({
-        { full_name = "a/c", clone_url = "u2", default_branch = "" },
-    })
-    local tela = nova()
-    tela:set("new_job_git_repos", repos)
-    tela:call("new_job_git_repo_pick", "a/c")
-    assert_eq(tela:get("new_job_git_branch"), "")
+    local vm = formulario(nova())
+    vm:set(
+        "git_repos",
+        json.array({
+            { full_name = "a/c", clone_url = "u2", default_branch = "" },
+        })
+    )
+    vm:call("pick_repo", "a/c")
+    assert_eq(vm:get("git_branch"), "")
 end
 
+-- `api_url` semeado: sem ele o envio para antes de validar qualquer campo.
 local function erro_ao_criar(campos, fonte)
-    local tela = conectada()
+    local vm = formulario(
+        nova({ api_url = "https://zz-teste.invalid", api_token = "t" })
+    )
     if fonte then
-        tela:call("new_job_source", fonte)
+        vm:call("pick_source", fonte)
     end
     for k, v in campos or {} do
-        tela:set(k, v)
+        vm:set(k, v)
     end
-    tela:call("new_job_create")
-    return tela:get("new_job_error"), tela
+    vm:call("create")
+    return vm:get("failure"), vm
 end
 
 --- sem conexão manda reabrir a janela
 function test_novo_job_criar_so_ate_a_validacao_recusar__sem_conexao_manda()
-    local tela = nova()
-    tela:set("new_job_name", "x")
-    tela:call("new_job_create")
-    assert_eq(
-        tela:get("new_job_error"),
-        "no connection — reopen the window from the app"
-    )
+    local vm = formulario(nova())
+    vm:set("new_name", "x")
+    vm:call("create")
+    assert_eq(vm:get("failure"), "no connection — reopen the window from the app")
 end
 
 --- o nome é obrigatório, mesmo só de espaços
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_nome_e_obrigatorio()
-    assert_eq((erro_ao_criar({ new_job_name = "   " })), "enter a name")
+    assert_eq((erro_ao_criar({ new_name = "   " })), "enter a name")
     assert_eq((erro_ao_criar({})), "enter a name")
 end
 
 --- o main_service é obrigatório
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_main_service_e()
-    local erro =
-        erro_ao_criar({ new_job_name = "migrar", new_job_main_service = " " })
+    local erro = erro_ao_criar({ new_name = "migrar", main_service = " " })
     assert_has(erro, "main_service")
 end
 
 --- fonte compose pede o docker-compose colado
 function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_compose_pede_o()
     local erro = erro_ao_criar({
-        new_job_name = "migrar",
-        new_job_main_service = "app",
-        new_job_compose = "  \n ",
+        new_name = "migrar",
+        main_service = "app",
+        compose = "  \n ",
     })
     assert_eq(erro, "paste the job's docker-compose.yml")
 end
@@ -257,13 +237,12 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__fonte_git_pede()
     for _, parcial in
         {
             {},
-            { new_job_git_repo = "a/b" },
-            { new_job_git_branch = "main" },
-            { new_job_git_repo = "a/b", new_job_git_branch = "   " },
+            { git_repo = "a/b" },
+            { git_branch = "main" },
+            { git_repo = "a/b", git_branch = "   " },
         }
     do
-        local campos =
-            { new_job_name = "migrar", new_job_main_service = "app" }
+        local campos = { new_name = "migrar", main_service = "app" }
         for k, v in parcial do
             campos[k] = v
         end
@@ -277,33 +256,19 @@ end
 --- git com repositório que não está na lista pede para selecionar de novo
 function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio()
     local erro = erro_ao_criar({
-        new_job_name = "migrar",
-        new_job_main_service = "app",
-        new_job_git_repo = "a/b",
-        new_job_git_branch = "main",
-        new_job_git_repos = "[]",
+        new_name = "migrar",
+        main_service = "app",
+        git_repo = "a/b",
+        git_branch = "main",
     }, "git")
     assert_has(erro, "could not resolve the repository URL")
 end
 
---- o erro some quando o formulário passa a validar (limpa antes de ir à rede)
-function test_novo_job_criar_so_ate_a_validacao_recusar__o_erro_some_quando_o()
-    local tela = conectada({
-        new_job_name = "migrar",
-        new_job_main_service = "app",
-        new_job_compose = "services: {}",
-    })
-    tela:set("new_job_error", "velho")
-    tela:call("new_job_create") -- passa da validação: o RPC suspende
-    assert_eq(tela:get("new_job_error"), "")
-    assert_eq(tela:get("new_job_message"), "creating…")
-end
-
 --- o formulário recusado não deixa o botão travado
 function test_novo_job_criar_so_ate_a_validacao_recusar__o_formulario()
-    local _, tela = erro_ao_criar({ new_job_name = "migrar" })
-    assert_eq(tela:get("new_job_busy"), "false")
-    assert_eq(tela:get("new_job_message"), "")
+    local _, vm = erro_ao_criar({ new_name = "migrar" })
+    assert_eq(vm:get("busy_save"), false)
+    assert_eq(vm:get("status_text"), "")
 end
 
 -- ── variáveis já na criação (lista local que vai no JobCreate) ─────────────

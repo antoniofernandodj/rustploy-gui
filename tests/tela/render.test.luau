@@ -151,11 +151,12 @@ function test_janela_novo_job_passos_e_recorrencias()
     seta(tela, {
         new_job_step = "form",
         new_job_service_name = "web",
-        new_job_time = "03:00",
         weekdays = SEMANA,
     })
+    rende(tela)
+    local vm = tela:vm("JobForm")
     for _, tipo in { "manual", "interval", "daily", "weekly" } do
-        tela:set("new_job_kind", tipo)
+        vm:set("schedule_kind", tipo)
         rende(tela)
     end
 end

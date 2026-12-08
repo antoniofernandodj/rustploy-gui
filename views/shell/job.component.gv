@@ -4,8 +4,8 @@ component {
   resources {
     link(
       rel = import,
-      href = "../components/job_config.component.gv",
-      as = JobConfig
+      href = "../components/job_form.component.gv",
+      as = JobForm
     )
     link(
       rel = import,
@@ -122,17 +122,11 @@ component {
               text(t("schedules.next_run"), class = u-label-cap)
               text("@j.next_run_at", class = u-muted)
             }
-            JobConfig(part = source)
-            JobConfig(part = recurrence)
-            text("@new_job_error", if = @new_job_error != "", class = u-error)
-            row(class = env__add) {
-              column(class = u-fill)
-              button(
-                t("common.save"),
-                class = [btn, btn--primary],
-                on_click = job_config_save()
-              )
-            }
+            JobForm(
+              mode = "edit",
+              job_id = @selected_job,
+              session = @job_form_session,
+            )
           }
         }
       }

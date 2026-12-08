@@ -1,5 +1,6 @@
-// Botão de aba genérico.
-component {
+// Botão de aba genérico. `scope = parent`: a ação é de quem o usa, inclusive um
+// comando de ViewModel.
+component(scope = parent) {
   props {
     prop(name = label)
     prop(name = current)

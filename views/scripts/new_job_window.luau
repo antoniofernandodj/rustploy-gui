@@ -15,6 +15,7 @@
 local Api = require("net/api")
 local Helpers = require("helpers")
 local JobConfig = require("job_config")
+local format = require("format")
 
 local function client(): Api.Client?
     local url = ctx.api_url or ""
@@ -48,8 +49,6 @@ function init(): ()
     ctx.new_job_project_name = ""
     ctx.new_job_service_id = ""
     ctx.new_job_service_name = ""
-    ctx.new_job_name = ""
-    ctx.new_job_description = ""
     -- Variáveis do job novo (lista local, ver draft_env_start): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
     ctx.new_job_env_key = ""
@@ -59,9 +58,7 @@ function init(): ()
     ctx.new_job_env_rows = json.array({})
     ctx.new_job_env_count = 0
 
-    ctx.new_job_busy = false
-    ctx.new_job_message = ""
-    JobConfig.reset()
+    ctx.weekdays = format.weekdays()
 
     -- Aberta pela aba Jobs de um serviço: projeto e serviço gatilho já vêm.
     if ctx.new_job_preset_service_id and ctx.new_job_preset_service_id ~= "" then
@@ -212,23 +209,6 @@ function new_job_env_row_value(index: string, value: string): ()
     end
 end
 
--- As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret }
--- }`); chave vazia sai.
-local function draft_env_vars(): any
-    local vars = json.array({})
-    for _, env_var in ipairs(draft_env) do
-        local key = Helpers.trim(env_var.key)
-        if key ~= "" then
-            table.insert(vars, {
-                key = key,
-                value = env_var.secret and { Secret = env_var.secret }
-                    or { Plain = env_var.value },
-            })
-        end
-    end
-    return vars
-end
-
 -- onChange dos inputs (mesma convenção `field:<chave>` do app principal).
 function field(key: string?, value: string?): ()
     if key then
@@ -285,52 +265,6 @@ function new_job_back(): ()
     elseif ctx.new_job_step == "pick_service" then
         ctx.new_job_step = "pick_project"
     end
-end
-
-function new_job_create(): ()
-    local api = client()
-    if not api then
-        ctx.new_job_error =
-            i18n.tr("sem conexão — reabra a janela pelo app")
-        return
-    end
-    local name = Helpers.trim(ctx.new_job_name)
-    if name == "" then
-        ctx.new_job_error = i18n.tr("informe um nome")
-        return
-    end
-    local config = JobConfig.collect()
-    if not config then
-        return
-    end
-
-    ctx.new_job_message = i18n.tr("criando…")
-    ctx.new_job_busy = true
-    local save_ok, save_response = api:rpc_checked {
-        JobCreate = {
-            project_id = ctx.new_job_project_id,
-            trigger_service_id = ctx.new_job_service_id,
-            name = name,
-            description = Helpers.trim(ctx.new_job_description),
-            compose = config.compose,
-            git_source = config.git_source,
-            main_service = config.main_service,
-            env_vars = draft_env_vars(),
-            env_comments = json.array({}),
-            recurrence = config.recurrence,
-        },
-    }
-    ctx.new_job_busy = false
-    if not save_ok then
-        ctx.new_job_message = ""
-        ctx.new_job_error = "erro: " .. tostring(save_response)
-        return
-    end
-
-    -- O app abre a tela do job criado (é lá que ficam variáveis e secrets).
-    local job = (type(save_response) == "table" and save_response.Job) or {}
-    broadcast("job_created", { id = job.id, name = job.name or name })
-    close_window()
 end
 
 function cancel(): ()

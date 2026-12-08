@@ -77,7 +77,8 @@ local function show(job_id: string, tab_name: string): ()
     ctx.job_runs = json.array({})
     Stream.refresh_jobs_summary_local()
     ctx.view = "job"
-    JobConfig.load(job)
+    -- Formulário novo a cada abertura (reset_on do job_form).
+    ctx.job_form_session = (tonumber(ctx.job_form_session) or 0) + 1
     Core.load()
     if tab_name == "runs" then
         load_runs(job_id)
@@ -96,15 +97,11 @@ end
 
 -- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
 -- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
-function job_config_save(): ()
+function M.save(config: any): ()
     local api = State.api
     local job_id = ctx.selected_job or ""
     local job = State.jobs_by_id[job_id]
     if not api or not job then
-        return
-    end
-    local config = JobConfig.collect()
-    if not config then
         return
     end
     local list_ok, list_response =

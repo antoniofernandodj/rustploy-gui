@@ -50,6 +50,12 @@ function test_job_rebuild__cancelar_nao_manda_nada()
     assert_eq(enviados(tela), "JobWarm")
 end
 
+local function formulario(tela)
+    tela:set("job_detail", json.array({ { id = "job_1" } }))
+    tela:render()
+    return tela:vm("JobForm")
+end
+
 -- Tela do job (handlers/job_screen.luau).
 local function aberta()
     local tela = nova()
@@ -72,8 +78,9 @@ function test_job_open__abre_a_tela_com_nome_e_fonte()
     assert_eq(tela:get("view"), "job")
     assert_eq(tela:get("job_tab"), "general")
     assert_eq(tela:get("job_name"), "bucket")
-    assert_eq(tela:get("new_job_compose"), "services: {}")
-    assert_eq(tela:get("new_job_main_service"), "job")
+    local vm = formulario(tela)
+    assert_eq(vm:get("compose"), "services: {}")
+    assert_eq(vm:get("main_service"), "job")
     assert_eq(tela:get("job_section"), "schedules")
 end
 
@@ -107,47 +114,49 @@ local function com_job(campos)
         job.id = "job_1"
         require("state").jobs_by_id.job_1 = job
     ]])
+    tela:set("screen", "shell")
     tela:call("job_open", "job_1")
     tela:eval([[ require("state").enviados = {} ]])
-    return tela
+    return tela, formulario(tela)
 end
 
 function test_job_form__recorrencia_semanal()
-    local tela = com_job({
+    local _, vm = com_job({
         recurrence = { Weekly = { weekday = 3, hour = 9, minute = 30 } },
     })
-    assert_eq(tela:get("new_job_kind"), "weekly")
-    assert_eq(tela:get("new_job_weekday"), "3")
-    assert_eq(tela:get("new_job_time"), "09:30")
+    assert_eq(vm:get("schedule_kind"), "weekly")
+    assert_eq(vm:get("weekday"), "3")
+    assert_eq(vm:get("time"), "09:30")
 end
 
 function test_job_form__recorrencia_de_intervalo_e_diaria()
-    local intervalo = com_job({ recurrence = { IntervalHours = 12 } })
-    assert_eq(intervalo:get("new_job_hours"), "12")
-    local diaria = com_job({ recurrence = { Daily = { hour = 7, minute = 5 } } })
-    assert_eq(diaria:get("new_job_time"), "07:05")
+    local _, intervalo = com_job({ recurrence = { IntervalHours = 12 } })
+    assert_eq(intervalo:get("hours"), "12")
+    local _, diaria =
+        com_job({ recurrence = { Daily = { hour = 7, minute = 5 } } })
+    assert_eq(diaria:get("time"), "07:05")
 end
 
 function test_job_form__fonte_git()
-    local tela = com_job({
+    local _, vm = com_job({
         git_source = { provider_id = "gp1", branch = "main" },
     })
-    assert_eq(tela:get("new_job_source"), "git")
-    assert_eq(tela:get("new_job_git_branch"), "main")
-    assert_eq(tela:get("new_job_compose_path"), "docker-compose.yml")
+    assert_eq(vm:get("source_kind"), "git")
+    assert_eq(vm:get("git_branch"), "main")
+    assert_eq(vm:get("compose_path"), "docker-compose.yml")
 end
 
 function test_job_config_save__grava_com_job_update()
-    local tela = com_job({ main_service = "job", compose = "services: {}" })
-    tela:call("job_config_save")
+    local tela, vm = com_job({ main_service = "job", compose = "services: {}" })
+    vm:call("save")
     assert_eq(enviados(tela), "JobUpdate")
 end
 
 function test_job_config_save__sem_main_service_nao_grava()
-    local tela = com_job({ compose = "services: {}" })
-    tela:call("job_config_save")
+    local tela, vm = com_job({ compose = "services: {}" })
+    vm:call("save")
     assert_eq(enviados(tela), "")
-    assert_has(tela:get("new_job_error"), "main_service")
+    assert_has(vm:get("failure"), "main_service")
 end
 
 --- o destaque da barra lateral é de quem abriu o job
@@ -164,9 +173,9 @@ end
 
 --- os botões do formulário (fonte e recorrência) funcionam na tela do job
 function test_job_form__trocar_fonte_e_recorrencia()
-    local tela = com_job({ main_service = "job" })
-    tela:call("new_job_kind", "weekly")
-    tela:call("new_job_source", "git")
-    assert_eq(tela:get("new_job_kind"), "weekly")
-    assert_eq(tela:get("new_job_source"), "git")
+    local _, vm = com_job({ main_service = "job" })
+    vm:call("pick_kind", "weekly")
+    vm:call("pick_source", "git")
+    assert_eq(vm:get("schedule_kind"), "weekly")
+    assert_eq(vm:get("source_kind"), "git")
 end
