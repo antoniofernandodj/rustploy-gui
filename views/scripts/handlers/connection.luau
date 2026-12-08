@@ -250,15 +250,6 @@ function init(): ()
     if ctx.service_form_accept_links == nil then
         ctx.service_form_accept_links = true
     end
-    -- Valor nulo dos selects: os botões ligados a eles (`if = @chave, empty`)
-    -- ficam travados até haver escolha; a chave precisa existir desde o
-    -- início.
-    for _, key in
-        {
-        }
-    do
-        ctx[key] = ctx[key] or ""
-    end
     -- Aba Logs: lista "Execuções anteriores" (handlers/services.luau).
     ctx.log_executions = ctx.log_executions or "[]"
     ctx.log_executions_visible = ctx.log_executions_visible or false
