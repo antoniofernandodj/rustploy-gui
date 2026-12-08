@@ -8,6 +8,8 @@
 local State = require("../state")
 local Helpers = require("../helpers")
 
+local M = {}
+
 -- A senha de banco/broker NÃO é gerada aqui: campo vazio = o daemon gera uma
 -- forte ( /dev/urandom) e a guarda como secret. Antes era `math.random`
 -- semeado por `os.time()`.
@@ -34,8 +36,20 @@ end
 -- (`open_new_service_window:import`).
 function open_new_service_window(start: string?): ()
     local project_id = ctx.selected_project_id or ""
+    if project_id ~= "" then
+        M.open_wizard(project_id, start or "", false)
+    end
+end
+
+-- "+ Novo item" da tela Infra: o mesmo wizard, só com banco, broker e
+-- armazenamento, terminando em InfraCreate + deploy.
+function open_infra_wizard_window(): ()
+    M.open_wizard("", "", true)
+end
+
+function M.open_wizard(project_id: string, start: string, infra: boolean): ()
     local api = State.api
-    if project_id == "" or not api then
+    if not api then
         return
     end
     local databases_json, brokers, storages, templates =
@@ -62,7 +76,8 @@ function open_new_service_window(start: string?): ()
             api_token = ctx.api_token or "",
             selected_project_id = project_id,
             project_name = ctx.project_name or "",
-            new_service_start = start or "",
+            new_service_start = start,
+            infra_mode = infra,
             new_service_databases = databases_json,
             new_service_brokers = brokers,
             new_service_storages = storages,
@@ -263,7 +278,8 @@ end
 function new_service_create(): ()
     local project_id = ctx.selected_project_id or ""
     local api = State.api
-    if project_id == "" or not api then
+    local infra = Helpers.is_true(ctx.infra_mode)
+    if (project_id == "" and not infra) or not api then
         return
     end
     local step = ctx.new_service_step
@@ -331,8 +347,19 @@ function new_service_create(): ()
     }
     ctx.new_service_message = i18n.tr("criando…")
     ctx.new_service_busy = true
-    local wizard_create_ok, wizard_create_response =
-        api:rpc_checked { WizardCreate = create_request }
+    local wizard_create_ok, wizard_create_response = api:rpc_checked(
+        if infra
+            then { InfraCreate = create_request } :: any
+            else { WizardCreate = create_request }
+    )
+    if infra and wizard_create_ok and wizard_create_response.Service then
+        local deploy_ok, deploy_response = api:rpc_checked {
+            DeployStart = { service_id = wizard_create_response.Service.id },
+        }
+        if not deploy_ok then
+            toast { message = tostring(deploy_response), kind = "error" }
+        end
+    end
     ctx.new_service_busy = false
     if wizard_create_ok and wizard_create_response.Service then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
@@ -357,3 +384,5 @@ function new_service_create(): ()
         }
     end
 end
+
+return M

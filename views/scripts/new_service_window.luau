@@ -49,6 +49,7 @@ function init(): ()
     ctx.new_service_busy = false
     ctx.error_new_service_name = ""
     ctx.new_service_template_search = ""
+    ctx.infra_mode = ctx.infra_mode == true
     ctx.new_service_step = (ctx.new_service_start == "import")
             and "import_form"
         or "pick_type"

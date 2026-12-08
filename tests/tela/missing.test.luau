@@ -107,6 +107,7 @@ function test_shell_cada_visao__service()
         "service_deploy_running",
         "service_description_message", -- só depois de gravar (o campo é o header)
         "service_error",
+        "service_is_infra", -- escrita pelo open_service
         "service_project",
         "service_project_id",
         "service_status_color",

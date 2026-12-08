@@ -8,6 +8,7 @@
 local State = require("../state")
 local Helpers = require("../helpers")
 local format = require("../format")
+local Infra = require("infra")
 local Api = require("../net/api")
 local Services = require("services")
 local EnvRows = require("env_rows")
@@ -31,6 +32,9 @@ local function rebuild_lists(): ()
     ctx.services = format.services(State.last_pairs, State.metrics_by_id, term)
     ctx.service_rows =
         format.service_rows(State.last_pairs, State.metrics_by_id, term)
+    if ctx.view == "infra" or ctx.view == "service" then
+        Infra.publish()
+    end
     local running, running_count = format.running(
         snap.dashboard,
         State.metrics_by_id,

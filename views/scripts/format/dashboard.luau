@@ -57,6 +57,7 @@ end
 -- projetos), ele carrega a união dos dois contratos.
 local FILLER: GridCard = {
     filler = true,
+    can_delete = true,
     id = "",
     name = "",
     project = "",
@@ -214,6 +215,7 @@ local function service_card(
     local description_whole_text = description_whole(service.spec.description)
     return {
         filler = false,
+        can_delete = true,
         -- "Mudança pendente de deploy": um commit do repositório mudou o
         -- serviço (preenchido em handlers/stream.luau::apply_snapshot).
         has_pending = pending and true or false,

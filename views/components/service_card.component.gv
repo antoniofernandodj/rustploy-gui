@@ -18,6 +18,7 @@ component {
     prop(name = cpu)
     prop(name = mem)
     prop(name = filler, type = bool)
+    prop(name = can_delete, type = bool, default = true)
     prop(name = container_name)
     prop(name = container_id)
     prop(name = container_name_full)
@@ -180,6 +181,7 @@ component {
 
       button(
         "✕",
+        if = @can_delete,
         class = [card__action, card__action--icon, card__action--danger],
         on_click = stop_delete_service(@id),
         :tooltip = t("common.remove"),

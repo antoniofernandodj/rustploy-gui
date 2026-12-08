@@ -42,6 +42,11 @@ component {
     )
     link(
       rel = import,
+      href = "service/access.component.gv",
+      as = ServiceAccessTab
+    )
+    link(
+      rel = import,
       href = "service/deployments.component.gv",
       as = ServiceDeploymentsTab
     )
@@ -193,7 +198,15 @@ component {
       column(class = page-head__titles) {
         row(class = service__title-row) {
           button(
+            "‹ Infra",
+            if = @service_is_infra,
+            class = [btn, btn--ghost],
+            on_click = nav_infra()
+          )
+
+          button(
             "‹ @service_project",
+            if = !@service_is_infra,
             class = [btn, btn--ghost],
             on_click = open_project(@service_project_id)
           )
@@ -375,7 +388,16 @@ component {
           action = tab:deployments,
         )
 
-        if @service_databases_tab {
+        if @service_is_infra {
+          TabButton(
+            :label = t("infra.access"),
+            current = @tab,
+            target = access,
+            action = tab:access,
+          )
+        }
+
+        if @service_databases_tab && !@service_is_infra {
           TabButton(
             :label = t("service.databases"),
             current = @tab,
@@ -450,6 +472,7 @@ component {
         ServiceMigrarTab(if = @tab == "migrar")
         ServiceDadosTab(if = @tab == "dados")
         ServiceDatabasesTab(if = @tab == "databases")
+        ServiceAccessTab(if = @tab == "access")
         ServiceDeploymentsTab(if = @tab == "deployments")
         ServiceHealthcheckTab(
           if = @tab == "healthcheck",

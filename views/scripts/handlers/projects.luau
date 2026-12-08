@@ -5,6 +5,7 @@
 -- (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
 local State = require("../state")
+local Infra = require("infra")
 local Helpers = require("../helpers")
 local format = require("../format")
 local Stream = require("stream")
@@ -126,6 +127,10 @@ function on_broadcast(event: string, payload: any): ()
             ),
             kind = "success",
         }
+        -- Item criado pela tela Infra: a lista dela vem de `InfraList`.
+        if ctx.view == "infra" then
+            Infra.load()
+        end
         Stream.refresh_now()
     elseif event == "job_created" then
         toast {

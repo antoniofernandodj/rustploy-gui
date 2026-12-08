@@ -5,11 +5,11 @@
 -- item, recurso) para a tela. Ver docs/plano-infra-gerenciada.md.
 
 local State = require("../state")
+local format = require("../format")
 
 local M = {}
 
 local items: { any } = {}
-local catalog: { [string]: { any } } = {}
 
 local PRODUCTS: { [string]: boolean } = {
     postgres = true,
@@ -47,79 +47,103 @@ local function item_by_id(service_id: string): any
     return nil
 end
 
-local function row(kind: string, fields: { [string]: any }): { [string]: any }
-    local base: { [string]: any } = {
-        kind = kind,
-        title = "",
-        detail = "",
-        service_id = "",
-        resource_id = "",
-        project_id = "",
-    }
-    for key, value in pairs(fields) do
-        base[key] = value
+-- Os serviços no ar que usam o item, em qualquer projeto.
+local function in_use(item: any): boolean
+    return next(item.running_by_project or {}) ~= nil
+end
+
+-- Uma grade de cards por categoria, com o MESMO card de serviço do projeto.
+local function cards(category: string): string
+    local pairs_of_category = {}
+    for _, last_pair in ipairs(State.last_pairs) do
+        local item = item_by_id(last_pair.svc.id)
+        if item and item.category == category then
+            table.insert(pairs_of_category, last_pair)
+        end
     end
-    return base
+    local rows = json.decode(
+        format.service_rows(
+            pairs_of_category,
+            State.metrics_by_id,
+            State.search_term
+        )
+    )
+    for _, grid_row in ipairs(rows) do
+        for _, card in ipairs(grid_row.cards) do
+            local item = item_by_id(card.id)
+            card.can_delete = item == nil or not in_use(item)
+        end
+    end
+    return json.encode(json.array(rows))
+end
+
+-- Aba "Acessos" do item aberto na tela de serviço.
+local function publish_access(): ()
+    local item = item_by_id(tostring(ctx.selected_service or ""))
+    ctx.service_is_infra = item ~= nil
+    if not item then
+        ctx.infra_access_rows = json.array {}
+        return
+    end
+    local running = item.running_by_project or {}
+    local function entry(fields: { [string]: any }, project_id: string): any
+        local names = running[project_id] or {}
+        fields.locked = #names > 0
+        fields.locked_by = if #names > 0
+            then string.format(
+                i18n.tr("em uso por: %s"),
+                table.concat(names, ", ")
+            )
+            else ""
+        return fields
+    end
+    local rows = {}
+    local listed: { [string]: boolean } = {}
+    for _, resource in ipairs(item.resources or {}) do
+        listed[resource.project_id] = true
+        table.insert(
+            rows,
+            entry({
+                title = resource.name,
+                detail = project_name(resource.project_id)
+                    .. " · "
+                    .. resource.env_var,
+                resource_id = resource.id,
+                access = "",
+            }, resource.project_id)
+        )
+    end
+    for _, project_id in ipairs(item.project_ids or {}) do
+        if not listed[project_id] then
+            table.insert(
+                rows,
+                entry({
+                    title = project_name(project_id),
+                    detail = "",
+                    resource_id = "",
+                    access = item.service_id .. "|" .. project_id,
+                }, project_id)
+            )
+        end
+    end
+    ctx.infra_access_rows = json.array(rows)
+    ctx.infra_access_needs_name = item.resource_kind ~= "Instance"
+    ctx.infra_access_is_bucket = item.resource_kind == "Bucket"
 end
 
 function M.publish(): ()
-    local rows = {}
-    local groups = {
-        { category = "Database", label = i18n.tr("Bancos") },
-        { category = "Broker", label = i18n.tr("Brokers e cache") },
-        { category = "Storage", label = i18n.tr("Armazenamento") },
-    }
-    for _, group in ipairs(groups) do
-        table.insert(rows, row("group", { title = group.label }))
-        for _, item in ipairs(items) do
-            if item.category == group.category then
-                table.insert(
-                    rows,
-                    row("item", {
-                        title = item.name,
-                        detail = item.product .. " · " .. item.status,
-                        service_id = item.service_id,
-                    })
-                )
-                local listed: { [string]: boolean } = {}
-                for _, resource in ipairs(item.resources or {}) do
-                    listed[resource.project_id] = true
-                    table.insert(
-                        rows,
-                        row("resource", {
-                            title = resource.name,
-                            detail = project_name(resource.project_id)
-                                .. " · "
-                                .. resource.env_var,
-                            service_id = item.service_id,
-                            resource_id = resource.id,
-                        })
-                    )
-                end
-                for _, project_id in ipairs(item.project_ids or {}) do
-                    if not listed[project_id] then
-                        table.insert(
-                            rows,
-                            row("access", {
-                                title = project_name(project_id),
-                                service_id = item.service_id,
-                                project_id = item.service_id
-                                    .. "|"
-                                    .. project_id,
-                            })
-                        )
-                    end
-                end
-            end
-        end
-    end
-    ctx.infra_rows = json.array(rows)
-
-    local item_options = {}
+    local count: { [string]: number } = {}
     for _, item in ipairs(items) do
-        table.insert(item_options, { id = item.service_id, label = item.name })
+        count[item.category] = (count[item.category] or 0) + 1
     end
-    ctx.infra_item_options = json.array(item_options)
+    ctx.infra_has_database = count.Database ~= nil
+    ctx.infra_has_broker = count.Broker ~= nil
+    ctx.infra_has_storage = count.Storage ~= nil
+    ctx.infra_empty = #items == 0
+    ctx.infra_database_rows = cards("Database")
+    ctx.infra_broker_rows = cards("Broker")
+    ctx.infra_storage_rows = cards("Storage")
+    publish_access()
 
     local project_options = {}
     for _, project in ipairs(projects()) do
@@ -160,7 +184,6 @@ function M.load(): ()
     local list_ok, list_response = api:rpc("InfraList")
     items = (list_ok and list_response.Infra) or {}
     ctx.infra_move_choice = ""
-    ctx.infra_new_open = ctx.infra_new_open or false
     ctx.infra_plan_open = ctx.infra_plan_open or false
     M.publish()
 end
@@ -181,86 +204,12 @@ function infra_refresh(): ()
     M.load()
 end
 
-local function publish_engines(): ()
-    local key = ctx.infra_new_category or "database"
-    local options = {}
-    for _, engine in ipairs(catalog[key] or {}) do
-        table.insert(options, { id = engine.id, label = engine.label })
-    end
-    ctx.infra_engine_options = json.array(options)
-end
-
-function infra_new(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local catalog_ok, response = api:rpc { WizardCatalog = { search = "" } }
-    if not catalog_ok or not response.WizardCatalog then
-        fail(response)
-        return
-    end
-    local raw = response.WizardCatalog
-    catalog = {
-        database = json.decode(raw.dbs),
-        broker = json.decode(raw.brokers),
-        storage = json.decode(raw.storages or "[]"),
-    }
-    ctx.infra_category_options = json.array {
-        { id = "database", label = i18n.tr("Banco") },
-        { id = "broker", label = i18n.tr("Broker ou cache") },
-        { id = "storage", label = i18n.tr("Armazenamento") },
-    }
-    ctx.infra_new_category = "database"
-    ctx.infra_new_engine = ""
-    ctx.infra_new_name = ""
-    publish_engines()
-    ctx.infra_new_open = true
-end
-
-function infra_category(value: any): ()
-    ctx.infra_new_category = value
-    ctx.infra_new_engine = ""
-    publish_engines()
-end
-
-function infra_new_cancel(): ()
-    ctx.infra_new_open = false
-end
-
-function infra_create(): ()
-    local api = State.api
-    local engine = ctx.infra_new_engine or ""
-    local name = trimmed(ctx.infra_new_name)
-    if not api or engine == "" or name == "" then
-        fail(i18n.tr("Escolha o motor e o nome."))
-        return
-    end
-    local create_ok, response = api:rpc_checked {
-        InfraCreate = {
-            kind = ctx.infra_new_category,
-            id = engine,
-            project_id = "",
-            name = name,
-        },
-    }
-    if not create_ok or not response.Service then
-        fail(response)
-        return
-    end
-    ctx.infra_new_open = false
-    local deploy_ok, deploy_response = api:rpc_checked {
-        DeployStart = { service_id = response.Service.id },
-    }
-    if deploy_ok then
-        succeed(i18n.tr("item criado; fazendo o deploy"))
-    else
-        fail(deploy_response)
-    end
-    M.load()
+function infra_pick(key: string, value: any): ()
+    ctx[key] = value
 end
 
 function infra_plan(service_id: any): ()
+    ctx.infra_move_choice = service_id
     local api = State.api
     if not api or tostring(service_id or "") == "" then
         return
@@ -329,7 +278,7 @@ end
 
 function infra_grant(): ()
     local api = State.api
-    local item = item_by_id(tostring(ctx.infra_grant_item or ""))
+    local item = item_by_id(tostring(ctx.selected_service or ""))
     local project_id = tostring(ctx.infra_grant_project or "")
     local name = trimmed(ctx.infra_grant_name)
     local whole = item ~= nil and item.resource_kind == "Instance"
@@ -339,7 +288,7 @@ function infra_grant(): ()
         or project_id == ""
         or (not whole and name == "")
     then
-        fail(i18n.tr("Escolha o item, o projeto e o nome."))
+        fail(i18n.tr("Escolha o projeto e o nome."))
         return
     end
     local command: any = if whole

@@ -1,6 +1,11 @@
 // Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o
-// servidor oferece aos projetos. A lista vem achatada: grupo, item, recurso.
+// servidor oferece aos projetos, em cards como os de um projeto. Criar abre o
+// wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
 component {
+  resources {
+    link(rel = import, href = "../components/service_card.component.gv", as = ServiceCard)
+  }
+
   column(width = fill, height = fill, spacing = 12) {
     row(class = page-head) {
       column(class = page-head__titles) {
@@ -19,38 +24,11 @@ component {
         :placeholder = t("infra.move_service"),
         label_field = label,
         value_field = id,
-        on_select = infra_plan(),
+        on_change = infra_plan(),
       )
       column(class = u-fill)
       button(t("volumes.refresh"), class = [btn, btn--ghost, btn--sm], on_click = infra_refresh())
-      button(t("infra.new"), class = [btn, btn--primary, btn--sm], on_click = infra_new())
-    }
-
-    column(if = @infra_new_open, class = route-editor) {
-      row(class = route-editor__row) {
-        select(
-          class = form-select,
-          ::options = @infra_category_options,
-          ::value = @infra_new_category,
-          label_field = label,
-          value_field = id,
-          on_select = infra_category(),
-        )
-        select(
-          class = form-select,
-          ::options = @infra_engine_options,
-          ::value = @infra_new_engine,
-          :placeholder = t("infra.engine"),
-          label_field = label,
-          value_field = id,
-        )
-        input(::value = @infra_new_name, :placeholder = t("infra.name"), class = form-input)
-      }
-      row(class = route-editor__row) {
-        column(class = u-fill)
-        button(t("common.cancel"), class = [btn, btn--ghost, btn--sm], on_click = infra_new_cancel())
-        button(t("infra.create"), class = [btn, btn--primary, btn--sm], on_click = infra_create())
-      }
+      button(t("infra.new"), class = [btn, btn--primary, btn--sm], on_click = open_infra_wizard_window())
     }
 
     column(if = @infra_plan_open, class = route-editor) {
@@ -71,45 +49,26 @@ component {
       }
     }
 
-    row(class = route-editor__row) {
-      select(
-        class = form-select,
-        ::options = @infra_item_options,
-        ::value = @infra_grant_item,
-        :placeholder = t("infra.item"),
-        label_field = label,
-        value_field = id,
-      )
-      select(
-        class = form-select,
-        ::options = @infra_project_options,
-        ::value = @infra_grant_project,
-        :placeholder = t("infra.project"),
-        label_field = label,
-        value_field = id,
-      )
-      input(::value = @infra_grant_name, :placeholder = t("infra.resource_name"), class = form-input)
-      button(t("infra.grant"), class = [btn, btn--ghost, btn--sm], on_click = infra_grant())
-    }
-    text(t("infra.bucket_key_hint"), class = u-muted)
+    text(t("infra.empty"), if = @infra_empty, class = u-muted)
 
     scrollable(direction = vertical, class = u-fill-all) {
-      column(class = custom-routes) {
-        each @infra_rows as r {
-          text("@r.title", if = @r.kind == "group", class = u-label-cap)
-          row(if = @r.kind == "item", class = environments__pair-head) {
-            text("@r.title", class = env__key)
-            text("@r.detail", class = [u-muted, u-fill])
-            button(t("infra.release"), class = [btn, btn--ghost, btn--xs], on_click = infra_release(@r.service_id))
+      column(class = grid) {
+        text(t("infra.databases"), if = @infra_has_database, class = u-label-cap)
+        each @infra_database_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
           }
-          row(if = @r.kind == "resource", class = environments__pair-head) {
-            text("@r.title")
-            text("@r.detail", class = [u-muted, u-fill])
-            button(t("volumes.delete"), class = [btn, btn--danger, btn--xs], on_click = infra_remove(@r.resource_id))
+        }
+        text(t("infra.brokers"), if = @infra_has_broker, class = u-label-cap)
+        each @infra_broker_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
           }
-          row(if = @r.kind == "access", class = environments__pair-head) {
-            text("@r.title", class = [u-muted, u-fill])
-            button(t("infra.revoke"), class = [btn, btn--danger, btn--xs], on_click = infra_revoke(@r.project_id))
+        }
+        text(t("infra.storages"), if = @infra_has_storage, class = u-label-cap)
+        each @infra_storage_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
           }
         }
       }

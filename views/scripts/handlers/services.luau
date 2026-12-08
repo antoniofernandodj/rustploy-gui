@@ -7,6 +7,7 @@
 -- DeployStateChanged).
 
 local State = require("../state")
+local Infra = require("infra")
 local Helpers = require("../helpers")
 local format = require("../format")
 local History = require("history")
@@ -108,6 +109,8 @@ function open_service(service_id: string): ()
     end
     ctx.service_loading = true
     ctx.release_diff_open = false
+    ctx.service_is_infra = false
+    Infra.load()
     M.fetch_service_detail(service_id)
 end
 
