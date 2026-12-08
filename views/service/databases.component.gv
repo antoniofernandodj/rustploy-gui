@@ -2,6 +2,11 @@
 // projetos, com Editar. O lado de quem usa fica na tela do PROJETO
 // (shell/project_databases.component.gv): o database é do projeto.
 component {
+  resources {
+    link(rel = import, href = "edit_shared_database.component.gv", as = EditSharedDatabaseForm)
+    link(rel = import, href = "new_shared_database.component.gv", as = NewSharedDatabaseForm)
+  }
+
   scrollable(
     direction = vertical,
     class = u-fill-all,
@@ -62,129 +67,16 @@ component {
       }
 
       // ── Edição (as duas pontas) ────────────────────────────────────────
-      column(width = fill, spacing = 8, if = @shared_database_edit_id != "") {
-        text(
-          t("databases.edit_title", name = shared_database_edit_name),
-          class = u-label-cap
-        )
-
-        text(t("databases.edit_hint"), class = u-muted)
-
-        input(
-          class = field__input,
-          ::value = @shared_database_edit_env,
-          :placeholder = t("databases.env_var"),
-        )
-
-        input(
-          class = field__input,
-          ::value = @shared_database_edit_limit,
-          :placeholder = t("databases.connection_limit_optional_does_not"),
-        )
-
-        input(
-          class = field__input,
-          ::value = @shared_database_edit_timeout,
-          :placeholder = t("databases.query_timeout_in_ms_optional"),
-        )
-
-        toggle(
-          ::checked = @shared_database_edit_overwrite,
-          on_toggle = field("shared_database_edit_overwrite"),
-          :label = t("databases.overwrite_the_env_var_if"),
-        )
-
-        toggle(
-          ::checked = @shared_database_edit_skip_env,
-          on_toggle = field("shared_database_edit_skip_env"),
-          :label = t("databases.record_only"),
-        )
-
-        row(class = env__add) {
-          button(
-            t("common.save"),
-            class = [btn, btn--primary],
-            on_click = shared_database_edit_save()
-          )
-
-          button(
-            t("common.cancel"),
-            class = [btn, btn--ghost],
-            on_click = shared_database_edit_cancel()
-          )
-        }
-      }
+      EditSharedDatabaseForm(
+        if = @shared_database_edit_id != "",
+        session = @shared_database_edit_session,
+        saved_env = @shared_database_edit_env,
+        saved_limit = @shared_database_edit_limit,
+        saved_timeout = @shared_database_edit_timeout
+      )
 
       // ── Novo database (servidor) ───────────────────────────────────────
-      column(width = fill, spacing = 8, if = @service_shared) {
-        field(
-          :label = t("databases.new_database"),
-          label_class = u-label-cap
-        ) {
-          input(
-            class = field__input,
-            ::value = @service_form_shared_database_name,
-            :placeholder = t("databases.name_a_z_0_9"),
-          )
-        }
-
-        select(
-          class = form-select,
-          ::options = @service_shared_database_projects,
-          ::value = @service_form_shared_database_project,
-          :placeholder = t("databases.consumer_project"),
-          label_field = name,
-          value_field = id,
-        )
-
-        input(
-          class = field__input,
-          ::value = @service_form_shared_database_env,
-          :placeholder = t("databases.env_var_default_database_url"),
-        )
-
-        input(
-          class = field__input,
-          ::value = @service_form_shared_database_limit,
-          :placeholder = t("databases.connection_limit_optional_does_not"),
-        )
-
-        input(
-          class = field__input,
-          ::value = @service_form_shared_database_timeout,
-          :placeholder = t("databases.query_timeout_in_ms_optional"),
-        )
-
-        toggle(
-          ::checked = @service_form_shared_database_overwrite,
-          on_toggle = field("service_form_shared_database_overwrite"),
-          :label = t("databases.overwrite_the_env_var_if"),
-        )
-
-        toggle(
-          ::checked = @service_form_shared_database_skip_env,
-          on_toggle = field("service_form_shared_database_skip_env"),
-          :label = t("databases.do_not_touch_env_vars"),
-        )
-
-        row(class = env__add) {
-          button(
-            t("databases.create_database"),
-            class = [btn, btn--primary],
-            if = @service_form_shared_database_project == "",
-            disabled = true
-          )
-
-          button(
-            t("databases.create_database"),
-            class = [btn, btn--primary],
-            if = @service_form_shared_database_project != "",
-            on_click = shared_database_create()
-          )
-
-          text("@service_action_message", class = u-muted)
-        }
-      }
+      NewSharedDatabaseForm(if = @service_shared, service_id = @selected_service)
     }
   }
 }

@@ -276,6 +276,7 @@ end
 
 local function open_destroy(project_id: string, name: string): ()
     ctx.environment_destroy_open = true
+    ctx.environment_destroy_session = (tonumber(ctx.environment_destroy_session) or 0) + 1
     ctx.environment_destroy_project_id = project_id
     ctx.environment_destroy_name = name
     ctx.environment_destroy_title = string.format(i18n.tr("Destruir o ambiente %s"), name)

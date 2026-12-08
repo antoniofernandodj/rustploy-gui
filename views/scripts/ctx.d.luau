@@ -75,7 +75,6 @@ declare ctx: {
     import_provider_id: string,
     import_report: boolean,
     import_text: string,
-    infra_grant_name: string,
     infra_move_choice: string,
     infra_plan_open: boolean,
     ingress_tab: string,
@@ -223,9 +222,6 @@ declare ctx: {
     service_form_link_public_read: boolean,
     service_form_link_resource: string,
     service_form_pre_deploy_check_add_job_id: string,
-    service_form_shared_database_name: string,
-    service_form_shared_database_overwrite: boolean,
-    service_form_shared_database_skip_env: boolean,
     service_is_infra: boolean,
     service_loading: boolean,
     service_port_suggestions: string,
@@ -243,8 +239,6 @@ declare ctx: {
     shared_database_edit_id: string,
     shared_database_edit_limit: string,
     shared_database_edit_name: string,
-    shared_database_edit_overwrite: boolean,
-    shared_database_edit_skip_env: boolean,
     shared_database_edit_timeout: string,
     shared_database_url: string,
     state_git_form_branch: string,
@@ -279,7 +273,10 @@ declare ctx: {
     project_id: string,
     running: boolean,
     saved_enabled: boolean,
+    saved_env: string,
     saved_keep_last: string,
+    saved_limit: string,
+    saved_timeout: string,
     scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
@@ -397,10 +394,6 @@ declare ctx: {
     service_form_link_warning_port: any,
     service_form_link_warning_url: any,
     service_form_repo_url: any,
-    service_form_shared_database_env: any,
-    service_form_shared_database_limit: any,
-    service_form_shared_database_project: any,
-    service_form_shared_database_timeout: any,
     service_form_submodules: any,
     service_form_username: any,
     service_form_watch_paths: any,
@@ -425,4 +418,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 413 chave(s) em 274 vista(s) pelo scanner da árvore.
+-- 406 chave(s) em 271 vista(s) pelo scanner da árvore.

@@ -1,0 +1,92 @@
+// Edição de um database compartilhado: variável, limites e como entregar.
+component {
+  props {
+    prop(name = session)
+    prop(name = saved_env, type = string)
+    prop(name = saved_limit, type = string)
+    prop(name = saved_timeout, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = {
+            env_var = "",
+            limit = "",
+            timeout = "",
+            overwrite = false,
+            skip_env = false,
+        },
+        reset_on = { "session" },
+
+        init = function(vm)
+            vm.env_var = tostring(vm.props.saved_env or "")
+            vm.limit = tostring(vm.props.saved_limit or "")
+            vm.timeout = tostring(vm.props.saved_timeout or "")
+        end,
+
+        commands = {
+            save = function(vm)
+                require("../scripts/handlers/services").update_shared_database {
+                    env_var = vm.env_var,
+                    limit = tostring(vm.limit),
+                    timeout = tostring(vm.timeout),
+                    overwrite = vm.overwrite,
+                    skip_env = vm.skip_env,
+                }
+            end,
+        },
+    }
+  }
+
+  column(width = fill, spacing = 8) {
+    text(
+      t("databases.edit_title", name = shared_database_edit_name),
+      class = u-label-cap
+    )
+
+    text(t("databases.edit_hint"), class = u-muted)
+
+    input(
+      class = field__input,
+      ::value = @env_var,
+      :placeholder = t("databases.env_var"),
+    )
+
+    input(
+      class = field__input,
+      ::value = @limit,
+      :placeholder = t("databases.connection_limit_optional_does_not"),
+    )
+
+    input(
+      class = field__input,
+      ::value = @timeout,
+      :placeholder = t("databases.query_timeout_in_ms_optional"),
+    )
+
+    toggle(
+      ::checked = @overwrite,
+      :label = t("databases.overwrite_the_env_var_if"),
+    )
+
+    toggle(
+      ::checked = @skip_env,
+      :label = t("databases.record_only"),
+    )
+
+    row(class = env__add) {
+      button(
+        t("common.save"),
+        class = [btn, btn--primary],
+        on_click = save()
+      )
+
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost],
+        on_click = shared_database_edit_cancel()
+      )
+    }
+  }
+}

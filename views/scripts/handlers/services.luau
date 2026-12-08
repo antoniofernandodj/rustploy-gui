@@ -610,24 +610,10 @@ local SHAREABLE = {
 -- usa fica na tela do projeto (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
-    for _, key in ipairs({
-        "service_form_shared_database_name",
-        "service_form_shared_database_project",
-        "service_form_shared_database_env",
-        "service_form_shared_database_limit",
-        "service_form_shared_database_timeout",
-        "shared_database_url",
-        "shared_database_url_short",
-    }) do
+    for _, key in ipairs({ "shared_database_url", "shared_database_url_short" }) do
         if ctx[key] == nil then
             ctx[key] = ""
         end
-    end
-    if ctx.service_form_shared_database_overwrite == nil then
-        ctx.service_form_shared_database_overwrite = false
-    end
-    if ctx.service_form_shared_database_skip_env == nil then
-        ctx.service_form_shared_database_skip_env = false
     end
     if ctx.service_shared_database_projects == nil then
         ctx.service_shared_database_projects = json.array({})
@@ -708,8 +694,6 @@ function shared_database_edit_reset(): ()
     ctx.shared_database_edit_env = ""
     ctx.shared_database_edit_limit = ""
     ctx.shared_database_edit_timeout = ""
-    ctx.shared_database_edit_overwrite = false
-    ctx.shared_database_edit_skip_env = false
 end
 
 -- Abre o formulário de edição com os valores atuais (nas duas pontas).
@@ -720,6 +704,7 @@ function shared_database_edit(shared_database_id: string): ()
     end
     shared_database_edit_reset()
     ctx.shared_database_edit_id = row.id
+    ctx.shared_database_edit_session = (tonumber(ctx.shared_database_edit_session) or 0) + 1
     ctx.shared_database_edit_name = row.name
     ctx.shared_database_edit_env = row.env_var or ""
     ctx.shared_database_edit_limit = row.limit or ""
@@ -732,7 +717,7 @@ end
 
 -- Grava: env var (renomeia sem perder o valor) e limites. Limite vazio = sem
 -- limite (a chave some do JSON e o daemon lê None).
-function shared_database_edit_save(): ()
+function M.update_shared_database(form: any): ()
     local api = State.api
     if not api or ctx.shared_database_edit_id == "" then
         return
@@ -740,17 +725,11 @@ function shared_database_edit_save(): ()
     local update_ok, update_response = api:rpc_checked {
         ManagedDatabaseUpdate = {
             id = ctx.shared_database_edit_id,
-            env_var = Helpers.trim(ctx.shared_database_edit_env),
-            overwrite_env = Helpers.is_true(
-                ctx.shared_database_edit_overwrite
-            ),
-            skip_env = Helpers.is_true(ctx.shared_database_edit_skip_env),
-            connection_limit = tonumber(
-                Helpers.trim(ctx.shared_database_edit_limit)
-            ),
-            statement_timeout_ms = tonumber(
-                Helpers.trim(ctx.shared_database_edit_timeout)
-            ),
+            env_var = Helpers.trim(form.env_var),
+            overwrite_env = form.overwrite,
+            skip_env = form.skip_env,
+            connection_limit = tonumber(Helpers.trim(form.limit)),
+            statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
         },
     }
     if update_ok then
@@ -795,31 +774,25 @@ function shared_database_show(shared_database_id: string): ()
     end
 end
 
-function shared_database_create(): ()
+function M.create_shared_database(form: any): boolean
     local api = State.api
-    local name = Helpers.trim(ctx.service_form_shared_database_name)
-    if name == "" or ctx.service_form_shared_database_project == "" then
+    local name = Helpers.trim(form.name)
+    if name == "" or form.project == "" then
         toast {
             message = i18n.tr("Informe o nome e o projeto consumidor"),
             kind = "warning",
         }
-        return
+        return false
     end
     local create_request = {
         server_service_id = ctx.selected_service,
-        project_id = ctx.service_form_shared_database_project,
+        project_id = form.project,
         name = name,
-        env_var = Helpers.trim(ctx.service_form_shared_database_env),
-        overwrite_env = Helpers.is_true(
-            ctx.service_form_shared_database_overwrite
-        ),
-        skip_env = Helpers.is_true(ctx.service_form_shared_database_skip_env),
-        connection_limit = tonumber(
-            Helpers.trim(ctx.service_form_shared_database_limit)
-        ),
-        statement_timeout_ms = tonumber(
-            Helpers.trim(ctx.service_form_shared_database_timeout)
-        ),
+        env_var = Helpers.trim(form.env_var),
+        overwrite_env = form.overwrite,
+        skip_env = form.skip_env,
+        connection_limit = tonumber(Helpers.trim(form.limit)),
+        statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
     }
     ctx.service_action_message = i18n.tr("criando database…")
     local managed_database_create_ok, managed_database_create_response =
@@ -827,8 +800,8 @@ function shared_database_create(): ()
     if managed_database_create_ok then
         toast { message = i18n.tr("Database criado"), kind = "success" }
         ctx.service_action_message = i18n.tr("database criado")
-        ctx.service_form_shared_database_name = ""
         M.fetch_service_detail(ctx.selected_service)
+        return true
     else
         ctx.service_action_message = i18n.tr("erro: ")
             .. managed_database_create_response
@@ -836,6 +809,7 @@ function shared_database_create(): ()
             message = tostring(managed_database_create_response),
             kind = "error",
         }
+        return false
     end
 end
 

@@ -1,0 +1,107 @@
+// Novo database num servidor compartilhado, para um projeto consumidor.
+component {
+  props {
+    prop(name = service_id, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = {
+            name = "",
+            project = "",
+            env_var = "",
+            limit = "",
+            timeout = "",
+            overwrite = false,
+            skip_env = false,
+        },
+        reset_on = { "service_id" },
+
+        commands = {
+            create = function(vm)
+                local created = require("../scripts/handlers/services").create_shared_database {
+                    name = vm.name,
+                    project = vm.project,
+                    env_var = vm.env_var,
+                    limit = tostring(vm.limit),
+                    timeout = tostring(vm.timeout),
+                    overwrite = vm.overwrite,
+                    skip_env = vm.skip_env,
+                }
+                if created then
+                    vm:reset("name")
+                end
+            end,
+        },
+    }
+  }
+
+  column(width = fill, spacing = 8) {
+    field(
+      :label = t("databases.new_database"),
+      label_class = u-label-cap
+    ) {
+      input(
+        class = field__input,
+        ::value = @name,
+        :placeholder = t("databases.name_a_z_0_9"),
+      )
+    }
+
+    select(
+      class = form-select,
+      ::options = @service_shared_database_projects,
+      ::value = @project,
+      :placeholder = t("databases.consumer_project"),
+      label_field = name,
+      value_field = id,
+    )
+
+    input(
+      class = field__input,
+      ::value = @env_var,
+      :placeholder = t("databases.env_var_default_database_url"),
+    )
+
+    input(
+      class = field__input,
+      ::value = @limit,
+      :placeholder = t("databases.connection_limit_optional_does_not"),
+    )
+
+    input(
+      class = field__input,
+      ::value = @timeout,
+      :placeholder = t("databases.query_timeout_in_ms_optional"),
+    )
+
+    toggle(
+      ::checked = @overwrite,
+      :label = t("databases.overwrite_the_env_var_if"),
+    )
+
+    toggle(
+      ::checked = @skip_env,
+      :label = t("databases.do_not_touch_env_vars"),
+    )
+
+    row(class = env__add) {
+      button(
+        t("databases.create_database"),
+        class = [btn, btn--primary],
+        if = @project == "",
+        disabled = true
+      )
+
+      button(
+        t("databases.create_database"),
+        class = [btn, btn--primary],
+        if = @project != "",
+        on_click = create()
+      )
+
+      text("@service_action_message", class = u-muted)
+    }
+  }
+}

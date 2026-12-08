@@ -231,10 +231,6 @@ function infra_refresh(): ()
     M.load()
 end
 
-function infra_pick(key: string, value: any): ()
-    ctx[key] = value
-end
-
 function infra_plan(service_id: any): ()
     ctx.infra_move_choice = service_id
     local api = State.api
@@ -303,11 +299,10 @@ function infra_release(service_id: string): ()
     end
 end
 
-function infra_grant(): ()
+function M.grant(project_id: string, typed_name: string): boolean
     local api = State.api
     local item = item_by_id(tostring(ctx.selected_service or ""))
-    local project_id = tostring(ctx.infra_grant_project or "")
-    local name = trimmed(ctx.infra_grant_name)
+    local name = trimmed(typed_name)
     local whole = item ~= nil and item.resource_kind == "Instance"
     if
         not api
@@ -316,7 +311,7 @@ function infra_grant(): ()
         or (not whole and name == "")
     then
         fail(i18n.tr("Escolha o projeto e o nome."))
-        return
+        return false
     end
     local command: any = if whole
         then {
@@ -335,12 +330,12 @@ function infra_grant(): ()
         }
     local grant_ok, response = api:rpc_checked(command)
     if grant_ok then
-        ctx.infra_grant_name = ""
         succeed(i18n.tr("acesso criado; vale no próximo deploy do projeto"))
         M.load()
-    else
-        fail(response)
+        return true
     end
+    fail(response)
+    return false
 end
 
 function infra_remove(resource_id: string): ()

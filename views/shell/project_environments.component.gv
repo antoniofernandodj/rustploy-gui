@@ -14,7 +14,7 @@ component {
     column(class = environments) {
       DestroyEnvironmentForm(
         if = @environment_destroy_open,
-        project_id = @environment_destroy_project_id,
+        session = @environment_destroy_session,
         name_hint = @environment_destroy_name
       )
 

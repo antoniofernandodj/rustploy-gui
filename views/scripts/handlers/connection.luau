@@ -263,7 +263,6 @@ function init(): ()
     for _, key in
         {
             "service_form_pre_deploy_check_add_job_id",
-            "service_form_shared_database_project",
         }
     do
         ctx[key] = ctx[key] or ""

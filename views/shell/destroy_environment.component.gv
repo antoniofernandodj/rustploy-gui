@@ -1,7 +1,7 @@
 // Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
 component {
   props {
-    prop(name = project_id, type = string)
+    prop(name = session)
     prop(name = name_hint, type = string)
   }
 
@@ -12,7 +12,7 @@ component {
             typed = "",
             delete_volumes = false,
         },
-        reset_on = { "project_id" },
+        reset_on = { "session" },
         commands = {
             confirm_destroy = function(vm)
                 require("../scripts/handlers/environments").destroy(
