@@ -32,6 +32,8 @@ type ServicesModule = {
     [string]: any,
 }
 
+local Revision = require("../revision")
+
 local M: ServicesModule = {} :: any
 
 -- Releases do serviço aberto (o `ReleaseList` do último fetch), por id: a
@@ -1033,14 +1035,14 @@ end
 -- grava 0,5 s depois da última tecla, e só avisa (toast) quando passam 2 s sem
 -- nova gravação, para digitar não virar uma chuva de "Salvo".
 function service_title_change(value: string): ()
-    ctx.edit_service_name = value
+    local typed_title = value
     if title_save_timer then
         title_save_timer:cancel()
     end
     local service_id = ctx.selected_service
     title_save_timer = after(TITLE_SAVE_DELAY_MS, function(): ()
         title_save_timer = nil
-        local name = Helpers.trim(ctx.edit_service_name)
+        local name = Helpers.trim(typed_title)
         -- Saiu do serviço no meio do debounce, campo vazio ou nada mudou:
         -- nada a gravar (vazio nunca é gravado; o campo volta ao nome real
         -- no próximo fetch).
@@ -1049,6 +1051,9 @@ function service_title_change(value: string): ()
             or name == ""
             or name == ctx.service_name
         then
+            if name == "" then
+                Revision.bump()
+            end
             return
         end
         with_spec(function(spec: any): ()
@@ -1062,6 +1067,10 @@ function service_title_change(value: string): ()
             toast { message = i18n.tr("Nome salvo"), kind = "success" }
         end)
     end)
+end
+
+function M.title_change(value: string): ()
+    service_title_change(value)
 end
 
 -- (legado: o botão "Renomear" da aba General foi substituído pelo título

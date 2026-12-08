@@ -3,6 +3,8 @@
 // Advanced.
 component {
   resources {
+    link(rel = import, href = "components/service_description.component.gv", as = ServiceDescription)
+    link(rel = import, href = "components/service_title.component.gv", as = ServiceTitle)
     link(rel = import, href = "components/tab_button.component.gv", as = TabButton)
     link(rel = import, href = "service/logs.component.gv", as = ServiceLogsTab)
     link(
@@ -218,12 +220,7 @@ component {
 
           // Título = input sem borda: edita o nome in loco, sem botão (grava
           // com debounce em service_title_change).
-          input(
-            class = "service__title-input",
-            ::value = @edit_service_name,
-            on_change = service_title_change(),
-            :placeholder = t("general.service_name"),
-          )
+          ServiceTitle(owner = @selected_service, server = @edit_service_name, revision = @header_revision)
         }
 
         row(class = service__substatus) {
@@ -254,13 +251,7 @@ component {
 
         // Descrição no cabeçalho (era um painel com botão na aba General):
         // campo borderless de 3 linhas que grava sozinho (service_description_change).
-        textarea(
-          class = service__description,
-          ::value = @service_description,
-          on_change = service_description_change(),
-          :placeholder = t("service.description_placeholder"),
-          :tooltip = t("service.description_note"),
-        )
+        ServiceDescription(owner = @selected_service, server = @service_description, revision = @header_revision)
 
         text(
           "@service_description_message",

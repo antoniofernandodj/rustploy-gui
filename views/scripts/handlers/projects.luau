@@ -259,12 +259,17 @@ local PROJECT_TOAST_IDLE_MS = 2000
 local project_save_timer: any = nil
 local project_toast_timer: any = nil
 
+local typed_name: string? = nil
+local typed_description: string? = nil
+local Revision = require("../revision")
+
 local function project_edit_save(): ()
     project_save_timer = nil
     local project_id = ctx.selected_project_id or ""
     local api = State.api
-    local name = Helpers.trim(ctx.edit_project_name)
-    local description = Helpers.trim(ctx.edit_project_description)
+    local name = Helpers.trim(typed_name or ctx.edit_project_name)
+    local description =
+        Helpers.trim(typed_description or ctx.edit_project_description)
     -- Saiu do projeto no meio do debounce, nome vazio (nunca é gravado; o
     -- campo volta ao nome real no próximo refresh) ou nada mudou: nada a
     -- gravar.
@@ -278,6 +283,10 @@ local function project_edit_save(): ()
         )
     then
         ctx.project_edit_pending = false
+        typed_name, typed_description = nil, nil
+        if name == "" then
+            Revision.bump()
+        end
         return
     end
     local project_update_ok, project_update_response = api:rpc_checked {
@@ -288,7 +297,10 @@ local function project_edit_save(): ()
         },
     }
     ctx.project_edit_pending = false
+    typed_name, typed_description = nil, nil
     if project_update_ok then
+        ctx.edit_project_name = name
+        ctx.edit_project_description = description
         ctx.project_action_message = ""
         ctx.project_name = name
         ctx.project_description = description
@@ -319,13 +331,13 @@ end
 
 -- on_change do nome (título do cabeçalho).
 function project_title_change(value: string): ()
-    ctx.edit_project_name = value
+    typed_name = value
     project_edit_schedule()
 end
 
 -- on_change da descrição (subtítulo do cabeçalho).
 function project_description_change(value: string): ()
-    ctx.edit_project_description = value
+    typed_description = value
     project_edit_schedule()
 end
 
@@ -766,4 +778,9 @@ end
 
 -- Para os outros handlers abrirem um projeto pelo mesmo caminho do clique
 -- (handlers/environments.luau).
-return { open_project = open_project, add_env = add_env }
+return {
+    open_project = open_project,
+    add_env = add_env,
+    title_change = project_title_change,
+    description_change = project_description_change,
+}

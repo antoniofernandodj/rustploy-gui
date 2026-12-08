@@ -4,6 +4,9 @@
 -- descrição editados no lugar, abas Geral, Variáveis, Execuções e Avançado.
 -- Ver docs/plano-jobs-como-servicos.md (F3 e F4).
 
+local typed_name = ""
+local typed_description = ""
+local Revision = require("../revision")
 local State = require("../state")
 local Stream = require("stream")
 local History = require("history")
@@ -72,8 +75,10 @@ local function show(job_id: string, tab_name: string): ()
     ctx.selected_service = ""
     ctx.job_tab = tab_name
     ctx.job_name = job.name
+    typed_name = job.name
     ctx.job_name_readonly = false
     ctx.job_description = job.description or ""
+    typed_description = job.description or ""
     ctx.job_runs = json.array({})
     Stream.refresh_jobs_summary_local()
     ctx.view = "job"
@@ -168,13 +173,14 @@ local function write_name(): ()
     local api = State.api
     local job_id = ctx.selected_job or ""
     local job = State.jobs_by_id[job_id]
-    local name = Helpers.trim(ctx.job_name or "")
+    local name = Helpers.trim(typed_name)
     if not api or not job or name == "" or name == job.name then
         return
     end
     local ok, response = api:rpc_checked { JobRename = { job_id = job_id, name = name } }
     if ok then
         job.name = name
+        ctx.job_name = name
         toast { message = tostring(i18n.tr("Nome do job salvo")), kind = "success" }
         Stream.refresh_now()
         return
@@ -183,6 +189,7 @@ local function write_name(): ()
     if string.find(tostring(response), "unknown variant", 1, true) then
         ctx.job_name = job.name
         ctx.job_name_readonly = true
+        Revision.bump()
     end
     toast { message = tostring(response), kind = "error" }
 end
@@ -192,7 +199,7 @@ local function write_description(): ()
     local api = State.api
     local job_id = ctx.selected_job or ""
     local job = State.jobs_by_id[job_id]
-    local text = Helpers.trim(ctx.job_description or "")
+    local text = Helpers.trim(typed_description)
     if not api or not job or text == Helpers.trim(job.description or "") then
         return
     end
@@ -201,6 +208,7 @@ local function write_description(): ()
     }
     if ok then
         job.description = text
+        ctx.job_description = text
         toast { message = tostring(i18n.tr("Descrição salva")), kind = "success" }
         Stream.refresh_now()
     else
@@ -209,7 +217,7 @@ local function write_description(): ()
 end
 
 function job_name_change(value: string): ()
-    ctx.job_name = value
+    typed_name = value
     if name_timer then
         name_timer:cancel()
     end
@@ -217,11 +225,19 @@ function job_name_change(value: string): ()
 end
 
 function job_description_change(value: string): ()
-    ctx.job_description = value
+    typed_description = value
     if description_timer then
         description_timer:cancel()
     end
     description_timer = after(SAVE_DELAY_MS, write_description)
+end
+
+function M.name_change(value: string): ()
+    job_name_change(value)
+end
+
+function M.description_change(value: string): ()
+    job_description_change(value)
 end
 
 -- As gravações em si, para os testes (`glacier test` não dispara os `after`).

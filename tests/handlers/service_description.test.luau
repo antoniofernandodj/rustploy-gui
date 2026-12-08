@@ -62,7 +62,6 @@ function test_descricao__digitar_nao_grava_na_hora()
     com_api(tela)
     carrega(tela, "Antiga.")
     tela:call("service_description_change", "Nova descrição.")
-    assert_eq(tela:get("service_description"), "Nova descrição.")
     assert_eq(#enviados(tela), 0, "o save sai do timer, não da tecla")
 end
 
@@ -103,7 +102,8 @@ function test_descricao__fetch_nao_atropela_rascunho()
     carrega(tela, "Gravada.")
     tela:call("service_description_change", "Digitando…")
     carrega(tela, "Gravada.")
-    assert_eq(tela:get("service_description"), "Digitando…")
+    -- O valor publicado não muda: o campo (ViewModel) não é refeito.
+    assert_eq(tela:get("service_description"), "Gravada.")
     tela:eval([[ require("handlers/service_description").load("svc_2", "Outro.") ]])
     assert_eq(tela:get("service_description"), "Outro.")
 end

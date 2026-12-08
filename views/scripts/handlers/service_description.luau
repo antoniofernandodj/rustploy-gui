@@ -8,6 +8,8 @@ local State = require("../state")
 local Helpers = require("../helpers")
 
 local M = {}
+--- O que se digitou e ainda pode não ter sido gravado.
+local typed = ""
 
 -- Igual ao título editável (services.luau → service_title_change) e à descrição
 -- do projeto (projects.luau): cada tecla reinicia `description_save_timer`
@@ -29,6 +31,7 @@ function M.load(service_id: string, description: string?): ()
     ctx.service_description_original = text
     if not same_service or description_save_timer == nil then
         ctx.service_description = text
+        typed = text
         ctx.service_description_message = ""
     end
     ctx.service_description_service_id = service_id
@@ -41,7 +44,7 @@ local function service_description_write(): ()
     if not api or not service_id or service_id == "" then
         return
     end
-    local text = Helpers.trim(ctx.service_description or "")
+    local text = Helpers.trim(typed)
     -- Trocou de serviço no meio do debounce, ou nada mudou: nada a gravar.
     -- Esvaziar grava direto (sem diálogo): o campo é editável como texto comum,
     -- e o aviso do que se perde está no tooltip e na documentação.
@@ -60,6 +63,7 @@ local function service_description_write(): ()
     if ok and type(response) == "table" and response.Service then
         local saved = response.Service.spec.description or ""
         ctx.service_description = saved
+        typed = saved
         ctx.service_description_original = saved
         ctx.service_description_message = i18n.tr("salvo")
         if description_toast_timer then
@@ -83,11 +87,15 @@ end
 
 -- on_change da descrição do cabeçalho.
 function service_description_change(value: string): ()
-    ctx.service_description = value
+    typed = value
     if description_save_timer then
         description_save_timer:cancel()
     end
     description_save_timer = after(DESCRIPTION_SAVE_DELAY_MS, service_description_write)
+end
+
+function M.change(value: string): ()
+    service_description_change(value)
 end
 
 -- A gravação em si, para os testes (`glacier test` não dispara os `after`).

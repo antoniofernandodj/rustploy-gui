@@ -1,0 +1,37 @@
+// Descrição no cabeçalho do serviço.
+// `server` é o valor publicado pelo servidor; `revision` sobe quando o handler
+// recusa o que foi digitado (o campo volta ao valor do servidor).
+component {
+  viewmodel {
+    --!strict
+    local Handler = require("../scripts/handlers/service_description")
+
+    return {
+      state = { typed = "" },
+      reset_on = { "owner", "server", "revision" },
+      init = function(vm)
+        vm.typed = vm.props.server
+      end,
+      commands = {
+        change = function(vm, value: string)
+          vm.typed = value
+          Handler.change(value)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = owner, default = "")
+    prop(name = server, default = "")
+    prop(name = revision, default = "")
+  }
+
+  textarea(
+    class = service__description,
+    :placeholder = t("service.description_placeholder"),
+    :tooltip = t("service.description_note"),
+    ::value = @typed,
+    on_change = change(),
+  )
+}

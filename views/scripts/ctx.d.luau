@@ -228,9 +228,6 @@ declare ctx: {
     deployments_message: any,
     docker_message: any,
     docker_tab: any,
-    edit_project_description: any,
-    edit_project_name: any,
-    edit_service_name: any,
     environment_only_label: any,
     environment_project_env_count: any,
     gitea_providers: any,
@@ -246,10 +243,8 @@ declare ctx: {
     infra_mode: any,
     infra_plan_blockers: any,
     infra_project_options: any,
-    job_description: any,
     job_env_secret_options: any,
     job_env_text: any,
-    job_name: any,
     job_runs: any,
     log_executions_visible: any,
     log_window_logs_text: any,
@@ -279,7 +274,6 @@ declare ctx: {
     service_consumer_options: any,
     service_database_kind: any,
     service_dependency_options: any,
-    service_description: any,
     service_env_secret_options: any,
     service_env_text: any,
     service_jobs_linked_count: any,
@@ -301,4 +295,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 289 chave(s) em 212 vista(s) pelo scanner da árvore.
+-- 283 chave(s) em 212 vista(s) pelo scanner da árvore.

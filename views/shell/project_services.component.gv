@@ -2,6 +2,8 @@
 // de serviços; cada sub-aba pesada mora em seu arquivo.
 component {
   resources {
+    link(rel = import, href = "../components/project_description.component.gv", as = ProjectDescription)
+    link(rel = import, href = "../components/project_title.component.gv", as = ProjectTitle)
     link(rel = import, href = "../components/tab_button.component.gv", as = TabButton)
     link(rel = import, href = "../components/service_card.component.gv", as = ServiceCard)
     link(rel = import, href = "project_env.component.gv", as = ProjectEnvTab)
@@ -40,12 +42,7 @@ component {
             on_click = nav_projects()
           )
 
-          input(
-            class = "page-head__title-input",
-            ::value = @edit_project_name,
-            on_change = project_title_change(),
-            :placeholder = t("common.project_name"),
-          )
+          ProjectTitle(owner = @selected_project_id, server = @edit_project_name, revision = @header_revision)
 
           flow(class = proj-bar__actions) {
             button(
@@ -81,12 +78,7 @@ component {
         // project_description_change) — o mesmo jeito do título do serviço.
         // textarea de ~3 linhas (rola se passar): a descrição longa não cabe
         // numa linha só. Mesmo visual sem borda do input do título.
-        textarea(
-          class = "page-head__subtitle-textarea",
-          ::value = @edit_project_description,
-          on_change = project_description_change(),
-          :placeholder = t("project_services.description_optional"),
-        )
+        ProjectDescription(owner = @selected_project_id, server = @edit_project_description, revision = @header_revision)
 
         text(
           "@project_action_message",

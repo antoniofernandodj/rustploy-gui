@@ -224,6 +224,13 @@ function init(): ()
     -- Aba "Bancos compartilhados" do projeto (handlers/project_databases.luau).
     require("project_databases").seed()
     ctx.service_is_shared_server = ctx.service_is_shared_server or false
+    ctx.header_revision = ctx.header_revision or ""
+    ctx.edit_project_name = ctx.edit_project_name or ""
+    ctx.edit_project_description = ctx.edit_project_description or ""
+    ctx.selected_project_id = ctx.selected_project_id or ""
+    ctx.edit_service_name = ctx.edit_service_name or ""
+    ctx.selected_service = ctx.selected_service or ""
+    ctx.service_description = ctx.service_description or ""
     if ctx.service_form_accept_links == nil then
         ctx.service_form_accept_links = true
     end

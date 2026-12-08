@@ -2,6 +2,8 @@
 // scripts/handlers/job_screen.luau.
 component {
   resources {
+    link(rel = import, href = "../components/job_description.component.gv", as = JobDescription)
+    link(rel = import, href = "../components/job_title.component.gv", as = JobTitle)
     link(
       rel = import,
       href = "../components/job_form.component.gv",
@@ -30,11 +32,7 @@ component {
         if @job_name_readonly {
           text("@job_name", class = page-head__title)
         } else {
-          input(
-            class = "service__title-input",
-            ::value = @job_name,
-            on_change = job_name_change(),
-          )
+          JobTitle(owner = @selected_job, server = @job_name, revision = @header_revision)
         }
       }
 
@@ -79,12 +77,7 @@ component {
         )
       }
 
-      textarea(
-        class = service__description,
-        ::value = @job_description,
-        on_change = job_description_change(),
-        :placeholder = t("new_job_window.description_placeholder"),
-      )
+      JobDescription(owner = @selected_job, server = @job_description, revision = @header_revision)
 
       row(class = tabs__main) {
         TabButton(

@@ -86,21 +86,21 @@ end
 
 function test_job_name__grava_so_o_nome()
     local tela = aberta()
-    tela:set("job_name", "  novo  ")
+    tela:call("job_name_change", "  novo  ")
     tela:call("job_name_flush")
     assert_eq(enviados(tela), "JobRename")
 end
 
 function test_job_name__vazio_nao_grava()
     local tela = aberta()
-    tela:set("job_name", "   ")
+    tela:call("job_name_change", "   ")
     tela:call("job_name_flush")
     assert_eq(enviados(tela), "")
 end
 
 function test_job_description__grava_quando_muda()
     local tela = aberta()
-    tela:set("job_description", "apaga o banco")
+    tela:call("job_description_change", "apaga o banco")
     tela:call("job_description_flush")
     assert_eq(enviados(tela), "JobDescriptionSet")
 end

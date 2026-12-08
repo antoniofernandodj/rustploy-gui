@@ -103,7 +103,6 @@ function test_project_title__digitar_marca_pendente_sem_gravar_na_hora()
     tela:set("selected_project_id", "prj_1")
     tela:set("project_name", "Antigo")
     tela:call("project_title_change", "Novo nome")
-    assert_eq(tela:get("edit_project_name"), "Novo nome")
     assert_eq(tela:get("project_edit_pending"), "true")
     assert_eq(enviados(tela), "")
 end
