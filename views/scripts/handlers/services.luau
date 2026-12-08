@@ -1299,8 +1299,7 @@ function consumer_delete(consumer_id: string): ()
 end
 
 -- A trava do banco compartilhado: aceita vínculos novos de outros projetos?
-function accept_links_toggle(_scope: string?, value: string?): ()
-    local accept = Helpers.is_true(value or "")
+function M.accept_links(accept: boolean): ()
     with_spec(function(spec: any): ()
         if spec.shared ~= nil then
             spec.shared.accept_links = accept

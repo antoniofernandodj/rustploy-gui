@@ -9,6 +9,7 @@ local State = require("../state")
 local Helpers = require("../helpers")
 
 local M = {}
+local typed_term = ""
 
 -- A senha de banco/broker NÃO é gerada aqui: campo vazio = o daemon gera uma
 -- forte ( /dev/urandom) e a guarda como secret. Antes era `math.random`
@@ -246,8 +247,12 @@ function new_service_pick_template(template_id: string): ()
 end
 
 -- Busca do catálogo de templates (filtra o cache no cliente).
-function new_service_template_search(search_text: string): ()
-    ctx.new_service_template_search = search_text or ""
+function M.search_term(): string
+    return typed_term
+end
+
+function M.search(search_text: string): ()
+    typed_term = search_text or ""
     local term = string.lower(search_text or "")
     local rows = {}
     for _, template in ipairs(State.new_service_templates_all) do

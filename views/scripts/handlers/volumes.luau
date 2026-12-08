@@ -9,6 +9,8 @@
 
 local State = require("../state")
 
+local Filters = require("../filters")
+
 local M = {}
 
 -- O último VolumeList, por nome (adotar e remover partem dele).
@@ -83,8 +85,8 @@ local function application_service_options(): { any }
 end
 
 function M.publish(): ()
-    local show_anonymous = ctx.volumes_show_anonymous == true
-    local only_orphans = ctx.volumes_only_orphans == true
+    local show_anonymous = Filters.on("volumes_show_anonymous")
+    local only_orphans = Filters.on("volumes_only_orphans")
     local rows = {}
     for _, volume in ipairs(volume_list) do
         if
@@ -179,13 +181,6 @@ end
 
 function volumes_refresh(): ()
     M.load()
-end
-
-function volumes_toggle(key: string?, value: any): ()
-    if key then
-        ctx[key] = value
-    end
-    M.publish()
 end
 
 function volumes_adopt(volume_name: string): ()

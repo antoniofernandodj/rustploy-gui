@@ -1,9 +1,7 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/nav.luau — navegação da sidebar/tabs e busca do topbar.
+-- handlers/nav.luau — navegação da sidebar/tabs.
 
-local State = require("../state")
-local Stream = require("stream")
 local Registry = require("registry")
 local History = require("history")
 local Settings = require("settings")
@@ -158,17 +156,3 @@ end
 -- `service_form_healthcheck_kind` sozinha. function hckind(k: string): ()
 --     ctx.service_form_healthcheck_kind = k
 -- end
-
--- Setter genérico de campo (on_change="field:<chave>").
-function field(key: string?, value: string?): ()
-    if key then
-        ctx[key] = value or ""
-    end
-end
-
-function search_changed(search_text: string): ()
-    ctx.search = search_text or ""
-    State.search_term = string.lower(search_text or "")
-    Stream.rebuild_lists()
-    Stream.update_open_project()
-end

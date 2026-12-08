@@ -2,6 +2,8 @@
 // stack Compose) ou, se o serviço foi apagado e o volume ficou, de quem era.
 component {
   resources {
+    link(rel = import, href = "../../components/prune_bar.component.gv", as = PruneBar)
+    link(rel = import, href = "../../components/filter_flag.component.gv", as = FilterFlag)
     link(rel = import, href = "../../components/state_cell.component.gv", as = StateCell)
     component(name = SemVolumes) {
       text(t("docker_volumes.no_volumes"), class = u-muted)
@@ -16,29 +18,11 @@ component {
       )
 
       // O filtro mora em format.docker_volumes — ver images.component.gv.
-      checkbox(
-        ::checked = @docker_volumes_only_used,
-        on_toggle = docker_only_used("docker_volumes_only_used"),
-        :label = t("common.in_use_only"),
-      )
+      FilterFlag(flag = "docker_volumes_only_used", :caption = t("common.in_use_only"))
 
-      checkbox(
-        ::checked = @docker_volumes_only_orphan,
-        on_toggle = docker_only_used("docker_volumes_only_orphan"),
-        :label = t("docker_volumes.orphans_only"),
-      )
+      FilterFlag(flag = "docker_volumes_only_orphan", :caption = t("docker_volumes.orphans_only"))
 
-      checkbox(
-        ::checked = @docker_prune_all_volumes,
-        on_toggle = field("docker_prune_all_volumes"),
-        :label = t("docker_volumes.a_clean_everything_not_just"),
-      )
-
-      button(
-        t("common.clean_unused"),
-        class = [btn, btn--danger],
-        on_click = docker_prune_volumes()
-      )
+      PruneBar(kind = "volumes", :caption = t("docker_volumes.a_clean_everything_not_just"))
     }
 
     text(

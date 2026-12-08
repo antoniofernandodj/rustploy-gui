@@ -1,0 +1,34 @@
+// "Reaquecer após a limpeza": grava na hora (não é campo do spec).
+component {
+  viewmodel {
+    --!strict
+    local Settings = require("../scripts/handlers/settings")
+
+    return {
+      state = { switched = false },
+      reset_on = { "owner", "server" },
+      init = function(vm)
+        vm.switched = tostring(vm.props.server) == "true"
+      end,
+      commands = {
+        flip = function(vm, checked: any)
+          Settings.set_service_warm(checked == true or checked == "true")
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = owner, default = "")
+    prop(name = server, default = "")
+    prop(name = caption, default = "")
+    prop(name = locked, default = "")
+  }
+
+  toggle(
+    ::checked = @switched,
+    on_toggle = flip(),
+    label = @caption,
+    disabled = @locked,
+  )
+}

@@ -329,7 +329,7 @@ function warm_target_toggle(id: string, value: any): ()
 end
 
 -- Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
-function service_warm_after_cleanup_toggle(value: any): ()
+function M.set_service_warm(value: boolean): ()
     if ctx.service_warm_choice_editable ~= true then
         warm_targets_publish()
         return
@@ -338,7 +338,7 @@ function service_warm_after_cleanup_toggle(value: any): ()
     if service_id == "" then
         return
     end
-    if warm_target_choice_set(service_id, Helpers.is_true(value)) then
+    if warm_target_choice_set(service_id, value) then
         toast {
             message = tostring(i18n.tr("Escolha de aquecimento salva")),
             kind = "success",

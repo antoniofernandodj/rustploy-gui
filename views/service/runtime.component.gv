@@ -2,6 +2,10 @@
 // autostart e auto-deploy pelo registry. Os campos são do ViewModel
 // (runtime.vm.luau); o resto da aba continua em advanced.component.gv.
 component {
+  resources {
+    link(rel = import, href = "../components/warm_toggle.component.gv", as = WarmToggle)
+  }
+
   props {
     prop(name = service_id, type = string)
     prop(name = saved)
@@ -106,11 +110,11 @@ component {
     text(t("advanced.autostart_hint"), class = u-muted)
 
     if @warm_present {
-      toggle(
-        ::checked = @warm_checked,
-        on_toggle = service_warm_after_cleanup_toggle(),
-        :label = t("advanced.warm_after_cleanup"),
-        disabled = @warm_locked,
+      WarmToggle(
+        owner = @selected_service,
+        server = @warm_checked,
+        locked = @warm_locked,
+        :caption = t("advanced.warm_after_cleanup"),
       )
 
       text(

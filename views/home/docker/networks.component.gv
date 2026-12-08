@@ -1,6 +1,7 @@
 // Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 component {
   resources {
+    link(rel = import, href = "../../components/filter_flag.component.gv", as = FilterFlag)
     link(rel = import, href = "../../components/state_cell.component.gv", as = StateCell)
     component(name = SemNetworks) {
       text(t("docker_networks.no_networks"), class = u-muted)
@@ -15,11 +16,7 @@ component {
       )
 
       // O filtro mora em format.docker_networks — ver images.component.gv.
-      checkbox(
-        ::checked = @docker_networks_only_used,
-        on_toggle = docker_only_used("docker_networks_only_used"),
-        :label = t("common.in_use_only"),
-      )
+      FilterFlag(flag = "docker_networks_only_used", :caption = t("common.in_use_only"))
 
       button(
         t("common.clean_unused"),

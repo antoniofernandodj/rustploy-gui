@@ -209,12 +209,6 @@ function new_job_env_row_value(index: string, value: string): ()
     end
 end
 
--- onChange dos inputs (mesma convenção `field:<chave>` do app principal).
-function field(key: string?, value: string?): ()
-    if key then
-        ctx[key] = value or ""
-    end
-end
 
 function new_job_pick_project(project_id: string): ()
     ctx.new_job_project_id = project_id

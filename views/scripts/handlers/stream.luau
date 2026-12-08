@@ -15,6 +15,8 @@ local ServiceJobs = require("service_jobs")
 local EnvRows = require("env_rows")
 local SecretRows = require("secret_rows")
 
+local Filters = require("../filters")
+
 local M = {}
 
 -- Reconstrói as listas filtradas pela busca a partir do último snapshot — sem
@@ -53,18 +55,18 @@ local function rebuild_lists(): ()
     ctx.docker_images = format.docker_images(
         snap.docker_images,
         term,
-        Helpers.is_true(ctx.docker_images_only_used)
+        Filters.on("docker_images_only_used")
     )
     ctx.docker_volumes = format.docker_volumes(
         snap.docker_volumes,
         term,
-        Helpers.is_true(ctx.docker_volumes_only_used),
-        Helpers.is_true(ctx.docker_volumes_only_orphan)
+        Filters.on("docker_volumes_only_used"),
+        Filters.on("docker_volumes_only_orphan")
     )
     ctx.docker_networks = format.docker_networks(
         snap.docker_networks,
         term,
-        Helpers.is_true(ctx.docker_networks_only_used)
+        Filters.on("docker_networks_only_used")
     )
     ctx.registry_repos = format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.

@@ -28,7 +28,7 @@ function test_init__a_janela_nasce_no_login_na_visao_de_deployments()
     assert_eq(tela:get("connected"), "false")
     assert_eq(tela:get("status_line"), "ready to connect")
     assert_eq(tela:get("menu"), "true")
-    assert_eq(tela:get("search"), "")
+
     assert_eq(tela:get("error"), "")
 end
 

@@ -35,7 +35,7 @@ function init(): ()
     end
 
     -- Decodifica os templates semeados para State (usado por
-    -- new_service_pick_template/ new_service_template_search, que leem
+    -- new_service_pick_template/ a busca, que leem
     -- State.new_service_templates_all, não o contexto).
     local json_decode_ok, all = Helpers.decode_list(ctx.new_service_templates)
     State.new_service_templates_all = (json_decode_ok and type(all) == "table")
@@ -47,7 +47,6 @@ function init(): ()
     ctx.new_service_message = ""
     ctx.new_service_busy = false
     ctx.error_new_service_name = ""
-    ctx.new_service_template_search = ""
     ctx.infra_mode = ctx.infra_mode == true
     ctx.new_service_step = (ctx.new_service_start == "import")
             and "import_form"
@@ -60,15 +59,4 @@ function init(): ()
     ctx.import_message = ""
     ctx.import_busy = false
     ctx.import_provider_id = ""
-end
-
--- Setter genérico de campo (on_change="field:<chave>" dos inputs do wizard).
--- Precisa existir NESTE motor: `field` mora em handlers/nav.luau, que a janela
--- não carrega (só carrega handlers/wizard); sem ele, digitar nos inputs não
--- escrevia nada no contexto. Mesmo papel do `field` de
--- new_project_window.luau.
-function field(key: string?, value: string?): ()
-    if key then
-        ctx[key] = value or ""
-    end
 end

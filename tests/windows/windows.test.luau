@@ -292,7 +292,6 @@ function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario()
     local tela = wizard()
     assert_eq(tela:get("new_service_step"), "pick_type")
     assert_eq(tela:get("new_service_name"), "")
-    assert_eq(tela:get("new_service_template_search"), "")
     assert_eq(tela:get("new_service_busy"), "false")
 end
 
@@ -317,12 +316,6 @@ function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela()
     assert_eq(tela:get("new_service_step"), "pick_type")
 end
 
---- o setter field existe nesta janela (digitar nos inputs escreve no ctx)
-function test_janela_novo_servico__o_setter_field_existe_nesta_janela_digitar()
-    local tela = wizard()
-    tela:call("field", "new_service_name")
-    assert_eq(tela:get("new_service_name"), "")
-end
 
 -- ── Reordenar serviços ──────────────────────────────────────────────────────
 

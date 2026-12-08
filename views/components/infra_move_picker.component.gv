@@ -1,0 +1,32 @@
+// "Mover um serviço para a Infra". `session` sobe a cada carga da tela.
+component {
+  viewmodel {
+    --!strict
+    local Infra = require("../scripts/handlers/infra")
+
+    return {
+      state = { choice = "" },
+      reset_on = { "session" },
+      commands = {
+        pick = function(vm, service_id: any)
+          vm.choice = tostring(service_id or "")
+          Infra.plan(vm.choice)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = session, default = "")
+  }
+
+  select(
+    class = form-select,
+    ::options = @infra_candidate_options,
+    ::value = @choice,
+    :placeholder = t("infra.move_service"),
+    label_field = label,
+    value_field = id,
+    on_change = pick(),
+  )
+}

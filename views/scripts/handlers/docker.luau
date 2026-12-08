@@ -3,8 +3,9 @@
 -- handlers/docker.luau — limpeza de recursos Docker sem uso (imagens, volumes,
 -- redes). A aba se atualiza no próximo snapshot (2s).
 
+local M = {}
+
 local State = require("../state")
-local Helpers = require("../helpers")
 local format = require("../format")
 local Stream = require("stream")
 
@@ -46,7 +47,7 @@ function docker_prune_containers(): ()
     prune("PruneContainers", i18n.tr("removendo containers parados…"))
 end
 
-function docker_prune_images(): ()
+function M.prune_images(all: boolean): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar imagens sem uso?"),
         message = i18n.tr(
@@ -61,7 +62,6 @@ function docker_prune_images(): ()
         return
     end
 
-    local all = Helpers.is_true(ctx.docker_prune_all_images)
     prune(
         { PruneImages = { all = all } },
         all and i18n.tr("removendo TODAS as imagens sem uso…")
@@ -69,7 +69,7 @@ function docker_prune_images(): ()
     )
 end
 
-function docker_prune_volumes(): ()
+function M.prune_volumes(all: boolean): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar volumes sem uso?"),
         message = i18n.tr(
@@ -84,7 +84,6 @@ function docker_prune_volumes(): ()
         return
     end
 
-    local all = Helpers.is_true(ctx.docker_prune_all_volumes)
     prune(
         { PruneVolumes = { all = all } },
         i18n.tr("removendo volumes sem uso…")
@@ -227,16 +226,6 @@ function docker_remove_volume(name: string): ()
     )
 end
 
--- "Somente em uso" (on_toggle="docker_only_used:<chave>"): grava a chave e
--- remonta as listas — o filtro mora em format.docker_* (a tableview desenha
--- toda linha que recebe).
-function docker_only_used(key: string?, value: string?): ()
-    if key then
-        ctx[key] = value or ""
-    end
-    Stream.rebuild_lists()
-end
-
 function docker_remove_network(network_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover rede?"),
@@ -257,3 +246,5 @@ function docker_remove_network(network_id: string): ()
         i18n.tr("removendo rede…")
     )
 end
+
+return M

@@ -3,6 +3,7 @@
 // home.component.gv para as telas globais.
 component {
   resources {
+    link(rel = import, href = "components/top_search.component.gv", as = TopSearch)
     // ── Imports ────────────────────────────────────────────────────
     link(rel = import, href = "service.component.gv", as = ServiceDetail)
     link(rel = import, href = "home.component.gv", as = HomeViews)
@@ -263,12 +264,7 @@ component {
           :tooltip = t("shell.show_hide_the_menu")
         )
 
-        input(
-          class = topbar__search,
-          ::value = @search,
-          on_change = search_changed(),
-          :placeholder = t("shell.search_deployments_nodes"),
-        )
+        TopSearch
 
         text(
           t("shell.daemon_v", connected_server = connected_server, daemon_version = daemon_version),

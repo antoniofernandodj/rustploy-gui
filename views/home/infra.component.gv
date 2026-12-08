@@ -3,6 +3,7 @@
 // wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
 component {
   resources {
+    link(rel = import, href = "../components/infra_move_picker.component.gv", as = InfraMovePicker)
     link(rel = import, href = "../components/service_card.component.gv", as = ServiceCard)
   }
 
@@ -16,16 +17,7 @@ component {
     }
 
     row(class = env__toolbar) {
-      select(
-        if = @infra_has_candidates,
-        class = form-select,
-        ::options = @infra_candidate_options,
-        ::value = @infra_move_choice,
-        :placeholder = t("infra.move_service"),
-        label_field = label,
-        value_field = id,
-        on_change = infra_plan(),
-      )
+        InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
       column(class = u-fill)
       button(t("volumes.refresh"), class = [btn, btn--ghost, btn--sm], on_click = infra_refresh())
       button(t("infra.new"), class = [btn, btn--primary, btn--sm], on_click = open_infra_wizard_window())

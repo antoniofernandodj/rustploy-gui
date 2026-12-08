@@ -543,6 +543,7 @@
    entre os itens, o rótulo de um checkbox encosta no box do seguinte. */
 .env__toolbar     { width: fill; align_y: center; spacing: 16; }
 .env__add         { width: fill; spacing: 8; align_y: center; }
+.prune-bar        { spacing: 16; align_y: center; }
 .env__input       { width: fill; padding: 9 12; size: 14; }
 /* A chave ao lado de um valor `fill`: largura fixa, para o valor (ou a lista
    de secrets) ficar com o resto. */

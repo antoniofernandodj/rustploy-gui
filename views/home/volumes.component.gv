@@ -3,6 +3,7 @@
 // dono, órfão e backup. Adotar num serviço Application e remover.
 component {
   resources {
+    link(rel = import, href = "../components/filter_flag.component.gv", as = FilterFlag)
     link(rel = import, href = "adopt_volume.component.gv", as = AdoptVolumeForm)
     link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
     component(name = SemVolumesNaTela) {
@@ -23,16 +24,8 @@ component {
     }
 
     row(class = env__toolbar) {
-      checkbox(
-        ::checked = @volumes_only_orphans,
-        on_toggle = volumes_toggle("volumes_only_orphans"),
-        :label = t("volumes.orphans_only"),
-      )
-      checkbox(
-        ::checked = @volumes_show_anonymous,
-        on_toggle = volumes_toggle("volumes_show_anonymous"),
-        :label = t("volumes.show_anonymous"),
-      )
+      FilterFlag(flag = "volumes_only_orphans", :caption = t("volumes.orphans_only"))
+      FilterFlag(flag = "volumes_show_anonymous", :caption = t("volumes.show_anonymous"))
       column(class = u-fill)
       button(
         t("volumes.refresh"),

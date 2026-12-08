@@ -3,6 +3,7 @@
 // consome este serviço.
 component {
   resources {
+    link(rel = import, href = "../components/accept_links_toggle.component.gv", as = AcceptLinksToggle)
     link(rel = import, href = "pick_and_add.component.gv", as = PickAndAdd)
     link(rel = import, href = "links.component.gv", as = LinkPanel)
     link(
@@ -103,10 +104,10 @@ component {
         )
 
         if @service_is_shared_server {
-          toggle(
-            ::checked = @service_form_accept_links,
-            on_toggle = accept_links_toggle("shared"),
-            :label = t("advanced.accept_links"),
+          AcceptLinksToggle(
+            owner = @selected_service,
+            server = @service_form_accept_links,
+            :caption = t("advanced.accept_links"),
           )
 
           text(t("advanced.accept_links_hint"), class = u-muted)

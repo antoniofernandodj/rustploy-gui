@@ -100,18 +100,3 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     assert_eq(tela:get("docker_tab"), "images")
 end
 
---- o setter genérico field grava a chave com o valor
-function test_abas_e_campos__o_setter_generico_field_grava_a_chave_com_o()
-    local tela = nova()
-    tela:call("field", "qualquer_chave")
-    assert_eq(tela:get("qualquer_chave"), "")
-end
-
---- a busca guarda o texto como veio e não quebra sem snapshot
-function test_abas_e_campos__a_busca_guarda_o_texto_como_veio_e_nao_quebra()
-    local tela = nova()
-    tela:call("search_changed", "Minha API")
-    assert_eq(tela:get("search"), "Minha API")
-    tela:call("search_changed", "")
-    assert_eq(tela:get("search"), "")
-end

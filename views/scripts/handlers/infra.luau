@@ -8,6 +8,7 @@ local State = require("../state")
 local format = require("../format")
 
 local M = {}
+local move_session = 0
 
 local items: { any } = {}
 
@@ -210,7 +211,8 @@ function M.load(): ()
     end
     local list_ok, list_response = api:rpc("InfraList")
     items = (list_ok and list_response.Infra) or {}
-    ctx.infra_move_choice = ""
+    move_session += 1
+    ctx.infra_move_session = move_session
     ctx.infra_plan_open = ctx.infra_plan_open or false
     M.publish()
 end
@@ -231,8 +233,7 @@ function infra_refresh(): ()
     M.load()
 end
 
-function infra_plan(service_id: any): ()
-    ctx.infra_move_choice = service_id
+function M.plan(service_id: string): ()
     local api = State.api
     if not api or tostring(service_id or "") == "" then
         return

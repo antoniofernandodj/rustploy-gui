@@ -137,7 +137,6 @@ function init(): ()
     ctx.connected = ctx.connected or false
     ctx.status_line = ctx.status_line or i18n.tr("pronto para conectar")
     ctx.error = ctx.error or ""
-    ctx.search = ctx.search or ""
     ctx.service_is_infra = ctx.service_is_infra or false
     ctx.service_jobs_count = ctx.service_jobs_count or 0
     ctx.job_section = ctx.job_section or ""

@@ -3,6 +3,7 @@
 // Compose / Template).
 component {
   resources {
+    link(rel = import, href = "components/template_search.component.gv", as = TemplateSearch)
     link(rel = import, href = "new_service/import_form.component.gv", as = ImportForm)
     link(rel = import, href = "new_service/template_form.component.gv", as = TemplateForm)
     link(rel = import, href = "new_service/app_form.component.gv", as = AppForm)
@@ -200,12 +201,7 @@ component {
             :label = t("new_service.search"),
             label_class = u-label-cap
           ) {
-            input(
-              :placeholder = t("new_service.search_templates"),
-              class = field__input,
-              ::value = @new_service_template_search,
-              on_change = new_service_template_search(),
-            )
+            TemplateSearch
           }
         }
 
