@@ -181,13 +181,13 @@ end
 
 -- Salva a política de retenção de tags (ligar/desligar e quantas manter). Roda
 -- antes de cada GC no daemon; nunca apaga a tag que um serviço usa.
-function registry_retention_save(): ()
+function M.save_retention(enabled: boolean, keep_text: string): ()
     local api = State.api
     if not api then
         return
     end
     local keep_last = math.floor(
-        tonumber(Helpers.trim(ctx.registry_retention_form_keep_last)) or 0
+        tonumber(Helpers.trim(keep_text)) or 0
     )
     if keep_last < 1 then
         ctx.registry_message =
@@ -197,7 +197,7 @@ function registry_retention_save(): ()
     local retention_set_ok, retention_set_response = api:rpc_checked {
         RegistryRetentionSet = {
             config = {
-                enabled = Helpers.is_true(ctx.registry_retention_form_enabled),
+                enabled = enabled,
                 keep_last = keep_last,
             },
         },

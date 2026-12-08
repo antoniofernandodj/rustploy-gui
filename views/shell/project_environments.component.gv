@@ -3,6 +3,8 @@
 // e Promover / Trazer, serviço a serviço.
 component {
   resources {
+    link(rel = import, href = "destroy_environment.component.gv", as = DestroyEnvironmentForm)
+    link(rel = import, href = "new_environment.component.gv", as = NewEnvironmentForm)
     component(name = SemAmbientes) {
       text(t("project_environments.no_environment_yet"), class = u-muted)
     }
@@ -10,39 +12,11 @@ component {
 
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = environments) {
-      // Destruir ambiente: o nome digitado é a confirmação.
-      column(
+      DestroyEnvironmentForm(
         if = @environment_destroy_open,
-        class = route-editor,
-      ) {
-        text("@environment_destroy_title", class = u-label-cap)
-        text("@environment_destroy_hint", class = u-muted)
-        row(class = route-editor__row) {
-          input(
-            ::value = @environment_destroy_typed,
-            placeholder = @environment_destroy_name,
-            class = form-input,
-          )
-        }
-        checkbox(
-          ::checked = @environment_destroy_volumes,
-          on_toggle = field("environment_destroy_volumes"),
-          :label = t("project_environments.also_delete_the_data"),
-        )
-        row(class = route-editor__row) {
-          column(class = u-fill)
-          button(
-            t("common.cancel"),
-            class = [btn, btn--ghost, btn--sm],
-            on_click = environment_destroy_cancel()
-          )
-          button(
-            t("project_environments.destroy_environment"),
-            class = [btn, btn--danger, btn--sm],
-            on_click = environment_destroy_confirm()
-          )
-        }
-      }
+        project_id = @environment_destroy_project_id,
+        name_hint = @environment_destroy_name
+      )
 
       column(
         if = !@environment_is_environment,
@@ -53,18 +27,7 @@ component {
           class = u-muted,
         )
 
-        row(class = env__add) {
-          input(
-            ::value = @environment_new_name,
-            :placeholder = t("project_environments.environment_name"),
-            class = u-fill,
-          )
-          button(
-            t("project_environments.create_environment"),
-            class = [btn, btn--primary, btn--sm],
-            on_click = environment_create()
-          )
-        }
+        NewEnvironmentForm()
 
         column(class = kv-list) {
           each @environment_list as e (fallback = SemAmbientes) {

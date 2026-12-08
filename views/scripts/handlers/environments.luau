@@ -9,7 +9,6 @@
 local State = require("../state")
 local Stream = require("stream")
 local Projects = require("projects")
-local Helpers = require("../helpers")
 
 local M = {}
 
@@ -80,7 +79,6 @@ function M.load(): ()
     if not api or not project then
         return
     end
-    ctx.environment_new_name = ctx.environment_new_name or ""
     if project.environment ~= nil then
         ctx.environment_is_environment = true
         local compare_ok, compare_response = api:rpc {
@@ -174,12 +172,12 @@ function M.load(): ()
     end
 end
 
-function environment_create(): ()
+function M.create(typed_name: string): boolean
     local api = State.api
     local project = open_project_record()
-    local name = (ctx.environment_new_name or ""):match("^%s*(.-)%s*$") or ""
+    local name = typed_name:match("^%s*(.-)%s*$") or ""
     if not api or not project or name == "" then
-        return
+        return false
     end
     local create_ok, create_response = api:rpc_checked {
         EnvironmentCreate = { project_id = project.id, name = name },
@@ -189,12 +187,12 @@ function environment_create(): ()
             message = string.format(i18n.tr("ambiente %s criado"), name),
             kind = "success",
         }
-        ctx.environment_new_name = ""
         Stream.refresh_now()
         M.load()
-    else
-        toast { message = tostring(create_response), kind = "error" }
+        return true
     end
+    toast { message = tostring(create_response), kind = "error" }
+    return false
 end
 
 function environment_open(project_id: string): ()
@@ -288,8 +286,6 @@ local function open_destroy(project_id: string, name: string): ()
         ),
         name
     )
-    ctx.environment_destroy_typed = ""
-    ctx.environment_destroy_volumes = false
 end
 
 function environment_destroy_here(): ()
@@ -313,10 +309,10 @@ function environment_destroy_cancel(): ()
     ctx.environment_destroy_open = false
 end
 
-function environment_destroy_confirm(): ()
+function M.destroy(typed_text: string, delete_volumes: boolean): ()
     local api = State.api
     local name = ctx.environment_destroy_name or ""
-    local typed = (tostring(ctx.environment_destroy_typed or "")):match("^%s*(.-)%s*$") or ""
+    local typed = typed_text:match("^%s*(.-)%s*$") or ""
     if not api then
         return
     end
@@ -327,7 +323,6 @@ function environment_destroy_confirm(): ()
         }
         return
     end
-    local delete_volumes = Helpers.is_true(ctx.environment_destroy_volumes)
     local destroyed_here = ctx.environment_destroy_project_id == ctx.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {

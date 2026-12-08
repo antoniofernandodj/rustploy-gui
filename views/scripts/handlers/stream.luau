@@ -415,27 +415,12 @@ local function apply_snapshot(
             or "desabilitado"
         ctx.registry_storage_human =
             format.format_bytes(registry_status.storage_bytes or 0)
-        -- Retenção de tags: o estado salvo (usado na confirmação do GC)
-        -- acompanha o snapshot; o formulário parte dele uma vez só (depois é
-        -- do usuário).
+        -- Retenção de tags: o formulário parte do salvo (retention_form).
         local retention = registry_status.retention
         if retention then
-            local seen = tostring(retention.enabled == true)
-                .. "/"
-                .. tostring(retention.keep_last or 10)
             ctx.registry_retention_saved_enabled = retention.enabled == true
             ctx.registry_retention_saved_keep_last =
                 tostring(retention.keep_last or 10)
-            -- O formulário parte do servidor e o segue quando o salvo muda
-            -- (outro cliente, daemon reiniciado); enquanto o salvo é o mesmo,
-            -- é do usuário.
-            if ctx.registry_retention_seen ~= seen then
-                ctx.registry_retention_form_enabled =
-                    ctx.registry_retention_saved_enabled
-                ctx.registry_retention_form_keep_last =
-                    ctx.registry_retention_saved_keep_last
-                ctx.registry_retention_seen = seen
-            end
         end
     end
     ctx.registry_repos_count = #(snapshot.registry_repos or {})

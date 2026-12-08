@@ -51,10 +51,7 @@ declare ctx: {
     env_new_value: string,
     env_text_open: boolean,
     environment_destroy_open: boolean,
-    environment_destroy_typed: string,
-    environment_destroy_volumes: boolean,
     environment_is_environment: boolean,
-    environment_new_name: string,
     error: string,
     error_access_key: string,
     error_edit_service_name: string,
@@ -278,8 +275,11 @@ declare ctx: {
     filler: boolean,
     has_recurrence: boolean,
     is_warm: boolean,
+    name_hint: string,
     project_id: string,
     running: boolean,
+    saved_enabled: boolean,
+    saved_keep_last: string,
     scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
@@ -359,8 +359,6 @@ declare ctx: {
     registry_picker_repos: any,
     registry_picker_tags: any,
     registry_repos_count: any,
-    registry_retention_form_enabled: any,
-    registry_retention_form_keep_last: any,
     registry_status_enabled: any,
     release_diff_can_rollback: any,
     release_diff_is_empty: any,
@@ -427,4 +425,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 415 chave(s) em 274 vista(s) pelo scanner da árvore.
+-- 413 chave(s) em 274 vista(s) pelo scanner da árvore.

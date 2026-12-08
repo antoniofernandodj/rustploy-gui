@@ -1,0 +1,64 @@
+// Retenção de tags do registry: ligar e quantas tags manter.
+component {
+  props {
+    prop(name = saved_enabled, type = bool)
+    prop(name = saved_keep_last, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = {
+            enabled = false,
+            keep_last = "10",
+        },
+        reset_on = { "saved_enabled", "saved_keep_last" },
+
+        init = function(vm)
+            vm.enabled = vm.props.saved_enabled == true
+            local saved = tostring(vm.props.saved_keep_last or "")
+            vm.keep_last = if saved == "" then "10" else saved
+        end,
+
+        commands = {
+            save = function(vm)
+                require("../../scripts/handlers/registry").save_retention(
+                    vm.enabled,
+                    tostring(vm.keep_last)
+                )
+            end,
+        },
+    }
+  }
+
+  column(class = form-panel) {
+    toggle(
+      ::checked = @enabled,
+      :label = t("docker_registry.retention_toggle"),
+    )
+
+    row(class = env__add) {
+      field(
+        :label = t("docker_registry.retention_keep"),
+        label_class = u-label-cap
+      ) {
+        spinbox(
+          field_class = field__spin,
+          ::value = @keep_last,
+          min = 1,
+          max = 1000,
+          width = 90,
+          placeholder = 10,
+        )
+      }
+
+      button(
+        t("common.save_2"),
+        class = [btn, btn--primary],
+        on_click = save()
+      )
+    }
+
+    text(t("docker_registry.retention_hint"), class = u-muted)
+  }
+}
