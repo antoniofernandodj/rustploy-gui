@@ -246,19 +246,15 @@ function init(): ()
         ctx["service_form_link_warning_" .. suffix] = ctx["service_form_link_warning_" .. suffix]
             or ""
     end
-    ctx.service_form_consumer_add_id = ctx.service_form_consumer_add_id or ""
     ctx.service_is_shared_server = ctx.service_is_shared_server or false
     if ctx.service_form_accept_links == nil then
         ctx.service_form_accept_links = true
     end
-    ctx.service_form_dependency_add_id = ctx.service_form_dependency_add_id
-        or ""
     -- Valor nulo dos selects: os botões ligados a eles (`if = @chave, empty`)
     -- ficam travados até haver escolha; a chave precisa existir desde o
     -- início.
     for _, key in
         {
-            "service_form_pre_deploy_check_add_job_id",
         }
     do
         ctx[key] = ctx[key] or ""

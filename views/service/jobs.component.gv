@@ -3,6 +3,7 @@
 // e handlers/jobs.luau.
 component {
   resources {
+    link(rel = import, href = "pick_and_add.component.gv", as = PickAndAdd)
     component(name = SemFilaPreDeploy) {
       text(t("service_jobs.empty_queue"), class = u-muted)
     }
@@ -88,35 +89,12 @@ component {
           }
         }
 
-        field(
-          :label = t("advanced.add_to_the_queue"),
-          label_class = u-label-cap
-        ) {
-          select(
-            class = form-select,
-            ::options = @pre_deploy_available_jobs,
-            ::value = @service_form_pre_deploy_check_add_job_id,
-            :placeholder = t("advanced.choose_job"),
-            label_field = name,
-            value_field = id,
-          )
-        }
-
-        row(class = env__add) {
-          button(
-            t("advanced.add_to_the_queue_2"),
-            class = [btn, btn--primary],
-            if = @service_form_pre_deploy_check_add_job_id == "",
-            disabled = true
-          )
-
-          button(
-            t("advanced.add_to_the_queue_2"),
-            class = [btn, btn--primary],
-            if = @service_form_pre_deploy_check_add_job_id != "",
-            on_click = pre_deploy_check_add()
-          )
-        }
+        PickAndAdd(
+          kind = pre_deploy,
+          service_id = @selected_service,
+          count = @pre_deploy_checks_count,
+          :label = t("advanced.add_to_the_queue")
+        )
       }
 
       text(t("service_jobs.linked"), class = u-label-cap)

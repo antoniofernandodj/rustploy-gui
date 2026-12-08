@@ -3,6 +3,7 @@
 // consome este serviço.
 component {
   resources {
+    link(rel = import, href = "pick_and_add.component.gv", as = PickAndAdd)
     link(
       rel = import,
       href = "runtime.component.gv",
@@ -63,36 +64,12 @@ component {
           }
         }
 
-        field(
-          :label = t("advanced.add_dependency"),
-          label_class = u-label-cap
-        ) {
-          select(
-            class = form-select,
-            ::options = @service_dependency_options,
-            ::value = @service_form_dependency_add_id,
-            :placeholder = t("advanced.choose_service"),
-            label_field = name,
-            value_field = id,
-          )
-        }
-
-        // Sem serviço escolhido (valor nulo do select) o botão fica travado.
-        row(class = env__add) {
-          button(
-            t("advanced.add_dependency_button"),
-            class = [btn, btn--primary],
-            if = @service_form_dependency_add_id == "",
-            disabled = true
-          )
-
-          button(
-            t("advanced.add_dependency_button"),
-            class = [btn, btn--primary],
-            if = @service_form_dependency_add_id != "",
-            on_click = dependency_add()
-          )
-        }
+        PickAndAdd(
+          kind = dependency,
+          service_id = @selected_service,
+          count = @service_dependencies_count,
+          :label = t("advanced.add_dependency")
+        )
       }
 
       // Vínculos: os serviços que este USA (docs/plano-recursos-e-vinculos.md).
@@ -388,35 +365,12 @@ component {
           }
         }
 
-        field(
-          :label = t("advanced.add_consumer"),
-          label_class = u-label-cap
-        ) {
-          select(
-            class = form-select,
-            ::options = @service_consumer_options,
-            ::value = @service_form_consumer_add_id,
-            :placeholder = t("advanced.choose_service"),
-            label_field = name,
-            value_field = id,
-          )
-        }
-
-        row(class = env__add) {
-          button(
-            t("advanced.add_consumer_button"),
-            class = [btn, btn--primary],
-            if = @service_form_consumer_add_id == "",
-            disabled = true
-          )
-
-          button(
-            t("advanced.add_consumer_button"),
-            class = [btn, btn--primary],
-            if = @service_form_consumer_add_id != "",
-            on_click = consumer_add()
-          )
-        }
+        PickAndAdd(
+          kind = consumer,
+          service_id = @selected_service,
+          count = @service_consumers_count,
+          :label = t("advanced.add_consumer")
+        )
 
         if @service_is_shared_server {
           toggle(

@@ -444,7 +444,6 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
     ctx.service_runtime_form = json.encode(ServiceRuntime.form(spec))
-    ctx.service_form_pre_deploy_check_add_job_id = ""
     ctx.service_form_repo_url = source_fields.repo_url
     ctx.service_form_branch = source_fields.branch
     ctx.service_form_username = source_fields.username
@@ -485,7 +484,6 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_dependency_options =
         format.dependency_options(spec, service_id, project_services)
     ctx.service_dependencies_count = #(spec.depends_on or {})
-    ctx.service_form_dependency_add_id = ""
 
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
     -- os candidatos vêm de todos os projetos (snapshot), não só deste.
@@ -1211,7 +1209,6 @@ function M.refresh_links(spec: any, service_id: string): ()
     ctx.service_consumer_options =
         format.consumer_options(spec, service_id, pairs_list)
     link_form_reset()
-    ctx.service_form_consumer_add_id = ""
     ctx.service_is_shared_server = (spec.shared ~= nil) and true or false
     ctx.service_form_accept_links = (
         spec.shared ~= nil and spec.shared.accept_links ~= false
@@ -1408,8 +1405,8 @@ end
 
 -- "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava
 -- no serviço consumidor).
-function consumer_add(): ()
-    local consumer_id = Helpers.trim(ctx.service_form_consumer_add_id)
+local function add_consumer(picked: string): ()
+    local consumer_id = Helpers.trim(picked)
     local self_id = ctx.selected_service
     if consumer_id == "" or self_id == "" then
         return
@@ -1463,8 +1460,8 @@ end
 
 -- Adiciona o serviço escolhido às dependências. O daemon valida (sem ciclo, só
 -- serviços do mesmo projeto) e a recusa aparece no toast de erro do with_spec.
-function dependency_add(): ()
-    local dependency_id = Helpers.trim(ctx.service_form_dependency_add_id)
+local function add_dependency(picked: string): ()
+    local dependency_id = Helpers.trim(picked)
     if dependency_id == "" then
         return
     end
@@ -1517,11 +1514,11 @@ local function materialize_pre_deploy(spec: any): ()
     spec.pre_deploy_job_id = nil
 end
 
--- Adiciona o job escolhido (ctx.service_form_pre_deploy_check_add_job_id) ao
+-- Adiciona o job escolhido ao
 -- FIM da fila — a ordem de adição É a ordem de execução; reordene arrastando
 -- na lista.
-function pre_deploy_check_add(): ()
-    local job_id = Helpers.trim(ctx.service_form_pre_deploy_check_add_job_id)
+local function add_pre_deploy_check(picked: string): ()
+    local job_id = Helpers.trim(picked)
     if job_id == "" then
         return
     end
@@ -3429,6 +3426,17 @@ function open_logs_window(): ()
             log_window_past = false,
         },
     }
+end
+
+--- O botão "adicionar" de `service/pick_and_add.component.gv`.
+function M.add_picked(kind: string, picked: string): ()
+    if kind == "dependency" then
+        add_dependency(picked)
+    elseif kind == "consumer" then
+        add_consumer(picked)
+    elseif kind == "pre_deploy" then
+        add_pre_deploy_check(picked)
+    end
 end
 
 return M

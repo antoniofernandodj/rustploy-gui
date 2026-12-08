@@ -210,8 +210,6 @@ declare ctx: {
     service_error: string,
     service_form_accept_links: boolean,
     service_form_archive_path: string,
-    service_form_consumer_add_id: string,
-    service_form_dependency_add_id: string,
     service_form_link_add_id: string,
     service_form_link_add_kind: string,
     service_form_link_editing: string,
@@ -219,7 +217,6 @@ declare ctx: {
     service_form_link_prefix: string,
     service_form_link_public_read: boolean,
     service_form_link_resource: string,
-    service_form_pre_deploy_check_add_job_id: string,
     service_is_infra: boolean,
     service_loading: boolean,
     service_port_suggestions: string,
@@ -265,6 +262,8 @@ declare ctx: {
     filler: boolean,
     has_recurrence: boolean,
     is_warm: boolean,
+    kind: string,
+    label: string,
     name_hint: string,
     project_id: string,
     running: boolean,
@@ -421,4 +420,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 409 chave(s) em 278 vista(s) pelo scanner da árvore.
+-- 408 chave(s) em 277 vista(s) pelo scanner da árvore.
