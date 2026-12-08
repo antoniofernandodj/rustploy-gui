@@ -44,7 +44,6 @@ function init(): ()
 
     -- Estado inicial do wizard (o catálogo já veio no contexto via data).
     ctx.new_service_name = ""
-    ctx.new_service_app_name = ""
     ctx.new_service_message = ""
     ctx.new_service_busy = false
     ctx.error_new_service_name = ""

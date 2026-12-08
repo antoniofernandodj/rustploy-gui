@@ -136,7 +136,6 @@ declare ctx: {
     new_registry_token_scope: string,
     new_registry_token_scopes: { [any]: any },
     new_registry_token_step: string,
-    new_service_app_name: string,
     new_service_busy: boolean,
     new_service_database_has_dbname: boolean,
     new_service_database_has_password: boolean,
@@ -144,14 +143,10 @@ declare ctx: {
     new_service_database_has_rootpw: boolean,
     new_service_database_has_user: boolean,
     new_service_database_name: string,
-    new_service_database_password: string,
-    new_service_database_root_password: string,
-    new_service_expose_external: boolean,
     new_service_message: string,
     new_service_name: string,
     new_service_step: string,
     new_service_template_search: string,
-    new_service_use_replica: boolean,
     project_action_message: string,
     project_databases_count: number,
     project_edit_pending: boolean,
@@ -256,6 +251,8 @@ declare ctx: {
     accent: boolean,
     can_delete: boolean,
     default_database: string,
+    default_db_name: string,
+    default_user: string,
     description_truncated: boolean,
     enabled: boolean,
     extra: boolean,
@@ -420,4 +417,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 408 chave(s) em 277 vista(s) pelo scanner da árvore.
+-- 405 chave(s) em 274 vista(s) pelo scanner da árvore.

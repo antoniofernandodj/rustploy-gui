@@ -147,10 +147,6 @@ function new_service_database(database_kind: string): ()
                     and "app"
                 or ""
             ctx.new_service_database_user = database_option.user or ""
-            ctx.new_service_database_password = ""
-            ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = false
-            ctx.new_service_expose_external = false
             ctx.new_service_database_has_dbname = database_option.has_db_name
                     and true
                 or false
@@ -164,7 +160,7 @@ function new_service_database(database_kind: string): ()
             ctx.new_service_database_has_replica = database_option.has_replica
                     and true
                 or false
-            ctx.new_service_name = ""
+            ctx.new_service_form_session = (tonumber(ctx.new_service_form_session) or 0) + 1
             ctx.new_service_step = "db_form"
             return
         end
@@ -187,16 +183,12 @@ function new_service_storage(storage_kind: string): ()
             ctx.new_service_image = storage_option.image
             ctx.new_service_database_name = ""
             ctx.new_service_database_user = storage_option.user or ""
-            ctx.new_service_database_password = ""
-            ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = false
-            ctx.new_service_expose_external = false
             ctx.new_service_database_has_dbname = false
             ctx.new_service_database_has_user = true
             ctx.new_service_database_has_password = true
             ctx.new_service_database_has_rootpw = false
             ctx.new_service_database_has_replica = false
-            ctx.new_service_name = ""
+            ctx.new_service_form_session = (tonumber(ctx.new_service_form_session) or 0) + 1
             ctx.new_service_step = "db_form"
             return
         end
@@ -217,10 +209,6 @@ function new_service_broker(broker_kind: string): ()
             ctx.new_service_image = broker_option.image
             ctx.new_service_database_name = ""
             ctx.new_service_database_user = broker_option.user or ""
-            ctx.new_service_database_password = ""
-            ctx.new_service_database_root_password = ""
-            ctx.new_service_use_replica = false
-            ctx.new_service_expose_external = false
             ctx.new_service_database_has_dbname = false
             ctx.new_service_database_has_user = broker_option.has_user and true
                 or false
@@ -228,7 +216,7 @@ function new_service_broker(broker_kind: string): ()
                 ctx.new_service_database_has_user
             ctx.new_service_database_has_rootpw = false
             ctx.new_service_database_has_replica = false
-            ctx.new_service_name = ""
+            ctx.new_service_form_session = (tonumber(ctx.new_service_form_session) or 0) + 1
             ctx.new_service_step = "db_form"
             return
         end
@@ -275,7 +263,8 @@ function new_service_template_search(search_text: string): ()
     ctx.new_service_templates = rows
 end
 
-function new_service_create(): ()
+--- Cria o serviço com o que o formulário do passo atual tem.
+function M.create(form: { [string]: any }): ()
     local project_id = ctx.selected_project_id or ""
     local api = State.api
     local infra = Helpers.is_true(ctx.infra_mode)
@@ -302,10 +291,11 @@ function new_service_create(): ()
     end
 
     -- Nome obrigatório, exceto no template (tem slug default).
-    local name = Helpers.trim(ctx.new_service_name)
+    local name = Helpers.trim(form.name)
+    local app_name = Helpers.trim(form.app_name)
     if
         step ~= "template_form"
-        and Helpers.trim(ctx.new_service_app_name) == ""
+        and app_name == ""
         and name == ""
     then
         ctx.error_new_service_name = i18n.tr("informe um nome")
@@ -333,17 +323,17 @@ function new_service_create(): ()
         id = selected_template_id,
         project_id = project_id,
         name = name,
-        app_name = Helpers.trim(ctx.new_service_app_name),
-        db_name = Helpers.trim(ctx.new_service_database_name),
-        user = Helpers.trim(ctx.new_service_database_user),
-        password = Helpers.trim(ctx.new_service_database_password),
-        root_password = Helpers.trim(ctx.new_service_database_root_password),
+        app_name = app_name,
+        db_name = Helpers.trim(form.db_name),
+        user = Helpers.trim(form.user),
+        password = Helpers.trim(form.password),
+        root_password = Helpers.trim(form.root_password),
         image = Helpers.trim(ctx.new_service_image),
-        use_replica = (Helpers.is_true(ctx.new_service_use_replica)),
+        use_replica = (Helpers.is_true(form.use_replica)),
         template_values = tvals,
         -- Porta externa automática + liberação no firewall (daemon aloca da
         -- faixa [external_ports]; sentinela host_port=0 no build_spec).
-        expose_external = (Helpers.is_true(ctx.new_service_expose_external)),
+        expose_external = (Helpers.is_true(form.expose_external)),
     }
     ctx.new_service_message = i18n.tr("criando…")
     ctx.new_service_busy = true
@@ -364,8 +354,7 @@ function new_service_create(): ()
     if wizard_create_ok and wizard_create_response.Service then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
         -- do projeto aberto) e fecha esta janela do wizard.
-        local display_name = (name ~= "" and name)
-            or Helpers.trim(ctx.new_service_app_name)
+        local display_name = (name ~= "" and name) or app_name
         broadcast("service_created", {
             project_id = project_id,
             name = display_name,
@@ -383,6 +372,11 @@ function new_service_create(): ()
             kind = "error",
         }
     end
+end
+
+--- O envio do formulário de template (os valores das variáveis moram no `ctx`).
+function new_service_create(): ()
+    M.create({ name = ctx.new_service_name })
 end
 
 return M
