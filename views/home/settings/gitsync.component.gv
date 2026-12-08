@@ -5,6 +5,7 @@
 // `webui/index.html` (aba "Sync"): mude os dois juntos.
 component {
   resources {
+    link(rel = import, href = "gitsync_form.component.gv", as = GitSyncForm)
     component(name = SemRemovidosNoGit) {
       text(t("settings_gitsync.nothing_removed"), class = u-muted)
     }
@@ -43,114 +44,12 @@ component {
           )
         }
 
-        field(
-          :label = t("settings_gitsync.mode"),
-          label_class = u-label-cap
-        ) {
-          scroll(class = tabs__scroll, direction = horizontal) {
-            tabbar(
-              ::value = @state_git_form_mode,
-              active = @state_git_form_mode,
-              ::items = @state_git_form_modes,
-              tab_class = tabs__tab,
-              tab_active_class = "tabs__tab tabs__tab--active",
-              padding = "7 14",
-              size = 13,
-              active_bold = false,
-            )
-          }
-
-          text(
-            t("settings_gitsync.commit_hint"),
-            if = @state_git_form_mode == "commit",
-            class = u-muted
-          )
-
-          text(
-            t("settings_gitsync.sync_hint"),
-            if = @state_git_form_mode == "sync",
-            class = u-muted
-          )
-        }
-
-        if @state_git_form_mode == "sync" {
-          field(
-            :label = t("settings_gitsync.repository"),
-            label_class = u-label-cap
-          ) {
-            form(
-              error_prefix = error_,
-              name = state_git,
-              on_submit = state_git_save(),
-              class = [form, form--gap-8]
-            ) {
-              input(
-                :placeholder = t("settings_gitsync.repository_placeholder"),
-                class = [field__input, u-mono],
-                form_control = state_git_form_remote,
-              )
-            }
-          }
-
-          field(
-            :label = t("settings_gitsync.git_account"),
-            label_class = u-label-cap,
-            :description = t("settings_gitsync.connect_accounts_hint"),
-          ) {
-            select(
-              class = form-select,
-              ::options = @gitea_providers,
-              ::value = @state_git_form_provider_id,
-              on_change = state_git_provider_pick(),
-              :placeholder = t("common.select_the_account"),
-              label_field = display,
-              value_field = id,
-            )
-          }
-        }
-
-        if @state_git_is_enabled {
-          field(:label = t("common.branch"), label_class = u-label-cap) {
-            form(
-              error_prefix = error_,
-              name = state_git_branch,
-              on_submit = state_git_save(),
-              class = [form, form--gap-8]
-            ) {
-              input(
-                placeholder = "main",
-                class = [field__input, u-mono],
-                form_control = state_git_form_branch,
-              )
-            }
-          }
-        }
-
-        row(class = form-panel__actions) {
-          button(
-            t("settings_gitsync.save_and_apply"),
-            class = [btn, btn--primary],
-            on_click = state_git_save()
-          )
-
-          if @state_git_is_sync {
-            button(
-              t("settings_gitsync.sync_now"),
-              class = [btn, btn--ghost],
-              on_click = state_git_sync_now()
-            )
-          }
-
-          if @state_git_is_configured {
-            button(
-              t("settings_gitsync.clear_config"),
-              class = [btn, btn--danger],
-              on_click = state_git_clear()
-            )
-          }
-
-          text("@state_git_message", class = u-muted)
-        }
+        GitSyncForm(
+          saved_mode = @state_git_form_mode,
+          saved_remote = @state_git_form_remote,
+          saved_branch = @state_git_form_branch,
+          saved_provider_id = @state_git_form_provider_id
+        )
       }
 
       // ── Situação ────────────────────────────────────────────────────────────

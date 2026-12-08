@@ -35,16 +35,6 @@ local function set_defaults(): ()
     ctx.recovery_key_contents = ctx.recovery_key_contents or ""
     ctx.recovery_key_saved_message = ctx.recovery_key_saved_message or ""
     ctx.recovery_key_warning = ctx.recovery_key_warning or ""
-    -- O formulário do arquivo começa com o que o Git Sync já usa.
-    if (ctx.recovery_key_infra_remote or "") == "" then
-        ctx.recovery_key_infra_remote = ctx.state_git_form_remote or ""
-    end
-    if (ctx.recovery_key_infra_branch or "") == "" then
-        ctx.recovery_key_infra_branch = ctx.state_git_form_branch or ""
-    end
-    if (ctx.recovery_key_provider_id or "") == "" then
-        ctx.recovery_key_provider_id = ctx.state_git_form_provider_id or ""
-    end
 end
 
 --- Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela
@@ -113,15 +103,10 @@ function recovery_key_open(): ()
     M.load()
 end
 
---- O `<select>` da conta Git só escreve na chave via `on_change`.
-function recovery_key_provider_pick(provider_id: string): ()
-    ctx.recovery_key_provider_id = provider_id or ""
-end
-
 --- O que falta para gerar o arquivo, ou `nil` se está tudo lá. O daemon
 --- confere de novo (e recusa antes de trocar a chave); isto só poupa a ida.
-function M.missing_field(): string?
-    local remote = Helpers.trim(ctx.recovery_key_infra_remote)
+function M.missing_field(remote_text: string, provider_id: string): string?
+    local remote = Helpers.trim(remote_text)
     if remote == "" then
         return i18n.tr("informe o repositório da infra")
     end
@@ -133,7 +118,7 @@ function M.missing_field(): string?
                 .. "git@…, não são aceitos)"
         )
     end
-    if not local_remote and (ctx.recovery_key_provider_id or "") == "" then
+    if not local_remote and provider_id == "" then
         return i18n.tr("escolha a conta Git cujo token vai no arquivo")
     end
     return nil
@@ -141,13 +126,13 @@ end
 
 --- Gera a chave e já baixa o arquivo de recuperação em Downloads. Havendo
 --- chave, pede confirmação (a antiga deixa de cifrar).
-function recovery_key_generate(): ()
+function M.generate(form: any): ()
     set_defaults()
     local api = State.api
     if not api then
         return
     end
-    local missing = M.missing_field()
+    local missing = M.missing_field(form.remote, form.provider_id)
     if missing ~= nil then
         toast { message = missing, kind = "error" }
         return
@@ -171,12 +156,12 @@ function recovery_key_generate(): ()
             return
         end
     end
-    local branch = Helpers.trim(ctx.recovery_key_infra_branch)
-    local provider_id = ctx.recovery_key_provider_id or ""
+    local branch = Helpers.trim(form.branch)
+    local provider_id = form.provider_id or ""
     local ok, response = api:rpc_checked {
         RecoveryKeyGenerate = {
             replace = replace,
-            infra_remote = Helpers.trim(ctx.recovery_key_infra_remote),
+            infra_remote = Helpers.trim(form.remote),
             infra_branch = if branch ~= "" then branch else nil,
             provider_id = if provider_id ~= "" then provider_id else nil,
         },

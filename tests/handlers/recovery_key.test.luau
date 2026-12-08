@@ -11,7 +11,7 @@ end
 --- sem sessão, gerar não faz nada (nem toast, nem privada na tela)
 function test_recovery_key__sem_conexao_e_inerte()
     local tela = nova({})
-    tela:call("recovery_key_generate")
+    tela:eval([[ require("handlers/recovery_key").generate({ remote = "", branch = "", provider_id = "" }) ]])
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("recovery_key_generated"), "false")
     assert_eq(tela:get("recovery_key_private"), "")
@@ -51,20 +51,14 @@ end
 --- o formulário do arquivo de recuperação começa com o repositório, a branch e
 --- a conta que o Git Sync já usa
 function test_recovery_key__formulario_comeca_com_o_git_sync()
-    local tela = nova({
-        state_git_form_remote = "https://github.com/org/infra.git",
-        state_git_form_branch = "estado",
-        state_git_form_provider_id = "p1",
+    local vm = viewmodel_test("views/home/settings/recovery_file_form.component.gv", {
+        saved_remote = "https://github.com/org/infra.git",
+        saved_branch = "estado",
+        saved_provider_id = "p1",
     })
-    tela:eval([[ require("handlers/recovery_key").load() ]])
-    assert_eq(
-        tela:get("recovery_key_infra_remote"),
-        "https://github.com/org/infra.git"
-    )
-    assert_eq(tela:get("recovery_key_infra_branch"), "estado")
-    assert_eq(tela:get("recovery_key_provider_id"), "p1")
-    tela:call("recovery_key_provider_pick", "p2")
-    assert_eq(tela:get("recovery_key_provider_id"), "p2")
+    assert_eq(vm:get("remote"), "https://github.com/org/infra.git")
+    assert_eq(vm:get("branch"), "estado")
+    assert_eq(vm:get("provider_id"), "p1")
 end
 
 --- sem repositório, com SSH ou sem conta (para https), o que falta é dito
@@ -72,10 +66,10 @@ end
 function test_recovery_key__o_que_falta_para_gerar()
     local tela = nova({})
     local function falta(remote, provider_id)
-        tela:set("recovery_key_infra_remote", remote)
-        tela:set("recovery_key_provider_id", provider_id)
+        tela:set("r", remote)
+        tela:set("p", provider_id)
         tela:eval([[
-            ctx.falta = require("handlers/recovery_key").missing_field() or ""
+            ctx.falta = require("handlers/recovery_key").missing_field(tostring(ctx.r or ""), tostring(ctx.p or "")) or ""
         ]])
         return tela:get("falta")
     end

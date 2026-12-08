@@ -268,6 +268,7 @@ declare ctx: {
     name_hint: string,
     project_id: string,
     running: boolean,
+    saved_branch: string,
     saved_email: string,
     saved_enabled: boolean,
     saved_env: string,
@@ -276,7 +277,10 @@ declare ctx: {
     saved_keep_last: string,
     saved_kind: string,
     saved_limit: string,
+    saved_mode: string,
+    saved_provider_id: string,
     saved_registry_domain: string,
+    saved_remote: string,
     saved_time: string,
     saved_timeout: string,
     saved_weekday: string,
@@ -351,8 +355,6 @@ declare ctx: {
     recover_message: any,
     recover_phase: any,
     recover_services_count: any,
-    recovery_key_infra_branch: any,
-    recovery_key_infra_remote: any,
     recovery_key_warn: any,
     registry_picker_repos: any,
     registry_picker_tags: any,
@@ -419,4 +421,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 407 chave(s) em 274 vista(s) pelo scanner da árvore.
+-- 409 chave(s) em 278 vista(s) pelo scanner da árvore.

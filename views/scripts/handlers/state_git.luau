@@ -13,6 +13,8 @@ local State = require("../state")
 local Helpers = require("../helpers")
 local Stream = require("stream")
 
+local M = {}
+
 local function finish(
     ok: boolean,
     response: any,
@@ -29,29 +31,30 @@ local function finish(
     return ok
 end
 
--- O <select> da conta Git só escreve na chave via on_change.
-function state_git_provider_pick(provider_id: string): ()
-    ctx.state_git_form_provider_id = provider_id or ""
-end
-
 -- Liga/desliga/configura. O daemon RECUSA ligar com valor em claro no estado
 -- (a lista da auditoria, mais abaixo, diz quais).
-function state_git_save(): ()
+function M.save(form: any): ()
     local api = State.api
     if not api then
         return
     end
-    local remote = Helpers.trim(ctx.state_git_form_remote)
-    local branch = Helpers.trim(ctx.state_git_form_branch)
-    local provider_id = ctx.state_git_form_provider_id or ""
+    local remote = Helpers.trim(form.remote)
+    local branch = Helpers.trim(form.branch)
+    local provider_id = form.provider_id or ""
     local ok, response = api:rpc_checked {
         StateGitConfigure = {
-            mode = ctx.state_git_form_mode or "off",
+            mode = form.mode or "off",
             remote = (remote ~= "" and remote or nil),
             branch = (branch ~= "" and branch or nil),
             provider_id = (provider_id ~= "" and provider_id or nil),
         },
     }
+    if ok then
+        ctx.state_git_form_mode = form.mode
+        ctx.state_git_form_remote = remote
+        ctx.state_git_form_branch = branch
+        ctx.state_git_form_provider_id = provider_id
+    end
     finish(ok, response, i18n.tr("sincronização configurada"))
 end
 
@@ -228,3 +231,5 @@ end
 function state_git_block_again(index: string): ()
     set_allowed(index, false)
 end
+
+return M
