@@ -15,6 +15,7 @@ local EnvRows = require("env_rows")
 local SecretRows = require("secret_rows")
 local ServiceBackup = require("service_backup")
 local ServiceDescription = require("service_description")
+local ServiceJobs = require("service_jobs")
 local ServiceSpec = require("../models/service_spec")
 local Healthcheck = require("../models/healthcheck")
 local ServiceRuntime = require("../models/service_runtime")
@@ -458,6 +459,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
     ctx.pre_deploy_available_jobs =
         format.pre_deploy_available(spec, project_jobs)
+    ServiceJobs.update()
 
     -- Dependências e religamento no boot (aba Advanced). Os candidatos são os
     -- outros serviços do projeto.

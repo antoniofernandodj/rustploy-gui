@@ -88,6 +88,7 @@ declare ctx: {
     job_env_new_key: string,
     job_env_new_value: string,
     job_env_text_open: boolean,
+    job_name_readonly: boolean,
     job_secret_new_name: string,
     job_secret_new_value: string,
     log_selected_none: boolean,
@@ -327,8 +328,13 @@ declare ctx: {
     infra_mode: any,
     infra_plan_blockers: any,
     infra_project_options: any,
+    job_compose_text: any,
+    job_description: any,
     job_env_secret_options: any,
     job_env_text: any,
+    job_name: any,
+    job_runs: any,
+    job_source_label: any,
     log_executions_visible: any,
     log_window_logs_text: any,
     migration_destinations: any,
@@ -406,6 +412,7 @@ declare ctx: {
     service_form_submodules: any,
     service_form_username: any,
     service_form_watch_paths: any,
+    service_jobs_linked_count: any,
     service_link_options: any,
     service_pending_deploy_visible: any,
     service_shared: any,
@@ -425,4 +432,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 413 chave(s) em 275 vista(s) pelo scanner da árvore.
+-- 420 chave(s) em 276 vista(s) pelo scanner da árvore.

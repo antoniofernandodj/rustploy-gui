@@ -110,6 +110,7 @@ M.job_recurrence_label = Jobs.recurrence_label
 M.job_summaries = Jobs.summaries
 M.job_grid = Dashboard.job_grid
 M.job_runs = Jobs.runs
+M.job_detail = Jobs.detail
 M.pre_deploy_queue = Jobs.pre_deploy_queue
 M.pre_deploy_available = Jobs.pre_deploy_available
 

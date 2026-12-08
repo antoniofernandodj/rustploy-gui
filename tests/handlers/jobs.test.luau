@@ -1,10 +1,5 @@
 --!nonstrict
--- Painel ⋯ dos jobs (`components/job_actions.component.gv`): Remover e
--- Reconstruir pedem confirmação, e o painel tem de fechar ANTES dela. O painel
--- é uma camada flutuante e ficava por cima da janela de confirmação,
--- escondendo-a (achado em 2026-11-14). `confirm` suspende o handler;
--- `tela:answer` o retoma, então dá para olhar o estado no meio, com a
--- confirmação na tela.
+-- Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 
 local function nova()
     local tela = component("views/app.gv", {})
@@ -20,7 +15,6 @@ local function nova()
             end,
             rpc = function() return false, "sem snapshot no teste" end,
         }
-        ctx.job_actions_open_job_1 = true
     ]])
     return tela
 end
@@ -32,16 +26,10 @@ local function enviados(tela)
     return tela:get("enviados")
 end
 
---- Remover: com a confirmação aberta, o painel já fechou; cancelar não manda
---- nada
-function test_job_delete__painel_fecha_antes_da_confirmacao()
+--- Remover: cancelar não manda nada
+function test_job_delete__cancelar_nao_manda_nada()
     local tela = nova()
     tela:call("job_delete", "job_1")
-    assert_eq(
-        tela:get("job_actions_open_job_1"),
-        "",
-        "o painel ficaria por cima da confirmação"
-    )
     tela:answer(false)
     assert_eq(enviados(tela), "")
 end
@@ -54,15 +42,62 @@ function test_job_delete__confirmar_remove()
     assert_eq(enviados(tela), "JobDelete")
 end
 
---- Reconstruir sem cache: o mesmo painel, a mesma regra
-function test_job_rebuild__painel_fecha_antes_da_confirmacao()
+--- Reconstruir sem cache: a mesma regra
+function test_job_rebuild__cancelar_nao_manda_nada()
     local tela = nova()
     tela:call("job_rebuild", "job_1")
-    assert_eq(
-        tela:get("job_actions_open_job_1"),
-        "",
-        "o painel ficaria por cima da confirmação"
-    )
     tela:answer(true)
     assert_eq(enviados(tela), "JobWarm")
+end
+
+-- Tela do job (handlers/job_screen.luau).
+local function aberta()
+    local tela = nova()
+    tela:eval([[
+        local State = require("state")
+        State.jobs_by_id.job_1 = {
+            id = "job_1", name = "bucket", project_id = "prj_1",
+            compose = "services: {}", main_service = "job",
+            env_vars = {}, env_comments = {},
+        }
+    ]])
+    tela:set("screen", "shell")
+    tela:call("job_open", "job_1")
+    tela:eval([[ require("state").enviados = {} ]])
+    return tela
+end
+
+function test_job_open__abre_a_tela_com_nome_e_fonte()
+    local tela = aberta()
+    assert_eq(tela:get("view"), "job")
+    assert_eq(tela:get("job_tab"), "general")
+    assert_eq(tela:get("job_name"), "bucket")
+    assert_eq(tela:get("job_compose_text"), "services: {}")
+end
+
+function test_job_name__grava_so_o_nome()
+    local tela = aberta()
+    tela:set("job_name", "  novo  ")
+    tela:call("job_name_flush")
+    assert_eq(enviados(tela), "JobRename")
+end
+
+function test_job_name__vazio_nao_grava()
+    local tela = aberta()
+    tela:set("job_name", "   ")
+    tela:call("job_name_flush")
+    assert_eq(enviados(tela), "")
+end
+
+function test_job_description__grava_quando_muda()
+    local tela = aberta()
+    tela:set("job_description", "apaga o banco")
+    tela:call("job_description_flush")
+    assert_eq(enviados(tela), "JobDescriptionSet")
+end
+
+function test_job_env_open__vai_direto_para_as_variaveis()
+    local tela = aberta()
+    tela:call("job_env_open", "job_1")
+    assert_eq(tela:get("job_tab"), "env")
 end

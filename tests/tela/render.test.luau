@@ -563,13 +563,17 @@ local function grade(job)
     }
 end
 
+local function grade_um(job)
+    return json.encode({ job })
+end
+
 --- job parado: estado frio e as ações no card — menos cancelar
 function test_agenda_job_parado()
     local tela =
         app("schedules", { jobs_count = 1, jobs_grid = grade(JOB_PARADO) })
     assert_has_text(tela, "◐ frio")
     assert_has_text(tela, "nunca aquecido")
-    for _, botao in { "▶", "‖", "◐", "≡", "$", "✕", "✎  Edit" } do
+    for _, botao in { "▶", "‖", "◐", "≡", "$", "✕", "Open  ›" } do
         assert_has_button(tela, botao)
     end
     assert_no_button(tela, "■")
@@ -636,7 +640,7 @@ function test_projeto_aba_jobs_mostra_estado_e_acoes()
     local tela = projeto()
     tela:set("project_tab", "jobs")
     assert_has_text(tela, "◐ frio")
-    for _, botao in { "◐", "✎  Edit", "✕" } do
+    for _, botao in { "◐", "Open  ›", "✕" } do
         assert_has_button(tela, botao)
     end
 end
@@ -1750,7 +1754,10 @@ end
 --- a tela do job avalia e mostra envs, secrets e os mesmos botões do serviço
 function test_job_env_tela()
     local Format = require("format")
-    local tela = app("job_env", {
+    local tela = app("job", {
+        job_tab = "env",
+        job_name = "backup",
+        job_detail = grade_um(JOB_PARADO),
         job_env_name = "backup",
         job_env = Format.env_json_with_comments({
             { key = "OLA", value = { Plain = "mundo" } },
@@ -1773,7 +1780,7 @@ function test_job_env_tela()
     ]])
     rende(tela)
     local textos = tela:texts()
-    assert_true(tem_trecho(textos, "backup"), "nome do job ausente")
+    assert_eq(tela:get("job_name"), "backup")
     for _, botao in { "🔒", "↑", "🔓", "👁" } do
         assert_true(
             tem_trecho(tela:buttons(), botao),

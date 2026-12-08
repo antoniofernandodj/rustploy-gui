@@ -76,9 +76,9 @@ component {
     }
 
     button(
-      t("job_actions.edit"),
+      t("common.open"),
       class = [card__action, card__action--open],
-      on_click = open_edit_job_window(@id)
+      on_click = job_open(@id)
     )
 
     row(class = card__actions) {

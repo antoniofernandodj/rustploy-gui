@@ -188,6 +188,17 @@ function M.summaries(
     return Util.encode_array(rows), #rows
 end
 
+-- A linha do job aberto na tela do job: lista de um item (ou vazia, se sumiu).
+function M.detail(summaries_json: string, job_id: string?): string
+    local rows = {}
+    for _, row in ipairs(json.decode(summaries_json)) do
+        if row.id == job_id then
+            table.insert(rows, row)
+        end
+    end
+    return Util.encode_array(rows)
+end
+
 -- Fila de checks de pré-deploy do serviço (aba Advanced), na ORDEM
 -- configurada, com o nome resolvido a partir dos Jobs do projeto — mesmo
 -- idioma de retrocompat do `ServiceSpec::pre_deploy_checks` no lado Rust

@@ -11,6 +11,7 @@ local format = require("../format")
 local Infra = require("infra")
 local Api = require("../net/api")
 local Services = require("services")
+local ServiceJobs = require("service_jobs")
 local EnvRows = require("env_rows")
 local SecretRows = require("secret_rows")
 
@@ -202,6 +203,8 @@ local function refresh_jobs_summary_local(): ()
     ctx.jobs_summary = jobs_summary
     ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
+    ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    ServiceJobs.update()
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
 
@@ -460,6 +463,8 @@ local function apply_snapshot(
     ctx.jobs_summary = jobs_summary
     ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
+    ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    ServiceJobs.update()
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
     local update_info = snapshot.update

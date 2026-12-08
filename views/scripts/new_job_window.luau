@@ -131,6 +131,15 @@ function init(): ()
     -- via JobUpdate) e preenche o passo 3 inteiro com o job existente.
     ctx.new_job_edit_id = ""
     ctx.new_job_enabled = true
+    -- Aberta pela aba Jobs de um serviço: projeto e serviço gatilho já vêm.
+    if ctx.new_job_preset_service_id and ctx.new_job_preset_service_id ~= "" then
+        ctx.new_job_project_id = ctx.new_job_preset_project_id
+        ctx.new_job_project_name = ctx.new_job_preset_project_name
+        ctx.new_job_service_id = ctx.new_job_preset_service_id
+        ctx.new_job_service_name = ctx.new_job_preset_service_name
+        ctx.new_job_env_secret_options = ctx.new_job_preset_secret_options
+        ctx.new_job_step = "form"
+    end
     if ctx.new_job_edit_job and ctx.new_job_edit_job ~= "" then
         local json_decode_ok, job = pcall(json.decode, ctx.new_job_edit_job)
         if json_decode_ok and type(job) == "table" then

@@ -30,7 +30,7 @@ require("handlers/recover")
 require("handlers/recovery_key")
 require("handlers/registry")
 require("handlers/jobs")
-require("handlers/job_env")
+require("handlers/job_screen")
 require("handlers/deploy_queue")
 require("handlers/bundle")
 

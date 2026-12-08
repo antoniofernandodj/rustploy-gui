@@ -14,6 +14,7 @@ local Registry = require("registry")
 local History = require("history")
 local Volumes = require("volumes")
 local ProjectDatabases = require("project_databases")
+local JobScreen = require("job_screen")
 
 -- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function open_project(project_id: string): ()
@@ -142,6 +143,10 @@ function on_broadcast(event: string, payload: any): ()
             kind = "success",
         }
         Stream.refresh_now()
+        local job_id = type(payload) == "table" and payload.id or nil
+        if job_id then
+            JobScreen.open(job_id)
+        end
     elseif event == "job_updated" then
         toast {
             message = tostring(

@@ -17,7 +17,7 @@ component {
       href = "shell/project_services.component.gv",
       as = ProjectServicesView
     )
-    link(rel = import, href = "shell/job_env.component.gv", as = JobEnvView)
+    link(rel = import, href = "shell/job.component.gv", as = JobView)
     link(
       rel = import,
       href = "components/project_card.component.gv",
@@ -47,11 +47,6 @@ component {
       rel = import,
       href = "components/table_link.component.gv",
       as = TableLink
-    )
-    link(
-      rel = import,
-      href = "components/job_actions.component.gv",
-      as = JobActions
     )
     link(rel = import, href = "components/badge.component.gv", as = rp-badge)
     link(rel = import, href = "components/nav_item.component.gv", as = NavItem)
@@ -315,8 +310,8 @@ component {
         "project_services" {
           ProjectServicesView
         }
-        "job_env" {
-          JobEnvView
+        "job" {
+          JobView
         }
         "service" {
           // ── Service detail / demais views ────────────────────────────

@@ -8,16 +8,7 @@ local State = require("../state")
 local Stream = require("stream")
 local format = require("../format")
 local Util = require("../format/util")
-
--- Fecha o painel "Ações do job" (`JobActions`) de todas as linhas: cada painel
--- guarda o aberto/fechado numa chave `job_actions_open_<job_id>` e fechar é
--- zerá-la. Zera todos, em vez de um, porque `job_run_cancel` e
--- `open_job_logs_window` só recebem o id da execução, não o do job.
-local function close_job_actions(): ()
-    for job_id in State.jobs_by_id do
-        ctx["job_actions_open_" .. job_id] = ""
-    end
-end
+local JobScreen = require("job_screen")
 
 -- Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do
 -- backend chegar) e trava double-click: `State.jobs_inflight[id] = true` +
@@ -28,7 +19,6 @@ end
 -- esperar `refresh_now()`) ou depois que `refresh_now()` confirma o
 -- `job_run` criado (dali em diante `j.running` já vem do snapshot real).
 function job_run_now(job_id: string): ()
-    close_job_actions()
     local api = State.api
     if not api then
         return
@@ -74,7 +64,6 @@ function job_run_cancel(job_run_id: string): ()
     then
         return
     end
-    close_job_actions()
     local api = State.api
     if not api or not job_run_id or job_run_id == "" then
         return
@@ -97,7 +86,6 @@ end
 -- reenviamos os campos como estão (só invertendo `enabled`) — o Job cru vem
 -- de `State.jobs_by_id`, preenchido pelo `stream.luau` a cada snapshot.
 function job_toggle(job_id: string): ()
-    close_job_actions()
     local api = State.api
     if not api then
         return
@@ -149,7 +137,7 @@ end
 -- (a janela filha não pode buscar no init — só ações despachadas rodam o
 -- fetch). Ao concluir, ela emite broadcast("job_created"), recebido por
 -- on_broadcast em handlers/projects.luau. Ver views/new_job_window.screen.gv.
-function open_new_job_window(): ()
+local function open_new_job(preset: { [string]: any }): ()
     local snap = State.snap
     local projects = {}
     for _, project in ipairs((snap and snap.projects) or {}) do
@@ -166,17 +154,63 @@ function open_new_job_window(): ()
             })
         end
     end
+    local data: { [string]: any } = {
+        api_url = ctx.api_url or "",
+        api_token = ctx.api_token or "",
+        new_job_projects = json.encode(projects),
+        new_job_services = json.encode(services),
+    }
+    for key, value in preset do
+        data[key] = value
+    end
     open_window {
         component = "new_job",
         size = "760 760",
         decorations = false,
         resizable = false,
-        data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
-            new_job_projects = json.encode(projects),
-            new_job_services = json.encode(services),
-        },
+        data = data,
+    }
+end
+
+function open_new_job_window(): ()
+    open_new_job({})
+end
+
+-- "+ Novo job" da aba Jobs do serviço. Os secrets são buscados aqui porque a
+-- janela filha não busca no próprio init.
+function open_new_job_for_service(): ()
+    local api = State.api
+    local service_id = ctx.selected_service or ""
+    local project_id = ctx.service_project_id or ""
+    if not api or service_id == "" then
+        return
+    end
+    local options = {}
+    local seen: { [string]: boolean } = {}
+    for _, scope in
+        {
+            { service = service_id :: string?, suffix = i18n.tr(" (serviço)") },
+            { service = nil, suffix = i18n.tr(" (projeto)") },
+        }
+    do
+        local ok, response = api:rpc {
+            SecretList = { project_id = project_id, service_id = scope.service },
+        }
+        if ok and type(response) == "table" and response.SecretNames then
+            for _, name in ipairs(response.SecretNames) do
+                if not seen[name] then
+                    seen[name] = true
+                    table.insert(options, { name = name, label = name .. scope.suffix })
+                end
+            end
+        end
+    end
+    open_new_job {
+        new_job_preset_project_id = project_id,
+        new_job_preset_project_name = ctx.service_project or "",
+        new_job_preset_service_id = service_id,
+        new_job_preset_service_name = ctx.edit_service_name or "",
+        new_job_preset_secret_options = json.encode(json.array(options)),
     }
 end
 
@@ -187,7 +221,6 @@ end
 -- open_new_job_window) pra o picker já vir com a seleção certa, sem forçar
 -- o usuário a escolher de novo só pra editar outra coisa (ex.: env vars).
 function open_edit_job_window(job_id: string): ()
-    close_job_actions()
     local job = State.jobs_by_id[job_id]
     if not job then
         toast {
@@ -289,7 +322,6 @@ end
 -- (log_window.gv/.luau) usada por runtime/build, agora apontando pro SSE
 -- dedicado `/api/jobs/runs/<id>/logs` (ver Event::JobLogLine).
 function open_job_logs_window(job_run_id: string): ()
-    close_job_actions()
     if not job_run_id or job_run_id == "" then
         return
     end
@@ -349,13 +381,9 @@ function job_delete(job_id: string): ()
         return
     end
     -- Confirma antes de apagar, como a webui ("Remover este job? Ação
-    -- irreversível.") e como os demais botões destrutivos do app. O painel ⋯
-    -- fecha ANTES: ele é uma camada flutuante e ficava por cima da
-    -- confirmação, escondendo-a (a janela só aparecia ao clicar fora do
-    -- painel).
+    -- irreversível.") e como os demais botões destrutivos do app.
     local job = State.jobs_by_id[job_id]
     local job_name = job and job.name or job_id
-    close_job_actions()
     local confirmed = confirm {
         title = i18n.tr("Remover job?"),
         message = i18n.tr('O job "') .. tostring(job_name) .. i18n.tr(
@@ -374,6 +402,9 @@ function job_delete(job_id: string): ()
     }
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
+        if ctx.view == "job" and ctx.selected_job == job_id then
+            JobScreen.back()
+        end
     else
         toast { message = tostring(job_delete_response), kind = "error" }
     end
@@ -391,9 +422,6 @@ function job_rebuild(job_id: string): ()
     end
     local job = State.jobs_by_id[job_id]
     local job_name = job and job.name or job_id
-    -- O painel ⋯ fecha antes da confirmação (ficava por cima dela; ver
-    -- `job_delete`).
-    close_job_actions()
     local confirmed = confirm {
         title = i18n.tr("Reconstruir sem cache?"),
         message = i18n.tr('O job "')
@@ -423,8 +451,7 @@ function job_rebuild(job_id: string): ()
 end
 
 -- Aquece o job (baixa as imagens que faltam e popula o cache de build) sem
--- executá-lo. Já quente: o daemon não dispara nada e só avisa. O painel fica
--- aberto, para o estado mudar ao vivo; o fim do aquecimento chega depois, em
+-- executá-lo. Já quente: o daemon não dispara nada e só avisa. o fim do aquecimento chega depois, em
 -- `Event::JobWarmChanged` (handlers/stream.luau).
 function job_warm(job_id: string): ()
     local api = State.api

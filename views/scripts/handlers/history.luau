@@ -26,6 +26,8 @@ local KEYS = {
     "docker_tab",
     "deploy_engine_tab",
     "ingress_tab",
+    "selected_job",
+    "job_tab",
     "settings_tab",
 }
 local MAX_DEPTH = 50
