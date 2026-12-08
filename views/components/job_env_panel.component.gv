@@ -4,6 +4,8 @@
 // scripts/job_env_core.luau.
 component {
   resources {
+    link(rel = import, href = "secret_name.component.gv", as = SecretName)
+    link(rel = import, href = "dotenv_editor.component.gv", as = DotenvEditor)
     link(rel = import, href = "add_env_form.component.gv", as = AddEnvForm)
     link(rel = import, href = "add_secret_form.component.gv", as = AddSecretForm)
     link(rel = import, href = "env_row.component.gv", as = EnvRow)
@@ -211,12 +213,7 @@ component {
             )
 
             text(class = env__sep)
-            input(
-              class = env__inline-name,
-              :value = @s.bind_name,
-              on_change = job_secret_name_change(@s.name),
-              :placeholder = t("common.name"),
-            )
+            SecretName(scope = "job", secret = @s.name, revision = @header_revision)
             text(
               t("project_secrets.encrypted"),
               class = [kv-list__val, kv-list__val--compact],
@@ -231,31 +228,12 @@ component {
         }
 
         if @job_env_text_open {
-          text(
-            t("common.paste_edit_in_the_key"),
-            class = u-muted,
+          DotenvEditor(
+            scope = "job",
+            owner = @selected_job,
+            server = @job_env_text,
+            revision = @header_revision,
           )
-
-          textarea(
-            class = env__editor,
-            font = "JetBrains Mono",
-            ::value = @job_env_text,
-            :placeholder = t("common.key_value_comment"),
-          )
-
-          row(class = env__add) {
-            button(
-              t("common.save"),
-              class = [btn, btn--primary],
-              on_click = job_env_import()
-            )
-
-            button(
-              t("common.cancel"),
-              class = [btn, btn--ghost],
-              on_click = job_env_text_cancel()
-            )
-          }
         }
       }
     }

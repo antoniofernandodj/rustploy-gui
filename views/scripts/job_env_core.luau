@@ -18,6 +18,8 @@ local format = require("format")
 local EnvRows = require("handlers/env_rows")
 local SecretRows = require("handlers/secret_rows")
 
+local Revision = require("revision")
+
 local Core = {}
 
 local api: any = nil
@@ -160,10 +162,7 @@ function Core.load(): ()
     then
         names = secret_list_response.SecretNames
     end
-    ctx.job_secrets = SecretRows.bind(
-        "job",
-        format.secret_rows(names, "job:" .. job_id, revealed)
-    )
+    ctx.job_secrets = format.secret_rows(names, "job:" .. job_id, revealed)
     ctx.job_secrets_count = #names
     EnvRows.set_secret_options("job", secret_options(job, names))
 end
@@ -272,16 +271,16 @@ function Core.delete(key: string): ()
 end
 
 function Core.text_toggle(): ()
+    Revision.bump()
     ctx.job_env_text_open = not (Helpers.is_true(ctx.job_env_text_open))
 end
 
-function Core.text_cancel(): ()
-    ctx.job_env_text = ctx.job_env_text_original or ""
+function Core.cancel_text(): ()
     ctx.job_env_text_open = false
 end
 
-function Core.import(): ()
-    local vars, comments, errors = Helpers.parse_dotenv(ctx.job_env_text or "")
+function Core.import_text(text: string): ()
+    local vars, comments, errors = Helpers.parse_dotenv(text)
     if #errors > 0 then
         toast {
             message = Helpers.dotenv_errors_message(errors),
@@ -519,7 +518,6 @@ end
 function Core.secret_name_change(name: string, value: string): ()
     SecretRows.change(
         "job",
-        "job_secrets",
         name,
         value,
         function(from: string, to: string): boolean

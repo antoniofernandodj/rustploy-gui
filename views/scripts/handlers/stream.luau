@@ -13,9 +13,9 @@ local Api = require("../net/api")
 local Services = require("services")
 local ServiceJobs = require("service_jobs")
 local EnvRows = require("env_rows")
-local SecretRows = require("secret_rows")
 
 local Filters = require("../filters")
+local MoveTarget = require("../move_target")
 
 local M = {}
 
@@ -127,13 +127,13 @@ local function update_open_project(): ()
             service_options,
             { id = last_pair.svc.id, display = last_pair.svc.spec.name }
         )
-        if last_pair.svc.id == ctx.move_target_service_id then
+        if last_pair.svc.id == MoveTarget.get() then
             target_still_valid = true
         end
     end
     ctx.project_service_options = json.array(service_options)
     if not target_still_valid then
-        ctx.move_target_service_id = ""
+        MoveTarget.set("")
     end
     -- Variáveis de ambiente do projeto (aba "Variáveis (N)"). Sem isto, a aba
     -- nasce "Variáveis ()" até a primeira edição.
@@ -160,10 +160,7 @@ local function update_open_project(): ()
     -- (ver http_api.rs::snapshot), nunca o valor. A mesma lista alimenta os
     -- chips de "usar secret" da aba Variáveis.
     local secrets = found_project.secrets or {}
-    ctx.project_secrets = SecretRows.bind(
-        "project",
-        format.secret_rows(secrets, "project", State.revealed_secrets)
-    )
+    ctx.project_secrets = format.secret_rows(secrets, "project", State.revealed_secrets)
     ctx.project_secrets_count = #secrets
     -- O "usar secret" de uma variável do projeto só oferece os secrets do
     -- projeto.

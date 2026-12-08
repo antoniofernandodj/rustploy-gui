@@ -7,6 +7,8 @@
 // 0.1.96). Ver docs/plano-abas-variaveis-secrets-vazias.md no agregador.
 component {
   resources {
+    link(rel = import, href = "../components/move_target_picker.component.gv", as = MoveTargetPicker)
+    link(rel = import, href = "../components/dotenv_editor.component.gv", as = DotenvEditor)
     link(rel = import, href = "../components/add_env_form.component.gv", as = AddEnvForm)
     link(rel = import, href = "../components/env_row.component.gv", as = EnvRow)
     component(name = SemVariaveis) {
@@ -51,14 +53,7 @@ component {
       row(class = env__add) {
         text(t("project_env.move_to_service"), class = u-muted)
 
-        select(
-          class = form-select,
-          ::options = @project_service_options,
-          ::value = @move_target_service_id,
-          on_change = move_target_pick(),
-          label_field = display,
-          value_field = id,
-        )
+        MoveTargetPicker(owner = @selected_project_id)
       }
 
       AddEnvForm(scope = "project", owner = @selected_project_id)
@@ -135,7 +130,7 @@ component {
                     button(
                       "↓",
                       class = [btn, btn--ghost, btn--sm],
-                      if = @move_target_service_id == "",
+                      if = !@has_move_target,
                       disabled = true,
                       :tooltip = t("project_env.choose_service"),
                       tooltip_delay = "500ms",
@@ -145,7 +140,7 @@ component {
                       "↓",
                       class = [btn, btn--ghost, btn--sm],
                       on_click = project_env_to_service(@e.key),
-                      if = @move_target_service_id != "",
+                      if = @has_move_target,
                       :tooltip = t("project_env.env_to_service"),
                       tooltip_delay = "500ms",
                     )
@@ -174,31 +169,12 @@ component {
           }
 
           if @project_env_text_open {
-            text(
-              t("common.paste_edit_in_the_key"),
-              class = u-muted,
+            DotenvEditor(
+              scope = "project",
+              owner = @selected_project_id,
+              server = @project_env_text,
+              revision = @header_revision,
             )
-
-            textarea(
-              class = env__editor,
-              font = "JetBrains Mono",
-              ::value = @project_env_text,
-              :placeholder = t("common.key_value_comment"),
-            )
-
-            row(class = env__add) {
-              button(
-                t("common.save"),
-                class = [btn, btn--primary],
-                on_click = project_env_import()
-              )
-
-              button(
-                t("common.cancel"),
-                class = [btn, btn--ghost],
-                on_click = project_env_text_cancel()
-              )
-            }
           }
         }
       }

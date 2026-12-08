@@ -15,6 +15,7 @@
 local State = require("../state")
 local Helpers = require("../helpers")
 local Stream = require("stream")
+local MoveTarget = require("../move_target")
 local SecretRows = require("secret_rows")
 
 -- Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um
@@ -96,11 +97,7 @@ end
 
 -- ── Movimentos (SecretMove) a partir do PROJETO ─────────────────────────────
 -- O destino dos "↓ para o serviço" é o serviço escolhido no <select> do topo
--- da aba (ctx.move_target_service_id); os outros movimentos não precisam dele.
-
-function move_target_pick(service_id: string): ()
-    ctx.move_target_service_id = service_id or ""
-end
+-- da aba (scripts/move_target.luau); os outros movimentos não precisam dele.
 
 local function project_move(
     op: string,
@@ -131,7 +128,7 @@ end
 
 -- Devolve o serviço de destino escolhido, ou avisa e devolve nil.
 local function target_service(): string?
-    local service_id = ctx.move_target_service_id or ""
+    local service_id = MoveTarget.get()
     if service_id == "" then
         toast {
             message = i18n.tr(
@@ -243,10 +240,9 @@ end
 -- — o valor nunca passa pela tela) meio segundo depois da última tecla, como o
 -- nome do projeto. Ver handlers/secret_rows.luau.
 
-function project_secret_name_change(name: string, value: string): ()
+function M.secret_name_change(name: string, value: string): ()
     SecretRows.change(
         "project",
-        "project_secrets",
         name,
         value,
         function(from: string, to: string): boolean

@@ -1231,10 +1231,8 @@ end
 function test_servico_environment_secrets_do_servico()
     local tela = servico("environment")
     tela:eval([[
-        ctx.service_secrets = require("handlers/secret_rows").bind(
-            "service",
+        ctx.service_secrets =
             require("format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
-        )
         ctx.service_secrets_count = 2
     ]])
     rende(tela)
@@ -1242,8 +1240,6 @@ function test_servico_environment_secrets_do_servico()
     local nomes =
         tela:find_all({ kind = "textinput", class = "env__inline-name" })
     assert_eq(#nomes, 2)
-    assert_eq(tela:get(nomes[1].attrs.value_var), "POSTGRES_PASSWORD")
-    assert_eq(tela:get(nomes[2].attrs.value_var), "API_TOKEN")
     assert_false(
         tem_trecho(tela:buttons(), "✏️"),
         "o botão de renomear voltou"
@@ -1733,12 +1729,12 @@ function test_projeto_mover_so_destrava_com_destino()
                 secret_name = "",
             },
         },
-        move_target_service_id = "",
+        has_move_target = false,
     })
     local travado = tela:find_all({ text = "↓" })
     assert_eq(#travado, 1)
     assert_eq(travado[1].attrs.disabled, true)
-    tela:set("move_target_service_id", "svc1")
+    tela:set("has_move_target", true)
     local livre = tela:find_all({ text = "↓" })
     assert_eq(#livre, 1)
     assert(livre[1].attrs.disabled ~= true, "com destino o ↓ fica livre")
@@ -1770,8 +1766,6 @@ function test_job_env_tela()
             "job",
             { { name = "TOKEN", label = "TOKEN" } }
         )
-        ctx.job_secrets =
-            require("handlers/secret_rows").bind("job", ctx.job_secrets)
     ]])
     rende(tela)
     local textos = tela:texts()
@@ -1791,7 +1785,6 @@ function test_job_env_tela()
     local nomes =
         tela:find_all({ kind = "textinput", class = "env__inline-name" })
     assert_eq(#nomes, 1)
-    assert_eq(tela:get(nomes[1].attrs.value_var), "TOKEN")
     -- linha editável no lugar: chave e valor sem borda, "usar secret" com
     -- lista, OK só depois de mexer
     local chaves =

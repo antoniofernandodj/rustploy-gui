@@ -13,12 +13,6 @@ end
 function job_env_text_toggle(): ()
     Core.text_toggle()
 end
-function job_env_text_cancel(): ()
-    Core.text_cancel()
-end
-function job_env_import(): ()
-    Core.import()
-end
 function job_env_reorder(reorder_json: string?): ()
     Core.reorder(reorder_json)
 end
@@ -36,9 +30,6 @@ end
 -- function job_env_edit_apply(): ()
 --     Core.edit_apply()
 -- end
-function job_secret_name_change(name: string, value: string): ()
-    Core.secret_name_change(name, value)
-end
 function job_env_to_secret(key: string): ()
     Core.env_to_secret(key)
 end

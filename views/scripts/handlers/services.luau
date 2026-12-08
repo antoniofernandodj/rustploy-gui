@@ -379,14 +379,11 @@ function M.fetch_service_detail(service_id: string): ()
     then
         service_secret_names = secret_list_response.SecretNames
     end
-    ctx.service_secrets = SecretRows.bind(
-        "service",
-        format.secret_rows(
+    ctx.service_secrets = format.secret_rows(
             service_secret_names,
             service_id,
             State.revealed_secrets
         )
-    )
     ctx.service_secrets_count = #service_secret_names
     -- O "usar secret" de uma variável do serviço oferece os secrets dele e os
     -- do projeto — menos os do projeto que um do serviço com o mesmo nome
@@ -2063,10 +2060,9 @@ end
 -- O nome de um secret do SERVIÇO aberto, editado no lugar
 -- (handlers/secret_rows.luau): renomeia meio segundo depois da última tecla,
 -- como o título do serviço.
-function service_secret_name_change(name: string, value: string): ()
+function M.secret_name_change(name: string, value: string): ()
     SecretRows.change(
         "service",
-        "service_secrets",
         name,
         value,
         function(from: string, to: string): boolean
@@ -2218,8 +2214,7 @@ function env_delete(key: string): ()
     end)
 end
 
-function env_import(): ()
-    local text = ctx.service_env_text or ""
+function M.import_text(text: string): ()
     local _, _, errors = Helpers.parse_dotenv(text)
     if #errors > 0 then
         toast {
@@ -2249,17 +2244,18 @@ function env_import(): ()
 end
 
 function env_export(): ()
+    Revision.bump()
     -- Abre o editor .env já preenchido (o texto vem do fetch em
     -- service_env_text).
     ctx.env_text_open = true
 end
 
 function env_text_toggle(): ()
+    Revision.bump()
     ctx.env_text_open = not (Helpers.is_true(ctx.env_text_open))
 end
 
-function env_text_cancel(): ()
-    ctx.service_env_text = ctx.service_env_text_original or ""
+function M.cancel_text(): ()
     ctx.env_text_open = false
 end
 

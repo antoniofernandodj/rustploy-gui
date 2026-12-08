@@ -80,7 +80,6 @@ declare ctx: {
     menu: boolean,
     migration_can_finish: boolean,
     migration_has: boolean,
-    move_target_service_id: string,
     new_job_env_count: number,
     new_job_env_is_secret: boolean,
     new_job_env_key: string,
@@ -231,6 +230,7 @@ declare ctx: {
     environment_only_label: any,
     environment_project_env_count: any,
     gitea_providers: any,
+    has_move_target: any,
     import_conflict: any,
     infra_access_is_bucket: any,
     infra_access_needs_name: any,
@@ -244,7 +244,6 @@ declare ctx: {
     infra_plan_blockers: any,
     infra_project_options: any,
     job_env_secret_options: any,
-    job_env_text: any,
     job_runs: any,
     log_executions_visible: any,
     log_window_logs_text: any,
@@ -253,7 +252,6 @@ declare ctx: {
     new_job_services_filtered: any,
     pre_deploy_available_jobs: any,
     project_env_secret_options: any,
-    project_env_text: any,
     project_secrets: any,
     project_secrets_count: any,
     project_service_options: any,
@@ -275,7 +273,6 @@ declare ctx: {
     service_database_kind: any,
     service_dependency_options: any,
     service_env_secret_options: any,
-    service_env_text: any,
     service_jobs_linked_count: any,
     service_link_options: any,
     service_pending_deploy_visible: any,
@@ -295,4 +292,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 283 chave(s) em 212 vista(s) pelo scanner da árvore.
+-- 280 chave(s) em 211 vista(s) pelo scanner da árvore.

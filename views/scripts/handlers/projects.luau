@@ -4,6 +4,7 @@
 -- variáveis de ambiente de projeto, ações de serviço a partir do card do grid
 -- (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
+local Revision = require("../revision")
 local State = require("../state")
 local Infra = require("infra")
 local Helpers = require("../helpers")
@@ -261,8 +262,6 @@ local project_toast_timer: any = nil
 
 local typed_name: string? = nil
 local typed_description: string? = nil
-local Revision = require("../revision")
-
 local function project_edit_save(): ()
     project_save_timer = nil
     local project_id = ctx.selected_project_id or ""
@@ -551,6 +550,7 @@ end
 -- ── Editor .env do projeto (mesmo fluxo do serviço) ─────────────────────
 
 function project_env_text_toggle(): ()
+    Revision.bump()
     ctx.project_env_text_open = not (
         Helpers.is_true(ctx.project_env_text_open)
     )
@@ -559,16 +559,16 @@ end
 function project_env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do snapshot em
     -- project_env_text).
+    Revision.bump()
     ctx.project_env_text_open = true
 end
 
-function project_env_text_cancel(): ()
-    ctx.project_env_text = ctx.project_env_text_original or ""
+local function cancel_env_text(): ()
     ctx.project_env_text_open = false
 end
 
-function project_env_import(): ()
-    local vars, comments, errors = Helpers.parse_dotenv(ctx.project_env_text)
+local function import_env_text(text: string): ()
+    local vars, comments, errors = Helpers.parse_dotenv(text)
     if #errors > 0 then
         toast {
             message = Helpers.dotenv_errors_message(errors),
@@ -783,4 +783,6 @@ return {
     add_env = add_env,
     title_change = project_title_change,
     description_change = project_description_change,
+    import_text = import_env_text,
+    cancel_text = cancel_env_text,
 }
