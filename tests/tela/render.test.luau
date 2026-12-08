@@ -1348,7 +1348,6 @@ function test_servico_geral_por_origem()
     end
     seta(tela, {
         service_source_kind = "Compose",
-        service_compose = "services:\n  web:\n    image: nginx\n",
         service_compose_original = "services:\n  web:\n    image: nginx\n",
     })
     rende(tela)

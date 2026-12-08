@@ -1,6 +1,6 @@
 // Editor do YAML de um serviço Compose (bancos/brokers); o corpo do `if
 // @service_source_kind == "Compose"` de general.component.gv.
-component {
+component(scope = parent) {
   text(t("general_compose.docker_compose_yaml"), class = u-label-cap)
 
   text(
@@ -11,7 +11,7 @@ component {
   textarea(
     class = env__editor,
     font = "JetBrains Mono",
-    ::value = @service_compose,
+    ::value = @compose_text,
     placeholder = l"""
       services:
         app:
@@ -44,7 +44,7 @@ component {
       button(
         t("general_compose.insert"),
         class = [btn, btn--primary, btn--sm],
-        on_click = compose_volume_insert()
+        on_click = insert_volume()
       )
     }
   }
@@ -59,13 +59,13 @@ component {
     button(
       t("general_compose.save_compose"),
       class = [btn, btn--primary],
-      on_click = compose_save()
+      on_click = save_compose()
     )
 
     button(
       t("common.cancel"),
       class = [btn, btn--ghost],
-      on_click = compose_cancel()
+      on_click = revert_compose()
     )
 
     text("@service_action_message", class = u-muted)

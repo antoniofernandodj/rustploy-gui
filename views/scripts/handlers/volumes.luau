@@ -279,20 +279,22 @@ function compose_volume_cancel(): ()
     ctx.compose_volume_open = false
 end
 
-function compose_volume_insert(): ()
+-- Devolve o YAML com o volume declarado, ou nil se nada mudou.
+function M.insert_into_compose(content: string): string?
+    local inserted: string? = nil
     local api = State.api
     local choice = ctx.compose_volume_choice or ""
     if not api or choice == "" then
-        return
+        return nil
     end
     local insert_ok, insert_response = api:rpc_checked {
         ComposeInsertExternalVolume = {
-            content = ctx.service_compose or "",
+            content = content,
             volume_name = choice,
         },
     }
     if insert_ok and insert_response.ComposeWithVolume then
-        ctx.service_compose = insert_response.ComposeWithVolume.content
+        inserted = insert_response.ComposeWithVolume.content
         ctx.compose_volume_open = false
         toast {
             message = string.format(
@@ -306,6 +308,7 @@ function compose_volume_insert(): ()
     else
         toast { message = tostring(insert_response), kind = "error" }
     end
+    return inserted
 end
 
 return M

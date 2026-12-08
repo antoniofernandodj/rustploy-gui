@@ -5,6 +5,7 @@ component {
     return {
       state = {
         loaded_id = "",
+        compose_text = "",
         repo_url = "",
         git_branch = "",
         git_user = "",
@@ -25,6 +26,7 @@ component {
         end
         local seed = json.decode(ctx.service_general_seed)
         vm.loaded_id = seed.service_id
+        vm.compose_text = seed.compose or ""
         vm.repo_url = seed.repo_url or ""
         vm.git_branch = seed.branch or ""
         vm.git_user = seed.username or ""
@@ -39,6 +41,16 @@ component {
         vm.archive_path = seed.archive_path or ""
       end,
       commands = {
+        save_compose = function(vm)
+          require("../scripts/handlers/services").save_compose(vm.loaded_id, vm.compose_text)
+        end,
+        revert_compose = function(vm)
+          vm.compose_text = ctx.service_compose_original or ""
+        end,
+        insert_volume = function(vm)
+          local changed = require("../scripts/handlers/volumes").insert_into_compose(vm.compose_text)
+          vm.compose_text = changed or vm.compose_text
+        end,
         pick_repo = function(vm, full_name: string)
           local url, branch = require("../scripts/handlers/services").gitea_repo_picked(full_name)
           vm.repo_url = url or vm.repo_url

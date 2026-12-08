@@ -280,7 +280,6 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_containers_count = #service_containers
     ctx.service_source_kind = source_kind
     ctx.service_source_detail = source_detail
-    ctx.service_compose = compose_content
     ctx.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     ctx.service_build = source_build
@@ -448,6 +447,7 @@ function M.fetch_service_detail(service_id: string): ()
     -- Semente do formulário da aba General (reset_on do ViewModel).
     ctx.service_general_seed = json.encode {
         service_id = service_id,
+        compose = ctx.service_compose_original,
         repo_url = source_fields.repo_url,
         branch = source_fields.branch,
         username = source_fields.username,
@@ -1124,16 +1124,16 @@ function M.suggest_ports(): ()
     end
 end
 
-function compose_save(): ()
+function M.save_compose(loaded_id: string, content: string): ()
+    -- Editor que não carregou ESTE serviço não grava por cima do compose dele.
+    if loaded_id ~= ctx.selected_service then
+        return
+    end
     with_spec(function(spec: any): ()
         if spec.source.Compose then
-            spec.source = { Compose = { content = ctx.service_compose or "" } }
+            spec.source = { Compose = { content = content } }
         end
     end)
-end
-
-function compose_cancel(): ()
-    ctx.service_compose = ctx.service_compose_original or ""
 end
 
 -- ── Vínculos ────────────────────────────────────────────────────────────────

@@ -243,7 +243,6 @@ declare ctx: {
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     access_key_target: any,
-    compose_volume_options: any,
     custom_routes_count: any,
     deploy_engine_active: any,
     deploy_engine_paused: any,
@@ -309,7 +308,6 @@ declare ctx: {
     saved_servers: any,
     search: any,
     service_can_share: any,
-    service_compose: any,
     service_consumer_options: any,
     service_database_kind: any,
     service_dependency_options: any,
@@ -337,4 +335,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 325 chave(s) em 233 vista(s) pelo scanner da árvore.
+-- 323 chave(s) em 233 vista(s) pelo scanner da árvore.
