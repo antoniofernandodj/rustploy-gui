@@ -209,10 +209,6 @@ function init(): ()
     -- Aba Recuperar (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 4);
     -- handlers/recover.luau. A chave e o token só moram no campo: o handler os
     -- apaga ao enviar.
-    ctx.recover_remote = ctx.recover_remote or ""
-    ctx.recover_token = ctx.recover_token or ""
-    ctx.recover_branch = ctx.recover_branch or ""
-    ctx.recover_key = ctx.recover_key or ""
     ctx.recover_phase = ctx.recover_phase or "idle"
     ctx.recover_projects = ctx.recover_projects or 0
     ctx.recover_destination_error = ctx.recover_destination_error or ""

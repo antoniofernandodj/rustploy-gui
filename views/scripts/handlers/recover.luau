@@ -93,13 +93,8 @@ function recover_refresh(): ()
     M.load()
 end
 
---- Preenche os quatro campos a partir de um kit já lido. Pura (só escreve no
---- `ctx`), para os testes.
-function M.fill_from_kit(kit: RecoveryKit.Kit): ()
-    ctx.recover_remote = kit.infra_remote
-    ctx.recover_branch = kit.infra_branch
-    ctx.recover_token = kit.infra_token
-    ctx.recover_key = kit.private_key
+--- Anuncia o kit lido. Os campos são do formulário (recover_form).
+function M.announce_kit(kit: RecoveryKit.Kit): ()
     local origin = if kit.server ~= "" then kit.server else "?"
     ctx.recover_message = string.format(
         i18n.tr(
@@ -112,7 +107,7 @@ end
 
 --- "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave
 --- e preenche repositório, branch, token e chave.
-function recover_load_kit(): ()
+function M.load_kit(): RecoveryKit.Kit?
     local path = open_file {
         title = i18n.tr("Arquivo de recuperação"),
         filters = {
@@ -123,44 +118,42 @@ function recover_load_kit(): ()
         },
     }
     if not path then
-        return
+        return nil
     end
     local bytes, read_error = read_file(path)
     if bytes == nil then
         ctx.recover_message = i18n.tr("erro ao ler o arquivo: ")
             .. tostring(read_error)
         toast { message = ctx.recover_message, kind = "error" }
-        return
+        return nil
     end
     local kit, decode_error = RecoveryKit.decode(bytes)
     if kit == nil then
         ctx.recover_message = tostring(decode_error)
         toast { message = ctx.recover_message, kind = "error" }
-        return
+        return nil
     end
-    M.fill_from_kit(kit)
+    M.announce_kit(kit)
     toast { message = ctx.recover_message, kind = "success" }
+    return kit
 end
 
 --- Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
 --- Não toca em dado.
-function recover_start(): ()
+function M.start(form: any): boolean
     local api = State.api
     if not api then
-        return
+        return false
     end
-    local branch = Helpers.trim(ctx.recover_branch)
+    local branch = Helpers.trim(form.branch)
     local ok, response = api:rpc_checked {
         ServerRecoverStart = {
-            remote = Helpers.trim(ctx.recover_remote),
-            token = Helpers.trim(ctx.recover_token),
+            remote = Helpers.trim(form.remote),
+            token = Helpers.trim(form.token),
             branch = if branch ~= "" then branch else nil,
-            recovery_key = Helpers.trim(ctx.recover_key),
+            recovery_key = Helpers.trim(form.key),
         },
     }
-    -- a chave e o token saem da tela, deu certo ou não
-    ctx.recover_key = ""
-    ctx.recover_token = ""
     if ok and type(response) == "table" and response.ServerRecover ~= nil then
         apply(response.ServerRecover)
         toast {
@@ -172,6 +165,7 @@ function recover_start(): ()
     else
         toast { message = tostring(response), kind = "error" }
     end
+    return true
 end
 
 --- Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em

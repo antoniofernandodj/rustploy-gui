@@ -1,0 +1,89 @@
+// Dados para recuperar o servidor. A chave e o token somem ao enviar, dê certo ou não.
+component {
+  viewmodel {
+    --!strict
+    return {
+        state = { remote = "", token = "", branch = "", key = "" },
+        commands = {
+            load_kit = function(vm)
+                local kit = require("../../scripts/handlers/recover").load_kit()
+                if kit == nil then
+                    return
+                end
+                vm.remote = kit.infra_remote
+                vm.branch = kit.infra_branch
+                vm.token = kit.infra_token
+                vm.key = kit.private_key
+            end,
+            start = function(vm)
+                local sent = require("../../scripts/handlers/recover").start {
+                    remote = vm.remote,
+                    token = vm.token,
+                    branch = vm.branch,
+                    key = vm.key,
+                }
+                if sent then
+                    vm:reset("token")
+                    vm:reset("key")
+                end
+            end,
+        },
+    }
+  }
+
+  column(class = form-panel__body) {
+    field(:description = t("settings_recover.load_file_hint")) {
+      row(class = form-panel__actions) {
+        button(
+          t("settings_recover.load_file"),
+          class = [btn, btn--ghost],
+          on_click = load_kit()
+        )
+      }
+    }
+
+    text("@recover_message", if = @recover_message != "", class = u-muted)
+
+    field(:label = t("settings_recover.repository"), label_class = u-label-cap) {
+      input(
+        placeholder = "https://github.com/org/rustploy-estado.git",
+        class = [field__input, u-mono],
+        ::value = @remote,
+      )
+    }
+
+    field(:label = t("settings_recover.token"), label_class = u-label-cap) {
+      input(
+        placeholder = "",
+        secure = true,
+        class = field__input,
+        ::value = @token,
+      )
+    }
+
+    field(:label = t("settings_recover.branch"), label_class = u-label-cap) {
+      input(placeholder = "main", class = field__input, ::value = @branch)
+    }
+
+    field(
+      :label = t("settings_recover.key"),
+      label_class = u-label-cap,
+      :description = t("settings_recover.key_hint"),
+    ) {
+      input(
+        placeholder = "AGE-SECRET-KEY-1…",
+        secure = true,
+        class = [field__input, u-mono],
+        ::value = @key,
+      )
+    }
+
+    row(class = form-panel__actions) {
+      button(
+        t("settings_recover.restore_infra"),
+        class = [btn, btn--primary],
+        on_click = start()
+      )
+    }
+  }
+}

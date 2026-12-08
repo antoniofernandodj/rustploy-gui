@@ -1,5 +1,5 @@
 --!nonstrict
--- Settings → Web Server → Salvar (`settings_save`). O formulário chamava um
+-- Settings → Web Server → Salvar (`handlers/settings.save`). O formulário chamava um
 -- handler que não existia: o botão não fazia nada.
 
 local function nova()
@@ -17,6 +17,9 @@ local function nova()
             end,
             rpc = function() return false, "sem snapshot no teste" end,
         }
+        function salvar(email)
+            require("handlers/settings").save(email, "")
+        end
     ]])
     return tela
 end
@@ -28,19 +31,17 @@ end
 
 function test_settings_save__envia_o_que_foi_digitado()
     local tela = nova()
-    tela:eval([[ ctx.server_settings_email = "  novo@b.com " ]])
-    tela:call("settings_save")
+    tela:call("salvar", "  novo@b.com ")
     assert_eq(enviados(tela), "1")
     assert_eq(tela:get("email_enviado"), "novo@b.com")
 end
 
 function test_settings_save__apagar_pede_confirmacao()
     local tela = nova()
-    tela:eval([[ ctx.server_settings_email = "" ]])
-    tela:call("settings_save")
+    tela:call("salvar", "")
     tela:answer(false)
     assert_eq(enviados(tela), "0")
-    tela:call("settings_save")
+    tela:call("salvar", "")
     tela:answer(true)
     assert_eq(enviados(tela), "1")
 end
@@ -48,6 +49,6 @@ end
 function test_settings_save__sem_leitura_inicial_nao_envia()
     local tela = nova()
     tela:eval([[ require("state").saved_daemon_settings = nil ]])
-    tela:call("settings_save")
+    tela:call("salvar", "")
     assert_eq(enviados(tela), "0")
 end

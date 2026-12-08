@@ -163,8 +163,6 @@ declare ctx: {
     project_secret_new_name: string,
     project_secret_new_value: string,
     project_shared_servers_count: number,
-    recover_key: string,
-    recover_token: string,
     recovery_key_configured: boolean,
     recovery_key_contents: string,
     recovery_key_generated: boolean,
@@ -270,6 +268,7 @@ declare ctx: {
     name_hint: string,
     project_id: string,
     running: boolean,
+    saved_email: string,
     saved_enabled: boolean,
     saved_env: string,
     saved_hours: string,
@@ -277,6 +276,7 @@ declare ctx: {
     saved_keep_last: string,
     saved_kind: string,
     saved_limit: string,
+    saved_registry_domain: string,
     saved_time: string,
     saved_timeout: string,
     saved_weekday: string,
@@ -347,11 +347,9 @@ declare ctx: {
     project_secrets_count: any,
     project_service_options: any,
     project_shared_servers: any,
-    recover_branch: any,
     recover_destination_error: any,
     recover_message: any,
     recover_phase: any,
-    recover_remote: any,
     recover_services_count: any,
     recovery_key_infra_branch: any,
     recovery_key_infra_remote: any,
@@ -421,4 +419,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 409 chave(s) em 274 vista(s) pelo scanner da árvore.
+-- 407 chave(s) em 274 vista(s) pelo scanner da árvore.

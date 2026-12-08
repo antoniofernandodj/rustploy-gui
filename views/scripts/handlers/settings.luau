@@ -68,7 +68,7 @@ end
 -- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
 -- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
 -- sem a leitura inicial nada é enviado.
-function settings_save(): ()
+function M.save(typed_email: string, typed_registry_domain: string): ()
     local api = State.api
     local saved = State.saved_daemon_settings
     if not api then
@@ -83,10 +83,8 @@ function settings_save(): ()
         }
         return
     end
-    local email =
-        Helpers.trim(tostring(ctx.server_settings_email or ""))
-    local registry_domain =
-        Helpers.trim(tostring(ctx.server_settings_registry_domain or ""))
+    local email = Helpers.trim(typed_email)
+    local registry_domain = Helpers.trim(typed_registry_domain)
     if
         (email == "" and saved.email ~= "")
         or (registry_domain == "" and saved.registry_domain ~= "")
@@ -116,6 +114,8 @@ function settings_save(): ()
     if set_ok then
         State.saved_daemon_settings =
             { email = email, registry_domain = registry_domain }
+        ctx.server_settings_email = email
+        ctx.server_settings_registry_domain = registry_domain
     end
     toast {
         message = if set_ok

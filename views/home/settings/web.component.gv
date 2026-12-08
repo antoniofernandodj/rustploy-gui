@@ -1,11 +1,10 @@
 // Web Server (default)
 component {
-  form(
-    error_prefix = error_,
-    name = settings,
-    on_submit = settings_save(),
-    class = form
-  ) {
+  resources {
+    link(rel = import, href = "web_form.component.gv", as = WebServerForm)
+  }
+
+  column(class = form) {
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = form-stack) {
         column(class = [form-panel, form-panel--grouped]) {
@@ -45,39 +44,10 @@ component {
             }
           }
 
-          field(
-            :label = t("settings_web.let_s_encrypt_email_automatic"),
-            label_class = u-label-cap,
-            error = @error_server_settings_email,
-            :description = t("settings_web.tls_certificates_issued_automatically"),
-          ) {
-            input(
-              :placeholder = t("settings_web.you_example_com"),
-              class = field__input,
-              form_control = server_settings_email,
-            )
-          }
-
-          field(
-            :label = t("settings_web.registry_domain_public_exposure"),
-            label_class = u-label-cap,
-            :description = t("settings_web.exposes_the_built_in_docker_registry"),
-          ) {
-            input(
-              :placeholder = t("settings_web.registry_mysite_com"),
-              class = field__input,
-              form_control = server_settings_registry_domain,
-            )
-          }
-
-          row(class = form-panel__actions) {
-            button(
-              t("common.save_2"),
-              class = [btn, btn--primary],
-              type = submit
-            )
-            text("@settings_message", class = u-muted)
-          }
+          WebServerForm(
+            saved_email = @server_settings_email,
+            saved_registry_domain = @server_settings_registry_domain
+          )
         }
 
         column(class = [form-panel, form-panel--grouped]) {

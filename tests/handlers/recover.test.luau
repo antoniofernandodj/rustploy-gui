@@ -11,26 +11,30 @@ local function nova(ctx_inicial)
     return tela
 end
 
---- sem sessão, nada acontece (nem toast) e a chave NÃO é apagada: não houve
---- envio
+--- sem sessão, nada acontece (nem toast)
 function test_recover__sem_conexao_e_inerte()
-    local tela =
-        nova({ recover_key = "AGE-SECRET-KEY-1ABC", recover_token = "tok" })
-    tela:call("recover_start")
+    local tela = nova({})
     tela:call("recover_run")
     tela:call("recover_cancel")
     tela:call("recover_refresh")
     assert_eq(#tela:toasts(), 0)
-    assert_eq(tela:get("recover_key"), "AGE-SECRET-KEY-1ABC")
 end
 
---- a tela nasce no estado "nada em curso", com o formulário vazio
+--- sem envio (sem sessão), a chave e o token ficam no campo
+function test_recover__sem_envio_a_chave_fica()
+    local vm = viewmodel_test("views/home/settings/recover_form.component.gv", {})
+    vm:set("key", "AGE-SECRET-KEY-1ABC")
+    vm:set("token", "tok")
+    vm:call("start")
+    assert_eq(vm:get("key"), "AGE-SECRET-KEY-1ABC")
+    assert_eq(vm:get("token"), "tok")
+end
+
+--- a tela nasce no estado "nada em curso"
 function test_recover__estado_inicial()
     local tela = nova({})
     assert_eq(tela:get("recover_phase"), "idle")
     assert_eq(tela:get("recover_services_count"), "0")
-    assert_eq(tela:get("recover_key"), "")
-    assert_eq(tela:get("recover_token"), "")
 end
 
 --- a linha de um serviço: banco/volume, projeto/nome, backup achado (ou "sobe

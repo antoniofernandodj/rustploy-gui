@@ -1,0 +1,57 @@
+// E-mail do Let's Encrypt e domínio público do registry.
+component {
+  props {
+    prop(name = saved_email, type = string)
+    prop(name = saved_registry_domain, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = { email = "", registry_domain = "" },
+        reset_on = { "saved_email", "saved_registry_domain" },
+        init = function(vm)
+            vm.email = tostring(vm.props.saved_email or "")
+            vm.registry_domain = tostring(vm.props.saved_registry_domain or "")
+        end,
+        commands = {
+            save = function(vm)
+                require("../../scripts/handlers/settings").save(vm.email, vm.registry_domain)
+            end,
+        },
+    }
+  }
+
+  column(width = fill, spacing = 14) {
+    field(
+      :label = t("settings_web.let_s_encrypt_email_automatic"),
+      label_class = u-label-cap,
+      :description = t("settings_web.tls_certificates_issued_automatically"),
+    ) {
+      input(
+        :placeholder = t("settings_web.you_example_com"),
+        class = field__input,
+        ::value = @email,
+        on_submit = save(),
+      )
+    }
+
+    field(
+      :label = t("settings_web.registry_domain_public_exposure"),
+      label_class = u-label-cap,
+      :description = t("settings_web.exposes_the_built_in_docker_registry"),
+    ) {
+      input(
+        :placeholder = t("settings_web.registry_mysite_com"),
+        class = field__input,
+        ::value = @registry_domain,
+        on_submit = save(),
+      )
+    }
+
+    row(class = form-panel__actions) {
+      button(t("common.save_2"), class = [btn, btn--primary], on_click = save())
+      text("@settings_message", class = u-muted)
+    }
+  }
+}
