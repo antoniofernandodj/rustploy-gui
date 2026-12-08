@@ -96,8 +96,8 @@ component {
             input(
               class = field__input,
               ::value = @access_key,
+              form_control = access_key,
               on_change = access_key_input(),
-              on_submit = connect(),
               :placeholder = t("login.paste_the_connection_token"),
               width = fill,
             )

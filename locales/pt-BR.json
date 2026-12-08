@@ -1653,5 +1653,9 @@
   "%s removido": "%s removido",
   "Revogar o acesso de %s?": "Revogar o acesso de %s?",
   "Os serviços do projeto deixam de alcançar este item.": "Os serviços do projeto deixam de alcançar este item.",
-  "acesso revogado": "acesso revogado"
+  "acesso revogado": "acesso revogado",
+  "As configurações do servidor não foram lidas. Reconecte antes de salvar.": "As configurações do servidor não foram lidas. Reconecte antes de salvar.",
+  "Apagar configuração do servidor?": "Apagar configuração do servidor?",
+  "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.": "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.",
+  "Apagar e salvar": "Apagar e salvar"
 }

@@ -1640,5 +1640,9 @@
   "%s removido": "%s removed",
   "Revogar o acesso de %s?": "Revoke access for %s?",
   "Os serviços do projeto deixam de alcançar este item.": "The project's services can no longer reach this item.",
-  "acesso revogado": "access revoked"
+  "acesso revogado": "access revoked",
+  "As configurações do servidor não foram lidas. Reconecte antes de salvar.": "The server settings could not be read. Reconnect before saving.",
+  "Apagar configuração do servidor?": "Delete server configuration?",
+  "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.": "An empty field deletes the saved value: without an e-mail the server stops issuing certificates; without a domain the registry is no longer published.",
+  "Apagar e salvar": "Delete and save"
 }

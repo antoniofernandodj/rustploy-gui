@@ -33,6 +33,8 @@ export type DeployTrack = {
 }
 
 export type State = {
+    -- E-mail ACME e domínio do registry como o daemon os tem (nil = não lidos).
+    saved_daemon_settings: { email: string, registry_domain: string }?,
     api: Api.Client?, -- cliente Api conectado
     state_conn: any, -- handle do stream SSE
     snap: any, -- último snapshot decodificado (para refiltrar)

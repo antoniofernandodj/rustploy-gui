@@ -140,6 +140,7 @@ function init(): ()
     ctx.status_line = ctx.status_line or i18n.tr("pronto para conectar")
     ctx.error = ctx.error or ""
     ctx.search = ctx.search or ""
+    ctx.service_is_infra = ctx.service_is_infra or false
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
     if ctx.menu == nil then
@@ -456,6 +457,7 @@ local function load_settings(): ()
     if not api then
         return
     end
+    State.saved_daemon_settings = nil
     local get_daemon_settings_ok, get_daemon_settings_response =
         api:rpc("GetDaemonSettings")
     if
@@ -470,6 +472,10 @@ local function load_settings(): ()
         ctx.server_settings_email = daemon_settings.acme_email or ""
         ctx.server_settings_registry_domain = daemon_settings.registry_domain
             or ""
+        State.saved_daemon_settings = {
+            email = daemon_settings.acme_email or "",
+            registry_domain = daemon_settings.registry_domain or "",
+        }
     end
     -- O token de conexão deste servidor, para Settings → Web Server → copiar.
     -- Montado aqui (já temos url + token da sessão) em vez de pedida ao
@@ -624,6 +630,7 @@ function connect(): ()
     ctx.screen = "shell"
     if not ctx.view or ctx.view == "" then
         ctx.view = "deployments"
+        ctx.service_is_infra = false
     end
 
     load_settings()

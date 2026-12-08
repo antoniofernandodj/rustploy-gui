@@ -242,6 +242,7 @@ declare ctx: {
     service_warm_choice_locked: boolean,
     service_webhook_url: string,
     service_webhook_url_short: string,
+    settings_message: string,
     settings_tab: string,
     settings_tabs: { [any]: any },
     shared_database_edit_env: string,
@@ -420,4 +421,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 408 chave(s) em 270 vista(s) pelo scanner da árvore.
+-- 409 chave(s) em 271 vista(s) pelo scanner da árvore.

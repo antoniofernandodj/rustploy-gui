@@ -65,6 +65,66 @@ local function git_provider_users(provider_id: string): { string }
     return users
 end
 
+-- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
+-- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
+-- sem a leitura inicial nada é enviado.
+function settings_save(): ()
+    local api = State.api
+    local saved = State.saved_daemon_settings
+    if not api then
+        return
+    end
+    if not saved then
+        toast {
+            message = i18n.tr(
+                "As configurações do servidor não foram lidas. Reconecte antes de salvar."
+            ),
+            kind = "error",
+        }
+        return
+    end
+    local email =
+        Helpers.trim(tostring(ctx.server_settings_email or ""))
+    local registry_domain =
+        Helpers.trim(tostring(ctx.server_settings_registry_domain or ""))
+    if
+        (email == "" and saved.email ~= "")
+        or (registry_domain == "" and saved.registry_domain ~= "")
+    then
+        local confirmed = confirm {
+            title = i18n.tr("Apagar configuração do servidor?"),
+            message = i18n.tr(
+                "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado."
+            ),
+            confirm_label = i18n.tr("Apagar e salvar"),
+            destructive = true,
+        }
+        if not confirmed then
+            return
+        end
+    end
+    ctx.settings_message = i18n.tr("salvando…")
+    local set_ok, set_response = api:rpc_checked {
+        SetDaemonSettings = {
+            acme_email = if email ~= "" then email else nil,
+            registry_domain = if registry_domain ~= ""
+                then registry_domain
+                else nil,
+        },
+    }
+    ctx.settings_message = ""
+    if set_ok then
+        State.saved_daemon_settings =
+            { email = email, registry_domain = registry_domain }
+    end
+    toast {
+        message = if set_ok
+            then i18n.tr("configurações salvas")
+            else tostring(set_response),
+        kind = if set_ok then "success" else "error",
+    }
+end
+
 function git_provider_delete(provider_id: string): ()
     local api = State.api
     if not api then
