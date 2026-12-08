@@ -1,0 +1,164 @@
+// Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de
+// serviço. `filler` é o espaço vazio que completa a fileira da grade.
+component {
+  props {
+    prop(name = filler, type = bool, default = false)
+    prop(name = id, default = "")
+    prop(name = name, default = "")
+    prop(name = description, default = "")
+    prop(name = description_whole, default = "")
+    prop(name = description_truncated, type = bool, default = false)
+    prop(name = description_popover_key, default = "")
+    prop(name = owner, default = "")
+    prop(name = recurrence, default = "")
+    prop(name = has_recurrence, type = bool, default = false)
+    prop(name = next_run_at, default = "")
+    prop(name = enabled, type = bool, default = true)
+    prop(name = running, type = bool, default = false)
+    prop(name = last_run_id, default = "")
+    prop(name = last_run_label, default = "")
+    prop(name = last_run_kind, default = "muted")
+    prop(name = warm_label, default = "")
+    prop(name = warm_kind, default = "muted")
+    prop(name = warm_reason, default = "")
+    prop(name = is_warm, type = bool, default = false)
+  }
+
+  column(if = @filler, class = u-fill)
+
+  column(else, class = card) {
+    row(class = card__head) {
+      text("@name", class = [card__title, u-fill])
+
+      row(class = [card__badges, u-align-y-end]) {
+        rp-badge(color = @warm_kind, label = "◐ @warm_label")
+        rp-badge(color = @last_run_kind, label = @last_run_label)
+      }
+    }
+
+    if @description_truncated {
+      popover(
+        :value = @description_popover_key,
+        placement = bottom,
+        align = start,
+        panel_width = anchor,
+      ) {
+        text(
+          "@description",
+          slot = anchor,
+          class = [card__description, card__description--truncated],
+          cursor = pointer,
+        )
+
+        column(class = description-popover) {
+          text("@description_whole", class = description-popover__text)
+        }
+      }
+    } else {
+      text("@description", class = card__description, if = @description != "")
+    }
+
+    text("@owner", class = u-muted, if = @owner != "")
+    text("@warm_reason", class = u-muted, if = @warm_reason != "")
+
+    hr
+
+    row(class = card__stats) {
+      column(class = card__stat) {
+        text(t("common.recurrence"), class = u-label-cap)
+        text("@recurrence", class = u-muted)
+      }
+
+      column(class = card__stat) {
+        text(t("schedules.next_run"), class = u-label-cap)
+        text("@next_run_at", class = u-muted)
+      }
+    }
+
+    button(
+      t("job_actions.edit"),
+      class = [card__action, card__action--open],
+      on_click = open_edit_job_window(@id)
+    )
+
+    row(class = card__actions) {
+      button(
+        "▶",
+        if = !@running,
+        class = [card__action, card__action--icon, card__action--deploy],
+        on_click = job_run_now(@id),
+        :tooltip = t("job_actions.run_now"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "■",
+        if = @running,
+        class = [card__action, card__action--icon, card__action--danger],
+        on_click = job_run_cancel(@last_run_id),
+        :tooltip = t("job_actions.cancel_run"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "‖",
+        if = @has_recurrence && @enabled,
+        class = [card__action, card__action--icon],
+        on_click = job_toggle(@id),
+        :tooltip = t("job_card.pause_schedule"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "⏵",
+        if = @has_recurrence && !@enabled,
+        class = [card__action, card__action--icon],
+        on_click = job_toggle(@id),
+        :tooltip = t("job_card.resume_schedule"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "◐",
+        class = [card__action, card__action--icon],
+        on_click = job_warm(@id),
+        :tooltip = t("job_actions.warm"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "↻",
+        if = @is_warm,
+        class = [card__action, card__action--icon],
+        on_click = job_rebuild(@id),
+        :tooltip = t("job_actions.rebuild_no_cache"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "≡",
+        if = @last_run_id != "",
+        class = [card__action, card__action--icon],
+        on_click = open_job_logs_window(@last_run_id),
+        :tooltip = t("job_actions.view_logs"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "$",
+        class = [card__action, card__action--icon],
+        on_click = job_env_open(@id),
+        :tooltip = t("job_actions.variables"),
+        tooltip_delay = "500ms",
+      )
+
+      button(
+        "✕",
+        class = [card__action, card__action--icon, card__action--danger],
+        on_click = job_delete(@id),
+        :tooltip = t("job_actions.remove"),
+        tooltip_delay = "500ms",
+      )
+    }
+  }
+}

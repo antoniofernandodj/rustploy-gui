@@ -536,39 +536,54 @@ local JOB_RODANDO = {
     },
 }
 
---- job parado: estado frio e todas as ações no painel — menos cancelar
--- O painel "Ações do job" mora dentro da célula da linha: o eval o avalia
--- mesmo fechado, e a lista de botões não cabia mais na linha, então uma ação
--- que sumisse aqui sumiria da tela.
-function test_agenda_job_parado()
-    local tela =
-        app("schedules", { jobs_count = 1, jobs_summary = JOB_PARADO })
-    assert_has_text(tela, "frio")
-    assert_has_text(tela, "nunca aquecido")
-    for _, botao in
+-- Uma fileira da grade com os campos que o card de job recebe.
+local function grade(job)
+    return {
         {
-            "▶  Run now",
-            "◐  Warm",
-            "≡  View logs",
-            "‖  Pausar",
-            "✎  Edit",
-            "✕  Remove",
-        }
-    do
-        assert_has_button(tela, botao)
-    end
-    assert_no_button(tela, "■  Cancel run")
+            cards = {
+                {
+                    id = job[1].id,
+                    name = job[1].name,
+                    owner = job[1].owner,
+                    recurrence = job[1].recurrence,
+                    has_recurrence = true,
+                    next_run_at = job[1].next_run_at,
+                    enabled = job[1].enabled,
+                    running = job[1].running,
+                    last_run_id = job[1].last_run_id,
+                    last_run_label = job[1].last_run_label,
+                    last_run_kind = job[1].last_run_kind,
+                    warm_label = job[1].warm_label,
+                    warm_kind = job[1].warm_kind,
+                    warm_reason = job[1].warm_reason,
+                    is_warm = job[1].is_warm,
+                },
+            },
+        },
+    }
 end
 
---- job rodando: quente, cancelável, e não oferece rodar de novo
+--- job parado: estado frio e as ações no card — menos cancelar
+function test_agenda_job_parado()
+    local tela =
+        app("schedules", { jobs_count = 1, jobs_grid = grade(JOB_PARADO) })
+    assert_has_text(tela, "◐ frio")
+    assert_has_text(tela, "nunca aquecido")
+    for _, botao in { "▶", "‖", "◐", "≡", "$", "✕", "✎  Edit" } do
+        assert_has_button(tela, botao)
+    end
+    assert_no_button(tela, "■")
+end
+
+--- job rodando e pausado: cancelável, retomável, sem rodar de novo
 function test_agenda_job_rodando()
     local tela =
-        app("schedules", { jobs_count = 1, jobs_summary = JOB_RODANDO })
-    assert_has_text(tela, "quente")
-    assert_has_text(tela, "warmed 12/07 03:00")
-    assert_has_button(tela, "■  Cancel run")
-    assert_has_button(tela, "‖  Ativar")
-    assert_no_button(tela, "▶  Run now")
+        app("schedules", { jobs_count = 1, jobs_grid = grade(JOB_RODANDO) })
+    assert_has_text(tela, "◐ quente")
+    for _, botao in { "■", "⏵", "↻" } do
+        assert_has_button(tela, botao)
+    end
+    assert_no_button(tela, "▶")
 end
 
 -- ── projeto ─────────────────────────────────────────────────────────────────
@@ -587,7 +602,7 @@ local function projeto()
             },
         },
         project_jobs_count = 1,
-        project_jobs = JOB_PARADO,
+        project_jobs_grid = grade(JOB_PARADO),
         project_secrets_count = 1,
         project_secrets = {
             { name = "GITHUB_TOKEN", name_display = "GITHUB_TOKEN" },
@@ -620,8 +635,8 @@ end
 function test_projeto_aba_jobs_mostra_estado_e_acoes()
     local tela = projeto()
     tela:set("project_tab", "jobs")
-    assert_has_text(tela, "frio")
-    for _, botao in { "◐  Warm", "✎  Edit", "✕  Remove" } do
+    assert_has_text(tela, "◐ frio")
+    for _, botao in { "◐", "✎  Edit", "✕" } do
         assert_has_button(tela, botao)
     end
 end

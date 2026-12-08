@@ -1,8 +1,8 @@
 // Aba Jobs do projeto.
 component {
   resources {
-    link(rel = import, href = "../components/state_cell.component.gv", as = StateCell)
-    link(rel = import, href = "../components/job_actions.component.gv", as = JobActions)
+    link(rel = import, href = "../components/job_card.component.gv", as = JobCard)
+
     component(name = SemJobsNoProjeto) {
       text(t("common.no_jobs_registered_yet"), class = u-muted)
     }
@@ -22,42 +22,10 @@ component {
   }
 
   scrollable(direction = vertical, class = u-fill-all) {
-    column(class = kv-list) {
-      each @project_jobs as j (key = id, fallback = SemJobsNoProjeto) {
-        row(class = kv-list__row) {
-          column {
-            text("@j.name", class = env__key)
-            text("@j.description_line", class = u-muted, if = @j.description_line != "")
-          }
-          text("@j.recurrence", class = [u-muted, table__col-dur])
-
-          StateCell(
-            kind = @j.last_run_kind,
-            label = @j.last_run_label,
-          )
-
-          text(
-            "→ @j.next_run_at",
-            class = [u-muted, kv-list__val, kv-list__val--compact],
-          )
-
-          StateCell(kind = @j.warm_kind, label = @j.warm_label)
-
-          JobActions(
-            job_id = @j.id,
-            job_name = @j.name_full,
-            job_description = @j.description,
-            running = @j.running,
-            enabled = @j.enabled,
-            enabled_label = @j.enabled_label,
-            last_run_id = @j.last_run_id,
-            is_warm = @j.is_warm,
-            is_warming = @j.is_warming,
-            warm_kind = @j.warm_kind,
-            warm_label = @j.warm_label,
-            warm_reason = @j.warm_reason,
-            warmed_at_label = @j.warmed_at_label,
-          )
+    column(class = grid) {
+      each @project_jobs_grid as r (fallback = SemJobsNoProjeto) {
+        row(class = grid__row) {
+          JobCard(each = @r.cards as c, spread = @c)
         }
       }
     }

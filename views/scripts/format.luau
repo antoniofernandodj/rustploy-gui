@@ -108,6 +108,7 @@ M.git_branches = Git.git_branches
 -- Jobs one-shot (format/jobs.luau)
 M.job_recurrence_label = Jobs.recurrence_label
 M.job_summaries = Jobs.summaries
+M.job_grid = Dashboard.job_grid
 M.job_runs = Jobs.runs
 M.pre_deploy_queue = Jobs.pre_deploy_queue
 M.pre_deploy_available = Jobs.pre_deploy_available

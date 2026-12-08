@@ -171,7 +171,7 @@ end
 
 --- schedules
 function test_shell_cada_visao__schedules()
-    confere(app("schedules"), MOTOR, SESSAO, { "jobs_sort" })
+    confere(app("schedules"), MOTOR, SESSAO)
 end
 
 --- support

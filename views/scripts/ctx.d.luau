@@ -275,8 +275,12 @@ declare ctx: {
     accent: boolean,
     can_delete: boolean,
     description_truncated: boolean,
+    enabled: boolean,
     filler: boolean,
+    has_recurrence: boolean,
+    is_warm: boolean,
     project_id: string,
+    running: boolean,
     scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
@@ -421,4 +425,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 409 chave(s) em 271 vista(s) pelo scanner da árvore.
+-- 413 chave(s) em 275 vista(s) pelo scanner da árvore.

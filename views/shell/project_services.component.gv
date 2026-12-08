@@ -40,7 +40,12 @@ component {
             on_click = nav_projects()
           )
 
-          column(class = u-fill)
+          input(
+            class = "page-head__title-input",
+            ::value = @edit_project_name,
+            on_change = project_title_change(),
+            :placeholder = t("common.project_name"),
+          )
 
           flow(class = proj-bar__actions) {
             button(
@@ -74,13 +79,6 @@ component {
         // Nome e descrição: inputs sem borda, editados no lugar, sem botão
         // (gravam com debounce em project_title_change /
         // project_description_change) — o mesmo jeito do título do serviço.
-        input(
-          class = "page-head__title-input",
-          ::value = @edit_project_name,
-          on_change = project_title_change(),
-          :placeholder = t("common.project_name"),
-        )
-
         // textarea de ~3 linhas (rola se passar): a descrição longa não cabe
         // numa linha só. Mesmo visual sem borda do input do título.
         textarea(

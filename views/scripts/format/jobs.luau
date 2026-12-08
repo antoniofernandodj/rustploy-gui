@@ -157,6 +157,7 @@ function M.summaries(
                 column_budgets.proj
             ),
             recurrence = M.recurrence_label(job.recurrence),
+            has_recurrence = job.recurrence ~= nil,
             enabled = job.enabled,
             enabled_label = job.enabled and i18n.tr("Pausar")
                 or i18n.tr("Ativar"),

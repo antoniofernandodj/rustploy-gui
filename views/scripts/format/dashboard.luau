@@ -309,6 +309,55 @@ function M.service_rows(
     return Util.encode_array(rows)
 end
 
+-- Cards de job em fileiras de N colunas. `rows` é o JSON de `format.job_summaries`;
+-- ordena por projeto e nome. `show_owner = false` na aba do projeto.
+function M.job_grid(rows_json: string, show_owner: boolean): string
+    local jobs = json.decode(rows_json) :: { any }
+    table.sort(jobs, function(left: any, right: any): boolean
+        local left_key = string.lower(tostring(left.project) .. "\0" .. left.name_full)
+        local right_key =
+            string.lower(tostring(right.project) .. "\0" .. right.name_full)
+        return left_key < right_key
+    end)
+    local columns = grid_cols()
+    local rows = {}
+    for row_start = 1, #jobs, columns do
+        local cards = {}
+        for offset = 0, columns - 1 do
+            local job = jobs[row_start + offset]
+            if job then
+                local description = description_whole(job.description)
+                table.insert(cards, {
+                    filler = false,
+                    id = job.id,
+                    name = job.name_full,
+                    description = job.description_line,
+                    description_whole = description,
+                    description_truncated = job.description_line ~= description,
+                    description_popover_key = "job_description_open_" .. job.id,
+                    owner = if show_owner then job.owner else "",
+                    recurrence = job.recurrence,
+                    has_recurrence = job.has_recurrence,
+                    next_run_at = job.next_run_at,
+                    enabled = job.enabled,
+                    running = job.running,
+                    last_run_id = job.last_run_id,
+                    last_run_label = job.last_run_label,
+                    last_run_kind = job.last_run_kind,
+                    warm_label = job.warm_label,
+                    warm_kind = job.warm_kind,
+                    warm_reason = job.warm_reason,
+                    is_warm = job.is_warm,
+                })
+            else
+                table.insert(cards, { filler = true })
+            end
+        end
+        table.insert(rows, { cards = cards })
+    end
+    return Util.encode_array(rows)
+end
+
 -- Card de projeto, agregando contagem de serviços de `pairs_`.
 -- Um ambiente aparece logo depois do projeto de origem (os demais, na ordem
 -- de antes).

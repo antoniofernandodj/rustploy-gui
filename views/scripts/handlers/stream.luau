@@ -181,6 +181,7 @@ local function update_open_project(): ()
     local jobs_json, jobs_count =
         format.job_summaries(project_jobs, State.jobs_inflight)
     ctx.project_jobs = jobs_json
+    ctx.project_jobs_grid = format.job_grid(jobs_json, false)
     ctx.project_jobs_count = jobs_count
 end
 
@@ -199,6 +200,7 @@ local function refresh_jobs_summary_local(): ()
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
     ctx.jobs_summary = jobs_summary
+    ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
@@ -456,6 +458,7 @@ local function apply_snapshot(
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
     ctx.jobs_summary = jobs_summary
+    ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).

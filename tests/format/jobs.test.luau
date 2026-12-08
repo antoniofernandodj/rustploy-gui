@@ -322,3 +322,25 @@ end
 function test_historico__sem_execucoes_da()
     assert_eq(Jobs.runs(nil), "[]")
 end
+
+--- a grade de cards ordena por projeto e nome e completa a fileira
+function test_grade_de_jobs__ordena_e_completa_a_fileira()
+    local Dashboard = require("format/dashboard")
+    local rows_json = Jobs.summaries({
+        { job = { id = "2", name = "zeta", enabled = true }, project_name = "a" },
+        { job = { id = "1", name = "Alfa", enabled = true }, project_name = "a" },
+    }, {})
+    local grid = json.decode(Dashboard.job_grid(rows_json, false))
+    local cards = {}
+    for _, row in grid do
+        for _, card in row.cards do
+            if not card.filler then
+                table.insert(cards, card)
+            end
+        end
+    end
+    assert_eq(#cards, 2)
+    assert_eq(cards[1].name, "Alfa")
+    assert_eq(cards[1].owner, "")
+    assert_eq(cards[1].has_recurrence, false)
+end

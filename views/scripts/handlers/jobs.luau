@@ -7,6 +7,7 @@
 local State = require("../state")
 local Stream = require("stream")
 local format = require("../format")
+local Util = require("../format/util")
 
 -- Fecha o painel "Ações do job" (`JobActions`) de todas as linhas: cada painel
 -- guarda o aberto/fechado numa chave `job_actions_open_<job_id>` e fechar é
@@ -321,6 +322,27 @@ function open_job_logs_window(job_run_id: string): ()
     }
 end
 
+-- O daemon tira o job apagado da fila de pré-deploy dos serviços sem avisar:
+-- a confirmação nomeia quem perde a verificação.
+local function pre_deploy_warning(job_id: string): string
+    local names = {}
+    for _, item in ipairs((State.snap and State.snap.services) or {}) do
+        local record = item.service
+        if
+            record
+            and table.find(Util.pre_deploy_checks(record.spec), job_id)
+        then
+            table.insert(names, record.spec.name)
+        end
+    end
+    if #names == 0 then
+        return ""
+    end
+    return "\n\n"
+        .. i18n.tr("Estes serviços perdem a verificação de pré-deploy: ")
+        .. table.concat(names, ", ")
+end
+
 function job_delete(job_id: string): ()
     local api = State.api
     if not api then
@@ -338,7 +360,7 @@ function job_delete(job_id: string): ()
         title = i18n.tr("Remover job?"),
         message = i18n.tr('O job "') .. tostring(job_name) .. i18n.tr(
             '" será removido e não poderá ser recuperado.'
-        ),
+        ) .. pre_deploy_warning(job_id),
         confirm_label = i18n.tr("Remover"),
         destructive = true,
     }

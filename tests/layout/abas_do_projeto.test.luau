@@ -53,6 +53,7 @@ local function projeto()
             },
             project_jobs_count = 0,
             project_jobs = json.array({}),
+            project_jobs_grid = json.array({}),
         }
     do
         tela:set(k, v)

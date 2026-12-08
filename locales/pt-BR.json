@@ -499,12 +499,9 @@
   "running_card.deploy": "▶ Deploy",
   "running_card.open_service": "Abrir serviço  ›",
   "running_card.pre_deploy_checks": "PRÉ-DEPLOY CHECKS",
-  "schedules.actions": "AÇÕES",
   "schedules.jobs": "JOBS",
   "schedules.next_run": "PRÓXIMA EXECUÇÃO",
   "schedules.one_shot_tasks_docker_compose_scheduled": "Tarefas one-shot (docker-compose) agendadas ou manuais, de todos os projetos.",
-  "schedules.project_trigger": "PROJETO / GATILHO",
-  "schedules.warm_up": "AQUECIMENTO",
   "service.advanced": "Avançado",
   "service.cold": "frio: {service_warm_reason}",
   "service.connection": "Conexão",
@@ -1657,5 +1654,8 @@
   "As configurações do servidor não foram lidas. Reconecte antes de salvar.": "As configurações do servidor não foram lidas. Reconecte antes de salvar.",
   "Apagar configuração do servidor?": "Apagar configuração do servidor?",
   "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.": "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.",
-  "Apagar e salvar": "Apagar e salvar"
+  "Apagar e salvar": "Apagar e salvar",
+  "job_card.pause_schedule": "Pausar agendamento",
+  "job_card.resume_schedule": "Retomar agendamento",
+  "Estes serviços perdem a verificação de pré-deploy: ": "Estes serviços perdem a verificação de pré-deploy: "
 }

@@ -896,12 +896,9 @@
   "salvando…": "saving…",
   "salvo": "saved",
   "salvo em ": "saved to ",
-  "schedules.actions": "ACTIONS",
   "schedules.jobs": "JOBS",
   "schedules.next_run": "NEXT RUN",
   "schedules.one_shot_tasks_docker_compose_scheduled": "One-shot tasks (docker-compose), scheduled or manual, from all projects.",
-  "schedules.project_trigger": "PROJECT / TRIGGER",
-  "schedules.warm_up": "WARM-UP",
   "secret · ": "secret · ",
   "seg": "mon",
   "selecione repositório e branch": "select repository and branch",
@@ -1644,5 +1641,8 @@
   "As configurações do servidor não foram lidas. Reconecte antes de salvar.": "The server settings could not be read. Reconnect before saving.",
   "Apagar configuração do servidor?": "Delete server configuration?",
   "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado.": "An empty field deletes the saved value: without an e-mail the server stops issuing certificates; without a domain the registry is no longer published.",
-  "Apagar e salvar": "Delete and save"
+  "Apagar e salvar": "Delete and save",
+  "job_card.pause_schedule": "Pause schedule",
+  "job_card.resume_schedule": "Resume schedule",
+  "Estes serviços perdem a verificação de pré-deploy: ": "These services lose the pre-deploy check: "
 }
