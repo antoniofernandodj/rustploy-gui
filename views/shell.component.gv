@@ -202,19 +202,36 @@ component {
       )
       text(t("shell.management"), class = sidebar__section)
 
-      NavItem(
-        :label = t("shell.projects", projects_count = projects_count),
-        icon = "◧",
-        target = "projects project_services service",
-        action = nav_projects,
-      )
+      // Um item de infra usa a tela de serviço: aí quem fica destacado é "Infra".
+      if @service_is_infra {
+        NavItem(
+          :label = t("shell.projects", projects_count = projects_count),
+          icon = "◧",
+          target = "projects project_services",
+          action = nav_projects,
+        )
 
-      NavItem(
-        label = "Infra",
-        icon = "◈",
-        target = infra,
-        action = nav_infra,
-      )
+        NavItem(
+          label = "Infra",
+          icon = "◈",
+          target = "infra service",
+          action = nav_infra,
+        )
+      } else {
+        NavItem(
+          :label = t("shell.projects", projects_count = projects_count),
+          icon = "◧",
+          target = "projects project_services service",
+          action = nav_projects,
+        )
+
+        NavItem(
+          label = "Infra",
+          icon = "◈",
+          target = "infra",
+          action = nav_infra,
+        )
+      }
 
       column(class = sidebar__spacer)
       hr
