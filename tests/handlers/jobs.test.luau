@@ -72,7 +72,9 @@ function test_job_open__abre_a_tela_com_nome_e_fonte()
     assert_eq(tela:get("view"), "job")
     assert_eq(tela:get("job_tab"), "general")
     assert_eq(tela:get("job_name"), "bucket")
-    assert_eq(tela:get("job_compose_text"), "services: {}")
+    assert_eq(tela:get("new_job_compose"), "services: {}")
+    assert_eq(tela:get("new_job_main_service"), "job")
+    assert_eq(tela:get("job_section"), "schedules")
 end
 
 function test_job_name__grava_so_o_nome()
@@ -96,8 +98,75 @@ function test_job_description__grava_quando_muda()
     assert_eq(enviados(tela), "JobDescriptionSet")
 end
 
-function test_job_env_open__vai_direto_para_as_variaveis()
-    local tela = aberta()
-    tela:call("job_env_open", "job_1")
-    assert_eq(tela:get("job_tab"), "env")
+-- Aba Geral: o formulário do job aberto.
+local function com_job(campos)
+    local tela = nova()
+    tela:set("job_seed", json.encode(campos))
+    tela:eval([[
+        local job = json.decode(ctx.job_seed)
+        job.id = "job_1"
+        require("state").jobs_by_id.job_1 = job
+    ]])
+    tela:call("job_open", "job_1")
+    tela:eval([[ require("state").enviados = {} ]])
+    return tela
+end
+
+function test_job_form__recorrencia_semanal()
+    local tela = com_job({
+        recurrence = { Weekly = { weekday = 3, hour = 9, minute = 30 } },
+    })
+    assert_eq(tela:get("new_job_kind"), "weekly")
+    assert_eq(tela:get("new_job_weekday"), "3")
+    assert_eq(tela:get("new_job_time"), "09:30")
+end
+
+function test_job_form__recorrencia_de_intervalo_e_diaria()
+    local intervalo = com_job({ recurrence = { IntervalHours = 12 } })
+    assert_eq(intervalo:get("new_job_hours"), "12")
+    local diaria = com_job({ recurrence = { Daily = { hour = 7, minute = 5 } } })
+    assert_eq(diaria:get("new_job_time"), "07:05")
+end
+
+function test_job_form__fonte_git()
+    local tela = com_job({
+        git_source = { provider_id = "gp1", branch = "main" },
+    })
+    assert_eq(tela:get("new_job_source"), "git")
+    assert_eq(tela:get("new_job_git_branch"), "main")
+    assert_eq(tela:get("new_job_compose_path"), "docker-compose.yml")
+end
+
+function test_job_config_save__grava_com_job_update()
+    local tela = com_job({ main_service = "job", compose = "services: {}" })
+    tela:call("job_config_save")
+    assert_eq(enviados(tela), "JobUpdate")
+end
+
+function test_job_config_save__sem_main_service_nao_grava()
+    local tela = com_job({ compose = "services: {}" })
+    tela:call("job_config_save")
+    assert_eq(enviados(tela), "")
+    assert_has(tela:get("new_job_error"), "main_service")
+end
+
+--- o destaque da barra lateral é de quem abriu o job
+function test_job_open__destaque_de_quem_abriu()
+    local tela = nova()
+    tela:set("view", "project_services")
+    tela:call("job_open", "job_1")
+    assert_eq(tela:get("job_section"), "projects")
+    tela:set("view", "service")
+    tela:set("service_is_infra", true)
+    tela:call("job_open", "job_1")
+    assert_eq(tela:get("job_section"), "infra")
+end
+
+--- os botões do formulário (fonte e recorrência) funcionam na tela do job
+function test_job_form__trocar_fonte_e_recorrencia()
+    local tela = com_job({ main_service = "job" })
+    tela:call("new_job_kind", "weekly")
+    tela:call("new_job_source", "git")
+    assert_eq(tela:get("new_job_kind"), "weekly")
+    assert_eq(tela:get("new_job_source"), "git")
 end

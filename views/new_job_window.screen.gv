@@ -20,8 +20,8 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
     )
     link(
       rel = import,
-      href = "components/job_env_panel.component.gv",
-      as = JobEnvPanel
+      href = "components/job_config.component.gv",
+      as = JobConfig
     )
 
     script(src = "scripts/new_job_window.luau")
@@ -120,17 +120,10 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
         }
 
         if @new_job_step == "form" {
-          if @new_job_edit_id != "" {
-            text(
-              t("new_job_window.edit_job", new_job_name = new_job_name),
-              class = u-label-cap
-            )
-          } else {
-            text(
-              t("new_job_window.new_job", new_job_project_name = new_job_project_name, new_job_service_name = new_job_service_name),
-              class = u-label-cap,
-            )
-          }
+          text(
+            t("new_job_window.new_job", new_job_project_name = new_job_project_name, new_job_service_name = new_job_service_name),
+            class = u-label-cap,
+          )
 
           form(
             error_prefix = error_,
@@ -157,302 +150,101 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
               )
             }
 
-            field(
-              :label = t("new_job_window.compose_source"),
-              label_class = u-label-cap
-            ) {
-              scroll(class = tabs__scroll, direction = horizontal) {
-                row(class = tabs__main) {
-                  TabButton(
-                    :label = t("common.compose"),
-                    current = @new_job_source,
-                    target = compose,
-                    action = new_job_source("compose"),
-                  )
-
-                  TabButton(
-                    :label = t("common.git"),
-                    current = @new_job_source,
-                    target = git,
-                    action = new_job_source("git"),
-                  )
-                }
-              }
-            }
-
-            if @new_job_source == "compose" {
-              field(:label = t("new_job_window.docker_compose_yml")) {
-                textarea(
-                  class = env__editor,
-                  font = "JetBrains Mono",
-                  ::value = @new_job_compose,
-                  placeholder = l"""
-                    services:
-                      job:
-                        image: busybox
-                        command: ["sh", "-c", "echo ok"]
-                  """,
-                )
-              }
-            }
-
-            if @new_job_source == "git" {
-              text(
-                t("new_job_window.select_connected_account_repository"),
-                class = u-muted,
-              )
-
-              row(
-                class = busy-row,
-                if = @new_job_git_message != ""
-              ) {
-                spinner(class = busy-row__spin, if = @new_job_git_busy)
-                text("@new_job_git_message", class = u-muted)
-              }
-
-              field(
-                :label = t("new_job_window.git_account"),
-                :description = t("common.connect_accounts_in_settings_git"),
-              ) {
-                select(
-                  class = form-select,
-                  ::options = @new_job_git_providers,
-                  ::value = @new_job_git_provider_id,
-                  on_change = new_job_git_provider_pick(),
-                  :placeholder = t("common.select_the_account"),
-                  label_field = display,
-                  value_field = id,
-                )
-              }
-
-              field(:label = t("common.repository")) {
-                select(
-                  class = form-select,
-                  ::options = @new_job_git_repos,
-                  ::value = @new_job_git_repo,
-                  on_change = new_job_git_repo_pick(),
-                  :placeholder = t("common.select_the_repository"),
-                  label_field = full_name,
-                  value_field = full_name,
-                )
-              }
-
-              field(:label = t("common.branch")) {
-                select(
-                  class = form-select,
-                  ::options = @new_job_git_branches,
-                  ::value = @new_job_git_branch,
-                  :placeholder = t("common.select_the_branch"),
-                  label_field = name,
-                  value_field = name,
-                )
-              }
-
-              field(:label = t("new_job_window.compose_path_in_the_repo")) {
-                input(
-                  class = dialog__input,
-                  ::value = @new_job_compose_path,
-                  :placeholder = t("new_job_window.docker_compose_yml_2"),
-                )
-              }
-            }
-
-            field(
-              :label = t("new_job_window.main_service_name_inside_the")
-            ) {
-              input(
-                class = dialog__input,
-                ::value = @new_job_main_service,
-                :placeholder = t("new_job_window.e_g_job"),
-              )
-            }
+            JobConfig(part = source)
 
             field(:label = t("new_job_window.env_section")) {
-              if @new_job_edit_id != "" {
-                text(t("new_job_window.env_hint_edit"), class = u-muted)
+              // Na criação as variáveis já entram aqui, numa lista local que
+              // vai no próprio JobCreate (new_job_window.luau → draft_env).
+              // Os secrets DO job só existem depois de criado.
+              text(t("new_job_window.env_hint_create"), class = u-muted)
 
-                row(class = env__add) {
-                  button(
-                    t("new_job_window.open_env"),
-                    class = [btn, btn--ghost],
-                    on_click = new_job_open_env()
+              row(class = env__add) {
+                input(
+                  class = env__input-key,
+                  ::value = @new_job_env_key,
+                  :placeholder = t("common.key"),
+                )
+
+                if @new_job_env_is_secret {
+                  select(
+                    class = form-select,
+                    ::options = @new_job_env_secret_options,
+                    ::value = @new_job_env_value,
+                    label_field = label,
+                    value_field = name,
+                    :placeholder = t("environment.pick_secret"),
                   )
-                }
-              } else {
-                // Na criação as variáveis já entram aqui, numa lista local que
-                // vai no próprio JobCreate (new_job_window.luau → draft_env).
-                // Os secrets DO job só existem depois de criado.
-                text(t("new_job_window.env_hint_create"), class = u-muted)
-
-                row(class = env__add) {
+                } else {
                   input(
-                    class = env__input-key,
-                    ::value = @new_job_env_key,
-                    :placeholder = t("common.key"),
+                    class = env__input,
+                    ::value = @new_job_env_value,
+                    :placeholder = t("common.value"),
                   )
+                }
 
-                  if @new_job_env_is_secret {
-                    select(
-                      class = form-select,
-                      ::options = @new_job_env_secret_options,
-                      ::value = @new_job_env_value,
-                      label_field = label,
-                      value_field = name,
-                      :placeholder = t("environment.pick_secret"),
+              }
+
+              // A chave e o valor (ou a lista de secrets) dividem a linha de
+              // cima; o "usar secret" e o Adicionar descem para a de baixo —
+              // numa linha só, a lista ficava estreita demais para ler os
+              // nomes dos secrets.
+              row(class = env__add) {
+                checkbox(
+                  class = env__use-secret,
+                  ::checked = @new_job_env_is_secret,
+                  on_toggle = new_job_env_use_secret(),
+                  :label = t("environment.use_secret"),
+                )
+
+                column(class = u-fill)
+
+                button(
+                  t("common.add"),
+                  class = [btn, btn--primary],
+                  on_click = new_job_env_add()
+                )
+              }
+
+              column(
+                class = kv-list,
+                if = @new_job_env_count != 0
+              ) {
+                each @new_job_env_rows as e {
+                  row(class = kv-list__row) {
+                    button(
+                      "✕",
+                      class = env__del,
+                      on_click = new_job_env_delete(@e.index)
                     )
-                  } else {
+
+                    text(class = env__sep)
+
                     input(
-                      class = env__input,
-                      ::value = @new_job_env_value,
-                      :placeholder = t("common.value"),
+                      class = env__inline-key,
+                      :value = @e.bind_key,
+                      on_change = new_job_env_row_key(@e.index),
+                      :placeholder = t("common.key"),
                     )
-                  }
 
-                }
-
-                // A chave e o valor (ou a lista de secrets) dividem a linha de
-                // cima; o "usar secret" e o Adicionar descem para a de baixo —
-                // numa linha só, a lista ficava estreita demais para ler os
-                // nomes dos secrets.
-                row(class = env__add) {
-                  checkbox(
-                    class = env__use-secret,
-                    ::checked = @new_job_env_is_secret,
-                    on_toggle = new_job_env_use_secret(),
-                    :label = t("environment.use_secret"),
-                  )
-
-                  column(class = u-fill)
-
-                  button(
-                    t("common.add"),
-                    class = [btn, btn--primary],
-                    on_click = new_job_env_add()
-                  )
-                }
-
-                column(
-                  class = kv-list,
-                  if = @new_job_env_count != 0
-                ) {
-                  each @new_job_env_rows as e {
-                    row(class = kv-list__row) {
-                      button(
-                        "✕",
-                        class = env__del,
-                        on_click = new_job_env_delete(@e.index)
+                    if @e.is_secret {
+                      text(
+                        "🔒 @e.secret",
+                        class = [kv-list__val, kv-list__val--compact]
                       )
-
-                      text(class = env__sep)
-
+                    } else {
                       input(
-                        class = env__inline-key,
-                        :value = @e.bind_key,
-                        on_change = new_job_env_row_key(@e.index),
-                        :placeholder = t("common.key"),
+                        class = env__inline,
+                        :value = @e.bind_value,
+                        on_change = new_job_env_row_value(@e.index),
+                        :placeholder = t("common.value"),
                       )
-
-                      if @e.is_secret {
-                        text(
-                          "🔒 @e.secret",
-                          class = [kv-list__val, kv-list__val--compact]
-                        )
-                      } else {
-                        input(
-                          class = env__inline,
-                          :value = @e.bind_value,
-                          on_change = new_job_env_row_value(@e.index),
-                          :placeholder = t("common.value"),
-                        )
-                      }
                     }
                   }
                 }
               }
             }
 
-            field(
-              :label = t("common.recurrence"),
-              label_class = u-label-cap
-            ) {
-              scroll(class = tabs__scroll, direction = horizontal) {
-                row(class = tabs__main) {
-                  TabButton(
-                    :label = t("new_job_window.manual"),
-                    current = @new_job_kind,
-                    target = manual,
-                    action = new_job_kind("manual"),
-                  )
-
-                  TabButton(
-                    :label = t("new_job_window.interval"),
-                    current = @new_job_kind,
-                    target = interval,
-                    action = new_job_kind("interval"),
-                  )
-
-                  TabButton(
-                    :label = t("new_job_window.daily"),
-                    current = @new_job_kind,
-                    target = daily,
-                    action = new_job_kind("daily"),
-                  )
-
-                  TabButton(
-                    :label = t("new_job_window.weekly"),
-                    current = @new_job_kind,
-                    target = weekly,
-                    action = new_job_kind("weekly"),
-                  )
-                }
-              }
-            }
-
-            if @new_job_kind == "interval" {
-              // Teto de 168 = uma semana, igual ao da limpeza automática em
-              // home.component.gv. Acima disso existe a recorrência "Semanal".
-              field(:label = t("new_job_window.every_how_many_hours")) {
-                spinbox(
-                  field_class = field__spin,
-                  form_control = new_job_hours,
-                  ::value = @new_job_hours,
-                  min = 1,
-                  max = 168,
-                  width = 90,
-                  placeholder = 6,
-                )
-              }
-            }
-
-            if @new_job_kind == "daily" {
-              row(class = env__add) {
-                field(:label = t("common.time")) {
-                  timeedit(::value = @new_job_time)
-                }
-              }
-            }
-
-            if @new_job_kind == "weekly" {
-              // Mesma troca de home.component.gv: sete <TabButton> + handler
-              // viraram um <radiogroup>, que grava `new_job_weekday` sozinho.
-              field(:label = t("new_job_window.day_of_the_week")) {
-                scroll(class = tabs__scroll, direction = horizontal) {
-                  row(class = tabs__main) {
-                    radiogroup(
-                      ::value = @new_job_weekday,
-                      ::items = @weekdays,
-                      layout = row,
-                    )
-                  }
-                }
-              }
-
-              row(class = env__add) {
-                field(:label = t("common.time")) {
-                  timeedit(::value = @new_job_time)
-                }
-              }
-            }
+            JobConfig(part = recurrence)
 
             text(
               "@new_job_error",
@@ -469,68 +261,15 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
               column(class = u-fill)
 
               button(
-                t("common.close"),
-                class = [btn, btn--ghost],
-                if = @new_job_edit_id != "",
-                on_click = new_job_back()
-              )
-
-              button(
                 t("common.back"),
                 class = [btn, btn--ghost],
-                if = @new_job_edit_id == "",
                 on_click = new_job_back()
-              )
-
-              button(
-                t("common.save"),
-                class = [btn, btn--primary],
-                if = @new_job_edit_id != "",
-                type = submit
               )
 
               button(
                 t("new_job_window.create_job"),
                 class = [btn, btn--primary],
-                if = @new_job_edit_id == "",
                 type = submit
-              )
-            }
-          }
-        }
-
-        // Passo "env": variáveis e secrets do job (painel compartilhado com a
-        // tela do app). Na edição vem do botão do formulário; na criação, logo
-        // depois de "Criar job".
-        if @new_job_step == "env" {
-          column(class = form-panel) {
-            text(
-              t("job_env.title", job_env_name = job_env_name),
-              class = "u-label-cap"
-            )
-
-            text(
-              t("new_job_window.job_created"),
-              class = u-muted,
-              if = @new_job_created_id != "",
-            )
-
-            JobEnvPanel
-
-            row(class = dialog__actions) {
-              column(class = u-fill)
-
-              button(
-                t("common.back"),
-                class = [btn, btn--ghost],
-                if = @new_job_edit_id != "",
-                on_click = new_job_env_back()
-              )
-
-              button(
-                t("new_job_window.done"),
-                class = [btn, btn--primary],
-                on_click = cancel()
               )
             }
           }

@@ -573,7 +573,7 @@ function test_agenda_job_parado()
         app("schedules", { jobs_count = 1, jobs_grid = grade(JOB_PARADO) })
     assert_has_text(tela, "◐ frio")
     assert_has_text(tela, "nunca aquecido")
-    for _, botao in { "▶", "‖", "◐", "≡", "$", "✕", "Open  ›" } do
+    for _, botao in { "▶", "‖", "◐", "≡", "✕", "Open  ›" } do
         assert_has_button(tela, botao)
     end
     assert_no_button(tela, "■")

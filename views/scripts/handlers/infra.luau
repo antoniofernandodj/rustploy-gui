@@ -176,6 +176,33 @@ function M.publish(): ()
     ctx.infra_has_candidates = #candidates > 0
 end
 
+-- Se o serviço é da infra, pelo que já está na memória (sem esperar o daemon).
+function M.is_infra(service_id: string): boolean
+    for _, item in ipairs(items) do
+        local record = item.service
+        if record and record.id == service_id then
+            return true
+        end
+    end
+    local snap = State.snap
+    if not snap then
+        return false
+    end
+    local hosts: { [string]: boolean } = {}
+    for _, project in ipairs(snap.projects or {}) do
+        if project.infra_host then
+            hosts[project.id] = true
+        end
+    end
+    for _, entry in ipairs(snap.services or {}) do
+        local record = entry.service
+        if record and record.id == service_id then
+            return hosts[record.spec.project_id] == true
+        end
+    end
+    return false
+end
+
 function M.load(): ()
     local api = State.api
     if not api then

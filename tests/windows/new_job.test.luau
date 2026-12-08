@@ -1,6 +1,6 @@
 --!nonstrict
--- Janela "Novo job" (scripts/new_job_window.luau): passos do assistente, modo
--- edição e a validação do formulário. Os testes de `new_job_create` só chegam
+-- Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a
+-- validação do formulário. Os testes de `new_job_create` só chegam
 -- até onde a validação recusa — passar dela dispararia o RPC (rede).
 
 local CAMINHO = "views/new_job_window.screen.gv"
@@ -39,7 +39,6 @@ function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario()
     assert_eq(tela:get("new_job_name"), "")
     assert_eq(tela:get("new_job_compose"), "")
     assert_eq(tela:get("new_job_main_service"), "")
-    assert_eq(tela:get("new_job_edit_id"), "")
     assert_eq(tela:get("new_job_error"), "")
     assert_eq(tela:get("new_job_busy"), "false")
 end
@@ -51,7 +50,6 @@ function test_novo_job_init__os_padroes_da_recorrencia_manual_a_cada_6h_03_00()
     assert_eq(tela:get("new_job_hours"), "6")
     assert_eq(tela:get("new_job_time"), "03:00")
     assert_eq(tela:get("new_job_weekday"), "0")
-    assert_eq(tela:get("new_job_enabled"), "true")
 end
 
 --- a fonte do compose começa em colado, com o caminho padrão
@@ -80,134 +78,6 @@ end
 --- os dias da semana vêm do formatador
 function test_novo_job_init__os_dias_da_semana_vem_do_formatador()
     assert_eq(#json.decode(nova():get("weekdays") or "[]"), 7)
-end
-
-local function editando(job)
-    return nova({ new_job_edit_job = json.encode(job) })
-end
-
---- pula direto para o formulário e preenche o job
-function test_novo_job_modo_edicao__pula_direto_para_o_formulario_e_preenche()
-    local tela = editando({
-        id = "j1",
-        name = "migrar",
-        main_service = "app",
-        compose = "services: {}",
-        enabled = true,
-    })
-    assert_eq(tela:get("new_job_edit_id"), "j1")
-    assert_eq(tela:get("new_job_step"), "form")
-    assert_eq(tela:get("new_job_name"), "migrar")
-    assert_eq(tela:get("new_job_main_service"), "app")
-    assert_eq(tela:get("new_job_compose"), "services: {}")
-    assert_eq(tela:get("new_job_enabled"), "true")
-end
-
---- job pausado vem desmarcado
-function test_novo_job_modo_edicao__job_pausado_vem_desmarcado()
-    assert_eq(
-        editando({ id = "j", enabled = false }):get("new_job_enabled"),
-        "false"
-    )
-end
-
---- recorrência de intervalo
-function test_novo_job_modo_edicao__recorrencia_de_intervalo()
-    local tela = editando({ id = "j", recurrence = { IntervalHours = 12 } })
-    assert_eq(tela:get("new_job_kind"), "interval")
-    assert_eq(tela:get("new_job_hours"), "12")
-end
-
---- recorrência diária vira HH:MM
-function test_novo_job_modo_edicao__recorrencia_diaria_vira_hh_mm()
-    local tela = editando({
-        id = "j",
-        recurrence = { Daily = { hour = 7, minute = 5 } },
-    })
-    assert_eq(tela:get("new_job_kind"), "daily")
-    assert_eq(tela:get("new_job_time"), "07:05")
-end
-
---- recorrência semanal guarda o dia e o horário
-function test_novo_job_modo_edicao__recorrencia_semanal_guarda_o_dia_e_o()
-    local tela = editando({
-        id = "j",
-        recurrence = { Weekly = { weekday = 3, hour = 9, minute = 30 } },
-    })
-    assert_eq(tela:get("new_job_kind"), "weekly")
-    assert_eq(tela:get("new_job_weekday"), "3")
-    assert_eq(tela:get("new_job_time"), "09:30")
-end
-
---- sem recorrência (ou desconhecida) é manual com os padrões
-function test_novo_job_modo_edicao__sem_recorrencia_ou_desconhecida_e_manual()
-    local jobs = { { id = "j" }, { id = "j", recurrence = { Mensal = {} } } }
-    for _, job in jobs do
-        local tela = editando(job)
-        assert_eq(tela:get("new_job_kind"), "manual")
-        assert_eq(tela:get("new_job_hours"), "6")
-        assert_eq(tela:get("new_job_time"), "03:00")
-    end
-end
-
---- job com fonte git troca a fonte e os campos do picker
-function test_novo_job_modo_edicao__job_com_fonte_git_troca_a_fonte_e_os()
-    local tela = editando({
-        id = "j",
-        git_source = {
-            provider_id = "gp1",
-            branch = "main",
-            compose_path = "ci/compose.yml",
-        },
-    })
-    assert_eq(tela:get("new_job_source"), "git")
-    assert_eq(tela:get("new_job_git_provider_id"), "gp1")
-    assert_eq(tela:get("new_job_git_branch"), "main")
-    assert_eq(tela:get("new_job_compose_path"), "ci/compose.yml")
-    assert_eq(tela:get("new_job_compose"), "")
-end
-
---- git sem compose_path usa o padrão
-function test_novo_job_modo_edicao__git_sem_compose_path_usa_o_padrao()
-    local tela = editando({ id = "j", git_source = { branch = "dev" } })
-    assert_eq(tela:get("new_job_compose_path"), "docker-compose.yml")
-end
-
---- as envs do job ficam guardadas para o "Salvar" reenviá-las (o painel as
---- gerencia direto no daemon)
-function test_novo_job_modo_edicao__envs_do_job_ficam_guardadas_para_salvar()
-    local tela = editando({
-        id = "j",
-        project_id = "p1",
-        env_vars = {
-            { key = "A", value = { Plain = "1" } },
-            { key = "B", value = { Secret = "S" } },
-        },
-        env_comments = { { before_key = "B", text = "# b" } },
-    })
-    local seed = json.decode(tela:get("new_job_env_seed"))
-    assert_eq(#seed.env_vars, 2)
-    assert_eq(seed.env_vars[2].value.Secret, "S")
-    assert_eq(seed.env_comments[1].text, "# b")
-    assert_eq(tela:get("new_job_project_id"), "p1")
-end
-
---- o painel de envs é um passo da janela e a tela avalia
-function test_novo_job_passo_env_avalia()
-    local tela = editando({ id = "j", project_id = "p1" })
-    tela:set("new_job_step", "env")
-    tela:set("job_env_name", "backup")
-    tela:set("job_env", "[]")
-    tela:set("job_secrets", "[]")
-    assert_not_nil(tela:render())
-    assert_true(#tela:buttons() > 0)
-end
-
---- JSON de edição ilegível é ignorado: abre como job novo
-function test_novo_job_modo_edicao__json_de_edicao_ilegivel_e_ignorado_abre()
-    local tela = nova({ new_job_edit_job = "isso não é json" })
-    assert_eq(tela:get("new_job_edit_id"), "")
-    assert_eq(tela:get("new_job_step"), "pick_project")
 end
 
 local function com_catalogo()
@@ -317,7 +187,8 @@ function test_novo_job_fonte_git__escolher_o_repositorio_adota_a_branch()
         { full_name = "a/b", clone_url = "u1", default_branch = "main" },
         { full_name = "a/c", clone_url = "u2", default_branch = "" },
     })
-    local tela = nova({ new_job_git_repos = repos })
+    local tela = nova()
+    tela:set("new_job_git_repos", repos)
     tela:call("new_job_git_repo_pick", "a/b")
     assert_eq(tela:get("new_job_git_repo"), "a/b")
     assert_eq(tela:get("new_job_git_branch"), "main")
@@ -329,7 +200,8 @@ function test_novo_job_fonte_git__repositorio_sem_branch_padrao_deixa_a()
     local repos = json.encode({
         { full_name = "a/c", clone_url = "u2", default_branch = "" },
     })
-    local tela = nova({ new_job_git_repos = repos })
+    local tela = nova()
+    tela:set("new_job_git_repos", repos)
     tela:call("new_job_git_repo_pick", "a/c")
     assert_eq(tela:get("new_job_git_branch"), "")
 end

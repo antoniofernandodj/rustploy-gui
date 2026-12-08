@@ -10,6 +10,8 @@ component {
     // verdadeiro mostra um ponto ao lado do rótulo (ex.: há versão nova em
     // Settings).
     prop(name = badge, default = false)
+    // destaque que não vem do nome da visão (a tela do job é de quem a abriu).
+    prop(name = extra, type = bool, default = false)
   }
 
   resources {
@@ -42,7 +44,7 @@ component {
 
   button(
     class = [nav-item, nav-item--active],
-    if = @view in @target,
+    if = @view in @target || @extra,
     on_click = @action,
     tooltip = @label,
   ) {

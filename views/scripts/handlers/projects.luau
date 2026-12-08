@@ -17,12 +17,12 @@ local ProjectDatabases = require("project_databases")
 local JobScreen = require("job_screen")
 
 -- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function open_project(project_id: string): ()
+function open_project(project_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     ctx.selected_project_id = project_id
     ctx.view = "project_services"
-    ctx.project_tab = "services"
+    ctx.project_tab = tab_name or "services"
     ctx.project_edit_pending = false
     ctx.project_action_message = ""
     ctx.project_env_text_open = false
@@ -34,8 +34,7 @@ end
 -- Voltar (history.luau) reabre o projeto pelo mesmo caminho do clique e
 -- devolve a aba.
 History.register("project_services", function(snap)
-    open_project(snap.selected_project_id or "")
-    ctx.project_tab = snap.project_tab
+    open_project(snap.selected_project_id or "", snap.project_tab)
 end)
 
 -- ── Criar projeto (agora em uma JANELA à parte) ──────────────────────────
@@ -147,16 +146,6 @@ function on_broadcast(event: string, payload: any): ()
         if job_id then
             JobScreen.open(job_id)
         end
-    elseif event == "job_updated" then
-        toast {
-            message = tostring(
-                i18n.tr('Job "')
-                    .. (name ~= "" and name or "job")
-                    .. i18n.tr('" salvo')
-            ),
-            kind = "success",
-        }
-        Stream.refresh_now()
     elseif event == "registry_token_created" then
         toast {
             message = tostring(

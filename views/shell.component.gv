@@ -173,6 +173,7 @@ component {
         icon = "◫",
         target = schedules,
         action = nav_schedules(),
+        :extra = @view == "job" && @job_section == "schedules",
       )
 
       NavItem(
@@ -204,6 +205,7 @@ component {
           icon = "◧",
           target = "projects project_services",
           action = nav_projects(),
+          :extra = @view == "job" && @job_section == "projects",
         )
 
         NavItem(
@@ -211,6 +213,7 @@ component {
           icon = "◈",
           target = "infra service",
           action = nav_infra(),
+          :extra = @view == "job" && @job_section == "infra",
         )
       } else {
         NavItem(
@@ -218,6 +221,7 @@ component {
           icon = "◧",
           target = "projects project_services service",
           action = nav_projects(),
+          :extra = @view == "job" && @job_section == "projects",
         )
 
         NavItem(
@@ -225,6 +229,7 @@ component {
           icon = "◈",
           target = "infra",
           action = nav_infra(),
+          :extra = @view == "job" && @job_section == "infra",
         )
       }
 

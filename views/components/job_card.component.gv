@@ -145,14 +145,6 @@ component {
       )
 
       button(
-        "$",
-        class = [card__action, card__action--icon],
-        on_click = job_env_open(@id),
-        :tooltip = t("job_actions.variables"),
-        tooltip_delay = "500ms",
-      )
-
-      button(
         "✕",
         class = [card__action, card__action--icon, card__action--danger],
         on_click = job_delete(@id),

@@ -6,7 +6,6 @@
 
 local State = require("../state")
 local Stream = require("stream")
-local format = require("../format")
 local Util = require("../format/util")
 local JobScreen = require("job_screen")
 
@@ -211,110 +210,6 @@ function open_new_job_for_service(): ()
         new_job_preset_service_id = service_id,
         new_job_preset_service_name = ctx.edit_service_name or "",
         new_job_preset_secret_options = json.encode(json.array(options)),
-    }
-end
-
--- Abre a MESMA janela em modo edição: pula os passos 1/2 (projeto/serviço
--- gatilho não são editáveis via JobUpdate) e semeia o passo 3 já preenchido.
--- Se o job for git-sourced, resolve conta/repo/branch ANTES de abrir (a
--- janela filha não pode buscar no init — mesma restrição de
--- open_new_job_window) pra o picker já vir com a seleção certa, sem forçar
--- o usuário a escolher de novo só pra editar outra coisa (ex.: env vars).
-function open_edit_job_window(job_id: string): ()
-    local job = State.jobs_by_id[job_id]
-    if not job then
-        toast {
-            message = tostring(
-                i18n.tr(
-                    "job não encontrado (tela desatualizada — tenta de novo)"
-                )
-            ),
-            kind = "error",
-        }
-        return
-    end
-    local api = State.api
-
-    local new_job_git_providers = json.array({})
-    local new_job_git_repos = json.array({})
-    local new_job_git_repo = ""
-    local new_job_git_branches = json.array({})
-    if job.git_source and api then
-        local provider_id = job.git_source.provider_id
-        if provider_id and provider_id ~= "" then
-            -- Essa cascata de RPCs (conta → repos → branches) roda ANTES de
-            -- `open_window` — a janela filha não pode buscar no próprio
-            -- init (mesma restrição de `open_new_job_window`), então até ela
-            -- abrir o clique em "Editar" fica sem NENHUM feedback visual.
-            -- Só o toast avisa que algo está acontecendo nesse intervalo.
-            toast {
-                message = tostring(
-                    i18n.tr("Carregando dados do repositório…")
-                ),
-                kind = "info",
-            }
-            local git_provider_list_ok, git_provider_list_response =
-                api:rpc("GitProviderList")
-            if
-                git_provider_list_ok
-                and git_provider_list_response.GitProviders
-            then
-                new_job_git_providers = format.git_providers(
-                    git_provider_list_response.GitProviders
-                )
-            end
-            local git_repo_list_ok, git_repo_list_response = api:rpc {
-                GitRepoList = {
-                    provider_id = provider_id,
-                },
-            }
-            if git_repo_list_ok and git_repo_list_response.GitRepos then
-                new_job_git_repos =
-                    format.git_repos(git_repo_list_response.GitRepos)
-                for _, git_repo in ipairs(git_repo_list_response.GitRepos) do
-                    if git_repo.clone_url == job.git_source.url then
-                        new_job_git_repo = git_repo.full_name
-                        break
-                    end
-                end
-                if new_job_git_repo ~= "" then
-                    local git_branch_list_ok, git_branch_list_response =
-                        api:rpc {
-                            GitBranchList = {
-                                provider_id = provider_id,
-                                repo_full_name = new_job_git_repo,
-                            },
-                        }
-                    if
-                        git_branch_list_ok
-                        and git_branch_list_response.GitBranches
-                    then
-                        new_job_git_branches = format.git_branches(
-                            git_branch_list_response.GitBranches
-                        )
-                    end
-                end
-            end
-        end
-    end
-
-    open_window {
-        component = "new_job",
-        size = "760 760",
-        decorations = false,
-        -- Sobrepõe o `title` do <screen> ("Novo job"): só quem abre sabe que
-        -- desta vez é edição.
-        title = i18n.tr("Editar job — Rustploy"),
-        resizable = false,
-        data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
-            new_job_edit_job = json.encode(job),
-            new_job_git_providers = new_job_git_providers,
-            new_job_git_repos = new_job_git_repos,
-            new_job_git_repo = new_job_git_repo,
-            new_job_git_branches = new_job_git_branches,
-        },
     }
 end
 

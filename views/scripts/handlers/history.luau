@@ -28,6 +28,7 @@ local KEYS = {
     "ingress_tab",
     "selected_job",
     "job_tab",
+    "job_section",
     "settings_tab",
 }
 local MAX_DEPTH = 50

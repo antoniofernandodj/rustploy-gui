@@ -68,6 +68,7 @@ export type State = {
     -- job_id → Job cru (do snapshot) — job_toggle precisa do
     -- compose/name/main_service completos pra reenviar o JobUpdate.
     jobs_by_id: { [string]: any },
+    loaded_service_id: string,
     -- Job cru da tela "Variáveis e secrets do job" (handlers/job_env.luau),
     -- relido do daemon a cada mudança: o JobUpdate das envs precisa dos demais
     -- campos.
@@ -116,6 +117,7 @@ local shared_state: State = {
     env_secret_options = {},
     service_warm_by_id = {},
     jobs_by_id = {},
+    loaded_service_id = "",
     job_env_raw = nil,
     jobs_inflight = {},
     docker_cleanup_last_run_at_raw = nil,

@@ -10,22 +10,16 @@ local History = require("history")
 local Helpers = require("../helpers")
 local format = require("../format")
 local Core = require("../job_env_core")
+local JobConfig = require("../job_config")
 require("../job_env_actions")
 
 local SAVE_DELAY_MS = 500
 local name_timer: any = nil
 local description_timer: any = nil
 
--- O que a aba Geral mostra; a edição continua na janela de formulário.
-local function load_general(job: any): ()
-    ctx.job_source_label = job.git_source
-            and (tostring(job.git_source.url) .. " @ " .. tostring(
-                job.git_source.branch
-            ) .. " · " .. tostring(job.git_source.compose_path or ""))
-        or ""
-    ctx.job_compose_text = job.git_source and "" or (job.compose or "")
-    ctx.job_main_service = job.main_service or ""
-end
+JobConfig.setup(function(): any
+    return State.api
+end)
 
 local function load_runs(job_id: string): ()
     local api = State.api
@@ -54,6 +48,15 @@ local function show(job_id: string, tab_name: string): ()
         return
     end
     History.push()
+    -- De onde se veio decide o destaque da barra lateral.
+    local from = ctx.view or ""
+    if from == "project_services" then
+        ctx.job_section = "projects"
+    elseif from == "service" then
+        ctx.job_section = ctx.service_is_infra and "infra" or "projects"
+    elseif from ~= "job" then
+        ctx.job_section = "schedules"
+    end
     Core.setup {
         api = State.api,
         project_id = job.project_id,
@@ -72,9 +75,9 @@ local function show(job_id: string, tab_name: string): ()
     ctx.job_name_readonly = false
     ctx.job_description = job.description or ""
     ctx.job_runs = json.array({})
-    load_general(job)
     Stream.refresh_jobs_summary_local()
     ctx.view = "job"
+    JobConfig.load(job)
     Core.load()
     if tab_name == "runs" then
         load_runs(job_id)
@@ -91,9 +94,48 @@ function job_open(job_id: string): ()
     M.open(job_id)
 end
 
--- "$" do card: a tela do job já na aba das variáveis.
-function job_env_open(job_id: string): ()
-    show(job_id, "env")
+-- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
+-- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
+function job_config_save(): ()
+    local api = State.api
+    local job_id = ctx.selected_job or ""
+    local job = State.jobs_by_id[job_id]
+    if not api or not job then
+        return
+    end
+    local config = JobConfig.collect()
+    if not config then
+        return
+    end
+    local list_ok, list_response =
+        api:rpc { JobList = { project_id = job.project_id } }
+    local current = job
+    if list_ok and list_response.Jobs then
+        for _, item in ipairs(list_response.Jobs) do
+            if item.id == job_id then
+                current = item
+            end
+        end
+    end
+    local ok, response = api:rpc_checked {
+        JobUpdate = {
+            id = job_id,
+            name = current.name,
+            compose = config.compose,
+            git_source = config.git_source,
+            main_service = config.main_service,
+            env_vars = current.env_vars or json.array({}),
+            env_comments = current.env_comments or json.array({}),
+            enabled = current.enabled ~= false,
+            recurrence = config.recurrence,
+        },
+    }
+    if ok then
+        toast { message = tostring(i18n.tr("Job salvo")), kind = "success" }
+        Stream.refresh_now()
+    else
+        toast { message = tostring(response), kind = "error" }
+    end
 end
 
 function job_tab(tab_name: string): ()
@@ -118,6 +160,7 @@ History.register("job", function(snapshot: any): ()
     local job_id = ctx.selected_job or ""
     if job_id ~= "" and State.jobs_by_id[job_id] then
         show(job_id, tostring(snapshot.job_tab or "general"))
+        ctx.job_section = snapshot.job_section
     else
         ctx.view = "schedules"
     end

@@ -88,12 +88,12 @@ end
 -- Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs +
 -- deployments + provedores Git). O fetch suspende a corrotina, sem travar a
 -- UI; service_loading=true segura os Selects até tudo chegar.
-function open_service(service_id: string): ()
+function open_service(service_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     ctx.selected_service = service_id
     ctx.view = "service"
-    ctx.tab = "general"
+    ctx.tab = tab_name or "general"
     -- A lista de execuções é do serviço anterior: limpa até a aba Logs
     -- recarregar.
     M.reset_log_executions()
@@ -110,7 +110,7 @@ function open_service(service_id: string): ()
     end
     ctx.service_loading = true
     ctx.release_diff_open = false
-    ctx.service_is_infra = false
+    ctx.service_is_infra = Infra.is_infra(service_id)
     Infra.load()
     M.fetch_service_detail(service_id)
 end
@@ -119,8 +119,20 @@ end
 -- `ctx` ainda guarda o detalhe do ÚLTIMO serviço aberto — e devolve a aba em
 -- que estava.
 History.register("service", function(snap)
-    open_service(snap.selected_service or "")
-    ctx.tab = snap.tab
+    local service_id = snap.selected_service or ""
+    -- O detalhe ainda é o deste serviço (veio da tela de um job): só volta a
+    -- mostrá-lo, já na aba certa, e atualiza por baixo.
+    if State.loaded_service_id == service_id then
+        ctx.selected_service = service_id
+        ctx.tab = snap.tab
+        ctx.service_is_infra = Infra.is_infra(service_id)
+        -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer
+        ServiceJobs.update()
+        ctx.view = "service"
+        M.fetch_service_detail(service_id)
+        return
+    end
+    open_service(service_id, snap.tab)
 end)
 
 -- One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente
@@ -141,6 +153,7 @@ function M.fetch_service_detail(service_id: string): ()
     end
     local service_record = service_get_response.Service
     local spec = service_record.spec
+    State.loaded_service_id = service_id
 
     -- Nome + env vars do projeto (ServiceGet só traz o id). As env vars do
     -- projeto são a base herdada por todos os serviços; usamos elas junto do

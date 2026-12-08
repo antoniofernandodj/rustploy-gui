@@ -142,6 +142,7 @@ function init(): ()
     ctx.search = ctx.search or ""
     ctx.service_is_infra = ctx.service_is_infra or false
     ctx.service_jobs_count = ctx.service_jobs_count or 0
+    ctx.job_section = ctx.job_section or ""
     ctx.service_jobs_linked_count = ctx.service_jobs_linked_count or 0
     ctx.service_jobs_grid = ctx.service_jobs_grid or json.array({})
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da

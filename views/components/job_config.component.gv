@@ -1,0 +1,210 @@
+// Campos de configuração do job (fonte do compose, main service e recorrência),
+// iguais na janela "Novo job" e na aba Geral da tela do job. Chaves `new_job_*`;
+// handlers em scripts/job_config.luau.
+component {
+  props {
+    prop(name = part)
+  }
+
+  resources {
+    link(rel = import, href = "tab_button.component.gv", as = TabButton)
+  }
+
+  column(class = [form, form--gap-10]) {
+    if @part == "source" {
+      field(
+        :label = t("new_job_window.compose_source"),
+        label_class = u-label-cap
+      ) {
+        scroll(class = tabs__scroll, direction = horizontal) {
+          row(class = tabs__main) {
+            TabButton(
+              :label = t("common.compose"),
+              current = @new_job_source,
+              target = compose,
+              action = new_job_source("compose"),
+            )
+
+            TabButton(
+              :label = t("common.git"),
+              current = @new_job_source,
+              target = git,
+              action = new_job_source("git"),
+            )
+          }
+        }
+      }
+
+      if @new_job_source == "compose" {
+        field(:label = t("new_job_window.docker_compose_yml")) {
+          textarea(
+            class = env__editor,
+            font = "JetBrains Mono",
+            ::value = @new_job_compose,
+            placeholder = l"""
+              services:
+                job:
+                  image: busybox
+                  command: ["sh", "-c", "echo ok"]
+            """,
+          )
+        }
+      }
+
+      if @new_job_source == "git" {
+        text(
+          t("new_job_window.select_connected_account_repository"),
+          class = u-muted,
+        )
+
+        row(
+          class = busy-row,
+          if = @new_job_git_message != ""
+        ) {
+          spinner(class = busy-row__spin, if = @new_job_git_busy)
+          text("@new_job_git_message", class = u-muted)
+        }
+
+        field(
+          :label = t("new_job_window.git_account"),
+          :description = t("common.connect_accounts_in_settings_git"),
+        ) {
+          select(
+            class = form-select,
+            ::options = @new_job_git_providers,
+            ::value = @new_job_git_provider_id,
+            on_change = new_job_git_provider_pick(),
+            :placeholder = t("common.select_the_account"),
+            label_field = display,
+            value_field = id,
+          )
+        }
+
+        field(:label = t("common.repository")) {
+          select(
+            class = form-select,
+            ::options = @new_job_git_repos,
+            ::value = @new_job_git_repo,
+            on_change = new_job_git_repo_pick(),
+            :placeholder = t("common.select_the_repository"),
+            label_field = full_name,
+            value_field = full_name,
+          )
+        }
+
+        field(:label = t("common.branch")) {
+          select(
+            class = form-select,
+            ::options = @new_job_git_branches,
+            ::value = @new_job_git_branch,
+            :placeholder = t("common.select_the_branch"),
+            label_field = name,
+            value_field = name,
+          )
+        }
+
+        field(:label = t("new_job_window.compose_path_in_the_repo")) {
+          input(
+            class = dialog__input,
+            ::value = @new_job_compose_path,
+            :placeholder = t("new_job_window.docker_compose_yml_2"),
+          )
+        }
+      }
+
+      field(
+        :label = t("new_job_window.main_service_name_inside_the")
+      ) {
+        input(
+          class = dialog__input,
+          ::value = @new_job_main_service,
+          :placeholder = t("new_job_window.e_g_job"),
+        )
+      }
+    }
+    if @part == "recurrence" {
+      field(
+        :label = t("common.recurrence"),
+        label_class = u-label-cap
+      ) {
+        scroll(class = tabs__scroll, direction = horizontal) {
+          row(class = tabs__main) {
+            TabButton(
+              :label = t("new_job_window.manual"),
+              current = @new_job_kind,
+              target = manual,
+              action = new_job_kind("manual"),
+            )
+
+            TabButton(
+              :label = t("new_job_window.interval"),
+              current = @new_job_kind,
+              target = interval,
+              action = new_job_kind("interval"),
+            )
+
+            TabButton(
+              :label = t("new_job_window.daily"),
+              current = @new_job_kind,
+              target = daily,
+              action = new_job_kind("daily"),
+            )
+
+            TabButton(
+              :label = t("new_job_window.weekly"),
+              current = @new_job_kind,
+              target = weekly,
+              action = new_job_kind("weekly"),
+            )
+          }
+        }
+      }
+
+      if @new_job_kind == "interval" {
+        // Teto de 168 = uma semana, igual ao da limpeza automática em
+        // home.component.gv. Acima disso existe a recorrência "Semanal".
+        field(:label = t("new_job_window.every_how_many_hours")) {
+          spinbox(
+            field_class = field__spin,
+            form_control = new_job_hours,
+            ::value = @new_job_hours,
+            min = 1,
+            max = 168,
+            width = 90,
+            placeholder = 6,
+          )
+        }
+      }
+
+      if @new_job_kind == "daily" {
+        row(class = env__add) {
+          field(:label = t("common.time")) {
+            timeedit(::value = @new_job_time)
+          }
+        }
+      }
+
+      if @new_job_kind == "weekly" {
+        // Mesma troca de home.component.gv: sete <TabButton> + handler
+        // viraram um <radiogroup>, que grava `new_job_weekday` sozinho.
+        field(:label = t("new_job_window.day_of_the_week")) {
+          scroll(class = tabs__scroll, direction = horizontal) {
+            row(class = tabs__main) {
+              radiogroup(
+                ::value = @new_job_weekday,
+                ::items = @weekdays,
+                layout = row,
+              )
+            }
+          }
+        }
+
+        row(class = env__add) {
+          field(:label = t("common.time")) {
+            timeedit(::value = @new_job_time)
+          }
+        }
+      }
+    }
+  }
+}
