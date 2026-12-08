@@ -1,6 +1,8 @@
 // Dados do serviço: exportar/importar os volumes (ou o dump do banco)
 component {
   resources {
+    link(rel = import, href = "export_data.component.gv", as = ExportData)
+    link(rel = import, href = "backup_policy.component.gv", as = BackupPolicyForm)
     link(
       rel = import,
       href = "volume_attach.component.gv",
@@ -73,21 +75,7 @@ component {
           class = u-muted
         )
 
-        checkbox(
-          if = @data_can_export,
-          ::checked = @data_encrypt,
-          on_toggle = field("data_encrypt"),
-          :label = t("dados.encrypt"),
-        )
-
-        row(class = env__add) {
-          button(
-            t("dados.export"),
-            class = [btn, btn--primary],
-            if = @data_can_export,
-            on_click = data_export()
-          )
-        }
+        ExportData(if = @data_can_export, session = @data_export_session, encrypt_default = @data_encrypt)
 
         // ── Backup no S3 (Fase 2 de docs/arquivo/plano-backup-de-dados-para-s3.md;
         // handlers/service_backup.luau) ──
@@ -120,114 +108,17 @@ component {
           )
         }
 
-        // `width = fill` nos `column` deste bloco: sem ele o column encolhe até
-        // os filhos, que são todos `fill` (field, .env__add, .kv-list__row) —
-        // fill dentro de shrink dá largura zero e o bloco some, com a altura
-        // reservada (o buraco preto da aba Dados).
-        column(
-          spacing = 6,
-          width = fill,
-          if = @data_backup_ready
-        ) {
-          field(
-            :label = t("dados.s3_policy_title"),
-            label_class = u-label-cap
-          ) {
-            toggle(
-              ::checked = @data_backup_enabled,
-              on_toggle = field("data_backup_enabled"),
-              :label = t("dados.s3_policy_enable"),
-            )
-          }
-
-          column(
-            spacing = 6,
-            width = fill,
-            if = @data_backup_enabled
-          ) {
-            scroll(class = tabs__scroll, direction = horizontal) {
-              tabbar(
-                ::value = @data_backup_kind,
-                active = @data_backup_kind,
-                ::items = @docker_cleanup_kinds,
-                tab_class = tabs__tab,
-                tab_active_class = "tabs__tab tabs__tab--active",
-                padding = "9 16",
-                size = 14,
-                active_bold = false,
-              )
-            }
-
-            row(class = env__add, if = @data_backup_kind == "interval") {
-              text(t("dados.s3_policy_every"), class = u-muted)
-              spinbox(
-                field_class = field__spin,
-                form_control = data_backup_hours,
-                ::value = @data_backup_hours,
-                min = 1,
-                max = 168,
-                width = 90,
-                placeholder = 6,
-              )
-              text(t("dados.s3_policy_hours"), class = u-muted)
-            }
-
-            scroll(
-              class = tabs__scroll,
-              direction = horizontal,
-              if = @data_backup_kind == "weekly"
-            ) {
-              row(class = tabs__main) {
-                radiogroup(
-                  ::value = @data_backup_weekday,
-                  ::items = @weekdays,
-                  layout = row
-                )
-              }
-            }
-
-            row(
-              class = env__add,
-              if = @data_backup_kind != "interval"
-            ) {
-              text(t("dados.s3_policy_at_utc"), class = u-muted)
-              timeedit(::value = @data_backup_time)
-            }
-
-            row(class = env__add) {
-              text(t("dados.s3_policy_keep"), class = u-muted)
-              spinbox(
-                field_class = field__spin,
-                form_control = data_backup_keep,
-                ::value = @data_backup_keep,
-                min = 1,
-                max = 365,
-                width = 90,
-                placeholder = 7,
-              )
-            }
-
-            checkbox(
-              ::checked = @data_backup_stop,
-              on_toggle = field("data_backup_stop"),
-              :label = t("dados.s3_policy_stop"),
-            )
-
-            text(
-              t("dados.s3_policy_next", data_backup_next = data_backup_next),
-              if = @data_backup_next != "",
-              class = u-muted,
-            )
-          }
-
-          row(class = env__add) {
-            button(
-              t("dados.s3_policy_save"),
-              class = [btn, btn--primary],
-              on_click = service_backup_policy_save()
-            )
-          }
-        }
+        BackupPolicyForm(
+          if = @data_backup_ready,
+          session = @data_backup_session,
+          saved_enabled = @data_backup_enabled,
+          saved_kind = @data_backup_kind,
+          saved_hours = @data_backup_hours,
+          saved_time = @data_backup_time,
+          saved_weekday = @data_backup_weekday,
+          saved_keep = @data_backup_keep,
+          saved_stop = @data_backup_stop
+        )
 
         text(
           "@data_backup_run_label",

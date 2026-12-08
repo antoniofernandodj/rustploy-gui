@@ -195,20 +195,16 @@ function volumes_adopt(volume_name: string): ()
         string.format(i18n.tr("Adotar %s num serviço"), volume_name)
     ctx.volumes_adopt_service_options =
         json.array(application_service_options())
-    ctx.volumes_adopt_service = ""
-    ctx.volumes_adopt_target = ""
+    ctx.volumes_adopt_session = (tonumber(ctx.volumes_adopt_session) or 0) + 1
 end
 
 function volumes_adopt_cancel(): ()
     ctx.volumes_adopt_open = false
 end
 
-function volumes_adopt_confirm(): ()
+function M.adopt(service_id: string, typed_target: string): ()
     local api = State.api
-    local service_id = ctx.volumes_adopt_service or ""
-    local target = (tostring(ctx.volumes_adopt_target or "")):match(
-        "^%s*(.-)%s*$"
-    ) or ""
+    local target = typed_target:match("^%s*(.-)%s*$") or ""
     if not api or service_id == "" or target == "" then
         toast {
             message = i18n.tr("Escolha o serviço e o caminho no container."),

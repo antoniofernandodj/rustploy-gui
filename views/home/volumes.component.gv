@@ -3,6 +3,7 @@
 // dono, órfão e backup. Adotar num serviço Application e remover.
 component {
   resources {
+    link(rel = import, href = "adopt_volume.component.gv", as = AdoptVolumeForm)
     link(rel = import, href = "../components/stat_card.component.gv", as = StatCard)
     component(name = SemVolumesNaTela) {
       text(t("volumes.no_volumes"), class = u-muted)
@@ -40,41 +41,7 @@ component {
       )
     }
 
-    // Adotar: escolher o serviço (Application) e o caminho.
-    column(
-      if = @volumes_adopt_open,
-      class = route-editor,
-    ) {
-      text("@volumes_adopt_title", class = u-label-cap)
-      row(class = route-editor__row) {
-        select(
-          class = form-select,
-          ::options = @volumes_adopt_service_options,
-          ::value = @volumes_adopt_service,
-          :placeholder = t("volumes.service"),
-          label_field = label,
-          value_field = id,
-        )
-        input(
-          ::value = @volumes_adopt_target,
-          :placeholder = t("dados.path_in_the_container"),
-          class = form-input,
-        )
-      }
-      row(class = route-editor__row) {
-        text(t("volumes.adopt_hint"), class = [u-muted, u-fill])
-        button(
-          t("common.cancel"),
-          class = [btn, btn--ghost, btn--sm],
-          on_click = volumes_adopt_cancel()
-        )
-        button(
-          t("dados.mount"),
-          class = [btn, btn--primary, btn--sm],
-          on_click = volumes_adopt_confirm()
-        )
-      }
-    }
+    AdoptVolumeForm(if = @volumes_adopt_open, session = @volumes_adopt_session)
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = custom-routes) {

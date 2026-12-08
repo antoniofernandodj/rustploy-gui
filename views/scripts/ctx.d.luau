@@ -256,8 +256,6 @@ declare ctx: {
     update_progress_message: string,
     view: string,
     volumes_adopt_open: boolean,
-    volumes_adopt_service: string,
-    volumes_adopt_target: string,
     warm_targets_empty: boolean,
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
@@ -274,9 +272,14 @@ declare ctx: {
     running: boolean,
     saved_enabled: boolean,
     saved_env: string,
+    saved_hours: string,
+    saved_keep: string,
     saved_keep_last: string,
+    saved_kind: string,
     saved_limit: string,
+    saved_time: string,
     saved_timeout: string,
+    saved_weekday: string,
     scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
@@ -418,4 +421,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 406 chave(s) em 271 vista(s) pelo scanner da árvore.
+-- 409 chave(s) em 274 vista(s) pelo scanner da árvore.

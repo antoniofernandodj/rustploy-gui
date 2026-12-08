@@ -129,18 +129,7 @@ local function fill_form(policy: any): ()
     ctx.data_backup_hours = form.hours
     ctx.data_backup_time = form.time
     ctx.data_backup_weekday = form.weekday
-end
-
-local function policy_from_form(): any
-    return M.policy_from_values({
-        enabled = ctx.data_backup_enabled,
-        kind = ctx.data_backup_kind,
-        hours = ctx.data_backup_hours,
-        time = ctx.data_backup_time,
-        weekday = ctx.data_backup_weekday,
-        keep = ctx.data_backup_keep,
-        stop = ctx.data_backup_stop,
-    })
+    ctx.data_backup_session = (tonumber(ctx.data_backup_session) or 0) + 1
 end
 
 local function apply(list: any, fill: boolean): ()
@@ -224,7 +213,7 @@ function service_backup_now(): ()
     end
 end
 
-function service_backup_policy_save(): ()
+function M.save_policy(values: any): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     if not api or service_id == "" then
@@ -233,7 +222,7 @@ function service_backup_policy_save(): ()
     local ok, response = api:rpc_checked {
         ServiceBackupPolicySet = {
             service_id = service_id,
-            policy = policy_from_form(),
+            policy = M.policy_from_values(values),
         },
     }
     if ok and response.ServiceBackups ~= nil then

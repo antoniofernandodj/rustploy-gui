@@ -1830,18 +1830,18 @@ function M.data_load(): ()
     ctx.data_blocked = plan.blocked or ""
     ctx.data_notes_text = table.concat(plan.notes or {}, "\n")
     ctx.data_encrypt = plan.encrypt_default and true or false
+    ctx.data_export_session = (tonumber(ctx.data_export_session) or 0) + 1
     ctx.data_can_export = (plan.blocked == nil and #(plan.parts or {}) > 0)
             and true
         or false
 end
 
-function data_export(): ()
+function M.export_data(encrypt: boolean): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     if not api or service_id == "" then
         return
     end
-    local encrypt = Helpers.is_true(ctx.data_encrypt)
     -- `save_file` (SUSPENDE): o usuário escolhe onde gravar.
     local path = save_file {
         title = i18n.tr("Salvar pacote de dados"),

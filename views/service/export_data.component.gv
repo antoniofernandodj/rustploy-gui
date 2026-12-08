@@ -1,0 +1,35 @@
+// Exportar os dados do serviço, cifrados ou não.
+component {
+  props {
+    prop(name = session)
+    prop(name = encrypt_default)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = { encrypt = false },
+        reset_on = { "session" },
+        init = function(vm)
+            vm.encrypt = tostring(vm.props.encrypt_default) == "true"
+        end,
+        commands = {
+            export = function(vm)
+                require("../scripts/handlers/services").export_data(vm.encrypt)
+            end,
+        },
+    }
+  }
+
+  column(width = fill, spacing = 6) {
+    checkbox(::checked = @encrypt, :label = t("dados.encrypt"))
+
+    row(class = env__add) {
+      button(
+        t("dados.export"),
+        class = [btn, btn--primary],
+        on_click = export()
+      )
+    }
+  }
+}

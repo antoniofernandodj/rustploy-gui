@@ -109,9 +109,24 @@ function test_service_backup__formulario_da_politica_ida_e_volta()
     assert_eq(vazio.stop, true)
 end
 
---- sem sessão, salvar a política não faz nada
-function test_service_backup__salvar_politica_sem_conexao_e_inerte()
-    local tela = nova({ selected_service = "svc_1" })
-    tela:call("service_backup_policy_save")
-    assert_eq(#tela:toasts(), 0)
+local function formulario()
+    return viewmodel_test("views/service/backup_policy.component.gv", {
+        session = 1,
+        saved_enabled = true,
+        saved_kind = "weekly",
+        saved_hours = "6",
+        saved_time = "04:30",
+        saved_weekday = "2",
+        saved_keep = "5",
+        saved_stop = false,
+    })
+end
+
+--- o formulário parte da política gravada
+function test_service_backup__formulario_parte_do_salvo()
+    local vm = formulario()
+    assert_eq(vm:get("enabled"), true)
+    assert_eq(vm:get("kind"), "weekly")
+    assert_eq(vm:get("keep"), "5")
+    assert_eq(vm:get("stop"), false)
 end
