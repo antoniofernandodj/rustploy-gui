@@ -126,6 +126,6 @@ component {
       }
     }
 
-    text("@key_failure", class = u-error, if = @key_failure != "")
+    text(t("common.enter_the_key"), class = u-error, if = @key_failure != "")
   }
 }
