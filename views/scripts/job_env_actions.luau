@@ -7,12 +7,6 @@
 
 local Core = require("job_env_core")
 
-function job_env_show_validation_errors(_erros_json: string?): ()
-    Core.show_validation_errors()
-end
-function job_env_add(): ()
-    Core.add()
-end
 function job_env_delete(key: string): ()
     Core.delete(key)
 end
@@ -29,9 +23,6 @@ function job_env_reorder(reorder_json: string?): ()
     Core.reorder(reorder_json)
 end
 -- Linha editável no lugar (o sufixo da ação é a chave gravada da variável).
-function job_env_new_use_secret(value: any): ()
-    Core.new_use_secret(value)
-end
 -- Substituídos pela linha editável (2026-11-16):
 -- function job_env_edit_key(key: string): ()
 --     Core.edit_key(key)
@@ -59,12 +50,6 @@ function job_env_to_project(key: string): ()
 end
 function job_secret_to_project(name: string): ()
     Core.secret_to_project(name)
-end
-function job_secret_add_show_validation_errors(_erros_json: string?): ()
-    Core.secret_add_show_validation_errors()
-end
-function job_secret_add(): ()
-    Core.secret_add()
 end
 function job_secret_delete(name: string): ()
     Core.secret_delete(name)

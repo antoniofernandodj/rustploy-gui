@@ -445,36 +445,27 @@ local function reorder_project_env(
     return new_vars, new_comments
 end
 
--- on_validation_error do form(name = project_env_add) — a chave é
--- `rules="required"`; o motor publica {error_project_env_new_key} e acende o
--- :invalid. Aqui é só o aviso.
-function project_env_show_validation_errors(_erros_json: string?): ()
-    toast { message = i18n.tr("Informe a chave (KEY)"), kind = "warning" }
-end
-
-function project_env_add(): ()
-    -- rules="required" no form(...) garante a chave preenchida aqui.
-    local key = Helpers.trim(ctx.project_env_new_key)
-    local raw_value = ctx.project_env_new_value or ""
+local function add_env(
+    key: string,
+    raw_value: string,
+    from_secret: boolean
+): boolean
     -- Duas formas de virar referência de secret (a que o daemon decifra no
     -- deploy, deploy/env_resolve.rs):
-    --   • toggle "usar secret" ligado (ver handlers/secrets.luau) — o campo
+    --   • "usar secret" marcado (components/add_env_form) — o campo
     --     valor carrega o NOME puro do secret, não o conteúdo;
     --   • `<secret:NOME>`/`secret:NOME` digitado no valor, como no editor
     --     .env.
     if not Helpers.confirm_env_key(key, ctx.project_env) then
-        return
+        return false
     end
     local secret_name: string? = Helpers.parse_secret_ref(raw_value)
-    if
-        Helpers.is_true(ctx.project_env_new_is_secret)
-        and secret_name == nil
-    then
+    if from_secret and secret_name == nil then
         -- Modo secret: o valor JÁ é o nome (o chip preenche assim).
         local name = Helpers.trim(raw_value)
         if name == "" then
-            ctx.error_project_env_new_key = i18n.tr("escolha um secret")
-            return
+            toast { message = i18n.tr("escolha um secret"), kind = "warning" }
+            return false
         end
         secret_name = name
     end
@@ -490,9 +481,7 @@ function project_env_add(): ()
         table.insert(kept, { key = key, value = value })
         project_env_record.env_vars = kept
     end)
-    ctx.project_env_new_key = ""
-    ctx.project_env_new_value = ""
-    ctx.project_env_new_is_secret = false
+    return true
 end
 
 function project_env_delete(key: string): ()
@@ -777,4 +766,4 @@ end
 
 -- Para os outros handlers abrirem um projeto pelo mesmo caminho do clique
 -- (handlers/environments.luau).
-return { open_project = open_project }
+return { open_project = open_project, add_env = add_env }

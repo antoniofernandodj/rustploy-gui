@@ -649,8 +649,9 @@ end
 --- variáveis em modo secret, e sem nenhum secret cadastrado
 function test_projeto_env_em_modo_secret_e_sem_secrets()
     local tela = projeto()
-    seta(tela, { project_tab = "env", project_env_new_is_secret = true })
+    seta(tela, { project_tab = "env" })
     rende(tela)
+    tela:vm("AddEnvForm"):set("from_secret", true)
     seta(tela, { project_secrets_count = 0, project_secrets = json.array({}) })
     for _, aba in { "env", "secrets" } do
         tela:set("project_tab", aba)

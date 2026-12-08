@@ -7,6 +7,7 @@
 // 0.1.96). Ver docs/plano-abas-variaveis-secrets-vazias.md no agregador.
 component {
   resources {
+    link(rel = import, href = "../components/add_env_form.component.gv", as = AddEnvForm)
     link(rel = import, href = "../components/env_row.component.gv", as = EnvRow)
     component(name = SemVariaveis) {
       text(t("common.no_variables"), class = u-muted)
@@ -60,69 +61,8 @@ component {
         )
       }
 
-      form(
-        error_prefix = error_,
-        name = project_env_add,
-        on_submit = project_env_add(),
-        on_validation_error = project_env_show_validation_errors(),
-        class = [form, form--gap-8],
-      ) {
-        // "usar secret": a lista de secrets do projeto toma o lugar do campo do
-        // valor.
-        row(class = env__add) {
-          input(
-            class = env__input,
-            form_control = project_env_new_key,
-            rules = required,
-            :msg = t("common.enter_the_key"),
-            :placeholder = t("common.key"),
-          )
+      AddEnvForm(scope = "project", owner = @selected_project_id)
 
-          if @project_env_new_is_secret {
-            select(
-              class = form-select,
-              ::options = @project_env_secret_options,
-              ::value = @project_env_new_value,
-              label_field = label,
-              value_field = name,
-              :placeholder = t("environment.pick_secret"),
-            )
-          } else {
-            input(
-              class = env__input,
-              form_control = project_env_new_value,
-              :placeholder = t("common.value"),
-            )
-          }
-
-          checkbox(
-            class = env__use-secret,
-            ::checked = @project_env_new_is_secret,
-            on_toggle = project_env_new_use_secret(),
-            :label = t("environment.use_secret"),
-          )
-
-          button(
-            t("common.add"),
-            type = submit,
-            class = [btn, btn--primary]
-          )
-        }
-
-        if @project_env_new_is_secret {
-          text(
-            t("project_env.no_secret_registered_create_one"),
-            if = @project_secrets is empty,
-            class = u-muted,
-          )
-        }
-      }
-
-      text(
-        "@error_project_env_new_key",
-        class = u-error,
-        if = @error_project_env_new_key != "",
-      )
 
       column(class = env--flow) {
         column(class = kv-list) {

@@ -1,6 +1,8 @@
 // Environment
 component {
   resources {
+    link(rel = import, href = "../components/add_env_form.component.gv", as = AddEnvForm)
+    link(rel = import, href = "../components/add_secret_form.component.gv", as = AddSecretForm)
     link(rel = import, href = "../components/env_row.component.gv", as = EnvRow)
     component(name = SemVariaveisDoServico) {
       text(t("common.no_variables"), class = u-muted)
@@ -39,68 +41,13 @@ component {
       }
     }
 
-    form(
-      error_prefix = error_,
-      name = env_add,
-      on_submit = env_add(),
-      on_validation_error = env_show_validation_errors(),
-      class = [form, form--gap-8],
-    ) {
-      row(class = env__add) {
-        input(
-          class = env__input,
-          form_control = env_new_key,
-          rules = required,
-          :msg = t("common.enter_the_key"),
-          :placeholder = t("common.key"),
-        )
-      }
-
-      // "usar secret": a lista (secrets do serviço e do projeto) toma o lugar
-      // do campo do valor.
-      row(class = env__add) {
-        if @env_new_is_secret {
-          select(
-            class = form-select,
-            ::options = @service_env_secret_options,
-            ::value = @env_new_value,
-            label_field = label,
-            value_field = name,
-            :placeholder = t("environment.pick_secret"),
-          )
-        } else {
-          input(
-            class = env__input,
-            form_control = env_new_value,
-            :placeholder = t("common.value"),
-          )
-        }
-
-        checkbox(
-          class = env__use-secret,
-          ::checked = @env_new_is_secret,
-          on_toggle = env_new_use_secret(),
-          :label = t("environment.use_secret"),
-        )
-
-        button(
-          t("common.add"),
-          type = submit,
-          class = [btn, btn--primary]
-        )
-      }
-    }
+    AddEnvForm(scope = "service", owner = @selected_service)
 
     text(
       t("environment.for_a_sensitive_value_use_a"),
       class = [u-muted, u-fill],
     )
 
-    text(
-      "@error_env_new_key",
-      if = @error_env_new_key != "",
-      class = u-error,
-    )
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = kv-list) {
@@ -213,39 +160,7 @@ component {
           class = [u-muted, u-fill],
         )
 
-        form(
-          error_prefix = error_,
-          name = service_secret_add,
-          on_submit = service_secret_add(),
-          on_validation_error = service_secret_add_show_validation_errors(),
-          class = [form, form--gap-8],
-        ) {
-          row(class = env__add) {
-            input(
-              class = env__input,
-              form_control = service_secret_new_name,
-              rules = required,
-              :msg = t("common.enter_a_name"),
-              :placeholder = t("common.name"),
-            )
-          }
-
-          row(class = env__add) {
-            input(
-              class = env__input,
-              form_control = service_secret_new_value,
-              rules = required,
-              :msg = t("project_secrets.enter_a_value"),
-              :placeholder = t("project_secrets.value_encrypted_on_save"),
-            )
-
-            button(
-              t("project_secrets.save_secret"),
-              type = submit,
-              class = [btn, btn--primary]
-            )
-          }
-        }
+        AddSecretForm(scope = "service", owner = @selected_service)
 
         each @service_secrets as s (key = name, fallback = SemSecretsDoServico) {
           row(class = kv-list__row) {

@@ -4,6 +4,8 @@
 // scripts/job_env_core.luau.
 component {
   resources {
+    link(rel = import, href = "add_env_form.component.gv", as = AddEnvForm)
+    link(rel = import, href = "add_secret_form.component.gv", as = AddSecretForm)
     link(rel = import, href = "env_row.component.gv", as = EnvRow)
     component(name = SemVariaveisDoJob) {
       text(t("common.no_variables"), class = u-muted)
@@ -36,70 +38,13 @@ component {
       }
     }
 
-    form(
-      error_prefix = error_,
-      name = job_env_add,
-      on_submit = job_env_add(),
-      on_validation_error = job_env_show_validation_errors(),
-      class = [form, form--gap-8],
-    ) {
-      row(class = env__add) {
-        input(
-          class = env__input,
-          form_control = job_env_new_key,
-          rules = required,
-          :msg = t("common.enter_the_key"),
-          :placeholder = t("common.key"),
-        )
-      }
-
-      // "usar secret": a lista dos secrets que o job pode usar toma o lugar do
-      // campo do valor.
-      row(class = env__add) {
-        if @job_env_new_is_secret {
-          select(
-            class = form-select,
-            ::options = @job_env_secret_options,
-            ::value = @job_env_new_value,
-            label_field = label,
-            value_field = name,
-            :placeholder = t("environment.pick_secret"),
-          )
-        } else {
-          input(
-            class = env__input,
-            form_control = job_env_new_value,
-            :placeholder = t("common.value"),
-          )
-        }
-
-        checkbox(
-          class = env__use-secret,
-          ::checked = @job_env_new_is_secret,
-          on_toggle = job_env_new_use_secret(),
-          :label = t("environment.use_secret"),
-        )
-      }
-
-      row(class = env__add) {
-        button(
-          t("common.add"),
-          type = submit,
-          class = [btn, btn--primary]
-        )
-      }
-    }
+    AddEnvForm(scope = "job", owner = @selected_job)
 
     text(
       t("job_env.hint"),
       class = [u-muted, u-fill],
     )
 
-    text(
-      "@error_job_env_new_key",
-      if = @error_job_env_new_key != "",
-      class = u-error,
-    )
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = kv-list) {
@@ -212,39 +157,7 @@ component {
           class = [u-muted, u-fill],
         )
 
-        form(
-          error_prefix = error_,
-          name = job_secret_add,
-          on_submit = job_secret_add(),
-          on_validation_error = job_secret_add_show_validation_errors(),
-          class = [form, form--gap-8],
-        ) {
-          row(class = env__add) {
-            input(
-              class = env__input,
-              form_control = job_secret_new_name,
-              rules = required,
-              :msg = t("common.enter_a_name"),
-              :placeholder = t("common.name"),
-            )
-          }
-
-          row(class = env__add) {
-            input(
-              class = env__input,
-              form_control = job_secret_new_value,
-              rules = required,
-              :msg = t("project_secrets.enter_a_value"),
-              :placeholder = t("project_secrets.value_encrypted_on_save"),
-            )
-
-            button(
-              t("project_secrets.save_secret"),
-              type = submit,
-              class = [btn, btn--primary]
-            )
-          }
-        }
+        AddSecretForm(scope = "job", owner = @selected_job)
 
         each @job_secrets as s (key = name, fallback = SemSecretsDoJob) {
           row(class = kv-list__row) {

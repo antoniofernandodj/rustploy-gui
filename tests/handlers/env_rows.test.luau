@@ -301,20 +301,16 @@ function test_env_rows__job_ok_grava_com_job_id()
     assert_eq(tela:get("secret"), "S")
 end
 
---- form de adicionar do job: "usar secret" grava a referência ao secret
+--- adicionar no job: "usar secret" grava a referência ao secret
 --- escolhido
 function test_env_rows__job_adicionar_com_secret()
     local tela = nova()
     job(tela)
-    tela:call("job_env_new_use_secret", "true")
-    tela:set("job_env_new_key", "B")
-    tela:set("job_env_new_value", "P")
-    tela:call("job_env_add")
+    tela:eval([[require("job_env_core").add_env("B", "P", true)]])
     tela:eval([[
         local vars = require("state").ultimo_JobUpdate.env_vars
         local last = vars[#vars]
         ctx.ultima = last.key .. "=" .. tostring(last.value.Secret)
     ]])
     assert_eq(tela:get("ultima"), "B=P")
-    assert_eq(tela:get("job_env_new_is_secret"), "false")
 end

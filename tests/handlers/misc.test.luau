@@ -52,67 +52,17 @@ function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca()
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
 end
 
---- secret_use arma o form em modo secret com o nome escolhido
-function test_secrets__secret_use_arma_o_form_em_modo_secret_com_o_nome()
-    local tela = nova()
-    tela:call("secret_use", "DB_PASS")
-    assert_eq(tela:get("project_env_new_is_secret"), "true")
-    assert_eq(tela:get("project_env_new_value"), "DB_PASS")
-    assert_eq(tela:get("project_env_new_key"), "DB_PASS")
-end
-
---- secret_use não pisa numa chave que o usuário já digitou
-function test_secrets__secret_use_nao_pisa_numa_chave_que_o_usuario_ja()
-    local tela = nova({ project_env_new_key = "MINHA_CHAVE" })
-    tela:call("secret_use", "DB_PASS")
-    assert_eq(tela:get("project_env_new_key"), "MINHA_CHAVE")
-    assert_eq(tela:get("project_env_new_value"), "DB_PASS")
-end
-
---- secret_use trata chave só de espaços como vazia
-function test_secrets__secret_use_trata_chave_so_de_espacos_como_vazia()
-    local tela = nova({ project_env_new_key = "   " })
-    tela:call("secret_use", "X")
-    assert_eq(tela:get("project_env_new_key"), "X")
-end
-
---- o interruptor de secret alterna e limpa o valor digitado
-function test_secrets__o_interruptor_de_secret_alterna_e_limpa_o_valor()
-    local tela = nova({ project_env_new_value = "abc" })
-    tela:call("project_env_secret_toggle")
-    assert_eq(tela:get("project_env_new_is_secret"), "true")
-    assert_eq(tela:get("project_env_new_value"), "")
-    tela:set("project_env_new_value", "def")
-    tela:call("project_env_secret_toggle")
-    assert_eq(tela:get("project_env_new_is_secret"), "false")
-    assert_eq(tela:get("project_env_new_value"), "")
-end
-
---- a falha de validação só avisa
-function test_secrets__a_falha_de_validacao_so_avisa()
-    local tela = nova()
-    tela:call("secret_add_show_validation_errors", "[]")
-    local avisos = tela:toasts()
-    assert_eq(#avisos, 1)
-    assert_eq(avisos[1].kind, "warning")
-end
-
 --- adicionar sem projeto ou sem conexão não faz nada
 function test_secrets__adicionar_sem_projeto_ou_sem_conexao_nao_faz_nada()
-    local tela =
-        nova({ project_secret_new_name = "A", project_secret_new_value = "1" })
-    tela:call("secret_add")
-    assert_eq(#tela:toasts(), 0)
-    assert_eq(tela:get("project_secret_new_name"), "A")
-
-    local com_projeto = nova({
-        selected_project_id = "p1",
-        project_secret_new_name = "A",
-        project_secret_new_value = "1",
-    })
-    com_projeto:call("secret_add")
-    assert_eq(#com_projeto:toasts(), 0)
-    assert_eq(com_projeto:get("project_secret_new_name"), "A")
+    for _, inicial in { {}, { selected_project_id = "p1" } } do
+        local tela = nova(inicial)
+        tela:eval([[
+            ctx.gravou =
+                tostring(require("handlers/secrets").add_secret("A", "1"))
+        ]])
+        assert_eq(tela:get("gravou"), "false")
+        assert_eq(#tela:toasts(), 0)
+    end
 end
 
 --- apagar sem projeto ou com nome vazio não pergunta nem faz nada

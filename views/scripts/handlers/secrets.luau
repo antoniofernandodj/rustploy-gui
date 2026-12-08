@@ -30,46 +30,31 @@ local function known_names(): { [string]: boolean }
     return names_set
 end
 
--- on_validation_error do form(name = secret_add) — NOME e valor são
--- `rules="required"` no form(...); o motor publica
--- {error_project_secret_new_name} / {error_project_secret_new_value} e acende
--- o :invalid. Aqui é só o aviso.
-function secret_add_show_validation_errors(_erros_json: string?): ()
-    toast {
-        message = i18n.tr("Preencha nome e valor do secret"),
-        kind = "warning",
-    }
-end
+local M = {}
 
-function secret_add(): ()
+function M.add_secret(name: string, value: string): boolean
     local project_id = ctx.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
-        return
+        return false
     end
-    -- rules="required" no form(...) garante nome e valor preenchidos aqui.
-    local name = Helpers.trim(ctx.project_secret_new_name)
-    local value = ctx.project_secret_new_value or ""
     local replacing = known_names()[name] == true
     local secret_set_ok, secret_set_response = api:rpc_checked {
         SecretSet = { project_id = project_id, name = name, value = value },
     }
-    if secret_set_ok then
-        ctx.project_secret_new_name = ""
-        ctx.project_secret_new_value = ""
-        local message = i18n.tr('Secret "') .. name .. i18n.tr('" criado')
-        if replacing then
-            message = i18n.tr('Secret "')
-                .. name
-                .. i18n.tr(
-                    '" substituído — o novo valor vale no próximo deploy'
-                )
-        end
-        toast { message = message, kind = "success" }
-        Stream.refresh_now()
-    else
+    if not secret_set_ok then
         toast { message = tostring(secret_set_response), kind = "error" }
+        return false
     end
+    local message = i18n.tr('Secret "') .. name .. i18n.tr('" criado')
+    if replacing then
+        message = i18n.tr('Secret "')
+            .. name
+            .. i18n.tr('" substituído — o novo valor vale no próximo deploy')
+    end
+    toast { message = message, kind = "success" }
+    Stream.refresh_now()
+    return true
 end
 
 function secret_delete(name: string): ()
@@ -107,37 +92,6 @@ function secret_delete(name: string): ()
     else
         toast { message = tostring(secret_delete_response), kind = "error" }
     end
-end
-
--- Chip "usar secret" (aba Variáveis): arma o form de adicionar var em modo
--- secret com o nome escolhido. Quem grava é project_env_add
--- (handlers/projects.luau), que nesse modo monta { Secret = nome } em vez de {
--- Plain = valor }.
-function secret_use(name: string): ()
-    ctx.project_env_new_is_secret = true
-    ctx.project_env_new_value = name
-    if Helpers.trim(ctx.project_env_new_key) == "" then
-        ctx.project_env_new_key = name
-    end
-end
-
-function project_env_secret_toggle(): ()
-    local on = Helpers.is_true(ctx.project_env_new_is_secret)
-    ctx.project_env_new_is_secret = not on
-    ctx.project_env_new_value = ""
-end
-
--- Checkbox "usar secret" do form de adicionar (projeto e serviço):
--- liga/desliga o modo e limpa o valor — num modo ele é o texto digitado, no
--- outro o NOME do secret escolhido na lista.
-function project_env_new_use_secret(value: any): ()
-    ctx.project_env_new_is_secret = Helpers.is_true(value) and true or false
-    ctx.project_env_new_value = ""
-end
-
-function env_new_use_secret(value: any): ()
-    ctx.env_new_is_secret = Helpers.is_true(value) and true or false
-    ctx.env_new_value = ""
 end
 
 -- ── Movimentos (SecretMove) a partir do PROJETO ─────────────────────────────
@@ -491,3 +445,5 @@ function secret_hide(name: string): ()
     State.revealed_secrets["project:" .. name] = nil
     Stream.refresh_now()
 end
+
+return M

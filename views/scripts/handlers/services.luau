@@ -1848,16 +1848,7 @@ local function reorder_env(
     return new_vars, new_comments
 end
 
--- on_validation_error do form(name = env_add) — a chave é `rules="required"`;
--- o motor publica {error_env_new_key} e acende o :invalid. Aqui é só o aviso.
-function env_show_validation_errors(_erros_json: string?): ()
-    toast { message = i18n.tr("Informe a chave (KEY)"), kind = "warning" }
-end
-
-function env_add(): ()
-    -- rules="required" no form(...) garante a chave preenchida aqui.
-    local key = Helpers.trim(ctx.env_new_key)
-    local raw_value = ctx.env_new_value or ""
+function M.add_env(key: string, raw_value: string, from_secret: boolean): boolean
     -- `<secret:NOME>`/`secret:NOME` digitado no campo valor vira referência de
     -- secret, como no editor .env (parse_dotenv) — é o caminho para valores
     -- sensíveis aqui, já que a aba do serviço não tem o toggle "usar secret"
@@ -1865,18 +1856,18 @@ function env_add(): ()
     local secret = Helpers.parse_secret_ref(raw_value)
     -- Checkbox "usar secret" ligado: o valor é o NOME escolhido na lista de
     -- secrets.
-    if Helpers.is_true(ctx.env_new_is_secret) and secret == nil then
+    if from_secret and secret == nil then
         local name = Helpers.trim(raw_value)
         if name == "" then
             toast { message = i18n.tr("escolha um secret"), kind = "warning" }
-            return
+            return false
         end
         secret = name
     end
     if not Helpers.confirm_env_key(key, ctx.service_env) then
-        return
+        return false
     end
-    with_spec(function(spec: any): ()
+    return with_spec(function(spec: any): ()
         local kept = json.array {}
         for _, env_var in ipairs(spec.env_vars or {}) do
             if env_var.key ~= key then
@@ -1887,31 +1878,17 @@ function env_add(): ()
         table.insert(kept, { key = key, value = value })
         spec.env_vars = kept
     end)
-    ctx.env_new_key = ""
-    ctx.env_new_value = ""
-    ctx.env_new_is_secret = false
-end
-
--- on_validation_error do form(name = service_secret_add) — nome e valor são
--- `rules="required"`.
-function service_secret_add_show_validation_errors(_erros_json: string?): ()
-    toast {
-        message = i18n.tr("Preencha nome e valor do secret"),
-        kind = "warning",
-    }
 end
 
 -- Cria (ou sobrescreve) um secret do SERVIÇO aberto. Write-only como o do
 -- projeto: o daemon só devolve os nomes. O novo valor vale no próximo deploy.
-function service_secret_add(): ()
+function M.add_secret(name: string, value: string): boolean
     local service_id = ctx.selected_service or ""
     local project_id = ctx.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or not api then
-        return
+        return false
     end
-    local name = Helpers.trim(ctx.service_secret_new_name)
-    local value = ctx.service_secret_new_value or ""
     local secret_set_ok, secret_set_response = api:rpc_checked {
         SecretSet = {
             project_id = project_id,
@@ -1921,8 +1898,6 @@ function service_secret_add(): ()
         },
     }
     if secret_set_ok then
-        ctx.service_secret_new_name = ""
-        ctx.service_secret_new_value = ""
         toast {
             message = i18n.tr('Secret "') .. name .. i18n.tr(
                 '" salvo — vale no próximo deploy'
@@ -1933,6 +1908,7 @@ function service_secret_add(): ()
     else
         toast { message = tostring(secret_set_response), kind = "error" }
     end
+    return secret_set_ok
 end
 
 function service_secret_delete(name: string): ()

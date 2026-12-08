@@ -72,11 +72,6 @@ function Core.reset_forms(): ()
     ctx.job_env_text_open = false
     ctx.job_env_edit_id = ""
     ctx.job_env_edit_draft = ""
-    ctx.job_env_new_key = ""
-    ctx.job_env_new_value = ""
-    ctx.job_env_new_is_secret = false
-    ctx.job_secret_new_name = ""
-    ctx.job_secret_new_value = ""
 end
 
 -- Os nomes dos secrets de um escopo (do projeto, ou do serviço com
@@ -207,27 +202,25 @@ end
 
 -- ── Variáveis ───────────────────────────────────────────────────────────────
 
-function Core.show_validation_errors(): ()
-    toast { message = i18n.tr("Informe a chave (KEY)"), kind = "warning" }
-end
-
-function Core.add(): ()
+function Core.add_env(
+    key: string,
+    raw_value: string,
+    from_secret: boolean
+): boolean
     local job = raw
     if not job then
-        return
+        return false
     end
-    local key = Helpers.trim(ctx.job_env_new_key)
-    local raw_value = ctx.job_env_new_value or ""
     local secret = Helpers.parse_secret_ref(raw_value)
-    if Helpers.is_true(ctx.job_env_new_is_secret) then
+    if from_secret then
         secret = Helpers.trim(raw_value)
         if secret == "" then
             toast { message = i18n.tr("escolha um secret"), kind = "warning" }
-            return
+            return false
         end
     end
     if not Helpers.confirm_env_key(key, ctx.job_env) then
-        return
+        return false
     end
     local kept = json.array {}
     for _, env_var in ipairs(job.env_vars or {}) do
@@ -239,25 +232,11 @@ function Core.add(): ()
         key = key,
         value = secret and { Secret = secret } or { Plain = raw_value },
     })
-    if
-        save_env(
-            kept,
-            job.env_comments or json.array {},
-            i18n.tr("Variável salva")
-        )
-    then
-        ctx.job_env_new_key = ""
-        ctx.job_env_new_value = ""
-        ctx.job_env_new_is_secret = false
-    end
-end
-
--- Checkbox "usar secret" do form de adicionar: liga/desliga o modo e limpa o
--- valor — num modo ele é o texto digitado, no outro o NOME do secret escolhido
--- na lista.
-function Core.new_use_secret(value: any): ()
-    ctx.job_env_new_is_secret = Helpers.is_true(value) and true or false
-    ctx.job_env_new_value = ""
+    return save_env(
+        kept,
+        job.env_comments or json.array {},
+        i18n.tr("Variável salva")
+    )
 end
 
 function Core.delete(key: string): ()
@@ -669,29 +648,19 @@ end
 
 -- ── Secrets do job ──────────────────────────────────────────────────────────
 
-function Core.secret_add_show_validation_errors(): ()
-    toast {
-        message = i18n.tr("Preencha nome e valor do secret"),
-        kind = "warning",
-    }
-end
-
-function Core.secret_add(): ()
+function Core.add_secret(name: string, value: string): boolean
     if not api or job_id == "" then
-        return
+        return false
     end
-    local name = Helpers.trim(ctx.job_secret_new_name)
     local secret_set_ok, secret_set_response = api:rpc_checked {
         SecretSet = {
             project_id = project_id,
             job_id = job_id,
             name = name,
-            value = ctx.job_secret_new_value or "",
+            value = value,
         },
     }
     if secret_set_ok then
-        ctx.job_secret_new_name = ""
-        ctx.job_secret_new_value = ""
         toast {
             message = i18n.tr('Secret "')
                 .. name
@@ -702,6 +671,7 @@ function Core.secret_add(): ()
     else
         toast { message = tostring(secret_set_response), kind = "error" }
     end
+    return secret_set_ok
 end
 
 function Core.secret_delete(name: string): ()
