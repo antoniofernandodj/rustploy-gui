@@ -109,7 +109,7 @@ end
 function M.service_warm_choice(
     response: any,
     service_id: string
-): { [string]: string }
+): { [string]: any }
     local target = nil
     for _, candidate in ipairs(response and response.targets or {}) do
         if candidate.id == service_id then

@@ -55,7 +55,7 @@ component {
                   :label = t("common.git"),
                   current = @provider_tab,
                   target = git,
-                  action = select_provider_tab:git,
+                  action = select_provider_tab("git"),
                 )
 
                 if @gitea_providers is not empty {
@@ -63,7 +63,7 @@ component {
                     :label = t("general.gitea_github"),
                     current = @provider_tab,
                     target = gitea,
-                    action = select_provider_tab:gitea,
+                    action = select_provider_tab("gitea"),
                   )
                 }
 
@@ -71,14 +71,14 @@ component {
                   :label = t("general.registry"),
                   current = @provider_tab,
                   target = registry,
-                  action = select_provider_tab:registry,
+                  action = select_provider_tab("registry"),
                 )
 
                 TabButton(
                   :label = t("general.zip"),
                   current = @provider_tab,
                   target = zip,
-                  action = select_provider_tab:zip,
+                  action = select_provider_tab("zip"),
                 )
               }
             }

@@ -149,56 +149,56 @@ component {
         :label = t("common.running"),
         icon = "●",
         target = running,
-        action = nav_running,
+        action = nav_running(),
       )
 
       NavItem(
         :label = t("common.deployments"),
         icon = "▶",
         target = deployments,
-        action = nav_deployments,
+        action = nav_deployments(),
       )
 
       NavItem(
         :label = t("common.deploy_engine"),
         icon = "⚡",
         target = deploy_engine,
-        action = nav_deploy_engine,
+        action = nav_deploy_engine(),
       )
 
       NavItem(
         :label = t("common.monitoring"),
         icon = "◔",
         target = monitoring,
-        action = nav_monitoring,
+        action = nav_monitoring(),
       )
 
       NavItem(
         :label = t("common.jobs"),
         icon = "◫",
         target = schedules,
-        action = nav_schedules,
+        action = nav_schedules(),
       )
 
       NavItem(
         :label = t("common.ingress"),
         icon = "↦",
         target = ingress,
-        action = nav_ingress,
+        action = nav_ingress(),
       )
 
       NavItem(
         :label = t("common.runtime"),
         icon = "◉",
         target = docker,
-        action = nav_docker
+        action = nav_docker()
       )
 
       NavItem(
         :label = t("shell.volumes"),
         icon = "▤",
         target = volumes,
-        action = nav_volumes,
+        action = nav_volumes(),
       )
       text(t("shell.management"), class = sidebar__section)
 
@@ -208,28 +208,28 @@ component {
           :label = t("shell.projects", projects_count = projects_count),
           icon = "◧",
           target = "projects project_services",
-          action = nav_projects,
+          action = nav_projects(),
         )
 
         NavItem(
           label = "Infra",
           icon = "◈",
           target = "infra service",
-          action = nav_infra,
+          action = nav_infra(),
         )
       } else {
         NavItem(
           :label = t("shell.projects", projects_count = projects_count),
           icon = "◧",
           target = "projects project_services service",
-          action = nav_projects,
+          action = nav_projects(),
         )
 
         NavItem(
           label = "Infra",
           icon = "◈",
           target = "infra",
-          action = nav_infra,
+          action = nav_infra(),
         )
       }
 
@@ -240,7 +240,7 @@ component {
         :label = t("common.settings"),
         icon = "⌥",
         target = settings,
-        action = nav_settings,
+        action = nav_settings(),
         badge = @update_is_available,
       )
 
@@ -248,7 +248,7 @@ component {
         :label = t("common.support"),
         icon = "◊",
         target = support,
-        action = nav_support,
+        action = nav_support(),
       )
     }
 

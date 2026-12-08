@@ -67,35 +67,35 @@ component {
         :label = t("docker.containers"),
         current = @docker_tab,
         target = containers,
-        action = docker_tab:containers,
+        action = docker_tab("containers"),
       )
 
       TabButton(
         :label = t("docker.images_2"),
         current = @docker_tab,
         target = images,
-        action = docker_tab:images,
+        action = docker_tab("images"),
       )
 
       TabButton(
         :label = t("docker.volumes_2"),
         current = @docker_tab,
         target = volumes,
-        action = docker_tab:volumes,
+        action = docker_tab("volumes"),
       )
 
       TabButton(
         :label = t("docker.networks_2"),
         current = @docker_tab,
         target = networks,
-        action = docker_tab:networks,
+        action = docker_tab("networks"),
       )
 
       TabButton(
         :label = t("docker.registry"),
         current = @docker_tab,
         target = registry,
-        action = docker_tab:registry,
+        action = docker_tab("registry"),
       )
     }
   }

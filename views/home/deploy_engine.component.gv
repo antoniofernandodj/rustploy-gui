@@ -67,21 +67,21 @@ component {
         :label = t("deploy_engine.queue", deploy_engine_queued_count = deploy_engine_queued_count),
         current = @deploy_engine_tab,
         target = fila,
-        action = deploy_engine_tab:fila,
+        action = deploy_engine_tab("fila"),
       )
 
       TabButton(
         :label = t("deploy_engine.running", deploy_engine_active_count = deploy_engine_active_count),
         current = @deploy_engine_tab,
         target = executando,
-        action = deploy_engine_tab:executando,
+        action = deploy_engine_tab("executando"),
       )
 
       TabButton(
         :label = t("deploy_engine.history_24h", deploy_engine_recent_count = deploy_engine_recent_count),
         current = @deploy_engine_tab,
         target = historico,
-        action = deploy_engine_tab:historico,
+        action = deploy_engine_tab("historico"),
       )
     }
   }

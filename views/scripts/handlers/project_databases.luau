@@ -7,7 +7,6 @@
 -- Ver docs/plano-banco-compartilhado-na-tela-do-projeto.md no agregador.
 
 local State = require("../state")
-local Helpers = require("../helpers")
 local format = require("../format")
 
 local M = {}

@@ -53,10 +53,10 @@ end
 local function refresh_flags(): ()
     local configured = ctx.recovery_key_configured == true
     local generated = ctx.recovery_key_generated == true
-    ctx.recovery_key_missing = tostring(not configured)
+    ctx.recovery_key_missing = not configured
     -- aviso de "trocar" só enquanto a privada NÃO está na tela (depois de
     -- gerar, o aviso de única cópia o substitui)
-    ctx.recovery_key_warn = tostring(configured and not generated)
+    ctx.recovery_key_warn = configured and not generated
     ctx.recovery_key_generate_label = if configured
         then i18n.tr("Gerar outra chave")
         else i18n.tr("Gerar e baixar")

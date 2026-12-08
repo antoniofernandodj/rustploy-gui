@@ -357,35 +357,35 @@ component {
           :label = t("service.general"),
           current = @tab,
           target = general,
-          action = tab:general,
+          action = tab("general"),
         )
 
         TabButton(
           :label = t("service.connection"),
           current = @tab,
           target = connection,
-          action = tab:connection,
+          action = tab("connection"),
         )
 
         TabButton(
           :label = t("service.environment"),
           current = @tab,
           target = environment,
-          action = tab:environment,
+          action = tab("environment"),
         )
 
         TabButton(
           :label = t("service.domains"),
           current = @tab,
           target = domains,
-          action = tab:domains,
+          action = tab("domains"),
         )
 
         TabButton(
           :label = t("common.deployments"),
           current = @tab,
           target = deployments,
-          action = tab:deployments,
+          action = tab("deployments"),
         )
 
         if @service_is_infra {
@@ -393,7 +393,7 @@ component {
             :label = t("infra.access"),
             current = @tab,
             target = access,
-            action = tab:access,
+            action = tab("access"),
           )
         }
 
@@ -402,7 +402,7 @@ component {
             :label = t("service.databases"),
             current = @tab,
             target = databases,
-            action = tab:databases,
+            action = tab("databases"),
           )
         }
 
@@ -411,7 +411,7 @@ component {
             :label = t("common.migrate"),
             current = @tab,
             target = migrar,
-            action = tab:migrar,
+            action = tab("migrar"),
           )
         }
 
@@ -419,28 +419,28 @@ component {
           :label = t("dados.tab"),
           current = @tab,
           target = dados,
-          action = tab:dados,
+          action = tab("dados"),
         )
 
         TabButton(
           :label = t("service.healthcheck"),
           current = @tab,
           target = healthcheck,
-          action = tab:healthcheck,
+          action = tab("healthcheck"),
         )
 
         TabButton(
           :label = t("service.logs"),
           current = @tab,
           target = logs,
-          action = tab:logs,
+          action = tab("logs"),
         )
 
         TabButton(
           :label = t("service.advanced"),
           current = @tab,
           target = advanced,
-          action = tab:advanced,
+          action = tab("advanced"),
         )
       }
     }

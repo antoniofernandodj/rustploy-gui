@@ -4,7 +4,7 @@ component {
     prop(name = label)
     prop(name = current)
     prop(name = target)
-    prop(name = action)
+    prop(name = action, type = action)
   }
 
   if @current == @target {

@@ -57,7 +57,6 @@ end
 -- projetos), ele carrega a união dos dois contratos.
 local FILLER: GridCard = {
     filler = true,
-    can_delete = true,
     id = "",
     name = "",
     project = "",
@@ -322,7 +321,7 @@ function M.job_grid(rows_json: string, show_owner: boolean): string
     local columns = grid_cols()
     local rows = {}
     for row_start = 1, #jobs, columns do
-        local cards = {}
+        local cards: { any } = {}
         for offset = 0, columns - 1 do
             local job = jobs[row_start + offset]
             if job then

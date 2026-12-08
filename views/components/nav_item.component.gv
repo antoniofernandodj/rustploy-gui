@@ -6,7 +6,7 @@ component {
     prop(name = label)
     prop(name = icon)
     prop(name = target)
-    prop(name = action)
+    prop(name = action, type = action)
     // verdadeiro mostra um ponto ao lado do rótulo (ex.: há versão nova em
     // Settings).
     prop(name = badge, default = false)

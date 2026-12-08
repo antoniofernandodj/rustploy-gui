@@ -15,7 +15,6 @@
 local State = require("../state")
 local Helpers = require("../helpers")
 local Stream = require("stream")
-local Services = require("services")
 local SecretRows = require("secret_rows")
 
 -- Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um

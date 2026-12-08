@@ -7,7 +7,7 @@ component {
     prop(name = description)
     prop(name = logo)
     prop(name = logo_kind)
-    prop(name = action)
+    prop(name = action, type = action)
   }
 
   resources {

@@ -5,7 +5,7 @@ component {
     prop(name = title)
     prop(name = subtitle)
     prop(name = button_label)
-    prop(name = action)
+    prop(name = action, type = action)
   }
 
   row(class = kv-list__row) {

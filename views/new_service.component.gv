@@ -60,28 +60,28 @@ component {
             :title = t("new_service.application"),
             :subtitle = t("new_service.web_app_via_git_or"),
             :button_label = t("common.select"),
-            action = new_service_kind:application,
+            action = new_service_kind("application"),
           )
 
           PickerRow(
             :title = t("new_service.database"),
             :subtitle = t("new_service.managed_database"),
             :button_label = t("common.select"),
-            action = new_service_kind:database,
+            action = new_service_kind("database"),
           )
 
           PickerRow(
             :title = t("new_service.broker"),
             :subtitle = t("new_service.messaging_kafka_rabbitmq_nats"),
             :button_label = t("common.select"),
-            action = new_service_kind:broker,
+            action = new_service_kind("broker"),
           )
 
           PickerRow(
             :title = t("new_service.storage"),
             :subtitle = t("new_service.s3_compatible_rustfs_minio"),
             :button_label = t("common.select"),
-            action = new_service_kind:storage,
+            action = new_service_kind("storage"),
           )
 
           PickerRow(
@@ -89,7 +89,7 @@ component {
             :title = t("common.compose"),
             :subtitle = t("new_service.docker_compose_stack"),
             :button_label = t("common.select"),
-            action = new_service_kind:compose,
+            action = new_service_kind("compose"),
           )
 
           PickerRow(
@@ -97,7 +97,7 @@ component {
             :title = t("new_service.template"),
             :subtitle = t("new_service.from_a_preset"),
             :button_label = t("common.select"),
-            action = new_service_kind:template,
+            action = new_service_kind("template"),
           )
 
           PickerRow(
@@ -105,7 +105,7 @@ component {
             :title = t("new_service.import"),
             :subtitle = t("new_service.recreate_a_service_exported_from"),
             :button_label = t("common.select"),
-            action = new_service_kind:import,
+            action = new_service_kind("import"),
           )
         }
       }
@@ -330,7 +330,7 @@ component {
             title = @d.label,
             subtitle = @d.image,
             :button_label = t("common.select"),
-            action = new_service_database:@d.id,
+            action = new_service_database(@d.id),
           )
         }
       }
@@ -347,7 +347,7 @@ component {
             title = @b.label,
             subtitle = @b.image,
             :button_label = t("common.select"),
-            action = new_service_broker:@b.id,
+            action = new_service_broker(@b.id),
           )
         }
       }
@@ -364,7 +364,7 @@ component {
             title = @st.label,
             subtitle = @st.image,
             :button_label = t("common.select"),
-            action = new_service_storage:@st.id,
+            action = new_service_storage(@st.id),
           )
         }
       }
@@ -610,7 +610,7 @@ component {
             each @new_service_templates as modelo (fallback = SemTemplates) {
               TemplateRow(
                 spread = @modelo,
-                action = new_service_pick_template:@modelo.id
+                action = new_service_pick_template(@modelo.id)
               )
             }
           }

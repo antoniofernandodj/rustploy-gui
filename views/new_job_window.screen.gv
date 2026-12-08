@@ -59,7 +59,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
                 title = @p.name,
                 subtitle = "",
                 :button_label = t("common.select"),
-                action = new_job_pick_project:@p.id,
+                action = new_job_pick_project(@p.id),
               )
             }
           }
@@ -105,7 +105,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
               title = @s.name,
               subtitle = "",
               :button_label = t("common.select"),
-              action = new_job_pick_service:@s.id,
+              action = new_job_pick_service(@s.id),
             )
           }
 
@@ -167,14 +167,14 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
                     :label = t("common.compose"),
                     current = @new_job_source,
                     target = compose,
-                    action = new_job_source:compose,
+                    action = new_job_source("compose"),
                   )
 
                   TabButton(
                     :label = t("common.git"),
                     current = @new_job_source,
                     target = git,
-                    action = new_job_source:git,
+                    action = new_job_source("git"),
                   )
                 }
               }
@@ -381,28 +381,28 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
                     :label = t("new_job_window.manual"),
                     current = @new_job_kind,
                     target = manual,
-                    action = new_job_kind:manual,
+                    action = new_job_kind("manual"),
                   )
 
                   TabButton(
                     :label = t("new_job_window.interval"),
                     current = @new_job_kind,
                     target = interval,
-                    action = new_job_kind:interval,
+                    action = new_job_kind("interval"),
                   )
 
                   TabButton(
                     :label = t("new_job_window.daily"),
                     current = @new_job_kind,
                     target = daily,
-                    action = new_job_kind:daily,
+                    action = new_job_kind("daily"),
                   )
 
                   TabButton(
                     :label = t("new_job_window.weekly"),
                     current = @new_job_kind,
                     target = weekly,
-                    action = new_job_kind:weekly,
+                    action = new_job_kind("weekly"),
                   )
                 }
               }
