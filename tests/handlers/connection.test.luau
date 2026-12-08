@@ -123,10 +123,7 @@ end
 function test_campo_do_token__digitar_uma_chave_valida_mostra_o_servidor_e()
     local tela = nova()
     tela:set("error_access_key", "velho")
-    tela:call(
-        "access_key_input",
-        AccessKey.encode("https://outro.invalid:9797", "t")
-    )
+    tela:vm("Login"):call("type_token", AccessKey.encode("https://outro.invalid:9797", "t"))
     assert_eq(tela:get("access_key_target"), "connects to outro.invalid:9797")
     assert_eq(tela:get("error_access_key"), "")
 end
@@ -134,7 +131,7 @@ end
 --- uma chave inválida não mostra servidor nenhum
 function test_campo_do_token__uma_chave_invalida_nao_mostra_servidor_nenhum()
     local tela = nova()
-    tela:call("access_key_input", "isso-nao-e-base64!!")
+    tela:vm("Login"):call("type_token", "isso-nao-e-base64!!")
     assert_eq(tela:get("access_key_target"), "")
     assert_eq(tela:get("access_key"), "isso-nao-e-base64!!")
 end
@@ -143,7 +140,7 @@ end
 function test_campo_do_token__escolher_um_servidor_salvo_preenche_o_campo_do()
     local tela = nova()
     local chave = AccessKey.encode("https://salvo.invalid:1", "t")
-    tela:call("choose_saved_server", chave)
+    tela:vm("Login"):call("type_token", chave)
     assert_eq(tela:get("access_key"), chave)
     assert_eq(tela:get("access_key_target"), "connects to salvo.invalid:1")
 end
@@ -216,7 +213,7 @@ end
 --- que confirma não é testado aqui porque gravaria o storage da máquina)
 function test_forget_server__recusar_a_confirmacao_nao_apaga()
     local tela = nova()
-    tela:call("forget_server")
+    tela:vm("Login"):call("forget")
     tela:answer(false)
     assert_eq(tela:get("access_key"), CHAVE)
 end

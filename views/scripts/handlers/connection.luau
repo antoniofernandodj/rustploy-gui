@@ -25,6 +25,7 @@ local Language = require("language")
 -- `~/.local/share/rustploy/.glacier-storage/app.json` (raiz definida por
 -- `app(id = rustploy)` de `views/app.gv`).
 local saved_servers: { { url: string, token: string } } = {}
+local seed_count = 0
 
 -- Publica `{label, value}` para o `<select>` de servidores salvos: o rótulo é
 -- o `host:porta` (para ver aonde vai conectar), o valor é o token de conexão,
@@ -77,15 +78,12 @@ local function remember_server(url: string, token: string): ()
     publish_saved_servers()
 end
 
--- Campo do token de conexão: dispara a cada tecla/colagem.
-function access_key_input(value: string): ()
-    ctx.access_key = value
-    ctx.error_access_key = ""
-    publish_access_key_target()
-end
+-- O que o ViewModel do login (login.component.gv) chama.
+local M = {}
 
--- `<select>` de servidores salvos: o valor escolhido é o token de conexão.
-function choose_saved_server(value: string): ()
+-- Campo do token de conexão (cada tecla/colagem) e o `<select>` de servidores
+-- salvos, cujo valor é o próprio token.
+function M.set_token(value: string): ()
     ctx.access_key = value
     ctx.error_access_key = ""
     publish_access_key_target()
@@ -95,7 +93,7 @@ end
 -- campo. Casa pelo token de conexão inteiro e, se ele decodificar, também
 -- pelo `host:porta` — um par salvo sem token (daemon sem `[api].token`) gera
 -- `host:porta::`, que antes não decodificava e por isso nunca era esquecido.
-function forget_server(): ()
+function M.forget(): ()
     if
         not confirm {
             title = i18n.tr("Esquecer este servidor?"),
@@ -406,7 +404,11 @@ function init(): ()
     if #saved_servers > 0 and (not ctx.access_key or ctx.access_key == "") then
         ctx.access_key =
             AccessKey.encode(saved_servers[1].url, saved_servers[1].token)
+        -- Contador do script, não do ctx: o `disconnect` apaga o ctx, e um
+        -- número repetido não semearia o campo de novo.
+        seed_count += 1
     end
+    ctx.login_seed = seed_count
     publish_access_key_target()
     -- A tela de login já mostra se há versão nova do APP: a consulta é ao
     -- GitHub (não ao daemon), então não depende de estar conectado. Fora do
@@ -656,3 +658,10 @@ function disconnect(): ()
     ctx.screen = "login"
     ctx.status_line = i18n.tr("desconectado")
 end
+
+function M.connect_with(token: string): ()
+    ctx.access_key = token
+    connect()
+end
+
+return M

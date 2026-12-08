@@ -2,6 +2,38 @@
 // com um select dos servidores lembrados (rótulo host:porta; escolher preenche
 // o campo) e, sob o campo, para onde o token aponta.
 component {
+  viewmodel {
+    --!strict
+    local Connection = require("scripts/handlers/connection")
+
+    return {
+      state = { token = "" },
+      -- O app também escreve o token (servidor lembrado, "esquecer"): quando
+      -- isso acontece o contador `seed` sobe e o campo é semeado de novo.
+      reset_on = { "seed" },
+      init = function(vm)
+        vm.token = ctx.access_key or ""
+      end,
+      commands = {
+        type_token = function(vm, value: string)
+          vm.token = value
+          Connection.set_token(value)
+        end,
+        forget = function(vm)
+          Connection.forget()
+          vm.token = ctx.access_key or ""
+        end,
+        submit = function(vm)
+          Connection.connect_with(vm.token)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = seed, default = "")
+  }
+
   resources {
     style(global = true) {
       .login           { width: fill; height: fill; }
@@ -70,7 +102,7 @@ component {
         form(
           error_prefix = error_,
           name = login,
-          on_submit = connect(),
+          on_submit = submit(),
           class = [form, form--gap-16]
         ) {
           // O erro vem do script (connection.luau grava {error_access_key}); o
@@ -88,16 +120,15 @@ component {
               class = form-select,
               ::options = @saved_servers,
               ::value = @saved_server_choice,
-              on_change = choose_saved_server(),
+              on_change = type_token(),
               :placeholder = t("login.saved_servers"),
               width = fill,
             )
 
             input(
               class = field__input,
-              ::value = @access_key,
-              form_control = access_key,
-              on_change = access_key_input(),
+              ::value = @token,
+              on_change = type_token(),
               :placeholder = t("login.paste_the_connection_token"),
               width = fill,
             )
@@ -113,7 +144,7 @@ component {
             button(
               t("login.forget_this_server"),
               class = login__forget-btn,
-              on_click = forget_server()
+              on_click = forget()
             )
           }
 
