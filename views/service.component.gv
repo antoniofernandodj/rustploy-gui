@@ -467,7 +467,10 @@ component {
           if = @service_error != "",
           class = service__err,
         )
-        ServiceGeneralTab(if = @tab == "general")
+        ServiceGeneralTab(
+          session = @service_general_session,
+          if = @tab == "general",
+        )
         ServiceConnectionTab(if = @tab == "connection")
         ServiceEnvironmentTab(if = @tab == "environment")
         ServiceDomainsTab(

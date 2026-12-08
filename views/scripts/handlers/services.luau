@@ -445,18 +445,24 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
     ctx.service_runtime_form = json.encode(ServiceRuntime.form(spec))
-    ctx.service_form_repo_url = source_fields.repo_url
-    ctx.service_form_branch = source_fields.branch
-    ctx.service_form_username = source_fields.username
-    ctx.service_form_credentials = source_fields.credentials
-    ctx.service_form_build_path = source_fields.build_path
-    ctx.service_form_watch_paths = source_fields.watch_paths
-    ctx.service_form_submodules = source_fields.submodules and true or false
-    ctx.service_form_dockerfile = source_fields.dockerfile
-    ctx.service_form_context_path = source_fields.context_path
-    ctx.service_form_build_stage = source_fields.build_stage
-    ctx.service_form_archive_path = ""
-    ctx.service_form_general_port = tostring(spec.port)
+    -- Semente do formulário da aba General (reset_on do ViewModel).
+    ctx.service_general_seed = json.encode {
+        service_id = service_id,
+        repo_url = source_fields.repo_url,
+        branch = source_fields.branch,
+        username = source_fields.username,
+        credentials = source_fields.credentials,
+        build_path = source_fields.build_path,
+        watch_paths = source_fields.watch_paths,
+        submodules = source_fields.submodules and true or false,
+        dockerfile = source_fields.dockerfile,
+        context_path = source_fields.context_path,
+        build_stage = source_fields.build_stage,
+        general_port = tostring(spec.port),
+        archive_path = "",
+    }
+    ctx.service_general_session = (tonumber(ctx.service_general_session) or 0)
+        + 1
     ctx.provider_tab = provider_tab
     ctx.gitea_provider_id = gen_provider_id
     registry_picker_load(
@@ -1496,9 +1502,14 @@ function registry_picker_tag_pick(tag: string): ()
     registry_picker_refresh_image()
 end
 
-function general_save(): ()
+function M.save_general(form: any): ()
+    -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
+    -- cima da origem dele.
+    if form.loaded_id ~= ctx.selected_service then
+        return
+    end
     with_spec(function(spec: any): ()
-        local port = tonumber(Helpers.trim(ctx.service_form_general_port))
+        local port = tonumber(Helpers.trim(form.service_port))
         if port then
             spec.port = math.floor(port)
         end
@@ -1521,9 +1532,9 @@ function general_save(): ()
                 return trimmed
             end
         end
-        local repo = Helpers.trim(ctx.service_form_repo_url)
+        local repo = Helpers.trim(form.repo_url)
         local watch = json.array {}
-        local watch_paths = ctx.service_form_watch_paths or ""
+        local watch_paths = form.watch_paths or ""
         for part in string.gmatch(watch_paths, "[^,]+") do
             local trimmed_part = Helpers.trim(part)
             if trimmed_part ~= "" then
@@ -1533,24 +1544,24 @@ function general_save(): ()
         local git = {
             Git = {
                 url = repo,
-                branch = non_empty_or_default(ctx.service_form_branch, "main"),
+                branch = non_empty_or_default(form.git_branch, "main"),
                 root_path = non_empty_or_default(
-                    ctx.service_form_build_path,
+                    form.build_path,
                     "."
                 ),
                 watch_paths = watch,
-                submodules = Helpers.is_true(ctx.service_form_submodules),
+                submodules = Helpers.is_true(form.submodules),
                 dockerfile_path = non_empty_or_default(
-                    ctx.service_form_dockerfile,
+                    form.dockerfile,
                     "Dockerfile"
                 ),
                 build_context = non_empty_or_default(
-                    ctx.service_form_context_path,
+                    form.context_path,
                     "."
                 ),
-                build_stage = non_empty_or_nil(ctx.service_form_build_stage),
-                credentials = non_empty_or_nil(ctx.service_form_credentials),
-                username = non_empty_or_nil(ctx.service_form_username),
+                build_stage = non_empty_or_nil(form.build_stage),
+                credentials = non_empty_or_nil(form.git_secret),
+                username = non_empty_or_nil(form.git_user),
                 provider_id = non_empty_or_nil(ctx.gitea_provider_id),
             },
         }
@@ -1579,10 +1590,10 @@ function archive_upload_cancel(): ()
     end
 end
 
-function archive_upload(): ()
+function M.upload_zip(archive_path: string): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
-    local path = Helpers.trim(ctx.service_form_archive_path)
+    local path = Helpers.trim(archive_path)
     if not api or service_id == "" then
         return
     end
@@ -2905,9 +2916,12 @@ function gitea_provider_pick(provider_id: string): ()
     end
 end
 
-function gitea_repo_pick(full_name: string): ()
+-- Devolve a URL de clone e a branch padrão do repositório escolhido.
+function M.gitea_repo_picked(full_name: string): (string?, string?)
+    local clone_url: string? = nil
+    local default_branch: string? = nil
     if not full_name then
-        return
+        return nil, nil
     end
     ctx.gitea_repo = full_name
     -- Resolve clone_url/branch a partir da lista já carregada.
@@ -2916,10 +2930,10 @@ function gitea_repo_pick(full_name: string): ()
         for _, repo in ipairs(repos) do
             if repo.full_name == full_name then
                 if repo.clone_url and repo.clone_url ~= "" then
-                    ctx.service_form_repo_url = repo.clone_url
+                    clone_url = repo.clone_url
                 end
                 if repo.default_branch and repo.default_branch ~= "" then
-                    ctx.service_form_branch = repo.default_branch
+                    default_branch = repo.default_branch
                 end
                 break
             end
@@ -2929,7 +2943,7 @@ function gitea_repo_pick(full_name: string): ()
     local provider_id = ctx.gitea_provider_id or ""
     local api = State.api
     if not api or provider_id == "" then
-        return
+        return clone_url, default_branch
     end
     ctx.gitea_message = i18n.tr("carregando branches…")
     ctx.gitea_busy = true
@@ -2948,6 +2962,7 @@ function gitea_repo_pick(full_name: string): ()
     else
         ctx.gitea_message = i18n.tr("erro ao listar branches")
     end
+    return clone_url, default_branch
 end
 
 -- ── Logs por execução (aba Logs) ────────────────────────────────────────────

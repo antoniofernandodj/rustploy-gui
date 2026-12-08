@@ -1,13 +1,13 @@
 // Sub-aba Git do provider: URL/imagem crua; corpo do `if @provider_tab ==
 // "git"` de general.component.gv.
-component {
+component(scope = parent) {
   field(
     :label = t("general_git.source_repository_url_image"),
     label_class = u-label-cap
   ) {
     input(
       class = field__input,
-      ::value = @service_form_repo_url,
+      ::value = @repo_url,
       :placeholder = t("general_git.github_com_user_repo_or"),
     )
   }
@@ -22,7 +22,7 @@ component {
       field(:label = t("common.branch"), label_class = u-label-cap) {
         input(
           class = field__input,
-          ::value = @service_form_branch,
+          ::value = @git_branch,
           :placeholder = t("general_git.main"),
         )
       }
@@ -31,12 +31,11 @@ component {
     column(class = healthcheck__field) {
       field(
         :label = t("common.port"),
-        label_class = u-label-cap,
-        error = @error_service_form_general_port
+        label_class = u-label-cap
       ) {
         input(
           class = field__input,
-          ::value = @service_form_general_port,
+          ::value = @service_port,
           placeholder = 80,
         )
       }
@@ -48,7 +47,7 @@ component {
       field(:label = t("general_git.username"), label_class = u-label-cap) {
         input(
           class = field__input,
-          ::value = @service_form_username,
+          ::value = @git_user,
           :placeholder = t("common.optional"),
         )
       }
@@ -61,7 +60,7 @@ component {
       ) {
         input(
           class = field__input,
-          ::value = @service_form_credentials,
+          ::value = @git_secret,
           :placeholder = t("common.optional"),
         )
       }
@@ -76,7 +75,7 @@ component {
   field(:label = t("common.build_path_root"), label_class = u-label-cap) {
     input(
       class = field__input,
-      ::value = @service_form_build_path,
+      ::value = @build_path,
       placeholder = .,
     )
   }
@@ -87,14 +86,13 @@ component {
   ) {
     input(
       class = field__input,
-      ::value = @service_form_watch_paths,
+      ::value = @watch_paths,
       :placeholder = t("common.src_cargo_toml"),
     )
   }
 
   toggle(
-    ::checked = @service_form_submodules,
-    on_toggle = field("service_form_submodules"),
+    ::checked = @submodules,
     :label = t("general_git.enable_submodules"),
   )
 
@@ -105,7 +103,7 @@ component {
       field(:label = t("common.dockerfile"), label_class = u-label-cap) {
         input(
           class = field__input,
-          ::value = @service_form_dockerfile,
+          ::value = @dockerfile,
           :placeholder = t("common.dockerfile_2"),
         )
       }
@@ -115,7 +113,7 @@ component {
       field(:label = t("common.context_path"), label_class = u-label-cap) {
         input(
           class = field__input,
-          ::value = @service_form_context_path,
+          ::value = @context_path,
           placeholder = .,
         )
       }
@@ -128,7 +126,7 @@ component {
   ) {
     input(
       class = field__input,
-      ::value = @service_form_build_stage,
+      ::value = @build_stage,
       :placeholder = t("general_git.multi_stage_target"),
     )
   }
@@ -137,7 +135,7 @@ component {
     button(
       t("common.save_2"),
       class = [btn, btn--primary],
-      on_click = general_save()
+      on_click = save()
     )
 
     text("@service_action_message", class = u-muted)

@@ -1,13 +1,13 @@
 // Sub-aba Zip do provider: upload local com Dockerfile na raiz; corpo do `if
 // @provider_tab == "zip"` de general.component.gv.
-component {
+component(scope = parent) {
   field(
     :label = t("general_zip.zip_dockerfile"),
     label_class = u-label-cap
   ) {
     input(
       class = field__input,
-      ::value = @service_form_archive_path,
+      ::value = @archive_path,
       :placeholder = t("general_zip.path_to_app_zip"),
     )
   }
@@ -22,7 +22,7 @@ component {
       field(:label = t("common.port"), label_class = u-label-cap) {
         input(
           class = field__input,
-          ::value = @service_form_general_port,
+          ::value = @service_port,
           placeholder = 80,
         )
       }
@@ -43,7 +43,7 @@ component {
     button(
       t("general_zip.upload_zip"),
       class = [btn, btn--primary],
-      on_click = archive_upload()
+      on_click = upload_zip()
     )
 
     button(
@@ -56,7 +56,7 @@ component {
     button(
       t("common.save_port"),
       class = btn-secondary,
-      on_click = general_save()
+      on_click = save()
     )
   }
 }

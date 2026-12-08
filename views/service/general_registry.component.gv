@@ -1,6 +1,6 @@
 // Sub-aba Registry do provider: escolhe repositório e tag do registry
 // embutido; corpo do `if @provider_tab == "registry"` de general.component.gv.
-component {
+component(scope = parent) {
   text(
     t("general_registry.pick_hint"),
     class = u-muted,
@@ -48,7 +48,7 @@ component {
   field(:label = t("common.port"), label_class = u-label-cap) {
     input(
       class = field__input,
-      ::value = @service_form_general_port,
+      ::value = @service_port,
       placeholder = 80,
     )
   }
@@ -57,7 +57,7 @@ component {
     button(
       t("common.save_2"),
       class = [btn, btn--primary],
-      on_click = general_save()
+      on_click = save()
     )
 
     text("@service_action_message", class = u-muted)

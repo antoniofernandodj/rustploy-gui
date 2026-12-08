@@ -1,5 +1,63 @@
 // General (source / build, editável)
 component {
+  viewmodel {
+    --!strict
+    return {
+      state = {
+        loaded_id = "",
+        repo_url = "",
+        git_branch = "",
+        git_user = "",
+        git_secret = "",
+        build_path = "",
+        watch_paths = "",
+        submodules = false,
+        dockerfile = "",
+        context_path = "",
+        build_stage = "",
+        service_port = "",
+        archive_path = "",
+      },
+      reset_on = { "session" },
+      init = function(vm)
+        if (ctx.service_general_seed or "") == "" then
+          return
+        end
+        local seed = json.decode(ctx.service_general_seed)
+        vm.loaded_id = seed.service_id
+        vm.repo_url = seed.repo_url or ""
+        vm.git_branch = seed.branch or ""
+        vm.git_user = seed.username or ""
+        vm.git_secret = seed.credentials or ""
+        vm.build_path = seed.build_path or ""
+        vm.watch_paths = seed.watch_paths or ""
+        vm.submodules = seed.submodules or false
+        vm.dockerfile = seed.dockerfile or ""
+        vm.context_path = seed.context_path or ""
+        vm.build_stage = seed.build_stage or ""
+        vm.service_port = seed.general_port or ""
+        vm.archive_path = seed.archive_path or ""
+      end,
+      commands = {
+        pick_repo = function(vm, full_name: string)
+          local url, branch = require("../scripts/handlers/services").gitea_repo_picked(full_name)
+          vm.repo_url = url or vm.repo_url
+          vm.git_branch = branch or vm.git_branch
+        end,
+        save = function(vm)
+          require("../scripts/handlers/services").save_general(vm)
+        end,
+        upload_zip = function(vm)
+          require("../scripts/handlers/services").upload_zip(vm.archive_path)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = session, default = "")
+  }
+
   resources {
     link(rel = import, href = "../components/loading_row.component.gv", as = LoadingRow)
     link(rel = import, href = "../components/tab_button.component.gv", as = TabButton)
@@ -37,7 +95,7 @@ component {
         error_prefix = error_,
         if = !@service_loading,
         name = general,
-        on_submit = general_save(),
+        on_submit = save(),
         class = form-panel,
       ) {
         // Serviços Compose (bancos/brokers) editam o YAML direto; não têm
