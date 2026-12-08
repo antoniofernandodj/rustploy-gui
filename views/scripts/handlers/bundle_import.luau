@@ -22,6 +22,8 @@ local secret_vals: { [string]: string } = {}
 -- Git providers deste servidor (carregados sob demanda)
 local providers: { any }? = nil
 
+local M = {}
+
 local STATE_LABEL: { [string]: string } = {
     New = "nova",
     Same = "igual",
@@ -88,12 +90,12 @@ local function nonempty(values: { [string]: string }): { [string]: string }?
     return has_any and out or nil
 end
 
-local function build_import_request(dry_run: boolean): any
-    parse_key_value_lines(ctx.import_service_text, service_values)
-    parse_key_value_lines(ctx.import_project_text, project_values)
-    parse_key_value_lines(ctx.import_secret_text, secret_vals)
+local function build_import_request(form: any, dry_run: boolean): any
+    parse_key_value_lines(form.service_values_text, service_values)
+    parse_key_value_lines(form.project_values_text, project_values)
+    parse_key_value_lines(form.secret_values_text, secret_vals)
 
-    local name = Helpers.trim(ctx.import_name)
+    local name = Helpers.trim(form.service_title)
     local provider = ctx.import_provider_id or ""
     local project_env: { [string]: string } = {}
     for key, choice in pairs(choices) do
@@ -103,16 +105,16 @@ local function build_import_request(dry_run: boolean): any
     -- Mapas vazios ficam de fora: o daemon tem `serde(default)` e o `{}` Lua
     -- seria ambíguo (objeto ou array) no JSON.
     return {
-        yaml = ctx.import_text or "",
+        yaml = form.yaml_text or "",
         project_id = ctx.selected_project_id or "",
         name = name ~= "" and name or nil,
-        drop_domains = Helpers.is_true(ctx.import_drop_domains),
+        drop_domains = Helpers.is_true(form.drop_domains),
         git_provider_id = provider ~= "" and provider or nil,
         vars = nonempty(service_values),
         project_vars = nonempty(project_values),
         secrets = nonempty(secret_vals),
         project_env = next(project_env) ~= nil and project_env or nil,
-        deploy = Helpers.is_true(ctx.import_deploy),
+        deploy = Helpers.is_true(form.deploy_after),
         dry_run = dry_run,
     }
 end
@@ -149,11 +151,11 @@ local function render_providers(): ()
     ctx.import_providers = json.array(rows)
 end
 
-local function show_report(report: any): ()
+local function show_report(form: any, report: any): ()
     ctx.import_report = true
     ctx.import_conflict = report.name_conflict and true or false
-    if Helpers.trim(ctx.import_name) == "" then
-        ctx.import_name = report.service_name
+    if Helpers.trim(form.service_title) == "" then
+        form.service_title = report.service_name
     end
 
     local warns = json.array {}
@@ -163,11 +165,11 @@ local function show_report(report: any): ()
     ctx.import_warnings = json.array(warns)
     ctx.import_has_warnings = #warns > 0 and true or false
 
-    ctx.import_service_text =
+    form.service_values_text =
         key_value_text(report.missing_service_vars or {}, service_values)
-    ctx.import_project_text =
+    form.project_values_text =
         key_value_text(report.missing_project_vars or {}, project_values)
-    ctx.import_secret_text =
+    form.secret_values_text =
         key_value_text(report.missing_secrets or {}, secret_vals)
     ctx.import_has_service_missing = #(report.missing_service_vars or {}) > 0
             and true
@@ -208,12 +210,12 @@ local function show_report(report: any): ()
 end
 
 -- Pré-visualização (nada é gravado). Devolve se o relatório chegou.
-local function analyze_core(): boolean
+local function analyze_core(form: any): boolean
     local api = State.api
     if not api then
         return false
     end
-    if Helpers.trim(ctx.import_text) == "" then
+    if Helpers.trim(form.yaml_text) == "" then
         ctx.import_error =
             i18n.tr("escolha um arquivo ou cole o texto do pacote")
         return false
@@ -223,7 +225,7 @@ local function analyze_core(): boolean
     ctx.import_message = i18n.tr("analisando…")
     ctx.import_busy = true
     local service_import_ok, service_import_response =
-        api:rpc_checked { ServiceImport = build_import_request(true) }
+        api:rpc_checked { ServiceImport = build_import_request(form, true) }
     ctx.import_busy = false
     ctx.import_message = ""
 
@@ -241,17 +243,17 @@ local function analyze_core(): boolean
     if report.missing_git_provider and providers == nil then
         load_providers(api)
     end
-    show_report(report)
+    show_report(form, report)
     render_providers()
     return true
 end
 
-function import_analyze(): ()
-    analyze_core()
+function M.analyze(form: any): ()
+    analyze_core(form)
 end
 
 -- "Escolher arquivo…": lê o .yml e já analisa.
-function import_pick_file(): ()
+function M.pick_file(form: any): ()
     local path = open_file {
         title = i18n.tr("Importar serviço (.yml)"),
         filters = { { name = "YAML", extensions = { "yml", "yaml" } } },
@@ -267,34 +269,34 @@ function import_pick_file(): ()
         return
     end
 
-    ctx.import_text = read.body
+    form.yaml_text = read.body
     ctx.import_file = path:match("([^/\\]+)$") or path
-    ctx.import_name = ""
-    analyze_core()
+    form.service_title = ""
+    analyze_core(form)
 end
 
 -- "Trocar pacote": volta ao início, sem lixo do pacote anterior.
-function import_clear(): ()
+function M.clear(form: any): ()
     choices = {}
     status = {}
     service_values = {}
     project_values = {}
     secret_vals = {}
     providers = nil
-    ctx.import_text = ""
+    form.yaml_text = ""
     ctx.import_file = ""
-    ctx.import_name = ""
+    form.service_title = ""
     ctx.import_report = false
     ctx.import_error = ""
     ctx.import_message = ""
     ctx.import_provider_id = ""
-    ctx.import_drop_domains = false
-    ctx.import_deploy = false
+    form.drop_domains = false
+    form.deploy_after = false
 end
 
 -- Passa para a próxima escolha da variável do projeto (ciclo). Sobrescrever
 -- mexe no projeto e vale para os outros serviços dele: pede confirmação.
-function import_choice(key: string): ()
+function M.choose(form: any, key: string): ()
     local matched_status: any = nil
     for _, status_entry in ipairs(status) do
         if status_entry.key == key then
@@ -333,22 +335,22 @@ function import_choice(key: string): ()
     end
 
     choices[key] = next_choice
-    analyze_core()
+    analyze_core(form)
 end
 
-function import_use_provider(provider_id: string): ()
+function M.use_provider(form: any, provider_id: string): ()
     ctx.import_provider_id = (ctx.import_provider_id == provider_id) and ""
         or provider_id
-    analyze_core()
+    analyze_core(form)
 end
 
 -- Analisa de novo com o que foi digitado e só cria se estiver limpo.
-function import_create(): ()
+function M.create(form: any): ()
     local api = State.api
     if not api then
         return
     end
-    if not analyze_core() then
+    if not analyze_core(form) then
         return
     end
     if Helpers.is_true(ctx.import_conflict) then
@@ -366,7 +368,7 @@ function import_create(): ()
     ctx.import_message = i18n.tr("criando…")
     ctx.import_busy = true
     local service_import_ok, service_import_response =
-        api:rpc_checked { ServiceImport = build_import_request(false) }
+        api:rpc_checked { ServiceImport = build_import_request(form, false) }
     ctx.import_busy = false
     ctx.import_message = ""
 
@@ -386,3 +388,5 @@ function import_create(): ()
     })
     close_window()
 end
+
+return M

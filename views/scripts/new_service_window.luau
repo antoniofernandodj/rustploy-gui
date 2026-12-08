@@ -54,16 +54,12 @@ function init(): ()
         or "pick_type"
 
     -- Passo "Importar" (handlers/bundle_import.luau).
-    ctx.import_text = ""
     ctx.import_file = ""
-    ctx.import_name = ""
     ctx.import_report = false
     ctx.import_error = ""
     ctx.import_message = ""
     ctx.import_busy = false
     ctx.import_provider_id = ""
-    ctx.import_drop_domains = false
-    ctx.import_deploy = false
 end
 
 -- Setter genérico de campo (on_change="field:<chave>" dos inputs do wizard).

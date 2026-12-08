@@ -63,15 +63,11 @@ declare ctx: {
     gitea_repo: string,
     healthcheck_kinds: { [any]: any },
     import_busy: boolean,
-    import_deploy: boolean,
-    import_drop_domains: boolean,
     import_error: string,
     import_file: string,
     import_message: string,
-    import_name: string,
     import_provider_id: string,
     import_report: boolean,
-    import_text: string,
     infra_move_choice: string,
     infra_plan_open: boolean,
     ingress_tab: string,
@@ -252,9 +248,6 @@ declare ctx: {
     environment_project_env_count: any,
     gitea_providers: any,
     import_conflict: any,
-    import_project_text: any,
-    import_secret_text: any,
-    import_service_text: any,
     infra_access_is_bucket: any,
     infra_access_needs_name: any,
     infra_candidate_options: any,
@@ -276,7 +269,6 @@ declare ctx: {
     migration_destinations: any,
     new_job_env_secret_options: any,
     new_job_services_filtered: any,
-    new_service_template_value_: any,
     pre_deploy_available_jobs: any,
     project_env_secret_options: any,
     project_env_text: any,
@@ -325,4 +317,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 313 chave(s) em 223 vista(s) pelo scanner da árvore.
+-- 305 chave(s) em 219 vista(s) pelo scanner da árvore.

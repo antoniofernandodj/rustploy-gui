@@ -223,6 +223,8 @@ function new_service_broker(broker_kind: string): ()
     end
 end
 
+local template_session = 0
+
 -- Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
 function new_service_pick_template(template_id: string): ()
     for _, template in ipairs(State.new_service_templates_all) do
@@ -235,6 +237,8 @@ function new_service_pick_template(template_id: string): ()
             for _, variable in ipairs(template.vars or {}) do
                 ctx["new_service_template_value_" .. variable.idx] = ""
             end
+            template_session += 1
+            ctx.new_service_template_session = template_session
             ctx.new_service_step = "template_form"
             return
         end
@@ -372,11 +376,6 @@ function M.create(form: { [string]: any }): ()
             kind = "error",
         }
     end
-end
-
---- O envio do formulário de template (os valores das variáveis moram no `ctx`).
-function new_service_create(): ()
-    M.create({ name = ctx.new_service_name })
 end
 
 return M

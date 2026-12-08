@@ -240,16 +240,12 @@ function test_janela_novo_servico_relatorio_de_importacao()
         new_service_step = "import_form",
         import_report = true,
         import_file = "api.rustploy-service.yml",
-        import_name = "api",
         import_conflict = true,
         import_has_warnings = true,
         import_warnings = { { text = "• Domínios trazidos: a.tech." } },
         import_has_service_missing = true,
-        import_service_text = "CACHE=\nOWN=",
         import_has_project_missing = true,
-        import_project_text = "REDIS_URL=",
         import_has_secret_missing = true,
-        import_secret_text = "SENTRY_DSN=",
         import_missing_provider = "github-acme",
         import_providers = { { id = "gp_1", label = "github", mark = "○" } },
         import_has_project_env = true,
@@ -267,8 +263,6 @@ function test_janela_novo_servico_relatorio_de_importacao()
                 choice = "x",
             },
         },
-        import_drop_domains = false,
-        import_deploy = false,
     })
     rende(tela)
 end

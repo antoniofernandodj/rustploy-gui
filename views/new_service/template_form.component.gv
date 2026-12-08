@@ -1,0 +1,71 @@
+// Configuração de um template: o nome é do ViewModel; cada variável tem o
+// ViewModel dela. `session` sobe a cada template escolhido.
+component {
+  viewmodel {
+    --!strict
+    local Wizard = require("../scripts/handlers/wizard")
+
+    return {
+      state = { template_title = "" },
+      reset_on = { "session" },
+      init = function(vm)
+        vm.template_title = ctx.new_service_name or ""
+      end,
+      commands = {
+        submit = function(vm)
+          Wizard.create({ name = vm.template_title })
+        end,
+      },
+    }
+  }
+
+  resources {
+    link(rel = import, href = "template_var.component.gv", as = TemplateVar)
+  }
+
+  props {
+    prop(name = session, default = "")
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    form(
+      name = new_service_template,
+      on_submit = submit(),
+      class = form
+    ) {
+      column(class = form-panel) {
+        text(
+          t("new_service.configure", new_service_template_name = new_service_template_name),
+          class = u-label-cap
+        )
+        field(
+          :label = t("common.service_name"),
+          label_class = u-label-cap
+        ) {
+          input(
+            placeholder = @new_service_template_name,
+            class = field__input,
+            ::value = @template_title,
+          )
+        }
+
+        each @new_service_template_vars as v {
+          TemplateVar(
+            var_number = @v.idx,
+            var_label = @v.label,
+            var_hint = @v.placeholder,
+            stamp = @session,
+          )
+        }
+
+        row(class = env__add) {
+          button(
+            t("new_service.create_2", new_service_template_name = new_service_template_name),
+            class = [btn, btn--primary],
+            type = submit
+          )
+        }
+      }
+    }
+  }
+}
