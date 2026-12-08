@@ -271,6 +271,7 @@ declare ctx: {
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
     can_delete: boolean,
+    default_database: string,
     description_truncated: boolean,
     enabled: boolean,
     extra: boolean,
@@ -345,6 +346,7 @@ declare ctx: {
     project_secrets: any,
     project_secrets_count: any,
     project_service_options: any,
+    project_shared_servers: any,
     recover_branch: any,
     recover_destination_error: any,
     recover_message: any,
@@ -396,9 +398,6 @@ declare ctx: {
     service_form_link_warning_host: any,
     service_form_link_warning_port: any,
     service_form_link_warning_url: any,
-    service_form_migration_database: any,
-    service_form_migration_destination: any,
-    service_form_migration_env: any,
     service_form_repo_url: any,
     service_form_shared_database_env: any,
     service_form_shared_database_limit: any,
@@ -413,6 +412,7 @@ declare ctx: {
     service_shared: any,
     service_shared_database_projects: any,
     service_volume_count: any,
+    service_volume_options: any,
     service_volumes_supported: any,
     service_warm_reason: any,
     service_warm_visible: any,
@@ -427,4 +427,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 415 chave(s) em 273 vista(s) pelo scanner da árvore.
+-- 415 chave(s) em 274 vista(s) pelo scanner da árvore.

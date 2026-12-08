@@ -194,7 +194,6 @@ component {
               EnvRow(
                 scope = "service",
                 row = @e,
-                secret_options = @service_env_secret_options,
               )
             }
           }

@@ -481,7 +481,11 @@ component {
           suggestions_count = @service_port_suggestions_count,
           action_message = @service_action_message
         )
-        ServiceMigrarTab(if = @tab == "migrar")
+        ServiceMigrarTab(
+          if = @tab == "migrar",
+          service_id = @selected_service,
+          default_database = @migration_default_database
+        )
         ServiceDadosTab(if = @tab == "dados")
         ServiceDatabasesTab(if = @tab == "databases")
         ServiceAccessTab(if = @tab == "access")

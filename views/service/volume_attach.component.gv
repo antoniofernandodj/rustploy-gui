@@ -3,7 +3,6 @@
 component {
   props {
     prop(name = service_id, type = string)
-    prop(name = options)
   }
 
   viewmodel {
@@ -67,7 +66,7 @@ component {
     row(class = route-editor__row) {
       select(
         class = form-select,
-        ::options = @options,
+        ::options = @service_volume_options,
         ::value = @existing,
         :placeholder = t("dados.existing_volume"),
         label_field = label,

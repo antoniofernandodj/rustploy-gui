@@ -48,7 +48,6 @@ component {
           }
           VolumeAttachForm(
             service_id = @selected_service,
-            options = @service_volume_options,
           )
           text(t("dados.applies_on_next_deploy"), class = u-muted)
         }

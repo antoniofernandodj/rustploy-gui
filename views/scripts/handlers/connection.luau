@@ -264,7 +264,6 @@ function init(): ()
         {
             "service_form_pre_deploy_check_add_job_id",
             "service_form_shared_database_project",
-            "service_form_migration_destination",
         }
     do
         ctx[key] = ctx[key] or ""

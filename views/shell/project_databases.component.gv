@@ -7,7 +7,6 @@ component {
     prop(name = project_id, type = string)
     prop(name = databases)
     prop(name = databases_count)
-    prop(name = servers)
     prop(name = servers_count)
   }
 
@@ -133,7 +132,7 @@ component {
 
         select(
           class = form-select,
-          ::options = @servers,
+          ::options = @project_shared_servers,
           ::value = @server,
           :placeholder = t("databases.shared_server"),
           label_field = name,

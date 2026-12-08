@@ -5,7 +5,6 @@ component {
   props {
     prop(name = scope, type = string)
     prop(name = row)
-    prop(name = secret_options)
   }
 
   viewmodel(src = "env_row.vm.luau")
@@ -18,14 +17,36 @@ component {
     )
 
     if @use_secret {
-      select(
-        class = env__secret-select,
-        ::options = @secret_options,
-        ::value = @secret,
-        label_field = label,
-        value_field = name,
-        :placeholder = t("environment.pick_secret"),
-      )
+      if @scope == "service" {
+        select(
+          class = env__secret-select,
+          ::options = @service_env_secret_options,
+          ::value = @secret,
+          label_field = label,
+          value_field = name,
+          :placeholder = t("environment.pick_secret"),
+        )
+      }
+      if @scope == "project" {
+        select(
+          class = env__secret-select,
+          ::options = @project_env_secret_options,
+          ::value = @secret,
+          label_field = label,
+          value_field = name,
+          :placeholder = t("environment.pick_secret"),
+        )
+      }
+      if @scope == "job" {
+        select(
+          class = env__secret-select,
+          ::options = @job_env_secret_options,
+          ::value = @secret,
+          label_field = label,
+          value_field = name,
+          :placeholder = t("environment.pick_secret"),
+        )
+      }
     } else {
       input(
         class = env__inline,

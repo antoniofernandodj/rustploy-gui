@@ -922,8 +922,6 @@ function M.load_migration_state(
         return
     end
     for _, key in ipairs({
-        "service_form_migration_destination",
-        "service_form_migration_env",
         "migration_status",
         "migration_id",
         "migration_message",
@@ -932,13 +930,7 @@ function M.load_migration_state(
             ctx[key] = ""
         end
     end
-    if
-        ctx.service_form_migration_database == nil
-        or ctx.service_form_migration_database == ""
-    then
-        ctx.service_form_migration_database =
-            default_source_database(spec, project_env)
-    end
+    ctx.migration_default_database = default_source_database(spec, project_env)
     local managed_database_list_all_ok, managed_database_list_all_response =
         api:rpc("ManagedDatabaseListAll")
     local dests = {}
@@ -989,55 +981,6 @@ end
 
 function migration_refresh(): ()
     M.fetch_service_detail(ctx.selected_service)
-end
-
-function migration_start(): ()
-    if
-        ctx.service_form_migration_destination == ""
-        or Helpers.trim(ctx.service_form_migration_database) == ""
-    then
-        toast {
-            message = i18n.tr(
-                "Escolha o database de destino e informe o de origem"
-            ),
-            kind = "warning",
-        }
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Iniciar migração?"),
-        message = i18n.tr(
-            "Os serviços do projeto que usam este banco serão parados durante "
-                .. "o dump/restore e subirão de novo no banco novo. O banco "
-                .. "antigo é mantido (parado) para rollback."
-        ),
-        confirm_label = i18n.tr("Migrar"),
-    }
-    if not confirmed then
-        return
-    end
-    local migration_start_ok, migration_start_response =
-        State.api:rpc_checked {
-            MigrationStart = {
-                source_service_id = ctx.selected_service,
-                source_database = Helpers.trim(
-                    ctx.service_form_migration_database
-                ),
-                dest_database_id = ctx.service_form_migration_destination,
-                env_var = Helpers.trim(ctx.service_form_migration_env),
-            },
-        }
-    if migration_start_ok then
-        toast {
-            message = i18n.tr(
-                "Migração iniciada — use Atualizar para acompanhar"
-            ),
-            kind = "success",
-        }
-        M.fetch_service_detail(ctx.selected_service)
-    else
-        toast { message = tostring(migration_start_response), kind = "error" }
-    end
 end
 
 function migration_rollback(): ()

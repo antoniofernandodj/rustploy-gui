@@ -1,5 +1,74 @@
 // Migrar este banco para um servidor compartilhado
 component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = default_database, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    local Migration = require("../scripts/models/migration")
+
+    return {
+        state = {
+            database = "",
+            destination = "",
+            env_var = "",
+        },
+        reset_on = { "service_id", "default_database" },
+
+        init = function(vm)
+            vm.database = vm.props.default_database or ""
+        end,
+
+        commands = {
+            start = function(vm)
+                if not Migration.complete(vm.database, vm.destination) then
+                    toast {
+                        message = i18n.tr(
+                            "Escolha o database de destino e informe o de origem"
+                        ),
+                        kind = "warning",
+                    }
+                    return
+                end
+                local confirmed = confirm {
+                    title = i18n.tr("Iniciar migração?"),
+                    message = i18n.tr(
+                        "Os serviços do projeto que usam este banco serão parados durante "
+                            .. "o dump/restore e subirão de novo no banco novo. O banco "
+                            .. "antigo é mantido (parado) para rollback."
+                    ),
+                    confirm_label = i18n.tr("Migrar"),
+                }
+                if not confirmed then
+                    return
+                end
+                local failure = Migration.start(
+                    require("../scripts/state").api,
+                    vm.props.service_id,
+                    vm.database,
+                    vm.destination,
+                    vm.env_var
+                )
+                if failure ~= nil then
+                    toast { message = failure, kind = "error" }
+                    return
+                end
+                toast {
+                    message = i18n.tr(
+                        "Migração iniciada — use Atualizar para acompanhar"
+                    ),
+                    kind = "success",
+                }
+                require("../scripts/handlers/services").fetch_service_detail(
+                    vm.props.service_id
+                )
+            end,
+        },
+    }
+  }
+
   scrollable(
     direction = vertical,
     class = u-fill-all,
@@ -18,7 +87,7 @@ component {
       ) {
         input(
           class = field__input,
-          ::value = @service_form_migration_database,
+          ::value = @database,
           :placeholder = t("migrar.database_name"),
         )
       }
@@ -27,7 +96,7 @@ component {
         select(
           class = form-select,
           ::options = @migration_destinations,
-          ::value = @service_form_migration_destination,
+          ::value = @destination,
           :placeholder = t("migrar.destination_database"),
           label_field = name,
           value_field = id,
@@ -40,7 +109,7 @@ component {
       ) {
         input(
           class = field__input,
-          ::value = @service_form_migration_env,
+          ::value = @env_var,
           :placeholder = t("migrar.default_database_url_mongodb_uri"),
         )
       }
@@ -49,15 +118,15 @@ component {
         button(
           t("common.migrate"),
           class = [btn, btn--primary],
-          if = @service_form_migration_destination == "",
+          if = @destination == "",
           disabled = true
         )
 
         button(
           t("common.migrate"),
           class = [btn, btn--primary],
-          if = @service_form_migration_destination != "",
-          on_click = migration_start()
+          if = @destination != "",
+          on_click = start()
         )
 
         button(
