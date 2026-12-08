@@ -226,26 +226,6 @@ function init(): ()
     ctx.service_consumer_options = ctx.service_consumer_options or "[]"
     -- Aba "Bancos compartilhados" do projeto (handlers/project_databases.luau).
     require("project_databases").seed()
-    ctx.service_form_link_add_id = ctx.service_form_link_add_id or ""
-    ctx.service_form_link_add_kind = ctx.service_form_link_add_kind or ""
-    ctx.service_form_link_prefix = ctx.service_form_link_prefix or ""
-    ctx.service_form_link_resource = ctx.service_form_link_resource or ""
-    ctx.service_form_link_public_read = ctx.service_form_link_public_read
-        or false
-    ctx.service_form_link_editing = ctx.service_form_link_editing or ""
-    ctx.service_form_link_editing_name = ctx.service_form_link_editing_name
-        or ""
-    for _, suffix in ipairs({ "host", "port", "url", "bucket", "database" }) do
-        ctx["service_form_link_name_" .. suffix] = ctx["service_form_link_name_" .. suffix]
-            or ""
-        if ctx["service_form_link_deliver_" .. suffix] == nil then
-            ctx["service_form_link_deliver_" .. suffix] = true
-        end
-        ctx["service_form_link_placeholder_" .. suffix] = ctx["service_form_link_placeholder_" .. suffix]
-            or ""
-        ctx["service_form_link_warning_" .. suffix] = ctx["service_form_link_warning_" .. suffix]
-            or ""
-    end
     ctx.service_is_shared_server = ctx.service_is_shared_server or false
     if ctx.service_form_accept_links == nil then
         ctx.service_form_accept_links = true

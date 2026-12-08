@@ -10,6 +10,7 @@ local State = require("../state")
 local Infra = require("infra")
 local Helpers = require("../helpers")
 local format = require("../format")
+local LinkForm = require("link_form")
 local History = require("history")
 local EnvRows = require("env_rows")
 local SecretRows = require("secret_rows")
@@ -1130,64 +1131,6 @@ function compose_cancel(): ()
 end
 
 -- ── Vínculos ────────────────────────────────────────────────────────────────
--- O formulário de vínculo guarda os sufixos em minúsculas nas chaves do ctx
--- (`service_form_link_name_url`); o daemon usa maiúsculas (`URL`).
-local LINK_SUFFIXES = { "HOST", "PORT", "URL", "BUCKET", "DATABASE" }
-
--- As variáveis digitadas no projeto e no serviço que está aberto (para o aviso
--- "a digitada ganha"). Guardadas no refresh_links.
-local link_origins: { [string]: string } = {}
--- O spec do serviço aberto (para o "Editar" achar o vínculo). Guardado no refresh_links.
-local link_spec: any = nil
-
--- Esvazia o formulário de vínculo (adicionar e editar).
-local function link_form_reset(): ()
-    ctx.service_form_link_editing = ""
-    ctx.service_form_link_editing_name = ""
-    ctx.service_form_link_add_id = ""
-    ctx.service_form_link_add_kind = ""
-    ctx.service_form_link_prefix = ""
-    ctx.service_form_link_resource = ""
-    ctx.service_form_link_public_read = false
-    for _, suffix in ipairs(LINK_SUFFIXES) do
-        local key = string.lower(suffix)
-        ctx["service_form_link_name_" .. key] = ""
-        ctx["service_form_link_deliver_" .. key] = true
-        ctx["service_form_link_placeholder_" .. key] = ""
-        ctx["service_form_link_warning_" .. key] = ""
-    end
-end
-
--- Recalcula a dica (o nome padrão) e o aviso de cada variável do formulário,
--- a partir do serviço escolhido, do prefixo e dos nomes digitados.
-local function link_form_hints(): ()
-    local target_name = ""
-    for _, pair in ipairs(State.last_pairs or {}) do
-        if pair.svc and pair.svc.id == ctx.service_form_link_add_id then
-            target_name = pair.svc.spec.name or ""
-        end
-    end
-    local prefix =
-        string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
-    if prefix == "" then
-        prefix = format.link_env_prefix(target_name)
-    end
-    for _, suffix in ipairs(LINK_SUFFIXES) do
-        local key = string.lower(suffix)
-        local default_name = prefix .. "_" .. suffix
-        ctx["service_form_link_placeholder_" .. key] = default_name
-        local typed = string.upper(
-            Helpers.trim(ctx["service_form_link_name_" .. key] or "")
-        )
-        local warning = ""
-        if Helpers.is_true(ctx["service_form_link_deliver_" .. key]) then
-            local effective = if typed ~= "" then typed else default_name
-            warning = format.link_shadow_warning({ effective }, link_origins)
-        end
-        ctx["service_form_link_warning_" .. key] = warning
-    end
-end
-
 function M.refresh_links(spec: any, service_id: string): ()
     local pairs_list = State.last_pairs
     local project_env = {}
@@ -1196,9 +1139,9 @@ function M.refresh_links(spec: any, service_id: string): ()
             project_env = project.env_vars or {}
         end
     end
-    link_origins = format.typed_env_origins(spec, project_env)
-    link_spec = spec
-    ctx.service_links = format.link_rows(spec, pairs_list, link_origins)
+    local origins = format.typed_env_origins(spec, project_env)
+    LinkForm.remember(spec, origins)
+    ctx.service_links = format.link_rows(spec, pairs_list, origins)
     ctx.service_links_count = #(spec.links or {})
     ctx.service_link_options =
         format.link_options(spec, service_id, pairs_list)
@@ -1208,7 +1151,8 @@ function M.refresh_links(spec: any, service_id: string): ()
     ctx.service_consumers_count = #consumers
     ctx.service_consumer_options =
         format.consumer_options(spec, service_id, pairs_list)
-    link_form_reset()
+    -- Formulário de vínculo novo a cada releitura (reset_on do painel).
+    ctx.service_link_session = (tonumber(ctx.service_link_session) or 0) + 1
     ctx.service_is_shared_server = (spec.shared ~= nil) and true or false
     ctx.service_form_accept_links = (
         spec.shared ~= nil and spec.shared.accept_links ~= false
@@ -1251,122 +1195,22 @@ local function with_other_spec(other_id: string, mutate: (spec: any) -> ()): ()
     end
 end
 
--- Escolheu o serviço em "Vincular a": guarda o tipo dele (bucket/database) para
--- mostrar só o campo de recurso que faz sentido, e limpa o que estava digitado.
-function link_target_pick(target_id: string): ()
-    link_form_reset()
-    ctx.service_form_link_add_id = target_id or ""
-    ctx.service_form_link_add_kind =
-        format.link_target_kind(target_id, State.last_pairs)
-    link_form_hints()
-end
-
--- Um campo do formulário de vínculo que muda a dica ou o aviso (prefixo, nome,
--- "Entregar"): grava e recalcula.
-function link_form_field(key: string?, value: any): ()
-    if key then
-        ctx[key] = if type(value) == "boolean" then value else (value or "")
-    end
-    link_form_hints()
-end
-
--- "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
-function link_edit(target_id: string): ()
-    local spec = link_spec
-    local link = nil
-    for _, existing in ipairs(spec and spec.links or {}) do
-        if existing.service_id == target_id then
-            link = existing
-        end
-    end
+-- "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo
+-- formulário. O daemon valida (outro projeto só banco compartilhado, trava,
+-- ciclo) e concede o acesso entre projetos.
+function M.add_link(link: any): ()
     if not link then
         return
     end
-    link_form_reset()
-    ctx.service_form_link_editing = target_id
-    ctx.service_form_link_add_id = target_id
-    ctx.service_form_link_add_kind =
-        format.link_target_kind(target_id, State.last_pairs)
-    for _, pair in ipairs(State.last_pairs or {}) do
-        if pair.svc and pair.svc.id == target_id then
-            ctx.service_form_link_editing_name = pair.svc.spec.name
-                or target_id
-        end
-    end
-    ctx.service_form_link_prefix = link.env_prefix or ""
-    if link.resource then
-        ctx.service_form_link_resource = link.resource.name or ""
-        ctx.service_form_link_public_read = link.resource.public_read and true
-            or false
-    end
-    if type(link.env_names) == "table" then
-        for _, suffix in ipairs(LINK_SUFFIXES) do
-            local name = link.env_names[suffix]
-            if name ~= nil then
-                local key = string.lower(suffix)
-                ctx["service_form_link_name_" .. key] = tostring(name)
-                ctx["service_form_link_deliver_" .. key] = name ~= ""
-            end
-        end
-    end
-    link_form_hints()
-end
-
-function link_edit_cancel(): ()
-    link_form_reset()
-end
-
--- "Este serviço usa ...": acrescenta o vínculo. O daemon valida (outro projeto
--- só banco compartilhado, trava, ciclo) e concede o acesso entre projetos.
-function link_add(): ()
-    local target_id = Helpers.trim(ctx.service_form_link_add_id)
-    if target_id == "" then
-        return
-    end
-    local prefix =
-        string.upper(Helpers.trim(ctx.service_form_link_prefix or ""))
-    local kind = ctx.service_form_link_add_kind or ""
-    local resource_name = ""
-    if kind ~= "" then
-        resource_name =
-            string.lower(Helpers.trim(ctx.service_form_link_resource or ""))
-    end
-    local public_read = kind == "bucket"
-        and Helpers.is_true(ctx.service_form_link_public_read)
-    -- Nomes trocados: só os que a pessoa mexeu (em branco + entregar = o padrão,
-    -- fica fora do mapa). Só os sufixos que este tipo de serviço entrega.
-    local env_names = {}
-    for _, suffix in ipairs(format.link_suffixes(kind, kind ~= "")) do
-        local key = string.lower(suffix)
-        local typed = string.upper(
-            Helpers.trim(ctx["service_form_link_name_" .. key] or "")
-        )
-        if not Helpers.is_true(ctx["service_form_link_deliver_" .. key]) then
-            env_names[suffix] = ""
-        elseif typed ~= "" then
-            env_names[suffix] = typed
-        end
-    end
     with_spec(function(spec: any): ()
         local kept = json.array {}
-        for _, link in ipairs(spec.links or {}) do
-            table.insert(kept, link)
-        end
-        local link: any = { service_id = target_id }
-        if prefix ~= "" then
-            link.env_prefix = prefix
-        end
-        -- Recurso (Fase 2): o daemon valida o nome e cria no próximo deploy.
-        if resource_name ~= "" then
-            link.resource = { name = resource_name, public_read = public_read }
-        end
-        if next(env_names) ~= nil then
-            link.env_names = env_names
+        for _, existing in ipairs(spec.links or {}) do
+            table.insert(kept, existing)
         end
         -- Editar mantém a posição do vínculo; adicionar põe no fim.
         local position = nil
         for index, existing in ipairs(kept) do
-            if existing.service_id == target_id then
+            if existing.service_id == link.service_id then
                 position = index
             end
         end
