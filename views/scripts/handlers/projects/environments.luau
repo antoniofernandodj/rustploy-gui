@@ -7,8 +7,6 @@
 -- docs/arquivo/plano-releases-ambientes-rotas-volumes.md §2.
 
 local State = require("../../infra/state")
-local Stream = require("../shell/stream")
-local Projects = require("projects")
 
 local M = {}
 
@@ -17,7 +15,7 @@ local M = {}
 local environment_pairs: { any } = {}
 local environment_comparison: any = nil
 
-local function open_project_record(): any
+function M.open_project_record(): any
     local snap = State.snap
     if not snap then
         return nil
@@ -75,7 +73,7 @@ end
 
 function M.load(): ()
     local api = State.api
-    local project = open_project_record()
+    local project = M.open_project_record()
     if not api or not project then
         return
     end
@@ -172,49 +170,11 @@ function M.load(): ()
     end
 end
 
-function M.create(typed_name: string): boolean
-    local api = State.api
-    local project = open_project_record()
-    local name = typed_name:match("^%s*(.-)%s*$") or ""
-    if not api or not project or name == "" then
-        return false
-    end
-    local create_ok, create_response = api:rpc_checked {
-        EnvironmentCreate = { project_id = project.id, name = name },
-    }
-    if create_ok then
-        toast {
-            message = string.format(i18n.tr("ambiente %s criado"), name),
-            kind = "success",
-        }
-        Stream.refresh_now()
-        M.load()
-        return true
-    end
-    toast { message = tostring(create_response), kind = "error" }
-    return false
-end
-
-function M.environment_open(project_id: string): ()
-    Projects.open_project(project_id)
-end
-
-function M.environment_open_origin(): ()
-    local origin_id = ctx.environment_origin_project_id or ""
-    if origin_id ~= "" then
-        Projects.open_project(origin_id)
-    end
-end
-
-function M.environment_refresh(): ()
-    M.load()
-end
-
-local function promote(index_text: string, direction: string): ()
+function M.promote(index_text: string, direction: string): ()
     local api = State.api
     local pair = environment_pairs[tonumber(index_text) or 0]
     local comparison = environment_comparison
-    local project = open_project_record()
+    local project = M.open_project_record()
     if not api or not pair or not comparison or not project then
         return
     end
@@ -262,94 +222,8 @@ local function promote(index_text: string, direction: string): ()
     end
 end
 
-function M.environment_promote_to_origin(index_text: string): ()
-    promote(index_text, "origin")
-end
-
-function M.environment_bring_from_origin(index_text: string): ()
-    promote(index_text, "environment")
-end
-
 -- ── Destruir ambiente ──────────────────────────────────────────────────────
 -- Painel com o nome digitado como confirmação (e a escolha dos dados). Abre de
 -- dentro do ambiente ou de uma linha da lista da origem.
-
-local function open_destroy(project_id: string, name: string): ()
-    ctx.environment_destroy_open = true
-    ctx.environment_destroy_session = (tonumber(ctx.environment_destroy_session) or 0) + 1
-    ctx.environment_destroy_project_id = project_id
-    ctx.environment_destroy_name = name
-    ctx.environment_destroy_title = string.format(i18n.tr("Destruir o ambiente %s"), name)
-    ctx.environment_destroy_hint = string.format(
-        i18n.tr(
-            "Para e apaga todos os serviços, jobs e rotas deste ambiente, e o projeto. "
-                .. "A origem não é tocada. Para confirmar, digite o nome do ambiente: %s"
-        ),
-        name
-    )
-end
-
-function M.environment_destroy_here(): ()
-    local project_id = ctx.environment_here_project_id or ""
-    if project_id ~= "" then
-        open_destroy(project_id, ctx.environment_here_name or "")
-    end
-end
-
-function M.environment_destroy_ask(project_id: string): ()
-    local list = json.decode(ctx.environment_list or "[]") or {}
-    for _, environment in ipairs(list) do
-        if environment.project_id == project_id then
-            open_destroy(project_id, environment.name)
-            return
-        end
-    end
-end
-
-function M.environment_destroy_cancel(): ()
-    ctx.environment_destroy_open = false
-end
-
-function M.destroy(typed_text: string, delete_volumes: boolean): ()
-    local api = State.api
-    local name = ctx.environment_destroy_name or ""
-    local typed = typed_text:match("^%s*(.-)%s*$") or ""
-    if not api then
-        return
-    end
-    if typed ~= name then
-        toast {
-            message = string.format(i18n.tr("Digite o nome do ambiente (%s) para confirmar."), name),
-            kind = "error",
-        }
-        return
-    end
-    local destroyed_here = ctx.environment_destroy_project_id == ctx.selected_project_id
-    local destroy_ok, destroy_response = api:rpc_checked {
-        EnvironmentDestroy = {
-            project_id = ctx.environment_destroy_project_id,
-            confirm_name = typed,
-            delete_volumes = delete_volumes,
-        },
-    }
-    if not destroy_ok then
-        toast { message = tostring(destroy_response), kind = "error" }
-        return
-    end
-    ctx.environment_destroy_open = false
-    toast {
-        message = string.format(i18n.tr("ambiente %s destruído"), name),
-        kind = "success",
-    }
-    Stream.refresh_now()
-    if destroyed_here then
-        local origin_id = ctx.environment_origin_project_id or ""
-        if origin_id ~= "" then
-            Projects.open_project(origin_id)
-            return
-        end
-    end
-    M.load()
-end
 
 return M

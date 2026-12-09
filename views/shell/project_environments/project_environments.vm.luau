@@ -1,33 +1,89 @@
 --!strict
 -- project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local function environments(): any
-    return require("../../scripts/handlers/projects/environments")
+local H = {}
+
+local Mod = require("../../scripts/handlers/projects/environments")
+local Projects = require("../../scripts/handlers/projects/projects")
+
+function H.environment_open(project_id: string): ()
+    Projects.open_project(project_id)
+end
+
+function H.environment_open_origin(): ()
+    local origin_id = ctx.environment_origin_project_id or ""
+    if origin_id ~= "" then
+        Projects.open_project(origin_id)
+    end
+end
+
+function H.environment_refresh(): ()
+    Mod.load()
+end
+
+function H.environment_promote_to_origin(index_text: string): ()
+    Mod.promote(index_text, "origin")
+end
+
+function H.environment_bring_from_origin(index_text: string): ()
+    Mod.promote(index_text, "environment")
+end
+
+function H.open_destroy(project_id: string, name: string): ()
+    ctx.environment_destroy_open = true
+    ctx.environment_destroy_session = (tonumber(ctx.environment_destroy_session) or 0) + 1
+    ctx.environment_destroy_project_id = project_id
+    ctx.environment_destroy_name = name
+    ctx.environment_destroy_title = string.format(i18n.tr("Destruir o ambiente %s"), name)
+    ctx.environment_destroy_hint = string.format(
+        i18n.tr(
+            "Para e apaga todos os serviços, jobs e rotas deste ambiente, e o projeto. "
+                .. "A origem não é tocada. Para confirmar, digite o nome do ambiente: %s"
+        ),
+        name
+    )
+end
+
+function H.environment_destroy_here(): ()
+    local project_id = ctx.environment_here_project_id or ""
+    if project_id ~= "" then
+        H.open_destroy(project_id, ctx.environment_here_name or "")
+    end
+end
+
+function H.environment_destroy_ask(project_id: string): ()
+    local list = json.decode(ctx.environment_list or "[]") or {}
+    for _, environment in ipairs(list) do
+        if environment.project_id == project_id then
+            H.open_destroy(project_id, environment.name)
+            return
+        end
+    end
 end
 
 return {
     state = {},
     commands = {
         environment_open = function(_vm, arg: any)
-            environments().environment_open(arg)
+            H.environment_open(arg)
         end,
         environment_open_origin = function(_vm)
-            environments().environment_open_origin()
+            H.environment_open_origin()
         end,
         environment_refresh = function(_vm)
-            environments().environment_refresh()
+            H.environment_refresh()
         end,
         environment_promote_to_origin = function(_vm, arg: any)
-            environments().environment_promote_to_origin(arg)
+            H.environment_promote_to_origin(arg)
         end,
         environment_bring_from_origin = function(_vm, arg: any)
-            environments().environment_bring_from_origin(arg)
+            H.environment_bring_from_origin(arg)
         end,
         environment_destroy_here = function(_vm)
-            environments().environment_destroy_here()
+            H.environment_destroy_here()
         end,
         environment_destroy_ask = function(_vm, arg: any)
-            environments().environment_destroy_ask(arg)
+            H.environment_destroy_ask(arg)
         end,
     },
 }
