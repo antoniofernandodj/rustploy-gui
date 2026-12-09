@@ -192,7 +192,7 @@ end
 
 --- novo job
 function test_janelas_auxiliares__novo_job()
-    confere(janela("views/new_job_window/new_job_window.screen.gv"), {})
+    confere(janela("views/new_job_window/new_job_window.screen.gv"), { "api_url", "api_token" })
 end
 
 --- novo serviço (com o projeto-alvo semeado pelo open_window)

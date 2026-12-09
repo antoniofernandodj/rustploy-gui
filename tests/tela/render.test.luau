@@ -128,37 +128,30 @@ function test_janela_novo_projeto_renderiza()
     rende(janela("views/new_project_form/new_project_form.screen.gv"))
 end
 
---- janela Novo job, em cada passo e em cada tipo de recorrência
+--- janela Novo job, em cada passo, e o formulário
 function test_janela_novo_job_passos_e_recorrencias()
     local tela = janela("views/new_job_window/new_job_window.screen.gv", {
         new_job_projects = { { id = "prj_1", name = "acme" } },
-        new_job_services = {
+        new_job_services_all = {
             { id = "svc_1", name = "web", project_id = "prj_1" },
         },
     })
-    tela:set("new_job_step", "pick_project")
+    tela:call("init")
+    rende(tela)
+    local assistente = tela:vm("NewJobWizard")
+
+    assistente:call("pick_project", "prj_1")
     rende(tela)
 
-    seta(tela, {
-        new_job_step = "pick_service",
-        new_job_project_name = "acme",
-        new_job_services_filtered = {
-            { id = "svc_1", name = "web", project_id = "prj_1" },
-        },
-    })
+    assistente:call("pick_service", "svc_1")
+    seta(tela, { weekdays = SEMANA })
     rende(tela)
 
-    seta(tela, {
-        new_job_step = "form",
-        new_job_service_name = "web",
+    local form = component("views/components/job_form/job_form.component.gv", {
+        mode = "new",
         weekdays = SEMANA,
     })
-    rende(tela)
-    local vm = tela:vm("JobForm")
-    for _, tipo in { "manual", "interval", "daily", "weekly" } do
-        vm:set("schedule_kind", tipo)
-        rende(tela)
-    end
+    rende(form)
 end
 
 --- janela de logs ao vivo

@@ -6,10 +6,27 @@
 local CAMINHO = "views/new_job_window/new_job_window.screen.gv"
 
 -- O ViewModel do formulário, montado na janela já no passo "form".
-local function formulario(tela)
-    tela:set("new_job_step", "form")
+local function assistente(tela)
     tela:render()
-    return tela:vm("JobForm")
+    return tela:vm("NewJobWizard")
+end
+
+-- O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que o ctx
+-- mostra, e este fica atrás do passo do assistente, que é estado do ViewModel dele.
+local function formulario(conexao)
+    local props = {
+        mode = "new",
+        job_id = "",
+        session = "",
+        project_id = "p1",
+        trigger_service_id = "",
+        api_url = "",
+        api_token = "",
+    }
+    for k, v in conexao or {} do
+        props[k] = v
+    end
+    return viewmodel_test("views/components/job_form/job_form.vm.luau", props)
 end
 
 local function nova(ctx_inicial)
@@ -29,8 +46,8 @@ local SERVICOS = json.encode({
 --- abre escolhendo o projeto, com o formulário zerado
 function test_novo_job_init__abre_escolhendo_o_projeto_com_o_formulario()
     local tela = nova()
-    assert_eq(tela:get("new_job_step"), "pick_project")
-    local vm = formulario(tela)
+    assert_eq(assistente(tela):get("step"), "pick_project")
+    local vm = formulario()
     assert_eq(vm:get("new_name"), "")
     assert_eq(vm:get("compose"), "")
     assert_eq(vm:get("main_service"), "")
@@ -49,7 +66,7 @@ function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a()
         nova({ new_job_projects = PROJETOS, new_job_services = SERVICOS })
     assert_eq(tela:get("new_job_projects"), PROJETOS)
     assert_eq(tela:get("new_job_services_all"), SERVICOS)
-    assert_eq(tela:get("new_job_services_filtered"), "[]")
+    assert_eq(assistente(tela):get("services"), "[]")
 end
 
 --- sem catálogo os projetos nascem []
@@ -69,12 +86,12 @@ end
 --- escolher o projeto filtra os serviços dele e avança
 function test_novo_job_passos__escolher_o_projeto_filtra_os_servicos_dele_e()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    assert_eq(tela:get("new_job_project_id"), "p1")
-    assert_eq(tela:get("new_job_project_name"), "loja")
-    assert_eq(tela:get("new_job_step"), "pick_service")
+    assistente(tela):call("pick_project", "p1")
+    assert_eq(assistente(tela):get("project_id"), "p1")
+    assert_eq(assistente(tela):get("project_name"), "loja")
+    assert_eq(assistente(tela):get("step"), "pick_service")
     local nomes = {}
-    for _, s in json.decode(tela:get("new_job_services_filtered") or "[]") do
+    for _, s in json.decode(assistente(tela):get("services") or "[]") do
         table.insert(nomes, s.name)
     end
     assert_eq(nomes, { "api", "web" })
@@ -83,63 +100,63 @@ end
 --- outro projeto, outros serviços
 function test_novo_job_passos__outro_projeto_outros_servicos()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p2")
-    assert_eq(tela:get("new_job_project_name"), "blog")
-    assert_eq(#json.decode(tela:get("new_job_services_filtered") or "[]"), 1)
+    assistente(tela):call("pick_project", "p2")
+    assert_eq(assistente(tela):get("project_name"), "blog")
+    assert_eq(#json.decode(assistente(tela):get("services") or "[]"), 1)
 end
 
 --- projeto desconhecido não acha nome nem serviço, mas o passo avança
 function test_novo_job_passos__projeto_desconhecido_nao_acha_nome_nem_servico()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "zzz")
-    assert_eq(tela:get("new_job_project_name"), "")
-    assert_eq(tela:get("new_job_services_filtered"), "[]")
+    assistente(tela):call("pick_project", "zzz")
+    assert_eq(assistente(tela):get("project_name"), "")
+    assert_eq(assistente(tela):get("services"), "[]")
 end
 
 --- escolher o serviço gatilho guarda o nome e vai ao formulário
 function test_novo_job_passos__escolher_o_servico_gatilho_guarda_o_nome_e_vai()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_service", "s2")
-    assert_eq(tela:get("new_job_service_id"), "s2")
-    assert_eq(tela:get("new_job_service_name"), "web")
-    assert_eq(tela:get("new_job_step"), "form")
+    assistente(tela):call("pick_project", "p1")
+    assistente(tela):call("pick_service", "s2")
+    assert_eq(assistente(tela):get("service_id"), "s2")
+    assert_eq(assistente(tela):get("service_name"), "web")
+    assert_eq(assistente(tela):get("step"), "form")
 end
 
 --- job autônomo: sem serviço gatilho
 function test_novo_job_passos__job_autonomo_sem_servico_gatilho()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_no_service")
-    assert_eq(tela:get("new_job_service_id"), "")
-    assert_eq(tela:get("new_job_service_name"), "none (standalone)")
-    assert_eq(tela:get("new_job_step"), "form")
+    assistente(tela):call("pick_project", "p1")
+    assistente(tela):call("pick_no_service")
+    assert_eq(assistente(tela):get("service_id"), "")
+    assert_eq(assistente(tela):get("service_name"), "none (standalone)")
+    assert_eq(assistente(tela):get("step"), "form")
 end
 
 --- voltar recua um passo por vez
 function test_novo_job_passos__voltar_recua_um_passo_por_vez()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_service", "s1")
-    assert_eq(tela:get("new_job_step"), "form")
-    tela:call("new_job_back")
-    assert_eq(tela:get("new_job_step"), "pick_service")
-    tela:call("new_job_back")
-    assert_eq(tela:get("new_job_step"), "pick_project")
-    tela:call("new_job_back")
-    assert_eq(tela:get("new_job_step"), "pick_project")
+    assistente(tela):call("pick_project", "p1")
+    assistente(tela):call("pick_service", "s1")
+    assert_eq(assistente(tela):get("step"), "form")
+    assistente(tela):call("back")
+    assert_eq(assistente(tela):get("step"), "pick_service")
+    assistente(tela):call("back")
+    assert_eq(assistente(tela):get("step"), "pick_project")
+    assistente(tela):call("back")
+    assert_eq(assistente(tela):get("step"), "pick_project")
 end
 
 --- o tipo de recorrência
 function test_novo_job_passos__o_tipo_de_recorrencia()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:call("pick_kind", "weekly")
     assert_eq(vm:get("schedule_kind"), "weekly")
 end
 
 --- trocar a fonte sem conexão só grava a escolha
 function test_novo_job_fonte_git__trocar_a_fonte_sem_conexao_so_grava_a()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:call("pick_source", "git")
     assert_eq(vm:get("source_kind"), "git")
     assert_eq(vm:get("git_message"), "")
@@ -149,7 +166,7 @@ end
 
 --- escolher a conta zera repositório, repos e branches
 function test_novo_job_fonte_git__escolher_a_conta_zera_repositorio_repos_e()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:set("git_repo", "a/b")
     vm:set("git_repos", json.array({ { full_name = "a/b" } }))
     vm:set("git_branches", json.array({ { name = "main" } }))
@@ -162,7 +179,7 @@ end
 
 --- escolher o repositório adota a branch padrão dele
 function test_novo_job_fonte_git__escolher_o_repositorio_adota_a_branch()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:set(
         "git_repos",
         json.array({
@@ -176,7 +193,7 @@ end
 
 --- repositório sem branch padrão deixa a branch como estava
 function test_novo_job_fonte_git__repositorio_sem_branch_padrao_deixa_a()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:set(
         "git_repos",
         json.array({
@@ -189,9 +206,7 @@ end
 
 -- `api_url` semeado: sem ele o envio para antes de validar qualquer campo.
 local function erro_ao_criar(campos, fonte)
-    local vm = formulario(
-        nova({ api_url = "https://zz-teste.invalid", api_token = "t" })
-    )
+    local vm = formulario({ api_url = "https://zz-teste.invalid", api_token = "t" })
     if fonte then
         vm:call("pick_source", fonte)
     end
@@ -204,7 +219,7 @@ end
 
 --- sem conexão manda reabrir a janela
 function test_novo_job_criar_so_ate_a_validacao_recusar__sem_conexao_manda()
-    local vm = formulario(nova())
+    local vm = formulario()
     vm:set("new_name", "x")
     vm:call("create")
     assert_eq(vm:get("failure"), "no connection — reopen the window from the app")
@@ -277,8 +292,8 @@ end
 --- de adicionar
 function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_service", "s2")
+    assistente(tela):call("pick_project", "p1")
+    assistente(tela):call("pick_service", "s2")
     assert_eq(tela:get("new_job_env_rows"), "[]")
     assert_eq(tela:get("new_job_env_count"), "0")
     assert_not_nil(tela:render())
@@ -288,32 +303,31 @@ function test_novo_job_envs_na_criacao__o_formulario_tem_o_form_de_variaveis()
     )
 end
 
---- adicionar, editar no lugar e remover mexem só na lista local
-function test_novo_job_envs_na_criacao__adicionar_editar_e_remover()
+--- ir ao formulário de um job novo zera a lista de variáveis
+function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_no_service")
-    local form = tela:vm("NewJobEnvAdd")
-    form:set("env_key", "  OLA ")
-    form:set("env_value", "mundo")
-    form:call("add")
-    assert_eq(tela:get("new_job_env_count"), "1")
-    assert_eq(form:get("env_key"), "", "o form esvazia depois de adicionar")
-    form:set("env_key", "TOKEN")
-    form:set("from_secret", true)
-    form:set("env_value", "API_TOKEN")
-    form:call("add")
+    tela:eval([[ require("domain/job_draft_env").add("VELHA", "1", false) ]])
+    assistente(tela):call("pick_project", "p1")
+    assistente(tela):call("pick_no_service")
+    assert_eq(tela:get("new_job_env_rows"), "[]")
+    assert_eq(tela:get("new_job_env_count"), "0")
+end
+
+--- adicionar, editar e remover mexem só na lista local (domain/job_draft_env.luau)
+function test_novo_job_envs_na_criacao__adicionar_e_remover()
+    local tela = com_catalogo()
+    tela:eval([[
+        local Draft = require("domain/job_draft_env")
+        Draft.reset()
+        Draft.add("  OLA ", "mundo", false)
+        Draft.add("TOKEN", "API_TOKEN", true)
+    ]])
+    assert_eq(tela:get("new_job_env_count"), "2")
     local linhas = json.decode(tela:get("new_job_env_rows"))
-    assert_eq(#linhas, 2)
     assert_eq(linhas[1].key, "OLA")
     assert_eq(linhas[2].is_secret, true)
     assert_eq(linhas[2].secret, "API_TOKEN")
-    assert_not_nil(tela:render())
-    assert_eq(
-        #tela:find_all({ kind = "textinput", class = "env__inline-key" }),
-        2
-    )
-    tela:call("new_job_env_delete:1")
+    tela:eval([[ require("domain/job_draft_env").delete(1) ]])
     linhas = json.decode(tela:get("new_job_env_rows"))
     assert_eq(#linhas, 1)
     assert_eq(linhas[1].key, "TOKEN")
@@ -322,13 +336,11 @@ end
 --- secret sem escolher e chave vazia não entram
 function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora()
     local tela = com_catalogo()
-    tela:call("new_job_pick_project", "p1")
-    tela:call("new_job_pick_no_service")
-    assert_not_nil(tela:render())
-    local form = tela:vm("NewJobEnvAdd")
-    form:call("add")
-    form:set("env_key", "X")
-    form:set("from_secret", true)
-    form:call("add")
+    tela:eval([[
+        local Draft = require("domain/job_draft_env")
+        Draft.reset()
+        Draft.add("", "x", false)
+        Draft.add("X", "", true)
+    ]])
     assert_eq(tela:get("new_job_env_count"), "0")
 end

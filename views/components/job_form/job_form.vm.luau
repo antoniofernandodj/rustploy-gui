@@ -47,6 +47,9 @@ return {
         pick_kind = function(vm, kind: string)
             vm.schedule_kind = kind
         end,
+        delete_env = function(_vm, index: string)
+            require("../../scripts/domain/job_draft_env").delete(tonumber(index) or 0)
+        end,
         create = function(vm)
             require("../../scripts/handlers/jobs/new_job").create(vm)
         end,

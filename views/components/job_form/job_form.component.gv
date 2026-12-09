@@ -13,6 +13,11 @@ component {
     prop(name = mode)
     prop(name = job_id)
     prop(name = session)
+    prop(name = project_id, default = "")
+    prop(name = trigger_service_id, default = "")
+    prop(name = api_url, default = "")
+    prop(name = api_token, default = "")
+    prop(name = back_action, type = action, default = "")
   }
 
   column(class = [form, form--gap-10]) {
@@ -61,7 +66,7 @@ component {
                 button(
                   "✕",
                   class = env__del,
-                  on_click = new_job_env_delete(@e.index)
+                  on_click = delete_env(@e.index)
                 )
 
                 text(class = env__sep)
@@ -96,7 +101,7 @@ component {
           button(
             t("common.back"),
             class = [btn, btn--ghost],
-            on_click = new_job_back()
+            on_click = @back_action
           )
 
           button(

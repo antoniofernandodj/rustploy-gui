@@ -4,19 +4,10 @@
 // principal (open_window({ data = ...
 screen(:title = t("new_job_window.new_job_rustploy")) {
   resources {
-    component(name = SemProjetosParaJob) {
-      text(t("common.no_projects_yet"), class = u-muted)
-    }
-
     link(
       rel = import,
-      href = "../components/picker_row/picker_row.component.gv",
-      as = PickerRow
-    )
-    link(
-      rel = import,
-      href = "../components/job_form/job_form.component.gv",
-      as = JobForm
+      href = "new_job_wizard/new_job_wizard.component.gv",
+      as = NewJobWizard
     )
 
     script(src = "../scripts/new_job_window.luau")
@@ -38,91 +29,16 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
     }
 
     scrollable(class = dialog__body, direction = vertical) {
-      column(class = form-panel) {
-        // Passo 1: escolher o projeto
-        if @new_job_step == "pick_project" {
-          text(t("new_job_window.choose_the_project"), class = u-label-cap)
-
-          text(
-            t("new_job_window.the_job_brings_up_its_own"),
-            class = u-muted,
-          )
-
-          column(class = kv-list) {
-            each @new_job_projects as p (fallback = SemProjetosParaJob) {
-              PickerRow(
-                title = @p.name,
-                subtitle = "",
-                :button_label = t("common.select"),
-                action = new_job_pick_project(@p.id),
-              )
-            }
-          }
-
-          row(class = dialog__actions) {
-            column(class = u-fill)
-            button(
-              t("common.cancel"),
-              class = [btn, btn--ghost],
-              on_click = cancel()
-            )
-          }
-        }
-
-        if @new_job_step == "pick_service" {
-          text(
-            t("new_job_window.trigger_service_optional", new_job_project_name = new_job_project_name),
-            class = u-label-cap,
-          )
-
-          text(
-            t("new_job_window.lends_base_env_vars_secrets_to"),
-            class = u-muted,
-          )
-
-          row(class = env__add) {
-            button(
-              t("new_job_window.none_standalone_job"),
-              class = [btn, btn--ghost],
-              on_click = new_job_pick_no_service()
-            )
-          }
-
-          text(
-            t("new_job_window.this_project_has_no_services"),
-            if = @new_job_services_filtered == "[]",
-            class = u-muted,
-          )
-
-          column(class = kv-list) {
-            PickerRow(
-              each = @new_job_services_filtered as s,
-              title = @s.name,
-              subtitle = "",
-              :button_label = t("common.select"),
-              action = new_job_pick_service(@s.id),
-            )
-          }
-
-          row(class = dialog__actions) {
-            column(class = u-fill)
-            button(
-              t("common.back"),
-              class = [btn, btn--ghost],
-              on_click = new_job_back()
-            )
-          }
-        }
-
-        if @new_job_step == "form" {
-          text(
-            t("new_job_window.new_job", new_job_project_name = new_job_project_name, new_job_service_name = new_job_service_name),
-            class = u-label-cap,
-          )
-
-          JobForm(mode = "new", job_id = "", session = "")
-        }
-      }
+      NewJobWizard(
+        projects = @new_job_projects,
+        services_all = @new_job_services_all,
+        preset_project_id = @new_job_preset_project_id,
+        preset_project_name = @new_job_preset_project_name,
+        preset_service_id = @new_job_preset_service_id,
+        preset_service_name = @new_job_preset_service_name,
+        api_url = @api_url,
+        api_token = @api_token,
+      )
     }
   }
 }

@@ -78,11 +78,6 @@ declare ctx: {
     migration_has: boolean,
     new_job_env_count: number,
     new_job_env_stamp: number,
-    new_job_project_id: string,
-    new_job_project_name: string,
-    new_job_service_id: string,
-    new_job_service_name: string,
-    new_job_step: string,
     new_project_busy: boolean,
     new_project_error: string,
     new_project_inline_description: string,
@@ -243,7 +238,6 @@ declare ctx: {
     log_window_logs_text: any,
     migration_destinations: any,
     new_job_env_secret_options: any,
-    new_job_services_filtered: any,
     pre_deploy_available_jobs: any,
     project_env_secret_options: any,
     project_secrets: any,
@@ -287,4 +281,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 275 chave(s) em 207 vista(s) pelo scanner da árvore.
+-- 269 chave(s) em 202 vista(s) pelo scanner da árvore.
