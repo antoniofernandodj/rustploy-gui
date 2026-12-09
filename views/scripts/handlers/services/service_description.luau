@@ -94,10 +94,6 @@ function M.service_description_change(value: string): ()
     description_save_timer = after(DESCRIPTION_SAVE_DELAY_MS, service_description_write)
 end
 
-function M.change(value: string): ()
-    M.service_description_change(value)
-end
-
 -- A gravação em si, para os testes (`glacier test` não dispara os `after`).
 function M.service_description_flush(): ()
     service_description_write()

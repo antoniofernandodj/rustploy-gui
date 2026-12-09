@@ -1,5 +1,12 @@
 --!strict
-local Handler = require("../../scripts/handlers/services/service_description")
+local H = {}
+
+
+local Mod = require("../../scripts/handlers/services/service_description")
+
+function H.change(value: string): ()
+    Mod.service_description_change(value)
+end
 
 return {
     state = { typed = "" },
@@ -10,7 +17,7 @@ return {
     commands = {
         change = function(vm, value: string)
             vm.typed = value
-            Handler.change(value)
+            H.change(value)
         end,
     },
 }
