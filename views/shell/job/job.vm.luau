@@ -1,12 +1,23 @@
 --!strict
 -- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
 
+local H = {}
+
 local function jobs(): any
     return require("../../scripts/handlers/jobs/jobs")
 end
 
 local function screen(): any
     return require("../../scripts/handlers/jobs/job_screen")
+end
+
+local Mod = require("../../scripts/handlers/jobs/job_screen")
+
+function H.tab(tab_name: string): ()
+    ctx.job_tab = tab_name
+    if tab_name == "runs" then
+        Mod.load_runs(ctx.selected_job or "")
+    end
 end
 
 return {
@@ -16,7 +27,7 @@ return {
             screen().back()
         end,
         tab = function(_vm, tab_name: string)
-            screen().tab(tab_name)
+            H.tab(tab_name)
         end,
         run_now = function(_vm, job_id: string)
             jobs().run_now(job_id)

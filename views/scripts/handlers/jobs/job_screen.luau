@@ -4,6 +4,8 @@
 -- descrição editados no lugar, abas Geral, Variáveis, Execuções e Avançado.
 -- Ver docs/plano-jobs-como-servicos.md (F3 e F4).
 
+local M = {}
+
 local typed_name = ""
 local typed_description = ""
 local Revision = require("../../support/revision")
@@ -23,7 +25,7 @@ JobConfig.setup(function(): any
     return State.api
 end)
 
-local function load_runs(job_id: string): ()
+function M.load_runs(job_id: string): ()
     local api = State.api
     if not api then
         return
@@ -85,61 +87,12 @@ local function show(job_id: string, tab_name: string): ()
     ctx.job_form_session = (tonumber(ctx.job_form_session) or 0) + 1
     Core.load()
     if tab_name == "runs" then
-        load_runs(job_id)
+        M.load_runs(job_id)
     end
 end
-
-local M = {}
 
 function M.open(job_id: string): ()
     show(job_id, "general")
-end
-
--- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
--- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
-function M.save(config: any): ()
-    local api = State.api
-    local job_id = ctx.selected_job or ""
-    local job = State.jobs_by_id[job_id]
-    if not api or not job then
-        return
-    end
-    local list_ok, list_response =
-        api:rpc { JobList = { project_id = job.project_id } }
-    local current = job
-    if list_ok and list_response.Jobs then
-        for _, item in ipairs(list_response.Jobs) do
-            if item.id == job_id then
-                current = item
-            end
-        end
-    end
-    local ok, response = api:rpc_checked {
-        JobUpdate = {
-            id = job_id,
-            name = current.name,
-            compose = config.compose,
-            git_source = config.git_source,
-            main_service = config.main_service,
-            env_vars = current.env_vars or json.array({}),
-            env_comments = current.env_comments or json.array({}),
-            enabled = current.enabled ~= false,
-            recurrence = config.recurrence,
-        },
-    }
-    if ok then
-        toast { message = tostring(i18n.tr("Job salvo")), kind = "success" }
-        Stream.refresh_now()
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-end
-
-function M.tab(tab_name: string): ()
-    ctx.job_tab = tab_name
-    if tab_name == "runs" then
-        load_runs(ctx.selected_job or "")
-    end
 end
 
 function M.back(): ()
@@ -207,7 +160,7 @@ local function write_description(): ()
     end
 end
 
-local function job_name_change(value: string): ()
+function M.job_name_change(value: string): ()
     typed_name = value
     if name_timer then
         name_timer:cancel()
@@ -215,20 +168,12 @@ local function job_name_change(value: string): ()
     name_timer = after(SAVE_DELAY_MS, write_name)
 end
 
-local function job_description_change(value: string): ()
+function M.job_description_change(value: string): ()
     typed_description = value
     if description_timer then
         description_timer:cancel()
     end
     description_timer = after(SAVE_DELAY_MS, write_description)
-end
-
-function M.name_change(value: string): ()
-    job_name_change(value)
-end
-
-function M.description_change(value: string): ()
-    job_description_change(value)
 end
 
 -- As gravações em si, para os testes (`glacier test` não dispara os `after`).

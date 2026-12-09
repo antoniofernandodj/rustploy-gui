@@ -1,5 +1,12 @@
 --!strict
-local Handler = require("../../scripts/handlers/jobs/job_screen")
+local H = {}
+
+
+local Mod = require("../../scripts/handlers/jobs/job_screen")
+
+function H.name_change(value: string): ()
+    Mod.job_name_change(value)
+end
 
 return {
     state = { typed = "" },
@@ -10,7 +17,7 @@ return {
     commands = {
         change = function(vm, value: string)
             vm.typed = value
-            Handler.name_change(value)
+            H.name_change(value)
         end,
     },
 }

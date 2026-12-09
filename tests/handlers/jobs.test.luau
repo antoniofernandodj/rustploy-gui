@@ -86,19 +86,25 @@ end
 
 function test_job_name__grava_so_o_nome()
     local tela = aberta()
-    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.name_change("  novo  "); S.name_flush() ]])
+    formulario(tela)
+    tela:vm("JobTitle"):call("change", "  novo  ")
+    tela:eval([[ require("handlers/jobs/job_screen").name_flush() ]])
     assert_eq(enviados(tela), "JobRename")
 end
 
 function test_job_name__vazio_nao_grava()
     local tela = aberta()
-    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.name_change("   "); S.name_flush() ]])
+    formulario(tela)
+    tela:vm("JobTitle"):call("change", "   ")
+    tela:eval([[ require("handlers/jobs/job_screen").name_flush() ]])
     assert_eq(enviados(tela), "")
 end
 
 function test_job_description__grava_quando_muda()
     local tela = aberta()
-    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.description_change("apaga o banco"); S.description_flush() ]])
+    formulario(tela)
+    tela:vm("JobDescription"):call("change", "apaga o banco")
+    tela:eval([[ require("handlers/jobs/job_screen").description_flush() ]])
     assert_eq(enviados(tela), "JobDescriptionSet")
 end
 

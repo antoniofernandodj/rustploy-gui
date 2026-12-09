@@ -53,6 +53,49 @@ function H.create(form: any): ()
     close_window()
 end
 
+local State = require("../../scripts/infra/state")
+local Stream = require("../../scripts/handlers/shell/stream")
+
+-- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
+-- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
+function H.save(config: any): ()
+    local api = State.api
+    local job_id = ctx.selected_job or ""
+    local job = State.jobs_by_id[job_id]
+    if not api or not job then
+        return
+    end
+    local list_ok, list_response =
+        api:rpc { JobList = { project_id = job.project_id } }
+    local current = job
+    if list_ok and list_response.Jobs then
+        for _, item in ipairs(list_response.Jobs) do
+            if item.id == job_id then
+                current = item
+            end
+        end
+    end
+    local ok, response = api:rpc_checked {
+        JobUpdate = {
+            id = job_id,
+            name = current.name,
+            compose = config.compose,
+            git_source = config.git_source,
+            main_service = config.main_service,
+            env_vars = current.env_vars or json.array({}),
+            env_comments = current.env_comments or json.array({}),
+            enabled = current.enabled ~= false,
+            recurrence = config.recurrence,
+        },
+    }
+    if ok then
+        toast { message = tostring(i18n.tr("Job salvo")), kind = "success" }
+        Stream.refresh_now()
+    else
+        toast { message = tostring(response), kind = "error" }
+    end
+end
+
 return {
     state = {
         new_name = "",
@@ -107,7 +150,7 @@ return {
         save = function(vm)
             local config = JobConfig.collect(vm)
             if config then
-                require("../../scripts/handlers/jobs/job_screen").save(config)
+                H.save(config)
             end
         end,
     },
