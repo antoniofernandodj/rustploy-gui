@@ -225,7 +225,7 @@ component {
             on_click = infra_download()
           )
 
-          text("@infra_download_message", class = u-muted)
+          text("@download_message", class = u-muted)
         }
       }
     }

@@ -36,7 +36,7 @@ component {
 
     row(class = form-panel__actions) {
       button(t("common.save_2"), class = [btn, btn--primary], on_click = save())
-      text("@settings_message", class = u-muted)
+      text("@message", class = u-muted)
     }
   }
 }

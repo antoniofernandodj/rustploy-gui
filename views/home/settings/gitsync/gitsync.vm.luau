@@ -140,7 +140,7 @@ function H.state_git_block_again(index: string): ()
 end
 
 
-function H.infra_download(): ()
+function H.infra_download(vm: any): ()
     local api = State.api
     if not api then
         return
@@ -159,7 +159,7 @@ function H.infra_download(): ()
         zip_path = zip_path .. ".zip"
     end
 
-    ctx.infra_download_message = i18n.tr("baixando…")
+    vm.download_message = i18n.tr("baixando…")
     local infra_download_ok, infra_download_response =
         api:rpc_checked("InfraDownload")
     if
@@ -167,7 +167,7 @@ function H.infra_download(): ()
         or type(infra_download_response) ~= "table"
         or not infra_download_response.InfraFiles
     then
-        ctx.infra_download_message = i18n.tr("erro: ")
+        vm.download_message = i18n.tr("erro: ")
             .. tostring(infra_download_response)
         toast { message = tostring(infra_download_response), kind = "error" }
         return
@@ -179,7 +179,7 @@ function H.infra_download(): ()
     end
     local zip_write_ok, zip_write_error = zip_write(zip_path, entries)
     if not zip_write_ok then
-        ctx.infra_download_message = i18n.tr("erro ao gravar o zip: ")
+        vm.download_message = i18n.tr("erro ao gravar o zip: ")
             .. tostring(zip_write_error)
         toast {
             message = i18n.tr("Falha ao gravar o zip: ")
@@ -188,18 +188,18 @@ function H.infra_download(): ()
         }
         return
     end
-    ctx.infra_download_message = i18n.tr("salvo em ") .. zip_path
+    vm.download_message = i18n.tr("salvo em ") .. zip_path
     toast { message = i18n.tr("Infra baixada"), kind = "success" }
 end
 
 return {
-    state = {},
+    state = { download_message = "" },
     commands = {
         recovery_key_open = function(_vm)
             recovery_key().recovery_key_open()
         end,
-        infra_download = function(_vm)
-            H.infra_download()
+        infra_download = function(vm)
+            H.infra_download(vm)
         end,
         state_git_resume = function(_vm)
             H.state_git_resume()

@@ -7,7 +7,7 @@ local H = {}
 -- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
 -- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
 -- sem a leitura inicial nada é enviado.
-function H.save(typed_email: string, typed_registry_domain: string): ()
+function H.save(vm: any, typed_email: string, typed_registry_domain: string): ()
     local api = State.api
     local saved = State.saved_daemon_settings
     if not api then
@@ -40,7 +40,7 @@ function H.save(typed_email: string, typed_registry_domain: string): ()
             return
         end
     end
-    ctx.settings_message = i18n.tr("salvando…")
+    vm.message = i18n.tr("salvando…")
     local set_ok, set_response = api:rpc_checked {
         SetDaemonSettings = {
             acme_email = if email ~= "" then email else nil,
@@ -49,7 +49,7 @@ function H.save(typed_email: string, typed_registry_domain: string): ()
                 else nil,
         },
     }
-    ctx.settings_message = ""
+    vm.message = ""
     if set_ok then
         State.saved_daemon_settings =
             { email = email, registry_domain = registry_domain }
@@ -65,7 +65,7 @@ function H.save(typed_email: string, typed_registry_domain: string): ()
 end
 
 return {
-    state = { email = "", registry_domain = "" },
+    state = { email = "", registry_domain = "", message = "" },
     reset_on = { "saved_email", "saved_registry_domain" },
     init = function(vm)
         vm.email = tostring(vm.props.saved_email or "")
@@ -74,6 +74,7 @@ return {
     commands = {
         save = function(vm)
             H.save(
+                vm,
                 vm.email,
                 vm.registry_domain
             )
