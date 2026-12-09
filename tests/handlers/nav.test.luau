@@ -7,6 +7,12 @@ local function nova()
     return tela
 end
 
+-- Um clique da sidebar: o comando é do ViewModel do shell.
+local function sidebar(tela, acao)
+    tela:set("screen", "shell")
+    tela:vm("Shell"):call(acao)
+end
+
 --- a sidebar troca a visão e limpa o serviço selecionado
 function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado()
     for acao, visao in
@@ -22,7 +28,7 @@ function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado()
     do
         local tela = nova()
         tela:set("selected_service", "svc-1")
-        tela:eval('require("handlers/shell/nav").' .. acao .. "()")
+        sidebar(tela, acao)
         assert_eq(tela:get("view"), visao)
         assert_eq(tela:get("selected_service"), "")
     end
@@ -32,7 +38,7 @@ end
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado()
     local tela = nova()
     tela:set("selected_project_id", "p1")
-    tela:eval([[ require("handlers/shell/nav").nav_projects() ]])
+    sidebar(tela, "nav_projects")
     assert_eq(tela:get("view"), "projects")
     assert_eq(tela:get("selected_project_id"), "")
 end
@@ -40,36 +46,37 @@ end
 --- o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/nav").nav_deploy_engine() ]])
+    sidebar(tela, "nav_deploy_engine")
     assert_eq(tela:get("view"), "deploy_engine")
     assert_eq(tela:get("deploy_engine_tab"), "fila")
 
     local outra = nova()
     outra:set("deploy_engine_tab", "historico")
-    outra:eval([[ require("handlers/shell/nav").nav_deploy_engine() ]])
+    sidebar(outra, "nav_deploy_engine")
     assert_eq(outra:get("deploy_engine_tab"), "historico")
 end
 
 --- o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
 function test_visoes__o_ingress_abre_na_aba_de_dominios()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/nav").nav_ingress() ]])
+    sidebar(tela, "nav_ingress")
     assert_eq(tela:get("view"), "ingress")
     assert_eq(tela:get("ingress_tab"), "domains")
 
     local outra = nova()
     outra:set("ingress_tab", "ports")
-    outra:eval([[ require("handlers/shell/nav").nav_ingress() ]])
+    sidebar(outra, "nav_ingress")
     assert_eq(outra:get("ingress_tab"), "ports")
 
-    outra:eval([[ require("handlers/shell/nav").ingress_tab("custom") ]])
+    outra:set("screen", "shell")
+    outra:vm("HomeIngress"):call("ingress_tab", "custom")
     assert_eq(outra:get("ingress_tab"), "custom")
 end
 
 --- as configurações abrem na aba web
 function test_visoes__as_configuracoes_abrem_na_aba_web()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/nav").nav_settings() ]])
+    sidebar(tela, "nav_settings")
     assert_eq(tela:get("view"), "settings")
     assert_eq(tela:get("settings_tab"), "web")
 end
@@ -86,15 +93,20 @@ end
 --- cada aba grava a sua chave
 function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/nav").project_tab("jobs") ]])
-    tela:eval([[ require("handlers/shell/nav").deploy_engine_tab("historico") ]])
+    tela:set("screen", "shell")
+    tela:set("view", "project_services")
+    tela:vm("ProjectServicesView"):call("project_tab", "jobs")
+    tela:set("view", "deploy_engine")
+    tela:vm("HomeDeployEngine"):call("deploy_engine_tab", "historico")
     tela:eval([[ require("handlers/shell/nav").deploy_tab("logs") ]])
     tela:call("tab", "domains")
-    tela:eval([[ require("handlers/shell/nav").select_provider_tab("github") ]])
+    assert_eq(tela:get("tab"), "domains")
+    tela:set("view", "service")
+    tela:set("tab", "general")
+    tela:vm("ServiceGeneralTab"):call("select_provider_tab", "github")
     assert_eq(tela:get("project_tab"), "jobs")
     assert_eq(tela:get("deploy_engine_tab"), "historico")
     assert_eq(tela:get("deploy_tab"), "logs")
-    assert_eq(tela:get("tab"), "domains")
     assert_eq(tela:get("provider_tab"), "github")
 end
 

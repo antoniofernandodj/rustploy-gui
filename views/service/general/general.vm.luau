@@ -1,10 +1,6 @@
 --!strict
 local H = {}
 
-local function nav(): any
-    return require("../../scripts/handlers/shell/nav")
-end
-
 local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
@@ -272,6 +268,11 @@ function H.insert_into_compose(content: string, choice: string): string?
     return inserted
 end
 
+
+function H.select_provider_tab(tab_name: string): ()
+    ctx.provider_tab = tab_name
+end
+
 return {
     state = {
         loaded_id = "",
@@ -321,7 +322,7 @@ return {
     end,
     commands = {
         select_provider_tab = function(_vm, arg: any)
-            nav().select_provider_tab(arg)
+            H.select_provider_tab(arg)
         end,
         compose_volume_pick = function(_vm)
             H.compose_volume_pick()

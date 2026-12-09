@@ -2,16 +2,14 @@
 -- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar). O estado das rotas e
 -- das linhas de caminho está em domain/routes_store; o editor em route_editor.vm.
 
+local H = {}
+
 local function store(): any
     return require("../../scripts/domain/routes_store")
 end
 
 local function state(): any
     return require("../../scripts/infra/state")
-end
-
-local function nav(): any
-    return require("../../scripts/handlers/shell/nav")
 end
 
 -- Recarrega a lista de rotas (depois de apagar).
@@ -38,11 +36,17 @@ local function open_editor(route: any?)
     ctx.route_editor_open = true
 end
 
+
+-- Abas da tela Ingress: domains, ports, custom.
+function H.ingress_tab(tab_name: string): ()
+    ctx.ingress_tab = tab_name
+end
+
 return {
     state = {},
     commands = {
         ingress_tab = function(_vm, arg: any)
-            nav().ingress_tab(arg)
+            H.ingress_tab(arg)
         end,
         route_new = function(_vm)
             open_editor(nil)

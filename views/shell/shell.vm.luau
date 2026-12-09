@@ -41,26 +41,92 @@ function H.stop_all(): ()
     end
 end
 
+local Mod = require("../scripts/handlers/shell/nav")
+local Settings = require("../scripts/handlers/settings/settings")
+local Recover = require("../scripts/handlers/settings/recover")
+local RecoveryKey = require("../scripts/handlers/settings/recovery_key")
+local Volumes = require("../scripts/handlers/services/volumes")
+
+function H.nav_deployments(): ()
+    Mod.goto_view("deployments")
+end
+
+function H.nav_deploy_engine(): ()
+    Mod.goto_view("deploy_engine")
+    if (ctx.deploy_engine_tab or "") == "" then
+        ctx.deploy_engine_tab = "fila"
+    end
+end
+
+function H.nav_running(): ()
+    Mod.goto_view("running")
+end
+
+function H.nav_monitoring(): ()
+    Mod.goto_view("monitoring")
+end
+
+function H.nav_schedules(): ()
+    Mod.goto_view("schedules")
+end
+
+function H.nav_ingress(): ()
+    Mod.goto_view("ingress")
+    if (ctx.ingress_tab or "") == "" then
+        ctx.ingress_tab = "domains"
+    end
+end
+
+function H.nav_volumes(): ()
+    Mod.goto_view("volumes")
+    Volumes.load()
+end
+
+function H.nav_runtime(): ()
+    Mod.goto_view("runtime")
+end
+
+function H.nav_settings(): ()
+    Mod.goto_view("settings")
+    ctx.settings_tab = "web"
+    -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
+    -- carregada.
+    Settings.git_provider_refresh_list()
+    Recover.load()
+    RecoveryKey.load()
+end
+
+-- Botão "Abrir" do aviso do topo da sincronização com o git.
+function H.state_git_open(): ()
+    Mod.goto_view("settings")
+    ctx.settings_tab = "gitsync"
+    Settings.git_provider_refresh_list()
+end
+
+function H.nav_support(): ()
+    Mod.goto_view("support")
+end
+
 return {
     state = {},
     commands = {
         nav_deployments = function(_vm)
-            nav().nav_deployments()
+            H.nav_deployments()
         end,
         nav_deploy_engine = function(_vm)
-            nav().nav_deploy_engine()
+            H.nav_deploy_engine()
         end,
         nav_running = function(_vm)
-            nav().nav_running()
+            H.nav_running()
         end,
         nav_monitoring = function(_vm)
-            nav().nav_monitoring()
+            H.nav_monitoring()
         end,
         nav_schedules = function(_vm)
-            nav().nav_schedules()
+            H.nav_schedules()
         end,
         nav_ingress = function(_vm)
-            nav().nav_ingress()
+            H.nav_ingress()
             -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
             local state = require("../scripts/infra/state")
             if state.api then
@@ -68,25 +134,25 @@ return {
             end
         end,
         nav_volumes = function(_vm)
-            nav().nav_volumes()
+            H.nav_volumes()
         end,
         nav_infra = function(_vm)
             nav().nav_infra()
         end,
         nav_runtime = function(_vm)
-            nav().nav_runtime()
+            H.nav_runtime()
         end,
         nav_projects = function(_vm)
             nav().nav_projects()
         end,
         nav_settings = function(_vm)
-            nav().nav_settings()
+            H.nav_settings()
         end,
         state_git_open = function(_vm)
-            nav().state_git_open()
+            H.state_git_open()
         end,
         nav_support = function(_vm)
-            nav().nav_support()
+            H.nav_support()
         end,
         stop_all = function(_vm)
             H.stop_all()

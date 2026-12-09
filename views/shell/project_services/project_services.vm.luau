@@ -120,6 +120,19 @@ function H.open_new_service_window(start: string?): ()
     end
 end
 
+local Environments = require("../../scripts/handlers/projects/environments")
+local ProjectDatabases = require("../../scripts/handlers/projects/project_databases")
+
+-- Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
+function H.project_tab(tab_name: string): ()
+    ctx.project_tab = tab_name
+    if tab_name == "environments" then
+        Environments.load()
+    elseif tab_name == "databases" then
+        ProjectDatabases.load()
+    end
+end
+
 return {
     state = {},
     commands = {
@@ -127,7 +140,7 @@ return {
             nav().nav_projects()
         end,
         project_tab = function(_vm, arg: any)
-            nav().project_tab(arg)
+            H.project_tab(arg)
         end,
         project_deploy = function(_vm)
             H.project_deploy()
