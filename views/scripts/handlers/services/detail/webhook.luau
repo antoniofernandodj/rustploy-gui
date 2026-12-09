@@ -20,7 +20,7 @@ end
 -- Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no
 -- GitHub/Gitea/Docker Hub com a URL anterior passa a receber 401. Por isso
 -- passa pelo confirm.
-function regenerate_webhook(): ()
+function M.regenerate_webhook(): ()
     local confirmed = confirm {
         title = i18n.tr("Regenerar token do webhook?"),
         message = i18n.tr(

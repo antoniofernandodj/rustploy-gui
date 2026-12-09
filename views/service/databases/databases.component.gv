@@ -2,6 +2,8 @@
 // projetos, com Editar. O lado de quem usa fica na tela do PROJETO
 // (shell/project_databases.component.gv): o database é do projeto.
 component {
+  viewmodel(src = "databases.vm.luau")
+
   resources {
     link(rel = import, href = "../edit_shared_database/edit_shared_database.component.gv", as = EditSharedDatabaseForm)
     link(rel = import, href = "../new_shared_database/new_shared_database.component.gv", as = NewSharedDatabaseForm)

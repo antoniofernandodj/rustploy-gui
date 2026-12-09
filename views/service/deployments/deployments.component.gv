@@ -1,5 +1,7 @@
 // Deployments
 component {
+  viewmodel(src = "deployments.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/webhook_url/webhook_url.component.gv", as = WebhookUrl)
     link(rel = import, href = "../../components/state_cell/state_cell.component.gv", as = StateCell)

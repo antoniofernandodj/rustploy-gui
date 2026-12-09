@@ -13,7 +13,7 @@ local M = require("hub")
 -- segue ao vivo pelo endpoint dedicado /api/deployments/<id>/build-logs. Isola
 -- o custo de rolar milhares de linhas de build fora da árvore da janela
 -- principal.
-function deployment_logs(deployment_id: string): ()
+function M.deployment_logs(deployment_id: string): ()
     if not deployment_id or deployment_id == "" then
         return
     end
@@ -45,7 +45,7 @@ function deployment_logs(deployment_id: string): ()
     }
 end
 
-function delete_deployment(deployment_id: string): ()
+function M.delete_deployment(deployment_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover deployment?"),
         message = i18n.tr(

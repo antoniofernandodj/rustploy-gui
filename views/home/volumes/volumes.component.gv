@@ -2,6 +2,8 @@
 // quem monta cada um (serviço e caminho; emprestado = externo num Compose),
 // dono, órfão e backup. Adotar num serviço Application e remover.
 component {
+  viewmodel(src = "volumes.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/filter_flag/filter_flag.component.gv", as = FilterFlag)
     link(rel = import, href = "../adopt_volume/adopt_volume.component.gv", as = AdoptVolumeForm)

@@ -10,9 +10,11 @@
 
 local State = require("../../infra/state")
 
+local M = {}
+
 -- `id` vem do card de serviço (`open_export_window:@id`); sem ele, é o serviço
 -- aberto na tela do serviço (botão do cabeçalho).
-function open_export_window(requested_service_id: string?): ()
+function M.open_export_window(requested_service_id: string?): ()
     local api = State.api
     local service_id = (
         requested_service_id ~= nil and requested_service_id ~= ""
@@ -53,3 +55,5 @@ function open_export_window(requested_service_id: string?): ()
         },
     }
 end
+
+return M

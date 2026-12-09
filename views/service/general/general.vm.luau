@@ -1,4 +1,12 @@
 --!strict
+local function volumes(): any
+    return require("../../scripts/handlers/services/volumes")
+end
+
+local function registry_picker(): any
+    return require("../../scripts/handlers/services/detail/registry_picker")
+end
+
 return {
     state = {
         loaded_id = "",
@@ -47,6 +55,15 @@ return {
         vm.archive_path = seed.archive_path or ""
     end,
     commands = {
+        compose_volume_pick = function(_vm)
+            volumes().compose_volume_pick()
+        end,
+        compose_volume_cancel = function(_vm)
+            volumes().compose_volume_cancel()
+        end,
+        archive_upload_cancel = function(_vm)
+            registry_picker().archive_upload_cancel()
+        end,
         save_compose = function(vm)
             require("../../scripts/handlers/services/services").save_compose(
                 vm.loaded_id,

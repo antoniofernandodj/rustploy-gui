@@ -2,6 +2,8 @@
 // (ordem de subida) e links para outros serviços (bucket, banco), com quem
 // consome este serviço.
 component {
+  viewmodel(src = "advanced.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/accept_links_toggle/accept_links_toggle.component.gv", as = AcceptLinksToggle)
     link(rel = import, href = "../pick_and_add/pick_and_add.component.gv", as = PickAndAdd)

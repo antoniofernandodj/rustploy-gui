@@ -1,5 +1,7 @@
 // Aba Logs do detalhe do serviço (importada por service.component.gv).
 component {
+  viewmodel(src = "logs.vm.luau")
+
   column(class = log-panel) {
     text(
       t("logs.runtime_logs_open_in_their_own"),

@@ -1,6 +1,10 @@
 --!strict
 local Migration = require("../../scripts/domain/migration")
 
+local function migration(): any
+    return require("../../scripts/handlers/services/detail/migration")
+end
+
 return {
     state = {
         database = "",
@@ -14,6 +18,15 @@ return {
     end,
 
     commands = {
+        migration_refresh = function(_vm)
+            migration().migration_refresh()
+        end,
+        migration_rollback = function(_vm)
+            migration().migration_rollback()
+        end,
+        migration_discard = function(_vm)
+            migration().migration_discard()
+        end,
         start = function(vm)
             if not Migration.complete(vm.database, vm.destination) then
                 toast {

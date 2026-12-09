@@ -58,7 +58,7 @@ function M.publish_volumes(service_record: any): ()
     ctx.service_volume_options = json.array(options)
 end
 
-function service_volume_detach(index_text: string): ()
+function M.service_volume_detach(index_text: string): ()
     local mount = service_volume_mounts[tonumber(index_text) or 0]
     local api = State.api
     if not mount or not api then

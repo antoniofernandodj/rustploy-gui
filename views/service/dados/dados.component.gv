@@ -1,5 +1,7 @@
 // Dados do serviço: exportar/importar os volumes (ou o dump do banco)
 component {
+  viewmodel(src = "dados.vm.luau")
+
   resources {
     link(rel = import, href = "../export_data/export_data.component.gv", as = ExportData)
     link(rel = import, href = "../backup_policy/backup_policy.component.gv", as = BackupPolicyForm)

@@ -89,7 +89,7 @@ function M.export_data(encrypt: boolean): ()
     end
 end
 
-function data_pick_file(): ()
+function M.data_pick_file(): ()
     local path = open_file {
         title = i18n.tr("Escolher pacote de dados"),
         filters = {
@@ -108,7 +108,7 @@ end
 
 --- 1º passo: o daemon confere o pacote e diz o que seria substituído (nada
 --- muda).
-function data_preview(): ()
+function M.data_preview(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     local path = ctx.data_file_path or ""
@@ -131,7 +131,7 @@ function data_preview(): ()
 end
 
 --- 2º passo: confirmado, envia de novo e aplica.
-function data_confirm(): ()
+function M.data_confirm(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     local path = ctx.data_file_path or ""

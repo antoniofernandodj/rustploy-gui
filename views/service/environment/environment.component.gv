@@ -1,5 +1,7 @@
 // Environment
 component {
+  viewmodel(src = "environment.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/secret_name/secret_name.component.gv", as = SecretName)
     link(rel = import, href = "../../components/dotenv_editor/dotenv_editor.component.gv", as = DotenvEditor)

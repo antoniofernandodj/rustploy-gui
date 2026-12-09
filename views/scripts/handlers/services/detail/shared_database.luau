@@ -24,7 +24,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
     if ctx.service_shared_database_projects == nil then
         ctx.service_shared_database_projects = json.array({})
     end
-    shared_database_edit_reset()
+    M.shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
     local can_share = SHAREABLE[kind] == true and spec.source.Compose ~= nil
     ctx.service_can_share = can_share and true or false
@@ -94,7 +94,7 @@ local function shared_database_row(shared_database_id: string): any
     return nil
 end
 
-function shared_database_edit_reset(): ()
+function M.shared_database_edit_reset(): ()
     ctx.shared_database_edit_id = ""
     ctx.shared_database_edit_name = ""
     ctx.shared_database_edit_env = ""
@@ -103,12 +103,12 @@ function shared_database_edit_reset(): ()
 end
 
 -- Abre o formulário de edição com os valores atuais (nas duas pontas).
-function shared_database_edit(shared_database_id: string): ()
+function M.shared_database_edit(shared_database_id: string): ()
     local row = shared_database_row(shared_database_id)
     if not row then
         return
     end
-    shared_database_edit_reset()
+    M.shared_database_edit_reset()
     ctx.shared_database_edit_id = row.id
     ctx.shared_database_edit_session = (
         tonumber(ctx.shared_database_edit_session) or 0
@@ -119,8 +119,8 @@ function shared_database_edit(shared_database_id: string): ()
     ctx.shared_database_edit_timeout = row.timeout or ""
 end
 
-function shared_database_edit_cancel(): ()
-    shared_database_edit_reset()
+function M.shared_database_edit_cancel(): ()
+    M.shared_database_edit_reset()
 end
 
 -- Grava: env var (renomeia sem perder o valor) e limites. Limite vazio = sem
@@ -142,20 +142,20 @@ function M.update_shared_database(form: any): ()
     }
     if update_ok then
         toast { message = i18n.tr("Database atualizado"), kind = "success" }
-        shared_database_edit_reset()
+        M.shared_database_edit_reset()
         M.fetch_service_detail(ctx.selected_service)
     else
         toast { message = tostring(update_response), kind = "error" }
     end
 end
 
-function shared_enable(): ()
+function M.shared_enable(): ()
     with_spec(function(spec: any): ()
         spec.shared = {}
     end)
 end
 
-function shared_disable(): ()
+function M.shared_disable(): ()
     if
         tonumber(ctx.service_shared_databases_count)
         and tonumber(ctx.service_shared_databases_count) > 0
@@ -174,7 +174,7 @@ function shared_disable(): ()
     end)
 end
 
-function shared_database_show(shared_database_id: string): ()
+function M.shared_database_show(shared_database_id: string): ()
     local row = shared_database_row(shared_database_id)
     if row then
         ctx.shared_database_url = row.url
@@ -221,7 +221,7 @@ function M.create_shared_database(form: any): boolean
     end
 end
 
-function shared_database_delete(shared_database_id: string): ()
+function M.shared_database_delete(shared_database_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover database?"),
         message = i18n.tr(

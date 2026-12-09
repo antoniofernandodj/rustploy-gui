@@ -190,11 +190,11 @@ function M.load(fill: boolean?): ()
     end
 end
 
-function service_backup_refresh(): ()
+function M.service_backup_refresh(): ()
     M.load(false)
 end
 
-function service_backup_now(): ()
+function M.service_backup_now(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     if not api or service_id == "" then
@@ -236,7 +236,7 @@ function M.save_policy(values: any): ()
     end
 end
 
-function service_backup_restore(key: string): ()
+function M.service_backup_restore(key: string): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     if not api or service_id == "" or key == "" then
@@ -271,7 +271,7 @@ function service_backup_restore(key: string): ()
     end
 end
 
-function service_backup_delete(key: string): ()
+function M.service_backup_delete(key: string): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     if not api or service_id == "" or key == "" then

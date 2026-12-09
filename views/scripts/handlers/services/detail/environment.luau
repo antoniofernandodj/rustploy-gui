@@ -132,7 +132,7 @@ function M.add_secret(name: string, value: string): boolean
     return secret_set_ok
 end
 
-function service_secret_delete(name: string): ()
+function M.service_secret_delete(name: string): ()
     local service_id = ctx.selected_service or ""
     local project_id = ctx.service_project_id or ""
     local api = State.api
@@ -174,7 +174,7 @@ end
 -- "→ secret" numa variável em claro: o valor passa a ser guardado cifrado e a
 -- variável vira uma referência ao secret (mesmo nome). O valor não muda, então
 -- nada precisa ser redigitado.
-function env_to_secret(key: string): ()
+function M.env_to_secret(key: string): ()
     local confirmed = confirm {
         title = i18n.tr("Mover para secret?"),
         message = i18n.tr('O valor de "') .. key .. i18n.tr(
@@ -213,7 +213,7 @@ end
 -- 👁 num secret do serviço: pede o valor ao daemon (SecretReveal, que grava
 -- auditoria: quem, qual, quando; nunca o valor) e o mostra na linha. Só em
 -- memória; 🙈 ou trocar de tela esconde.
-function service_secret_reveal(name: string): ()
+function M.service_secret_reveal(name: string): ()
     local service_id = ctx.selected_service or ""
     local project_id = ctx.service_project_id or ""
     local api = State.api
@@ -254,14 +254,14 @@ function service_secret_reveal(name: string): ()
     M.fetch_service_detail(service_id)
 end
 
-function service_secret_hide(name: string): ()
+function M.service_secret_hide(name: string): ()
     local service_id = ctx.selected_service or ""
     State.revealed_secrets[service_id .. ":" .. name] = nil
     M.fetch_service_detail(service_id)
 end
 
 -- Copia o valor já revelado (a chave é "escopo:nome", a mesma da linha).
-function secret_copy(ref: string): ()
+function M.secret_copy(ref: string): ()
     local value = State.revealed_secrets[ref]
     if value == nil then
         return
@@ -334,7 +334,7 @@ end
 -- 🔓 num secret do serviço (ou numa variável que aponta para um): volta a ser
 -- uma variável em claro do serviço. Cuidado: o valor passa a ficar visível na
 -- lista e no YAML do estado.
-function service_secret_to_env(name: string): ()
+function M.service_secret_to_env(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Voltar para variável em claro?"),
         message = i18n.tr('O valor de "')
@@ -358,7 +358,7 @@ end
 
 -- ↑ secret do serviço → secret do projeto (todos os serviços do projeto passam
 -- a enxergá-lo).
-function service_secret_to_project(name: string): ()
+function M.service_secret_to_project(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Subir para o projeto?"),
         message = i18n.tr('O secret "')
@@ -380,7 +380,7 @@ end
 
 -- ↑ variável em claro do serviço → variável do projeto (todos os serviços
 -- herdam).
-function env_to_project(key: string): ()
+function M.env_to_project(key: string): ()
     local confirmed = confirm {
         title = i18n.tr("Subir para o projeto?"),
         message = i18n.tr('A variável "')
@@ -400,7 +400,7 @@ function env_to_project(key: string): ()
     )
 end
 
-function env_delete(key: string): ()
+function M.env_delete(key: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover variável?"),
         message = i18n.tr('A variável "') .. key .. i18n.tr(
@@ -459,14 +459,14 @@ function M.import_text(text: string): ()
     ctx.env_text_open = false
 end
 
-function env_export(): ()
+function M.env_export(): ()
     Revision.bump()
     -- Abre o editor .env já preenchido (o texto vem do fetch em
     -- service_env_text).
     ctx.env_text_open = true
 end
 
-function env_text_toggle(): ()
+function M.env_text_toggle(): ()
     Revision.bump()
     ctx.env_text_open = not (Helpers.is_true(ctx.env_text_open))
 end
@@ -476,7 +476,7 @@ function M.cancel_text(): ()
 end
 
 -- Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
-function env_reorder(reorder_json: string?): ()
+function M.env_reorder(reorder_json: string?): ()
     if not reorder_json then
         return
     end

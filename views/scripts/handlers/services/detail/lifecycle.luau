@@ -176,7 +176,7 @@ local function start_deploy(requested_service_id: string?): ()
 end
 
 -- Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
-function project_deploy(): ()
+function M.project_deploy(): ()
     local api = State.api
     local project_id = ctx.selected_project_id
     if not api or not project_id or project_id == "" then
@@ -225,25 +225,25 @@ end
 
 -- Atalho "Deploy" do painel "Em execução": dispara o deploy sem abrir o
 -- serviço.
-function running_deploy(service_id: string): ()
+function M.running_deploy(service_id: string): ()
     start_deploy(service_id)
 end
 
-function service_deploy(): ()
+function M.service_deploy(): ()
     start_deploy(ctx.selected_service)
 end
 
 -- Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do
 -- serviço, sem abri-la.
-function service_card_deploy(service_id: string): ()
+function M.service_card_deploy(service_id: string): ()
     start_deploy(service_id)
 end
 
-function service_rebuild(): ()
+function M.service_rebuild(): ()
     start_deploy(ctx.selected_service)
 end
 
-function service_reload(): ()
+function M.service_reload(): ()
     service_lifecycle({
         ServiceReload = {
             service_id = ctx.selected_service,
@@ -251,7 +251,7 @@ function service_reload(): ()
     }, i18n.tr("recarregando…"))
 end
 
-function service_stop(): ()
+function M.service_stop(): ()
     local confirmed = confirm {
         title = i18n.tr("Parar serviço?"),
         message = i18n.tr(
@@ -278,7 +278,7 @@ end
 -- (handlers/shell/stream.luau); o selo acompanha o snapshot. Sem `refresh_now`
 -- aqui: o começo também vira `ServiceWarmChanged`, que já atualiza a tela (e
 -- `stream` requer este arquivo, então o contrário seria um ciclo).
-function service_warm(): ()
+function M.service_warm(): ()
     local api = State.api
     if not api then
         return

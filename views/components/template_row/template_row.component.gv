@@ -1,7 +1,7 @@
 // Linha do catálogo de templates de aplicação: logo à esquerda (vetor ou
 // raster conforme logo_kind), nome + descrição, e o botão "Escolher" à
 // direita.
-component {
+component(scope = parent) {
   props {
     prop(name = name)
     prop(name = description)

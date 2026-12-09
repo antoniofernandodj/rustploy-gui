@@ -1,4 +1,8 @@
 --!strict
+local function shared_database(): any
+    return require("../../scripts/handlers/services/detail/shared_database")
+end
+
 return {
     state = {
         env_var = "",
@@ -16,6 +20,9 @@ return {
     end,
 
     commands = {
+        shared_database_edit_cancel = function(_vm)
+            shared_database().shared_database_edit_cancel()
+        end,
         save = function(vm)
             require("../../scripts/handlers/services/services").update_shared_database {
                 env_var = vm.env_var,

@@ -5,9 +5,16 @@ local function secrets(): any
     return require("../../scripts/handlers/projects/secrets")
 end
 
+local function environment(): any
+    return require("../../scripts/handlers/services/detail/environment")
+end
+
 return {
     state = {},
     commands = {
+        secret_copy = function(_vm, arg: any)
+            environment().secret_copy(arg)
+        end,
         secret_delete = function(_vm, arg: any)
             secrets().secret_delete(arg)
         end,

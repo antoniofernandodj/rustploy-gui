@@ -88,7 +88,7 @@ function M.load_log_executions(): ()
     render_log_executions()
 end
 
-function log_exec_toggle(key: string): ()
+function M.log_exec_toggle(key: string): ()
     if selected_executions[key] then
         selected_executions[key] = nil
     else
@@ -97,7 +97,7 @@ function log_exec_toggle(key: string): ()
     render_log_executions()
 end
 
-function log_exec_toggle_all(): ()
+function M.log_exec_toggle_all(): ()
     local all_selected = true
     for _, execution in ipairs(past_executions) do
         local key = tostring((execution.container_ids or {})[1] or "")
@@ -117,7 +117,7 @@ end
 
 -- Janela só de uma execução passada: histórico daquela execução (com data e
 -- hora), sem ao vivo.
-function log_exec_open(key: string): ()
+function M.log_exec_open(key: string): ()
     local service_id = ctx.selected_service or ""
     local api = State.api
     if service_id == "" or not api then
@@ -221,7 +221,7 @@ local function delete_log_executions(keys: { string }, message: string): ()
     M.load_log_executions()
 end
 
-function log_exec_delete(key: string): ()
+function M.log_exec_delete(key: string): ()
     delete_log_executions(
         { key },
         i18n.tr(
@@ -230,7 +230,7 @@ function log_exec_delete(key: string): ()
     )
 end
 
-function log_exec_delete_selected(): ()
+function M.log_exec_delete_selected(): ()
     local keys: { string } = {}
     local total_bytes = 0
     for _, execution in ipairs(past_executions) do
@@ -257,7 +257,7 @@ end
 -- Sendo uma ação despachada, o `fetch` aqui funciona (ao contrário do init de
 -- uma janela) — pegamos o histórico na hora para não haver vão entre o que
 -- existe e o que a stream ao vivo entrega.
-function open_logs_window(): ()
+function M.open_logs_window(): ()
     local service_id = ctx.selected_service or ""
     if service_id == "" then
         return

@@ -12,7 +12,7 @@ local M = require("hub")
 
 -- "Comparar": o que um "voltar para esta" mudaria (do declarado agora para a
 -- release), num painel na própria aba Deployments.
-function release_compare(release_id: string): ()
+function M.release_compare(release_id: string): ()
     local api = State.api
     if not api or not release_id or release_id == "" then
         return
@@ -36,14 +36,14 @@ function release_compare(release_id: string): ()
         and release.image_status ~= "Missing"
 end
 
-function release_diff_close(): ()
+function M.release_diff_close(): ()
     ctx.release_diff_open = false
     ctx.release_diff_release_id = ""
 end
 
 -- "Voltar para esta": sobrescreve a configuração do serviço com a da release
 -- e faz o deploy com a imagem dela, sem build.
-function release_rollback(release_id: string): ()
+function M.release_rollback(release_id: string): ()
     local release = service_releases_by_id[release_id]
     if not release then
         return
@@ -75,7 +75,7 @@ function release_rollback(release_id: string): ()
             ),
             kind = "success",
         }
-        release_diff_close()
+        M.release_diff_close()
     else
         toast { message = tostring(release_rollback_response), kind = "error" }
     end

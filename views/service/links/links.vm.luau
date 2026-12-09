@@ -1,6 +1,10 @@
 --!strict
 local Links = require("../../scripts/handlers/services/link_form")
 
+local function links(): any
+    return require("../../scripts/handlers/services/detail/links")
+end
+
 return {
     state = {
         editing = "",
@@ -55,6 +59,9 @@ return {
         end,
     },
     commands = {
+        link_delete = function(_vm, arg: any)
+            links().link_delete(arg)
+        end,
         pick_target = function(vm, target_id: string)
             Links.pick(vm, target_id)
         end,

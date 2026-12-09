@@ -23,7 +23,7 @@ local M = require("hub")
 -- Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs +
 -- deployments + provedores Git). O fetch suspende a corrotina, sem travar a
 -- UI; service_loading=true segura os Selects até tudo chegar.
-function open_service(service_id: string, tab_name: string?): ()
+function M.open_service(service_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     ctx.selected_service = service_id
@@ -67,7 +67,7 @@ History.register("service", function(snap)
         M.fetch_service_detail(service_id)
         return
     end
-    open_service(service_id, snap.tab)
+    M.open_service(service_id, snap.tab)
 end)
 
 -- One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente

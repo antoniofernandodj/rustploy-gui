@@ -84,8 +84,8 @@ end
 --- sem conexão ou sem serviço escolhido não abre janela nem avisa
 function test_bundle_exportar_servico__sem_conexao_ou_sem_servico_escolhido()
     local tela = nova({ selected_service = "svc-1" })
-    tela:call("open_export_window", "")
-    tela:call("open_export_window", "svc-2")
+    tela:eval([[ require("handlers/services/bundle").open_export_window("") ]])
+    tela:eval([[ require("handlers/services/bundle").open_export_window("svc-2") ]])
     assert_eq(#tela:toasts(), 0)
 end
 

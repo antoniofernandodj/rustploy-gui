@@ -2,6 +2,8 @@
 // espelhando o fluxo do antigo remote-client (Application / Database /
 // Compose / Template).
 component {
+  viewmodel(src = "new_service.vm.luau")
+
   resources {
     link(rel = import, href = "../components/template_search/template_search.component.gv", as = TemplateSearch)
     link(rel = import, href = "import_form/import_form.component.gv", as = ImportForm)

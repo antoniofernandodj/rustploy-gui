@@ -115,11 +115,11 @@ function M.load_migration_state(
     end
 end
 
-function migration_refresh(): ()
+function M.migration_refresh(): ()
     M.fetch_service_detail(ctx.selected_service)
 end
 
-function migration_rollback(): ()
+function M.migration_rollback(): ()
     local confirmed = confirm {
         title = i18n.tr("Reverter a migração?"),
         message = i18n.tr(
@@ -147,7 +147,7 @@ function migration_rollback(): ()
     M.fetch_service_detail(ctx.selected_service)
 end
 
-function migration_discard(): ()
+function M.migration_discard(): ()
     local confirmed = confirm {
         title = i18n.tr("Descartar o banco antigo?"),
         message = i18n.tr(

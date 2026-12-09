@@ -86,7 +86,7 @@ local function service_description_write(): ()
 end
 
 -- on_change da descrição do cabeçalho.
-function service_description_change(value: string): ()
+function M.service_description_change(value: string): ()
     typed = value
     if description_save_timer then
         description_save_timer:cancel()
@@ -95,11 +95,11 @@ function service_description_change(value: string): ()
 end
 
 function M.change(value: string): ()
-    service_description_change(value)
+    M.service_description_change(value)
 end
 
 -- A gravação em si, para os testes (`glacier test` não dispara os `after`).
-function service_description_flush(): ()
+function M.service_description_flush(): ()
     service_description_write()
 end
 

@@ -1,5 +1,7 @@
 // Web Server (default)
 component {
+  viewmodel(src = "web.vm.luau")
+
   resources {
     link(rel = import, href = "../web_form/web_form.component.gv", as = WebServerForm)
   }

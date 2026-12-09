@@ -179,11 +179,11 @@ function M.borrowed_by(service_id: string): { string }
     return names
 end
 
-function volumes_refresh(): ()
+function M.volumes_refresh(): ()
     M.load()
 end
 
-function volumes_adopt(volume_name: string): ()
+function M.volumes_adopt(volume_name: string): ()
     ctx.volumes_adopt_open = true
     ctx.volumes_adopt_name = volume_name
     ctx.volumes_adopt_title =
@@ -193,7 +193,7 @@ function volumes_adopt(volume_name: string): ()
     ctx.volumes_adopt_session = (tonumber(ctx.volumes_adopt_session) or 0) + 1
 end
 
-function volumes_adopt_cancel(): ()
+function M.volumes_adopt_cancel(): ()
     ctx.volumes_adopt_open = false
 end
 
@@ -233,7 +233,7 @@ function M.adopt(service_id: string, typed_target: string): ()
     end
 end
 
-function volumes_remove(volume_name: string): ()
+function M.volumes_remove(volume_name: string): ()
     local volume = volumes_by_name[volume_name]
     local api = State.api
     if not volume or not api then
@@ -263,13 +263,13 @@ end
 
 -- ── "Usar volume existente" no editor do Compose ────────────────────────────
 
-function compose_volume_pick(): ()
+function M.compose_volume_pick(): ()
     M.load()
     ctx.compose_volume_options = json.array(M.unused_options())
     ctx.compose_volume_open = true
 end
 
-function compose_volume_cancel(): ()
+function M.compose_volume_cancel(): ()
     ctx.compose_volume_open = false
 end
 

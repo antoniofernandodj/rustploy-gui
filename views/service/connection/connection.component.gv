@@ -1,5 +1,7 @@
 // Connection (valores copiáveis)
 component {
+  viewmodel(src = "connection.vm.luau")
+
   resources {
     // Estado vazio da lista de containers (`fallback` do <foreach>).
     component(name = SemContainers) {

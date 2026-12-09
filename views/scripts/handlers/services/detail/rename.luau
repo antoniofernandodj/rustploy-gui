@@ -24,14 +24,14 @@ local TITLE_TOAST_IDLE_MS = 2000
 
 -- on_validation_error do form(name = service_rename): o motor já acendeu o
 -- :invalid e publicou {error_edit_service_name}; aqui é só o aviso.
-function service_rename_show_validation_errors(_erros_json: string?): ()
+function M.service_rename_show_validation_errors(_erros_json: string?): ()
     toast { message = i18n.tr("Informe o nome do serviço"), kind = "warning" }
 end
 
 -- on_change do título do cabeçalho (input disfarçado de título). Não há botão:
 -- grava 0,5 s depois da última tecla, e só avisa (toast) quando passam 2 s sem
 -- nova gravação, para digitar não virar uma chuva de "Salvo".
-function service_title_change(value: string): ()
+function M.service_title_change(value: string): ()
     local typed_title = value
     if Common.title_timers.save then
         Common.title_timers.save:cancel()
@@ -67,14 +67,14 @@ function service_title_change(value: string): ()
 end
 
 function M.title_change(value: string): ()
-    service_title_change(value)
+    M.service_title_change(value)
 end
 
 -- (legado: o botão "Renomear" da aba General foi substituído pelo título
 -- editável acima; mantido por referência.)
 -- on_submit: só roda com a validação (rules="required") aprovada. Unicidade
 -- dentro do projeto é checada no daemon (a mensagem volta no toast).
-function save_service_name(): ()
+function M.save_service_name(): ()
     local name = Helpers.trim(ctx.edit_service_name)
     if name == "" or name == ctx.service_name then
         return

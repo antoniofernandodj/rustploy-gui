@@ -105,7 +105,7 @@ function M.add_link(link: any): ()
     end)
 end
 
-function link_delete(target_id: string): ()
+function M.link_delete(target_id: string): ()
     if
         not confirm {
             title = i18n.tr("Desfazer o vínculo?"),
@@ -149,7 +149,7 @@ local function add_consumer(picked: string): ()
     end)
 end
 
-function consumer_delete(consumer_id: string): ()
+function M.consumer_delete(consumer_id: string): ()
     local self_id = ctx.selected_service
     if
         not confirm {
@@ -206,7 +206,7 @@ local function add_dependency(picked: string): ()
     end)
 end
 
-function dependency_delete(dependency_id: string): ()
+function M.dependency_delete(dependency_id: string): ()
     if
         not confirm {
             title = i18n.tr("Remover dependência?"),
@@ -262,7 +262,7 @@ local function add_pre_deploy_check(picked: string): ()
     end)
 end
 
-function pre_deploy_check_delete(job_id: string): ()
+function M.pre_deploy_check_delete(job_id: string): ()
     if
         not confirm {
             title = i18n.tr("Remover o check da fila?"),
@@ -289,7 +289,7 @@ end
 
 -- Reordena a fila (arraste): `v` é um JSON array de job_ids na nova ordem
 -- (mesmo formato de `env_reorder` — o `reorder_key` do foreach é `id`).
-function pre_deploy_check_reorder(reorder_json: string?): ()
+function M.pre_deploy_check_reorder(reorder_json: string?): ()
     if not reorder_json then
         return
     end

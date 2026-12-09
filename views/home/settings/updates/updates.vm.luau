@@ -5,9 +5,16 @@ local function settings(): any
     return require("../../../scripts/handlers/settings/settings")
 end
 
+local function copy(): any
+    return require("../../../scripts/handlers/services/detail/copy")
+end
+
 return {
     state = {},
     commands = {
+        copy_ctx = function(_vm, arg: any)
+            copy().copy_ctx(arg)
+        end,
         update_check_now = function(_vm)
             settings().update_check_now()
         end,

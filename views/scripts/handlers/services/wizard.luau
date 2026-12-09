@@ -35,7 +35,7 @@ end
 -- shell.component.gv. `start` opcional ("import"): o ícone de importar do card
 -- de serviço abre o wizard direto no passo Importar
 -- (`open_new_service_window:import`).
-function open_new_service_window(start: string?): ()
+function M.open_new_service_window(start: string?): ()
     local project_id = ctx.selected_project_id or ""
     if project_id ~= "" then
         M.open_wizard(project_id, start or "", false)
@@ -44,7 +44,7 @@ end
 
 -- "+ Novo item" da tela Infra: o mesmo wizard, só com banco, broker e
 -- armazenamento, terminando em InfraCreate + deploy.
-function open_infra_wizard_window(): ()
+function M.open_infra_wizard_window(): ()
     M.open_wizard("", "", true)
 end
 
@@ -88,13 +88,13 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
 end
 
 -- "Cancelar": fecha a janela do wizard.
-function new_service_cancel(): ()
+function M.new_service_cancel(): ()
     close_window()
 end
 
 -- "‹ Voltar": num passo interno volta à escolha de tipo; no passo inicial
 -- (pick_type) fecha a janela.
-function new_service_back(): ()
+function M.new_service_back(): ()
     local step = ctx.new_service_step
     if
         step == "pick_db"
@@ -114,7 +114,7 @@ function new_service_back(): ()
     end
 end
 
-function new_service_kind(kind_choice: string): ()
+function M.new_service_kind(kind_choice: string): ()
     if kind_choice == "application" then
         ctx.new_service_step = "app_form"
     elseif kind_choice == "compose" then
@@ -133,7 +133,7 @@ function new_service_kind(kind_choice: string): ()
 end
 
 -- Banco escolhido: pré-preenche o formulário (senhas geradas no cliente).
-function new_service_database(database_kind: string): ()
+function M.new_service_database(database_kind: string): ()
     local json_decode_ok, database_options =
         Helpers.decode_list(ctx.new_service_databases)
     if not json_decode_ok or type(database_options) ~= "table" then
@@ -171,7 +171,7 @@ end
 -- Storage escolhido (RustFS/MinIO): também compartilha o passo db_form. USER =
 -- access key; PASSWORD = secret key. Os dois vazios = o daemon gera e guarda
 -- como secret.
-function new_service_storage(storage_kind: string): ()
+function M.new_service_storage(storage_kind: string): ()
     local json_decode_ok, storage_options =
         Helpers.decode_list(ctx.new_service_storages)
     if not json_decode_ok or type(storage_options) ~= "table" then
@@ -197,7 +197,7 @@ function new_service_storage(storage_kind: string): ()
 end
 
 -- Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
-function new_service_broker(broker_kind: string): ()
+function M.new_service_broker(broker_kind: string): ()
     local json_decode_ok, broker_options =
         Helpers.decode_list(ctx.new_service_brokers)
     if not json_decode_ok or type(broker_options) ~= "table" then
@@ -227,7 +227,7 @@ end
 local template_session = 0
 
 -- Template escolhido: carrega nome/slug + variáveis editáveis (do catálogo).
-function new_service_pick_template(template_id: string): ()
+function M.new_service_pick_template(template_id: string): ()
     for _, template in ipairs(State.new_service_templates_all) do
         if template.id == template_id then
             ctx.new_service_template_id = template_id

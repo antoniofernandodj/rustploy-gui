@@ -135,7 +135,7 @@ end
 -- controlador só existe enquanto `archive_upload` roda.
 local archive_upload_abort: any = nil
 
-function archive_upload_cancel(): ()
+function M.archive_upload_cancel(): ()
     if archive_upload_abort then
         archive_upload_abort:abort()
     end
