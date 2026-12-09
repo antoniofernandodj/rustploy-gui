@@ -475,7 +475,7 @@ component {
           service_id = @selected_service,
           api_url = @api_url
         )
-        ServiceEnvironmentTab(if = @tab == "environment")
+        ServiceEnvironmentTab(if = @tab == "environment", spec = @spec)
         ServiceDomainsTab(
           if = @tab == "domains",
           service_id = @selected_service,

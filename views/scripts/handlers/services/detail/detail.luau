@@ -195,10 +195,6 @@ function M.fetch_service_detail(service_id: string): ()
         "service",
         format.env_json_with_comments(spec.env_vars, spec.env_comments)
     )
-    ctx.service_env_count = #(spec.env_vars or {})
-    local dotenv =
-        format.env_dotenv_with_comments(spec.env_vars, spec.env_comments)
-    ctx.service_env_text = dotenv
     -- Secrets DESTE serviço (só os nomes; no deploy o de serviço vale antes do
     -- de projeto).
     local service_secret_names: { string } = {}

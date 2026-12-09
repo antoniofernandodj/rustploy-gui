@@ -2,6 +2,10 @@
 component {
   viewmodel(src = "environment.vm.luau")
 
+  props {
+    prop(name = spec, default = "{}")
+  }
+
   resources {
     link(rel = import, href = "../../components/secret_name/secret_name.component.gv", as = SecretName)
     link(rel = import, href = "../../components/dotenv_editor/dotenv_editor.component.gv", as = DotenvEditor)
@@ -20,7 +24,7 @@ component {
   column(class = env) {
     row(class = env__head) {
       text(
-        t("environment.variable_s", service_env_count = service_env_count),
+        t("environment.variable_s", env_count = env_count),
         class = [u-muted, u-fill]
       )
       button(
@@ -236,7 +240,7 @@ component {
           DotenvEditor(
             scope = "service",
             owner = @selected_service,
-            server = @service_env_text,
+            server = @env_text,
             revision = @header_revision,
           )
         }

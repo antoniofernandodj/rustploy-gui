@@ -11,6 +11,7 @@ local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
 local Revision = require("../../scripts/support/revision")
 local Helpers = require("../../scripts/support/helpers")
+local format = require("../../scripts/presentation/format")
 
 -- Aplica uma ordem de keys (vars + linhas `__c<idx>`) a vars/comments: vars
 -- reordenadas; cada comentário reancora na primeira var real que o segue.
@@ -347,8 +348,25 @@ function H.env_reorder(reorder_json: string?): ()
     end)
 end
 
+local function spec_of(vm: any): any
+    local raw = vm.props.spec
+    if type(raw) == "string" then
+        return json.decode(raw) or {}
+    end
+    return raw or {}
+end
+
 return {
     state = {},
+    computed = {
+        env_count = function(vm)
+            return #(spec_of(vm).env_vars or {})
+        end,
+        env_text = function(vm)
+            local spec = spec_of(vm)
+            return format.env_dotenv_with_comments(spec.env_vars, spec.env_comments)
+        end,
+    },
     commands = {
         service_secret_delete = function(_vm, arg: any)
             H.service_secret_delete(arg)
