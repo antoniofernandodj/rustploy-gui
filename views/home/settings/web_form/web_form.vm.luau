@@ -7,7 +7,7 @@ local H = {}
 -- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
 -- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
 -- sem a leitura inicial nada é enviado.
-function H.save(vm: any, typed_email: string, typed_registry_domain: string): ()
+function H.save(ctx: any, vm: any, typed_email: string, typed_registry_domain: string): ()
     local api = State.api
     local saved = State.saved_daemon_settings
     if not api then
@@ -74,6 +74,7 @@ return {
     commands = {
         save = function(vm)
             H.save(
+                vm.ctx,
                 vm,
                 vm.email,
                 vm.registry_domain
