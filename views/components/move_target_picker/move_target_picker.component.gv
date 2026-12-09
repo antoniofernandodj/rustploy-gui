@@ -1,0 +1,34 @@
+// Seletor do serviço de destino.
+component {
+  viewmodel {
+    --!strict
+    local Target = require("../../scripts/move_target")
+
+    return {
+      state = { chosen = "" },
+      reset_on = { "owner" },
+      init = function(vm)
+        vm.chosen = Target.get()
+      end,
+      commands = {
+        pick = function(vm, service_id: any)
+          vm.chosen = tostring(service_id or "")
+          Target.set(vm.chosen)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = owner, default = "")
+  }
+
+  select(
+    class = form-select,
+    ::options = @project_service_options,
+    ::value = @chosen,
+    on_change = pick(),
+    label_field = display,
+    value_field = id,
+  )
+}

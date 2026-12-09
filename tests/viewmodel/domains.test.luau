@@ -1,5 +1,5 @@
 --!nonstrict
--- A aba Domains pelo ViewModel (views/service/domains.vm.luau): o que se digita
+-- A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita
 -- é da aba, os comandos falam com a API e as remoções confirmam antes. O
 -- `State.api` é um falso injetado na VM da tela.
 

@@ -1,5 +1,5 @@
 --!nonstrict
--- O formulário da aba Migrar (views/service/migrar.component.gv).
+-- O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 
 local function tela_migrar()
     local tela = component("views/app.gv", { access_key = "x" })

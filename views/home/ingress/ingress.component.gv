@@ -1,0 +1,245 @@
+// Seção `ingress` (view = ingress) das telas globais; importada por
+// home.component.gv.
+component {
+  resources {
+    link(rel = import, href = "../route_editor/route_editor.component.gv", as = RouteEditor)
+    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
+    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(rel = import, href = "../../components/table_link/table_link.component.gv", as = TableLink)
+    component(name = SemPortasDeHost) {
+      text(
+        t("ingress.no_service_has_a_host"),
+        class = u-muted,
+      )
+    }
+  }
+
+  row(class = page-head) {
+    column(class = page-head__titles) {
+      text(t("common.ingress"), class = page-head__title)
+
+      text(
+        t("ingress.active_routes_in_the_reverse"),
+        class = page-head__subtitle,
+      )
+    }
+
+    row(class = page-head__stats) {
+      StatCard(
+        :label = t("ingress.routes"),
+        value = @ingress_count
+      )
+      StatCard(
+        :label = t("ingress.host_ports"),
+        value = @host_ports_count
+      )
+    }
+  }
+
+  // Três abas, uma por lista: domínios dos serviços, portas TCP do host e
+  // rotas próprias (docs/plano-tela-ingress-em-abas.md). Mesma ordem na webui.
+  scroll(class = tabs__scroll, direction = horizontal) {
+    row(class = tabs__main) {
+      TabButton(
+        :label = t("ingress.tab_domains", ingress_count = ingress_count),
+        current = @ingress_tab,
+        target = domains,
+        action = ingress_tab("domains"),
+      )
+
+      TabButton(
+        :label = t("ingress.tab_ports", host_ports_count = host_ports_count),
+        current = @ingress_tab,
+        target = ports,
+        action = ingress_tab("ports"),
+      )
+
+      TabButton(
+        :label = t("ingress.tab_custom", custom_routes_count = custom_routes_count),
+        current = @ingress_tab,
+        target = custom,
+        action = ingress_tab("custom"),
+      )
+    }
+  }
+
+  hr
+
+  // Rotas próprias (handlers/routes.luau): o domínio fora do serviço —
+  // caminhos para vários serviços, redirect, senha. Valem na hora.
+  column(
+    if = @ingress_tab == "custom",
+    class = [panel, panel--fill, custom-routes],
+  ) {
+    row(class = env__head) {
+      text(
+        t("ingress.custom_routes", custom_routes_count = custom_routes_count),
+        class = [u-label-cap, u-fill],
+      )
+      button(
+        t("ingress.new_route"),
+        class = [btn, btn--primary, btn--sm],
+        on_click = route_new()
+      )
+    }
+
+    text(
+      t("ingress.no_custom_route"),
+      if = @custom_routes_count == 0,
+      class = u-muted,
+    )
+
+    each @custom_routes as r (key = id) {
+      row(
+        if = !@route_editor_open,
+        class = kv-list__row,
+      ) {
+        text("@r.domain", class = env__key)
+        text("@r.target", class = [custom-routes__target, u-fill])
+        text("@r.tls", class = u-muted)
+        text(
+          "@r.auth",
+          if = @r.auth != "",
+          class = environment-badge,
+        )
+        button(
+          t("ingress.edit"),
+          class = [btn, btn--ghost, btn--xs],
+          on_click = route_edit(@r.id)
+        )
+        button(
+          "✕",
+          class = [btn, btn--danger, btn--xs],
+          on_click = route_delete(@r.id),
+          :tooltip = t("ingress.delete_route")
+        )
+      }
+    }
+
+    // Editor (painel): projeto, domínio, TLS, caminhos ou redirect, senha.
+    scrollable(
+      if = @route_editor_open,
+      direction = vertical,
+      class = route-editor__scroll,
+    ) {
+      RouteEditor(session = @route_editor_session)
+    }
+  }
+
+  // Domínios dos serviços: a tabela das rotas HTTP/HTTPS vivas.
+  column(
+    if = @ingress_tab == "domains",
+    class = [panel, panel--fill],
+  ) {
+    tableview(
+      ::items = @ingress,
+      ::sort = @ingress_sort,
+      var = i,
+      header_class = "table__head table__head-cell",
+      row_class = "table__row table__cell table__row--divided",
+      class = u-fill-all,
+    ) {
+      tablecolumn(
+        key = domain,
+        :label = t("ingress.domain"),
+        class = table__col-svc
+      ) {
+        text("@i.domain", class = [table__cell, table__cell--key])
+      }
+
+      tablecolumn(
+        key = service,
+        :label = t("common.service"),
+        class = table__col-proj
+      ) {
+        TableLink(kind = service, id = @i.service_id, label = @i.service)
+      }
+
+      tablecolumn(
+        key = upstream,
+        :label = t("ingress.upstream"),
+        class = table__col-dur
+      )
+
+      tablecolumn(
+        key = tls,
+        :label = t("common.tls"),
+        class = table__col-start
+      ) {
+        text("@i.tls", class = u-muted)
+      }
+
+      if @data_loading {
+        LoadingRow
+      }
+    }
+
+  }
+
+  // Portas TCP do host: repasse direto para o container, em texto puro ou
+  // com HTTPS feito pelo daemon (coluna TLS).
+  column(
+    if = @ingress_tab == "ports",
+    class = [panel, panel--fill],
+  ) {
+    tableview(
+      ::items = @host_ports,
+      ::sort = @host_ports_sort,
+      var = hp,
+      header_class = "table__head table__head-cell",
+      row_class = "table__row table__cell table__row--divided",
+      class = u-fill-all,
+    ) {
+      tablecolumn(
+        key = service,
+        :label = t("common.service"),
+        class = table__col-svc
+      ) {
+        TableLink(
+          kind = service,
+          id = @hp.service_id,
+          label = @hp.service
+        )
+      }
+
+      tablecolumn(
+        key = project,
+        :label = t("common.project"),
+        class = table__col-proj
+      ) {
+        TableLink(
+          kind = project,
+          id = @hp.project_id,
+          label = @hp.project
+        )
+      }
+
+      tablecolumn(
+        key = host_port,
+        :label = t("ingress.host_port"),
+        class = table__col-dur
+      )
+
+      tablecolumn(
+        key = container_port,
+        :label = t("ingress.container_port"),
+        class = table__col-state,
+      ) {
+        text("@hp.container_port", class = u-muted)
+      }
+
+      // Com HTTPS, a URL https://<host do daemon>:<porta> (ou "HTTPS" se o
+      // host não é conhecido); repasse puro, "—". Uma coluna só: duas não
+      // cabem na largura da tabela.
+      tablecolumn(
+        key = tls,
+        :label = t("common.tls"),
+        class = table__col-start,
+      ) {
+        text("@hp.tls_url", class = u-muted)
+      }
+
+      SemPortasDeHost
+    }
+  }
+}

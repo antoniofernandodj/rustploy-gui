@@ -1,0 +1,48 @@
+// O editor .env em texto (projeto, serviço e job). `server` é o texto
+// publicado; `revision` sobe a cada abertura do editor.
+component {
+  viewmodel {
+    --!strict
+    local Dotenv = require("../../scripts/dotenv_actions")
+
+    return {
+      state = { typed = "" },
+      reset_on = { "owner", "server", "revision" },
+      init = function(vm)
+        vm.typed = vm.props.server
+      end,
+      commands = {
+        save = function(vm)
+          Dotenv.import(vm.props.scope, vm.typed)
+        end,
+        cancel = function(vm)
+          vm.typed = vm.props.server
+          Dotenv.cancel(vm.props.scope)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = scope, default = "")
+    prop(name = owner, default = "")
+    prop(name = server, default = "")
+    prop(name = revision, default = "")
+  }
+
+  column(class = [form, form--gap-10]) {
+    text(t("common.paste_edit_in_the_key"), class = u-muted)
+
+    textarea(
+      class = env__editor,
+      font = "JetBrains Mono",
+      ::value = @typed,
+      :placeholder = t("common.key_value_comment"),
+    )
+
+    row(class = env__add) {
+      button(t("common.save"), class = [btn, btn--primary], on_click = save())
+      button(t("common.cancel"), class = [btn, btn--ghost], on_click = cancel())
+    }
+  }
+}

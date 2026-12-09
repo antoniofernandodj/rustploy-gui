@@ -1,0 +1,51 @@
+// Adotar um volume sem dono: o serviço (Application) e o caminho no container.
+component {
+  props {
+    prop(name = session)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = { service = "", target = "" },
+        reset_on = { "session" },
+        commands = {
+            mount = function(vm)
+                require("../../scripts/handlers/volumes").adopt(vm.service, vm.target)
+            end,
+        },
+    }
+  }
+
+  column(class = route-editor) {
+    text("@volumes_adopt_title", class = u-label-cap)
+    row(class = route-editor__row) {
+      select(
+        class = form-select,
+        ::options = @volumes_adopt_service_options,
+        ::value = @service,
+        :placeholder = t("volumes.service"),
+        label_field = label,
+        value_field = id,
+      )
+      input(
+        ::value = @target,
+        :placeholder = t("dados.path_in_the_container"),
+        class = form-input,
+      )
+    }
+    row(class = route-editor__row) {
+      text(t("volumes.adopt_hint"), class = [u-muted, u-fill])
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost, btn--sm],
+        on_click = volumes_adopt_cancel()
+      )
+      button(
+        t("dados.mount"),
+        class = [btn, btn--primary, btn--sm],
+        on_click = mount()
+      )
+    }
+  }
+}

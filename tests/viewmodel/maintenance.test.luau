@@ -1,5 +1,5 @@
 --!nonstrict
--- Settings → Manutenção pelo ViewModel (views/home/settings/maintenance.vm.luau):
+-- Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau):
 -- o formulário parte da config gravada, salvar manda a config no formato do
 -- daemon e "Executar agora" confirma e exige algum recurso marcado.
 

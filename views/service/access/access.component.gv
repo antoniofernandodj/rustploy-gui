@@ -1,0 +1,49 @@
+// Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o
+// alcançam, o que cada um recebe, e tirar o item da Infra.
+component {
+  resources {
+    link(rel = import, href = "../infra_grant/infra_grant.component.gv", as = InfraGrantForm)
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = form-panel) {
+      text(t("infra.delivery_hint"), class = u-muted)
+      InfraGrantForm(service_id = @selected_service)
+      text(t("infra.bucket_key_hint"), if = @infra_access_is_bucket, class = u-muted)
+
+      column(class = custom-routes) {
+        each @infra_access_rows as r {
+          row(class = environments__pair-head) {
+            column(class = u-fill) {
+              text("@r.title", class = env__key)
+              text("@r.detail", if = @r.detail != "", class = u-muted)
+              text("@r.locked_by", if = @r.locked, class = u-warn)
+            }
+            button(
+              t("volumes.delete"),
+              if = !@r.locked && @r.resource_id != "",
+              class = [btn, btn--danger, btn--xs],
+              on_click = infra_remove(@r.resource_id)
+            )
+            button(
+              t("infra.revoke"),
+              if = !@r.locked && @r.access != "",
+              class = [btn, btn--danger, btn--xs],
+              on_click = infra_revoke(@r.access)
+            )
+          }
+        }
+      }
+
+      hr
+      row(class = route-editor__row) {
+        column(class = u-fill)
+        button(
+          t("infra.release"),
+          class = [btn, btn--ghost, btn--sm],
+          on_click = infra_release(@selected_service)
+        )
+      }
+    }
+  }
+}

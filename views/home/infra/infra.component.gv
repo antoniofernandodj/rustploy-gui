@@ -1,0 +1,69 @@
+// Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o
+// servidor oferece aos projetos, em cards como os de um projeto. Criar abre o
+// wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
+component {
+  resources {
+    link(rel = import, href = "../../components/infra_move_picker/infra_move_picker.component.gv", as = InfraMovePicker)
+    link(rel = import, href = "../../components/service_card/service_card.component.gv", as = ServiceCard)
+  }
+
+  column(width = fill, height = fill, spacing = 12) {
+    row(class = page-head) {
+      column(class = page-head__titles) {
+        text(t("infra.title"), class = page-head__title)
+        text(t("infra.subtitle"), class = page-head__subtitle)
+        text(t("infra.delivery_hint"), class = u-muted)
+      }
+    }
+
+    row(class = env__toolbar) {
+        InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
+      column(class = u-fill)
+      button(t("volumes.refresh"), class = [btn, btn--ghost, btn--sm], on_click = infra_refresh())
+      button(t("infra.new"), class = [btn, btn--primary, btn--sm], on_click = open_infra_wizard_window())
+    }
+
+    column(if = @infra_plan_open, class = route-editor) {
+      text(t("infra.what_changes"), class = u-label-cap)
+      text("@infra_plan_changes")
+      text(t("infra.what_stays"), class = u-label-cap)
+      text("@infra_plan_unchanged", class = u-muted)
+      text("@infra_plan_blockers", if = @infra_plan_blockers != "", class = u-warn)
+      row(class = route-editor__row) {
+        column(class = u-fill)
+        button(t("common.cancel"), class = [btn, btn--ghost, btn--sm], on_click = infra_plan_cancel())
+        button(
+          t("infra.move"),
+          if = @infra_plan_blockers == "",
+          class = [btn, btn--primary, btn--sm],
+          on_click = infra_adopt()
+        )
+      }
+    }
+
+    text(t("infra.empty"), if = @infra_empty, class = u-muted)
+
+    scrollable(direction = vertical, class = u-fill-all) {
+      column(class = grid) {
+        text(t("infra.databases"), if = @infra_has_database, class = u-label-cap)
+        each @infra_database_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
+          }
+        }
+        text(t("infra.brokers"), if = @infra_has_broker, class = u-label-cap)
+        each @infra_broker_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
+          }
+        }
+        text(t("infra.storages"), if = @infra_has_storage, class = u-label-cap)
+        each @infra_storage_rows as r {
+          row(class = grid__row) {
+            ServiceCard(each = @r.cards as c, spread = @c)
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+// Nova aplicação ou stack Compose: só o nome; a origem se configura depois.
+component {
+  props {
+    prop(name = kind, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = { name = "", app_name = "" },
+        -- um comando por caso: o `kind` literal não precisa chegar em vm.props
+        commands = {
+            create_application = function(vm)
+                require("../../scripts/handlers/wizard").create({
+                    name = vm.name,
+                    app_name = vm.app_name,
+                })
+            end,
+        },
+    }
+  }
+
+  column(width = fill, class = form) {
+    column(class = form-panel) {
+      text(t("new_service.new_application"), if = @kind == "application", class = u-label-cap)
+      text(t("new_service.new_compose_stack"), if = @kind == "compose", class = u-label-cap)
+
+      field(
+        :label = t("common.name"),
+        label_class = u-label-cap,
+        error = @error_new_service_name
+      ) {
+        input(
+          if = @kind == "application",
+          :placeholder = t("new_service.my_app"),
+          class = field__input,
+          ::value = @name,
+          on_submit = create_application(),
+        )
+        input(
+          if = @kind == "compose",
+          :placeholder = t("new_service.my_stack"),
+          class = field__input,
+          ::value = @name,
+          on_submit = create_application(),
+        )
+      }
+
+      field(
+        :label = t("new_service.app_name_optional_used_in"),
+        label_class = u-label-cap
+      ) {
+        input(
+          :placeholder = t("common.optional"),
+          class = field__input,
+          ::value = @app_name,
+          on_submit = create_application(),
+        )
+      }
+
+      text(
+        t("new_service.configure_the_source_git_or_image"),
+        if = @kind == "application",
+        class = u-muted,
+      )
+      text(
+        t("new_service.configure_the_compose_file_inside_the"),
+        if = @kind == "compose",
+        class = u-muted,
+      )
+
+      row(class = env__add) {
+        button(
+          t("new_service.create_application"),
+          if = @kind == "application",
+          class = [btn, btn--primary],
+          on_click = create_application()
+        )
+        button(
+          t("new_service.create_compose_stack"),
+          if = @kind == "compose",
+          class = [btn, btn--primary],
+          on_click = create_application()
+        )
+      }
+    }
+  }
+}

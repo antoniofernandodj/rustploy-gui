@@ -1,0 +1,327 @@
+// Casca do app conectado: sidebar, topbar e as views de projeto (Deployments,
+// Projects, serviços de um projeto, detalhe de serviço); importa
+// home.component.gv para as telas globais.
+component {
+  resources {
+    link(rel = import, href = "../components/top_search/top_search.component.gv", as = TopSearch)
+    // ── Imports ────────────────────────────────────────────────────
+    link(rel = import, href = "../service/service.component.gv", as = ServiceDetail)
+    link(rel = import, href = "../home/home.component.gv", as = HomeViews)
+    link(
+      rel = import,
+      href = "deployments/deployments.component.gv",
+      as = DeploymentsView
+    )
+    link(rel = import, href = "projects/projects.component.gv", as = ProjectsView)
+    link(
+      rel = import,
+      href = "project_services/project_services.component.gv",
+      as = ProjectServicesView
+    )
+    link(rel = import, href = "job/job.component.gv", as = JobView)
+    link(
+      rel = import,
+      href = "../components/project_card/project_card.component.gv",
+      as = ProjectCard
+    )
+    link(
+      rel = import,
+      href = "../components/service_card/service_card.component.gv",
+      as = ServiceCard
+    )
+    link(
+      rel = import,
+      href = "../components/running_card/running_card.component.gv",
+      as = RunningCard
+    )
+    link(
+      rel = import,
+      href = "../components/stat_card/stat_card.component.gv",
+      as = StatCard
+    )
+    link(
+      rel = import,
+      href = "../components/state_cell/state_cell.component.gv",
+      as = StateCell
+    )
+    link(
+      rel = import,
+      href = "../components/table_link/table_link.component.gv",
+      as = TableLink
+    )
+    link(rel = import, href = "../components/badge/badge.component.gv", as = rp-badge)
+    link(rel = import, href = "../components/nav_item/nav_item.component.gv", as = NavItem)
+    link(
+      rel = import,
+      href = "../components/tab_button/tab_button.component.gv",
+      as = TabButton
+    )
+    link(
+      rel = import,
+      href = "../components/loading_row/loading_row.component.gv",
+      as = LoadingRow
+    )
+    link(
+      rel = import,
+      href = "../components/picker_row/picker_row.component.gv",
+      as = PickerRow
+    )
+    link(
+      rel = import,
+      href = "../components/template_row/template_row.component.gv",
+      as = TemplateRow
+    )
+
+    style(global = true) {
+      .sidebar          { background: var(--surface); }
+      .brand            { spacing: 2; padding: 0 8 18 8; }
+      .brand__name      { size: 21; bold: true; color: var(--text); }
+      .brand__sub       { size: 11; color: var(--faint); }
+      .sidebar__section {
+        size: 11;
+        bold: true;
+        color: var(--faint);
+        padding: 16 8 6 8;
+      }
+      .sidebar__spacer  { height: fill; }
+      .shell__main      { width: fill; height: fill; }
+      /* Top bar */
+      .topbar {
+        width: fill;
+        padding: 18 28;
+        spacing: 18;
+        align_y: center;
+      }
+      .topbar__menu {
+        background: var(--border);
+        color: var(--text);
+        padding: 9 13;
+        border_radius: 5;
+      }
+      .topbar__search { width: fill; padding: 11 14; }
+      .topbar__actions { spacing: 8; align_y: center; }
+      /* Ações do cabeçalho do projeto (variantes compactas, à direita) */
+      .proj-bar          { width: fill; align_y: center; }
+      .proj-bar__actions { spacing: 8; align_y: center; }
+      @media (max-width: 1100) {
+        .topbar__status { display: none; }
+      }
+
+      @media (max-width: 900) {
+        .topbar { padding: 12 16; spacing: 10; }
+      }
+
+      /* Com a sidebar aberta sobram ~350px de conteúdo aqui: a busca some
+         antes de espremer os botões de ação (ficava "Search d"). */
+      @media (max-width: 760) {
+        .topbar__search { display: none; }
+      }
+
+      @media (max-width: 560) {
+        .topbar__search { display: none; }
+        .topbar__status { display: none; }
+      }
+    }
+  }
+
+  row(class = screen) {
+    // ── Sidebar (gaveta) ─────────────────────────────────────────────────
+    drawer(
+      ::value = @menu,
+      open = @menu,
+      size = 264,
+      padding = "28 20",
+      spacing = 6,
+      panel_class = sidebar,
+    ) {
+      column(class = brand) {
+        text(t("common.rustploy"), class = brand__name)
+        text(t("shell.production_cluster"), class = brand__sub)
+      }
+
+      text(t("shell.deployment_ops"), class = sidebar__section)
+
+      NavItem(
+        :label = t("common.running"),
+        icon = "●",
+        target = running,
+        action = nav_running(),
+      )
+
+      NavItem(
+        :label = t("common.deployments"),
+        icon = "▶",
+        target = deployments,
+        action = nav_deployments(),
+      )
+
+      NavItem(
+        :label = t("common.deploy_engine"),
+        icon = "⚡",
+        target = deploy_engine,
+        action = nav_deploy_engine(),
+      )
+
+      NavItem(
+        :label = t("common.monitoring"),
+        icon = "◔",
+        target = monitoring,
+        action = nav_monitoring(),
+      )
+
+      NavItem(
+        :label = t("common.jobs"),
+        icon = "◫",
+        target = schedules,
+        action = nav_schedules(),
+        :extra = @view == "job" && @job_section == "schedules",
+      )
+
+      NavItem(
+        :label = t("common.ingress"),
+        icon = "↦",
+        target = ingress,
+        action = nav_ingress(),
+      )
+
+      NavItem(
+        :label = t("common.runtime"),
+        icon = "◉",
+        target = docker,
+        action = nav_docker()
+      )
+
+      NavItem(
+        :label = t("shell.volumes"),
+        icon = "▤",
+        target = volumes,
+        action = nav_volumes(),
+      )
+      text(t("shell.management"), class = sidebar__section)
+
+      // Um item de infra usa a tela de serviço: aí quem fica destacado é "Infra".
+      if @service_is_infra {
+        NavItem(
+          :label = t("shell.projects", projects_count = projects_count),
+          icon = "◧",
+          target = "projects project_services",
+          action = nav_projects(),
+          :extra = @view == "job" && @job_section == "projects",
+        )
+
+        NavItem(
+          label = "Infra",
+          icon = "◈",
+          target = "infra service",
+          action = nav_infra(),
+          :extra = @view == "job" && @job_section == "infra",
+        )
+      } else {
+        NavItem(
+          :label = t("shell.projects", projects_count = projects_count),
+          icon = "◧",
+          target = "projects project_services service",
+          action = nav_projects(),
+          :extra = @view == "job" && @job_section == "projects",
+        )
+
+        NavItem(
+          label = "Infra",
+          icon = "◈",
+          target = "infra",
+          action = nav_infra(),
+          :extra = @view == "job" && @job_section == "infra",
+        )
+      }
+
+      column(class = sidebar__spacer)
+      hr
+
+      NavItem(
+        :label = t("common.settings"),
+        icon = "⌥",
+        target = settings,
+        action = nav_settings(),
+        badge = @update_is_available,
+      )
+
+      NavItem(
+        :label = t("common.support"),
+        icon = "◊",
+        target = support,
+        action = nav_support(),
+      )
+    }
+
+    // ── Main column ────────────────────────────────────────────────────
+    column(class = shell__main) {
+      // Top bar
+      row(class = topbar) {
+        button(
+          "☰",
+          class = topbar__menu,
+          on_click = app:drawer::toggle:menu,
+          :tooltip = t("shell.show_hide_the_menu")
+        )
+
+        TopSearch
+
+        text(
+          t("shell.daemon_v", connected_server = connected_server, daemon_version = daemon_version),
+          class = [u-muted, topbar__status],
+        )
+
+        flow(class = topbar__actions) {
+          button(
+            t("shell.stop_all"),
+            class = [btn, btn--danger],
+            on_click = stop_all()
+          )
+          button(
+            t("shell.disconnect"),
+            class = [btn, btn--ghost],
+            on_click = disconnect()
+          )
+        }
+      }
+
+      hr
+
+      // Aviso da sincronização do estado com o git: pausada (histórico
+      // divergiu), commit do repositório recusado ou commits suspensos por
+      // valor em claro (format/state_git.luau).
+      if @state_git_alert_message != "" {
+        alert(description = @state_git_alert_message, variant = warning) {
+          button(
+            t("common.open"),
+            class = [btn, btn--ghost, btn--xs],
+            on_click = state_git_open()
+          )
+        }
+      }
+
+      // Content
+      match @view {
+        "deployments" {
+          DeploymentsView
+        }
+        "projects" {
+          ProjectsView
+        }
+        "project_services" {
+          ProjectServicesView
+        }
+        "job" {
+          JobView
+        }
+        "service" {
+          // ── Service detail / demais views ────────────────────────────
+          ServiceDetail
+        }
+        else {
+          HomeViews
+        }
+      }
+    }
+  }
+}

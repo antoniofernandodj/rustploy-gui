@@ -51,7 +51,7 @@ end
 --- o formulário do arquivo de recuperação começa com o repositório, a branch e
 --- a conta que o Git Sync já usa
 function test_recovery_key__formulario_comeca_com_o_git_sync()
-    local vm = viewmodel_test("views/home/settings/recovery_file_form.component.gv", {
+    local vm = viewmodel_test("views/home/settings/recovery_file_form/recovery_file_form.component.gv", {
         saved_remote = "https://github.com/org/infra.git",
         saved_branch = "estado",
         saved_provider_id = "p1",

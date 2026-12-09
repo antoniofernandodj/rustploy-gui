@@ -1,0 +1,243 @@
+// Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório
+// da análise é do handlers/bundle_import.luau, que também preenche os campos.
+component {
+  viewmodel {
+    --!strict
+    local Import = require("../../scripts/handlers/bundle_import")
+
+    return {
+      state = {
+        yaml_text = "",
+        service_title = "",
+        service_values_text = "",
+        project_values_text = "",
+        secret_values_text = "",
+        drop_domains = false,
+        deploy_after = false,
+      },
+      commands = {
+        analyze = function(vm)
+          Import.analyze(vm)
+        end,
+        pick_file = function(vm)
+          Import.pick_file(vm)
+        end,
+        clear = function(vm)
+          Import.clear(vm)
+        end,
+        create = function(vm)
+          Import.create(vm)
+        end,
+        choose = function(vm, key: string)
+          Import.choose(vm, key)
+        end,
+        use_provider = function(vm, provider_id: string)
+          Import.use_provider(vm, provider_id)
+        end,
+      },
+    }
+  }
+
+    column(class = form-panel) {
+    text(t("new_service.import_exported_service"), class = u-label-cap)
+
+    text(
+      t("new_service.the_service_is_created_in_the", project_name = project_name),
+      class = u-muted,
+    )
+
+    text(
+      "@import_error",
+      class = u-error,
+      if = @import_error != ""
+    )
+    text(
+      "@import_message",
+      class = u-warn,
+      if = @import_message != ""
+    )
+
+    if @import_report {
+      row(class = env__add) {
+        text(
+          t("new_service.package", import_file = import_file),
+          class = u-muted
+        )
+        button(
+          t("new_service.change_package"),
+          class = [btn, btn--ghost],
+          on_click = clear()
+        )
+      }
+
+      field(
+        :label = t("new_service.new_service_name"),
+        label_class = u-label-cap
+      ) {
+        input(
+          class = field__input,
+          ::value = @service_title,
+          :placeholder = t("new_service.name")
+        )
+      }
+
+      text(
+        t("new_service.a_service_with_that_name"),
+        class = u-error,
+        if = @import_conflict,
+      )
+
+      if @import_has_warnings {
+        text(t("new_service.warning"), class = u-label-cap)
+        column(class = kv-list) {
+          each @import_warnings as w {
+            text("@w.text", class = u-muted)
+          }
+        }
+      }
+
+      if @import_has_service_missing {
+        text(
+          t("new_service.service_variables_with_no_value"),
+          class = u-label-cap
+        )
+        text(t("new_service.fill_in_the_value_after"), class = u-muted)
+        textarea(
+          class = env__editor,
+          font = "JetBrains Mono",
+          ::value = @service_values_text
+        )
+      }
+
+      if @import_has_project_missing {
+        text(
+          t("new_service.project_variables_with_no_value"),
+          class = u-label-cap
+        )
+        text(t("new_service.fill_in_the_value_after"), class = u-muted)
+        textarea(
+          class = env__editor,
+          font = "JetBrains Mono",
+          ::value = @project_values_text
+        )
+      }
+
+      if @import_has_secret_missing {
+        text(
+          t("new_service.secrets_this_project_does_not"),
+          class = u-label-cap
+        )
+        text(
+          t("new_service.enter_the_value_to_create"),
+          class = u-muted,
+        )
+        textarea(
+          class = env__editor,
+          font = "JetBrains Mono",
+          ::value = @secret_values_text
+        )
+      }
+
+      if @import_missing_provider != "" {
+        text(
+          t("new_service.git_provider_does_not_exist", import_missing_provider = import_missing_provider),
+          class = u-label-cap
+        )
+        text(
+          t("new_service.choose_a_provider_from_this"),
+          class = u-muted
+        )
+        column(class = kv-list) {
+          each @import_providers as p {
+            button(
+              "@p.mark  @p.label",
+              class = [btn, btn--ghost],
+              on_click = use_provider(@p.id)
+            )
+          }
+        }
+      }
+
+      if @import_has_project_env {
+        text(
+          t("new_service.project_variables_brought_along"),
+          class = u-label-cap
+        )
+        text(
+          t("new_service.nothing_in_the_project_is"),
+          class = u-muted
+        )
+        column(class = kv-list) {
+          each @import_project_env as v {
+            row(class = kv-list__row) {
+              text("@v.key", class = env__key)
+              text("@v.info", class = u-muted)
+              if @v.can_choose {
+                button(
+                  "@v.choice",
+                  class = [btn, btn--ghost],
+                  on_click = choose(@v.key)
+                )
+              } else {
+                text(
+                  t("new_service.already_identical_nothing_to_do"),
+                  class = u-muted
+                )
+              }
+            }
+          }
+        }
+      }
+
+      checkbox(
+        ::checked = @drop_domains,
+        :label = t("new_service.do_not_bring_the_domains"),
+      )
+
+      checkbox(
+        ::checked = @deploy_after,
+        :label = t("new_service.deploy_right_after_creating"),
+      )
+
+      row(class = env__add) {
+        button(
+          t("new_service.create_service"),
+          class = [btn, btn--primary],
+          on_click = create()
+        )
+        button(
+          t("new_service.refresh_analysis"),
+          class = [btn, btn--blue, btn--wide],
+          on_click = analyze()
+        )
+      }
+    } else {
+      button(
+        t("new_service.choose_file"),
+        class = [btn, btn--blue, btn--wide],
+        on_click = pick_file()
+      )
+
+      text(
+        t("new_service.or_paste_the_package_text"),
+        class = u-label-cap
+      )
+      textarea(
+        class = env__editor,
+        font = "JetBrains Mono",
+        ::value = @yaml_text,
+        placeholder = l"""
+          apiVersion: rustploy/v1
+          kind: Service
+          …
+        """,
+      )
+
+      button(
+        t("new_service.analyze"),
+        class = [btn, btn--primary],
+        on_click = analyze()
+      )
+    }
+  }
+}

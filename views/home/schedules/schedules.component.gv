@@ -1,0 +1,46 @@
+// Seção `schedules` (view = schedules) das telas globais; importada por
+// home.component.gv.
+component {
+  resources {
+    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
+    link(rel = import, href = "../../components/job_card/job_card.component.gv", as = JobCard)
+
+    component(name = SemJobs) {
+      text(t("common.no_jobs_registered_yet"), class = u-muted)
+    }
+  }
+
+  row(class = page-head) {
+    column(class = page-head__titles) {
+      text(t("common.jobs"), class = page-head__title)
+
+      text(
+        t("schedules.one_shot_tasks_docker_compose_scheduled"),
+        class = page-head__subtitle,
+      )
+    }
+
+    row(class = [page-head__stats, page-head__stats--hide-md]) {
+      StatCard(
+        :label = t("schedules.jobs"),
+        value = @jobs_count
+      )
+    }
+
+    button(
+      t("common.new_job"),
+      class = [btn, btn--primary],
+      on_click = open_new_job_window()
+    )
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = grid) {
+      each @jobs_grid as r (fallback = SemJobs) {
+        row(class = grid__row) {
+          JobCard(each = @r.cards as c, spread = @c)
+        }
+      }
+    }
+  }
+}

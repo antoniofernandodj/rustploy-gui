@@ -1,6 +1,6 @@
 --!nonstrict
 -- A aba "Bancos compartilhados" do projeto pelo ViewModel
--- (views/shell/project_databases.vm.luau): usar um banco compartilhado, editar
+-- (views/shell/project_databases/project_databases.vm.luau): usar um banco compartilhado, editar
 -- e remover. O `State.api` é um falso que registra o que recebe.
 
 local function tela_bancos()

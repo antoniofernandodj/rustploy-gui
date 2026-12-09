@@ -187,19 +187,19 @@ end
 
 --- logs ao vivo
 function test_janelas_auxiliares__logs_ao_vivo()
-    confere(janela("views/log_window.screen.gv"), MOTOR)
+    confere(janela("views/log_window/log_window.screen.gv"), MOTOR)
 end
 
 --- novo job
 function test_janelas_auxiliares__novo_job()
-    confere(janela("views/new_job_window.screen.gv"), {})
+    confere(janela("views/new_job_window/new_job_window.screen.gv"), {})
 end
 
 --- novo serviço (com o projeto-alvo semeado pelo open_window)
 function test_janelas_auxiliares__novo_servico_com_o_projeto_alvo_semeado()
     confere(
         janela(
-            "views/new_service_window.screen.gv",
+            "views/new_service_window/new_service_window.screen.gv",
             { project_name = "loja", new_service_templates = "[]" }
         ),
         {}
@@ -216,7 +216,7 @@ function test_janelas_auxiliares__novo_projeto()
     -- que o próprio motor publica — sai da lista; fica só a da descrição, sem
     -- regras.
     confere(
-        janela("views/new_project_form.screen.gv"),
+        janela("views/new_project_form/new_project_form.screen.gv"),
         {}
     )
 end
@@ -225,11 +225,11 @@ end
 function test_janelas_auxiliares__novo_token_do_registry()
     -- error_new_registry_token_name saiu da lista na 0.1.69: com o
     -- `error_prefix = error_` do form, é a chave que o motor publica.
-    confere(janela("views/new_registry_token_window.screen.gv"), {})
+    confere(janela("views/new_registry_token_window/new_registry_token_window.screen.gv"), {})
 end
 
 --- exportar serviço
 function test_janelas_auxiliares__exportar_servico()
-    local path = "views/service_export_window.screen.gv"
+    local path = "views/service_export_window/service_export_window.screen.gv"
     confere(janela(path, { export_plan = "{}" }), {})
 end

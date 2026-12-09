@@ -1,5 +1,5 @@
 --!nonstrict
--- Settings → Backups pelo ViewModel (views/home/settings/backups.vm.luau): o
+-- Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o
 -- formulário nasce com padrões seguros, lê o destino gravado, nunca guarda a
 -- chave secreta que volta do daemon e confirma antes de remover.
 

@@ -288,16 +288,25 @@ fn comments_outside(src: &str) -> String {
 #[test]
 fn every_template_starts_with_a_header() {
     cd_ws_root();
-    let raiz = std::path::Path::new("views");
+    let mut arquivos = Vec::new();
+    let mut pastas = vec![std::path::PathBuf::from("views")];
+    while let Some(pasta) = pastas.pop() {
+        for entrada in std::fs::read_dir(&pasta)
+            .unwrap_or_else(|e| panic!("ler {}: {e}", pasta.display()))
+        {
+            let caminho = entrada.expect("entry").path();
+            if caminho.is_dir() {
+                pastas.push(caminho);
+            } else if caminho.extension().is_some_and(|e| e == "gv") {
+                arquivos.push(caminho);
+            }
+        }
+    }
+    arquivos.sort();
     let mut vistos = 0;
-    for (dir, so_component) in [(raiz.to_path_buf(), false), (raiz.join("components"), true)] {
-        let mut arquivos: Vec<_> = std::fs::read_dir(&dir)
-            .unwrap_or_else(|e| panic!("ler {}: {e}", dir.display()))
-            .map(|e| e.expect("entry").path())
-            .filter(|p| p.extension().is_some_and(|e| e == "gv"))
-            .collect();
-        arquivos.sort();
+    {
         for caminho in arquivos {
+            let so_component = caminho.starts_with("views/components");
             let src = std::fs::read_to_string(&caminho)
                 .unwrap_or_else(|e| panic!("ler {}: {e}", caminho.display()));
             let without_comments = comments_outside(&src);

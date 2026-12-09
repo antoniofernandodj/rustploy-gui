@@ -1,0 +1,191 @@
+// Healthcheck (editável)
+component {
+  props {
+    prop(name = service_id, type = string)
+    prop(name = saved)
+    prop(name = kinds)
+  }
+
+  resources {
+    component(name = SemChecks) {
+      text(
+        t("healthcheck.no_check_configured_the_deploy"),
+        class = u-muted,
+      )
+    }
+  }
+
+  viewmodel {
+    --!strict
+    -- healthcheck.vm.luau — aba Healthcheck: os campos em edição. O ponto de partida
+    -- é o healthcheck gravado (prop `saved`, já em texto pelo models/healthcheck);
+    -- trocar de serviço ou mudar o gravado volta o formulário a ele.
+
+    local Healthcheck = require("../../scripts/models/healthcheck")
+
+    local function services(): any
+        return require("../../scripts/handlers/services")
+    end
+
+    local FIELDS = { "kind", "path", "status", "interval", "timeout", "retries", "start" }
+
+    local function saved(vm: any): any
+        local value = vm.props.saved
+        if type(value) == "string" then
+            return if value == "" then {} else json.decode(value)
+        end
+        return value or {}
+    end
+
+    return {
+        state = {
+            kind = "tcp",
+            path = "",
+            status = "",
+            interval = "",
+            timeout = "",
+            retries = "",
+            start = "",
+        },
+        reset_on = { "service_id", "saved" },
+
+        init = function(vm)
+            for name, value in saved(vm) do
+                vm[name] = value
+            end
+        end,
+
+        commands = {
+            save = function(vm)
+                local form: any = {}
+                for _, name in FIELDS do
+                    form[name] = vm[name]
+                end
+                services().save_spec(function(spec: any)
+                    Healthcheck.apply(spec, form)
+                end)
+            end,
+        },
+    }
+  }
+
+  form(
+    name = healthcheck,
+    on_submit = save(),
+    class = form-panel,
+  ) {
+    field(:label = t("healthcheck.kind"), label_class = u-label-cap) {
+      scroll(class = tabs__scroll, direction = horizontal) {
+        tabbar(
+          ::value = @kind,
+          active = @kind,
+          ::items = @kinds,
+          tab_class = tabs__tab,
+          tab_active_class = "tabs__tab tabs__tab--active",
+          padding = "9 16",
+          size = 14,
+        )
+      }
+    }
+
+    if @kind == "http" {
+      field(
+        :label = t("healthcheck.http_path"),
+        label_class = u-label-cap
+      ) {
+        input(
+          class = field__input,
+          ::value = @path,
+          :placeholder = t("healthcheck.health"),
+        )
+      }
+
+      field(
+        :label = t("healthcheck.expected_status"),
+        label_class = u-label-cap
+      ) {
+        spinbox(
+          field_class = field__spin,
+          ::value = @status,
+          min = 100,
+          max = 599,
+          width = 90,
+          placeholder = 200,
+        )
+      }
+    }
+
+    row(class = healthcheck__grid) {
+      column(class = healthcheck__field) {
+        field(
+          :label = t("healthcheck.interval_s"),
+          label_class = u-label-cap
+        ) {
+          spinbox(
+            field_class = field__spin,
+            ::value = @interval,
+            min = 1,
+            max = 3600,
+            width = 90,
+          )
+        }
+      }
+
+      column(class = healthcheck__field) {
+        field(
+          :label = t("healthcheck.timeout_s"),
+          label_class = u-label-cap
+        ) {
+          spinbox(
+            field_class = field__spin,
+            ::value = @timeout,
+            min = 1,
+            max = 3600,
+            width = 90,
+          )
+        }
+      }
+    }
+
+    row(class = healthcheck__grid) {
+      column(class = healthcheck__field) {
+        field(
+          :label = t("healthcheck.retries"),
+          label_class = u-label-cap
+        ) {
+          spinbox(
+            field_class = field__spin,
+            ::value = @retries,
+            min = 1,
+            max = 10,
+            width = 90,
+          )
+        }
+      }
+
+      column(class = healthcheck__field) {
+        field(
+          :label = t("healthcheck.start_period_s"),
+          label_class = u-label-cap
+        ) {
+          spinbox(
+            field_class = field__spin,
+            ::value = @start,
+            min = 0,
+            max = 3600,
+            width = 90,
+          )
+        }
+      }
+    }
+
+    row(class = env__add) {
+      button(
+        t("common.save_2"),
+        class = [btn, btn--primary],
+        type = submit
+      )
+      text("@service_action_message", class = u-muted)
+    }
+  }
+}

@@ -1,0 +1,32 @@
+// A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+component {
+  viewmodel {
+    --!strict
+    local Services = require("../../scripts/handlers/services")
+
+    return {
+      state = { switched = false },
+      reset_on = { "owner", "server" },
+      init = function(vm)
+        vm.switched = tostring(vm.props.server) == "true"
+      end,
+      commands = {
+        flip = function(vm, checked: any)
+          Services.accept_links(checked == true or checked == "true")
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = owner, default = "")
+    prop(name = server, default = "")
+    prop(name = caption, default = "")
+  }
+
+  toggle(
+    ::checked = @switched,
+    on_toggle = flip(),
+    label = @caption,
+  )
+}

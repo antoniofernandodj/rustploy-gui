@@ -110,7 +110,7 @@ function test_service_backup__formulario_da_politica_ida_e_volta()
 end
 
 local function formulario()
-    return viewmodel_test("views/service/backup_policy.component.gv", {
+    return viewmodel_test("views/service/backup_policy/backup_policy.component.gv", {
         session = 1,
         saved_enabled = true,
         saved_kind = "weekly",

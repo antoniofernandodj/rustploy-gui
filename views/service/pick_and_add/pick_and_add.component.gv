@@ -1,0 +1,102 @@
+// Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
+component {
+  props {
+    prop(name = kind, type = string)
+    prop(name = service_id, type = string)
+    prop(name = count)
+    prop(name = label, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = { picked = "" },
+        -- a contagem muda quando o item entra: o campo volta ao vazio
+        reset_on = { "service_id", "count" },
+        -- um comando por caso: prop literal (`kind = consumer`) não chega em vm.props
+        commands = {
+            submit_dependency = function(vm)
+                require("../../scripts/handlers/services").add_picked("dependency", vm.picked)
+            end,
+            submit_consumer = function(vm)
+                require("../../scripts/handlers/services").add_picked("consumer", vm.picked)
+            end,
+            submit_pre_deploy = function(vm)
+                require("../../scripts/handlers/services").add_picked("pre_deploy", vm.picked)
+            end,
+        },
+    }
+  }
+
+  column(width = fill, spacing = 8) {
+    field(:label = @label, label_class = u-label-cap) {
+      select(
+        if = @kind == "dependency",
+        class = form-select,
+        ::options = @service_dependency_options,
+        ::value = @picked,
+        :placeholder = t("advanced.choose_service"),
+        label_field = name,
+        value_field = id,
+      )
+      select(
+        if = @kind == "consumer",
+        class = form-select,
+        ::options = @service_consumer_options,
+        ::value = @picked,
+        :placeholder = t("advanced.choose_service"),
+        label_field = name,
+        value_field = id,
+      )
+      select(
+        if = @kind == "pre_deploy",
+        class = form-select,
+        ::options = @pre_deploy_available_jobs,
+        ::value = @picked,
+        :placeholder = t("advanced.choose_job"),
+        label_field = name,
+        value_field = id,
+      )
+    }
+
+    // Sem item escolhido o botão fica travado.
+    row(class = env__add) {
+      button(
+        t("advanced.add_dependency_button"),
+        class = [btn, btn--primary],
+        if = @kind == "dependency" && @picked == "",
+        disabled = true
+      )
+      button(
+        t("advanced.add_consumer_button"),
+        class = [btn, btn--primary],
+        if = @kind == "consumer" && @picked == "",
+        disabled = true
+      )
+      button(
+        t("advanced.add_to_the_queue_2"),
+        class = [btn, btn--primary],
+        if = @kind == "pre_deploy" && @picked == "",
+        disabled = true
+      )
+      button(
+        t("advanced.add_dependency_button"),
+        class = [btn, btn--primary],
+        if = @kind == "dependency" && @picked != "",
+        on_click = submit_dependency()
+      )
+      button(
+        t("advanced.add_consumer_button"),
+        class = [btn, btn--primary],
+        if = @kind == "consumer" && @picked != "",
+        on_click = submit_consumer()
+      )
+      button(
+        t("advanced.add_to_the_queue_2"),
+        class = [btn, btn--primary],
+        if = @kind == "pre_deploy" && @picked != "",
+        on_click = submit_pre_deploy()
+      )
+    }
+  }
+}

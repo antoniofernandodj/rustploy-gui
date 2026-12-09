@@ -1,0 +1,119 @@
+// Aba Avançado do serviço: autostart, auto-deploy pelo registry, dependências
+// (ordem de subida) e links para outros serviços (bucket, banco), com quem
+// consome este serviço.
+component {
+  resources {
+    link(rel = import, href = "../../components/accept_links_toggle/accept_links_toggle.component.gv", as = AcceptLinksToggle)
+    link(rel = import, href = "../pick_and_add/pick_and_add.component.gv", as = PickAndAdd)
+    link(rel = import, href = "../links/links.component.gv", as = LinkPanel)
+    link(
+      rel = import,
+      href = "../runtime/runtime.component.gv",
+      as = AdvancedRuntimeForm
+    )
+
+    component(name = SemDependencias) {
+      text(t("advanced.no_dependencies"), class = u-muted)
+    }
+
+    component(name = SemConsumidores) {
+      text(t("advanced.no_consumers"), class = u-muted)
+    }
+  }
+
+  scrollable(
+    direction = vertical,
+    class = u-fill-all,
+  ) {
+    column(class = service__main) {
+      AdvancedRuntimeForm(
+        service_id = @selected_service,
+        saved = @service_runtime_form,
+        source_kind = @service_source_kind,
+        run_args = @service_run_args,
+        warm_present = @service_warm_choice_present,
+        warm_checked = @service_warm_after_cleanup,
+        warm_locked = @service_warm_choice_locked,
+        warm_locked_reason = @service_warm_choice_locked_reason,
+        action_message = @service_action_message,
+      )
+
+      column(class = form-panel) {
+        text(
+          t("advanced.depends_on", service_dependencies_count = service_dependencies_count),
+          class = u-label-cap,
+        )
+
+        text(t("advanced.depends_on_hint"), class = u-muted)
+
+        column(class = kv-list, height = shrink) {
+          each @service_dependencies as d (fallback = SemDependencias) {
+            row(class = kv-list__row) {
+              button(
+                "✕",
+                class = env__del,
+                on_click = dependency_delete(@d.id)
+              )
+
+              text(class = env__sep)
+              text("@d.index.", class = env__key)
+              text("@d.name", class = [kv-list__val, kv-list__val--compact])
+            }
+          }
+        }
+
+        PickAndAdd(
+          kind = dependency,
+          service_id = @selected_service,
+          count = @service_dependencies_count,
+          :label = t("advanced.add_dependency")
+        )
+      }
+
+      LinkPanel(session = @service_link_session)
+
+      // Quem usa este serviço: a mesma edição, do lado de quem é usado.
+      column(class = form-panel) {
+        text(
+          t("advanced.consumers", service_consumers_count = service_consumers_count),
+          class = u-label-cap,
+        )
+
+        text(t("advanced.consumers_hint"), class = u-muted)
+
+        column(class = kv-list, height = shrink) {
+          each @service_consumers as c (fallback = SemConsumidores) {
+            row(class = kv-list__row) {
+              button(
+                "✕",
+                class = env__del,
+                on_click = consumer_delete(@c.id)
+              )
+
+              text(class = env__sep)
+              text("@c.name", class = [kv-list__val, kv-list__val--compact])
+            }
+          }
+        }
+
+        PickAndAdd(
+          kind = consumer,
+          service_id = @selected_service,
+          count = @service_consumers_count,
+          :label = t("advanced.add_consumer")
+        )
+
+        if @service_is_shared_server {
+          AcceptLinksToggle(
+            owner = @selected_service,
+            server = @service_form_accept_links,
+            :caption = t("advanced.accept_links"),
+          )
+
+          text(t("advanced.accept_links_hint"), class = u-muted)
+        }
+      }
+
+    }
+  }
+}

@@ -1,0 +1,55 @@
+// Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
+component {
+  props {
+    prop(name = session)
+    prop(name = name_hint, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = {
+            typed = "",
+            delete_volumes = false,
+        },
+        reset_on = { "session" },
+        commands = {
+            confirm_destroy = function(vm)
+                require("../../scripts/handlers/environments").destroy(
+                    vm.typed,
+                    vm.delete_volumes
+                )
+            end,
+        },
+    }
+  }
+
+  column(class = route-editor) {
+    text("@environment_destroy_title", class = u-label-cap)
+    text("@environment_destroy_hint", class = u-muted)
+    row(class = route-editor__row) {
+      input(
+        ::value = @typed,
+        placeholder = @name_hint,
+        class = form-input,
+      )
+    }
+    checkbox(
+      ::checked = @delete_volumes,
+      :label = t("project_environments.also_delete_the_data"),
+    )
+    row(class = route-editor__row) {
+      column(class = u-fill)
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost, btn--sm],
+        on_click = environment_destroy_cancel()
+      )
+      button(
+        t("project_environments.destroy_environment"),
+        class = [btn, btn--danger, btn--sm],
+        on_click = confirm_destroy()
+      )
+    }
+  }
+}

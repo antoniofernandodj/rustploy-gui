@@ -39,34 +39,34 @@ app(
 
   screen(
     name = app, initial = true,
-    src = "main_window.screen.gv"
+    src = "main_window/main_window.screen.gv"
   )
   screen(
     name = log,
-    src = "log_window.screen.gv"
+    src = "log_window/log_window.screen.gv"
   )
   screen(
     name = new_job,
-    src = "new_job_window.screen.gv"
+    src = "new_job_window/new_job_window.screen.gv"
   )
   screen(
     name = new_service,
-    src = "new_service_window.screen.gv"
+    src = "new_service_window/new_service_window.screen.gv"
   )
   screen(
     name = new_project,
-    src = "new_project_form.screen.gv"
+    src = "new_project_form/new_project_form.screen.gv"
   )
   screen(
     name = new_registry_token,
-    src = "new_registry_token_window.screen.gv"
+    src = "new_registry_token_window/new_registry_token_window.screen.gv"
   )
   screen(
     name = service_export,
-    src = "service_export_window.screen.gv"
+    src = "service_export_window/service_export_window.screen.gv"
   )
   screen(
     name = services_reorder,
-    src = "services_reorder_window.screen.gv"
+    src = "services_reorder_window/services_reorder_window.screen.gv"
   )
 }

@@ -1,0 +1,36 @@
+// Nome do projeto, no cabeçalho.
+// `server` é o valor publicado pelo servidor; `revision` sobe quando o handler
+// recusa o que foi digitado (o campo volta ao valor do servidor).
+component {
+  viewmodel {
+    --!strict
+    local Handler = require("../../scripts/handlers/projects")
+
+    return {
+      state = { typed = "" },
+      reset_on = { "owner", "server", "revision" },
+      init = function(vm)
+        vm.typed = vm.props.server
+      end,
+      commands = {
+        change = function(vm, value: string)
+          vm.typed = value
+          Handler.title_change(value)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = owner, default = "")
+    prop(name = server, default = "")
+    prop(name = revision, default = "")
+  }
+
+  input(
+    class = "page-head__title-input",
+    :placeholder = t("common.project_name"),
+    ::value = @typed,
+    on_change = change(),
+  )
+}

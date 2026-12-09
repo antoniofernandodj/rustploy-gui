@@ -1,0 +1,294 @@
+// Registry — repositórios/tags do registry OCI embutido (Fase 1: só
+// push/pull via docker CLI; sem auth ainda).
+component {
+  resources {
+    link(rel = import, href = "../retention_form/retention_form.component.gv", as = RetentionForm)
+    component(name = SemRepositorios) {
+      text(
+        t("docker_registry.no_repository_yet_run_docker_push"),
+        if = @registry_repos_count == 0,
+        class = u-muted,
+      )
+
+      text(
+        t("docker_registry.no_repository_matches_the_search"),
+        if = @registry_repos_count != 0,
+        class = u-muted,
+      )
+    }
+
+    component(name = SemTokens) {
+      text(
+        t("docker_registry.no_token_yet_without_a_token"),
+        class = u-muted,
+      )
+    }
+  }
+
+  column(class = [panel, panel--fill]) {
+    row(class = env__head) {
+      text(
+        t("docker_registry.registry_repository_ies", registry_status_label = registry_status_label, registry_repos_count = registry_repos_count, registry_storage_human = registry_storage_human),
+        class = [u-muted, u-fill],
+      )
+
+      button(
+        t("docker_registry.run_gc"),
+        class = [btn, btn--danger],
+        if = @registry_status_enabled,
+        on_click = registry_gc()
+      )
+    }
+
+    // Retenção de tags: só faz sentido com o registry ligado.
+    RetentionForm(
+      if = @registry_status_enabled,
+      saved_enabled = @registry_retention_saved_enabled,
+      saved_keep_last = @registry_retention_saved_keep_last
+    )
+
+    text(
+      "@registry_message",
+      if = @registry_message != "",
+      class = u-muted,
+    )
+
+    column(
+      class = [panel, panel--fill],
+      if = @registry_selected_repo == ""
+    ) {
+      tableview(
+        ::items = @registry_repos,
+        ::sort = @registry_repos_sort,
+        var = r,
+        header_class = "table__head table__head-cell",
+        row_class = "table__row table__cell table__row--divided",
+        class = u-fill-all,
+      ) {
+        tablecolumn(
+          key = name,
+          :label = t("common.repository"),
+          class = table__col-svc
+        ) {
+          text(
+            "@r.name",
+            class = [table__cell, table__cell--key]
+          )
+        }
+
+        tablecolumn(
+          key = tag_count,
+          :label = t("common.tags"),
+          class = table__col-proj)
+
+        tablecolumn(
+          key = size,
+          :label = t("common.size"),
+          class = table__col-dur
+        ) {
+          text(
+            "@r.size",
+            class = u-muted
+          )
+        }
+
+        tablecolumn(
+          key = created,
+          :label = t("docker_registry.created"),
+          class = table__col-dur
+        ) {
+          text(
+            "@r.created",
+            class = u-muted
+          )
+        }
+
+        tablecolumn(
+          :label = t("common.action"),
+          class = table__col-act-2,
+          align = right
+        ) {
+          row(class = table__col-act-2) {
+            button(
+              "≡",
+              class = [btn, btn--ghost, btn--xs],
+              on_click = registry_open_repo(@r.name),
+              :tooltip = t("docker_registry.view_tags")
+            )
+
+            button(
+              "✕",
+              class = env__del,
+              on_click = registry_remove_repo(@r.name),
+              :tooltip = t("common.remove")
+            )
+          }
+        }
+
+        if @data_loading {
+          LoadingRow
+        } else {
+          SemRepositorios
+        }
+      }
+
+      text(
+        t("docker_registry.access_tokens", registry_tokens_count = registry_tokens_count),
+        class = u-label-cap,
+      )
+
+      row(class = env__head) {
+        text(
+          t("docker_registry.basic_auth_docker_login_the_secret"),
+          class = [u-muted, u-fill],
+        )
+
+        button(
+          t("docker_registry.new_token"),
+          class = [btn, btn--primary],
+          on_click = registry_open_token_window()
+        )
+      }
+
+      // Sem `height`: a lista é curta e cresce com o painel. O cabeçalho só
+      // aparece com algum token — sem nenhum, só o aviso.
+      if @registry_tokens is empty {
+        SemTokens
+      } else {
+        tableview(
+          ::items = @registry_tokens,
+          var = tk,
+          header_class = "table__head table__head-cell",
+          row_class = "table__row table__cell table__row--divided",
+          width = fill,
+        ) {
+          tablecolumn(
+            key = name,
+            :label = t("common.name"),
+            class = table__col-svc
+          ) {
+            text(
+              "@tk.name",
+              class = [table__cell, table__cell--key])
+          }
+
+          tablecolumn(
+            key = scope,
+            :label = t("common.scope"),
+            class = table__col-proj
+          )
+
+          tablecolumn(
+            key = created,
+            :label = t("docker_registry.created"),
+            class = table__col-dur
+          ) {
+            text(
+              "@tk.created",
+              class = u-muted)
+          }
+
+          tablecolumn(
+            key = last_used,
+            :label = t("docker_registry.last_used"),
+            class = table__col-dur
+          ) {
+            text(
+              "@tk.last_used",
+              class = u-muted
+            )
+          }
+
+          tablecolumn(
+            :label = t("common.action"),
+            class = table__col-act
+          ) {
+            button(
+              "✕",
+              class = env__del,
+              on_click = registry_remove_token(@tk.name),
+              :tooltip = t("docker_registry.revoke")
+            )
+          }
+        }
+      }
+    }
+
+    column(
+      class = [panel, panel--fill],
+      if = @registry_selected_repo != "",
+    ) {
+      row(class = env__head) {
+        text(
+          t("docker_registry.tag_s", registry_selected_repo = registry_selected_repo, registry_tags_count = registry_tags_count),
+          class = [u-muted, u-fill],
+        )
+
+        button(
+          t("docker_registry.back"),
+          class = [btn, btn--ghost],
+          on_click = registry_close_repo()
+        )
+      }
+
+      tableview(
+        ::items = @registry_tags,
+        ::sort = @registry_tags_sort,
+        var = t,
+        header_class = "table__head table__head-cell",
+        row_class = "table__row table__cell table__row--divided",
+        class = u-fill-all,
+      ) {
+        tablecolumn(
+          key = tag,
+          :label = t("docker_registry.tag"),
+          class = table__col-svc
+        ) {
+          text(
+            "@t.tag",
+            class = [table__cell, table__cell--key]
+          )
+        }
+
+        tablecolumn(
+          key = digest,
+          :label = t("docker_registry.digest"),
+          class = table__col-proj
+        ) {
+          text("@t.digest", class = u-muted)
+        }
+
+        tablecolumn(
+          key = size,
+          :label = t("common.size"),
+          class = table__col-dur
+        ) {
+          text("@t.size", class = u-muted)
+        }
+
+        tablecolumn(
+          key = updated,
+          :label = t("docker_registry.updated"),
+          class = table__col-dur
+        ) {
+          text("@t.updated", class = u-muted)
+        }
+
+        tablecolumn(
+          :label = t("common.action"),
+          class = table__col-act
+        ) {
+          button(
+            t("common.remove"),
+            class = [btn, btn--danger, btn--xs],
+            on_click = registry_remove_tag(@t.tag)
+          )
+        }
+
+        if @registry_tags_loading {
+          LoadingRow
+        }
+      }
+    }
+  }
+}

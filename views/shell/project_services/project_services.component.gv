@@ -1,0 +1,187 @@
+// Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade
+// de serviços; cada sub-aba pesada mora em seu arquivo.
+component {
+  resources {
+    link(rel = import, href = "../../components/project_description/project_description.component.gv", as = ProjectDescription)
+    link(rel = import, href = "../../components/project_title/project_title.component.gv", as = ProjectTitle)
+    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(rel = import, href = "../../components/service_card/service_card.component.gv", as = ServiceCard)
+    link(rel = import, href = "../project_env/project_env.component.gv", as = ProjectEnvTab)
+    link(
+      rel = import,
+      href = "../project_secrets/project_secrets.component.gv",
+      as = ProjectSecretsTab
+    )
+    link(rel = import, href = "../project_jobs/project_jobs.component.gv", as = ProjectJobsTab)
+    link(
+      rel = import,
+      href = "../project_environments/project_environments.component.gv",
+      as = ProjectEnvironmentsTab
+    )
+    link(
+      rel = import,
+      href = "../project_databases/project_databases.component.gv",
+      as = ProjectDatabasesTab
+    )
+
+    component(name = SemServicosNoProjeto) {
+      text(
+        t("project_services.no_service_in_this_project"),
+        class = u-muted
+      )
+    }
+  }
+
+  column(class = content) {
+    row(class = page-head) {
+      column(class = page-head__titles) {
+        row(class = proj-bar) {
+          button(
+            t("project_services.projects"),
+            class = [btn, btn--ghost],
+            on_click = nav_projects()
+          )
+
+          ProjectTitle(owner = @selected_project_id, server = @edit_project_name, revision = @header_revision)
+
+          flow(class = proj-bar__actions) {
+            button(
+              t("project_services.reorder_services"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = open_services_reorder_window()
+            )
+
+            button(
+              t("project_services.deploy"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = project_deploy()
+            )
+
+            button(
+              t("project_services.new_service"),
+              class = [btn, btn--primary, btn--sm],
+              on_click = open_new_service_window()
+            )
+
+            if @project_can_delete {
+              button(
+                t("project_services.remove_project"),
+                class = [btn, btn--danger, btn--sm],
+                on_click = delete_project(@selected_project_id)
+              )
+            }
+          }
+        }
+
+        // Nome e descrição: inputs sem borda, editados no lugar, sem botão
+        // (gravam com debounce em project_title_change /
+        // project_description_change) — o mesmo jeito do título do serviço.
+        // textarea de ~3 linhas (rola se passar): a descrição longa não cabe
+        // numa linha só. Mesmo visual sem borda do input do título.
+        ProjectDescription(owner = @selected_project_id, server = @edit_project_description, revision = @header_revision)
+
+        text(
+          "@project_action_message",
+          if = @project_action_message != "",
+          class = u-muted,
+        )
+      }
+    }
+
+    // Sub-abas do projeto
+    scroll(class = tabs__scroll, direction = horizontal) {
+      row(class = tabs__main) {
+        TabButton(
+          :label = t("project_services.services"),
+          current = @project_tab,
+          target = services,
+          action = project_tab("services"),
+        )
+
+        TabButton(
+          :label = t("project_services.variables", project_env_count = project_env_count),
+          current = @project_tab,
+          target = env,
+          action = project_tab("env"),
+        )
+
+        TabButton(
+          :label = t("project_services.secrets", project_secrets_count = project_secrets_count),
+          current = @project_tab,
+          target = secrets,
+          action = project_tab("secrets"),
+        )
+
+        TabButton(
+          :label = t("project_services.jobs", project_jobs_count = project_jobs_count),
+          current = @project_tab,
+          target = jobs,
+          action = project_tab("jobs"),
+        )
+
+        TabButton(
+          :label = t("project_services.environments"),
+          current = @project_tab,
+          target = environments,
+          action = project_tab("environments"),
+        )
+
+        TabButton(
+          :label = t("project_services.databases", project_databases_count = project_databases_count),
+          current = @project_tab,
+          target = databases,
+          action = project_tab("databases"),
+        )
+      }
+    }
+
+    hr
+
+    if @project_loading {
+      LoadingRow
+    }
+
+    if @project_tab == "env" {
+      // ── Variáveis de ambiente do projeto ──────────────────────
+      ProjectEnvTab(if = !@project_loading)
+    }
+
+    if @project_tab == "secrets" {
+      // ── Secrets do projeto ──────────────────────────────────────
+      ProjectSecretsTab(if = !@project_loading)
+    }
+
+    if @project_tab == "jobs" {
+      ProjectJobsTab
+    }
+
+    if @project_tab == "environments" {
+      ProjectEnvironmentsTab
+    }
+
+    if @project_tab == "databases" {
+      ProjectDatabasesTab(
+        project_id = @selected_project_id,
+        databases = @project_databases,
+        databases_count = @project_databases_count,
+        servers_count = @project_shared_servers_count,
+      )
+    }
+
+    if @project_tab == "services" {
+      scrollable(
+        if = !@project_loading,
+        direction = vertical,
+        class = u-fill-all,
+      ) {
+        column(class = grid) {
+          each @project_services as r (fallback = SemServicosNoProjeto) {
+            row(class = grid__row) {
+              ServiceCard(each = @r.cards as c, spread = @c)
+            }
+          }
+        }
+      }
+    }
+  }
+}

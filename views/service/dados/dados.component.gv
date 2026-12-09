@@ -1,0 +1,209 @@
+// Dados do serviço: exportar/importar os volumes (ou o dump do banco)
+component {
+  resources {
+    link(rel = import, href = "../export_data/export_data.component.gv", as = ExportData)
+    link(rel = import, href = "../backup_policy/backup_policy.component.gv", as = BackupPolicyForm)
+    link(
+      rel = import,
+      href = "../volume_attach/volume_attach.component.gv",
+      as = VolumeAttachForm
+    )
+  }
+
+  scrollable(
+    direction = vertical,
+    class = u-fill-all,
+  ) {
+    // Um filho só no scrollable: os dois painéis numa coluna.
+    column(width = fill, spacing = 12) {
+      // Volumes montados (Application): adotar um órfão ou montar um nome
+      // novo; desmontar não apaga os dados. Vale no próximo deploy.
+      column(width = fill, spacing = 8, class = form-panel) {
+        text(t("dados.volumes"), class = u-label-cap)
+        text(
+          t("dados.compose_declares_volumes"),
+          if = !@service_volumes_supported,
+          class = u-muted,
+        )
+        column(
+          if = @service_volumes_supported,
+          width = fill,
+          spacing = 8,
+        ) {
+          text(
+            t("dados.no_volume_mounted"),
+            if = @service_volume_count == 0,
+            class = u-muted,
+          )
+          each @service_volume_rows as m (key = target) {
+            row(class = kv-list__row) {
+              text("@m.source", class = [env__key, env__key--fill])
+              text("→ @m.target", class = [custom-routes__target, u-fill])
+              text("@m.mode", class = u-muted)
+              button(
+                "✕",
+                class = [btn, btn--danger, btn--xs],
+                on_click = service_volume_detach(@m.index),
+                :tooltip = t("dados.unmount")
+              )
+            }
+          }
+          VolumeAttachForm(
+            service_id = @selected_service,
+          )
+          text(t("dados.applies_on_next_deploy"), class = u-muted)
+        }
+      }
+
+      column(width = fill, spacing = 8, class = form-panel) {
+        text(t("dados.title"), class = u-label-cap)
+        text(t("dados.intro"), class = u-muted)
+
+        text(
+          "@data_blocked",
+          if = @data_blocked != "",
+          class = u-muted
+        )
+        text(
+          "@data_parts_text",
+          if = @data_parts_text != "",
+          class = kv-list__val
+        )
+        text(
+          "@data_notes_text",
+          if = @data_notes_text != "",
+          class = u-muted
+        )
+
+        ExportData(if = @data_can_export, session = @data_export_session, encrypt_default = @data_encrypt)
+
+        // ── Backup no S3 (Fase 2 de docs/arquivo/plano-backup-de-dados-para-s3.md;
+        // handlers/service_backup.luau) ──
+        text(t("dados.s3_backup_title"), class = u-label-cap)
+        text(t("dados.s3_backup_intro"), class = u-muted)
+
+        text(
+          "@data_backup_blocked",
+          if = @data_backup_blocked != "",
+          class = u-muted
+        )
+        text(
+          "@data_backup_list_error",
+          if = @data_backup_list_error != "",
+          class = u-error
+        )
+
+        row(class = env__add, if = @data_backup_ready) {
+          button(
+            t("dados.s3_backup_now"),
+            class = [btn, btn--primary],
+            if = @data_backup_blocked == "",
+            on_click = service_backup_now(),
+            disabled = @data_backup_running
+          )
+          button(
+            t("dados.s3_backup_refresh"),
+            class = btn-secondary,
+            on_click = service_backup_refresh()
+          )
+        }
+
+        BackupPolicyForm(
+          if = @data_backup_ready,
+          session = @data_backup_session,
+          saved_enabled = @data_backup_enabled,
+          saved_kind = @data_backup_kind,
+          saved_hours = @data_backup_hours,
+          saved_time = @data_backup_time,
+          saved_weekday = @data_backup_weekday,
+          saved_keep = @data_backup_keep,
+          saved_stop = @data_backup_stop
+        )
+
+        text(
+          "@data_backup_run_label",
+          if = @data_backup_run_label != "",
+          class = u-muted
+        )
+        text(
+          "@data_backup_checks",
+          if = @data_backup_checks != "",
+          class = u-muted
+        )
+
+        column(
+          spacing = 4,
+          width = fill,
+          if = @data_backups_count != 0
+        ) {
+          each @data_backups as b (key = key) {
+            row(class = kv-list__row) {
+              button(
+                "✕",
+                class = [btn, btn--danger, btn--xs],
+                on_click = service_backup_delete(@b.key)
+              )
+              text("@b.when", class = kv-list__val)
+              text("@b.size", class = u-muted)
+              button(
+                t("dados.s3_backup_restore"),
+                class = [btn, btn--ghost, btn--xs],
+                on_click = service_backup_restore(@b.key),
+                disabled = @data_backup_running
+              )
+            }
+          }
+        }
+
+        text(
+          t("dados.s3_backup_none"),
+          if = @data_backups_count == 0,
+          class = u-muted,
+        )
+
+        text(t("dados.import_title"), class = u-label-cap)
+
+        row(class = env__add) {
+          button(
+            t("dados.pick_file"),
+            class = btn-secondary,
+            on_click = data_pick_file()
+          )
+          text("@data_file_name", class = u-muted)
+        }
+
+        row(class = env__add) {
+          button(
+            t("dados.check"),
+            class = btn-secondary,
+            if = @data_file_name != "",
+            on_click = data_preview()
+          )
+        }
+
+        column(spacing = 6, if = @data_preview_text != "") {
+          text(t("dados.will_replace"), class = u-label-cap)
+          text("@data_preview_text", class = kv-list__val)
+          row(class = env__add) {
+            button(
+              t("dados.replace"),
+              class = [btn, btn--primary],
+              on_click = data_confirm()
+            )
+          }
+        }
+
+        text(
+          "@data_result_text",
+          if = @data_result_text != "",
+          class = u-muted
+        )
+        text(
+          "@data_message",
+          if = @data_message != "",
+          class = u-muted
+        )
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 --!nonstrict
--- Settings → Git pelo ViewModel (views/home/settings/git.vm.luau): o formulário
+-- Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário
 -- de conexão é da aba, o provedor muda os textos e a redirect URI, e a conta só
 -- é criada com os campos que o modo pede. O `State.api` é um falso injetado.
 

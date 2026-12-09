@@ -1,0 +1,82 @@
+// Databases (só no servidor compartilhado): os databases dele, para quais
+// projetos, com Editar. O lado de quem usa fica na tela do PROJETO
+// (shell/project_databases.component.gv): o database é do projeto.
+component {
+  resources {
+    link(rel = import, href = "../edit_shared_database/edit_shared_database.component.gv", as = EditSharedDatabaseForm)
+    link(rel = import, href = "../new_shared_database/new_shared_database.component.gv", as = NewSharedDatabaseForm)
+  }
+
+  scrollable(
+    direction = vertical,
+    class = u-fill-all,
+  ) {
+    column(width = fill, spacing = 8, class = form-panel) {
+      // ── Lado do servidor ───────────────────────────────────────────────
+      column(width = fill, spacing = 8, if = @service_shared) {
+        text(
+          t("databases.databases", service_shared_databases_count = service_shared_databases_count),
+          class = u-label-cap
+        )
+
+        text(
+          t("databases.each_database_has_its_own_user"),
+          class = u-muted,
+        )
+
+        column(class = kv-list) {
+          row(
+            class = kv-list__row,
+            each = @service_shared_databases as d
+          ) {
+            button(
+              "✕",
+              class = env__del,
+              on_click = shared_database_delete(@d.id)
+            )
+
+            text(class = env__sep)
+            button(
+              class = tabs__tab,
+              on_click = shared_database_show(@d.id),
+              text = @d.name
+            )
+            text("→ @d.project", class = [kv-list__val, kv-list__val--compact])
+            text("@d.env_var", class = u-muted)
+            button(
+              t("databases.edit"),
+              class = [btn, btn--ghost, btn--xs],
+              on_click = shared_database_edit(@d.id)
+            )
+          }
+        }
+      }
+
+      row(class = kv-list__row, if = @shared_database_url != "") {
+        text(t("databases.url"), class = kv-list__key)
+        text(
+          "@shared_database_url_short",
+          class = [kv-list__val, kv-list__val--compact]
+        )
+
+        button(
+          t("common.copy"),
+          class = [btn, btn--ghost, btn--xs],
+          on_click = copy_ctx("shared_database_url")
+        )
+      }
+
+      // ── Edição (as duas pontas) ────────────────────────────────────────
+      EditSharedDatabaseForm(
+        if = @shared_database_edit_id != "",
+        session = @shared_database_edit_session,
+        saved_env = @shared_database_edit_env,
+        saved_limit = @shared_database_edit_limit,
+        saved_timeout = @shared_database_edit_timeout
+      )
+
+      // ── Novo database (servidor) ───────────────────────────────────────
+      NewSharedDatabaseForm(if = @service_shared, service_id = @selected_service)
+    }
+  }
+}

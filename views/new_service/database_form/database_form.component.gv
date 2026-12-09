@@ -1,0 +1,146 @@
+// Novo banco, broker ou storage do tipo escolhido no passo anterior.
+component {
+  props {
+    prop(name = session)
+    prop(name = default_db_name, type = string)
+    prop(name = default_user, type = string)
+  }
+
+  viewmodel {
+    --!strict
+    return {
+        state = {
+            name = "",
+            db_name = "",
+            user = "",
+            password = "",
+            root_password = "",
+            use_replica = false,
+            expose_external = false,
+        },
+        reset_on = { "session" },
+        init = function(vm)
+            vm.db_name = tostring(vm.props.default_db_name or "")
+            vm.user = tostring(vm.props.default_user or "")
+        end,
+        commands = {
+            create = function(vm)
+                require("../../scripts/handlers/wizard").create({
+                    name = vm.name,
+                    db_name = vm.db_name,
+                    user = vm.user,
+                    password = vm.password,
+                    root_password = vm.root_password,
+                    use_replica = vm.use_replica,
+                    expose_external = vm.expose_external,
+                })
+            end,
+        },
+    }
+  }
+
+  column(width = fill, class = form) {
+    column(class = form-panel) {
+      text(
+        t("new_service.new", new_service_database_label = new_service_database_label),
+        class = u-label-cap
+      )
+      field(
+        :label = t("common.name"),
+        label_class = u-label-cap,
+        error = @error_new_service_name
+      ) {
+        input(
+          :placeholder = t("new_service.my_database"),
+          class = field__input,
+          ::value = @name,
+          on_submit = create(),
+        )
+      }
+
+      field(
+        if = @new_service_database_has_dbname,
+        :label = t("new_service.database_name"),
+        label_class = u-label-cap
+      ) {
+        input(
+          :placeholder = t("new_service.app"),
+          class = field__input,
+          ::value = @db_name,
+          on_submit = create(),
+        )
+      }
+
+      field(
+        if = @new_service_database_has_user,
+        :label = t("new_service.user"),
+        label_class = u-label-cap
+      ) {
+        input(
+          :placeholder = t("new_service.user_2"),
+          class = field__input,
+          ::value = @user,
+          on_submit = create(),
+        )
+      }
+
+      // Kafka e NATS não têm senha: o campo só aparece onde ela é usada.
+      field(
+        if = @new_service_database_has_password,
+        :label = t("new_service.password_generated_you_can_change"),
+        label_class = u-label-cap
+      ) {
+        input(
+          :placeholder = t("new_service.empty_redis_no_password"),
+          class = field__input,
+          ::value = @password,
+          on_submit = create(),
+        )
+      }
+
+      field(
+        if = @new_service_database_has_rootpw,
+        :label = t("new_service.root_password_generated_you_can"),
+        label_class = u-label-cap
+      ) {
+        input(
+          placeholder = "",
+          class = field__input,
+          ::value = @root_password,
+          on_submit = create(),
+        )
+      }
+
+      checkbox(
+        :label = t("new_service.use_replica_sets"),
+        if = @new_service_database_has_replica,
+        ::checked = @use_replica,
+      )
+
+      checkbox(
+        :label = t("new_service.generate_an_external_connection_url"),
+        ::checked = @expose_external,
+      )
+
+      text(
+        t("new_service.the_service_will_be_reachable_from"),
+        if = @expose_external,
+        class = u-muted,
+      )
+
+      text(t("new_service.docker_image"), class = u-label-cap)
+
+      row(class = kv-list__row) {
+        text("@new_service_image", class = [kv-list__val, kv-list__val--compact])
+      }
+
+      row(class = env__add) {
+        button(
+          t("new_service.create", new_service_database_label = new_service_database_label),
+          class = [btn, btn--primary],
+          on_click = create()
+        )
+      }
+    }
+  }
+}

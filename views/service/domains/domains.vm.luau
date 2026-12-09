@@ -1,0 +1,189 @@
+--!strict
+-- domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários
+-- (domínio e porta TCP) e os comandos da aba. O que fala com a API e transforma
+-- o spec mora em models/service_spec.luau.
+
+local Helpers = require("../../scripts/helpers")
+local ServiceSpec = require("../../scripts/models/service_spec")
+
+-- Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só
+-- dentro dos comandos: o topo de um ViewModel é puro.
+local function services(): any
+    return require("../../scripts/handlers/services")
+end
+
+-- A linha de uma lista que chegou por prop, achada por um campo.
+local function find_row(list: any, field: string, value: string): any
+    if type(list) == "string" then
+        list = if list == "" then {} else json.decode(list)
+    end
+    for _, row in ipairs(list or {}) do
+        if tostring(row[field]) == value then
+            return row
+        end
+    end
+    return nil
+end
+
+return {
+    state = {
+        domain = "",
+        port = "",
+        tls = false,
+        tcp_host_port = "",
+        tcp_container_port = "",
+        tcp_label = "",
+        tcp_tls = false,
+    },
+    reset_on = { "service_id" },
+
+    validate = {
+        domain = function(vm)
+            local _, problem = ServiceSpec.domain_route(vm.domain, "", false)
+            return problem
+        end,
+        tcp_host_port = function(vm)
+            return ServiceSpec.host_port_problem(vm.tcp_host_port)
+        end,
+        tcp_container_port = function(vm)
+            return ServiceSpec.container_port_problem(vm.tcp_container_port)
+        end,
+    },
+
+    commands = {
+        add_domain = {
+            validate = { "domain" },
+            run = function(vm)
+                local route =
+                    ServiceSpec.domain_route(vm.domain, vm.port, vm.tls)
+                local saved = services().save_spec(function(spec: any)
+                    ServiceSpec.put_domain(spec, route)
+                end)
+                if saved then
+                    vm:reset("domain", "port", "tls")
+                end
+            end,
+        },
+
+        remove_domain = function(_vm, domain: string)
+            if
+                not confirm {
+                    title = string.format(
+                        i18n.tr("Remover o domínio %s?"),
+                        domain
+                    ),
+                    message = i18n.tr(
+                        "O domínio deixa de apontar para este serviço agora."
+                    ),
+                    confirm_label = i18n.tr("Remover"),
+                    destructive = true,
+                }
+            then
+                return
+            end
+            services().save_spec(function(spec: any)
+                ServiceSpec.remove_domain(spec, domain)
+            end)
+        end,
+
+        add_tcp_port = {
+            validate = { "tcp_host_port", "tcp_container_port" },
+            run = function(vm)
+                local route = ServiceSpec.tcp_route(
+                    vm.tcp_host_port,
+                    vm.tcp_container_port,
+                    vm.tcp_label,
+                    vm.tcp_tls
+                )
+                local saved = services().save_spec(function(spec: any)
+                    ServiceSpec.put_tcp_port(spec, route)
+                end)
+                if saved then
+                    vm:reset(
+                        "tcp_host_port",
+                        "tcp_container_port",
+                        "tcp_label",
+                        "tcp_tls"
+                    )
+                end
+            end,
+        },
+
+        -- Liga/desliga o HTTPS de uma porta
+        -- (docs/plano-porta-tcp-com-https.md). Pede confirmação: quem usa a
+        -- porta no outro modo deixa de conseguir conectar.
+        toggle_tcp_tls = function(vm, host_port: string)
+            local row = find_row(vm.props.tcp_ports, "host_port", host_port)
+            local enabling = not (row ~= nil and row.tls == true)
+            local title = enabling
+                    and string.format(
+                        i18n.tr("Ligar HTTPS na porta %s?"),
+                        host_port
+                    )
+                or string.format(
+                    i18n.tr("Desligar HTTPS na porta %s?"),
+                    host_port
+                )
+            local message = enabling
+                    and i18n.tr(
+                        "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir."
+                    )
+                or i18n.tr(
+                    "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir."
+                )
+            if
+                not confirm {
+                    title = title,
+                    message = message,
+                    confirm_label = enabling and i18n.tr("Ligar HTTPS")
+                        or i18n.tr("Desligar HTTPS"),
+                    destructive = true,
+                }
+            then
+                return
+            end
+            services().save_spec(function(spec: any)
+                ServiceSpec.set_tcp_port_tls(
+                    spec,
+                    tonumber(host_port),
+                    enabling
+                )
+            end)
+        end,
+
+        remove_tcp_port = function(_vm, host_port: string)
+            if
+                not confirm {
+                    title = string.format(
+                        i18n.tr("Remover a porta TCP %s?"),
+                        host_port
+                    ),
+                    message = i18n.tr(
+                        "A porta do host deixa de encaminhar para este serviço agora."
+                    ),
+                    confirm_label = i18n.tr("Remover"),
+                    destructive = true,
+                }
+            then
+                return
+            end
+            services().save_spec(function(spec: any)
+                ServiceSpec.remove_tcp_port(spec, tonumber(host_port))
+            end)
+        end,
+
+        suggest_ports = function(_vm)
+            services().suggest_ports()
+        end,
+
+        -- Clicar numa sugestão preenche a porta do container (e o rótulo, se a
+        -- porta tem nome).
+        pick_port = function(vm, port: string)
+            vm.tcp_container_port = Helpers.trim(port)
+            local row = find_row(vm.props.suggestions, "port", port)
+            if row and row.label and row.label ~= "" then
+                vm.tcp_label = row.label
+            end
+        end,
+    },
+}

@@ -3,7 +3,7 @@
 
 --- marcar "usar secret" troca de modo e limpa o valor digitado
 function test_add_env__usar_secret_marca_e_limpa_o_valor()
-    local vm = viewmodel_test("views/components/add_env_form.component.gv", {
+    local vm = viewmodel_test("views/components/add_env_form/add_env_form.component.gv", {
         scope = "project",
         owner = "p1",
     })
