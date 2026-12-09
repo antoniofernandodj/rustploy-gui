@@ -2,19 +2,25 @@
 -- infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
 -- A lista e a conversa com o daemon estão em domain/infra_store.
 
+local H = {}
+
 local function store(): any
     return require("../../scripts/domain/infra_store")
 end
 
-local function wizard(): any
-    return require("../../scripts/handlers/services/wizard")
+local Mod = require("../../scripts/handlers/services/wizard")
+
+-- "+ Novo item" da tela Infra: o mesmo wizard, só com banco, broker e
+-- armazenamento, terminando em InfraCreate + deploy.
+function H.open_infra_wizard_window(): ()
+    Mod.open_wizard("", "", true)
 end
 
 return {
     state = {},
     commands = {
         open_infra_wizard_window = function(_vm)
-            wizard().open_infra_wizard_window()
+            H.open_infra_wizard_window()
         end,
         infra_refresh = function(_vm)
             require("../../scripts/presentation/infra_view").load()

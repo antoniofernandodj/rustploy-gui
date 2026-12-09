@@ -7,10 +7,6 @@ local function projects(): any
     return require("../../scripts/handlers/projects/projects")
 end
 
-local function wizard(): any
-    return require("../../scripts/handlers/services/wizard")
-end
-
 local function nav(): any
     return require("../../scripts/handlers/shell/nav")
 end
@@ -103,6 +99,27 @@ function H.project_deploy(): ()
     end
 end
 
+local WizardMod = require("../../scripts/handlers/services/wizard")
+
+-- Botão "+ Novo serviço" (cabeçalho do projeto): abre o wizard numa JANELA à
+-- parte (motor Glacier próprio). O catálogo (dbs/brokers/templates) é buscado
+-- AQUI e passado via `data` — buscar no init da janela NÃO funciona: o `init`
+-- roda no register do componente e o glacier descarta o `fetch` disparado por
+-- ele (só efeitos/streams de AÇÕES despachadas rodam no executor). Este
+-- handler é uma ação despachada, então o `fetch` do WizardCatalog resolve
+-- normalmente e a janela abre depois, já com o catálogo. Ao criar, a janela
+-- envia broadcast("service_created") e se fecha (ver new_service_create).
+-- Substitui o antigo fluxo inline (view=new_service), removido do
+-- shell.component.gv. `start` opcional ("import"): o ícone de importar do card
+-- de serviço abre o wizard direto no passo Importar
+-- (`open_new_service_window:import`).
+function H.open_new_service_window(start: string?): ()
+    local project_id = ctx.selected_project_id or ""
+    if project_id ~= "" then
+        WizardMod.open_wizard(project_id, start or "", false)
+    end
+end
+
 return {
     state = {},
     commands = {
@@ -116,7 +133,7 @@ return {
             H.project_deploy()
         end,
         open_new_service_window = function(_vm)
-            wizard().open_new_service_window()
+            H.open_new_service_window()
         end,
         open_services_reorder_window = function(_vm)
             H.open_services_reorder_window()

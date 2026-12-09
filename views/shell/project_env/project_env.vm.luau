@@ -3,15 +3,14 @@
 
 local H = {}
 
-local function projects(): any
-    return require("../../scripts/handlers/projects/projects")
-end
-
 local function secrets(): any
     return require("../../scripts/handlers/projects/secrets")
 end
 
 local Mod = require("../../scripts/handlers/projects/secrets")
+local Projects = require("../../scripts/handlers/projects/projects")
+local Revision = require("../../scripts/support/revision")
+local Helpers = require("../../scripts/support/helpers")
 
 function H.project_env_to_secret(key: string): ()
     local confirmed = confirm {
@@ -58,20 +57,140 @@ function H.project_env_to_service(key: string): ()
     )
 end
 
+-- Reordena vars/comments a partir de uma ordem de keys (vars + linhas
+-- `__c<idx>`): cada comentário reancora na primeira var real que o segue.
+function H.reorder_project_env(
+    vars: { any },
+    comments: { any },
+    keys: { any }
+): ({ any }, { any })
+    local var_keys = {}
+    local by_key = {}
+    for _, variable in ipairs(vars) do
+        var_keys[variable.key] = true
+        by_key[variable.key] = variable
+    end
+    local seen = {}
+    local new_vars = json.array {}
+    local new_comments = json.array {}
+    for key_position, key in ipairs(keys) do
+        local comment_index_text = key:match("^__c(%d+)$")
+        if comment_index_text then
+            -- __c é 0-based
+            local comment_index = (tonumber(comment_index_text) or 0) + 1
+            local comment = comments[comment_index]
+            if comment then
+                seen[comment_index] = true
+                local anchor = nil
+                for key_index = key_position + 1, #keys do
+                    if var_keys[keys[key_index]] then
+                        anchor = keys[key_index]
+                        break
+                    end
+                end
+                table.insert(
+                    new_comments,
+                    { text = comment.text, before_key = anchor }
+                )
+            end
+        elseif by_key[key] then
+            table.insert(new_vars, by_key[key])
+            by_key[key] = nil
+        end
+    end
+    for _, variable in ipairs(vars) do
+        if by_key[variable.key] then
+            table.insert(new_vars, variable)
+        end
+    end
+    for index, comment in ipairs(comments) do
+        if not seen[index] then
+            table.insert(new_comments, comment)
+        end
+    end
+    return new_vars, new_comments
+end
+
+function H.project_env_delete(key: string): ()
+    local confirmed = confirm {
+        title = i18n.tr("Remover variável?"),
+        message = i18n.tr('A variável "')
+            .. key
+            .. i18n.tr(
+                '" será removida do projeto; os serviços e jobs deixam de '
+                    .. "herdá-la."
+            ),
+        confirm_label = i18n.tr("Remover"),
+        destructive = true,
+    }
+    if not confirmed then
+        return
+    end
+    Projects.with_project_env(function(project_env_record: any): ()
+        local kept = json.array {}
+        for _, env_var in ipairs(project_env_record.env_vars) do
+            if env_var.key ~= key then
+                table.insert(kept, env_var)
+            end
+        end
+        project_env_record.env_vars = kept
+        local new_env_comments = json.array {}
+        for _, env_comment in ipairs(project_env_record.env_comments) do
+            if env_comment.before_key ~= key then
+                table.insert(new_env_comments, env_comment)
+            end
+        end
+        project_env_record.env_comments = new_env_comments
+    end)
+end
+
+function H.project_env_reorder(reorder_json: string?): ()
+    if not reorder_json then
+        return
+    end
+    local json_decode_ok, keys = pcall(json.decode, reorder_json)
+    if not json_decode_ok or type(keys) ~= "table" then
+        return
+    end
+    Projects.with_project_env(function(project_env_record: any): ()
+        local reordered_vars, reordered_comments = H.reorder_project_env(
+            project_env_record.env_vars,
+            project_env_record.env_comments,
+            keys
+        )
+        project_env_record.env_vars = reordered_vars
+        project_env_record.env_comments = reordered_comments
+    end)
+end
+
+function H.project_env_text_toggle(): ()
+    Revision.bump()
+    ctx.project_env_text_open = not (
+        Helpers.is_true(ctx.project_env_text_open)
+    )
+end
+
+function H.project_env_export(): ()
+    -- Abre o editor .env já preenchido (o texto vem do snapshot em
+    -- project_env_text).
+    Revision.bump()
+    ctx.project_env_text_open = true
+end
+
 return {
     state = {},
     commands = {
         project_env_delete = function(_vm, arg: any)
-            projects().project_env_delete(arg)
+            H.project_env_delete(arg)
         end,
         project_env_reorder = function(_vm)
-            projects().project_env_reorder()
+            H.project_env_reorder()
         end,
         project_env_text_toggle = function(_vm)
-            projects().project_env_text_toggle()
+            H.project_env_text_toggle()
         end,
         project_env_export = function(_vm)
-            projects().project_env_export()
+            H.project_env_export()
         end,
         project_env_to_secret = function(_vm, arg: any)
             H.project_env_to_secret(arg)

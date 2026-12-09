@@ -209,3 +209,21 @@ function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada()
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_app_message"), "")
 end
+
+--- as ações da aba Variáveis do projeto existem no VM (editor .env abre e fecha; apagar/reordenar sem conexão não fazem nada)
+function test_project_env__acoes_da_aba_existem_no_vm()
+    local tela = nova({
+        screen = "shell",
+        view = "project_services",
+        project_tab = "env",
+        project_loading = false,
+        project_env = { { key = "__c0", value = "# c", kind = "comment" } },
+    })
+    local vm = tela:vm("ProjectEnvTab")
+    vm:call("project_env_text_toggle")
+    assert_eq(tela:get("project_env_text_open"), "true")
+    vm:call("project_env_export")
+    assert_eq(tela:get("project_env_text_open"), "true")
+    vm:call("project_env_reorder")
+    assert_eq(#tela:toasts(), 0)
+end

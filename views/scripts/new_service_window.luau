@@ -23,8 +23,6 @@
 local Helpers = require("support/helpers")
 local State = require("infra/state")
 local Api = require("infra/net/api")
-require("handlers/services/wizard")
-require("handlers/services/bundle_import")
 
 function init(): ()
     -- Reconstrói o cliente da API a partir da conexão semeada (usado pelo
