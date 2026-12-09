@@ -12,11 +12,10 @@
 
 local State = require("../../infra/state")
 local Download = require("../../infra/download")
-local Helpers = require("../../support/helpers")
 
 local M = {}
 
-local function set_defaults(): ()
+function M.set_defaults(): ()
     ctx.recovery_key_configured = ctx.recovery_key_configured or false
     -- Inverso de `configured`: o `.gv` só confia em `equals = true` para o
     -- botão de gerar (com `equals = false` sobre a string "false" do ctx o
@@ -40,7 +39,7 @@ end
 --- Deriva do estado (`configured`, `generated`) as flags e o rótulo que a tela
 --- usa. A tela só confia em `equals = true` e em elementos soltos (coluna
 --- condicional por fora do botão o escondia sem chave).
-local function refresh_flags(): ()
+function M.refresh_flags(): ()
     local configured = ctx.recovery_key_configured == true
     local generated = ctx.recovery_key_generated == true
     ctx.recovery_key_missing = not configured
@@ -54,7 +53,7 @@ end
 
 --- Lê se há chave configurada e qual é a pública.
 function M.load(): ()
-    set_defaults()
+    M.set_defaults()
     local api = State.api
     if not api then
         return
@@ -64,7 +63,7 @@ function M.load(): ()
         ctx.recovery_key_configured = response.RecoveryKey.configured == true
         ctx.recovery_key_public = response.RecoveryKey.public_key or ""
         ctx.recovery_key_load_error = ""
-        refresh_flags()
+        M.refresh_flags()
     else
         -- Daemon antigo (sem o comando) ou fora do ar: não deixa a tela muda.
         ctx.recovery_key_load_error = i18n.tr(
@@ -74,7 +73,7 @@ function M.load(): ()
     end
 end
 
-local function save_file_now(): ()
+function M.save_file_now(): ()
     -- o daemon manda o arquivo binário em base64 (é JSON); grava os bytes
     local bytes, decode_error = base64.decode(ctx.recovery_key_contents)
     if bytes == nil then
@@ -101,131 +100,6 @@ function M.recovery_key_open(): ()
     ctx.view = "settings"
     ctx.settings_tab = "recoverykey"
     M.load()
-end
-
---- O que falta para gerar o arquivo, ou `nil` se está tudo lá. O daemon
---- confere de novo (e recusa antes de trocar a chave); isto só poupa a ida.
-function M.missing_field(remote_text: string, provider_id: string): string?
-    local remote = Helpers.trim(remote_text)
-    if remote == "" then
-        return i18n.tr("informe o repositório da infra")
-    end
-    local local_remote = remote:match("^file://") ~= nil
-        or remote:sub(1, 1) == "/"
-    if not local_remote and remote:match("^https://") == nil then
-        return i18n.tr(
-            "o repositório da infra precisa ser https://… (endereços SSH, "
-                .. "git@…, não são aceitos)"
-        )
-    end
-    if not local_remote and provider_id == "" then
-        return i18n.tr("escolha a conta Git cujo token vai no arquivo")
-    end
-    return nil
-end
-
---- Gera a chave e já baixa o arquivo de recuperação em Downloads. Havendo
---- chave, pede confirmação (a antiga deixa de cifrar).
-function M.generate(form: any): ()
-    set_defaults()
-    local api = State.api
-    if not api then
-        return
-    end
-    local missing = M.missing_field(form.remote, form.provider_id)
-    if missing ~= nil then
-        toast { message = missing, kind = "error" }
-        return
-    end
-    local replace = ctx.recovery_key_configured == true
-    if replace then
-        local confirmed = confirm {
-            title = i18n.tr("Trocar a chave de recuperação?"),
-            message = i18n.tr(
-                "A chave nova cifra tudo daqui em diante e os segredos de "
-                    .. "hoje são recifrados para ela. Mas os backups de dados "
-                    .. "que já estão no S3 e o histórico do git NÃO mudam: "
-                    .. "continuam abrindo só com a chave antiga. Guarde-a "
-                    .. "enquanto precisar deles, ou refaça os backups logo "
-                    .. "depois da troca."
-            ),
-            confirm_label = i18n.tr("Trocar chave"),
-            destructive = true,
-        }
-        if not confirmed then
-            return
-        end
-    end
-    local branch = Helpers.trim(form.branch)
-    local provider_id = form.provider_id or ""
-    local ok, response = api:rpc_checked {
-        RecoveryKeyGenerate = {
-            replace = replace,
-            infra_remote = Helpers.trim(form.remote),
-            infra_branch = if branch ~= "" then branch else nil,
-            provider_id = if provider_id ~= "" then provider_id else nil,
-        },
-    }
-    if
-        not ok
-        or type(response) ~= "table"
-        or response.RecoveryKeyGenerated == nil
-    then
-        toast { message = tostring(response), kind = "error" }
-        return
-    end
-    local generated = response.RecoveryKeyGenerated
-    ctx.recovery_key_configured = true
-    ctx.recovery_key_public = generated.public_key
-    ctx.recovery_key_generated = true
-    refresh_flags()
-    ctx.recovery_key_private = generated.private_key
-    ctx.recovery_key_filename = generated.suggested_filename
-    ctx.recovery_key_contents = generated.file_base64 or ""
-    ctx.recovery_key_warning = generated.warning or ""
-    -- o aviso de "sem chave" das abas Backups e Sincronização some sem esperar
-    -- a releitura
-    ctx.backup_destination_recovery_missing = false
-    ctx.state_git_recovery_missing = false
-    save_file_now()
-end
-
---- "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
-function M.recovery_key_save_again(): ()
-    if ctx.recovery_key_generated ~= true then
-        return
-    end
-    save_file_now()
-end
-
-function M.recovery_key_copy(): ()
-    if ctx.recovery_key_generated ~= true then
-        return
-    end
-    copy(ctx.recovery_key_private)
-    toast { message = i18n.tr("chave copiada"), kind = "success" }
-end
-
---- "Guardei em lugar seguro": esquece a privada.
-function M.recovery_key_dismiss(): ()
-    if
-        not confirm {
-            title = i18n.tr("Fechar a chave de recuperação?"),
-            message = i18n.tr(
-                "A chave privada não será mostrada de novo. Confirme que você já a guardou num lugar seguro."
-            ),
-            confirm_label = i18n.tr("Já guardei, fechar"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    ctx.recovery_key_generated = false
-    ctx.recovery_key_private = ""
-    ctx.recovery_key_contents = ""
-    ctx.recovery_key_saved_message = ""
-    ctx.recovery_key_warning = ""
-    refresh_flags()
 end
 
 return M

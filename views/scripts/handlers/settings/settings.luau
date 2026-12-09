@@ -5,7 +5,6 @@
 
 local State = require("../../infra/state")
 local RuntimeCleanup = require("../../domain/runtime_cleanup")
-local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
 
@@ -13,7 +12,7 @@ local M = {}
 
 -- ── Settings (Web Server) ────────────────────────────────────────────────
 
-local function git_provider_refresh_list(): ()
+function M.git_provider_refresh_list(): ()
     local api = State.api
     if not api then
         return
@@ -28,151 +27,7 @@ local function git_provider_refresh_list(): ()
 end
 
 -- Exposta para o nav: abrir Settings carrega a lista sem depender da aba Git.
-M.git_provider_refresh_list = git_provider_refresh_list
-
--- Quem (serviço ou job) ainda clona com esta conta, como "projeto/nome" — do
--- snapshot. Sem a conta o próximo deploy deles falha no clone. O daemon também
--- recusa a remoção (`InUse`) sem `force`.
-local function git_provider_users(provider_id: string): { string }
-    local snap: any = State.snap
-    local project_names: { [string]: string } = {}
-    for _, project in ipairs((snap and snap.projects) or {}) do
-        project_names[project.id] = project.name
-    end
-    local users: { string } = {}
-    for _, entry in ipairs((snap and snap.services) or {}) do
-        local spec = entry.service and entry.service.spec
-        local git = spec and spec.source and spec.source.Git
-        if git and git.provider_id == provider_id then
-            table.insert(
-                users,
-                tostring(entry.project_name) .. "/" .. tostring(spec.name)
-            )
-        end
-    end
-    for _, job in State.jobs_by_id do
-        if job.git_source and job.git_source.provider_id == provider_id then
-            table.insert(
-                users,
-                (project_names[job.project_id] or tostring(job.project_id))
-                    .. "/"
-                    .. tostring(job.name)
-                    .. " (job)"
-            )
-        end
-    end
-    table.sort(users)
-    return users
-end
-
--- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
--- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
--- sem a leitura inicial nada é enviado.
-function M.save(typed_email: string, typed_registry_domain: string): ()
-    local api = State.api
-    local saved = State.saved_daemon_settings
-    if not api then
-        return
-    end
-    if not saved then
-        toast {
-            message = i18n.tr(
-                "As configurações do servidor não foram lidas. Reconecte antes de salvar."
-            ),
-            kind = "error",
-        }
-        return
-    end
-    local email = Helpers.trim(typed_email)
-    local registry_domain = Helpers.trim(typed_registry_domain)
-    if
-        (email == "" and saved.email ~= "")
-        or (registry_domain == "" and saved.registry_domain ~= "")
-    then
-        local confirmed = confirm {
-            title = i18n.tr("Apagar configuração do servidor?"),
-            message = i18n.tr(
-                "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado."
-            ),
-            confirm_label = i18n.tr("Apagar e salvar"),
-            destructive = true,
-        }
-        if not confirmed then
-            return
-        end
-    end
-    ctx.settings_message = i18n.tr("salvando…")
-    local set_ok, set_response = api:rpc_checked {
-        SetDaemonSettings = {
-            acme_email = if email ~= "" then email else nil,
-            registry_domain = if registry_domain ~= ""
-                then registry_domain
-                else nil,
-        },
-    }
-    ctx.settings_message = ""
-    if set_ok then
-        State.saved_daemon_settings =
-            { email = email, registry_domain = registry_domain }
-        ctx.server_settings_email = email
-        ctx.server_settings_registry_domain = registry_domain
-    end
-    toast {
-        message = if set_ok
-            then i18n.tr("configurações salvas")
-            else tostring(set_response),
-        kind = if set_ok then "success" else "error",
-    }
-end
-
-function M.git_provider_delete(provider_id: string): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local users = git_provider_users(provider_id)
-    if #users > 0 then
-        local confirmed = confirm {
-            title = i18n.tr("Remover a conta Git?"),
-            message = i18n.tr("Esta conta é usada por ")
-                .. tostring(#users)
-                .. i18n.tr(" item(ns): ")
-                .. table.concat(users, ", ")
-                .. i18n.tr(
-                    ". Sem ela, eles deixam de conseguir clonar o repositório "
-                        .. "até serem reapontados para outra conta (aba "
-                        .. "General → Git de cada serviço)."
-                ),
-            confirm_label = i18n.tr("Remover mesmo assim"),
-            destructive = true,
-        }
-        if not confirmed then
-            return
-        end
-    elseif
-        not confirm {
-            title = i18n.tr("Remover a conta Git?"),
-            message = i18n.tr(
-                "A conta será removida deste servidor. Nenhum serviço ou job a usa hoje."
-            ),
-            confirm_label = i18n.tr("Remover"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    local git_provider_delete_ok, git_provider_delete_response =
-        api:rpc_checked {
-            GitProviderDelete = { id = provider_id, force = #users > 0 },
-        }
-    toast {
-        message = if git_provider_delete_ok
-            then i18n.tr("provider removido")
-            else tostring(git_provider_delete_response),
-        kind = if git_provider_delete_ok then "success" else "error",
-    }
-    git_provider_refresh_list()
-end
+M.git_provider_refresh_list = M.git_provider_refresh_list
 
 -- ── Settings → Sincronização → Baixar a infra ────────────────────────────
 --
@@ -181,58 +36,6 @@ end
 -- os secrets como ENC[age:…]. Aqui só viram um `.zip` (`zip_write` do motor,
 -- glacier-ui 0.123+) no caminho escolhido no diálogo nativo do SO. Não há
 -- importar: restaurar é pôr a árvore num repositório e sincronizar.
-
-function M.infra_download(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-
-    -- `save_file` (SUSPENDE): o usuário escolhe o caminho do .zip.
-    local zip_path = save_file {
-        title = i18n.tr("Baixar a infra"),
-        default_name = "rustploy-infra.zip",
-        filters = { { name = "Zip", extensions = { "zip" } } },
-    }
-    if not zip_path then
-        return
-    end
-    if not string.match(zip_path, "%.zip$") then
-        zip_path = zip_path .. ".zip"
-    end
-
-    ctx.infra_download_message = i18n.tr("baixando…")
-    local infra_download_ok, infra_download_response =
-        api:rpc_checked("InfraDownload")
-    if
-        not infra_download_ok
-        or type(infra_download_response) ~= "table"
-        or not infra_download_response.InfraFiles
-    then
-        ctx.infra_download_message = i18n.tr("erro: ")
-            .. tostring(infra_download_response)
-        toast { message = tostring(infra_download_response), kind = "error" }
-        return
-    end
-
-    local entries = {}
-    for _, file in ipairs(infra_download_response.InfraFiles) do
-        table.insert(entries, { name = file.path, text = file.content })
-    end
-    local zip_write_ok, zip_write_error = zip_write(zip_path, entries)
-    if not zip_write_ok then
-        ctx.infra_download_message = i18n.tr("erro ao gravar o zip: ")
-            .. tostring(zip_write_error)
-        toast {
-            message = i18n.tr("Falha ao gravar o zip: ")
-                .. tostring(zip_write_error),
-            kind = "error",
-        }
-        return
-    end
-    ctx.infra_download_message = i18n.tr("salvo em ") .. zip_path
-    toast { message = i18n.tr("Infra baixada"), kind = "success" }
-end
 
 -- ── Settings → Manutenção (limpeza automática de Docker) ─────────────────
 -- Ver docs/arquivo/plano-limpeza-automatica-docker.md. Config é um singleton do daemon
@@ -245,7 +48,7 @@ end
 -- A config gravada vira o formulário da aba (JSON, para a prop `saved` do
 -- ViewModel de Manutenção — views/home/settings/maintenance.vm.luau) e o rótulo
 -- da próxima execução.
-local function runtime_cleanup_apply_config(config: any): ()
+function M.runtime_cleanup_apply_config(config: any): ()
     ctx.runtime_cleanup_form = json.encode(RuntimeCleanup.form(config))
     ctx.runtime_cleanup_next_run_label = config.next_run_at
             and format.date_day_month_hour_minute(config.next_run_at)
@@ -258,7 +61,7 @@ end
 
 -- Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o
 -- toggle da aba Advanced do serviço aberto.
-local function warm_targets_publish(): ()
+function M.warm_targets_publish(): ()
     local response = State.warm_targets
     local targets = response and response.targets or {}
     local rows = format.runtime_cleanup_warm_target_rows(
@@ -290,7 +93,7 @@ end
 local function warm_targets_apply(response: any): ()
     State.warm_targets = response
     State.warm_targets_pending = {}
-    warm_targets_publish()
+    M.warm_targets_publish()
 end
 
 function M.warm_targets_load(): ()
@@ -306,7 +109,7 @@ function M.warm_targets_load(): ()
 end
 
 -- Grava a escolha de um item. Devolve se deu certo (o erro já virou toast).
-local function warm_target_choice_set(id: string, warm: boolean): boolean
+function M.warm_target_choice_set(id: string, warm: boolean): boolean
     local api = State.api
     if not api then
         return false
@@ -320,32 +123,6 @@ local function warm_target_choice_set(id: string, warm: boolean): boolean
     end
     toast { message = tostring(choice_set_response), kind = "error" }
     return false
-end
-
--- Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function M.warm_target_toggle(id: string, value: any): ()
-    State.warm_targets_pending[id] = Helpers.is_true(value)
-    warm_targets_publish()
-end
-
--- Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
-function M.set_service_warm(value: boolean): ()
-    if ctx.service_warm_choice_editable ~= true then
-        warm_targets_publish()
-        return
-    end
-    local service_id = ctx.service_id or ""
-    if service_id == "" then
-        return
-    end
-    if warm_target_choice_set(service_id, value) then
-        toast {
-            message = tostring(i18n.tr("Escolha de aquecimento salva")),
-            kind = "success",
-        }
-    else
-        M.warm_targets_load()
-    end
 end
 
 -- Carregado uma vez na conexão (handlers/shell/connection.luau::load_settings) — não
@@ -364,7 +141,7 @@ function M.runtime_cleanup_load(): ()
         runtime_cleanup_config_get_ok
         and runtime_cleanup_config_get_response.RuntimeCleanupConfig
     then
-        runtime_cleanup_apply_config(
+        M.runtime_cleanup_apply_config(
             runtime_cleanup_config_get_response.RuntimeCleanupConfig.config
         )
         ctx.runtime_cleanup_last_run_text =
@@ -372,64 +149,6 @@ function M.runtime_cleanup_load(): ()
                 runtime_cleanup_config_get_response.RuntimeCleanupConfig.last_run
             )
     end
-end
-
--- Grava a config (já no formato do protocolo, vinda do ViewModel). As escolhas
--- da lista "aquecer depois da limpeza" têm comando próprio: manda só as que
--- mudaram. Devolve o erro (ou nil se gravou); o toast já foi mostrado.
-function M.runtime_cleanup_save(config: any): string?
-    local api = State.api
-    if not api then
-        return "sem conexão"
-    end
-    config.last_run_at = State.runtime_cleanup_last_run_at_raw
-    local ok, response =
-        api:rpc_checked { RuntimeCleanupConfigSet = { config = config } }
-    if not ok or not response.RuntimeCleanupConfig then
-        toast { message = tostring(response), kind = "error" }
-        return tostring(response)
-    end
-    local saved: { [string]: boolean } = {}
-    for _, target in
-        ipairs(State.warm_targets and State.warm_targets.targets or {})
-    do
-        saved[target.id] = target.warm == true
-    end
-    for id, warm in pairs(State.warm_targets_pending) do
-        if saved[id] ~= warm and not warm_target_choice_set(id, warm) then
-            break
-        end
-    end
-    M.warm_targets_load()
-    runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
-    ctx.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
-        response.RuntimeCleanupConfig.last_run
-    )
-    toast {
-        message = tostring(i18n.tr("Limpeza automática salva")),
-        kind = "success",
-    }
-    return nil
-end
-
--- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
--- marcados fora do horário agendado, independente do interruptor geral. Roda
--- em background no daemon — `ctx.runtime_cleanup_running` volta a "false"
--- quando `Event::RuntimeCleanupCompleted` chega (stream.luau), não pela
--- resposta deste RPC. Devolve o erro (ou nil).
-function M.runtime_cleanup_run_now(): string?
-    local api = State.api
-    if not api then
-        return "sem conexão"
-    end
-    ctx.runtime_cleanup_running = true
-    local ok, response = api:rpc_checked("RuntimeCleanupRunNow")
-    if not ok then
-        ctx.runtime_cleanup_running = false
-        toast { message = tostring(response), kind = "error" }
-        return tostring(response)
-    end
-    return nil
 end
 
 -- ── Settings → Atualizações ──────────────────────────────────────────────
@@ -460,11 +179,6 @@ function M.update_check(force: boolean): ()
     end
     Stream.apply_update_info(update_info)
     M.update_load_progress()
-end
-
-function M.update_check_now(): ()
-    M.update_check(true)
-    M.update_app_check()
 end
 
 -- ── Atualizar o APP (esta janela), não o daemon ─────────────────────────────
@@ -697,116 +411,6 @@ function M.update_load_progress(): ()
             and true
         or false
     ctx.update_progress_message = update_progress_text(update_progress)
-end
-
--- Atualiza o daemon pelo app (Command::ApplyUpdate). A confirmação diz o que
--- vai acontecer; se há deploy em andamento o daemon recusa e a pessoa decide
--- de novo.
-function M.update_apply(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Atualizar o daemon?"),
-        message = i18n.tr("O daemon baixa a versão ")
-            .. ctx.update_latest_version
-            .. i18n.tr(
-                ", confere a assinatura e a instala. Ele reinicia (os "
-                    .. "containers dos serviços continuam rodando) e esta "
-                    .. "janela volta ao login. Um snapshot do banco é "
-                    .. "guardado antes."
-            ),
-        confirm_label = i18n.tr("Atualizar"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    ctx.update_progress_message = i18n.tr("pedindo a atualização…")
-    local apply_ok, apply_response =
-        api:rpc_checked { ApplyUpdate = { allow_active_deploys = false } }
-    if
-        not apply_ok
-        and string.find(tostring(apply_response), "DeploysInProgress", 1, true)
-    then
-        local confirmed_anyway = confirm {
-            title = i18n.tr("Há deploy em andamento"),
-            message = i18n.tr(
-                "Atualizar agora interrompe o deploy que está rodando ou na "
-                    .. "fila. Atualizar mesmo assim?"
-            ),
-            confirm_label = i18n.tr("Atualizar mesmo assim"),
-            destructive = true,
-        }
-        if not confirmed_anyway then
-            ctx.update_progress_message = ""
-            return
-        end
-        apply_ok, apply_response =
-            api:rpc_checked { ApplyUpdate = { allow_active_deploys = true } }
-    end
-    if not apply_ok then
-        ctx.update_progress_message = tostring(apply_response)
-        toast { message = tostring(apply_response), kind = "error" }
-        return
-    end
-    ctx.update_progress_message = i18n.tr(
-        "Atualizando… o daemon vai reiniciar e esta janela volta ao login. "
-            .. "Entre de novo em cerca de um minuto."
-    )
-    State.restart_notice = i18n.tr("Atualizando o daemon para a ")
-        .. ctx.update_latest_version
-        .. i18n.tr(
-            ": ele reiniciou e você voltou ao login. Entre de novo em cerca "
-                .. "de um minuto."
-        )
-    toast { message = i18n.tr("Atualização iniciada"), kind = "success" }
-end
-
--- Volta os binários para os do backup da última atualização
--- (Command::UpdateRollback).
-function M.update_rollback(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Reverter para a versão anterior?"),
-        message = i18n.tr(
-            "Restaura os binários do backup da última atualização e reinicia "
-                .. "o daemon. O banco não é revertido: se a versão nova "
-                .. "migrou o esquema, o snapshot guardado antes da "
-                .. "atualização fica no diretório do banco."
-        ),
-        confirm_label = i18n.tr("Reverter"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    ctx.update_progress_message = i18n.tr("revertendo…")
-    local rollback_ok, rollback_response = api:rpc_checked("UpdateRollback")
-    if not rollback_ok then
-        ctx.update_progress_message = tostring(rollback_response)
-        toast { message = tostring(rollback_response), kind = "error" }
-        return
-    end
-    ctx.update_progress_message = i18n.tr(
-        "Revertendo… o daemon vai reiniciar e esta janela volta ao login. "
-            .. "Entre de novo em cerca de um minuto."
-    )
-    State.restart_notice = i18n.tr(
-        "Revertendo o daemon para a versão anterior: ele reiniciou e você "
-            .. "voltou ao login. Entre de novo em cerca de um minuto."
-    )
-    toast { message = i18n.tr("Reversão iniciada"), kind = "success" }
-end
-
--- Item do menu vertical de Settings (home/settings.component.gv): abre a
--- seção.
-function M.settings_tab_pick(id: string): ()
-    ctx.settings_tab = id
 end
 
 return M

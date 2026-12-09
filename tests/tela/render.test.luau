@@ -840,7 +840,7 @@ function test_configuracoes_menu_vertical()
         0,
         "a barra de abas horizontal voltou"
     )
-    tela:eval([[ require("handlers/settings/settings").settings_tab_pick("updates") ]])
+    tela:vm("HomeSettings"):call("settings_tab_pick", "updates")
     assert_eq(tela:get("settings_tab"), "updates")
     rende(tela)
     assert_eq(#tela:find_all({ class = "settings__nav-item--active" }), 1)
@@ -867,7 +867,7 @@ function test_configuracoes_abas_quando_estreito()
     rende(tela)
     assert_eq(arranjo(), { false, true }, "em 980px espera as abas")
     assert_eq(#tela:find_all({ class = "tabs__tab--active" }), 1)
-    tela:eval([[ require("handlers/settings/settings").settings_tab_pick("git") ]])
+    tela:vm("HomeSettings"):call("settings_tab_pick", "git")
     assert_eq(tela:get("settings_tab"), "git")
 end
 

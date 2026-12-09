@@ -7,7 +7,6 @@
 local State = require("../infra/state")
 
 local M = {}
-local move_session = 0
 
 local items: { any } = {}
 

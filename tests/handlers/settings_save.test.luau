@@ -17,11 +17,19 @@ local function nova()
             end,
             rpc = function() return false, "sem snapshot no teste" end,
         }
-        function salvar(email)
-            require("handlers/settings/settings").save(email, "")
-        end
     ]])
     return tela
+end
+
+-- O botão Salvar do formulário do servidor web: digita o e-mail e dispara o comando do ViewModel.
+local function salvar(tela, email)
+    tela:set("screen", "shell")
+    tela:set("view", "settings")
+    tela:set("settings_tab", "web")
+    local vm = tela:vm("WebServerForm")
+    vm:set("email", email)
+    vm:set("registry_domain", "")
+    vm:call("save")
 end
 
 local function enviados(tela)
@@ -31,17 +39,17 @@ end
 
 function test_settings_save__envia_o_que_foi_digitado()
     local tela = nova()
-    tela:call("salvar", "  novo@b.com ")
+    salvar(tela, "  novo@b.com ")
     assert_eq(enviados(tela), "1")
     assert_eq(tela:get("email_enviado"), "novo@b.com")
 end
 
 function test_settings_save__apagar_pede_confirmacao()
     local tela = nova()
-    tela:call("salvar", "")
+    salvar(tela, "")
     tela:answer(false)
     assert_eq(enviados(tela), "0")
-    tela:call("salvar", "")
+    salvar(tela, "")
     tela:answer(true)
     assert_eq(enviados(tela), "1")
 end
@@ -49,6 +57,6 @@ end
 function test_settings_save__sem_leitura_inicial_nao_envia()
     local tela = nova()
     tela:eval([[ require("infra/state").saved_daemon_settings = nil ]])
-    tela:call("salvar", "")
+    salvar(tela, "")
     assert_eq(enviados(tela), "0")
 end

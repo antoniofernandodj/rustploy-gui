@@ -1,15 +1,20 @@
 --!strict
 -- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local function settings(): any
-    return require("../../scripts/handlers/settings/settings")
+
+local H = {}
+
+-- Item do menu vertical de Settings (home/settings.component.gv): abre a
+-- seção.
+function H.settings_tab_pick(id: string): ()
+    ctx.settings_tab = id
 end
 
 return {
     state = {},
     commands = {
         settings_tab_pick = function(_vm, arg: any)
-            settings().settings_tab_pick(arg)
+            H.settings_tab_pick(arg)
         end,
     },
 }

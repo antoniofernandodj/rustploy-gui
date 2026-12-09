@@ -8,6 +8,15 @@ local function fila()
     return viewmodel_test("views/home/deploy_engine/fila/fila.vm.luau", {})
 end
 
+
+-- Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
+local function vm_da_aba(tela, aba, alias)
+    tela:set("screen", "shell")
+    tela:set("view", "settings")
+    tela:set("settings_tab", aba)
+    return tela:vm(alias)
+end
+
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)
     tela:call("init")
@@ -156,7 +165,7 @@ end
 --- verificar sem conexão não faz nada
 function test_atualizacoes__verificar_sem_conexao_nao_faz_nada()
     local tela = nova()
-    tela:eval([[ require("handlers/settings/settings").update_check_now() ]])
+    vm_da_aba(tela, "updates", "SettingsUpdatesTab"):call("update_check_now")
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_message"), "")
     assert_eq(tela:get("update_is_available"), "false")
@@ -175,8 +184,9 @@ end
 --- atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada()
     local tela = nova()
-    tela:eval([[ require("handlers/settings/settings").update_apply() ]])
-    tela:eval([[ require("handlers/settings/settings").update_rollback() ]])
+    local vm = vm_da_aba(tela, "updates", "SettingsUpdatesTab")
+    vm:call("update_apply")
+    vm:call("update_rollback")
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_progress_message"), "")
 end
@@ -185,7 +195,7 @@ end
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada()
     local tela = nova()
     tela:eval([[ require("handlers/settings/settings").update_app_apply() ]])
-    tela:eval([[ require("handlers/settings/settings").update_check_now() ]])
+    vm_da_aba(tela, "updates", "SettingsUpdatesTab"):call("update_check_now")
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_app_message"), "")
 end

@@ -1,6 +1,81 @@
 --!strict
-local function state_git(): any
-    return require("../../../scripts/handlers/settings/state_git")
+local Mod = require("../../../scripts/handlers/settings/state_git")
+local State = require("../../../scripts/infra/state")
+local Helpers = require("../../../scripts/support/helpers")
+
+local H = {}
+
+-- Liga/desliga/configura. O daemon RECUSA ligar com valor em claro no estado
+-- (a lista da auditoria, mais abaixo, diz quais).
+function H.save(form: any): ()
+    local api = State.api
+    if not api then
+        return
+    end
+    local remote = Helpers.trim(form.remote)
+    local branch = Helpers.trim(form.branch)
+    local provider_id = form.provider_id or ""
+    local ok, response = api:rpc_checked {
+        StateGitConfigure = {
+            mode = form.mode or "off",
+            remote = (remote ~= "" and remote or nil),
+            branch = (branch ~= "" and branch or nil),
+            provider_id = (provider_id ~= "" and provider_id or nil),
+        },
+    }
+    if ok then
+        ctx.state_git_form_mode = form.mode
+        ctx.state_git_form_remote = remote
+        ctx.state_git_form_branch = branch
+        ctx.state_git_form_provider_id = provider_id
+    end
+    Mod.finish(ok, response, i18n.tr("sincronização configurada"))
+end
+
+-- Limpa a configuração do sync: modo `off` e sem repositório, branch nem
+-- conta. O daemon apaga as chaves (`StateGitConfigure` com tudo vazio) e para
+-- de commitar/empurrar; a pasta local do histórico e o repositório remoto
+-- ficam como estão. Era a única saída de uma configuração errada (ex.:
+-- servidor local apontando para o repositório de prod).
+function H.state_git_clear(): ()
+    local api = State.api
+    if not api then
+        return
+    end
+    local confirmed = confirm {
+        title = i18n.tr("Limpar a configuração da sincronização?"),
+        message = i18n.tr(
+            "O servidor deixa de commitar e de empurrar o estado. O "
+                .. "repositório remoto e o histórico já gravado não são "
+                .. "apagados; dá para configurar de novo depois."
+        ),
+        confirm_label = i18n.tr("Limpar"),
+        destructive = true,
+    }
+    if not confirmed then
+        return
+    end
+    local ok, response = api:rpc_checked {
+        StateGitConfigure = { mode = "off" },
+    }
+    if ok then
+        ctx.state_git_form_mode = "off"
+        ctx.state_git_form_remote = ""
+        ctx.state_git_form_branch = "main"
+        ctx.state_git_form_provider_id = ""
+    end
+    Mod.finish(ok, response, i18n.tr("configuração da sincronização limpa"))
+end
+
+-- "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e
+-- push.
+function H.state_git_sync_now(): ()
+    local api = State.api
+    if not api then
+        return
+    end
+    local ok, response = api:rpc_checked("StateGitSyncNow")
+    Mod.finish(ok, response, i18n.tr("sincronizado"))
 end
 
 return {
@@ -19,13 +94,13 @@ return {
     end,
     commands = {
         state_git_clear = function(_vm)
-            state_git().state_git_clear()
+            H.state_git_clear()
         end,
         state_git_sync_now = function(_vm)
-            state_git().state_git_sync_now()
+            H.state_git_sync_now()
         end,
         save = function(vm)
-            require("../../../scripts/handlers/settings/state_git").save {
+            H.save {
                 mode = vm.mode,
                 remote = vm.remote,
                 branch = vm.branch,

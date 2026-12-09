@@ -7,10 +7,6 @@
 
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
-local function settings(): any
-    return require("../../../scripts/handlers/settings/settings")
-end
-
 local FIELDS = {
     "enabled",
     "kind",
@@ -45,8 +41,75 @@ local function form(vm: any): any
     return current
 end
 
-local function settings_handlers(): any
-    return require("../../../scripts/handlers/settings/settings")
+local Mod = require("../../../scripts/handlers/settings/settings")
+local State = require("../../../scripts/infra/state")
+local Helpers = require("../../../scripts/support/helpers")
+local format = require("../../../scripts/presentation/format")
+
+local H = {}
+
+-- Checkbox de um item na Manutenção: fica pendente até o "Salvar".
+function H.warm_target_toggle(id: string, value: any): ()
+    State.warm_targets_pending[id] = Helpers.is_true(value)
+    Mod.warm_targets_publish()
+end
+
+-- Grava a config (já no formato do protocolo, vinda do ViewModel). As escolhas
+-- da lista "aquecer depois da limpeza" têm comando próprio: manda só as que
+-- mudaram. Devolve o erro (ou nil se gravou); o toast já foi mostrado.
+function H.runtime_cleanup_save(config: any): string?
+    local api = State.api
+    if not api then
+        return "sem conexão"
+    end
+    config.last_run_at = State.runtime_cleanup_last_run_at_raw
+    local ok, response =
+        api:rpc_checked { RuntimeCleanupConfigSet = { config = config } }
+    if not ok or not response.RuntimeCleanupConfig then
+        toast { message = tostring(response), kind = "error" }
+        return tostring(response)
+    end
+    local saved: { [string]: boolean } = {}
+    for _, target in
+        ipairs(State.warm_targets and State.warm_targets.targets or {})
+    do
+        saved[target.id] = target.warm == true
+    end
+    for id, warm in pairs(State.warm_targets_pending) do
+        if saved[id] ~= warm and not Mod.warm_target_choice_set(id, warm) then
+            break
+        end
+    end
+    Mod.warm_targets_load()
+    Mod.runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
+    ctx.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
+        response.RuntimeCleanupConfig.last_run
+    )
+    toast {
+        message = tostring(i18n.tr("Limpeza automática salva")),
+        kind = "success",
+    }
+    return nil
+end
+
+-- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
+-- marcados fora do horário agendado, independente do interruptor geral. Roda
+-- em background no daemon — `ctx.runtime_cleanup_running` volta a "false"
+-- quando `Event::RuntimeCleanupCompleted` chega (stream.luau), não pela
+-- resposta deste RPC. Devolve o erro (ou nil).
+function H.runtime_cleanup_run_now(): string?
+    local api = State.api
+    if not api then
+        return "sem conexão"
+    end
+    ctx.runtime_cleanup_running = true
+    local ok, response = api:rpc_checked("RuntimeCleanupRunNow")
+    if not ok then
+        ctx.runtime_cleanup_running = false
+        toast { message = tostring(response), kind = "error" }
+        return tostring(response)
+    end
+    return nil
 end
 
 return {
@@ -78,11 +141,11 @@ return {
 
     commands = {
         warm_target_toggle = function(_vm, arg: any)
-            settings_handlers().warm_target_toggle(arg)
+            H.warm_target_toggle(arg)
         end,
         save = function(vm)
             vm.message = i18n.tr("salvando…")
-            local problem = settings().runtime_cleanup_save(
+            local problem = H.runtime_cleanup_save(
                 RuntimeCleanup.config(form(vm), nil)
             )
             vm.message = if problem == nil
@@ -109,7 +172,7 @@ return {
                 return
             end
             vm.message = i18n.tr("executando…")
-            local problem = settings().runtime_cleanup_run_now()
+            local problem = H.runtime_cleanup_run_now()
             if problem ~= nil then
                 vm.message = i18n.tr("erro: ") .. problem
             end

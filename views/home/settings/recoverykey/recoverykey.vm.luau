@@ -1,21 +1,59 @@
 --!strict
 -- recoverykey.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local function recovery_key(): any
-    return require("../../../scripts/handlers/settings/recovery_key")
+local Mod = require("../../../scripts/handlers/settings/recovery_key")
+
+local H = {}
+
+--- "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
+function H.recovery_key_save_again(): ()
+    if ctx.recovery_key_generated ~= true then
+        return
+    end
+    Mod.save_file_now()
+end
+
+function H.recovery_key_copy(): ()
+    if ctx.recovery_key_generated ~= true then
+        return
+    end
+    copy(ctx.recovery_key_private)
+    toast { message = i18n.tr("chave copiada"), kind = "success" }
+end
+
+--- "Guardei em lugar seguro": esquece a privada.
+function H.recovery_key_dismiss(): ()
+    if
+        not confirm {
+            title = i18n.tr("Fechar a chave de recuperação?"),
+            message = i18n.tr(
+                "A chave privada não será mostrada de novo. Confirme que você já a guardou num lugar seguro."
+            ),
+            confirm_label = i18n.tr("Já guardei, fechar"),
+            destructive = true,
+        }
+    then
+        return
+    end
+    ctx.recovery_key_generated = false
+    ctx.recovery_key_private = ""
+    ctx.recovery_key_contents = ""
+    ctx.recovery_key_saved_message = ""
+    ctx.recovery_key_warning = ""
+    Mod.refresh_flags()
 end
 
 return {
     state = {},
     commands = {
         recovery_key_save_again = function(_vm)
-            recovery_key().recovery_key_save_again()
+            H.recovery_key_save_again()
         end,
         recovery_key_copy = function(_vm)
-            recovery_key().recovery_key_copy()
+            H.recovery_key_copy()
         end,
         recovery_key_dismiss = function(_vm)
-            recovery_key().recovery_key_dismiss()
+            H.recovery_key_dismiss()
         end,
     },
 }
