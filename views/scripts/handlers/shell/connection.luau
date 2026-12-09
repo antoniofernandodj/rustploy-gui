@@ -110,15 +110,9 @@ function init(): ()
     ctx.service_dependencies = ctx.service_dependencies or "[]"
     ctx.service_dependency_options = ctx.service_dependency_options or "[]"
     ctx.service_dependencies_count = ctx.service_dependencies_count or 0
-    ctx.service_links = ctx.service_links or "[]"
-    ctx.service_links_count = ctx.service_links_count or 0
-    ctx.service_link_options = ctx.service_link_options or "[]"
-    ctx.service_consumers = ctx.service_consumers or "[]"
-    ctx.service_consumers_count = ctx.service_consumers_count or 0
-    ctx.service_consumer_options = ctx.service_consumer_options or "[]"
+    ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
-    ctx.service_is_shared_server = ctx.service_is_shared_server or false
     ctx.header_revision = ctx.header_revision or ""
     ctx.edit_project_name = ctx.edit_project_name or ""
     ctx.edit_project_description = ctx.edit_project_description or ""
@@ -126,9 +120,6 @@ function init(): ()
     ctx.edit_service_name = ctx.edit_service_name or ""
     ctx.selected_service = ctx.selected_service or ""
     ctx.service_description = ctx.service_description or ""
-    if ctx.service_form_accept_links == nil then
-        ctx.service_form_accept_links = true
-    end
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
     ctx.warm_targets = ctx.warm_targets or "[]"

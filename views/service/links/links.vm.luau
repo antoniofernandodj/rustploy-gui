@@ -5,6 +5,26 @@ local Links = require("../../scripts/handlers/services/link_form")
 
 local Helpers = require("../../scripts/support/helpers")
 local format = require("../../scripts/presentation/format")
+local State = require("../../scripts/infra/state")
+
+-- O spec chega como prop (JSON no `ctx`): decodifica uma vez por cálculo.
+local function spec_of(vm: any): any
+    local raw = vm.props.spec
+    if type(raw) == "string" then
+        return json.decode(raw) or {}
+    end
+    return raw or {}
+end
+
+local function origins_of(spec: any): { [string]: string }
+    local project_env = {}
+    for _, project in ipairs(State.snap and State.snap.projects or {}) do
+        if project.id == spec.project_id then
+            project_env = project.env_vars or {}
+        end
+    end
+    return format.typed_env_origins(spec, project_env)
+end
 
 -- O vínculo que o formulário descreve; `nil` sem serviço escolhido.
 function H.build(form: any): any
@@ -109,6 +129,7 @@ return {
         env_prefix = "",
         resource_name = "",
         public_read = false,
+        link_options = "[]",
         name_host = "",
         deliver_host = true,
         name_port = "",
@@ -121,7 +142,23 @@ return {
         deliver_database = true,
     },
     reset_on = { "session" },
+    -- As opções do select são `state` (um derivado não se liga a `::options`): o `init`
+    -- roda de novo a cada `session`, isto é, a cada spec novo.
+    init = function(vm)
+        vm.link_options = format.link_options(
+            spec_of(vm),
+            tostring(vm.props.service_id or ""),
+            State.last_pairs
+        )
+    end,
     computed = {
+        links = function(vm)
+            local spec = spec_of(vm)
+            return format.link_rows(spec, State.last_pairs, origins_of(spec))
+        end,
+        links_count = function(vm)
+            return #(spec_of(vm).links or {})
+        end,
         hint_host = function(vm)
             return Links.hint(vm, "HOST")
         end,

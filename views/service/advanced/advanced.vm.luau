@@ -54,8 +54,46 @@ function H.dependency_delete(dependency_id: string): ()
     end)
 end
 
+local State = require("../../scripts/infra/state")
+local format = require("../../scripts/presentation/format")
+
+local function spec_of(vm: any): any
+    local raw = vm.props.spec
+    if type(raw) == "string" then
+        return json.decode(raw) or {}
+    end
+    return raw or {}
+end
+
 return {
     state = {},
+    computed = {
+        consumers = function(vm)
+            local spec = spec_of(vm)
+            return format.consumer_rows(
+                tostring(vm.props.service_id or ""),
+                tostring(spec.project_id or ""),
+                State.last_pairs
+            )
+        end,
+        consumers_count = function(vm)
+            return #(json.decode(vm.consumers) or {})
+        end,
+        consumer_options = function(vm)
+            return format.consumer_options(
+                spec_of(vm),
+                tostring(vm.props.service_id or ""),
+                State.last_pairs
+            )
+        end,
+        is_shared_server = function(vm)
+            return spec_of(vm).shared ~= nil
+        end,
+        accept_links = function(vm)
+            local shared = spec_of(vm).shared
+            return shared ~= nil and shared.accept_links ~= false
+        end,
+    },
     commands = {
         consumer_delete = function(_vm, arg: any)
             H.consumer_delete(arg)

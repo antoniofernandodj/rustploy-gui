@@ -500,7 +500,11 @@ component {
           api_url = @api_url,
           api_token = @api_token
         )
-        ServiceAdvancedTab(if = @tab == "advanced")
+        ServiceAdvancedTab(
+          if = @tab == "advanced",
+          spec = @service_spec,
+          service_id = @selected_service
+        )
       }
 
       column(class = service__aside) {

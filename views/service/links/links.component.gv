@@ -11,18 +11,20 @@ component {
 
   props {
     prop(name = session)
+    prop(name = spec, default = "{}")
+    prop(name = service_id, default = "")
   }
 
   column(class = form-panel) {
     text(
-      t("advanced.links", service_links_count = service_links_count),
+      t("advanced.links", links_count = links_count),
       class = u-label-cap,
     )
 
     text(t("advanced.links_hint"), class = u-muted)
 
     column(class = kv-list, height = shrink) {
-      each @service_links as l (fallback = SemVinculos) {
+      each @links as l (fallback = SemVinculos) {
         row(class = kv-list__row) {
           button(
             "✕",
@@ -69,7 +71,7 @@ component {
     ) {
       select(
         class = form-select,
-        ::options = @service_link_options,
+        ::options = @link_options,
         ::value = @target_id,
         on_change = pick_target(),
         :placeholder = t("advanced.choose_service"),

@@ -11,34 +11,17 @@ local LinkForm = require("../link_form")
 local pre_deploy_checks_ids = Common.pre_deploy_checks_ids
 local M = require("hub")
 
-function M.refresh_links(spec: any, service_id: string): ()
-    local pairs_list = State.last_pairs
+-- O spec do serviço aberto vai para o `ctx` UMA vez; as abas Avançado e Vínculos
+-- derivam as suas linhas dele (computed), em vez de o hub escrever nove campos.
+function M.refresh_links(spec: any, _service_id: string): ()
     local project_env = {}
     for _, project in ipairs(State.snap and State.snap.projects or {}) do
         if project.id == spec.project_id then
             project_env = project.env_vars or {}
         end
     end
-    local origins = format.typed_env_origins(spec, project_env)
-    LinkForm.remember(spec, origins)
-    ctx.service_links = format.link_rows(spec, pairs_list, origins)
-    ctx.service_links_count = #(spec.links or {})
-    ctx.service_link_options =
-        format.link_options(spec, service_id, pairs_list)
-    ctx.service_consumers =
-        format.consumer_rows(service_id, spec.project_id, pairs_list)
-    local consumers = json.decode(ctx.service_consumers) or {}
-    ctx.service_consumers_count = #consumers
-    ctx.service_consumer_options =
-        format.consumer_options(spec, service_id, pairs_list)
-    -- Formulário de vínculo novo a cada releitura (reset_on do painel).
-    ctx.service_link_session = (tonumber(ctx.service_link_session) or 0) + 1
-    ctx.service_is_shared_server = (spec.shared ~= nil) and true or false
-    ctx.service_form_accept_links = (
-        spec.shared ~= nil and spec.shared.accept_links ~= false
-    )
-            and true
-        or false
+    LinkForm.remember(spec, format.typed_env_origins(spec, project_env))
+    ctx.service_spec = spec
 end
 
 -- Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o

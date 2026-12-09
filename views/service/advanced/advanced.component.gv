@@ -4,6 +4,11 @@
 component {
   viewmodel(src = "advanced.vm.luau")
 
+  props {
+    prop(name = spec, default = "{}")
+    prop(name = service_id, default = "")
+  }
+
   resources {
     link(rel = import, href = "../../components/accept_links_toggle/accept_links_toggle.component.gv", as = AcceptLinksToggle)
     link(rel = import, href = "../pick_and_add/pick_and_add.component.gv", as = PickAndAdd)
@@ -72,19 +77,19 @@ component {
         )
       }
 
-      LinkPanel(session = @service_link_session)
+      LinkPanel(session = @spec, spec = @spec, service_id = @service_id)
 
       // Quem usa este serviço: a mesma edição, do lado de quem é usado.
       column(class = form-panel) {
         text(
-          t("advanced.consumers", service_consumers_count = service_consumers_count),
+          t("advanced.consumers", consumers_count = consumers_count),
           class = u-label-cap,
         )
 
         text(t("advanced.consumers_hint"), class = u-muted)
 
         column(class = kv-list, height = shrink) {
-          each @service_consumers as c (fallback = SemConsumidores) {
+          each @consumers as c (fallback = SemConsumidores) {
             row(class = kv-list__row) {
               button(
                 "✕",
@@ -101,14 +106,14 @@ component {
         PickAndAdd(
           kind = consumer,
           service_id = @selected_service,
-          count = @service_consumers_count,
+          count = @consumers_count,
           :label = t("advanced.add_consumer")
         )
 
-        if @service_is_shared_server {
+        if @is_shared_server {
           AcceptLinksToggle(
             owner = @selected_service,
-            server = @service_form_accept_links,
+            server = @accept_links,
             :caption = t("advanced.accept_links"),
           )
 

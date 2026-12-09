@@ -133,7 +133,6 @@ declare ctx: {
     service_deploy_running: boolean,
     service_description_message: string,
     service_error: string,
-    service_form_accept_links: boolean,
     service_is_infra: boolean,
     service_loading: boolean,
     service_port_suggestions: string,
@@ -255,7 +254,6 @@ declare ctx: {
     service_dependency_options: any,
     service_env_secret_options: any,
     service_jobs_linked_count: any,
-    service_link_options: any,
     service_pending_deploy_visible: any,
     service_shared: any,
     service_shared_database_projects: any,
@@ -272,4 +270,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 260 chave(s) em 196 vista(s) pelo scanner da árvore.
+-- 258 chave(s) em 195 vista(s) pelo scanner da árvore.
