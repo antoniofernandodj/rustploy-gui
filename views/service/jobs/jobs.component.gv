@@ -61,7 +61,7 @@ component {
                   button(
                     t("common.open"),
                     class = [btn, btn--ghost, btn--xs],
-                    on_click = open(@c.id)
+                    on_click = open_job(@c.id)
                   )
                 }
               } else {
@@ -83,7 +83,7 @@ component {
                   button(
                     t("common.open"),
                     class = [btn, btn--ghost, btn--xs],
-                    on_click = open(@c.id)
+                    on_click = open_job(@c.id)
                   )
                 }
               }

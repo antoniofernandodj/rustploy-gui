@@ -8,7 +8,7 @@ end
 return {
     state = {},
     commands = {
-        open = function(_vm, job_id: string)
+        open_job = function(_vm, job_id: string)
             require("../../scripts/handlers/jobs/job_screen").open(job_id)
         end,
         run_now = function(_vm, job_id: string)

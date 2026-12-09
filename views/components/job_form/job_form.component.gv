@@ -17,7 +17,6 @@ component {
     prop(name = trigger_service_id, default = "")
     prop(name = api_url, default = "")
     prop(name = api_token, default = "")
-    prop(name = back_action, type = action, default = "")
   }
 
   column(class = [form, form--gap-10]) {
@@ -97,12 +96,6 @@ component {
 
         row(class = dialog__actions) {
           column(class = u-fill)
-
-          button(
-            t("common.back"),
-            class = [btn, btn--ghost],
-            on_click = @back_action
-          )
 
           button(
             t("new_job_window.create_job"),

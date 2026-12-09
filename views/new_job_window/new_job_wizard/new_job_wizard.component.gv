@@ -113,7 +113,16 @@ component {
           class = u-label-cap,
         )
 
-        JobForm(mode = "new", job_id = "", session = "", project_id = @project_id, trigger_service_id = @service_id, api_url = @api_url, api_token = @api_token, back_action = back())
+        JobForm(mode = "new", job_id = "", session = "", project_id = @project_id, trigger_service_id = @service_id, api_url = @api_url, api_token = @api_token)
+
+        row(class = dialog__actions) {
+          button(
+            t("common.back"),
+            class = [btn, btn--ghost],
+            on_click = back()
+          )
+          column(class = u-fill)
+        }
       }
     }
   }

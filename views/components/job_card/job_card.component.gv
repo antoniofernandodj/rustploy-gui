@@ -80,7 +80,7 @@ component {
     button(
       t("common.open"),
       class = [card__action, card__action--open],
-      on_click = open(@id)
+      on_click = open_job(@id)
     )
 
     row(class = card__actions) {

@@ -1,6 +1,6 @@
 // Linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e
 // um botão de ação à direita.
-component {
+component(scope = parent) {
   props {
     prop(name = title)
     prop(name = subtitle)
