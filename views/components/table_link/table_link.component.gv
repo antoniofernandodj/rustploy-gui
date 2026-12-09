@@ -4,6 +4,8 @@
 // porque o `:hover` só chega ao botão: com o rótulo num `text` filho o link
 // não clareava ao passar o mouse.
 component {
+  viewmodel(src = "table_link.vm.luau")
+
   props {
     prop(name = kind)
     prop(name = id)

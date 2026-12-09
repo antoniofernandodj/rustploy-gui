@@ -2,6 +2,8 @@
 // General (fonte), Connection, Domains, Environment, Deployments, Logs e
 // Advanced.
 component {
+  viewmodel(src = "service.vm.luau")
+
   resources {
     link(rel = import, href = "../components/service_description/service_description.component.gv", as = ServiceDescription)
     link(rel = import, href = "../components/service_title/service_title.component.gv", as = ServiceTitle)

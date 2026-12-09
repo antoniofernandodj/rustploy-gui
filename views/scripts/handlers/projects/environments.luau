@@ -195,18 +195,18 @@ function M.create(typed_name: string): boolean
     return false
 end
 
-function environment_open(project_id: string): ()
+function M.environment_open(project_id: string): ()
     Projects.open_project(project_id)
 end
 
-function environment_open_origin(): ()
+function M.environment_open_origin(): ()
     local origin_id = ctx.environment_origin_project_id or ""
     if origin_id ~= "" then
         Projects.open_project(origin_id)
     end
 end
 
-function environment_refresh(): ()
+function M.environment_refresh(): ()
     M.load()
 end
 
@@ -262,11 +262,11 @@ local function promote(index_text: string, direction: string): ()
     end
 end
 
-function environment_promote_to_origin(index_text: string): ()
+function M.environment_promote_to_origin(index_text: string): ()
     promote(index_text, "origin")
 end
 
-function environment_bring_from_origin(index_text: string): ()
+function M.environment_bring_from_origin(index_text: string): ()
     promote(index_text, "environment")
 end
 
@@ -289,14 +289,14 @@ local function open_destroy(project_id: string, name: string): ()
     )
 end
 
-function environment_destroy_here(): ()
+function M.environment_destroy_here(): ()
     local project_id = ctx.environment_here_project_id or ""
     if project_id ~= "" then
         open_destroy(project_id, ctx.environment_here_name or "")
     end
 end
 
-function environment_destroy_ask(project_id: string): ()
+function M.environment_destroy_ask(project_id: string): ()
     local list = json.decode(ctx.environment_list or "[]") or {}
     for _, environment in ipairs(list) do
         if environment.project_id == project_id then
@@ -306,7 +306,7 @@ function environment_destroy_ask(project_id: string): ()
     end
 end
 
-function environment_destroy_cancel(): ()
+function M.environment_destroy_cancel(): ()
     ctx.environment_destroy_open = false
 end
 

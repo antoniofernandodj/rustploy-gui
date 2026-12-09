@@ -5,6 +5,8 @@
 // (0.4.12+) embrulha múltiplas raízes num Fragment e aplica os filhos no pai,
 // then o par if/else vira dois irmãos do grid, sem nó wrapper.
 component {
+  viewmodel(src = "project_card.vm.luau")
+
   props {
     prop(name = id)
     prop(name = name)

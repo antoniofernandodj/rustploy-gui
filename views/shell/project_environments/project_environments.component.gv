@@ -2,6 +2,8 @@
 // origem: a lista e o Criar ambiente. Num ambiente: a comparação com a origem
 // e Promover / Trazer, serviço a serviço.
 component {
+  viewmodel(src = "project_environments.vm.luau")
+
   resources {
     link(rel = import, href = "../destroy_environment/destroy_environment.component.gv", as = DestroyEnvironmentForm)
     link(rel = import, href = "../new_environment/new_environment.component.gv", as = NewEnvironmentForm)

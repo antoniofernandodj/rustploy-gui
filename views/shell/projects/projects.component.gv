@@ -1,5 +1,7 @@
 // Lista de projetos (view = projects); importada por shell.component.gv.
 component {
+  viewmodel(src = "projects.vm.luau")
+
   resources {
     link(
       rel = import,

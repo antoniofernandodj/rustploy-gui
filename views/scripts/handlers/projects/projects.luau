@@ -17,8 +17,10 @@ local Volumes = require("../services/volumes")
 local ProjectDatabases = require("project_databases")
 local JobScreen = require("../jobs/job_screen")
 
+local M = {}
+
 -- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function open_project(project_id: string, tab_name: string?): ()
+function M.open_project(project_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     ctx.selected_project_id = project_id
@@ -35,7 +37,7 @@ end
 -- Voltar (history.luau) reabre o projeto pelo mesmo caminho do clique e
 -- devolve a aba.
 History.register("project_services", function(snap)
-    open_project(snap.selected_project_id or "", snap.project_tab)
+    M.open_project(snap.selected_project_id or "", snap.project_tab)
 end)
 
 -- ── Criar projeto (agora em uma JANELA à parte) ──────────────────────────
@@ -45,7 +47,7 @@ end)
 -- ProjectCreate por conta própria; ao concluir, ela emite broadcast(
 -- "project_created"), recebido por `on_broadcast` abaixo. Ver
 -- views/new_project_form.screen.gv + scripts/new_project_window.luau.
-function open_new_project_window(): ()
+function M.open_new_project_window(): ()
     open_window {
         component = "new_project",
         size = "460 340",
@@ -62,7 +64,7 @@ end
 -- serviços na ordem atual (a do snapshot, que já é a do `service_order` do
 -- project.yml). Ao gravar, a janela emite broadcast("services_reordered") —
 -- ver on_broadcast.
-function open_services_reorder_window(): ()
+function M.open_services_reorder_window(): ()
     local project_id = ctx.selected_project_id or ""
     local items = json.array {}
     for _, last_pair in ipairs(State.last_pairs) do
@@ -165,7 +167,7 @@ end
 -- NOTA: create_project (formulário inline, removido da UI em favor da janela
 -- acima) é mantido por ser reutilizável — um fluxo de criação embutido poderia
 -- voltar a chamá-lo. Hoje não há call-site na UI.
-function create_project(): ()
+function M.create_project(): ()
     local api = State.api
     if not api then
         return
@@ -205,7 +207,7 @@ function create_project(): ()
     end
 end
 
-function delete_project(project_id: string): ()
+function M.delete_project(project_id: string): ()
     if project_id == "" then
         return
     end
@@ -335,7 +337,7 @@ function project_title_change(value: string): ()
 end
 
 -- on_change da descrição (subtítulo do cabeçalho).
-function project_description_change(value: string): ()
+function M.project_description_change(value: string): ()
     typed_description = value
     project_edit_schedule()
 end
@@ -495,7 +497,7 @@ local function add_env(
     return true
 end
 
-function project_env_delete(key: string): ()
+function M.project_env_delete(key: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover variável?"),
         message = i18n.tr('A variável "')
@@ -528,7 +530,7 @@ function project_env_delete(key: string): ()
     end)
 end
 
-function project_env_reorder(reorder_json: string?): ()
+function M.project_env_reorder(reorder_json: string?): ()
     if not reorder_json then
         return
     end
@@ -549,14 +551,14 @@ end
 
 -- ── Editor .env do projeto (mesmo fluxo do serviço) ─────────────────────
 
-function project_env_text_toggle(): ()
+function M.project_env_text_toggle(): ()
     Revision.bump()
     ctx.project_env_text_open = not (
         Helpers.is_true(ctx.project_env_text_open)
     )
 end
 
-function project_env_export(): ()
+function M.project_env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do snapshot em
     -- project_env_text).
     Revision.bump()
@@ -600,19 +602,19 @@ end
 
 -- Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token
 -- mascarado até o usuário pedir).
-function copy_webhook(url: string): ()
+function M.copy_webhook(url: string): ()
     copy(url)
     toast { message = i18n.tr("Webhook copiado"), kind = "success" }
 end
 
 -- Alterna entre token mascarado e visível no card; reconstrói a lista na hora
 -- (sem rede) a partir do último snapshot.
-function running_toggle_reveal(service_id: string): ()
+function M.running_toggle_reveal(service_id: string): ()
     State.running_revealed[service_id] = not State.running_revealed[service_id]
     Stream.rebuild_lists()
 end
 
-function service_stop_id(service_id: string): ()
+function M.service_stop_id(service_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Parar serviço?"),
         message = i18n.tr(
@@ -641,7 +643,7 @@ function service_stop_id(service_id: string): ()
     Stream.refresh_now()
 end
 
-function stop_delete_service(service_id: string): ()
+function M.stop_delete_service(service_id: string): ()
     -- Jobs gatilhados por este serviço são removidos em cascata
     -- pelo daemon — avisa quais no confirm (jobs_by_id vem do snapshot).
     local deployment_names = {}
@@ -744,7 +746,7 @@ end
 
 -- ── Stop All (topbar) ────────────────────────────────────────────────────
 
-function stop_all(): ()
+function M.stop_all(): ()
     local confirmed = confirm {
         title = i18n.tr("Parar todos os serviços?"),
         message = i18n.tr(
@@ -778,11 +780,10 @@ end
 
 -- Para os outros handlers abrirem um projeto pelo mesmo caminho do clique
 -- (handlers/projects/environments.luau).
-return {
-    open_project = open_project,
-    add_env = add_env,
-    title_change = project_title_change,
-    description_change = project_description_change,
-    import_text = import_env_text,
-    cancel_text = cancel_env_text,
-}
+M.add_env = add_env
+M.title_change = project_title_change
+M.description_change = M.project_description_change
+M.import_text = import_env_text
+M.cancel_text = cancel_env_text
+
+return M

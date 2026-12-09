@@ -58,7 +58,7 @@ function M.add_secret(name: string, value: string): boolean
     return true
 end
 
-function secret_delete(name: string): ()
+function M.secret_delete(name: string): ()
     local project_id = ctx.selected_project_id or ""
     if project_id == "" or name == "" then
         return
@@ -141,7 +141,7 @@ local function target_service(): string?
     return service_id
 end
 
-function project_env_to_secret(key: string): ()
+function M.project_env_to_secret(key: string): ()
     local confirmed = confirm {
         title = i18n.tr("Mover para secret?"),
         message = i18n.tr('O valor de "') .. key .. i18n.tr(
@@ -160,7 +160,7 @@ function project_env_to_secret(key: string): ()
     )
 end
 
-function project_secret_to_env(name: string): ()
+function M.project_secret_to_env(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Voltar para variável em claro?"),
         message = i18n.tr('O valor de "')
@@ -183,7 +183,7 @@ function project_secret_to_env(name: string): ()
     )
 end
 
-function project_secret_to_service(name: string): ()
+function M.project_secret_to_service(name: string): ()
     local service_id = target_service()
     if service_id == nil then
         return
@@ -209,7 +209,7 @@ function project_secret_to_service(name: string): ()
     )
 end
 
-function project_env_to_service(key: string): ()
+function M.project_env_to_service(key: string): ()
     local service_id = target_service()
     if service_id == nil then
         return
@@ -401,7 +401,7 @@ end
 -- SecretReveal grava auditoria (quem, qual, quando; nunca o valor) e fica de
 -- fora do MCP.
 
-function secret_reveal(name: string): ()
+function M.secret_reveal(name: string): ()
     local project_id = ctx.selected_project_id or ""
     local api = State.api
     if project_id == "" or name == "" or not api then
@@ -437,7 +437,7 @@ function secret_reveal(name: string): ()
     Stream.refresh_now()
 end
 
-function secret_hide(name: string): ()
+function M.secret_hide(name: string): ()
     State.revealed_secrets["project:" .. name] = nil
     Stream.refresh_now()
 end

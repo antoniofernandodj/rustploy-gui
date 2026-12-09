@@ -1,5 +1,7 @@
 // Card de serviço da aba "Serviços" de um projeto — o análogo do ProjectCard.
 component {
+  viewmodel(src = "service_card.vm.luau")
+
   props {
     prop(name = id)
     prop(name = name)

@@ -2,6 +2,8 @@
 // (branch para Git, motor para banco/broker, imagem para registry), os
 // pré-deploy checks, o webhook (mascarado até pedir) e os atalhos.
 component {
+  viewmodel(src = "running_card.vm.luau")
+
   props {
     prop(name = filler, type = bool)
     prop(name = id)

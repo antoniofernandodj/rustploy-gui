@@ -1,6 +1,8 @@
 // Projeto aberto (view = project_services): cabeçalho/edição, sub-abas e grade
 // de serviços; cada sub-aba pesada mora em seu arquivo.
 component {
+  viewmodel(src = "project_services.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/project_description/project_description.component.gv", as = ProjectDescription)
     link(rel = import, href = "../../components/project_title/project_title.component.gv", as = ProjectTitle)

@@ -2,6 +2,8 @@
 // Projects, serviços de um projeto, detalhe de serviço); importa
 // home.component.gv para as telas globais.
 component {
+  viewmodel(src = "shell.vm.luau")
+
   resources {
     link(rel = import, href = "../components/top_search/top_search.component.gv", as = TopSearch)
     // ── Imports ────────────────────────────────────────────────────
