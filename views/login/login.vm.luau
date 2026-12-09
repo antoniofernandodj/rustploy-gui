@@ -1,5 +1,5 @@
 --!strict
-local Connection = require("../scripts/handlers/connection")
+local Connection = require("../scripts/handlers/shell/connection")
 
 return {
     state = { token = "", server_choice = "" },

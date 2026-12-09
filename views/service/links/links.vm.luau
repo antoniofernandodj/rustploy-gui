@@ -1,5 +1,5 @@
 --!strict
-local Links = require("../../scripts/handlers/link_form")
+local Links = require("../../scripts/handlers/services/link_form")
 
 return {
     state = {
@@ -65,7 +65,7 @@ return {
             vm:reset()
         end,
         add = function(vm)
-            require("../../scripts/handlers/services").add_link(
+            require("../../scripts/handlers/services/services").add_link(
                 Links.build(vm)
             )
         end,

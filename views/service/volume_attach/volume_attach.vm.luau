@@ -1,9 +1,9 @@
 --!strict
 -- volume_attach.vm.luau — o formulário "montar volume" da aba Data: o volume
 -- existente (ou um nome novo), o caminho no container e só-leitura. O que fala
--- com a API mora em models/service_volume.luau.
+-- com a API mora em domain/service_volume.luau.
 
-local ServiceVolume = require("../../scripts/models/service_volume")
+local ServiceVolume = require("../../scripts/domain/service_volume")
 
 return {
     state = {
@@ -16,7 +16,7 @@ return {
 
     commands = {
         attach = function(vm)
-            local api = require("../../scripts/state").api
+            local api = require("../../scripts/infra/state").api
             if not api then
                 return
             end
@@ -49,7 +49,7 @@ return {
                 }
                 vm:reset("existing", "name", "target", "read_only")
             end
-            require("../../scripts/handlers/services").fetch_service_detail(
+            require("../../scripts/handlers/services/services").fetch_service_detail(
                 vm.props.service_id
             )
         end,

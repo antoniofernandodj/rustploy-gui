@@ -21,8 +21,8 @@ local function tela_hc()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
-        require("handlers/services").fetch_service_detail = function() end
+        local State = require("infra/state")
+        require("handlers/services/services").fetch_service_detail = function() end
         State.enviados = {}
         State.api = {
             rpc = function(_, command)
@@ -48,7 +48,7 @@ local function aba(tela)
 end
 
 local function ultimo(tela)
-    tela:eval([[ local e = require("state").enviados; ctx.ultimo_spec = e[#e] or "" ]])
+    tela:eval([[ local e = require("infra/state").enviados; ctx.ultimo_spec = e[#e] or "" ]])
     return json.decode(tela:get("ultimo_spec"))
 end
 

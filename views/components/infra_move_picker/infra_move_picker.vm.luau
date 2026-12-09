@@ -1,5 +1,5 @@
 --!strict
-local Infra = require("../../scripts/handlers/infra")
+local Infra = require("../../scripts/handlers/platform/infra")
 
 return {
     state = { choice = "" },

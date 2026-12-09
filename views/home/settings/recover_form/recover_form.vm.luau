@@ -3,7 +3,7 @@ return {
     state = { remote = "", token = "", branch = "", key = "" },
     commands = {
         load_kit = function(vm)
-            local kit = require("../../../scripts/handlers/recover").load_kit()
+            local kit = require("../../../scripts/handlers/settings/recover").load_kit()
             if kit == nil then
                 return
             end
@@ -13,7 +13,7 @@ return {
             vm.key = kit.private_key
         end,
         start = function(vm)
-            local sent = require("../../../scripts/handlers/recover").start {
+            local sent = require("../../../scripts/handlers/settings/recover").start {
                 remote = vm.remote,
                 token = vm.token,
                 branch = vm.branch,

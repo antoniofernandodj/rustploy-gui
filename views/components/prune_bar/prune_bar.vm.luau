@@ -1,5 +1,5 @@
 --!strict
-local Runtime = require("../../scripts/handlers/runtime")
+local Runtime = require("../../scripts/handlers/platform/runtime")
 
 return {
     state = { all_unused = false },

@@ -1,5 +1,5 @@
 // Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório
-// da análise é do handlers/bundle_import.luau, que também preenche os campos.
+// da análise é do handlers/services/bundle_import.luau, que também preenche os campos.
 component {
   viewmodel(src = "import_form.vm.luau")
 

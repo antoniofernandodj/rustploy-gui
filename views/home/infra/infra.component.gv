@@ -1,4 +1,4 @@
-// Tela Infra (handlers/infra.luau): bancos, brokers e armazenamentos que o
+// Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o
 // servidor oferece aos projetos, em cards como os de um projeto. Criar abre o
 // wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
 component {

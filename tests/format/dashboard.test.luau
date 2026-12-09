@@ -1,6 +1,6 @@
 --!nonstrict
-local Dashboard = require("format/dashboard")
-local Util = require("format/util")
+local Dashboard = require("presentation/dashboard")
+local Util = require("presentation/util")
 
 local env = _G :: any
 

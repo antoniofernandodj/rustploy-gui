@@ -1,5 +1,5 @@
 --!nonstrict
--- Navegação da sidebar, abas e busca (handlers/nav.luau), sem conexão.
+-- Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 
 local function nova()
     local tela = component("views/app.gv")

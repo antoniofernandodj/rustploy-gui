@@ -11,7 +11,7 @@ end
 --- sem sessão, gerar não faz nada (nem toast, nem privada na tela)
 function test_recovery_key__sem_conexao_e_inerte()
     local tela = nova({})
-    tela:eval([[ require("handlers/recovery_key").generate({ remote = "", branch = "", provider_id = "" }) ]])
+    tela:eval([[ require("handlers/settings/recovery_key").generate({ remote = "", branch = "", provider_id = "" }) ]])
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("recovery_key_generated"), "false")
     assert_eq(tela:get("recovery_key_private"), "")
@@ -69,7 +69,7 @@ function test_recovery_key__o_que_falta_para_gerar()
         tela:set("r", remote)
         tela:set("p", provider_id)
         tela:eval([[
-            ctx.falta = require("handlers/recovery_key").missing_field(tostring(ctx.r or ""), tostring(ctx.p or "")) or ""
+            ctx.falta = require("handlers/settings/recovery_key").missing_field(tostring(ctx.r or ""), tostring(ctx.p or "")) or ""
         ]])
         return tela:get("falta")
     end

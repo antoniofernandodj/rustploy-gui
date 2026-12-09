@@ -14,7 +14,7 @@ return {
 
     commands = {
         save = function(vm)
-            require("../../../scripts/handlers/registry").save_retention(
+            require("../../../scripts/handlers/platform/registry").save_retention(
                 vm.enabled,
                 tostring(vm.keep_last)
             )

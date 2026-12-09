@@ -1,5 +1,5 @@
 --!strict
-local Import = require("../../scripts/handlers/bundle_import")
+local Import = require("../../scripts/handlers/services/bundle_import")
 
 return {
     state = {

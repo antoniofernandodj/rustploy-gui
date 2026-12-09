@@ -58,7 +58,7 @@ function test_secrets__adicionar_sem_projeto_ou_sem_conexao_nao_faz_nada()
         local tela = nova(inicial)
         tela:eval([[
             ctx.gravou =
-                tostring(require("handlers/secrets").add_secret("A", "1"))
+                tostring(require("handlers/projects/secrets").add_secret("A", "1"))
         ]])
         assert_eq(tela:get("gravou"), "false")
         assert_eq(#tela:toasts(), 0)

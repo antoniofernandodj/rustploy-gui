@@ -1,5 +1,5 @@
 --!nonstrict
-local H = require("helpers")
+local H = require("support/helpers")
 
 --- apara as pontas e aceita nil e não-texto
 function test_trim__apara_as_pontas_e_aceita_nil_e_nao_texto()

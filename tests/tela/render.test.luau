@@ -660,7 +660,7 @@ function test_projeto_linha_editavel_no_lugar()
     local tela = projeto()
     tela:set("project_tab", "env")
     tela:eval([[
-        require("handlers/env_rows").publish("project", json.encode({
+        require("handlers/projects/env_rows").publish("project", json.encode({
             {
                 key = "A",
                 key_display = "A",
@@ -760,7 +760,7 @@ end
 --- projeto: "Mover para o serviço" só aparece com algum secret na lista (sem
 --- nenhum, era um seletor de destino para coisa nenhuma, acima do formulário)
 function test_projeto_secrets_mover_so_com_secret()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local tela = projeto()
     seta(tela, {
         project_tab = "secrets",
@@ -790,7 +790,7 @@ end
 --- projeto: secret escondido mostra 👁 e "encrypted"; revelado mostra o valor,
 --- 🙈 e copiar
 function test_projeto_secret_ver_valor()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local tela = projeto()
     seta(tela, {
         project_tab = "secrets",
@@ -978,7 +978,7 @@ end
 --- Sincronização com o git: desligada, ligada, pausada (divergência), commit
 --- recusado, removidos no git e auditoria de valores em claro
 function test_configuracoes_sincronizacao_git()
-    local StateGit = require("format/state_git")
+    local StateGit = require("presentation/state_git")
     local SHA = "da3da09aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     local tela =
         app("settings", { settings_tab = "gitsync", gitea_providers = "[]" })
@@ -1178,7 +1178,7 @@ end
 --- aba Domains: portas TCP (lista, sugestões clicáveis e botões) e o estado
 --- vazio
 function test_servico_domains_portas_tcp()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local tela = servico("domains")
     local spec = {
         port = 9000,
@@ -1232,7 +1232,7 @@ function test_servico_environment_secrets_do_servico()
     local tela = servico("environment")
     tela:eval([[
         ctx.service_secrets =
-            require("format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
+            require("presentation/format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
         ctx.service_secrets_count = 2
     ]])
     rende(tela)
@@ -1267,7 +1267,7 @@ end
 --- aba Advanced: dependências (lista, seletor e botão) e a caixa de religar no
 --- boot
 function test_servico_advanced_dependencias()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local tela = servico("advanced")
     local servicos = {
         { id = "svc_db", spec = { name = "db" } },
@@ -1307,7 +1307,7 @@ end
 --- o formatter: o próprio serviço e as dependências já postas não entram como
 --- candidatos
 function test_dependencias_candidatos_e_removido()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local servicos = {
         { id = "a", spec = { name = "a" } },
         { id = "b", spec = { name = "b" } },
@@ -1616,7 +1616,7 @@ local ACOES_ICONE = { "■" }
 --- aba Logs: a lista "Execuções anteriores" só aparece com execuções, e cada
 --- linha tem Ver logs / Excluir
 function test_servico_aba_logs_lista_execucoes_anteriores()
-    local SD = require("format/service_detail")
+    local SD = require("presentation/service_detail")
     local tela = servico("logs")
     -- sem execuções passadas: só o botão dos "Logs de execução"
     seta(
@@ -1744,7 +1744,7 @@ end
 
 --- a tela do job avalia e mostra envs, secrets e os mesmos botões do serviço
 function test_job_env_tela()
-    local Format = require("format")
+    local Format = require("presentation/format")
     local tela = app("job", {
         job_tab = "env",
         job_name = "backup",
@@ -1760,7 +1760,7 @@ function test_job_env_tela()
     })
     tela:set("job_env_job_id", "job_1")
     tela:eval([[
-        local EnvRows = require("handlers/env_rows")
+        local EnvRows = require("handlers/projects/env_rows")
         EnvRows.publish("job", ctx.job_env)
         EnvRows.set_secret_options(
             "job",

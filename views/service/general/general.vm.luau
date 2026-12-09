@@ -48,7 +48,7 @@ return {
     end,
     commands = {
         save_compose = function(vm)
-            require("../../scripts/handlers/services").save_compose(
+            require("../../scripts/handlers/services/services").save_compose(
                 vm.loaded_id,
                 vm.compose_text
             )
@@ -58,7 +58,7 @@ return {
         end,
         insert_volume = function(vm)
             local changed =
-                require("../../scripts/handlers/volumes").insert_into_compose(
+                require("../../scripts/handlers/services/volumes").insert_into_compose(
                     vm.compose_text,
                     vm.volume_choice
                 )
@@ -70,20 +70,20 @@ return {
         pick_account = function(vm, provider_id: string)
             vm.git_account = provider_id
             vm.account_repo = ""
-            require("../../scripts/handlers/services").gitea_account_picked(
+            require("../../scripts/handlers/services/services").gitea_account_picked(
                 provider_id
             )
         end,
         pick_image_repo = function(vm, repo: string)
             vm.image_repo = repo
             vm.image_tag = ""
-            require("../../scripts/handlers/services").registry_repo_picked(
+            require("../../scripts/handlers/services/services").registry_repo_picked(
                 repo
             )
         end,
         pick_image_tag = function(vm, tag: string)
             vm.image_tag = tag
-            require("../../scripts/handlers/services").registry_tag_picked(
+            require("../../scripts/handlers/services/services").registry_tag_picked(
                 vm.image_repo,
                 tag
             )
@@ -91,7 +91,7 @@ return {
         pick_repo = function(vm, full_name: string)
             vm.account_repo = full_name
             local url, branch =
-                require("../../scripts/handlers/services").gitea_repo_picked(
+                require("../../scripts/handlers/services/services").gitea_repo_picked(
                     vm.git_account,
                     full_name
                 )
@@ -99,10 +99,10 @@ return {
             vm.git_branch = branch or vm.git_branch
         end,
         save = function(vm)
-            require("../../scripts/handlers/services").save_general(vm)
+            require("../../scripts/handlers/services/services").save_general(vm)
         end,
         upload_zip = function(vm)
-            require("../../scripts/handlers/services").upload_zip(
+            require("../../scripts/handlers/services/services").upload_zip(
                 vm.archive_path
             )
         end,

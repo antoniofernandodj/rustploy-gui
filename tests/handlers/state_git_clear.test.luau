@@ -15,7 +15,7 @@ end
 
 local function com_api(tela)
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.api = {
             rpc_checked = function(_self, comando)
@@ -33,7 +33,7 @@ end
 
 local function enviados(tela)
     tela:eval(
-        [[ ctx.enviados = table.concat(require("state").enviados, ",") ]]
+        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
     )
     return tela:get("enviados")
 end
@@ -43,19 +43,19 @@ function test_state_git_clear__flag_de_configurado()
     local tela = nova()
     tela:eval([[
         local status = { mode = "off" }
-        local context = require("format").state_git_context(status, nil)
+        local context = require("presentation/format").state_git_context(status, nil)
         for k, v in pairs(context) do ctx[k] = v end
     ]])
     assert_eq(tela:get("state_git_is_configured"), "false")
     tela:eval([[
         local status = { mode = "off", remote = "https://github.com/x/y.git" }
-        local context = require("format").state_git_context(status, nil)
+        local context = require("presentation/format").state_git_context(status, nil)
         for k, v in pairs(context) do ctx[k] = v end
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
     tela:eval([[
         local status = { mode = "sync" }
-        local context = require("format").state_git_context(status, nil)
+        local context = require("presentation/format").state_git_context(status, nil)
         for k, v in pairs(context) do ctx[k] = v end
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
@@ -82,7 +82,7 @@ function test_state_git_clear__confirmar_desliga_e_limpa_o_formulario()
     tela:answer(true)
     assert_eq(enviados(tela), "StateGitConfigure")
     tela:eval([[
-        local cmd = require("state").ultimo.StateGitConfigure
+        local cmd = require("infra/state").ultimo.StateGitConfigure
         ctx.mode = cmd.mode
         ctx.tem_remote = tostring(cmd.remote ~= nil)
         ctx.tem_provider = tostring(cmd.provider_id ~= nil)

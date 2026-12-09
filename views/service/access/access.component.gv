@@ -1,4 +1,4 @@
-// Aba "Acessos" de um item da Infra (handlers/infra.luau): quais projetos o
+// Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o
 // alcançam, o que cada um recebe, e tirar o item da Infra.
 component {
   resources {

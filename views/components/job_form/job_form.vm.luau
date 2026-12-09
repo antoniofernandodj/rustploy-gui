@@ -1,6 +1,6 @@
 --!strict
-local JobConfig = require("../../scripts/job_config")
-local format = require("../../scripts/format")
+local JobConfig = require("../../scripts/domain/job_config")
+local format = require("../../scripts/presentation/format")
 
 return {
     state = {
@@ -30,7 +30,7 @@ return {
     init = function(vm)
         ctx.weekdays = format.weekdays()
         if vm.props.mode == "edit" then
-            local State = require("../../scripts/state")
+            local State = require("../../scripts/infra/state")
             JobConfig.load(vm, State.jobs_by_id[vm.props.job_id])
         end
     end,
@@ -48,12 +48,12 @@ return {
             vm.schedule_kind = kind
         end,
         create = function(vm)
-            require("../../scripts/handlers/new_job").create(vm)
+            require("../../scripts/handlers/jobs/new_job").create(vm)
         end,
         save = function(vm)
             local config = JobConfig.collect(vm)
             if config then
-                require("../../scripts/handlers/job_screen").save(config)
+                require("../../scripts/handlers/jobs/job_screen").save(config)
             end
         end,
     },

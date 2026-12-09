@@ -1,17 +1,17 @@
 --!strict
 -- git.vm.luau — Settings → Git: o formulário de conexão de uma conta Gitea ou
--- GitHub. O que fala com a API mora em models/git_provider.luau; a lista de
+-- GitHub. O que fala com a API mora em domain/git_provider.luau; a lista de
 -- contas e a remoção continuam nos handlers de Settings.
 
-local Helpers = require("../../../scripts/helpers")
-local GitProvider = require("../../../scripts/models/git_provider")
+local Helpers = require("../../../scripts/support/helpers")
+local GitProvider = require("../../../scripts/domain/git_provider")
 
 local function settings(): any
-    return require("../../../scripts/handlers/settings")
+    return require("../../../scripts/handlers/settings/settings")
 end
 
 local function api(): any
-    return require("../../../scripts/state").api
+    return require("../../../scripts/infra/state").api
 end
 
 return {

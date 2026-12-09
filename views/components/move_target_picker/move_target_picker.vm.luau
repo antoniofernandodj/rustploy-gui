@@ -1,5 +1,5 @@
 --!strict
-local Target = require("../../scripts/move_target")
+local Target = require("../../scripts/handlers/projects/move_target")
 
 return {
     state = { chosen = "" },

@@ -1,7 +1,7 @@
 --!nonstrict
-local Git = require("format/git")
-local Registry = require("format/registry")
-local RuntimeCleanup = require("format/runtime_cleanup")
+local Git = require("presentation/git")
+local Registry = require("presentation/registry")
+local RuntimeCleanup = require("presentation/runtime_cleanup")
 
 --- provedor conectado mostra o @login
 function test_provedor_conectado_mostra_o_login()

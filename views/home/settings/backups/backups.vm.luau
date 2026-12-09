@@ -3,10 +3,10 @@
 -- aba lê o destino gravado; a chave secreta nunca volta do daemon (o campo fica
 -- vazio e, vazio, mantém a que já está lá). A webui faz o mesmo em `webui/`.
 
-local BackupDestination = require("../../../scripts/models/backup_destination")
+local BackupDestination = require("../../../scripts/domain/backup_destination")
 
 local function api(): any
-    return require("../../../scripts/state").api
+    return require("../../../scripts/infra/state").api
 end
 
 local function form(vm: any): any

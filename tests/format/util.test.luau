@@ -1,5 +1,5 @@
 --!nonstrict
-local Util = require("format/util")
+local Util = require("presentation/util")
 
 --- termo vazio ou nil sempre casa (a busca é filtro, não requisito)
 function test_busca__termo_vazio_ou_nil_sempre_casa_a_busca_e_filtro_nao()

@@ -3,10 +3,10 @@
 -- ou job). O rascunho é o estado da linha: nada grava sozinho, o OK confirma e
 -- grava, o ✕ volta ao gravado. A linha só volta ao gravado sozinha quando o
 -- que está gravado muda (prop `row`), então o snapshot que chega a cada segundo
--- não apaga o que se digita. As contas puras vêm de handlers/env_rows.luau; quem
+-- não apaga o que se digita. As contas puras vêm de handlers/projects/env_rows.luau; quem
 -- grava é o módulo do escopo.
 
-local EnvRows = require("../../scripts/handlers/env_rows")
+local EnvRows = require("../../scripts/handlers/projects/env_rows")
 
 local function decode(value: any): any
     if type(value) == "string" then
@@ -37,13 +37,13 @@ local function write(
     new_value: any?
 ): boolean
     if scope == "job" then
-        return require("../../scripts/job_env_core").row_apply(
+        return require("../../scripts/domain/job_env_core").row_apply(
             key,
             rename_to,
             new_value
         )
     end
-    return require("../../scripts/handlers/env_row_save").row_apply(
+    return require("../../scripts/handlers/projects/env_row_save").row_apply(
         scope,
         key,
         rename_to,

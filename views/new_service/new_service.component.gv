@@ -116,7 +116,7 @@ component {
       }
     }
 
-    // ── Importar serviço exportado (handlers/bundle_import.luau) ────────
+    // ── Importar serviço exportado (handlers/services/bundle_import.luau) ────────
     if @new_service_step == "import_form" {
       ImportForm
     }

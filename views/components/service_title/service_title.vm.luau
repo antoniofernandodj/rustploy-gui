@@ -1,5 +1,5 @@
 --!strict
-local Handler = require("../../scripts/handlers/services")
+local Handler = require("../../scripts/handlers/services/services")
 
 return {
     state = { typed = "" },

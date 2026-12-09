@@ -78,7 +78,7 @@ component {
         ExportData(if = @data_can_export, session = @data_export_session, encrypt_default = @data_encrypt)
 
         // ── Backup no S3 (Fase 2 de docs/arquivo/plano-backup-de-dados-para-s3.md;
-        // handlers/service_backup.luau) ──
+        // handlers/services/service_backup.luau) ──
         text(t("dados.s3_backup_title"), class = u-label-cap)
         text(t("dados.s3_backup_intro"), class = u-muted)
 

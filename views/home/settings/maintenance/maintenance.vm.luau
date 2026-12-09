@@ -1,14 +1,14 @@
 --!strict
 -- maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza
 -- automática do Docker. Parte da config gravada (prop `saved`, em JSON, montada
--- por models/runtime_cleanup.luau) e volta a ela quando o gravado muda. Salvar e
--- "Executar agora" falam com o daemon por handlers/settings.luau, que também
+-- por domain/runtime_cleanup.luau) e volta a ela quando o gravado muda. Salvar e
+-- "Executar agora" falam com o daemon por handlers/settings/settings.luau, que também
 -- guarda a lista "aquecer depois da limpeza" e o último resultado.
 
-local RuntimeCleanup = require("../../../scripts/models/runtime_cleanup")
+local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
 local function settings(): any
-    return require("../../../scripts/handlers/settings")
+    return require("../../../scripts/handlers/settings/settings")
 end
 
 local FIELDS = {

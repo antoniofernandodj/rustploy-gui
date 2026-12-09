@@ -1,9 +1,9 @@
 --!strict
 -- Fixture do teste `format_service_detail.rs`: exercita `compose_host` e
--- `internal_url` de `format/service_detail.luau` através do motor e deixa cada
+-- `internal_url` de `presentation/service_detail.luau` através do motor e deixa cada
 -- resultado numa chave de contexto. Mora fora da árvore de scripts do app pelo
 -- mesmo motivo da `time.luau`: o `require` resolve por `GLACIER_LUAU_PATH`.
-local SD = require("format/service_detail")
+local SD = require("presentation/service_detail")
 
 function init(): ()
     local yaml = table.concat({

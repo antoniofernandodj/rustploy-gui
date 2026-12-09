@@ -4,7 +4,7 @@
 -- através do motor (o `bit32` e o `utf8` de verdade) e deixa cada resultado
 -- numa chave de contexto. Mora fora da árvore de scripts do app pelo mesmo
 -- motivo da `time.luau`: o `require` resolve por `GLACIER_LUAU_PATH`.
-local AccessKey = require("access_key")
+local AccessKey = require("domain/access_key")
 
 function init(): ()
     ctx.key_encoded = AccessKey.encode("http://127.0.0.1:9", "x")

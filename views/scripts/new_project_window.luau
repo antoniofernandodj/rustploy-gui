@@ -4,10 +4,10 @@
 -- Glacier próprio e ISOLADO do app principal (aberto via open_window). Recebe
 -- a conexão (api_url/api_token) semeada no contexto por open_window({ data =
 -- ... }); ao criar o projeto emite broadcast("project_created") para a janela
--- principal (recebido por on_broadcast em handlers/projects.luau) e fecha a si
+-- principal (recebido por on_broadcast em handlers/projects/projects.luau) e fecha a si
 -- mesma.
 --
--- require resolve relativo a ESTE arquivo (scripts/): "net/api" e "helpers".
+-- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api" e "helpers".
 
 function init(): ()
     ctx.new_project_error = ""

@@ -15,7 +15,7 @@ return {
     end,
     commands = {
         save = function(vm)
-            require("../../../scripts/handlers/state_git").save {
+            require("../../../scripts/handlers/settings/state_git").save {
                 mode = vm.mode,
                 remote = vm.remote,
                 branch = vm.branch,

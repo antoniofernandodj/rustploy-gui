@@ -2,7 +2,7 @@
 --!nolint FunctionUnused
 -- service_export_window.luau — script da JANELA "Exportar serviço", um motor
 -- Glacier próprio e ISOLADO do app principal (aberto via open_window por
--- handlers/bundle.luau::open_export_window, que semeia a conexão e o plano:
+-- handlers/services/bundle.luau::open_export_window, que semeia a conexão e o plano:
 -- export_plan = JSON do ServiceExportPlan).
 --
 -- O usuário marca quais variáveis do PROJETO levar (o rustploy não sabe quais

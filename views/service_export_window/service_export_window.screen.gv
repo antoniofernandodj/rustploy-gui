@@ -1,5 +1,5 @@
 // Janela "Exportar serviço": motor Glacier próprio, aberto por open_window a
-// partir do app principal (handlers/bundle.luau).
+// partir do app principal (handlers/services/bundle.luau).
 screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
     link(rel = import, href = "../components/export_actions/export_actions.component.gv", as = ExportActions)

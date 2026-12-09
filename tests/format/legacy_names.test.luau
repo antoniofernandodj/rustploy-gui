@@ -1,5 +1,5 @@
--- Um daemon de antes do nome "Runtime" (net/legacy.luau).
-local Legacy = require("net/legacy")
+-- Um daemon de antes do nome "Runtime" (infra/net/legacy.luau).
+local Legacy = require("infra/net/legacy")
 
 --- comando e resposta antigos
 function test_nomes_antigos__comando_e_resposta()

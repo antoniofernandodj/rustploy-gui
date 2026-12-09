@@ -1,5 +1,5 @@
 --!nonstrict
-local Api = require("net/api")
+local Api = require("infra/net/api")
 
 --- sem token não há cabeçalho; com token, é Bearer
 function test_auth_headers__so_com_token_vira_bearer()

@@ -1,7 +1,7 @@
 --!nonstrict
--- models/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
+-- domain/service_spec.luau: o que muda no spec ao mexer em domínios e portas.
 
-local ServiceSpec = require("models/service_spec")
+local ServiceSpec = require("domain/service_spec")
 
 -- API falsa: guarda o que o ServiceUpdate recebeu.
 local function api_falsa(spec, aceita)

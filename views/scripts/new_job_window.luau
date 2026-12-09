@@ -2,21 +2,21 @@
 --!nolint FunctionUnused
 -- new_job_window.luau — script da JANELA "Novo job", um motor Glacier próprio
 -- e ISOLADO do app principal (aberto via open_window por
--- handlers/jobs.luau::open_new_job_window). Recebe a conexão (api_url/
+-- handlers/jobs/jobs.luau::open_new_job_window). Recebe a conexão (api_url/
 -- api_token) e os catálogos de projetos/serviços JÁ BUSCADOS pela janela
 -- principal, semeados via open_window({ data = ... }) — um `fetch` rodado no
 -- `init()` é descartado pelo motor (só ações despachadas chegam ao
 -- executor), mesma razão de `new_service_window.luau`.
 --
--- require resolve relativo a ESTE arquivo (scripts/): "net/api", "helpers" e
+-- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api", "helpers" e
 -- "format" (só os builders de git_providers/git_repos/git_branches, reusados
--- da aba Gitea de serviço — ver handlers/services.luau).
+-- da aba Gitea de serviço — ver handlers/services/services.luau).
 
-local Draft = require("job_draft_env")
-local Api = require("net/api")
-local Helpers = require("helpers")
-local JobConfig = require("job_config")
-local format = require("format")
+local Draft = require("domain/job_draft_env")
+local Api = require("infra/net/api")
+local Helpers = require("support/helpers")
+local JobConfig = require("domain/job_config")
+local format = require("presentation/format")
 
 local function client(): Api.Client?
     local url = ctx.api_url or ""

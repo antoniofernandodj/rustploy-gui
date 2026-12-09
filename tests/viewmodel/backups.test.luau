@@ -7,7 +7,7 @@ local function tela_backups(com_api)
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.recusa = false
         State.confirmacoes = 0
@@ -46,7 +46,7 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
     return json.decode(tela:get("enviados_json"))
 end
 

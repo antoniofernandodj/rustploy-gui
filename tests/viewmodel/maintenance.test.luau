@@ -24,7 +24,7 @@ local function tela_manutencao()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.runtime_cleanup_last_run_at_raw = "2026-12-01T03:00:00Z"
         State.api = {
@@ -48,7 +48,7 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
     return json.decode(tela:get("enviados_json"))
 end
 

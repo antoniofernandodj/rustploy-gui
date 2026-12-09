@@ -18,7 +18,7 @@ local function tela_git()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.api = {
             rpc = function(_, command)
@@ -44,7 +44,7 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
     return json.decode(tela:get("enviados_json"))
 end
 

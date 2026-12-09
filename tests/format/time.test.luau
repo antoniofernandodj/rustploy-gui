@@ -1,5 +1,5 @@
 --!nonstrict
-local Time = require("format/time")
+local Time = require("presentation/time")
 
 --- format_seconds
 function test_duracoes__format_seconds()

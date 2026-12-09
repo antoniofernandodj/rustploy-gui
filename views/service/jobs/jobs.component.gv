@@ -1,6 +1,6 @@
 // Aba "Jobs" do serviço: a fila de pré-deploy, na ordem em que roda, e os jobs
-// que têm este serviço como gatilho. Handlers em handlers/services.luau (fila)
-// e handlers/jobs.luau.
+// que têm este serviço como gatilho. Handlers em handlers/services/services.luau (fila)
+// e handlers/jobs/jobs.luau.
 component {
   resources {
     link(rel = import, href = "../pick_and_add/pick_and_add.component.gv", as = PickAndAdd)

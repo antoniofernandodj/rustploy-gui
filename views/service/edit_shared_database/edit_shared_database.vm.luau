@@ -17,7 +17,7 @@ return {
 
     commands = {
         save = function(vm)
-            require("../../scripts/handlers/services").update_shared_database {
+            require("../../scripts/handlers/services/services").update_shared_database {
                 env_var = vm.env_var,
                 limit = tostring(vm.limit),
                 timeout = tostring(vm.timeout),

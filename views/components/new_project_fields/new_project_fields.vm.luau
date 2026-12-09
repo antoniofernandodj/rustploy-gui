@@ -1,5 +1,5 @@
 --!strict
-local Project = require("../../scripts/handlers/new_project")
+local Project = require("../../scripts/handlers/projects/new_project")
 
 return {
     state = { project_title = "", summary = "", title_failure = "" },

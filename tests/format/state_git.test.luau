@@ -1,6 +1,6 @@
 --!nonstrict
-local StateGit = require("format/state_git")
-local Dashboard = require("format/dashboard")
+local StateGit = require("presentation/state_git")
+local Dashboard = require("presentation/dashboard")
 
 local SHA = "da3da09aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 

@@ -1,5 +1,5 @@
 --!strict
-local Wizard = require("../../scripts/handlers/wizard")
+local Wizard = require("../../scripts/handlers/services/wizard")
 
 return {
     state = { template_title = "" },

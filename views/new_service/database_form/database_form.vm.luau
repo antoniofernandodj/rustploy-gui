@@ -16,7 +16,7 @@ return {
     end,
     commands = {
         create = function(vm)
-            require("../../scripts/handlers/wizard").create({
+            require("../../scripts/handlers/services/wizard").create({
                 name = vm.name,
                 db_name = vm.db_name,
                 user = vm.user,

@@ -1,6 +1,6 @@
 --!nonstrict
-local Jobs = require("format/jobs")
-local Util = require("format/util")
+local Jobs = require("presentation/jobs")
+local Util = require("presentation/util")
 
 --- sem recorrência é manual
 function test_recorrencia__sem_recorrencia_e_manual()
@@ -325,7 +325,7 @@ end
 
 --- a grade de cards ordena por projeto e nome e completa a fileira
 function test_grade_de_jobs__ordena_e_completa_a_fileira()
-    local Dashboard = require("format/dashboard")
+    local Dashboard = require("presentation/dashboard")
     local rows_json = Jobs.summaries({
         { job = { id = "2", name = "zeta", enabled = true }, project_name = "a" },
         { job = { id = "1", name = "Alfa", enabled = true }, project_name = "a" },

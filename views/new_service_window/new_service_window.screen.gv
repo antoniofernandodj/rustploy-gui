@@ -1,5 +1,5 @@
 // Janela do wizard "Novo serviço": motor Glacier próprio, aberto por
-// open_window (handlers/wizard.luau → open_new_service_window), que semeia a
+// open_window (handlers/services/wizard.luau → open_new_service_window), que semeia a
 // conexão + o projeto-alvo via open_window({ data = ...
 screen(:title = t("new_service_window.new_service_rustploy")) {
   resources {

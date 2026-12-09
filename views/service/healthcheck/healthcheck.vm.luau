@@ -1,12 +1,12 @@
 --!strict
 -- healthcheck.vm.luau — aba Healthcheck: os campos em edição. O ponto de partida
--- é o healthcheck gravado (prop `saved`, já em texto pelo models/healthcheck);
+-- é o healthcheck gravado (prop `saved`, já em texto pelo domain/healthcheck);
 -- trocar de serviço ou mudar o gravado volta o formulário a ele.
 
-local Healthcheck = require("../../scripts/models/healthcheck")
+local Healthcheck = require("../../scripts/domain/healthcheck")
 
 local function services(): any
-    return require("../../scripts/handlers/services")
+    return require("../../scripts/handlers/services/services")
 end
 
 local FIELDS =

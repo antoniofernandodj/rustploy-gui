@@ -1,12 +1,12 @@
 --!nonstrict
--- Sessão e login (handlers/connection.luau). Nada aqui conecta de verdade nem
+-- Sessão e login (handlers/shell/connection.luau). Nada aqui conecta de verdade nem
 -- grava o `storage`: forget_server e o caminho de sucesso do connect gravam a
 -- lista de servidores salvos da MÁQUINA, e um teste não pode apagar a sua.
 --
 -- O login lembrado vem do `storage`, então todo teste que roda o `init` semeia
 -- um `access_key` próprio — senão o pré-preenchimento dependeria de quem roda.
 
-local AccessKey = require("access_key")
+local AccessKey = require("domain/access_key")
 
 local CHAVE = AccessKey.encode("https://zz-teste.invalid:1", "tok")
 

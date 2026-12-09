@@ -1,5 +1,5 @@
 --!strict
-local Handler = require("../../scripts/handlers/job_screen")
+local Handler = require("../../scripts/handlers/jobs/job_screen")
 
 return {
     state = { typed = "" },

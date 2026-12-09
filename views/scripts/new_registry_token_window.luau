@@ -2,11 +2,11 @@
 --!nolint FunctionUnused
 -- new_registry_token_window.luau — script da JANELA "Novo token do registry",
 -- um motor Glacier próprio e ISOLADO do app principal (aberto via open_window
--- por handlers/registry.luau::registry_open_token_window). Recebe a conexão
+-- por handlers/platform/registry.luau::registry_open_token_window). Recebe a conexão
 -- (api_url/api_token) e o host do registry (registry_host) já conhecidos pela
 -- janela principal, semeados via open_window({ data = ... }).
 --
--- require resolve relativo a ESTE arquivo (scripts/): "net/api" e "helpers".
+-- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api" e "helpers".
 
 function init(): ()
     -- ctx.registry_host já chega pronto (semeado via data).

@@ -1,12 +1,12 @@
 --!nonstrict
--- Settings → Web Server → Salvar (`handlers/settings.save`). O formulário chamava um
+-- Settings → Web Server → Salvar (`handlers/settings/settings.save`). O formulário chamava um
 -- handler que não existia: o botão não fazia nada.
 
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = 0
         State.saved_daemon_settings = { email = "a@b.com", registry_domain = "" }
         State.api = {
@@ -18,14 +18,14 @@ local function nova()
             rpc = function() return false, "sem snapshot no teste" end,
         }
         function salvar(email)
-            require("handlers/settings").save(email, "")
+            require("handlers/settings/settings").save(email, "")
         end
     ]])
     return tela
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados = tostring(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados = tostring(require("infra/state").enviados) ]])
     return tela:get("enviados")
 end
 
@@ -48,7 +48,7 @@ end
 
 function test_settings_save__sem_leitura_inicial_nao_envia()
     local tela = nova()
-    tela:eval([[ require("state").saved_daemon_settings = nil ]])
+    tela:eval([[ require("infra/state").saved_daemon_settings = nil ]])
     tela:call("salvar", "")
     assert_eq(enviados(tela), "0")
 end

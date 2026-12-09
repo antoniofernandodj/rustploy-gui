@@ -1,6 +1,6 @@
 --!strict
-local State = require("../../scripts/state")
-local Stream = require("../../scripts/handlers/stream")
+local State = require("../../scripts/infra/state")
+local Stream = require("../../scripts/handlers/shell/stream")
 
 return {
     state = { query = "" },

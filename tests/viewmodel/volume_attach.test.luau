@@ -17,8 +17,8 @@ local function tela_volume()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
-        require("handlers/services").fetch_service_detail = function() end
+        local State = require("infra/state")
+        require("handlers/services/services").fetch_service_detail = function() end
         State.enviados = {}
         State.recusa = false
         State.api = {
@@ -37,7 +37,7 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
     return json.decode(tela:get("enviados_json"))
 end
 
@@ -70,7 +70,7 @@ end
 
 function test_recusa_mantem_o_formulario()
     local tela = tela_volume()
-    tela:eval([[ require("state").recusa = true ]])
+    tela:eval([[ require("infra/state").recusa = true ]])
     local vm = aba(tela)
     vm:set("existing", "vol_a")
     vm:set("target", "/data")

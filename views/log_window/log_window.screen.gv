@@ -1,5 +1,5 @@
 // Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO
-// do app principal, aberta via open_window por handlers/services.luau
+// do app principal, aberta via open_window por handlers/services/services.luau
 // (open_logs_window / open_build_logs_window).
 screen {
   resources {

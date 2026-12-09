@@ -1,5 +1,5 @@
 --!nonstrict
--- Linha de variável editável no lugar (handlers/env_rows.luau + o ViewModel
+-- Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel
 -- components/env_row.vm.luau): chave e valor sem borda, "usar
 -- secret" com lista, e nada grava sem OK + confirmação. O `State.api` é um
 -- falso injetado na VM da tela com `tela:eval`; `confirm` suspende o handler e
@@ -20,7 +20,7 @@ local LINHAS = '[{"key":"A","value":"1","kind":"plain","secret_name":""},'
 -- stream.luau faz).
 local function publica(tela, secrets)
     tela:eval([[
-        local EnvRows = require("handlers/env_rows")
+        local EnvRows = require("handlers/projects/env_rows")
         EnvRows.publish("project", ]] .. string.format("%q", LINHAS) .. [[)
         local opcoes = {}
         for _, nome in ipairs({ ]] .. (secrets or "") .. [[ }) do
@@ -44,7 +44,7 @@ end
 
 local function com_api(tela)
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.api = {
             rpc_checked = function(_self, comando)
@@ -60,7 +60,7 @@ end
 
 local function enviados(tela)
     tela:eval(
-        [[ ctx.enviados = table.concat(require("state").enviados, ",") ]]
+        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
     )
     return tela:get("enviados")
 end
@@ -188,7 +188,7 @@ function test_env_rows__confirmar_grava_valor_e_depois_a_chave()
     a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet,EnvKeyRename")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         ctx.chave_do_valor = State.ultimo_EnvValueSet.key
         ctx.secret = State.ultimo_EnvValueSet.value.Secret
         ctx.de = State.ultimo_EnvKeyRename.from
@@ -212,7 +212,7 @@ function test_env_rows__deixar_de_usar_secret_grava_valor_em_claro()
     senha:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
     tela:eval(
-        [[ ctx.plain = require("state").ultimo_EnvValueSet.value.Plain ]]
+        [[ ctx.plain = require("infra/state").ultimo_EnvValueSet.value.Plain ]]
     )
     assert_eq(tela:get("plain"), "abc")
 end
@@ -226,7 +226,7 @@ local function job(tela)
     tela:set("job_env_job_id", "job_1")
     tela:set("job_env_project_id", "prj_1")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         local api = {
             rpc = function(_self, comando)
@@ -256,7 +256,7 @@ local function job(tela)
                 return true, {}
             end,
         }
-        local Core = require("job_env_core")
+        local Core = require("domain/job_env_core")
         Core.setup { api = api, project_id = "prj_1", job_id = "job_1" }
         Core.load()
     ]])
@@ -293,7 +293,7 @@ function test_env_rows__job_ok_grava_com_job_id()
     a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         ctx.job = State.ultimo_EnvValueSet.job_id
         ctx.secret = State.ultimo_EnvValueSet.value.Secret
     ]])
@@ -306,9 +306,9 @@ end
 function test_env_rows__job_adicionar_com_secret()
     local tela = nova()
     job(tela)
-    tela:eval([[require("job_env_core").add_env("B", "P", true)]])
+    tela:eval([[require("domain/job_env_core").add_env("B", "P", true)]])
     tela:eval([[
-        local vars = require("state").ultimo_JobUpdate.env_vars
+        local vars = require("infra/state").ultimo_JobUpdate.env_vars
         local last = vars[#vars]
         ctx.ultima = last.key .. "=" .. tostring(last.value.Secret)
     ]])

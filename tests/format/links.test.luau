@@ -1,6 +1,6 @@
 --!nonstrict
 -- Vínculos (aba Advanced): docs/plano-recursos-e-vinculos.md.
-local SD = require("format/service_detail")
+local SD = require("presentation/service_detail")
 
 local function par(id, nome, projeto, extras)
     local spec = { name = nome, port = 5432, project_id = projeto, links = {} }

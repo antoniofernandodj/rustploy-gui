@@ -3,7 +3,7 @@
 -- ser clicado quando a sessão cai) e o texto da última operação cobre os três
 -- estados.
 
-local ServiceBackup = require("handlers/service_backup")
+local ServiceBackup = require("handlers/services/service_backup")
 
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)

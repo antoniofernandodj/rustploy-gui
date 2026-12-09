@@ -4,7 +4,7 @@
 -- features/data_backup/recovery_kit.rs), recusa qualquer byte mudado, e a tela
 -- Recuperar preenche os quatro campos com o que leu.
 
-local RecoveryKit = require("recovery_kit")
+local RecoveryKit = require("domain/recovery_kit")
 
 -- O vetor do daemon, em hex. Se o formato mudar, mude os três testes juntos.
 local VECTOR_HEX = "8952504b49540d0a0100070001001200000068747470733a2f2f672e"
@@ -83,12 +83,12 @@ function test_recovery_kit__preenche_a_tela_recuperar()
         local bytes = hex:gsub("..", function(pair)
             return string.char(tonumber(pair, 16))
         end)
-        local kit = require("recovery_kit").decode(bytes)
+        local kit = require("domain/recovery_kit").decode(bytes)
         ctx.kit_remote = kit.infra_remote
         ctx.kit_branch = kit.infra_branch
         ctx.kit_token = kit.infra_token
         ctx.kit_key = kit.private_key
-        require("handlers/recover").announce_kit(kit)
+        require("handlers/settings/recover").announce_kit(kit)
     ]])
     assert_eq(tela:get("kit_remote"), "https://g.io/i.git")
     assert_eq(tela:get("kit_branch"), "main")

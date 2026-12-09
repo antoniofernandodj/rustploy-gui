@@ -1,7 +1,7 @@
 --!strict
-local Filters = require("../../scripts/filters")
-local Stream = require("../../scripts/handlers/stream")
-local Volumes = require("../../scripts/handlers/volumes")
+local Filters = require("../../scripts/support/filters")
+local Stream = require("../../scripts/handlers/shell/stream")
+local Volumes = require("../../scripts/handlers/services/volumes")
 
 return {
     state = { flag_on = false },

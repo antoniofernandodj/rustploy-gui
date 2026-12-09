@@ -2,7 +2,7 @@
 --!nolint FunctionUnused
 -- log_window.luau — script da JANELA de logs (runtime OU build) de um serviço/
 -- deployment, um motor Glacier próprio e ISOLADO do app principal (aberto via
--- open_window por handlers/services.luau: open_logs_window / deployment_logs).
+-- open_window por handlers/services/services.luau: open_logs_window / deployment_logs).
 -- Genérico: a mesma janela serve os dois tipos, parametrizada por `data`:
 --   api_url / api_token   — conexão com o daemon
 --   log_window_title      — título (ex.: "Logs · api" / "Build logs ·
@@ -26,12 +26,12 @@
 -- append_textarea.
 --
 -- require resolve relativo a ESTE arquivo (scripts/): "format" (fachada de
--- format/*) e "net/api" (`auth_headers` do SSE e o cliente do "Carregar
+-- format/*) e "infra/net/api" (`auth_headers` do SSE e o cliente do "Carregar
 -- anteriores").
 
-local format = require("format")
-local Api = require("net/api")
-local Helpers = require("helpers")
+local format = require("presentation/format")
+local Api = require("infra/net/api")
+local Helpers = require("support/helpers")
 
 -- Buffer de eventos {stream?,line,timestamp} p/ reconstrução em corte (trim).
 -- O <textarea> cresce por append; para não crescer sem limite numa sessão

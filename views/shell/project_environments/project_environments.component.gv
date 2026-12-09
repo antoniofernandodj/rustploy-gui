@@ -1,4 +1,4 @@
-// Aba Ambientes do projeto (handlers/environments.luau). Num projeto de
+// Aba Ambientes do projeto (handlers/projects/environments.luau). Num projeto de
 // origem: a lista e o Criar ambiente. Num ambiente: a comparação com a origem
 // e Promover / Trazer, serviço a serviço.
 component {

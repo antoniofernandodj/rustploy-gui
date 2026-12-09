@@ -1,4 +1,4 @@
-// Tela Volumes (handlers/volumes.luau): os volumes que guardam dados, com
+// Tela Volumes (handlers/services/volumes.luau): os volumes que guardam dados, com
 // quem monta cada um (serviço e caminho; emprestado = externo num Compose),
 // dono, órfão e backup. Adotar num serviço Application e remover.
 component {

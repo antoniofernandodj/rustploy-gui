@@ -2,7 +2,7 @@
 -- "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a
 -- ordem num `dialog` declarado (app.gv) e decide pelo valor que `open_dialog`
 -- devolve ("aceitar" | "so" | nil). O `State.api` é um falso injetado na VM da
--- tela com `tela:eval` (cada `component()` tem a sua VM: um `require("state")`
+-- tela com `tela:eval` (cada `component()` tem a sua VM: um `require("infra/state")`
 -- daqui devolveria outra tabela). Ele registra os comandos enviados ao daemon.
 --
 -- `open_dialog` suspende: o handler PARA nele, e `tela:answer(valor)` o retoma
@@ -20,7 +20,7 @@ end
 -- resposta }.
 local function com_api(tela, respostas)
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         local respostas = ]] .. respostas .. [[
 
         State.enviados = {}
@@ -42,7 +42,7 @@ end
 -- Os comandos enviados ao daemon, na ordem, separados por vírgula.
 local function enviados(tela)
     tela:eval(
-        [[ ctx.enviados = table.concat(require("state").enviados, ",") ]]
+        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
     )
     return tela:get("enviados")
 end
@@ -107,7 +107,7 @@ function test_deploy_plan__sem_dependencias_vai_direto_ao_deploy_simples()
     tela:call("running_deploy", "svc_1")
     assert_eq(enviados(tela), "DeployWithDependenciesPlan,DeployStart")
     assert_nil(tela:get("__dialog.message"))
-    tela:eval([[ ctx.alvo = require("state").deploy_track.service_id ]])
+    tela:eval([[ ctx.alvo = require("infra/state").deploy_track.service_id ]])
     assert_eq(tela:get("alvo"), "svc_1")
 end
 
@@ -141,7 +141,7 @@ function test_deploy_plan__aceitar_deploya_com_dependencias()
     }]]
     )
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         local api = State.api
         local original = api.rpc_checked
         api.rpc_checked = function(self, comando)
@@ -181,7 +181,7 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples()
     tela:call("running_deploy", "svc_1")
     tela:answer("so")
     assert_eq(enviados(tela), "DeployWithDependenciesPlan,DeployStart")
-    tela:eval([[ ctx.alvo = require("state").deploy_track.service_id ]])
+    tela:eval([[ ctx.alvo = require("infra/state").deploy_track.service_id ]])
     assert_eq(tela:get("alvo"), "svc_1")
 end
 

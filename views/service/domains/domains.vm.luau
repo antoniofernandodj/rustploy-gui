@@ -1,15 +1,15 @@
 --!strict
 -- domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários
 -- (domínio e porta TCP) e os comandos da aba. O que fala com a API e transforma
--- o spec mora em models/service_spec.luau.
+-- o spec mora em domain/service_spec.luau.
 
-local Helpers = require("../../scripts/helpers")
-local ServiceSpec = require("../../scripts/models/service_spec")
+local Helpers = require("../../scripts/support/helpers")
+local ServiceSpec = require("../../scripts/domain/service_spec")
 
 -- Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só
 -- dentro dos comandos: o topo de um ViewModel é puro.
 local function services(): any
-    return require("../../scripts/handlers/services")
+    return require("../../scripts/handlers/services/services")
 end
 
 -- A linha de uma lista que chegou por prop, achada por um campo.

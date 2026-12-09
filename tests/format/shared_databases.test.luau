@@ -1,7 +1,7 @@
 --!nonstrict
 -- Banco compartilhado do lado de quem usa (aba Databases num serviço comum):
 -- docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador.
-local SD = require("format/service_detail")
+local SD = require("presentation/service_detail")
 
 local function par(id, nome, projeto, proj_nome, extras)
     local spec = { name = nome, project_id = projeto, links = {} }

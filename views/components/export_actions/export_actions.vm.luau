@@ -1,5 +1,5 @@
 --!strict
-local Export = require("../../scripts/handlers/service_export")
+local Export = require("../../scripts/handlers/services/service_export")
 
 return {
     state = { include_values = true, yaml_preview = "" },

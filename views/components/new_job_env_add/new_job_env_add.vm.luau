@@ -1,5 +1,5 @@
 --!strict
-local Draft = require("../../scripts/job_draft_env")
+local Draft = require("../../scripts/domain/job_draft_env")
 
 return {
     state = { env_key = "", env_value = "", from_secret = false },

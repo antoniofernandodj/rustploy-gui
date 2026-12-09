@@ -1,5 +1,5 @@
 // Janela "Reordenar serviços": motor Glacier próprio, aberto por open_window a
-// partir do app principal (handlers/projects.luau).
+// partir do app principal (handlers/projects/projects.luau).
 screen(:title = t("services_reorder_window.reorder_services_rustploy")) {
   resources {
     script(src = "../scripts/services_reorder_window.luau")

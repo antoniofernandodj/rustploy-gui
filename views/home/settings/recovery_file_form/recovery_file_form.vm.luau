@@ -9,7 +9,7 @@ return {
     end,
     commands = {
         generate = function(vm)
-            require("../../../scripts/handlers/recovery_key").generate {
+            require("../../../scripts/handlers/settings/recovery_key").generate {
                 remote = vm.remote,
                 branch = vm.branch,
                 provider_id = vm.provider_id,

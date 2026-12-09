@@ -2,14 +2,14 @@
 --!nolint FunctionUnused
 -- services_reorder_window.luau — script da JANELA "Reordenar serviços", um
 -- motor Glacier próprio e ISOLADO do app principal (aberto via open_window por
--- handlers/projects.luau::open_services_reorder_window, que semeia a conexão,
+-- handlers/projects/projects.luau::open_services_reorder_window, que semeia a conexão,
 -- o projeto e a lista atual: reorder_items = JSON [{id, name}]).
 --
 -- O usuário arrasta as linhas (mesmo drag-and-drop das variáveis) e
 -- "Reordenar" grava a ordem no daemon (ProjectServicesReorder →
 -- `service_order` do project.yml); "Cancelar" só fecha.
 
-local Api = require("net/api")
+local Api = require("infra/net/api")
 
 local function client(): Api.Client?
     local url = ctx.api_url or ""

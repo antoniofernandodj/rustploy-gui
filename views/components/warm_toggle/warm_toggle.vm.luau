@@ -1,5 +1,5 @@
 --!strict
-local Settings = require("../../scripts/handlers/settings")
+local Settings = require("../../scripts/handlers/settings/settings")
 
 return {
     state = { switched = false },

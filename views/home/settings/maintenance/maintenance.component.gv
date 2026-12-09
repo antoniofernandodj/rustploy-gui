@@ -173,7 +173,7 @@ component {
           )
 
           // Quem aquecer: um cabeçalho por projeto e cada serviço/job embaixo.
-          // As escolhas valem no "Salvar" (handlers/settings.luau).
+          // As escolhas valem no "Salvar" (handlers/settings/settings.luau).
           if @warm_after {
             column(class = warm-targets) {
               text(

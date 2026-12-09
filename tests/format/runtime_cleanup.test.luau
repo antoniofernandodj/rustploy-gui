@@ -1,5 +1,5 @@
 --!nonstrict
-local RuntimeCleanup = require("format/runtime_cleanup")
+local RuntimeCleanup = require("presentation/runtime_cleanup")
 
 local function target(id, kind, project_id, warm, extra)
     local t = {

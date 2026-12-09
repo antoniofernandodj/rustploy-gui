@@ -7,7 +7,7 @@ return {
     end,
     commands = {
         export = function(vm)
-            require("../../scripts/handlers/services").export_data(vm.encrypt)
+            require("../../scripts/handlers/services/services").export_data(vm.encrypt)
         end,
     },
 }

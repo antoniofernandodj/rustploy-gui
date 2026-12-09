@@ -1,11 +1,11 @@
 --!strict
--- Fixture do teste `format_time.rs`: exercita o `format/time.luau` de verdade,
+-- Fixture do teste `format_time.rs`: exercita o `presentation/time.luau` de verdade,
 -- através do motor, e deixa cada resultado numa chave de contexto.
 --
--- O `require("format/time")` resolve por `GLACIER_LUAU_PATH`, que o teste
+-- O `require("presentation/time")` resolve por `GLACIER_LUAU_PATH`, que o teste
 -- aponta para `views/scripts` — este arquivo mora em `tests/fixtures/`, fora
 -- da árvore da aplicação, justamente para não virar script do app.
-local Time = require("format/time")
+local Time = require("presentation/time")
 
 function init(): ()
     -- O MESMO instante escrito de duas formas. Independe do fuso da máquina:

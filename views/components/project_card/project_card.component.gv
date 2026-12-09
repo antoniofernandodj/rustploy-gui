@@ -38,7 +38,7 @@ component {
         size = 11,
       )
 
-      // A descrição longa vem cortada (format/dashboard.luau); clicar nela
+      // A descrição longa vem cortada (presentation/dashboard.luau); clicar nela
       // abre um popover com o texto inteiro. Curta, é só o texto.
       if @description_truncated {
         popover(

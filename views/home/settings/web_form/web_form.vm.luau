@@ -8,7 +8,7 @@ return {
     end,
     commands = {
         save = function(vm)
-            require("../../../scripts/handlers/settings").save(
+            require("../../../scripts/handlers/settings/settings").save(
                 vm.email,
                 vm.registry_domain
             )

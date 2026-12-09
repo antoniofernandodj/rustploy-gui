@@ -1,5 +1,5 @@
 --!strict
-local Services = require("../../scripts/handlers/services")
+local Services = require("../../scripts/handlers/services/services")
 
 return {
     state = { switched = false },

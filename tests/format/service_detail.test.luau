@@ -1,5 +1,5 @@
 --!nonstrict
-local SD = require("format/service_detail")
+local SD = require("presentation/service_detail")
 
 local function postgres_vars()
     return {
@@ -185,7 +185,7 @@ end
 
 --- o .env faz ida e volta com o parser de .env
 function test_variaveis_de_ambiente__o_env_faz_ida_e_volta_com_o_parser_de()
-    local H = require("helpers")
+    local H = require("support/helpers")
     local vars = {
         { key = "A", value = { Plain = "1" } },
         { key = "B", value = { Secret = "S" } },
@@ -694,7 +694,7 @@ end
 --- a fachada `format` reexporta history_rows (open_logs_window a chama por
 --- ela; faltou uma vez)
 function test_logs__a_fachada_format_exporta_history_rows()
-    local F = require("format")
+    local F = require("presentation/format")
     assert_eq(type(F.history_rows), "function")
     local rows = F.history_rows({
         {
@@ -764,7 +764,7 @@ end
 --- a fachada `format` reexporta o que a aba Logs usa (o bug da 0.1.41: faltar
 --- aqui)
 function test_logs__fachada_format_exporta_execution_rows_e_date_time_full()
-    local F = require("format")
+    local F = require("presentation/format")
     assert_eq(type(F.log_execution_rows), "function")
     assert_eq(type(F.date_time_full), "function")
     assert_eq(F.date_time_full(nil), "")

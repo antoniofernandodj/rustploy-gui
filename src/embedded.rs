@@ -33,7 +33,7 @@ mod tests {
             "views/styles/app.gss",
             "views/styles/theme.json",
             "views/scripts/app.luau",
-            "views/scripts/handlers/connection.luau",
+            "views/scripts/handlers/shell/connection.luau",
         ] {
             assert!(a.exists(p), "faltou embutir (texto): {p}");
             assert!(a.read_to_string(p).is_ok(), "não leu (texto): {p}");

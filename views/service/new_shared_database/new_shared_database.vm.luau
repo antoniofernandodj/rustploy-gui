@@ -14,7 +14,7 @@ return {
     commands = {
         create = function(vm)
             local created =
-                require("../../scripts/handlers/services").create_shared_database {
+                require("../../scripts/handlers/services/services").create_shared_database {
                     name = vm.name,
                     project = vm.project,
                     env_var = vm.env_var,

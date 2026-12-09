@@ -25,8 +25,8 @@ local function tela_bancos()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
-        require("handlers/project_databases").load = function() end
+        local State = require("infra/state")
+        require("handlers/projects/project_databases").load = function() end
         State.enviados = {}
         State.api = {
             rpc_checked = function(_, command)
@@ -43,7 +43,7 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("state").enviados) ]])
+    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
     return json.decode(tela:get("enviados_json"))
 end
 

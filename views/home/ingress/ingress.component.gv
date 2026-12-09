@@ -65,7 +65,7 @@ component {
 
   hr
 
-  // Rotas próprias (handlers/routes.luau): o domínio fora do serviço —
+  // Rotas próprias (handlers/platform/routes.luau): o domínio fora do serviço —
   // caminhos para vários serviços, redirect, senha. Valem na hora.
   column(
     if = @ingress_tab == "custom",

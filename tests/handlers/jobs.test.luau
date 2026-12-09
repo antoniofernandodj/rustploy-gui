@@ -5,7 +5,7 @@ local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.jobs_by_id = { job_1 = { id = "job_1", name = "bucket" } }
         State.api = {
@@ -21,7 +21,7 @@ end
 
 local function enviados(tela)
     tela:eval(
-        [[ ctx.enviados = table.concat(require("state").enviados, ",") ]]
+        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
     )
     return tela:get("enviados")
 end
@@ -56,11 +56,11 @@ local function formulario(tela)
     return tela:vm("JobForm")
 end
 
--- Tela do job (handlers/job_screen.luau).
+-- Tela do job (handlers/jobs/job_screen.luau).
 local function aberta()
     local tela = nova()
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.jobs_by_id.job_1 = {
             id = "job_1", name = "bucket", project_id = "prj_1",
             compose = "services: {}", main_service = "job",
@@ -69,7 +69,7 @@ local function aberta()
     ]])
     tela:set("screen", "shell")
     tela:call("job_open", "job_1")
-    tela:eval([[ require("state").enviados = {} ]])
+    tela:eval([[ require("infra/state").enviados = {} ]])
     return tela
 end
 
@@ -112,11 +112,11 @@ local function com_job(campos)
     tela:eval([[
         local job = json.decode(ctx.job_seed)
         job.id = "job_1"
-        require("state").jobs_by_id.job_1 = job
+        require("infra/state").jobs_by_id.job_1 = job
     ]])
     tela:set("screen", "shell")
     tela:call("job_open", "job_1")
-    tela:eval([[ require("state").enviados = {} ]])
+    tela:eval([[ require("infra/state").enviados = {} ]])
     return tela, formulario(tela)
 end
 

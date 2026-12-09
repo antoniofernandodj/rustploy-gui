@@ -7,7 +7,7 @@ screen(title = Rustploy) {
     script(src = "../scripts/app.luau")
 
     // Plano de "Deploy com dependências": aberto por start_deploy
-    // (handlers/services.luau) via open_dialog, com a ordem em
+    // (handlers/services/services.luau) via open_dialog, com a ordem em
     // __dialog.message; os `choice` devolvem "so"/"aceitar" a ele, e o
     // `button` Rejeitar só fecha (nil). Os botões quebram linha se não
     // couberem.

@@ -1,5 +1,5 @@
 --!strict
-local Dotenv = require("../../scripts/dotenv_actions")
+local Dotenv = require("../../scripts/handlers/jobs/dotenv_actions")
 
 return {
     state = { typed = "" },

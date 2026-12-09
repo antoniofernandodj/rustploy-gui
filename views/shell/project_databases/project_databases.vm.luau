@@ -2,17 +2,17 @@
 -- project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário
 -- de "usar um banco compartilhado", a edição de um database e a URL mostrada.
 -- As listas (databases e servidores) são do snapshot e chegam por prop; quem
--- recarrega a lista é handlers/project_databases.luau. O database é do PROJETO
+-- recarrega a lista é handlers/projects/project_databases.luau. O database é do PROJETO
 -- (a env var é do projeto), por isso mora aqui e não no serviço.
 
-local ManagedDatabase = require("../../scripts/models/managed_database")
+local ManagedDatabase = require("../../scripts/domain/managed_database")
 
 local function api(): any
-    return require("../../scripts/state").api
+    return require("../../scripts/infra/state").api
 end
 
 local function reload()
-    require("../../scripts/handlers/project_databases").load()
+    require("../../scripts/handlers/projects/project_databases").load()
 end
 
 local function rows(vm: any): { any }

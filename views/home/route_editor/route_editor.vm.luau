@@ -1,5 +1,5 @@
 --!strict
-local Routes = require("../../scripts/handlers/routes")
+local Routes = require("../../scripts/handlers/platform/routes")
 
 return {
     state = {

@@ -1,5 +1,5 @@
 --!nonstrict
-local AccessKey = require("access_key")
+local AccessKey = require("domain/access_key")
 
 --- a porta sempre vai, mesmo a padrão
 function test_address_of__a_porta_sempre_vai_mesmo_a_padrao()

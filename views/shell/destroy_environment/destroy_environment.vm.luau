@@ -7,7 +7,7 @@ return {
     reset_on = { "session" },
     commands = {
         confirm_destroy = function(vm)
-            require("../../scripts/handlers/environments").destroy(
+            require("../../scripts/handlers/projects/environments").destroy(
                 vm.typed,
                 vm.delete_volumes
             )

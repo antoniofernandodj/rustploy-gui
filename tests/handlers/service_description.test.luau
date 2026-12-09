@@ -1,5 +1,5 @@
 --!nonstrict
--- Descrição do serviço no cabeçalho (handlers/service_description.luau): grava
+-- Descrição do serviço no cabeçalho (handlers/services/service_description.luau): grava
 -- sozinha depois do debounce, sem botão e sem confirmação; o `State.api` é um
 -- falso injetado com `tela:eval`, e `glacier test` não dispara os `after` — por
 -- isso a gravação é exercitada por `service_description_flush`.
@@ -13,7 +13,7 @@ end
 
 local function com_api(tela)
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         State.enviados = {}
         State.api = {
             rpc_checked = function(_self, comando)
@@ -32,7 +32,7 @@ end
 local function carrega(tela, texto, service_id)
     tela:eval(
         string.format(
-            [[ require("handlers/service_description").load(%s, %s) ]],
+            [[ require("handlers/services/service_description").load(%s, %s) ]],
             string.format("%q", service_id or "svc_1"),
             texto and string.format("%q", texto) or "nil"
         )
@@ -41,7 +41,7 @@ end
 
 local function enviados(tela)
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         ctx.lido = json.encode(State.enviados)
     ]])
     return json.decode(tela:get("lido"))
@@ -104,6 +104,6 @@ function test_descricao__fetch_nao_atropela_rascunho()
     carrega(tela, "Gravada.")
     -- O valor publicado não muda: o campo (ViewModel) não é refeito.
     assert_eq(tela:get("service_description"), "Gravada.")
-    tela:eval([[ require("handlers/service_description").load("svc_2", "Outro.") ]])
+    tela:eval([[ require("handlers/services/service_description").load("svc_2", "Outro.") ]])
     assert_eq(tela:get("service_description"), "Outro.")
 end

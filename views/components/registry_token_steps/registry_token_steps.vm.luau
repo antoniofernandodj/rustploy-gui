@@ -1,5 +1,5 @@
 --!strict
-local Token = require("../../scripts/handlers/new_registry_token")
+local Token = require("../../scripts/handlers/platform/new_registry_token")
 
 return {
     state = {

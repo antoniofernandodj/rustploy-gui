@@ -23,7 +23,7 @@ return {
 
     commands = {
         save = function(vm)
-            require("../../scripts/handlers/service_backup").save_policy {
+            require("../../scripts/handlers/services/service_backup").save_policy {
                 enabled = vm.enabled,
                 kind = vm.kind,
                 hours = tostring(vm.hours),

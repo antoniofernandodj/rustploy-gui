@@ -1,5 +1,5 @@
 --!strict
-local Migration = require("../../scripts/models/migration")
+local Migration = require("../../scripts/domain/migration")
 
 return {
     state = {
@@ -37,7 +37,7 @@ return {
                 return
             end
             local failure = Migration.start(
-                require("../../scripts/state").api,
+                require("../../scripts/infra/state").api,
                 vm.props.service_id,
                 vm.database,
                 vm.destination,
@@ -53,7 +53,7 @@ return {
                 ),
                 kind = "success",
             }
-            require("../../scripts/handlers/services").fetch_service_detail(
+            require("../../scripts/handlers/services/services").fetch_service_detail(
                 vm.props.service_id
             )
         end,

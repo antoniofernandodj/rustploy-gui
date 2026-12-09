@@ -4,7 +4,7 @@ return {
     reset_on = { "session" },
     commands = {
         mount = function(vm)
-            require("../../scripts/handlers/volumes").adopt(
+            require("../../scripts/handlers/services/volumes").adopt(
                 vm.service,
                 vm.target
             )

@@ -4,7 +4,7 @@ return {
     commands = {
         create = function(vm)
             if
-                require("../../scripts/handlers/environments").create(vm.name)
+                require("../../scripts/handlers/projects/environments").create(vm.name)
             then
                 vm:reset("name")
             end

@@ -1,5 +1,5 @@
 // Uma regra de caminho da rota. O rascunho é do ViewModel da linha, que avisa
-// handlers/routes.luau a cada mudança; `stamp` sobe quando a lista muda.
+// handlers/platform/routes.luau a cada mudança; `stamp` sobe quando a lista muda.
 component {
   viewmodel(src = "route_rule.vm.luau")
 

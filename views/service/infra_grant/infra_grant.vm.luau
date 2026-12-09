@@ -5,7 +5,7 @@ return {
     commands = {
         grant = function(vm)
             if
-                require("../../scripts/handlers/infra").grant(
+                require("../../scripts/handlers/platform/infra").grant(
                     vm.project,
                     vm.name
                 )

@@ -1,8 +1,8 @@
 --!strict
-local Rows = require("../../scripts/handlers/secret_rows")
-local Secrets = require("../../scripts/handlers/secrets")
-local Services = require("../../scripts/handlers/services")
-local Job = require("../../scripts/job_env_core")
+local Rows = require("../../scripts/handlers/projects/secret_rows")
+local Secrets = require("../../scripts/handlers/projects/secrets")
+local Services = require("../../scripts/handlers/services/services")
+local Job = require("../../scripts/domain/job_env_core")
 
 return {
     state = { typed = "", saved_name = "", owner_scope = "" },

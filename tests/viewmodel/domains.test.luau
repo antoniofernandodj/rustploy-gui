@@ -27,9 +27,9 @@ local function tela_domains()
         tela:set(k, v)
     end
     tela:eval([[
-        local State = require("state")
+        local State = require("infra/state")
         -- o refetch do detalhe, depois de salvar, não é assunto desta aba
-        require("handlers/services").fetch_service_detail = function() end
+        require("handlers/services/services").fetch_service_detail = function() end
         State.enviados = {}
         State.recusa = false
         State.api = {
@@ -55,13 +55,13 @@ local function tela_domains()
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_total = #require("state").enviados ]])
+    tela:eval([[ ctx.enviados_total = #require("infra/state").enviados ]])
     return tonumber(tela:get("enviados_total"))
 end
 
 local function ultimo(tela)
     tela:eval(
-        [[ local e = require("state").enviados; ctx.ultimo_spec = e[#e] or "" ]]
+        [[ local e = require("infra/state").enviados; ctx.ultimo_spec = e[#e] or "" ]]
     )
     return tela:get("ultimo_spec")
 end
@@ -97,7 +97,7 @@ end
 
 function test_recusa_do_daemon_mantem_o_que_foi_digitado()
     local tela = tela_domains()
-    tela:eval([[ require("state").recusa = true ]])
+    tela:eval([[ require("infra/state").recusa = true ]])
     local vm = aba(tela)
     vm:set("domain", "b.br")
     vm:call("add_domain")

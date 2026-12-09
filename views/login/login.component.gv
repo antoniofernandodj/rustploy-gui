@@ -135,7 +135,7 @@ component {
         // Versão nova do app desktop: aparece ANTES do login (a consulta é ao
         // GitHub, não ao daemon), para dar para atualizar um app que já não
         // consegue falar com o servidor. A mesma ação da aba Settings →
-        // Atualizações (update_app_apply); ver handlers/settings.luau.
+        // Atualizações (update_app_apply); ver handlers/settings/settings.luau.
         if @update_app_is_available {
           hr
           text(
