@@ -2,6 +2,12 @@
 component {
   viewmodel(src = "connection.vm.luau")
 
+  props {
+    prop(name = spec, default = "{}")
+    prop(name = service_id, default = "")
+    prop(name = api_url, default = "")
+  }
+
   resources {
     // Estado vazio da lista de containers (`fallback` do <foreach>).
     component(name = SemContainers) {
@@ -12,49 +18,49 @@ component {
   column(class = kv-list) {
     row(class = kv-list__row) {
       text(t("connection.container_port"), class = kv-list__key)
-      text("@service_port", class = [kv-list__val, kv-list__val--compact])
+      text("@container_port", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
         class = [btn, btn--ghost, btn--xs],
-        on_click = copy_ctx("service_port")
+        on_click = copy_value(@container_port)
       )
     }
 
     row(class = kv-list__row) {
       text(t("connection.host_port"), class = kv-list__key)
-      text("@service_host_port", class = [kv-list__val, kv-list__val--compact])
+      text("@host_port", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
         class = [btn, btn--ghost, btn--xs],
-        on_click = copy_ctx("service_host_port")
+        on_click = copy_value(@host_port)
       )
     }
 
     row(class = kv-list__row) {
       text(t("connection.domain"), class = kv-list__key)
-      text("@service_domain", class = [kv-list__val, kv-list__val--compact])
+      text("@domain", class = [kv-list__val, kv-list__val--compact])
       text(" ")
 
       button(
         t("common.copy"),
         class = [btn, btn--ghost, btn--xs],
-        on_click = copy_ctx("service_domain")
+        on_click = copy_value(@domain)
       )
     }
 
     row(class = kv-list__row) {
       text(t("common.tls"), class = kv-list__key)
-      text("@service_tls", class = [kv-list__val, kv-list__val--compact])
+      text("@tls", class = [kv-list__val, kv-list__val--compact])
     }
 
     row(class = kv-list__row) {
       text(t("connection.external_url"), class = kv-list__key)
       text(
-        "@service_external_url_short",
+        "@external_url_short",
         class = [kv-list__val, kv-list__val--compact]
       )
       text(" ")
@@ -62,14 +68,14 @@ component {
       button(
         t("common.copy"),
         class = [btn, btn--ghost, btn--xs],
-        on_click = copy_ctx("service_external_url")
+        on_click = copy_value(@external_url)
       )
     }
 
     row(class = kv-list__row) {
       text(t("connection.internal_url"), class = kv-list__key)
       text(
-        "@service_internal_url_short",
+        "@internal_url_short",
         class = [kv-list__val, kv-list__val--compact]
       )
       text(" ")
@@ -77,7 +83,7 @@ component {
       button(
         t("common.copy"),
         class = [btn, btn--ghost, btn--xs],
-        on_click = copy_ctx("service_internal_url")
+        on_click = copy_value(@internal_url)
       )
     }
 
@@ -102,10 +108,10 @@ component {
       }
     }
 
-    row(class = kv-list__row, if = @service_database_kind != "—") {
+    row(class = kv-list__row, if = @database_kind != "—") {
       text(t("connection.type"), class = kv-list__key)
       text(
-        "@service_database_kind",
+        "@database_kind",
         class = [kv-list__val, kv-list__val--compact]
       )
     }
@@ -114,11 +120,11 @@ component {
     hr
 
     text(
-      t("connection.containers", service_containers_count = service_containers_count),
+      t("connection.containers", containers_count = containers_count),
       class = u-label-cap,
     )
 
-    each @service_containers as c (key = id, fallback = SemContainers) {
+    each @containers as c (key = id, fallback = SemContainers) {
       row(class = kv-list__row) {
         rp-badge(color = @c.state_color, label = @c.state)
         text("  ", class = [kv-list__val, kv-list__val--compact])

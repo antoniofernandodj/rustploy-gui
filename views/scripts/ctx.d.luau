@@ -248,7 +248,6 @@ declare ctx: {
     runtime_message: any,
     runtime_tab: any,
     service_can_share: any,
-    service_database_kind: any,
     service_env_secret_options: any,
     service_jobs_linked_count: any,
     service_pending_deploy_visible: any,
@@ -267,4 +266,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 255 chave(s) em 195 vista(s) pelo scanner da árvore.
+-- 254 chave(s) em 195 vista(s) pelo scanner da árvore.

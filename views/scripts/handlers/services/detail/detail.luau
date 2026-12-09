@@ -167,9 +167,6 @@ function M.fetch_service_detail(service_id: string): ()
     elseif spec.domain and spec.domain ~= "" then
         routes = { { domain = spec.domain, tls = spec.tls_enabled == true } }
     end
-    local primary_route = routes[1]
-    local pr_domain = primary_route and primary_route.domain or nil
-    local pr_tls = primary_route and primary_route.tls == true or false
 
     ctx.service_loading = false
     ctx.service_error = ""
@@ -198,83 +195,14 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_project_id = spec.project_id
     ctx.service_status_label = status_label
     ctx.service_status_color = status_color
-    -- Containers reais em execução: o snapshot (State.snap) anexa a lista a
-    -- cada serviço; buscamos pelo id (ServiceGet não carrega essa informação).
-    local service_containers = {}
-    if snap then
-        for _, service in ipairs(snap.services or {}) do
-            if service.service and service.service.id == service_id then
-                service_containers = service.service.containers or {}
-                break
-            end
-        end
-    end
-    ctx.service_containers = format.containers(service_containers)
-    ctx.service_containers_count = #service_containers
     ctx.service_source_kind = source_kind
     ctx.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     ctx.service_port = tostring(spec.port)
-    ctx.service_host_port = spec.host_port and tostring(spec.host_port)
-        or "—"
-    ctx.service_domain = pr_domain or "—"
-    ctx.service_tls = pr_tls and "enabled" or "disabled"
     ctx.service_domains = format.domains_json(spec)
     ctx.service_domains_count = #routes
     ctx.service_tcp_ports = format.tcp_ports_json(spec, ctx.api_url)
     ctx.service_tcp_ports_count = #format.tcp_routes(spec)
-    -- Credenciais para a URL externa: mesma fusão que o daemon faz em
-    -- resolve_env (projeto = base, serviço sobrescreve). Serviços Compose de
-    -- banco têm spec.env_vars vazio — os ${POSTGRES_*} vêm do projeto. Como
-    -- env_plain retorna o primeiro match por chave, o serviço vem primeiro.
-    local merged_env = {}
-    for _, env_var in ipairs(spec.env_vars or {}) do
-        table.insert(merged_env, env_var)
-    end
-    for _, env_var in ipairs(project_env) do
-        table.insert(merged_env, env_var)
-    end
-    -- Valor completo (`*_url`) alimenta o clipboard; `*_url_short` é o que a
-    -- markup exibe, truncado para não empurrar o botão "Copiar" para fora.
-    ctx.service_external_url = format.external_url(
-        pr_domain,
-        pr_tls,
-        spec.host_port,
-        spec.product,
-        ctx.api_url,
-        merged_env
-    )
-    ctx.service_external_url_short =
-        format.ellipsis(ctx.service_external_url, 20)
-    -- Internal URL vem pronta do daemon (`shared::connection`): host real,
-    -- usuário/senha/database. `format.internal_url` fica só de fallback.
-    local service_connection_info_ok, service_connection_info_response =
-        api:rpc { ServiceConnectionInfo = { service_id = service_id } }
-    if
-        service_connection_info_ok
-        and type(service_connection_info_response) == "table"
-        and service_connection_info_response.ConnectionInfo
-    then
-        ctx.service_internal_url =
-            service_connection_info_response.ConnectionInfo.internal_url
-    else
-        local compose_src = spec.source.Compose
-        local compose_host = compose_src
-                and format.compose_host(
-                    compose_src.content,
-                    compose_src.ingress_service
-                )
-            or nil
-        ctx.service_internal_url = format.internal_url(
-            spec.product,
-            format.safe_name(spec.name),
-            spec.port,
-            compose_host
-        )
-    end
-    ctx.service_internal_url_short =
-        format.ellipsis(ctx.service_internal_url, 20)
-    ctx.service_database_kind = spec.product or "—"
     M.load_shared_state(spec, service_id)
     M.load_migration_state(spec, service_id, project_env)
     ctx.service_healthcheck_form =

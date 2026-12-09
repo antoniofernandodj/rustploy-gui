@@ -464,7 +464,12 @@ component {
           session = @service_general_session,
           if = @tab == "general",
         )
-        ServiceConnectionTab(if = @tab == "connection")
+        ServiceConnectionTab(
+          if = @tab == "connection",
+          spec = @service_spec,
+          service_id = @selected_service,
+          api_url = @api_url
+        )
         ServiceEnvironmentTab(if = @tab == "environment")
         ServiceDomainsTab(
           if = @tab == "domains",
