@@ -1,18 +1,74 @@
 --!strict
--- networks.vm.luau — os botões de redes; a lógica está nos handlers.
+-- networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma rede.
 
-local function runtime(): any
-    return require("../../../scripts/handlers/platform/runtime")
+local function api(): any
+    return require("../../../scripts/infra/state").api
+end
+
+local function runtime_api(): any
+    return require("../../../scripts/domain/runtime_api")
+end
+
+local function confirmed(title: string, message: string, label: string): boolean
+    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+end
+
+-- Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s. O Docker recusa o que está em
+-- uso (sem force); o erro volta em runtime_message.
+local function removed(ok: boolean, response: any)
+    if ok then
+        ctx.runtime_message = i18n.tr("removido")
+        require("../../../scripts/handlers/shell/stream").refresh_now()
+    else
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+    end
 end
 
 return {
     state = {},
     commands = {
         runtime_prune_networks = function(_vm)
-            runtime().prune_networks()
+            if
+                not confirmed(
+                    i18n.tr("Limpar redes sem uso?"),
+                    i18n.tr("As redes sem uso serão removidas agora. Essa limpeza não pode ser desfeita."),
+                    i18n.tr("Limpar")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo redes sem uso…")
+            local ok, response = runtime_api().prune_networks(api())
+            if ok and response.PruneResult then
+                ctx.runtime_message = string.format(
+                    i18n.tr("removidos: %d · %s liberados"),
+                    response.PruneResult.count or 0,
+                    require("../../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
+                )
+            elseif ok then
+                ctx.runtime_message = i18n.tr("limpeza concluída")
+            else
+                ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+            end
         end,
-        runtime_remove_network = function(_vm, arg: any)
-            runtime().remove_network(arg)
+        runtime_remove_network = function(_vm, network_id: string)
+            if
+                not confirmed(
+                    i18n.tr("Remover rede?"),
+                    i18n.tr("A rede será removida (docker network rm). Falha se houver container anexado."),
+                    i18n.tr("Remover")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo rede…")
+            removed(runtime_api().remove_network(api(), network_id))
         end,
     },
 }

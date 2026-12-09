@@ -1,21 +1,103 @@
 --!strict
--- containers.vm.luau — os botões de containers; a lógica está nos handlers.
+-- containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container. A conversa com o daemon
+-- está em domain/runtime_api; o resultado aparece em ctx.runtime_message (compartilhado pelas abas do Runtime).
 
-local function runtime(): any
-    return require("../../../scripts/handlers/platform/runtime")
+local function api(): any
+    return require("../../../scripts/infra/state").api
+end
+
+local function runtime_api(): any
+    return require("../../../scripts/domain/runtime_api")
+end
+
+local function confirmed(title: string, message: string, label: string): boolean
+    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+end
+
+-- Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s. O Docker recusa o que está em
+-- uso (sem force); o erro volta em runtime_message.
+local function removed(ok: boolean, response: any)
+    if ok then
+        ctx.runtime_message = i18n.tr("removido")
+        require("../../../scripts/handlers/shell/stream").refresh_now()
+    else
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+    end
+end
+
+local function pruned(ok: boolean, response: any)
+    if ok and response.PruneResult then
+        ctx.runtime_message = string.format(
+            i18n.tr("removidos: %d · %s liberados"),
+            response.PruneResult.count or 0,
+            require("../../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
+        )
+    elseif ok then
+        ctx.runtime_message = i18n.tr("limpeza concluída")
+    else
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+    end
 end
 
 return {
     state = {},
     commands = {
         runtime_prune_containers = function(_vm)
-            runtime().prune_containers()
+            if
+                not confirmed(
+                    i18n.tr("Limpar containers parados?"),
+                    i18n.tr("Todos os containers parados serão removidos (docker container prune). Ação irreversível."),
+                    i18n.tr("Limpar")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo containers parados…")
+            pruned(runtime_api().prune_containers(api()))
         end,
-        runtime_remove_container = function(_vm, arg: any)
-            runtime().remove_container(arg)
+        runtime_remove_container = function(_vm, container_id: string)
+            if
+                not confirmed(
+                    i18n.tr("Remover container?"),
+                    i18n.tr("O container parado será removido (docker rm). Ação irreversível."),
+                    i18n.tr("Remover")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo container…")
+            removed(runtime_api().remove_container(api(), container_id))
         end,
-        runtime_stop_container = function(_vm, arg: any)
-            runtime().stop_container(arg)
+        -- Depois de parar, o botão Remover fica disponível.
+        runtime_stop_container = function(_vm, container_id: string)
+            if
+                not confirmed(
+                    i18n.tr("Parar container?"),
+                    i18n.tr(
+                        "O container será parado (docker stop). Se for de um serviço, ele fica fora do ar até o próximo deploy."
+                    ),
+                    i18n.tr("Parar")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("parando container…")
+            local ok, response = runtime_api().stop_container(api(), container_id)
+            if ok then
+                ctx.runtime_message = i18n.tr("parado")
+                require("../../../scripts/handlers/shell/stream").refresh_now()
+            else
+                ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+            end
         end,
     },
 }

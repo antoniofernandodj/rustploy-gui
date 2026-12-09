@@ -1,15 +1,47 @@
 --!strict
--- images.vm.luau — os botões de imagens; a lógica está nos handlers.
+-- images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 
-local function runtime(): any
-    return require("../../../scripts/handlers/platform/runtime")
+local function api(): any
+    return require("../../../scripts/infra/state").api
+end
+
+local function runtime_api(): any
+    return require("../../../scripts/domain/runtime_api")
+end
+
+local function confirmed(title: string, message: string, label: string): boolean
+    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+end
+
+-- Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s. O Docker recusa o que está em
+-- uso (sem force); o erro volta em runtime_message.
+local function removed(ok: boolean, response: any)
+    if ok then
+        ctx.runtime_message = i18n.tr("removido")
+        require("../../../scripts/handlers/shell/stream").refresh_now()
+    else
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+    end
 end
 
 return {
     state = {},
     commands = {
-        runtime_remove_image = function(_vm, arg: any)
-            runtime().remove_image(arg)
+        runtime_remove_image = function(_vm, image_id: string)
+            if
+                not confirmed(
+                    i18n.tr("Remover imagem?"),
+                    i18n.tr("A imagem será removida (docker rmi). Falha se algum container a referencia."),
+                    i18n.tr("Remover")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo imagem…")
+            removed(runtime_api().remove_image(api(), image_id))
         end,
     },
 }

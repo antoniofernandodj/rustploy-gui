@@ -1,14 +1,53 @@
 --!strict
-local Runtime = require("../../scripts/handlers/platform/runtime")
+-- prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só os dangling/anônimos, ou todos os sem
+-- uso). O resultado aparece em ctx.runtime_message.
 
 return {
     state = { all_unused = false },
     commands = {
         clean = function(vm)
-            if vm.props.kind == "images" then
-                Runtime.prune_images(vm.all_unused == true)
+            local is_images = vm.props.kind == "images"
+            local all = vm.all_unused == true
+            if
+                not confirm {
+                    title = if is_images then i18n.tr("Limpar imagens sem uso?") else i18n.tr("Limpar volumes sem uso?"),
+                    message = if is_images
+                        then i18n.tr("As imagens sem uso serão removidas agora. Essa limpeza não pode ser desfeita.")
+                        else i18n.tr("Os volumes sem uso serão removidos agora. Essa limpeza não pode ser desfeita."),
+                    confirm_label = i18n.tr("Limpar"),
+                    destructive = true,
+                }
+            then
+                return
+            end
+            local api = require("../../scripts/infra/state").api
+            if not api then
+                return
+            end
+            local runtime_api = require("../../scripts/domain/runtime_api")
+            if is_images then
+                ctx.runtime_message = if all
+                    then i18n.tr("removendo TODAS as imagens sem uso…")
+                    else i18n.tr("removendo imagens dangling…")
             else
-                Runtime.prune_volumes(vm.all_unused == true)
+                ctx.runtime_message = i18n.tr("removendo volumes sem uso…")
+            end
+            local ok, response
+            if is_images then
+                ok, response = runtime_api.prune_images(api, all)
+            else
+                ok, response = runtime_api.prune_volumes(api, all)
+            end
+            if ok and response.PruneResult then
+                ctx.runtime_message = string.format(
+                    i18n.tr("removidos: %d · %s liberados"),
+                    response.PruneResult.count or 0,
+                    require("../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
+                )
+            elseif ok then
+                ctx.runtime_message = i18n.tr("limpeza concluída")
+            else
+                ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
             end
         end,
     },

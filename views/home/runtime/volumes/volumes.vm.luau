@@ -1,15 +1,47 @@
 --!strict
--- volumes.vm.luau — os botões de volumes; a lógica está nos handlers.
+-- volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é do prune_bar).
 
-local function runtime(): any
-    return require("../../../scripts/handlers/platform/runtime")
+local function api(): any
+    return require("../../../scripts/infra/state").api
+end
+
+local function runtime_api(): any
+    return require("../../../scripts/domain/runtime_api")
+end
+
+local function confirmed(title: string, message: string, label: string): boolean
+    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+end
+
+-- Remoção individual: refresca na hora para a linha sumir sem esperar o snapshot de 2s. O Docker recusa o que está em
+-- uso (sem force); o erro volta em runtime_message.
+local function removed(ok: boolean, response: any)
+    if ok then
+        ctx.runtime_message = i18n.tr("removido")
+        require("../../../scripts/handlers/shell/stream").refresh_now()
+    else
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+    end
 end
 
 return {
     state = {},
     commands = {
-        runtime_remove_volume = function(_vm, arg: any)
-            runtime().remove_volume(arg)
+        runtime_remove_volume = function(_vm, name: string)
+            if
+                not confirmed(
+                    i18n.tr("Remover volume?"),
+                    i18n.tr("O volume será removido (docker volume rm). Falha se estiver em uso. Ação irreversível."),
+                    i18n.tr("Remover")
+                )
+            then
+                return
+            end
+            if not api() then
+                return
+            end
+            ctx.runtime_message = i18n.tr("removendo volume…")
+            removed(runtime_api().remove_volume(api(), name))
         end,
     },
 }
