@@ -229,7 +229,6 @@ declare ctx: {
     log_window_logs_text: any,
     migration_destinations: any,
     new_job_env_secret_options: any,
-    pre_deploy_available_jobs: any,
     project_env_secret_options: any,
     project_secrets: any,
     project_secrets_count: any,
@@ -249,9 +248,7 @@ declare ctx: {
     runtime_message: any,
     runtime_tab: any,
     service_can_share: any,
-    service_consumer_options: any,
     service_database_kind: any,
-    service_dependency_options: any,
     service_env_secret_options: any,
     service_jobs_linked_count: any,
     service_pending_deploy_visible: any,
@@ -270,4 +267,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 258 chave(s) em 195 vista(s) pelo scanner da árvore.
+-- 255 chave(s) em 195 vista(s) pelo scanner da árvore.

@@ -1260,23 +1260,19 @@ end
 --- aba Advanced: dependências (lista, seletor e botão) e a caixa de religar no
 --- boot
 function test_servico_advanced_dependencias()
-    local Format = require("presentation/format")
+    local State = require("infra/state")
     local tela = servico("advanced")
-    local servicos = {
-        { id = "svc_db", spec = { name = "db" } },
-        { id = "svc_cache", spec = { name = "cache" } },
-        { id = "svc_api", spec = { name = "api" } },
+    -- os candidatos saem do snapshot (o ViewModel da aba os lê de State.last_pairs)
+    State.last_pairs = {
+        { svc = { id = "svc_db", spec = { name = "db", project_id = "p1" } } },
+        { svc = { id = "svc_cache", spec = { name = "cache", project_id = "p1" } } },
+        { svc = { id = "svc_api", spec = { name = "api", project_id = "p1" } } },
     }
-    local spec = { depends_on = { "svc_db" } }
     seta(tela, {
-        service_dependencies = Format.dependency_rows(spec, servicos),
-        service_dependency_options = Format.dependency_options(
-            spec,
-            "svc_api",
-            servicos
-        ),
-        service_dependencies_count = 1,
+        selected_service = "svc_api",
+        service_spec = { project_id = "p1", depends_on = { "svc_db" } },
     })
+    tela:render()
     local textos = tela:texts()
     assert_true(tem_trecho(textos, "db"), "dependência atual ausente")
     assert_true(
@@ -1284,17 +1280,13 @@ function test_servico_advanced_dependencias()
         "botão de adicionar dependência ausente"
     )
     -- sem dependências: o estado vazio aparece
-    seta(tela, {
-        service_dependencies = Format.dependency_rows(
-            { depends_on = {} },
-            servicos
-        ),
-        service_dependencies_count = 0,
-    })
+    seta(tela, { service_spec = { project_id = "p1", depends_on = {} } })
+    tela:render()
     assert_true(
         tem_trecho(tela:texts(), "No dependencies."),
         "estado vazio ausente"
     )
+    State.last_pairs = {}
 end
 
 --- o formatter: o próprio serviço e as dependências já postas não entram como

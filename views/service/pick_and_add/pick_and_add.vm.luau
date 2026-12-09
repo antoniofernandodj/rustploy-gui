@@ -82,9 +82,14 @@ function H.add_picked(kind: string, picked: string): ()
 end
 
 return {
-    state = { picked = "" },
+    -- `options` é `state` porque o select não enxerga lista ligada a uma prop: o `init`
+    -- a copia de `choices`, e roda de novo quando `choices` muda.
+    state = { picked = "", options = "[]" },
     -- a contagem muda quando o item entra: o campo volta ao vazio
-    reset_on = { "service_id", "count" },
+    reset_on = { "service_id", "count", "choices" },
+    init = function(vm)
+        vm.options = vm.props.choices or "[]"
+    end,
     -- um comando por caso: prop literal (`kind = consumer`) não chega em vm.props
     commands = {
         submit_dependency = function(vm)

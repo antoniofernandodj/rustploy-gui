@@ -65,9 +65,34 @@ local function spec_of(vm: any): any
     return raw or {}
 end
 
+-- Os outros serviços do projeto, do snapshot (os candidatos a dependência).
+local function project_services(vm: any): { any }
+    local project_id = spec_of(vm).project_id
+    local services = {}
+    for _, pair in ipairs(State.last_pairs) do
+        if pair.svc and pair.svc.spec and pair.svc.spec.project_id == project_id then
+            table.insert(services, pair.svc)
+        end
+    end
+    return services
+end
+
 return {
     state = {},
     computed = {
+        dependencies = function(vm)
+            return format.dependency_rows(spec_of(vm), project_services(vm))
+        end,
+        dependencies_count = function(vm)
+            return #(spec_of(vm).depends_on or {})
+        end,
+        dependency_options = function(vm)
+            return format.dependency_options(
+                spec_of(vm),
+                tostring(vm.props.service_id or ""),
+                project_services(vm)
+            )
+        end,
         consumers = function(vm)
             local spec = spec_of(vm)
             return format.consumer_rows(

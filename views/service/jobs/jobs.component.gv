@@ -95,6 +95,7 @@ component {
           kind = pre_deploy,
           service_id = @selected_service,
           count = @pre_deploy_checks_count,
+          choices = @pre_deploy_available_jobs,
           :label = t("advanced.add_to_the_queue")
         )
       }

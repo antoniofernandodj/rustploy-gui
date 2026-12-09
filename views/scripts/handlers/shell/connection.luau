@@ -107,9 +107,6 @@ function init(): ()
     ctx.recover_message = ctx.recover_message or ""
     ctx.recover_services = ctx.recover_services or json.array {}
     ctx.recover_services_count = ctx.recover_services_count or 0
-    ctx.service_dependencies = ctx.service_dependencies or "[]"
-    ctx.service_dependency_options = ctx.service_dependency_options or "[]"
-    ctx.service_dependencies_count = ctx.service_dependencies_count or 0
     ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()

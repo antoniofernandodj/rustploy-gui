@@ -4,6 +4,7 @@ component {
     prop(name = kind, type = string)
     prop(name = service_id, type = string)
     prop(name = count)
+    prop(name = choices, default = "[]")
     prop(name = label, type = string)
   }
 
@@ -14,7 +15,7 @@ component {
       select(
         if = @kind == "dependency",
         class = form-select,
-        ::options = @service_dependency_options,
+        ::options = @options,
         ::value = @picked,
         :placeholder = t("advanced.choose_service"),
         label_field = name,
@@ -23,7 +24,7 @@ component {
       select(
         if = @kind == "consumer",
         class = form-select,
-        ::options = @service_consumer_options,
+        ::options = @options,
         ::value = @picked,
         :placeholder = t("advanced.choose_service"),
         label_field = name,
@@ -32,7 +33,7 @@ component {
       select(
         if = @kind == "pre_deploy",
         class = form-select,
-        ::options = @pre_deploy_available_jobs,
+        ::options = @options,
         ::value = @picked,
         :placeholder = t("advanced.choose_job"),
         label_field = name,

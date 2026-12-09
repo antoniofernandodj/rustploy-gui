@@ -416,18 +416,6 @@ function M.fetch_service_detail(service_id: string): ()
         format.pre_deploy_available(spec, project_jobs)
     ServiceJobs.update()
 
-    -- Dependências e religamento no boot (aba Advanced). Os candidatos são os
-    -- outros serviços do projeto.
-    local project_service_list_ok, project_service_list_response =
-        api:rpc { ServiceList = { project_id = spec.project_id } }
-    local project_services = project_service_list_ok
-            and project_service_list_response.Services
-        or nil
-    ctx.service_dependencies = format.dependency_rows(spec, project_services)
-    ctx.service_dependency_options =
-        format.dependency_options(spec, service_id, project_services)
-    ctx.service_dependencies_count = #(spec.depends_on or {})
-
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
     -- os candidatos vêm de todos os projetos (snapshot), não só deste.
     M.refresh_links(spec, service_id)
