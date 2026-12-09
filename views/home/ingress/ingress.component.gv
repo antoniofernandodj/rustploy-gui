@@ -124,7 +124,7 @@ component {
       direction = vertical,
       class = route-editor__scroll,
     ) {
-      RouteEditor(session = @route_editor_session)
+      RouteEditor(session = @editor_session)
     }
   }
 

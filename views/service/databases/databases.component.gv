@@ -71,7 +71,7 @@ component {
       // ── Edição (as duas pontas) ────────────────────────────────────────
       EditSharedDatabaseForm(
         if = @shared_database_edit_id != "",
-        session = @shared_database_edit_session,
+        session = @edit_session,
         saved_env = @shared_database_edit_env,
         saved_limit = @shared_database_edit_limit,
         saved_timeout = @shared_database_edit_timeout

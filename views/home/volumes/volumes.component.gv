@@ -36,7 +36,7 @@ component {
       )
     }
 
-    AdoptVolumeForm(if = @volumes_adopt_open, session = @volumes_adopt_session)
+    AdoptVolumeForm(if = @volumes_adopt_open, session = @adopt_session)
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = custom-routes) {

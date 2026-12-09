@@ -20,9 +20,7 @@ local function load_routes()
     end
 end
 
-local editor_session = 0
-
-local function open_editor(route: any?)
+local function open_editor(vm: any, route: any?)
     local snap = state().snap
     ctx.route_project_options = json.array(store().project_options(snap))
     ctx.route_editor_error = ""
@@ -31,8 +29,7 @@ local function open_editor(route: any?)
     ctx.route_service_options = json.array(store().service_options(snap, form.owner_project or ""))
     store().publish_rules(ctx)
     ctx.route_editor_seed = json.encode(form)
-    editor_session += 1
-    ctx.route_editor_session = editor_session
+    vm.editor_session += 1
     ctx.route_editor_open = true
 end
 
@@ -43,18 +40,18 @@ function H.ingress_tab(tab_name: string): ()
 end
 
 return {
-    state = {},
+    state = { editor_session = 0 },
     commands = {
         ingress_tab = function(_vm, arg: any)
             H.ingress_tab(arg)
         end,
-        route_new = function(_vm)
-            open_editor(nil)
+        route_new = function(vm)
+            open_editor(vm, nil)
         end,
-        route_edit = function(_vm, route_id: string)
+        route_edit = function(vm, route_id: string)
             local route = store().route(route_id)
             if route then
-                open_editor(route)
+                open_editor(vm, route)
             end
         end,
         route_delete = function(_vm, route_id: string)

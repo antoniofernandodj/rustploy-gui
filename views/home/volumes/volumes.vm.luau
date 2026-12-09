@@ -35,24 +35,24 @@ function H.volumes_refresh(): ()
     Mod.load()
 end
 
-function H.volumes_adopt(volume_name: string): ()
+function H.volumes_adopt(vm: any, volume_name: string): ()
     ctx.volumes_adopt_open = true
     ctx.volumes_adopt_name = volume_name
     ctx.volumes_adopt_title =
         string.format(i18n.tr("Adotar %s num serviço"), volume_name)
     ctx.volumes_adopt_service_options =
         json.array(H.application_service_options())
-    ctx.volumes_adopt_session = (tonumber(ctx.volumes_adopt_session) or 0) + 1
+    vm.adopt_session += 1
 end
 
 return {
-    state = {},
+    state = { adopt_session = 0 },
     commands = {
         volumes_refresh = function(_vm)
             H.volumes_refresh()
         end,
-        volumes_adopt = function(_vm, arg: any)
-            H.volumes_adopt(arg)
+        volumes_adopt = function(vm, arg: any)
+            H.volumes_adopt(vm, arg)
         end,
         volumes_remove = function(_vm, arg: any)
             volumes().volumes_remove(arg)

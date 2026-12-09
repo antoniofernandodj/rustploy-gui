@@ -25,16 +25,14 @@ function H.shared_database_row(shared_database_id: string): any
 end
 
 -- Abre o formulário de edição com os valores atuais (nas duas pontas).
-function H.shared_database_edit(shared_database_id: string): ()
+function H.shared_database_edit(vm: any, shared_database_id: string): ()
     local row = H.shared_database_row(shared_database_id)
     if not row then
         return
     end
     Mod.shared_database_edit_reset()
     ctx.shared_database_edit_id = row.id
-    ctx.shared_database_edit_session = (
-        tonumber(ctx.shared_database_edit_session) or 0
-    ) + 1
+    vm.edit_session += 1
     ctx.shared_database_edit_name = row.name
     ctx.shared_database_edit_env = row.env_var or ""
     ctx.shared_database_edit_limit = row.limit or ""
@@ -78,13 +76,13 @@ function H.shared_database_delete(shared_database_id: string): ()
 end
 
 return {
-    state = {},
+    state = { edit_session = 0 },
     commands = {
         copy_ctx = function(_vm, arg: any)
             copy().copy_ctx(arg)
         end,
-        shared_database_edit = function(_vm, arg: any)
-            H.shared_database_edit(arg)
+        shared_database_edit = function(vm, arg: any)
+            H.shared_database_edit(vm, arg)
         end,
         shared_database_show = function(_vm, arg: any)
             H.shared_database_show(arg)
