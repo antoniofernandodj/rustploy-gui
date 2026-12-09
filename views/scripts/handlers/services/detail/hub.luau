@@ -11,7 +11,6 @@
 export type ServicesModule = {
     fetch_service_detail: (service_id: string) -> (),
     data_reset: () -> (),
-    reset_log_executions: () -> (),
     [string]: any,
 }
 

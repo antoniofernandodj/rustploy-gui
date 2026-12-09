@@ -1611,18 +1611,17 @@ local ACOES_ICONE = { "■" }
 function test_servico_aba_logs_lista_execucoes_anteriores()
     local SD = require("presentation/service_detail")
     local tela = servico("logs")
+    tela:render()
+    local logs = tela:vm("ServiceLogsTab")
     -- sem execuções passadas: só o botão dos "Logs de execução"
-    seta(
-        tela,
-        { log_executions_visible = false, log_executions = json.array({}) }
-    )
+    seta(logs, { executions_visible = false, executions = json.array({}) })
     assert_has_button(tela, "Execution logs")
     assert_no_button(tela, "View logs")
-    seta(tela, {
-        log_executions_visible = true,
-        log_selected_none = true,
-        log_selected_label = "Clear selected (0)",
-        log_executions = json.array(SD.log_execution_rows({
+    seta(logs, {
+        executions_visible = true,
+        selected_none = true,
+        selected_label = "Clear selected (0)",
+        executions = json.array(SD.log_execution_rows({
             {
                 container_ids = { "old000000002" },
                 deployment_id = "dep_2",
@@ -1645,9 +1644,9 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     local travado = tela:find_all({ text = "Clear selected (0)" })
     assert_eq(#travado, 1)
     assert_eq(travado[1].attrs.disabled, true)
-    seta(tela, {
-        log_selected_none = false,
-        log_selected_label = "Clear selected (1)",
+    seta(logs, {
+        selected_none = false,
+        selected_label = "Clear selected (1)",
     })
     local livre = tela:find_all({ text = "Clear selected (1)" })
     assert_eq(#livre, 1)

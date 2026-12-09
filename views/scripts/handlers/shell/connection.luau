@@ -129,14 +129,6 @@ function init(): ()
     if ctx.service_form_accept_links == nil then
         ctx.service_form_accept_links = true
     end
-    -- Aba Logs: lista "Execuções anteriores" (handlers/services/services.luau).
-    ctx.log_executions = ctx.log_executions or "[]"
-    ctx.log_executions_visible = ctx.log_executions_visible or false
-    if ctx.log_selected_none == nil then
-        ctx.log_selected_none = true
-    end
-    ctx.log_selected_count = ctx.log_selected_count or 0
-    ctx.log_selected_label = ctx.log_selected_label or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
     ctx.warm_targets = ctx.warm_targets or "[]"

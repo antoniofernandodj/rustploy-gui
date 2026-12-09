@@ -17,7 +17,6 @@ require("detail/mounted_volumes")
 require("detail/releases")
 require("detail/webhook")
 require("detail/lifecycle")
-require("detail/execution_logs")
 require("detail/copy")
 
 return require("detail/hub")

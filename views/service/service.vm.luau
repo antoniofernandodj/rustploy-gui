@@ -11,9 +11,7 @@ local function bundle(): any
     return require("../scripts/handlers/services/bundle")
 end
 
-local function execution_logs(): any
-    return require("../scripts/handlers/services/detail/execution_logs")
-end
+local ExecutionLogs = require("../scripts/handlers/services/detail/execution_logs")
 
 local function nav(): any
     return require("../scripts/handlers/shell/nav")
@@ -113,8 +111,13 @@ return {
         open_export_window = function(_vm)
             bundle().open_export_window()
         end,
-        open_logs_window = function(_vm)
-            execution_logs().open_logs_window()
+        open_logs_window = function(vm)
+            ExecutionLogs.open_live({
+                service_id = tostring(vm.ctx.selected_service or ""),
+                service_name = tostring(vm.ctx.service_name or ""),
+                api_url = tostring(vm.ctx.api_url or ""),
+                api_token = tostring(vm.ctx.api_token or ""),
+            })
         end,
         service_deploy = function(_vm)
             H.service_deploy()

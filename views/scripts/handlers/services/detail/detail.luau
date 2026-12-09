@@ -30,9 +30,6 @@ function M.open_service(service_id: string, tab_name: string?): ()
     ctx.selected_service = service_id
     ctx.view = "service"
     ctx.tab = tab_name or "general"
-    -- A lista de execuções é do serviço anterior: limpa até a aba Logs
-    -- recarregar.
-    M.reset_log_executions()
     ctx.service_error = ""
     ctx.deployment_selected = ""
     ctx.service_action_message = ""

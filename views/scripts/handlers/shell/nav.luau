@@ -47,10 +47,7 @@ end
 -- Abas do service detail e do healthcheck kind.
 function tab(tab_name: string): ()
     ctx.tab = tab_name
-    -- A lista "Execuções anteriores" da aba Logs nasce quando a aba abre.
-    if tab_name == "logs" then
-        Services.load_log_executions()
-    elseif tab_name == "dados" then
+    if tab_name == "dados" then
         Services.data_load()
     end
 end

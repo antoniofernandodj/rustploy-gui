@@ -67,7 +67,6 @@ declare ctx: {
     job_env_text_open: boolean,
     job_name_readonly: boolean,
     job_section: string,
-    log_selected_none: boolean,
     log_window_has_more: boolean,
     log_window_more_before: string,
     log_window_past: boolean,
@@ -169,6 +168,8 @@ declare ctx: {
     warm_targets_empty: boolean,
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
+    api_token: string,
+    api_url: string,
     can_delete: boolean,
     default_database: string,
     default_db_name: string,
@@ -202,6 +203,7 @@ declare ctx: {
     saved_weekday: string,
     scope: string,
     service_id: string,
+    service_name: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     custom_routes_count: any,
     deploy_engine_active: any,
@@ -225,7 +227,6 @@ declare ctx: {
     infra_project_options: any,
     job_env_secret_options: any,
     job_runs: any,
-    log_executions_visible: any,
     log_window_logs_text: any,
     migration_destinations: any,
     new_job_env_secret_options: any,
@@ -271,4 +272,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 259 chave(s) em 194 vista(s) pelo scanner da árvore.
+-- 260 chave(s) em 196 vista(s) pelo scanner da árvore.
