@@ -31,6 +31,5 @@ require("handlers/settings/recovery_key")
 require("handlers/platform/registry")
 require("handlers/jobs/jobs")
 require("handlers/jobs/job_screen")
-require("handlers/platform/deploy_queue")
 require("handlers/services/bundle")
 
