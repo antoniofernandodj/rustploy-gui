@@ -9,7 +9,6 @@
 -- nunca ficam em outro lugar do `ctx`.
 
 local State = require("../../infra/state")
-local Helpers = require("../../support/helpers")
 local RecoveryKit = require("../../domain/recovery_kit")
 
 local M = {}
@@ -54,7 +53,7 @@ function M.service_row(service: any): { [string]: string }
     }
 end
 
-local function apply(info: any): ()
+function M.apply(info: any): ()
     ctx.recover_phase = tostring(info.phase or "idle")
     ctx.recover_projects = info.projects or 0
     ctx.recover_destination_error = info.destination_error or ""
@@ -79,7 +78,7 @@ function M.load(): ()
     end
     local ok, response = api:rpc_checked("ServerRecoverStatus")
     if ok and type(response) == "table" and response.ServerRecover ~= nil then
-        apply(response.ServerRecover)
+        M.apply(response.ServerRecover)
     end
     if ctx.recover_phase == "running" and ctx.settings_tab == "recover" then
         poll_timer = after(POLL_MS, function(): ()
@@ -103,129 +102,6 @@ function M.announce_kit(kit: RecoveryKit.Kit): ()
         origin,
         string.sub(kit.created_at, 1, 10)
     )
-end
-
---- "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave
---- e preenche repositório, branch, token e chave.
-function M.load_kit(): RecoveryKit.Kit?
-    local path = open_file {
-        title = i18n.tr("Arquivo de recuperação"),
-        filters = {
-            {
-                name = i18n.tr("Arquivo de recuperação"),
-                extensions = { "rpkit" },
-            },
-        },
-    }
-    if not path then
-        return nil
-    end
-    local bytes, read_error = read_file(path)
-    if bytes == nil then
-        ctx.recover_message = i18n.tr("erro ao ler o arquivo: ")
-            .. tostring(read_error)
-        toast { message = ctx.recover_message, kind = "error" }
-        return nil
-    end
-    local kit, decode_error = RecoveryKit.decode(bytes)
-    if kit == nil then
-        ctx.recover_message = tostring(decode_error)
-        toast { message = ctx.recover_message, kind = "error" }
-        return nil
-    end
-    M.announce_kit(kit)
-    toast { message = ctx.recover_message, kind = "success" }
-    return kit
-end
-
---- Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
---- Não toca em dado.
-function M.start(form: any): boolean
-    local api = State.api
-    if not api then
-        return false
-    end
-    local branch = Helpers.trim(form.branch)
-    local ok, response = api:rpc_checked {
-        ServerRecoverStart = {
-            remote = Helpers.trim(form.remote),
-            token = Helpers.trim(form.token),
-            branch = if branch ~= "" then branch else nil,
-            recovery_key = Helpers.trim(form.key),
-        },
-    }
-    if ok and type(response) == "table" and response.ServerRecover ~= nil then
-        apply(response.ServerRecover)
-        toast {
-            message = tostring(
-                i18n.tr("infraestrutura restaurada; confira o resumo")
-            ),
-            kind = "success",
-        }
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-    return true
-end
-
---- Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em
---- segundo plano).
-function M.recover_run(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Restaurar os dados e subir?"),
-        message = i18n.tr(
-            "Cada serviço tem os dados restaurados do S3 (volumes antes de "
-                .. "subir, bancos depois) e sobe na ordem das dependências."
-        ),
-        confirm_label = i18n.tr("Restaurar"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    local ok, response = api:rpc_checked("ServerRecoverRun")
-    if ok then
-        toast {
-            message = tostring(i18n.tr("recuperação iniciada")),
-            kind = "success",
-        }
-        M.load()
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-end
-
-function M.recover_cancel(): ()
-    if
-        not confirm {
-            title = i18n.tr("Cancelar a recuperação?"),
-            message = i18n.tr(
-                "A recuperação do servidor será interrompida e os passos que ainda não rodaram não serão feitos."
-            ),
-            confirm_label = i18n.tr("Cancelar recuperação"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    local api = State.api
-    if not api then
-        return
-    end
-    local ok, response = api:rpc_checked("ServerRecoverCancel")
-    if ok and type(response) == "table" and response.ServerRecover ~= nil then
-        apply(response.ServerRecover)
-        toast {
-            message = tostring(i18n.tr("recuperação cancelada")),
-            kind = "success",
-        }
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
 end
 
 return M
