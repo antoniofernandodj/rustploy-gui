@@ -1,22 +1,6 @@
 // Busca do catálogo de templates.
 component {
-  viewmodel {
-    --!strict
-    local Wizard = require("../../scripts/handlers/wizard")
-
-    return {
-      state = { term = "" },
-      init = function(vm)
-        vm.term = Wizard.search_term()
-      end,
-      commands = {
-        type_term = function(vm, value: string)
-          vm.term = value
-          Wizard.search(value)
-        end,
-      },
-    }
-  }
+  viewmodel(src = "template_search.vm.luau")
 
   input(
     :placeholder = t("new_service.search_templates"),

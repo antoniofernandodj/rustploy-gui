@@ -3,8 +3,16 @@
 // wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
 component {
   resources {
-    link(rel = import, href = "../../components/infra_move_picker/infra_move_picker.component.gv", as = InfraMovePicker)
-    link(rel = import, href = "../../components/service_card/service_card.component.gv", as = ServiceCard)
+    link(
+      rel = import,
+      href = "../../components/infra_move_picker/infra_move_picker.component.gv",
+      as = InfraMovePicker
+    )
+    link(
+      rel = import,
+      href = "../../components/service_card/service_card.component.gv",
+      as = ServiceCard
+    )
   }
 
   column(width = fill, height = fill, spacing = 12) {
@@ -19,8 +27,16 @@ component {
     row(class = env__toolbar) {
         InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
       column(class = u-fill)
-      button(t("volumes.refresh"), class = [btn, btn--ghost, btn--sm], on_click = infra_refresh())
-      button(t("infra.new"), class = [btn, btn--primary, btn--sm], on_click = open_infra_wizard_window())
+      button(
+        t("volumes.refresh"),
+        class = [btn, btn--ghost, btn--sm],
+        on_click = infra_refresh()
+      )
+      button(
+        t("infra.new"),
+        class = [btn, btn--primary, btn--sm],
+        on_click = open_infra_wizard_window()
+      )
     }
 
     column(if = @infra_plan_open, class = route-editor) {
@@ -31,7 +47,11 @@ component {
       text("@infra_plan_blockers", if = @infra_plan_blockers != "", class = u-warn)
       row(class = route-editor__row) {
         column(class = u-fill)
-        button(t("common.cancel"), class = [btn, btn--ghost, btn--sm], on_click = infra_plan_cancel())
+        button(
+          t("common.cancel"),
+          class = [btn, btn--ghost, btn--sm],
+          on_click = infra_plan_cancel()
+        )
         button(
           t("infra.move"),
           if = @infra_plan_blockers == "",

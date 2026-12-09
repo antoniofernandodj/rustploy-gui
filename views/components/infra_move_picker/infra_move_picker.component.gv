@@ -1,20 +1,6 @@
 // "Mover um serviço para a Infra". `session` sobe a cada carga da tela.
 component {
-  viewmodel {
-    --!strict
-    local Infra = require("../../scripts/handlers/infra")
-
-    return {
-      state = { choice = "" },
-      reset_on = { "session" },
-      commands = {
-        pick = function(vm, service_id: any)
-          vm.choice = tostring(service_id or "")
-          Infra.plan(vm.choice)
-        end,
-      },
-    }
-  }
+  viewmodel(src = "infra_move_picker.vm.luau")
 
   props {
     prop(name = session, default = "")

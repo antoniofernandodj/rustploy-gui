@@ -2,7 +2,7 @@
 -- Retenção de tags do registry (views/home/docker/retention_form/retention_form.component.gv).
 
 local function form(props)
-    return viewmodel_test("views/home/docker/retention_form/retention_form.component.gv", props)
+    return viewmodel_test("views/home/docker/retention_form/retention_form.vm.luau", props)
 end
 
 function test_o_formulario_parte_do_salvo()

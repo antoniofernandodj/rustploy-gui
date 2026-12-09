@@ -12,9 +12,21 @@ local function settings(): any
 end
 
 local FIELDS = {
-    "enabled", "kind", "hours", "time", "weekday", "containers", "images",
-    "images_all", "images_older_than_hours", "volumes", "volumes_all",
-    "networks", "build_cache", "build_cache_older_than_hours", "warm_after",
+    "enabled",
+    "kind",
+    "hours",
+    "time",
+    "weekday",
+    "containers",
+    "images",
+    "images_all",
+    "images_older_than_hours",
+    "volumes",
+    "volumes_all",
+    "networks",
+    "build_cache",
+    "build_cache_older_than_hours",
+    "warm_after",
 }
 
 local function saved(vm: any): any

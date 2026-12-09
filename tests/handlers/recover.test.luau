@@ -22,7 +22,7 @@ end
 
 --- sem envio (sem sessão), a chave e o token ficam no campo
 function test_recover__sem_envio_a_chave_fica()
-    local vm = viewmodel_test("views/home/settings/recover_form/recover_form.component.gv", {})
+    local vm = viewmodel_test("views/home/settings/recover_form/recover_form.vm.luau", {})
     vm:set("key", "AGE-SECRET-KEY-1ABC")
     vm:set("token", "tok")
     vm:call("start")

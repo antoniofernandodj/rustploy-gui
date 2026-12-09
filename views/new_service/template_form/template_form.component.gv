@@ -1,23 +1,7 @@
 // Configuração de um template: o nome é do ViewModel; cada variável tem o
 // ViewModel dela. `session` sobe a cada template escolhido.
 component {
-  viewmodel {
-    --!strict
-    local Wizard = require("../../scripts/handlers/wizard")
-
-    return {
-      state = { template_title = "" },
-      reset_on = { "session" },
-      init = function(vm)
-        vm.template_title = ctx.new_service_name or ""
-      end,
-      commands = {
-        submit = function(vm)
-          Wizard.create({ name = vm.template_title })
-        end,
-      },
-    }
-  }
+  viewmodel(src = "template_form.vm.luau")
 
   resources {
     link(rel = import, href = "../template_var/template_var.component.gv", as = TemplateVar)

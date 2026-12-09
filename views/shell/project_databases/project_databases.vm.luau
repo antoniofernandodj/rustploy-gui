@@ -88,10 +88,7 @@ return {
             if not row then
                 return
             end
-            vm:reset(
-                "edit_overwrite",
-                "edit_skip_env"
-            )
+            vm:reset("edit_overwrite", "edit_skip_env")
             vm.edit_id = row.id
             vm.edit_name = row.name
             vm.edit_env = row.env_var or ""
@@ -138,9 +135,15 @@ return {
         end,
 
         use = function(vm)
-            if not api() or vm.name:gsub("%s", "") == "" or vm.server == "" then
+            if
+                not api()
+                or vm.name:gsub("%s", "") == ""
+                or vm.server == ""
+            then
                 toast {
-                    message = i18n.tr("Escolha o servidor e o nome do database"),
+                    message = i18n.tr(
+                        "Escolha o servidor e o nome do database"
+                    ),
                     kind = "warning",
                 }
                 return

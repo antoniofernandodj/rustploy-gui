@@ -30,9 +30,18 @@ local function changes(vm: any): (string?, any?)
 end
 
 -- Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
-local function write(scope: string, key: string, rename_to: string?, new_value: any?): boolean
+local function write(
+    scope: string,
+    key: string,
+    rename_to: string?,
+    new_value: any?
+): boolean
     if scope == "job" then
-        return require("../../scripts/job_env_core").row_apply(key, rename_to, new_value)
+        return require("../../scripts/job_env_core").row_apply(
+            key,
+            rename_to,
+            new_value
+        )
     end
     return require("../../scripts/handlers/env_row_save").row_apply(
         scope,

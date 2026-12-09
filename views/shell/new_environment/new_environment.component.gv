@@ -1,18 +1,6 @@
 // O nome do ambiente novo e o botão de criar.
 component {
-  viewmodel {
-    --!strict
-    return {
-        state = { name = "" },
-        commands = {
-            create = function(vm)
-                if require("../../scripts/handlers/environments").create(vm.name) then
-                    vm:reset("name")
-                end
-            end,
-        },
-    }
-  }
+  viewmodel(src = "new_environment.vm.luau")
 
   row(class = env__add) {
     input(

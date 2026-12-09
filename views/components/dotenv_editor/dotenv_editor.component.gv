@@ -1,27 +1,7 @@
 // O editor .env em texto (projeto, serviço e job). `server` é o texto
 // publicado; `revision` sobe a cada abertura do editor.
 component {
-  viewmodel {
-    --!strict
-    local Dotenv = require("../../scripts/dotenv_actions")
-
-    return {
-      state = { typed = "" },
-      reset_on = { "owner", "server", "revision" },
-      init = function(vm)
-        vm.typed = vm.props.server
-      end,
-      commands = {
-        save = function(vm)
-          Dotenv.import(vm.props.scope, vm.typed)
-        end,
-        cancel = function(vm)
-          vm.typed = vm.props.server
-          Dotenv.cancel(vm.props.scope)
-        end,
-      },
-    }
-  }
+  viewmodel(src = "dotenv_editor.vm.luau")
 
   props {
     prop(name = scope, default = "")

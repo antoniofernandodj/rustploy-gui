@@ -1,24 +1,6 @@
 // A URL do webhook num campo só de leitura, com o Copiar colado.
 component {
-  viewmodel {
-    --!strict
-    return {
-      state = { shown = "" },
-      reset_on = { "url" },
-      init = function(vm)
-        vm.shown = vm.props.url
-      end,
-      commands = {
-        copy_url = function(vm)
-          copy(vm.shown)
-          toast {
-            message = i18n.tr("Copiado para a área de transferência"),
-            kind = "success",
-          }
-        end,
-      },
-    }
-  }
+  viewmodel(src = "webhook_url.vm.luau")
 
   props {
     prop(name = url, default = "")
