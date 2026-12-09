@@ -14,10 +14,14 @@ end
 --- sem sessão, fazer backup, restaurar e apagar não fazem nada (nem toast)
 function test_service_backup__sem_conexao_e_inerte()
     local tela = nova({ selected_service = "svc_1" })
-    tela:eval([[ require("handlers/services/service_backup").service_backup_now() ]])
-    tela:eval([[ require("handlers/services/service_backup").service_backup_refresh() ]])
-    tela:eval([[ require("handlers/services/service_backup").service_backup_restore("k") ]])
-    tela:eval([[ require("handlers/services/service_backup").service_backup_delete("k") ]])
+    tela:set("screen", "shell")
+    tela:set("view", "service")
+    tela:set("tab", "dados")
+    local aba = tela:vm("ServiceDadosTab")
+    aba:call("service_backup_now")
+    aba:call("service_backup_refresh")
+    aba:call("service_backup_restore", "k")
+    aba:call("service_backup_delete", "k")
     assert_eq(#tela:toasts(), 0)
 end
 

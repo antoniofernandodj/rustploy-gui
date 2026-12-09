@@ -161,4 +161,33 @@ function M.load(fill: boolean?): ()
     end
 end
 
+--- O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do
+--- formulário. Pura. `enabled` chega bool (flag tipada no `ctx`) ou texto
+--- (formulário antigo) — o `is_true` cobre os dois.
+function M.policy_from_values(form: { [string]: any }): any
+    local recurrence: any
+    if form.kind == "interval" then
+        recurrence = { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
+    else
+        local hour, minute = format.hour_minute_split(form.time)
+        if form.kind == "weekly" then
+            recurrence = {
+                Weekly = {
+                    weekday = tonumber(form.weekday) or 0,
+                    hour = hour,
+                    minute = minute,
+                },
+            }
+        else
+            recurrence = { Daily = { hour = hour, minute = minute } }
+        end
+    end
+    return {
+        enabled = Helpers.is_true(form.enabled),
+        recurrence = recurrence,
+        keep = math.max(1, tonumber(form.keep) or 7),
+        stop = not Helpers.is_false(form.stop),
+    }
+end
+
 return M
