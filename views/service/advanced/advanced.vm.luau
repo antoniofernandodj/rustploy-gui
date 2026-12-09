@@ -56,6 +56,7 @@ end
 
 local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
+local ServiceRuntime = require("../../scripts/domain/service_runtime")
 
 local function spec_of(vm: any): any
     local raw = vm.props.spec
@@ -80,6 +81,15 @@ end
 return {
     state = {},
     computed = {
+        runtime_form = function(vm)
+            return json.encode(ServiceRuntime.form(spec_of(vm)))
+        end,
+        run_args = function(vm)
+            local run_args = spec_of(vm).run_args
+            return if run_args and #run_args > 0
+                then table.concat(run_args, " ")
+                else "—"
+        end,
         dependencies = function(vm)
             return format.dependency_rows(spec_of(vm), project_services(vm))
         end,

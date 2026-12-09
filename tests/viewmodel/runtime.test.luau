@@ -13,10 +13,10 @@ local function tela_runtime()
             tab = "advanced",
             selected_service = "svc_1",
             service_source_kind = "Registry",
-            service_runtime_form = json.encode({
-                replicas = "2", run_command = "serve", autostart = false,
+            service_spec = {
+                replicas = 2, run_command = "serve", autostart = false,
                 registry_auto_deploy = true,
-            }),
+            },
         }
     do
         tela:set(k, v)

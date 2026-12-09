@@ -14,7 +14,6 @@ local EnvRows = require("../../projects/env_rows")
 local ServiceDescription = require("../service_description")
 local ServiceJobs = require("../service_jobs")
 local Healthcheck = require("../../../domain/healthcheck")
-local ServiceRuntime = require("../../../domain/service_runtime")
 local pre_deploy_checks_ids = Common.pre_deploy_checks_ids
 local repo_full_name = Common.repo_full_name
 local split_registry_image = Common.split_registry_image
@@ -207,9 +206,6 @@ function M.fetch_service_detail(service_id: string): ()
     M.load_migration_state(spec, service_id, project_env)
     ctx.service_healthcheck_form =
         json.encode(Healthcheck.form(spec.healthcheck))
-    ctx.service_run_args = (spec.run_args and #spec.run_args > 0)
-            and table.concat(spec.run_args, " ")
-        or "—"
     -- Via EnvRows: a lista ganha os campos editáveis de cada linha sem apagar
     -- um rascunho.
     EnvRows.publish(
@@ -296,7 +292,6 @@ function M.fetch_service_detail(service_id: string): ()
         or ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
-    ctx.service_runtime_form = json.encode(ServiceRuntime.form(spec))
     -- Semente do formulário da aba General (reset_on do ViewModel).
     local current_image = spec.source.Registry and spec.source.Registry.image
         or ""

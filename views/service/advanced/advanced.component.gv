@@ -35,9 +35,9 @@ component {
     column(class = service__main) {
       AdvancedRuntimeForm(
         service_id = @selected_service,
-        saved = @service_runtime_form,
+        saved = @runtime_form,
         source_kind = @service_source_kind,
-        run_args = @service_run_args,
+        run_args = @run_args,
         warm_present = @service_warm_choice_present,
         warm_checked = @service_warm_after_cleanup,
         warm_locked = @service_warm_choice_locked,
