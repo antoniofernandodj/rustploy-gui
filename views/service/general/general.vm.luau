@@ -1,10 +1,6 @@
 --!strict
 local H = {}
 
-local function volumes(): any
-    return require("../../scripts/handlers/services/volumes")
-end
-
 local function nav(): any
     return require("../../scripts/handlers/shell/nav")
 end
@@ -233,6 +229,49 @@ function H.save_compose(loaded_id: string, content: string): ()
     end)
 end
 
+local VolumesMod = require("../../scripts/handlers/services/volumes")
+
+function H.compose_volume_pick(): ()
+    VolumesMod.load()
+    ctx.compose_volume_options = json.array(VolumesMod.unused_options())
+    ctx.compose_volume_open = true
+end
+
+function H.compose_volume_cancel(): ()
+    ctx.compose_volume_open = false
+end
+
+-- Devolve o YAML com o volume declarado, ou nil se nada mudou.
+function H.insert_into_compose(content: string, choice: string): string?
+    local inserted: string? = nil
+    local api = State.api
+    if not api or choice == "" then
+        return nil
+    end
+    local insert_ok, insert_response = api:rpc_checked {
+        ComposeInsertExternalVolume = {
+            content = content,
+            volume_name = choice,
+        },
+    }
+    if insert_ok and insert_response.ComposeWithVolume then
+        inserted = insert_response.ComposeWithVolume.content
+        ctx.compose_volume_open = false
+        toast {
+            message = string.format(
+                i18n.tr(
+                    "Volume declarado. Monte num serviço com `- %s:/caminho` e salve."
+                ),
+                insert_response.ComposeWithVolume.key
+            ),
+            kind = "success",
+        }
+    else
+        toast { message = tostring(insert_response), kind = "error" }
+    end
+    return inserted
+end
+
 return {
     state = {
         loaded_id = "",
@@ -285,10 +324,10 @@ return {
             nav().select_provider_tab(arg)
         end,
         compose_volume_pick = function(_vm)
-            volumes().compose_volume_pick()
+            H.compose_volume_pick()
         end,
         compose_volume_cancel = function(_vm)
-            volumes().compose_volume_cancel()
+            H.compose_volume_cancel()
         end,
         archive_upload_cancel = function(_vm)
             H.archive_upload_cancel()
@@ -304,7 +343,7 @@ return {
         end,
         insert_volume = function(vm)
             local changed =
-                require("../../scripts/handlers/services/volumes").insert_into_compose(
+                H.insert_into_compose(
                     vm.compose_text,
                     vm.volume_choice
                 )

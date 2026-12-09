@@ -63,27 +63,6 @@ local function status_label(volume: any): (string, string)
     return i18n.tr("sem uso"), "muted"
 end
 
-local function application_service_options(): { any }
-    local options = {}
-    local snap = State.snap
-    for _, pair in ipairs((snap and snap.services) or {}) do
-        local service = pair.service
-        if service.spec.source.Compose == nil then
-            table.insert(options, {
-                id = service.id,
-                label = service.spec.name
-                    .. " ("
-                    .. (pair.project_name or "")
-                    .. ")",
-            })
-        end
-    end
-    table.sort(options, function(left: any, right: any)
-        return left.label < right.label
-    end)
-    return options
-end
-
 function M.publish(): ()
     local show_anonymous = Filters.on("volumes_show_anonymous")
     local only_orphans = Filters.on("volumes_only_orphans")
@@ -179,60 +158,6 @@ function M.borrowed_by(service_id: string): { string }
     return names
 end
 
-function M.volumes_refresh(): ()
-    M.load()
-end
-
-function M.volumes_adopt(volume_name: string): ()
-    ctx.volumes_adopt_open = true
-    ctx.volumes_adopt_name = volume_name
-    ctx.volumes_adopt_title =
-        string.format(i18n.tr("Adotar %s num serviço"), volume_name)
-    ctx.volumes_adopt_service_options =
-        json.array(application_service_options())
-    ctx.volumes_adopt_session = (tonumber(ctx.volumes_adopt_session) or 0) + 1
-end
-
-function M.volumes_adopt_cancel(): ()
-    ctx.volumes_adopt_open = false
-end
-
-function M.adopt(service_id: string, typed_target: string): ()
-    local api = State.api
-    local target = typed_target:match("^%s*(.-)%s*$") or ""
-    if not api or service_id == "" or target == "" then
-        toast {
-            message = i18n.tr("Escolha o serviço e o caminho no container."),
-            kind = "error",
-        }
-        return
-    end
-    local attach_ok, attach_response = api:rpc_checked {
-        ServiceVolumeAttach = {
-            service_id = service_id,
-            volume = {
-                host_path = ctx.volumes_adopt_name,
-                container_path = target,
-                read_only = false,
-            },
-        },
-    }
-    if attach_ok then
-        toast {
-            message = string.format(
-                i18n.tr("%s montado em %s: vale no próximo deploy"),
-                ctx.volumes_adopt_name,
-                target
-            ),
-            kind = "success",
-        }
-        ctx.volumes_adopt_open = false
-        M.load()
-    else
-        toast { message = tostring(attach_response), kind = "error" }
-    end
-end
-
 function M.volumes_remove(volume_name: string): ()
     local volume = volumes_by_name[volume_name]
     local api = State.api
@@ -262,46 +187,5 @@ function M.volumes_remove(volume_name: string): ()
 end
 
 -- ── "Usar volume existente" no editor do Compose ────────────────────────────
-
-function M.compose_volume_pick(): ()
-    M.load()
-    ctx.compose_volume_options = json.array(M.unused_options())
-    ctx.compose_volume_open = true
-end
-
-function M.compose_volume_cancel(): ()
-    ctx.compose_volume_open = false
-end
-
--- Devolve o YAML com o volume declarado, ou nil se nada mudou.
-function M.insert_into_compose(content: string, choice: string): string?
-    local inserted: string? = nil
-    local api = State.api
-    if not api or choice == "" then
-        return nil
-    end
-    local insert_ok, insert_response = api:rpc_checked {
-        ComposeInsertExternalVolume = {
-            content = content,
-            volume_name = choice,
-        },
-    }
-    if insert_ok and insert_response.ComposeWithVolume then
-        inserted = insert_response.ComposeWithVolume.content
-        ctx.compose_volume_open = false
-        toast {
-            message = string.format(
-                i18n.tr(
-                    "Volume declarado. Monte num serviço com `- %s:/caminho` e salve."
-                ),
-                insert_response.ComposeWithVolume.key
-            ),
-            kind = "success",
-        }
-    else
-        toast { message = tostring(insert_response), kind = "error" }
-    end
-    return inserted
-end
 
 return M
