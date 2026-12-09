@@ -1,5 +1,7 @@
 // Lista de deployments (view = deployments); importada por shell.component.gv.
 component {
+  viewmodel(src = "deployments.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
     link(rel = import, href = "../../components/table_link/table_link.component.gv", as = TableLink)

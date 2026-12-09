@@ -13,9 +13,19 @@ local function wizard(): any
     return require("../../scripts/handlers/services/wizard")
 end
 
+local function nav(): any
+    return require("../../scripts/handlers/shell/nav")
+end
+
 return {
     state = {},
     commands = {
+        nav_projects = function(_vm)
+            nav().nav_projects()
+        end,
+        project_tab = function(_vm, arg: any)
+            nav().project_tab(arg)
+        end,
         project_deploy = function(_vm)
             lifecycle().project_deploy()
         end,

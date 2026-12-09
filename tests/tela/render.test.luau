@@ -1503,7 +1503,7 @@ end
 
 local function nav_projects(tela)
     for _, b in tela:find_all({ kind = "button" }) do
-        if b.attrs.on_click == "NavItem::nav_projects" then
+        if tostring(b.attrs.on_click):find("^Shell@@%x+::nav_projects$") then
             return b
         end
     end

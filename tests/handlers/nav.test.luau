@@ -22,7 +22,7 @@ function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado()
     do
         local tela = nova()
         tela:set("selected_service", "svc-1")
-        tela:call(acao)
+        tela:eval('require("handlers/shell/nav").' .. acao .. "()")
         assert_eq(tela:get("view"), visao)
         assert_eq(tela:get("selected_service"), "")
     end
@@ -32,7 +32,7 @@ end
 function test_visoes__projetos_tambem_limpa_o_projeto_selecionado()
     local tela = nova()
     tela:set("selected_project_id", "p1")
-    tela:call("nav_projects")
+    tela:eval([[ require("handlers/shell/nav").nav_projects() ]])
     assert_eq(tela:get("view"), "projects")
     assert_eq(tela:get("selected_project_id"), "")
 end
@@ -40,36 +40,36 @@ end
 --- o Deploy Engine abre na aba da fila, sem pisar numa aba já escolhida
 function test_visoes__o_deploy_engine_abre_na_aba_da_fila_sem_pisar_numa_aba()
     local tela = nova()
-    tela:call("nav_deploy_engine")
+    tela:eval([[ require("handlers/shell/nav").nav_deploy_engine() ]])
     assert_eq(tela:get("view"), "deploy_engine")
     assert_eq(tela:get("deploy_engine_tab"), "fila")
 
     local outra = nova()
     outra:set("deploy_engine_tab", "historico")
-    outra:call("nav_deploy_engine")
+    outra:eval([[ require("handlers/shell/nav").nav_deploy_engine() ]])
     assert_eq(outra:get("deploy_engine_tab"), "historico")
 end
 
 --- o Ingress abre na aba de domínios, sem pisar numa aba já escolhida
 function test_visoes__o_ingress_abre_na_aba_de_dominios()
     local tela = nova()
-    tela:call("nav_ingress")
+    tela:eval([[ require("handlers/shell/nav").nav_ingress() ]])
     assert_eq(tela:get("view"), "ingress")
     assert_eq(tela:get("ingress_tab"), "domains")
 
     local outra = nova()
     outra:set("ingress_tab", "ports")
-    outra:call("nav_ingress")
+    outra:eval([[ require("handlers/shell/nav").nav_ingress() ]])
     assert_eq(outra:get("ingress_tab"), "ports")
 
-    outra:call("ingress_tab", "custom")
+    outra:eval([[ require("handlers/shell/nav").ingress_tab("custom") ]])
     assert_eq(outra:get("ingress_tab"), "custom")
 end
 
 --- as configurações abrem na aba web
 function test_visoes__as_configuracoes_abrem_na_aba_web()
     local tela = nova()
-    tela:call("nav_settings")
+    tela:eval([[ require("handlers/shell/nav").nav_settings() ]])
     assert_eq(tela:get("view"), "settings")
     assert_eq(tela:get("settings_tab"), "web")
 end
@@ -86,12 +86,12 @@ end
 --- cada aba grava a sua chave
 function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     local tela = nova()
-    tela:call("project_tab", "jobs")
-    tela:call("deploy_engine_tab", "historico")
-    tela:call("deploy_tab", "logs")
+    tela:eval([[ require("handlers/shell/nav").project_tab("jobs") ]])
+    tela:eval([[ require("handlers/shell/nav").deploy_engine_tab("historico") ]])
+    tela:eval([[ require("handlers/shell/nav").deploy_tab("logs") ]])
     tela:call("tab", "domains")
-    tela:call("select_provider_tab", "github")
-    tela:call("runtime_tab", "images")
+    tela:eval([[ require("handlers/shell/nav").select_provider_tab("github") ]])
+    tela:eval([[ require("handlers/shell/nav").runtime_tab("images") ]])
     assert_eq(tela:get("project_tab"), "jobs")
     assert_eq(tela:get("deploy_engine_tab"), "historico")
     assert_eq(tela:get("deploy_tab"), "logs")

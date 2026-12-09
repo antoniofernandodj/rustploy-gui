@@ -17,9 +17,16 @@ local function lifecycle(): any
     return require("../scripts/handlers/services/detail/lifecycle")
 end
 
+local function nav(): any
+    return require("../scripts/handlers/shell/nav")
+end
+
 return {
     state = {},
     commands = {
+        nav_infra = function(_vm)
+            nav().nav_infra()
+        end,
         open_export_window = function(_vm)
             bundle().open_export_window()
         end,

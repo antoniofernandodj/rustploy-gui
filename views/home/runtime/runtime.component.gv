@@ -1,6 +1,8 @@
 // Seção `runtime` (view = runtime) das telas globais; importada por
 // home.component.gv.
 component {
+  viewmodel(src = "runtime.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
     link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)

@@ -7,6 +7,10 @@ local function registry_picker(): any
     return require("../../scripts/handlers/services/detail/registry_picker")
 end
 
+local function nav(): any
+    return require("../../scripts/handlers/shell/nav")
+end
+
 return {
     state = {
         loaded_id = "",
@@ -55,6 +59,9 @@ return {
         vm.archive_path = seed.archive_path or ""
     end,
     commands = {
+        select_provider_tab = function(_vm, arg: any)
+            nav().select_provider_tab(arg)
+        end,
         compose_volume_pick = function(_vm)
             volumes().compose_volume_pick()
         end,

@@ -14,6 +14,8 @@ local Routes = require("../platform/routes")
 local Volumes = require("../services/volumes")
 local Infra = require("../platform/infra")
 
+local M = {}
+
 local function goto_view(view: string): ()
     if (ctx.view or "") ~= view or (ctx.selected_service or "") ~= "" then
         History.push()
@@ -22,30 +24,30 @@ local function goto_view(view: string): ()
     ctx.selected_service = ""
 end
 
-function nav_deployments(): ()
+function M.nav_deployments(): ()
     goto_view("deployments")
 end
 
-function nav_deploy_engine(): ()
+function M.nav_deploy_engine(): ()
     goto_view("deploy_engine")
     if (ctx.deploy_engine_tab or "") == "" then
         ctx.deploy_engine_tab = "fila"
     end
 end
 
-function nav_running(): ()
+function M.nav_running(): ()
     goto_view("running")
 end
 
-function nav_monitoring(): ()
+function M.nav_monitoring(): ()
     goto_view("monitoring")
 end
 
-function nav_schedules(): ()
+function M.nav_schedules(): ()
     goto_view("schedules")
 end
 
-function nav_ingress(): ()
+function M.nav_ingress(): ()
     goto_view("ingress")
     if (ctx.ingress_tab or "") == "" then
         ctx.ingress_tab = "domains"
@@ -53,26 +55,26 @@ function nav_ingress(): ()
     Routes.load()
 end
 
-function nav_volumes(): ()
+function M.nav_volumes(): ()
     goto_view("volumes")
     Volumes.load()
 end
 
-function nav_infra(): ()
+function M.nav_infra(): ()
     goto_view("infra")
     Infra.load()
 end
 
-function nav_runtime(): ()
+function M.nav_runtime(): ()
     goto_view("runtime")
 end
 
-function nav_projects(): ()
+function M.nav_projects(): ()
     goto_view("projects")
     ctx.selected_project_id = ""
 end
 
-function nav_settings(): ()
+function M.nav_settings(): ()
     goto_view("settings")
     ctx.settings_tab = "web"
     -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
@@ -83,20 +85,20 @@ function nav_settings(): ()
 end
 
 -- Botão "Abrir" do aviso do topo da sincronização com o git.
-function state_git_open(): ()
+function M.state_git_open(): ()
     goto_view("settings")
     ctx.settings_tab = "gitsync"
     Settings.git_provider_refresh_list()
 end
 
-function nav_support(): ()
+function M.nav_support(): ()
     goto_view("support")
 end
 
 -- Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor
 -- chama `on_back` quando a pilha de telas dele está vazia, que é sempre o caso
 -- aqui).
-function on_back(): ()
+function M.on_back(): ()
     History.back()
 end
 
@@ -108,7 +110,7 @@ function nav(view: string?): ()
 end
 
 -- Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
-function project_tab(tab_name: string): ()
+function M.project_tab(tab_name: string): ()
     ctx.project_tab = tab_name
     if tab_name == "environments" then
         Environments.load()
@@ -117,7 +119,7 @@ function project_tab(tab_name: string): ()
     end
 end
 
-function runtime_tab(tab_name: string): ()
+function M.runtime_tab(tab_name: string): ()
     ctx.runtime_tab = tab_name
     if tab_name == "registry" then
         Registry.refresh_tokens()
@@ -125,15 +127,15 @@ function runtime_tab(tab_name: string): ()
 end
 
 -- Abas da tela Ingress: domains, ports, custom.
-function ingress_tab(tab_name: string): ()
+function M.ingress_tab(tab_name: string): ()
     ctx.ingress_tab = tab_name
 end
 
-function deploy_engine_tab(tab_name: string): ()
+function M.deploy_engine_tab(tab_name: string): ()
     ctx.deploy_engine_tab = tab_name
 end
 
-function deploy_tab(tab_name: string): ()
+function M.deploy_tab(tab_name: string): ()
     ctx.deploy_tab = tab_name
 end
 
@@ -148,7 +150,7 @@ function tab(tab_name: string): ()
     end
 end
 
-function select_provider_tab(tab_name: string): ()
+function M.select_provider_tab(tab_name: string): ()
     ctx.provider_tab = tab_name
 end
 
@@ -156,3 +158,5 @@ end
 -- `service_form_healthcheck_kind` sozinha. function hckind(k: string): ()
 --     ctx.service_form_healthcheck_kind = k
 -- end
+
+return M

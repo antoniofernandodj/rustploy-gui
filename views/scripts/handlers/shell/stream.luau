@@ -489,7 +489,7 @@ M.refresh_now = refresh_now
 -- andamento (Live e os estados intermediários) nunca são tocados, e o próprio
 -- handler do daemon recusa apagar um deployment não-terminal como segunda
 -- trava.
-function deployments_clear_finished(): ()
+function M.deployments_clear_finished(): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar deployments parados/falhos?"),
         message = i18n.tr(
