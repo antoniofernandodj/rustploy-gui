@@ -150,7 +150,6 @@ function Core.load(): ()
     local dotenv =
         format.env_dotenv_with_comments(job.env_vars, job.env_comments)
     ctx.job_env_text = dotenv
-    ctx.job_env_text_original = dotenv
     local names: { string } = {}
     local secret_list_ok, secret_list_response = api:rpc {
         SecretList = { project_id = project_id, job_id = job_id },

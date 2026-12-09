@@ -166,7 +166,6 @@ function M.load(): ()
             end
         end
         ctx.environment_list = json.encode(json.array(rows))
-        ctx.environment_list_count = #rows
     end
 end
 

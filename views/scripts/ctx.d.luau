@@ -9,7 +9,6 @@ declare ctx: {
     -- gravadas por script (`ctx.chave = …`)
     archive_upload_active: boolean,
     archive_upload_percent: number,
-    backup_destination_recovery_missing: boolean,
     compose_volume_open: boolean,
     connected: boolean,
     data_backup_blocked: string,
@@ -47,7 +46,6 @@ declare ctx: {
     environment_is_environment: boolean,
     error: string,
     error_edit_service_name: string,
-    error_new_project_inline_name: string,
     error_new_service_name: string,
     export_error: string,
     export_message: string,
@@ -109,7 +107,6 @@ declare ctx: {
     registry_picker_message: string,
     release_diff_open: boolean,
     release_diff_release_id: string,
-    reorder_busy: boolean,
     reorder_error: string,
     route_editor_error: string,
     route_editor_open: boolean,
@@ -259,4 +256,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 247 chave(s) em 189 vista(s) pelo scanner da árvore.
+-- 244 chave(s) em 186 vista(s) pelo scanner da árvore.

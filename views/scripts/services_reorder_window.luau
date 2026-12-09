@@ -37,7 +37,6 @@ function init(): ()
     local decode_ok, decoded = pcall(json.decode, ctx.reorder_items or "[]")
     items = (decode_ok and type(decoded) == "table") and decoded or {}
     ctx.reorder_error = ""
-    ctx.reorder_busy = false
     render()
 end
 
@@ -85,14 +84,12 @@ function services_reorder_apply(): ()
     for _, item in ipairs(items) do
         table.insert(ids, item.id)
     end
-    ctx.reorder_busy = true
     local reorder_ok, reorder_response = api:rpc_checked {
         ProjectServicesReorder = {
             project_id = ctx.reorder_project_id,
             service_ids = ids,
         },
     }
-    ctx.reorder_busy = false
     if not reorder_ok then
         ctx.reorder_error = "erro: " .. tostring(reorder_response)
         return

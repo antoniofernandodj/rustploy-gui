@@ -118,10 +118,8 @@ function M.create_project(): ()
     end
     local name = Helpers.trim(ctx.new_project_inline_name)
     if name == "" then
-        ctx.error_new_project_inline_name = i18n.tr("informe um nome")
         return
     end
-    ctx.error_new_project_inline_name = ""
     local description = Helpers.trim(ctx.new_project_inline_description)
     local create_command = {
         ProjectCreate = {
@@ -129,12 +127,10 @@ function M.create_project(): ()
             description = (description ~= "" and description or nil),
         },
     }
-    ctx.new_project_inline_message = i18n.tr("criando…")
     local rpc_ok, rpc_response = api:rpc_checked(create_command)
     if rpc_ok then
         ctx.new_project_inline_name = ""
         ctx.new_project_inline_description = ""
-        ctx.new_project_inline_message = i18n.tr("projeto criado")
         toast {
             message = tostring(
                 i18n.tr('Projeto "') .. name .. i18n.tr('" criado')
@@ -143,7 +139,6 @@ function M.create_project(): ()
         }
         Stream.refresh_now()
     else
-        ctx.new_project_inline_message = i18n.tr("erro: ") .. rpc_response
         toast {
             message = tostring(rpc_response),
             kind = "error",
@@ -340,7 +335,6 @@ function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
                 project_env_record.env_comments
             )
             ctx.project_env_text = dotenv
-            ctx.project_env_text_original = dotenv
         end
         toast { message = tostring("Salvo"), kind = "success" }
     else

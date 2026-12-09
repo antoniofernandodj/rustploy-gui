@@ -134,7 +134,6 @@ local function update_open_project(): ()
         local project_dotenv =
             format.env_dotenv_with_comments(project_env_vars, project_comments)
         ctx.project_env_text = project_dotenv
-        ctx.project_env_text_original = project_dotenv
     end
 
     -- Aba "Secrets (N)": só os nomes — `projects[].secrets` vem do snapshot
