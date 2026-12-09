@@ -18,8 +18,8 @@ component(scope = parent) {
     select(
       class = form-select,
       ::options = @gitea_providers,
-      ::value = @gitea_provider_id,
-      on_change = gitea_provider_pick(),
+      ::value = @git_account,
+      on_change = pick_account(),
       :placeholder = t("common.select_the_account"),
       label_field = display,
       value_field = id,
@@ -35,7 +35,7 @@ component(scope = parent) {
     select(
       class = form-select,
       ::options = @gitea_repos,
-      ::value = @gitea_repo,
+      ::value = @account_repo,
       on_change = pick_repo(),
       :placeholder = t("common.select_the_repository"),
       label_field = full_name,

@@ -12,29 +12,30 @@ end
 --- repo + tag viram a imagem pelo loopback do registry
 function test_registry_picker__repo_e_tag_montam_a_imagem()
     local tela = nova({ registry_loopback = "127.0.0.1:5100" })
-    tela:call("registry_picker_repo_pick", "flow-client")
+    tela:eval([[require("handlers/services").registry_repo_picked("flow-client")]])
     assert_eq(tela:get("registry_picker_image"), "")
-    tela:call("registry_picker_tag_pick", "staging")
+    tela:eval(
+        [[require("handlers/services").registry_tag_picked("flow-client", "staging")]]
+    )
     assert_eq(
         tela:get("registry_picker_image"),
         "127.0.0.1:5100/flow-client:staging"
     )
 end
 
---- trocar o repositório zera a tag
-function test_registry_picker__trocar_o_repo_zera_a_tag()
+--- trocar o repositório limpa a imagem montada
+function test_registry_picker__trocar_o_repo_limpa_a_imagem()
     local tela = nova({ registry_loopback = "127.0.0.1:5100" })
-    tela:call("registry_picker_repo_pick", "a")
-    tela:call("registry_picker_tag_pick", "v1")
-    tela:call("registry_picker_repo_pick", "b")
-    assert_eq(tela:get("registry_picker_tag"), "")
+    tela:eval([[require("handlers/services").registry_tag_picked("a", "v1")]])
+    tela:eval([[require("handlers/services").registry_repo_picked("b")]])
     assert_eq(tela:get("registry_picker_image"), "")
 end
 
---- imagem existente é desmontada em repo e tag (host descartado)
+--- a imagem existente perde o host e volta pelo loopback
 function test_registry_picker__carrega_a_imagem_atual()
     local tela = nova({})
-    tela:call("registry_picker_load", "127.0.0.1:5100/org/app:1.2")
-    assert_eq(tela:get("registry_picker_repo"), "org/app")
-    assert_eq(tela:get("registry_picker_tag"), "1.2")
+    tela:eval(
+        [[require("handlers/services").registry_picker_load("outro:5100/org/app:1.2")]]
+    )
+    assert_eq(tela:get("registry_picker_image"), "127.0.0.1:5100/org/app:1.2")
 end

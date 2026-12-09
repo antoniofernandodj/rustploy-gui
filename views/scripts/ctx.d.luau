@@ -57,7 +57,6 @@ declare ctx: {
     export_message: string,
     git_provider_modes: { [any]: any },
     gitea_busy: boolean,
-    gitea_repo: string,
     healthcheck_kinds: { [any]: any },
     import_busy: boolean,
     import_error: string,
@@ -123,8 +122,8 @@ declare ctx: {
     registry_loopback: string,
     registry_message: string,
     registry_picker_busy: boolean,
+    registry_picker_image: string,
     registry_picker_message: string,
-    registry_picker_tag: string,
     registry_selected_repo: string,
     registry_tags_count: number,
     registry_tags_loading: boolean,
@@ -284,9 +283,8 @@ declare ctx: {
     state_git_git_missing: any,
     state_git_last_error: any,
     t: any,
-    update_app_manual_command: any,
     volumes_adopt_service_options: any,
     [string]: any,
 }
 
--- 277 chave(s) em 208 vista(s) pelo scanner da árvore.
+-- 275 chave(s) em 207 vista(s) pelo scanner da árvore.

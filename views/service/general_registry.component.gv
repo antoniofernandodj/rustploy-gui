@@ -15,8 +15,8 @@ component(scope = parent) {
     select(
       class = form-select,
       ::options = @registry_picker_repos,
-      ::value = @registry_picker_repo,
-      on_change = registry_picker_repo_pick(),
+      ::value = @image_repo,
+      on_change = pick_image_repo(),
       :placeholder = t("general_registry.select_the_repository"),
       label_field = name,
       value_field = name,
@@ -27,8 +27,8 @@ component(scope = parent) {
     select(
       class = form-select,
       ::options = @registry_picker_tags,
-      ::value = @registry_picker_tag,
-      on_change = registry_picker_tag_pick(),
+      ::value = @image_tag,
+      on_change = pick_image_tag(),
       :placeholder = t("general_registry.select_the_tag"),
       label_field = tag,
       value_field = tag,

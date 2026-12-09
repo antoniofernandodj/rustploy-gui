@@ -34,6 +34,29 @@ type ServicesModule = {
 
 local Revision = require("../revision")
 
+-- Separa `host/repo:tag` em (repo, tag). O host (primeiro segmento com `.` ou
+-- `:`, ou `localhost`) é descartado: o select só conhece o nome do
+-- repositório.
+local function split_registry_image(image: string): (string, string)
+    local rest = image
+    local first, remainder = string.match(rest, "^([^/]+)/(.+)$")
+    if first and (string.find(first, "[%.:]") or first == "localhost") then
+        rest = remainder or ""
+    end
+    local repo, tag = string.match(rest, "^(.+):([^:/]+)$")
+    if repo then
+        return repo, (tag or "")
+    end
+    return rest, ""
+end
+
+-- "dono/nome" a partir da URL de clone (GitHub e Gitea).
+local function repo_full_name(clone_url: any): string
+    local path = string.gsub(tostring(clone_url or ""), "%.git$", "")
+    return string.match(path, "([^/:]+/[^/]+)$") or ""
+end
+
+
 local M: ServicesModule = {} :: any
 
 -- Releases do serviço aberto (o `ReleaseList` do último fetch), por id: a
@@ -444,6 +467,9 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_port_suggestions_count = 0
     ctx.service_runtime_form = json.encode(ServiceRuntime.form(spec))
     -- Semente do formulário da aba General (reset_on do ViewModel).
+    local current_image = spec.source.Registry and spec.source.Registry.image
+        or ""
+    local seed_repo, seed_tag = split_registry_image(current_image)
     ctx.service_general_seed = json.encode {
         service_id = service_id,
         compose = ctx.service_compose_original,
@@ -459,14 +485,17 @@ function M.fetch_service_detail(service_id: string): ()
         build_stage = source_fields.build_stage,
         general_port = tostring(spec.port),
         archive_path = "",
+        account = gen_provider_id,
+        account_repo = if gen_provider_id ~= ""
+            then repo_full_name(bound_url)
+            else "",
+        image_repo = seed_repo,
+        image_tag = seed_tag,
     }
     ctx.service_general_session = (tonumber(ctx.service_general_session) or 0)
         + 1
     ctx.provider_tab = provider_tab
-    ctx.gitea_provider_id = gen_provider_id
-    registry_picker_load(
-        spec.source.Registry and spec.source.Registry.image or ""
-    )
+    M.registry_picker_load(current_image)
 
     -- Jobs do projeto (aba Advanced → fila de pré-deploy check). Ver
     -- docs/arquivo/plano-pre-deploy-gate.md.
@@ -537,7 +566,6 @@ function M.fetch_service_detail(service_id: string): ()
                     end
                 end
                 if full then
-                    ctx.gitea_repo = full
                     local git_branch_list_ok, git_branch_list_response =
                         api:rpc {
                             GitBranchList = {
@@ -1435,36 +1463,17 @@ end
 
 -- ── Sub-aba Registry: select de repositório/tag do registry embutido ────────
 
--- Separa `host/repo:tag` em (repo, tag). O host (primeiro segmento com `.` ou
--- `:`, ou `localhost`) é descartado: o select só conhece o nome do
--- repositório.
-local function split_registry_image(image: string): (string, string)
-    local rest = image
-    local first, remainder = string.match(rest, "^([^/]+)/(.+)$")
-    if first and (string.find(first, "[%.:]") or first == "localhost") then
-        rest = remainder or ""
-    end
-    local repo, tag = string.match(rest, "^(.+):([^:/]+)$")
-    if repo then
-        return repo, (tag or "")
-    end
-    return rest, ""
-end
 
 -- Imagem montada a partir da seleção; sempre pelo loopback do registry
 -- embutido (o mesmo endereço que o deploy reconhece sem depender de DNS/ACME).
-function registry_picker_image(): string
-    local repo = Helpers.trim(ctx.registry_picker_repo)
-    local tag = Helpers.trim(ctx.registry_picker_tag)
-    if repo == "" or tag == "" then
+local function registry_image(repo: string, tag: string): string
+    local trimmed_repo = Helpers.trim(repo)
+    local trimmed_tag = Helpers.trim(tag)
+    if trimmed_repo == "" or trimmed_tag == "" then
         return ""
     end
     local host = ctx.registry_loopback or "127.0.0.1:5100"
-    return host .. "/" .. repo .. ":" .. tag
-end
-
-local function registry_picker_refresh_image(): ()
-    ctx.registry_picker_image = registry_picker_image()
+    return host .. "/" .. trimmed_repo .. ":" .. trimmed_tag
 end
 
 local function registry_picker_fetch_tags(repo: string): ()
@@ -1485,26 +1494,21 @@ local function registry_picker_fetch_tags(repo: string): ()
     end
 end
 
--- Chamada quando o serviço abre: preenche repo/tag a partir da imagem atual.
-function registry_picker_load(image: string): ()
+-- Chamada quando o serviço abre: tags do repositório da imagem atual.
+function M.registry_picker_load(image: string): ()
     local repo, tag = split_registry_image(image)
-    ctx.registry_picker_repo = repo
-    ctx.registry_picker_tag = tag
     ctx.registry_picker_message = ""
+    ctx.registry_picker_image = registry_image(repo, tag)
     registry_picker_fetch_tags(repo)
-    registry_picker_refresh_image()
 end
 
-function registry_picker_repo_pick(repo: string): ()
-    ctx.registry_picker_repo = repo or ""
-    ctx.registry_picker_tag = ""
-    registry_picker_fetch_tags(repo or "")
-    registry_picker_refresh_image()
+function M.registry_repo_picked(repo: string): ()
+    ctx.registry_picker_image = ""
+    registry_picker_fetch_tags(repo)
 end
 
-function registry_picker_tag_pick(tag: string): ()
-    ctx.registry_picker_tag = tag or ""
-    registry_picker_refresh_image()
+function M.registry_tag_picked(repo: string, tag: string): ()
+    ctx.registry_picker_image = registry_image(repo, tag)
 end
 
 function M.save_general(form: any): ()
@@ -1567,13 +1571,13 @@ function M.save_general(form: any): ()
                 build_stage = non_empty_or_nil(form.build_stage),
                 credentials = non_empty_or_nil(form.git_secret),
                 username = non_empty_or_nil(form.git_user),
-                provider_id = non_empty_or_nil(ctx.gitea_provider_id),
+                provider_id = non_empty_or_nil(form.git_account),
             },
         }
         if spec.source.Compose then
             -- inalterado
         elseif ctx.provider_tab == "registry" then
-            local image = registry_picker_image()
+            local image = registry_image(form.image_repo, form.image_tag)
             if image ~= "" then
                 spec.source = { Registry = { image = image } }
             end
@@ -2873,9 +2877,7 @@ end
 
 -- ── Picker Gitea (conta → repos → branches) ─────────────────────────────────
 
-function gitea_provider_pick(provider_id: string): ()
-    ctx.gitea_provider_id = provider_id or ""
-    ctx.gitea_repo = ""
+function M.gitea_account_picked(provider_id: string): ()
     ctx.gitea_repos = json.array({})
     ctx.gitea_branches = json.array({})
     local api = State.api
@@ -2897,13 +2899,15 @@ function gitea_provider_pick(provider_id: string): ()
 end
 
 -- Devolve a URL de clone e a branch padrão do repositório escolhido.
-function M.gitea_repo_picked(full_name: string): (string?, string?)
+function M.gitea_repo_picked(
+    provider_id: string,
+    full_name: string
+): (string?, string?)
     local clone_url: string? = nil
     local default_branch: string? = nil
     if not full_name then
         return nil, nil
     end
-    ctx.gitea_repo = full_name
     -- Resolve clone_url/branch a partir da lista já carregada.
     local json_decode_ok, repos = Helpers.decode_list(ctx.gitea_repos)
     if json_decode_ok and type(repos) == "table" then
@@ -2920,7 +2924,6 @@ function M.gitea_repo_picked(full_name: string): (string?, string?)
         end
     end
     ctx.gitea_branches = json.array({})
-    local provider_id = ctx.gitea_provider_id or ""
     local api = State.api
     if not api or provider_id == "" then
         return clone_url, default_branch
