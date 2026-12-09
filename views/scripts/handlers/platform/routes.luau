@@ -194,11 +194,11 @@ local function open_editor(route: any?): ()
     ctx.route_editor_open = true
 end
 
-function route_new(): ()
+function M.new(): ()
     open_editor(nil)
 end
 
-function route_edit(route_id: string): ()
+function M.edit(route_id: string): ()
     local route = routes_by_id[route_id]
     if route then
         open_editor(route)
@@ -296,7 +296,7 @@ function M.save(form: any): ()
     end
 end
 
-function route_delete(route_id: string): ()
+function M.delete(route_id: string): ()
     local route = routes_by_id[route_id]
     if not route then
         return

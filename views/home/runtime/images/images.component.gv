@@ -1,6 +1,8 @@
 // Images — projeto/serviço é melhor esforço (inferido pela tag; imagens
 // manuais/de terceiros ficam com "—").
 component {
+  viewmodel(src = "images.vm.luau")
+
   resources {
     link(
       rel = import,

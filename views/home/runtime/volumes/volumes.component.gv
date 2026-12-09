@@ -1,6 +1,8 @@
 // Volumes do motor, com o dono (serviço e projeto, pela etiqueta ou pela
 // stack Compose) ou, se o serviço foi apagado e o volume ficou, de quem era.
 component {
+  viewmodel(src = "volumes.vm.luau")
+
   resources {
     link(
       rel = import,

@@ -229,7 +229,7 @@ local function succeed(message: string): ()
     toast { message = message, kind = "success" }
 end
 
-function infra_refresh(): ()
+function M.refresh(): ()
     M.load()
 end
 
@@ -252,11 +252,11 @@ function M.plan(service_id: string): ()
     ctx.infra_plan_open = true
 end
 
-function infra_plan_cancel(): ()
+function M.plan_cancel(): ()
     ctx.infra_plan_open = false
 end
 
-function infra_adopt(): ()
+function M.adopt(): ()
     local api = State.api
     if not api then
         return
@@ -273,7 +273,7 @@ function infra_adopt(): ()
     M.load()
 end
 
-function infra_release(service_id: string): ()
+function M.release(service_id: string): ()
     local api = State.api
     local item = item_by_id(service_id)
     if not api or not item then
@@ -339,7 +339,7 @@ function M.grant(project_id: string, typed_name: string): boolean
     return false
 end
 
-function infra_remove(resource_id: string): ()
+function M.remove(resource_id: string): ()
     local api = State.api
     if not api then
         return
@@ -378,7 +378,7 @@ function infra_remove(resource_id: string): ()
     end
 end
 
-function infra_revoke(access: string): ()
+function M.revoke(access: string): ()
     local api = State.api
     local service_id, project_id = access:match("^([^|]+)|(.+)$")
     if not api or not service_id or not project_id then

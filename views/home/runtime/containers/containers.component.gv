@@ -1,6 +1,8 @@
 // Containers — um por serviço gerido pelo Rustploy (ligação com
 // projeto/serviço é direta, já que o container nasce de um Service).
 component {
+  viewmodel(src = "containers.vm.luau")
+
   resources {
     link(
       rel = import,

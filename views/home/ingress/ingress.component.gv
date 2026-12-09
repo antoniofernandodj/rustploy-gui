@@ -1,6 +1,8 @@
 // Seção `ingress` (view = ingress) das telas globais; importada por
 // home.component.gv.
 component {
+  viewmodel(src = "ingress.vm.luau")
+
   resources {
     link(rel = import, href = "../route_editor/route_editor.component.gv", as = RouteEditor)
     link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)

@@ -1,5 +1,7 @@
 // Aba "Executando" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
+  viewmodel(src = "executando.vm.luau")
+
   resources {
     link(
       rel = import,

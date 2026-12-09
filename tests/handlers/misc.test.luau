@@ -4,6 +4,13 @@
 -- nem toast, nem mudança de contexto —, porque o botão pode ser clicado no
 -- instante em que a sessão cai.
 
+-- Chama uma função do módulo de handlers da fila (os botões chegam a ela pelos comandos do ViewModel).
+local function fila(tela, nome, ...)
+    tela:eval(
+        string.format([[ require("handlers/platform/deploy_queue").%s(%s) ]], nome, table.concat({ ... }, ", "))
+    )
+end
+
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)
     tela:call("init")
@@ -13,10 +20,10 @@ end
 --- cancelar, promover, reordenar e pausar são inertes
 function test_deploy_queue_sem_conexao__cancelar_promover_reordenar_e_pausar()
     local tela = nova({ deploy_engine_paused = false })
-    tela:call("queue_cancel", "d1")
-    tela:call("queue_promote", "d1")
-    tela:call("queue_reorder", '["d1","d2"]')
-    tela:call("queue_toggle_pause")
+    fila(tela, "cancel", '"d1"')
+    fila(tela, "promote", '"d1"')
+    fila(tela, "reorder", [=['["d1","d2"]']=])
+    fila(tela, "toggle_pause")
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("deploy_engine_paused"), "false")
 end
@@ -24,8 +31,8 @@ end
 --- id vazio também não faz nada
 function test_deploy_queue_sem_conexao__id_vazio_tambem_nao_faz_nada()
     local tela = nova()
-    tela:call("queue_cancel", "")
-    tela:call("queue_promote", "")
+    fila(tela, "cancel", '""')
+    fila(tela, "promote", '""')
     assert_eq(#tela:toasts(), 0)
 end
 
@@ -36,7 +43,7 @@ end
 --- sem um deploy ativo com esse id, o painel se fecha na hora
 function test_deploy_queue_detalhe_do_deploy__sem_um_deploy_ativo_com_esse_id()
     local tela = nova()
-    tela:call("deploy_engine_open_detail", "svc-9")
+    fila(tela, "open_detail", '"svc-9"')
     assert_eq(tela:get("deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
 end
@@ -47,7 +54,7 @@ function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca()
         deploy_engine_detail_id = "svc-9",
         deploy_engine_detail_open = true,
     })
-    tela:call("deploy_engine_close_detail")
+    fila(tela, "close_detail")
     assert_eq(tela:get("deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
 end

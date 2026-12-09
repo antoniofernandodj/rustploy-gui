@@ -1,6 +1,8 @@
 // Registry — repositórios/tags do registry OCI embutido (Fase 1: só
 // push/pull via docker CLI; sem auth ainda).
 component {
+  viewmodel(src = "registry.vm.luau")
+
   resources {
     link(
       rel = import,

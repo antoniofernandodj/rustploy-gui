@@ -9,10 +9,12 @@ local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Stream = require("../shell/stream")
 
+local M = {}
+
 -- Cancela um deploy que ainda está esperando na fila (não começou).
 -- Reaproveita o DeployAbort — no daemon ele remove da fila e devolve o serviço
 -- ao repouso.
-function queue_cancel(deployment_id: string): ()
+function M.cancel(deployment_id: string): ()
     if
         not confirm {
             title = i18n.tr("Cancelar este deploy?"),
@@ -43,7 +45,7 @@ function queue_cancel(deployment_id: string): ()
 end
 
 -- Move um deploy enfileirado para o topo da fila ("furar fila").
-function queue_promote(deployment_id: string): ()
+function M.promote(deployment_id: string): ()
     local api = State.api
     if not api or not deployment_id or deployment_id == "" then
         return
@@ -64,7 +66,7 @@ end
 -- Reordena a fila (arraste): `v` é um JSON array de deployment_ids na nova
 -- ordem (mesma forma que o env_reorder — o `reorder_key` do foreach é
 -- deployment_id).
-function queue_reorder(order_json: string?): ()
+function M.reorder(order_json: string?): ()
     local api = State.api
     if not api or not order_json then
         return
@@ -86,7 +88,7 @@ end
 
 -- Pausa/retoma a fila. `ctx.deploy_engine_paused` ("true"/"false") reflete o
 -- estado atual vindo do snapshot; aqui só invertemos.
-function queue_toggle_pause(): ()
+function M.toggle_pause(): ()
     local api = State.api
     if not api then
         return
@@ -110,7 +112,7 @@ function queue_toggle_pause(): ()
     Stream.refresh_now()
 end
 
-function deploy_engine_open_detail(service_id: string): ()
+function M.open_detail(service_id: string): ()
     local snap = State.snap
     ctx.deploy_engine_detail_id = service_id
     ctx.deploy_engine_detail_open = true
@@ -119,7 +121,9 @@ function deploy_engine_open_detail(service_id: string): ()
     )
 end
 
-function deploy_engine_close_detail(): ()
+function M.close_detail(): ()
     ctx.deploy_engine_detail_id = ""
     ctx.deploy_engine_detail_open = false
 end
+
+return M

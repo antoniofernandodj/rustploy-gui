@@ -1,5 +1,7 @@
 // Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 component {
+  viewmodel(src = "networks.vm.luau")
+
   resources {
     link(
       rel = import,

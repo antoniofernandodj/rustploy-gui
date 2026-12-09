@@ -1,6 +1,8 @@
 // Aba "Acessos" de um item da Infra (handlers/platform/infra.luau): quais projetos o
 // alcançam, o que cada um recebe, e tirar o item da Infra.
 component {
+  viewmodel(src = "access.vm.luau")
+
   resources {
     link(rel = import, href = "../infra_grant/infra_grant.component.gv", as = InfraGrantForm)
   }

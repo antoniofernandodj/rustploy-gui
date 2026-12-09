@@ -14,7 +14,7 @@ local M = {}
 
 -- Abre a visão de tags de um repositório: fetch on-demand (tags não vêm no
 -- snapshot periódico, só a lista de repos).
-function registry_open_repo(name: string): ()
+function M.open_repo(name: string): ()
     local api = State.api
     if not api then
         return
@@ -37,7 +37,7 @@ function registry_open_repo(name: string): ()
     ctx.registry_tags_loading = false
 end
 
-function registry_close_repo(): ()
+function M.close_repo(): ()
     ctx.registry_selected_repo = ""
     ctx.registry_tags = json.array({})
     ctx.registry_tags_count = 0
@@ -49,7 +49,7 @@ end
 -- repositório é lido de ctx.registry_selected_repo (a tag só é visível dentro
 -- de um repo já aberto).
 
-function registry_remove_tag(tag_name: string): ()
+function M.remove_tag(tag_name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover tag?"),
         message = i18n.tr(
@@ -79,7 +79,7 @@ function registry_remove_tag(tag_name: string): ()
         }
     if registry_tag_delete_ok then
         ctx.registry_message = i18n.tr("removida")
-        registry_open_repo(repo)
+        M.open_repo(repo)
         Stream.refresh_now()
     else
         ctx.registry_message = i18n.tr("erro: ")
@@ -87,7 +87,7 @@ function registry_remove_tag(tag_name: string): ()
     end
 end
 
-function registry_remove_repo(name: string): ()
+function M.remove_repo(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover repositório?"),
         message = i18n.tr(
@@ -113,7 +113,7 @@ function registry_remove_repo(name: string): ()
     if registry_repo_delete_ok then
         ctx.registry_message = i18n.tr("removido")
         if ctx.registry_selected_repo == name then
-            registry_close_repo()
+            M.close_repo()
         end
         Stream.refresh_now()
     else
@@ -127,7 +127,7 @@ end
 -- republicada), blobs órfãos de remoções anteriores e uploads abandonados.
 -- Imagens taggeadas nunca são afetadas. Também roda sozinho 1x/dia no daemon.
 
-function registry_gc(): ()
+function M.gc(): ()
     local message = i18n.tr(
         "Remove do disco blobs e manifests que nenhuma tag referencia (sobras "
             .. "de remoções e de tags republicadas) e uploads abandonados há "
@@ -215,7 +215,7 @@ end
 -- Lista não vem no snapshot (tela de baixo tráfego) — buscada ao entrar na
 -- sub-aba (ver handlers/shell/nav.luau::runtime_tab) e reatualizada após criar/
 -- revogar um token.
-function registry_refresh_tokens(): ()
+function M.refresh_tokens(): ()
     local api = State.api
     if not api then
         return
@@ -231,11 +231,10 @@ function registry_refresh_tokens(): ()
             #registry_token_list_response.RegistryTokens
     end
 end
-M.refresh_tokens = registry_refresh_tokens
 
 -- Abre a janela separada de criação (segredo só aparece lá, uma vez — ver
 -- new_registry_token_window.gv/.luau).
-function registry_open_token_window(): ()
+function M.open_token_window(): ()
     open_window {
         component = "new_registry_token",
         size = "480 420",
@@ -249,7 +248,7 @@ function registry_open_token_window(): ()
     }
 end
 
-function registry_remove_token(name: string): ()
+function M.remove_token(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Revogar token?"),
         message = i18n.tr(
@@ -277,7 +276,7 @@ function registry_remove_token(name: string): ()
         }
     if registry_token_revoke_ok then
         ctx.registry_message = i18n.tr("token revogado")
-        registry_refresh_tokens()
+        M.refresh_tokens()
     else
         ctx.registry_message = i18n.tr("erro: ")
             .. tostring(registry_token_revoke_response)

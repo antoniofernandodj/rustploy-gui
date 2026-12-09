@@ -29,7 +29,7 @@ local function prune(command: any, label: string): ()
     end
 end
 
-function runtime_prune_containers(): ()
+function M.prune_containers(): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar containers parados?"),
         message = i18n.tr(
@@ -90,7 +90,7 @@ function M.prune_volumes(all: boolean): ()
     )
 end
 
-function runtime_prune_networks(): ()
+function M.prune_networks(): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar redes sem uso?"),
         message = i18n.tr(
@@ -132,7 +132,7 @@ end
 -- Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm`
 -- suspende e, se o usuário confirmar, chama o handler `do_*` na hora com o
 -- id/name capturado no escopo.
-function runtime_remove_container(container_id: string): ()
+function M.remove_container(container_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover container?"),
         message = i18n.tr(
@@ -156,7 +156,7 @@ end
 -- pertence a um serviço do estado (um serviço se para pelo serviço; senão o
 -- watchdog o religa). Depois de parar, o botão Remover
 -- (runtime_remove_container) fica disponível.
-function runtime_stop_container(container_id: string): ()
+function M.stop_container(container_id: string): ()
     if
         not confirm {
             title = i18n.tr("Parar container?"),
@@ -184,7 +184,7 @@ function runtime_stop_container(container_id: string): ()
     end
 end
 
-function runtime_remove_image(image_id: string): ()
+function M.remove_image(image_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover imagem?"),
         message = i18n.tr(
@@ -205,7 +205,7 @@ function runtime_remove_image(image_id: string): ()
     )
 end
 
-function runtime_remove_volume(name: string): ()
+function M.remove_volume(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover volume?"),
         message = i18n.tr(
@@ -226,7 +226,7 @@ function runtime_remove_volume(name: string): ()
     )
 end
 
-function runtime_remove_network(network_id: string): ()
+function M.remove_network(network_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover rede?"),
         message = i18n.tr(

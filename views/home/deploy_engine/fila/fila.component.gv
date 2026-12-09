@@ -1,5 +1,7 @@
 // Aba "Fila" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
+  viewmodel(src = "fila.vm.luau")
+
   resources {
     link(rel = import, href = "../../../components/table_link/table_link.component.gv", as = TableLink)
     component(name = FilaVazia) {
