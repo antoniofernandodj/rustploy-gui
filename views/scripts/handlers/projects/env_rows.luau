@@ -44,13 +44,13 @@ local OPTIONS_KEY: { [string]: string } = {
     job = "job_env_secret_options",
 }
 
-local function is_secret_row(row: any): boolean
+function M.is_secret_row(row: any): boolean
     return row.kind == "secret"
 end
 
 -- O que está gravado, na forma do rascunho (o formulário da linha).
 function M.saved_state(row: any): Draft
-    local is_secret = is_secret_row(row)
+    local is_secret = M.is_secret_row(row)
     return {
         key = tostring(row.key),
         value = is_secret and "" or tostring(row.value or ""),
@@ -77,25 +77,6 @@ function M.row(scope: string, key: string): any?
         end
     end
     return nil
-end
-
--- O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue
--- novo (ou nil).
-function M.changes(row: any, state: Draft): (string?, any?)
-    local key = Helpers.trim(state.key)
-    local rename_to: string? = nil
-    if key ~= row.key then
-        rename_to = key
-    end
-    local new_value: any = nil
-    if state.use_secret then
-        if not is_secret_row(row) or state.secret ~= row.secret_name then
-            new_value = { Secret = state.secret }
-        end
-    elseif is_secret_row(row) or state.value ~= tostring(row.value or "") then
-        new_value = { Plain = state.value }
-    end
-    return rename_to, new_value
 end
 
 -- Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do
@@ -134,73 +115,6 @@ end
 function M.set_secret_options(scope: string, options: { any }): ()
     State.env_secret_options[scope] = options
     M.publish(scope)
-end
-
--- Antes do OK gravar: recusa chave inválida e "usar secret" sem secret
--- escolhido, e pede confirmação listando o que muda. `footer` fecha a mensagem
--- ("Vale no próximo deploy.").
-function M.confirm_save(
-    key: string,
-    row: any,
-    rename_to: string?,
-    new_value: any?,
-    footer: string
-): boolean
-    if rename_to ~= nil and not Helpers.valid_env_key(rename_to) then
-        toast {
-            message = i18n.tr('Nome inválido: "')
-                .. rename_to
-                .. i18n.tr(
-                    '" — use letras, dígitos e _, sem começar por dígito'
-                ),
-            kind = "error",
-        }
-        return false
-    end
-    if
-        new_value ~= nil
-        and new_value.Secret ~= nil
-        and new_value.Secret == ""
-    then
-        toast { message = i18n.tr("escolha um secret"), kind = "warning" }
-        return false
-    end
-    local lines = {}
-    if new_value ~= nil and new_value.Secret ~= nil then
-        table.insert(
-            lines,
-            i18n.tr('passa a usar o secret "') .. new_value.Secret .. '"'
-        )
-    elseif new_value ~= nil and row.kind == "secret" then
-        table.insert(
-            lines,
-            i18n.tr('deixa de usar o secret "')
-                .. tostring(row.secret_name)
-                .. i18n.tr('" e passa a ter o valor digitado')
-        )
-    elseif new_value ~= nil then
-        table.insert(lines, i18n.tr("o valor muda para o que foi digitado"))
-    end
-    if rename_to ~= nil then
-        table.insert(
-            lines,
-            i18n.tr('a chave muda de "')
-                .. key
-                .. i18n.tr('" para "')
-                .. rename_to
-                .. '"'
-        )
-    end
-    return confirm {
-        title = i18n.tr("Salvar a variável?"),
-        message = '"'
-            .. key
-            .. '":\n\n• '
-            .. table.concat(lines, "\n• ")
-            .. "\n\n"
-            .. footer,
-        confirm_label = i18n.tr("Salvar"),
-    }
 end
 
 return M

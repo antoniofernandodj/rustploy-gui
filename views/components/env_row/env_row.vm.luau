@@ -28,7 +28,7 @@ end
 
 -- O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
 local function changes(vm: any): (string?, any?)
-    return EnvRows.changes(decode(vm.props.row), form(vm))
+    return H.changes(decode(vm.props.row), form(vm))
 end
 
 -- Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
@@ -125,6 +125,95 @@ function H.row_apply(
     return true
 end
 
+local Mod = require("../../scripts/handlers/projects/env_rows")
+local Helpers = require("../../scripts/support/helpers")
+
+-- O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue
+-- novo (ou nil).
+function H.changes(row: any, state: EnvRows.Draft): (string?, any?)
+    local key = Helpers.trim(state.key)
+    local rename_to: string? = nil
+    if key ~= row.key then
+        rename_to = key
+    end
+    local new_value: any = nil
+    if state.use_secret then
+        if not Mod.is_secret_row(row) or state.secret ~= row.secret_name then
+            new_value = { Secret = state.secret }
+        end
+    elseif Mod.is_secret_row(row) or state.value ~= tostring(row.value or "") then
+        new_value = { Plain = state.value }
+    end
+    return rename_to, new_value
+end
+
+-- Antes do OK gravar: recusa chave inválida e "usar secret" sem secret
+-- escolhido, e pede confirmação listando o que muda. `footer` fecha a mensagem
+-- ("Vale no próximo deploy.").
+function H.confirm_save(
+    key: string,
+    row: any,
+    rename_to: string?,
+    new_value: any?,
+    footer: string
+): boolean
+    if rename_to ~= nil and not Helpers.valid_env_key(rename_to) then
+        toast {
+            message = i18n.tr('Nome inválido: "')
+                .. rename_to
+                .. i18n.tr(
+                    '" — use letras, dígitos e _, sem começar por dígito'
+                ),
+            kind = "error",
+        }
+        return false
+    end
+    if
+        new_value ~= nil
+        and new_value.Secret ~= nil
+        and new_value.Secret == ""
+    then
+        toast { message = i18n.tr("escolha um secret"), kind = "warning" }
+        return false
+    end
+    local lines = {}
+    if new_value ~= nil and new_value.Secret ~= nil then
+        table.insert(
+            lines,
+            i18n.tr('passa a usar o secret "') .. new_value.Secret .. '"'
+        )
+    elseif new_value ~= nil and row.kind == "secret" then
+        table.insert(
+            lines,
+            i18n.tr('deixa de usar o secret "')
+                .. tostring(row.secret_name)
+                .. i18n.tr('" e passa a ter o valor digitado')
+        )
+    elseif new_value ~= nil then
+        table.insert(lines, i18n.tr("o valor muda para o que foi digitado"))
+    end
+    if rename_to ~= nil then
+        table.insert(
+            lines,
+            i18n.tr('a chave muda de "')
+                .. key
+                .. i18n.tr('" para "')
+                .. rename_to
+                .. '"'
+        )
+    end
+    return confirm {
+        title = i18n.tr("Salvar a variável?"),
+        message = '"'
+            .. key
+            .. '":\n\n• '
+            .. table.concat(lines, "\n• ")
+            .. "\n\n"
+            .. footer,
+        confirm_label = i18n.tr("Salvar"),
+    }
+end
+
 return {
     state = {
         key = "",
@@ -160,7 +249,7 @@ return {
                 then i18n.tr("Vale na próxima execução.")
                 else i18n.tr("Vale no próximo deploy.")
             if
-                not EnvRows.confirm_save(
+                not H.confirm_save(
                     row.key,
                     row,
                     rename_to,
