@@ -1,8 +1,53 @@
 --!strict
+local H = {}
+
 local Links = require("../../scripts/handlers/services/link_form")
 
 local function links(): any
     return require("../../scripts/handlers/services/detail/links")
+end
+
+local Helpers = require("../../scripts/support/helpers")
+local format = require("../../scripts/presentation/format")
+
+-- O vínculo que o formulário descreve; `nil` sem serviço escolhido.
+function H.build(form: any): any
+    local target_id = Helpers.trim(form.target_id)
+    if target_id == "" then
+        return nil
+    end
+    local kind: string = form.target_kind
+    local link: any = { service_id = target_id }
+    local prefix = string.upper(Helpers.trim(form.env_prefix))
+    if prefix ~= "" then
+        link.env_prefix = prefix
+    end
+    -- Recurso: o daemon valida o nome e cria no próximo deploy.
+    local resource_name = if kind ~= ""
+        then string.lower(Helpers.trim(form.resource_name))
+        else ""
+    if resource_name ~= "" then
+        link.resource = {
+            name = resource_name,
+            public_read = kind == "bucket" and form.public_read,
+        }
+    end
+    -- Só os nomes mexidos (em branco + entregar = o padrão, fica fora), e só os
+    -- sufixos que este tipo de serviço entrega.
+    local env_names = {}
+    for _, suffix in ipairs(format.link_suffixes(kind, kind ~= "")) do
+        local key = string.lower(suffix)
+        local typed = string.upper(Helpers.trim(form["name_" .. key]))
+        if not form["deliver_" .. key] then
+            env_names[suffix] = ""
+        elseif typed ~= "" then
+            env_names[suffix] = typed
+        end
+    end
+    if next(env_names) ~= nil then
+        link.env_names = env_names
+    end
+    return link
 end
 
 return {
@@ -73,7 +118,7 @@ return {
         end,
         add = function(vm)
             require("../../scripts/handlers/services/services").add_link(
-                Links.build(vm)
+                H.build(vm)
             )
         end,
     },
