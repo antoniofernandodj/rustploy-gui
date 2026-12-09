@@ -256,7 +256,7 @@ local function job(tela)
                 return true, {}
             end,
         }
-        local Core = require("domain/job_env_core")
+        local Core = require("handlers/jobs/job_env_core")
         Core.setup { api = api, project_id = "prj_1", job_id = "job_1" }
         Core.load()
     ]])
@@ -306,7 +306,7 @@ end
 function test_env_rows__job_adicionar_com_secret()
     local tela = nova()
     job(tela)
-    tela:eval([[require("domain/job_env_core").add_env("B", "P", true)]])
+    tela:eval([[require("handlers/jobs/job_env_core").add_env("B", "P", true)]])
     tela:eval([[
         local vars = require("infra/state").ultimo_JobUpdate.env_vars
         local last = vars[#vars]

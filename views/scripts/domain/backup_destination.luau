@@ -41,8 +41,9 @@ function M.get(api: any): (any?, string?)
 end
 
 function M.set(api: any, form: Form): (any?, string?)
-    local ok, response =
-        api:rpc_checked { BackupDestinationSet = { destination = M.draft(form) } }
+    local ok, response = api:rpc_checked {
+        BackupDestinationSet = { destination = M.draft(form) },
+    }
     if ok and response.BackupDestination ~= nil then
         return response.BackupDestination, nil
     end
@@ -51,8 +52,9 @@ end
 
 -- Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
 function M.test(api: any, form: Form): string?
-    local ok, response =
-        api:rpc_checked { BackupDestinationTest = { destination = M.draft(form) } }
+    local ok, response = api:rpc_checked {
+        BackupDestinationTest = { destination = M.draft(form) },
+    }
     if ok then
         return nil
     end

@@ -141,7 +141,8 @@ function M.container_port_problem(text: string): string?
         return nil
     end
     return i18n.tr(
-        "porta do container inválida (1 a 65535, ou vazia para a " .. "padrão)"
+        "porta do container inválida (1 a 65535, ou vazia para a "
+            .. "padrão)"
     )
 end
 
@@ -157,8 +158,7 @@ function M.tcp_route(
     if problem then
         return nil, problem
     end
-    local route: any =
-        { host_port = M.parse_port(host_text) or 0, tls = tls }
+    local route: any = { host_port = M.parse_port(host_text) or 0, tls = tls }
     route.container_port = M.parse_port(container_text)
     local label = Helpers.trim(label_text)
     if label ~= "" then
@@ -179,7 +179,11 @@ function M.put_tcp_port(spec: any, route: any): ()
     table.insert(spec.tcp_ports, route)
 end
 
-function M.set_tcp_port_tls(spec: any, host_port: number?, enabled: boolean): ()
+function M.set_tcp_port_tls(
+    spec: any,
+    host_port: number?,
+    enabled: boolean
+): ()
     M.materialize_tcp_ports(spec)
     for _, route in ipairs(spec.tcp_ports) do
         if route.host_port == host_port then

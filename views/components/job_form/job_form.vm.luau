@@ -1,5 +1,5 @@
 --!strict
-local JobConfig = require("../../scripts/domain/job_config")
+local JobConfig = require("../../scripts/handlers/jobs/job_config")
 local format = require("../../scripts/presentation/format")
 
 return {

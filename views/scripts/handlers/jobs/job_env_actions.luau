@@ -5,7 +5,7 @@
 -- job_env_core.luau. Carregado pelo app (handlers/job_env.luau) e pela janela
 -- Novo/Editar job (new_job_window.luau): cada motor Luau registra as suas.
 
-local Core = require("../../domain/job_env_core")
+local Core = require("./job_env_core")
 
 function job_env_delete(key: string): ()
     Core.delete(key)

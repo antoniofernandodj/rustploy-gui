@@ -12,8 +12,8 @@ local Stream = require("../shell/stream")
 local History = require("../shell/history")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
-local Core = require("../../domain/job_env_core")
-local JobConfig = require("../../domain/job_config")
+local Core = require("./job_env_core")
+local JobConfig = require("./job_config")
 require("./job_env_actions")
 
 local SAVE_DELAY_MS = 500

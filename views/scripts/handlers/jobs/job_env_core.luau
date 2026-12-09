@@ -13,12 +13,12 @@
 -- relido (`JobList`). Toda operação que muda ou expõe uma env pede confirmação
 -- (reordenar não).
 
-local Helpers = require("../support/helpers")
-local format = require("../presentation/format")
-local EnvRows = require("../handlers/projects/env_rows")
-local SecretRows = require("../handlers/projects/secret_rows")
+local Helpers = require("../../support/helpers")
+local format = require("../../presentation/format")
+local EnvRows = require("../projects/env_rows")
+local SecretRows = require("../projects/secret_rows")
 
-local Revision = require("../support/revision")
+local Revision = require("../../support/revision")
 
 local Core = {}
 

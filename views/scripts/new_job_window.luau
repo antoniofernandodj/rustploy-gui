@@ -15,7 +15,7 @@
 local Draft = require("domain/job_draft_env")
 local Api = require("infra/net/api")
 local Helpers = require("support/helpers")
-local JobConfig = require("domain/job_config")
+local JobConfig = require("handlers/jobs/job_config")
 local format = require("presentation/format")
 
 local function client(): Api.Client?

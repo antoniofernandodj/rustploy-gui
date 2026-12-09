@@ -66,7 +66,6 @@ local function u32_at(bytes: string, at: number): number?
     return b0 + b1 * 0x100 + b2 * 0x10000 + b3 * 0x1000000
 end
 
-
 --- Lê e confere o arquivo. Devolve o kit, ou `nil, mensagem` (a mesma
 --- mensagem que o daemon daria).
 function M.decode(bytes: string): (Kit?, string?)
@@ -149,7 +148,9 @@ function M.decode(bytes: string): (Kit?, string?)
     end
     if position ~= #body + 1 then
         return nil,
-            i18n.tr("o arquivo de recuperação está corrompido (sobram bytes)")
+            i18n.tr(
+                "o arquivo de recuperação está corrompido (sobram bytes)"
+            )
     end
     if not seen_remote or kit.infra_remote == "" or kit.private_key == "" then
         return nil,

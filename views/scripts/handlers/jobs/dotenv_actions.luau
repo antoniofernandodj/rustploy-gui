@@ -9,7 +9,7 @@ local function owner_of(scope: string): any
     elseif scope == "service" then
         return require("../services/services")
     end
-    return require("../../domain/job_env_core")
+    return require("./job_env_core")
 end
 
 function M.import(scope: string, text: string): ()

@@ -33,7 +33,11 @@ function M.reset(): ()
 end
 
 --- Devolve se a variável entrou (o formulário só se esvazia nesse caso).
-function M.add(typed_key: string, typed_value: string, from_secret: boolean): boolean
+function M.add(
+    typed_key: string,
+    typed_value: string,
+    from_secret: boolean
+): boolean
     local key = Helpers.trim(typed_key)
     local value = typed_value
     if key == "" then

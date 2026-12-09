@@ -1,8 +1,8 @@
 --!strict
 local SECRET_MODULES: { [string]: string } = {
-    project = "../scripts/handlers/secrets",
-    service = "../scripts/handlers/services",
-    job = "../scripts/job_env_core",
+    project = "../../scripts/handlers/projects/secrets",
+    service = "../../scripts/handlers/services/services",
+    job = "../../scripts/handlers/jobs/job_env_core",
 }
 
 return {

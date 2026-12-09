@@ -4,7 +4,7 @@
 -- campos de volta para ela. Puro: não toca no `ctx` nem na API.
 
 local Helpers = require("../support/helpers")
-local format = require("../presentation/format")
+local HourMinute = require("../support/hour_minute")
 
 local M = {}
 
@@ -61,7 +61,7 @@ function M.form(config: any): Form
         hours = hours,
         -- Uma chave só, "HH:MM", porque quem edita é o <timeedit>; o daemon
         -- quer hora e minuto separados (a junção e a separação ficam aqui).
-        time = format.hour_minute_join(hour, minute),
+        time = HourMinute.hour_minute_join(hour, minute),
         weekday = weekday,
         containers = config.containers == true,
         images = config.images == true,
@@ -84,7 +84,7 @@ local function recurrence(form: Form): any
     if form.kind == "interval" then
         return { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
     end
-    local hour, minute = format.hour_minute_split(form.time)
+    local hour, minute = HourMinute.hour_minute_split(form.time)
     if form.kind == "weekly" then
         return {
             Weekly = {
@@ -123,7 +123,9 @@ function M.config(form: Form, last_run_at: any): any
         build_cache_older_than_hours = retention_hours(
             form.build_cache_older_than_hours
         ),
-        images_older_than_hours = retention_hours(form.images_older_than_hours),
+        images_older_than_hours = retention_hours(
+            form.images_older_than_hours
+        ),
         warm_after_cleanup = not Helpers.is_false(form.warm_after),
         last_run_at = last_run_at,
     }

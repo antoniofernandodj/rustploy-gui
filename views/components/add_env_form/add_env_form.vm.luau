@@ -1,8 +1,8 @@
 --!strict
 local ENV_MODULES: { [string]: string } = {
-    project = "../scripts/handlers/projects",
-    service = "../scripts/handlers/services",
-    job = "../scripts/job_env_core",
+    project = "../../scripts/handlers/projects/projects",
+    service = "../../scripts/handlers/services/services",
+    job = "../../scripts/handlers/jobs/job_env_core",
 }
 
 return {

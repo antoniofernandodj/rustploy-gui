@@ -4,8 +4,9 @@
 -- recorrência). `form` é o `vm` de components/job_form.component.gv, que declara
 -- os campos usados aqui.
 
-local Helpers = require("../support/helpers")
-local format = require("../presentation/format")
+local Helpers = require("../../support/helpers")
+local format = require("../../presentation/format")
+local HourMinute = require("../../support/hour_minute")
 
 local M = {}
 
@@ -13,9 +14,11 @@ local M = {}
 -- não mudar.
 local saved_git: any = nil
 
-local get_api: () -> any = function(): any
+local function no_api(): any
     return nil
 end
+
+local get_api: () -> any = no_api
 
 local function client(): any
     return get_api()
@@ -69,7 +72,7 @@ function M.load(form: any, job: any): ()
     local kind, hours, hour, minute, weekday = unpack_recurrence(job.recurrence)
     form.schedule_kind = kind
     form.hours = hours
-    form.time = format.hour_minute_join(hour, minute)
+    form.time = HourMinute.hour_minute_join(hour, minute)
     form.weekday = weekday
     local git = job.git_source
     saved_git = git
@@ -276,7 +279,7 @@ function M.collect(form: any): any
 
     -- O caminho de volta do <timeedit>: a chave única "HH:MM" vira os dois
     -- campos que Recurrence::Daily/Weekly declaram no daemon.
-    local hour, minute = format.hour_minute_split(form.time)
+    local hour, minute = HourMinute.hour_minute_split(form.time)
     local recurrence: any = nil
     if form.schedule_kind == "interval" then
         recurrence =

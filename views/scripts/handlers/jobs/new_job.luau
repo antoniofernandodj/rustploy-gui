@@ -5,7 +5,7 @@
 
 local Api = require("../../infra/net/api")
 local Helpers = require("../../support/helpers")
-local JobConfig = require("../../domain/job_config")
+local JobConfig = require("./job_config")
 local Draft = require("../../domain/job_draft_env")
 
 local M = {}

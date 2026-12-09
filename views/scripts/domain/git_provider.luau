@@ -94,19 +94,18 @@ function M.connect(api: any, form: Form): Result
     if not ok or not response.GitProviderInfo then
         return {
             created = false,
-            message = i18n.tr("erro: ")
-                .. (if ok then i18n.tr("resposta inesperada") else tostring(
-                    response
-                )),
+            message = i18n.tr("erro: ") .. (if ok
+                then i18n.tr("resposta inesperada")
+                else tostring(response)),
             oauth_url = "",
         }
     end
     if form.mode == "pat" then
         return {
             created = true,
-            message = i18n.tr("conta ")
-                .. M.label(form.kind)
-                .. i18n.tr(" conectada ✓"),
+            message = i18n.tr("conta ") .. M.label(form.kind) .. i18n.tr(
+                " conectada ✓"
+            ),
             oauth_url = "",
         }
     end
@@ -116,7 +115,8 @@ function M.connect(api: any, form: Form): Result
     if start_ok and start_response.OAuthUrl then
         return {
             created = true,
-            message = i18n.tr("abra para autorizar: ") .. start_response.OAuthUrl,
+            message = i18n.tr("abra para autorizar: ")
+                .. start_response.OAuthUrl,
             oauth_url = start_response.OAuthUrl,
         }
     end

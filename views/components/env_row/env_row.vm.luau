@@ -37,7 +37,7 @@ local function write(
     new_value: any?
 ): boolean
     if scope == "job" then
-        return require("../../scripts/domain/job_env_core").row_apply(
+        return require("../../scripts/handlers/jobs/job_env_core").row_apply(
             key,
             rename_to,
             new_value
