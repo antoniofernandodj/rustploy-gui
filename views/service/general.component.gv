@@ -6,6 +6,7 @@ component {
       state = {
         loaded_id = "",
         compose_text = "",
+        volume_choice = "",
         repo_url = "",
         git_branch = "",
         git_user = "",
@@ -48,8 +49,11 @@ component {
           vm.compose_text = ctx.service_compose_original or ""
         end,
         insert_volume = function(vm)
-          local changed = require("../scripts/handlers/volumes").insert_into_compose(vm.compose_text)
+          local changed = require("../scripts/handlers/volumes").insert_into_compose(vm.compose_text, vm.volume_choice)
           vm.compose_text = changed or vm.compose_text
+          if changed then
+            vm.volume_choice = ""
+          end
         end,
         pick_repo = function(vm, full_name: string)
           local url, branch = require("../scripts/handlers/services").gitea_repo_picked(full_name)

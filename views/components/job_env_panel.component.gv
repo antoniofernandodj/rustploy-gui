@@ -161,7 +161,7 @@ component {
 
         AddSecretForm(scope = "job", owner = @selected_job)
 
-        each @job_secrets as s (key = name, fallback = SemSecretsDoJob) {
+        each @job_secrets as s (fallback = SemSecretsDoJob) {
           row(class = kv-list__row) {
             button(
               "✕",

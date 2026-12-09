@@ -266,7 +266,6 @@ end
 function compose_volume_pick(): ()
     M.load()
     ctx.compose_volume_options = json.array(M.unused_options())
-    ctx.compose_volume_choice = ""
     ctx.compose_volume_open = true
 end
 
@@ -275,10 +274,9 @@ function compose_volume_cancel(): ()
 end
 
 -- Devolve o YAML com o volume declarado, ou nil se nada mudou.
-function M.insert_into_compose(content: string): string?
+function M.insert_into_compose(content: string, choice: string): string?
     local inserted: string? = nil
     local api = State.api
-    local choice = ctx.compose_volume_choice or ""
     if not api or choice == "" then
         return nil
     end

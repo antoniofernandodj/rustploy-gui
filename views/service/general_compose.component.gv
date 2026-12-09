@@ -31,7 +31,7 @@ component(scope = parent) {
       select(
         class = form-select,
         ::options = @compose_volume_options,
-        ::value = @compose_volume_choice,
+        ::value = @volume_choice,
         :placeholder = t("dados.existing_volume"),
         label_field = label,
         value_field = name,

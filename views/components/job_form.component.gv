@@ -66,6 +66,8 @@ component {
 
   resources {
     link(rel = import, href = "job_config.component.gv", as = JobConfig)
+    link(rel = import, href = "new_job_env_add.component.gv", as = NewJobEnvAdd)
+    link(rel = import, href = "new_job_env_row.component.gv", as = NewJobEnvRow)
   }
 
   props {
@@ -109,52 +111,7 @@ component {
           // Os secrets DO job só existem depois de criado.
           text(t("new_job_window.env_hint_create"), class = u-muted)
 
-          row(class = env__add) {
-            input(
-              class = env__input-key,
-              ::value = @new_job_env_key,
-              :placeholder = t("common.key"),
-            )
-
-            if @new_job_env_is_secret {
-              select(
-                class = form-select,
-                ::options = @new_job_env_secret_options,
-                ::value = @new_job_env_value,
-                label_field = label,
-                value_field = name,
-                :placeholder = t("environment.pick_secret"),
-              )
-            } else {
-              input(
-                class = env__input,
-                ::value = @new_job_env_value,
-                :placeholder = t("common.value"),
-              )
-            }
-
-          }
-
-          // A chave e o valor (ou a lista de secrets) dividem a linha de
-          // cima; o "usar secret" e o Adicionar descem para a de baixo —
-          // numa linha só, a lista ficava estreita demais para ler os
-          // nomes dos secrets.
-          row(class = env__add) {
-            checkbox(
-              class = env__use-secret,
-              ::checked = @new_job_env_is_secret,
-              on_toggle = new_job_env_use_secret(),
-              :label = t("environment.use_secret"),
-            )
-
-            column(class = u-fill)
-
-            button(
-              t("common.add"),
-              class = [btn, btn--primary],
-              on_click = new_job_env_add()
-            )
-          }
+          NewJobEnvAdd
 
           column(
             class = kv-list,
@@ -170,26 +127,12 @@ component {
 
                 text(class = env__sep)
 
-                input(
-                  class = env__inline-key,
-                  :value = @e.bind_key,
-                  on_change = new_job_env_row_key(@e.index),
-                  :placeholder = t("common.key"),
+                NewJobEnvRow(
+                  var_number = @e.index,
+                  secret = @e.secret,
+                  from_secret = @e.is_secret,
+                  stamp = @new_job_env_stamp,
                 )
-
-                if @e.is_secret {
-                  text(
-                    "🔒 @e.secret",
-                    class = [kv-list__val, kv-list__val--compact]
-                  )
-                } else {
-                  input(
-                    class = env__inline,
-                    :value = @e.bind_value,
-                    on_change = new_job_env_row_value(@e.index),
-                    :placeholder = t("common.value"),
-                  )
-                }
               }
             }
           }

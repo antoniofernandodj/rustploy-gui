@@ -164,7 +164,7 @@ component {
 
         AddSecretForm(scope = "service", owner = @selected_service)
 
-        each @service_secrets as s (key = name, fallback = SemSecretsDoServico) {
+        each @service_secrets as s (fallback = SemSecretsDoServico) {
           row(class = kv-list__row) {
             button(
               "✕",

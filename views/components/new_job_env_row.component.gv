@@ -1,0 +1,56 @@
+// Uma variável do job novo, editável no lugar. Fica dentro de um `each`: o que
+// os comandos usam vai para o estado no `init`.
+component {
+  viewmodel {
+    --!strict
+    local Draft = require("../scripts/job_draft_env")
+
+    return {
+      state = { position = 0, typed_key = "", typed_value = "" },
+      reset_on = { "stamp" },
+      init = function(vm)
+        vm.position = tonumber(vm.props.var_number) or 0
+        local key, value = Draft.at(vm.position)
+        vm.typed_key = key
+        vm.typed_value = value
+      end,
+      commands = {
+        type_key = function(vm, value: string)
+          vm.typed_key = value
+          Draft.set_key(vm.position, value)
+        end,
+        type_value = function(vm, value: string)
+          vm.typed_value = value
+          Draft.set_value(vm.position, value)
+        end,
+      },
+    }
+  }
+
+  props {
+    prop(name = var_number, default = "")
+    prop(name = secret, default = "")
+    prop(name = from_secret, default = "")
+    prop(name = stamp, default = "")
+  }
+
+  row(class = kv-list__row) {
+    input(
+      class = env__inline-key,
+      ::value = @typed_key,
+      on_change = type_key(),
+      :placeholder = t("common.key"),
+    )
+
+    if @from_secret {
+      text("🔒 @secret", class = [kv-list__val, kv-list__val--compact])
+    } else {
+      input(
+        class = env__inline,
+        ::value = @typed_value,
+        on_change = type_value(),
+        :placeholder = t("common.value"),
+      )
+    }
+  }
+}

@@ -12,6 +12,7 @@
 -- "format" (só os builders de git_providers/git_repos/git_branches, reusados
 -- da aba Gitea de serviço — ver handlers/services.luau).
 
+local Draft = require("job_draft_env")
 local Api = require("net/api")
 local Helpers = require("helpers")
 local JobConfig = require("job_config")
@@ -49,14 +50,12 @@ function init(): ()
     ctx.new_job_project_name = ""
     ctx.new_job_service_id = ""
     ctx.new_job_service_name = ""
-    -- Variáveis do job novo (lista local, ver draft_env_start): publicadas já
+    -- Variáveis do job novo (scripts/job_draft_env.luau): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
-    ctx.new_job_env_key = ""
-    ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = false
     ctx.new_job_env_secret_options = json.array({})
     ctx.new_job_env_rows = json.array({})
     ctx.new_job_env_count = 0
+    ctx.new_job_env_stamp = 0
 
     ctx.weekdays = format.weekdays()
 
@@ -77,28 +76,6 @@ end
 -- sem borda que mudam a lista na hora — nada é gravado até "Criar job". "usar
 -- secret" escolhe um secret do serviço gatilho ou do projeto (os do próprio
 -- job só existem depois de criado: o passo seguinte cuida deles).
-
-type DraftEnv = { key: string, value: string, secret: string? }
-local draft_env: { DraftEnv } = {}
-
-local function draft_env_publish(): ()
-    local rows = {}
-    for index, env_var in ipairs(draft_env) do
-        local base = "new_job_env_row_" .. tostring(index)
-        ctx[base .. "_key"] = env_var.key
-        ctx[base .. "_value"] = env_var.value
-        table.insert(rows, {
-            index = tostring(index),
-            key = env_var.key,
-            secret = env_var.secret or "",
-            is_secret = env_var.secret ~= nil and true or false,
-            bind_key = base .. "_key",
-            bind_value = base .. "_value",
-        })
-    end
-    ctx.new_job_env_rows = json.encode(json.array(rows))
-    ctx.new_job_env_count = #draft_env
-end
 
 -- Os secrets que a variável pode usar, na ordem em que o daemon procura:
 -- serviço gatilho, projeto.
@@ -140,75 +117,13 @@ local function draft_env_secret_options(): ()
 end
 
 function draft_env_start(): ()
-    draft_env = {}
-    ctx.new_job_env_key = ""
-    ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = false
-    draft_env_publish()
+    Draft.reset()
     draft_env_secret_options()
 end
 
-function new_job_env_use_secret(value: any): ()
-    ctx.new_job_env_is_secret = Helpers.is_true(value) and true or false
-    ctx.new_job_env_value = ""
-end
-
-function new_job_env_add(): ()
-    local key = Helpers.trim(ctx.new_job_env_key)
-    local value = ctx.new_job_env_value or ""
-    if key == "" then
-        toast { message = i18n.tr("Informe a chave (KEY)"), kind = "warning" }
-        return
-    end
-    local secret: string? = nil
-    if Helpers.is_true(ctx.new_job_env_is_secret) then
-        secret = Helpers.trim(value)
-        if secret == "" then
-            toast { message = i18n.tr("escolha um secret"), kind = "warning" }
-            return
-        end
-        value = ""
-    end
-    -- A mesma chave duas vezes: a nova substitui a antiga, como no painel de
-    -- um job já criado.
-    local kept: { DraftEnv } = {}
-    for _, env_var in ipairs(draft_env) do
-        if env_var.key ~= key then
-            table.insert(kept, env_var)
-        end
-    end
-    table.insert(kept, { key = key, value = value, secret = secret })
-    draft_env = kept
-    ctx.new_job_env_key = ""
-    ctx.new_job_env_value = ""
-    ctx.new_job_env_is_secret = false
-    draft_env_publish()
-end
-
 function new_job_env_delete(index: string): ()
-    local position = tonumber(index)
-    if position and draft_env[position] then
-        table.remove(draft_env, position)
-        draft_env_publish()
-    end
+    Draft.delete(tonumber(index) or 0)
 end
-
-function new_job_env_row_key(index: string, value: string): ()
-    local env_var = draft_env[tonumber(index) or 0]
-    if env_var then
-        env_var.key = value or ""
-        ctx["new_job_env_row_" .. index .. "_key"] = env_var.key
-    end
-end
-
-function new_job_env_row_value(index: string, value: string): ()
-    local env_var = draft_env[tonumber(index) or 0]
-    if env_var then
-        env_var.value = value or ""
-        ctx["new_job_env_row_" .. index .. "_value"] = env_var.value
-    end
-end
-
 
 function new_job_pick_project(project_id: string): ()
     ctx.new_job_project_id = project_id

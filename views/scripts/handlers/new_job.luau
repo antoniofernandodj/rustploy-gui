@@ -1,32 +1,14 @@
 --!strict
 -- handlers/new_job.luau — "Criar job" da janela "Novo job". Os campos vêm do
--- `vm` (job_form.component.gv); projeto, serviço gatilho e as variáveis
--- digitadas ficam no `ctx` da janela (new_job_window.luau).
+-- `vm` (job_form.component.gv); projeto e serviço gatilho ficam
+-- no `ctx` da janela; as variáveis, em job_draft_env.luau.
 
 local Api = require("../net/api")
 local Helpers = require("../helpers")
 local JobConfig = require("../job_config")
+local Draft = require("../job_draft_env")
 
 local M = {}
-
--- As linhas como o JobCreate as quer (`{ key, value = { Plain } | { Secret }
--- }`); chave vazia sai.
-local function env_vars(): any
-    local vars = json.array({})
-    local ok, rows = Helpers.decode_list(ctx.new_job_env_rows)
-    for _, row in ipairs(ok and rows or {}) do
-        local key = Helpers.trim(ctx[row.bind_key])
-        if key ~= "" then
-            table.insert(vars, {
-                key = key,
-                value = Helpers.is_true(row.is_secret)
-                        and { Secret = row.secret }
-                    or { Plain = ctx[row.bind_value] or "" },
-            })
-        end
-    end
-    return vars
-end
 
 function M.create(form: any): ()
     local url = ctx.api_url or ""
@@ -55,7 +37,7 @@ function M.create(form: any): ()
             compose = config.compose,
             git_source = config.git_source,
             main_service = config.main_service,
-            env_vars = env_vars(),
+            env_vars = Draft.vars(),
             env_comments = json.array({}),
             recurrence = config.recurrence,
         },

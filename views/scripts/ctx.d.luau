@@ -11,7 +11,6 @@ declare ctx: {
     archive_upload_active: boolean,
     archive_upload_percent: number,
     backup_destination_recovery_missing: boolean,
-    compose_volume_choice: string,
     compose_volume_open: boolean,
     connected: boolean,
     data_backup_blocked: string,
@@ -81,9 +80,7 @@ declare ctx: {
     migration_can_finish: boolean,
     migration_has: boolean,
     new_job_env_count: number,
-    new_job_env_is_secret: boolean,
-    new_job_env_key: string,
-    new_job_env_value: string,
+    new_job_env_stamp: number,
     new_job_project_id: string,
     new_job_project_name: string,
     new_job_service_id: string,
@@ -292,4 +289,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 280 chave(s) em 211 vista(s) pelo scanner da árvore.
+-- 277 chave(s) em 208 vista(s) pelo scanner da árvore.
