@@ -10,7 +10,7 @@ local M = require("hub")
 
 -- `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o
 -- fetch do detalhe.
-local function with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
+function M.with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
     local service_id = ctx.selected_service
     local api = State.api
     if not api or service_id == "" then
@@ -38,6 +38,6 @@ local function with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
 end
 
 -- O mesmo, para os comandos de ViewModel (service/domains.vm.luau).
-M.save_spec = with_spec
+M.save_spec = M.with_spec
 
-return { with_spec = with_spec }
+return { with_spec = M.with_spec }

@@ -3,6 +3,8 @@
 -- (domínio e porta TCP) e os comandos da aba. O que fala com a API e transforma
 -- o spec mora em domain/service_spec.luau.
 
+local H = {}
+
 local Helpers = require("../../scripts/support/helpers")
 local ServiceSpec = require("../../scripts/domain/service_spec")
 
@@ -23,6 +25,40 @@ local function find_row(list: any, field: string, value: string): any
         end
     end
     return nil
+end
+
+local State = require("../../scripts/infra/state")
+local format = require("../../scripts/presentation/format")
+
+-- Sugestões de porta do container, para a aba Domains.
+function H.suggest_ports(): ()
+    local api = State.api
+    local service_id = ctx.selected_service
+    if not api or not service_id or service_id == "" then
+        return
+    end
+    local ok, response = api:rpc_checked {
+        ServicePortSuggestions = { service_id = service_id },
+    }
+    if
+        not ok
+        or type(response) ~= "table"
+        or response.ServicePortSuggestions == nil
+    then
+        toast { message = tostring(response), kind = "error" }
+        return
+    end
+    local suggestions = response.ServicePortSuggestions
+    ctx.service_port_suggestions = format.port_suggestions_json(suggestions)
+    ctx.service_port_suggestions_count = #suggestions
+    if #suggestions == 0 then
+        toast {
+            message = tostring(
+                i18n.tr("nenhuma outra porta encontrada no serviço")
+            ),
+            kind = "info",
+        }
+    end
 end
 
 return {
@@ -173,7 +209,7 @@ return {
         end,
 
         suggest_ports = function(_vm)
-            services().suggest_ports()
+            H.suggest_ports()
         end,
 
         -- Clicar numa sugestão preenche a porta do container (e o rótulo, se a

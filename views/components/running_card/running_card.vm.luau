@@ -11,10 +11,6 @@ local function detail(): any
     return require("../../scripts/handlers/services/detail/detail")
 end
 
-local function lifecycle(): any
-    return require("../../scripts/handlers/services/detail/lifecycle")
-end
-
 local State = require("../../scripts/infra/state")
 local Stream = require("../../scripts/handlers/shell/stream")
 
@@ -32,6 +28,14 @@ function H.running_toggle_reveal(service_id: string): ()
     Stream.rebuild_lists()
 end
 
+local Mod = require("../../scripts/handlers/services/services")
+
+-- Atalho "Deploy" do painel "Em execução": dispara o deploy sem abrir o
+-- serviço.
+function H.running_deploy(service_id: string): ()
+    Mod.start_deploy(service_id)
+end
+
 return {
     state = {},
     commands = {
@@ -39,7 +43,7 @@ return {
             detail().open_service(arg)
         end,
         running_deploy = function(_vm, arg: any)
-            lifecycle().running_deploy(arg)
+            H.running_deploy(arg)
         end,
         copy_webhook = function(_vm, arg: any)
             H.copy_webhook(arg)

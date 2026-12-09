@@ -3,10 +3,6 @@ local H = {}
 
 local Links = require("../../scripts/handlers/services/link_form")
 
-local function links(): any
-    return require("../../scripts/handlers/services/detail/links")
-end
-
 local Helpers = require("../../scripts/support/helpers")
 local format = require("../../scripts/presentation/format")
 
@@ -48,6 +44,60 @@ function H.build(form: any): any
         link.env_names = env_names
     end
     return link
+end
+
+local Mod = require("../../scripts/handlers/services/services")
+
+-- "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo
+-- formulário. O daemon valida (outro projeto só banco compartilhado, trava,
+-- ciclo) e concede o acesso entre projetos.
+function H.add_link(link: any): ()
+    if not link then
+        return
+    end
+    Mod.with_spec(function(spec: any): ()
+        local kept = json.array {}
+        for _, existing in ipairs(spec.links or {}) do
+            table.insert(kept, existing)
+        end
+        -- Editar mantém a posição do vínculo; adicionar põe no fim.
+        local position = nil
+        for index, existing in ipairs(kept) do
+            if existing.service_id == link.service_id then
+                position = index
+            end
+        end
+        if position then
+            kept[position] = link
+        else
+            table.insert(kept, link)
+        end
+        spec.links = kept
+    end)
+end
+
+function H.link_delete(target_id: string): ()
+    if
+        not confirm {
+            title = i18n.tr("Desfazer o vínculo?"),
+            message = i18n.tr(
+                "Este serviço deixa de esperar o outro subir e, no próximo deploy, deixa de receber as variáveis de conexão dele. As variáveis que você digitou continuam."
+            ),
+            confirm_label = i18n.tr("Desfazer vínculo"),
+            destructive = true,
+        }
+    then
+        return
+    end
+    Mod.with_spec(function(spec: any): ()
+        local kept = json.array {}
+        for _, link in ipairs(spec.links or {}) do
+            if link.service_id ~= target_id then
+                table.insert(kept, link)
+            end
+        end
+        spec.links = kept
+    end)
 end
 
 return {
@@ -105,7 +155,7 @@ return {
     },
     commands = {
         link_delete = function(_vm, arg: any)
-            links().link_delete(arg)
+            H.link_delete(arg)
         end,
         pick_target = function(vm, target_id: string)
             Links.pick(vm, target_id)
@@ -117,7 +167,7 @@ return {
             vm:reset()
         end,
         add = function(vm)
-            require("../../scripts/handlers/services/services").add_link(
+            H.add_link(
                 H.build(vm)
             )
         end,

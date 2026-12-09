@@ -6,17 +6,22 @@
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)
     tela:call("init")
+    tela:set("screen", "shell")
+    tela:set("view", "service")
+    tela:set("tab", "general")
     return tela
+end
+
+local function aba(tela)
+    return tela:vm("ServiceGeneralTab")
 end
 
 --- repo + tag viram a imagem pelo loopback do registry
 function test_registry_picker__repo_e_tag_montam_a_imagem()
     local tela = nova({ registry_loopback = "127.0.0.1:5100" })
-    tela:eval([[require("handlers/services/services").registry_repo_picked("flow-client")]])
+    aba(tela):call("pick_image_repo", "flow-client")
     assert_eq(tela:get("registry_picker_image"), "")
-    tela:eval(
-        [[require("handlers/services/services").registry_tag_picked("flow-client", "staging")]]
-    )
+    aba(tela):call("pick_image_tag", "staging")
     assert_eq(
         tela:get("registry_picker_image"),
         "127.0.0.1:5100/flow-client:staging"
@@ -26,8 +31,9 @@ end
 --- trocar o repositório limpa a imagem montada
 function test_registry_picker__trocar_o_repo_limpa_a_imagem()
     local tela = nova({ registry_loopback = "127.0.0.1:5100" })
-    tela:eval([[require("handlers/services/services").registry_tag_picked("a", "v1")]])
-    tela:eval([[require("handlers/services/services").registry_repo_picked("b")]])
+    aba(tela):call("pick_image_repo", "a")
+    aba(tela):call("pick_image_tag", "v1")
+    aba(tela):call("pick_image_repo", "b")
     assert_eq(tela:get("registry_picker_image"), "")
 end
 

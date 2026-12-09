@@ -1,5 +1,17 @@
 --!strict
-local Services = require("../../scripts/handlers/services/services")
+local H = {}
+
+
+local Mod = require("../../scripts/handlers/services/services")
+
+-- A trava do banco compartilhado: aceita vínculos novos de outros projetos?
+function H.accept_links(accept: boolean): ()
+    Mod.with_spec(function(spec: any): ()
+        if spec.shared ~= nil then
+            spec.shared.accept_links = accept
+        end
+    end)
+end
 
 return {
     state = { switched = false },
@@ -9,7 +21,7 @@ return {
     end,
     commands = {
         flip = function(vm, checked: any)
-            Services.accept_links(checked == true or checked == "true")
+            H.accept_links(checked == true or checked == "true")
         end,
     },
 }

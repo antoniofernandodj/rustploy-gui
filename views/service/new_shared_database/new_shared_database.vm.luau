@@ -1,4 +1,49 @@
 --!strict
+local H = {}
+
+local Mod = require("../../scripts/handlers/services/services")
+local State = require("../../scripts/infra/state")
+local Helpers = require("../../scripts/support/helpers")
+
+function H.create_shared_database(form: any): boolean
+    local api = State.api
+    local name = Helpers.trim(form.name)
+    if name == "" or form.project == "" then
+        toast {
+            message = i18n.tr("Informe o nome e o projeto consumidor"),
+            kind = "warning",
+        }
+        return false
+    end
+    local create_request = {
+        server_service_id = ctx.selected_service,
+        project_id = form.project,
+        name = name,
+        env_var = Helpers.trim(form.env_var),
+        overwrite_env = form.overwrite,
+        skip_env = form.skip_env,
+        connection_limit = tonumber(Helpers.trim(form.limit)),
+        statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
+    }
+    ctx.service_action_message = i18n.tr("criando database…")
+    local managed_database_create_ok, managed_database_create_response =
+        api:rpc_checked { ManagedDatabaseCreate = create_request }
+    if managed_database_create_ok then
+        toast { message = i18n.tr("Database criado"), kind = "success" }
+        ctx.service_action_message = i18n.tr("database criado")
+        Mod.fetch_service_detail(ctx.selected_service)
+        return true
+    else
+        ctx.service_action_message = i18n.tr("erro: ")
+            .. managed_database_create_response
+        toast {
+            message = tostring(managed_database_create_response),
+            kind = "error",
+        }
+        return false
+    end
+end
+
 return {
     state = {
         name = "",
@@ -14,7 +59,7 @@ return {
     commands = {
         create = function(vm)
             local created =
-                require("../../scripts/handlers/services/services").create_shared_database {
+                H.create_shared_database {
                     name = vm.name,
                     project = vm.project,
                     env_var = vm.env_var,

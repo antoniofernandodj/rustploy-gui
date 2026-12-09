@@ -181,7 +181,7 @@ function M.log_exec_open(key: string): ()
     }
 end
 
-local function delete_log_executions(keys: { string }, message: string): ()
+function M.delete_log_executions(keys: { string }, message: string): ()
     local service_id = ctx.selected_service or ""
     local api = State.api
     if service_id == "" or not api or #keys == 0 then
@@ -221,15 +221,6 @@ local function delete_log_executions(keys: { string }, message: string): ()
     M.load_log_executions()
 end
 
-function M.log_exec_delete(key: string): ()
-    delete_log_executions(
-        { key },
-        i18n.tr(
-            "O log desta execução será excluído e não poderá ser recuperado."
-        )
-    )
-end
-
 function M.log_exec_delete_selected(): ()
     local keys: { string } = {}
     local total_bytes = 0
@@ -240,7 +231,7 @@ function M.log_exec_delete_selected(): ()
             total_bytes += tonumber(execution.bytes) or 0
         end
     end
-    delete_log_executions(
+    M.delete_log_executions(
         keys,
         tostring(#keys)
             .. i18n.tr(" execução(ões) (")

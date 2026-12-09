@@ -11,16 +11,8 @@ local function bundle(): any
     return require("../../scripts/handlers/services/bundle")
 end
 
-local function copy(): any
-    return require("../../scripts/handlers/services/detail/copy")
-end
-
 local function detail(): any
     return require("../../scripts/handlers/services/detail/detail")
-end
-
-local function lifecycle(): any
-    return require("../../scripts/handlers/services/detail/lifecycle")
 end
 
 local State = require("../../scripts/infra/state")
@@ -129,6 +121,24 @@ function H.stop_delete_service(service_id: string): ()
     Stream.refresh_now()
 end
 
+local Mod = require("../../scripts/handlers/services/services")
+
+function H.copy_container_name(name: string): ()
+    copy(name)
+    toast { message = i18n.tr("Nome copiado"), kind = "success" }
+end
+
+function H.copy_container_id(container_id: string): ()
+    copy(container_id)
+    toast { message = i18n.tr("ID copiado"), kind = "success" }
+end
+
+-- Botão ▶ do cartão do serviço na lista do projeto: o mesmo deploy da tela do
+-- serviço, sem abri-la.
+function H.service_card_deploy(service_id: string): ()
+    Mod.start_deploy(service_id)
+end
+
 return {
     state = {},
     commands = {
@@ -136,16 +146,16 @@ return {
             bundle().open_export_window(arg)
         end,
         copy_container_name = function(_vm, arg: any)
-            copy().copy_container_name(arg)
+            H.copy_container_name(arg)
         end,
         copy_container_id = function(_vm, arg: any)
-            copy().copy_container_id(arg)
+            H.copy_container_id(arg)
         end,
         open_service = function(_vm, arg: any)
             detail().open_service(arg)
         end,
         service_card_deploy = function(_vm, arg: any)
-            lifecycle().service_card_deploy(arg)
+            H.service_card_deploy(arg)
         end,
         service_stop_id = function(_vm, arg: any)
             projects().service_stop_id(arg)

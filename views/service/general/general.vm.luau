@@ -1,14 +1,236 @@
 --!strict
+local H = {}
+
 local function volumes(): any
     return require("../../scripts/handlers/services/volumes")
 end
 
-local function registry_picker(): any
-    return require("../../scripts/handlers/services/detail/registry_picker")
-end
-
 local function nav(): any
     return require("../../scripts/handlers/shell/nav")
+end
+
+local Mod = require("../../scripts/handlers/services/services")
+local State = require("../../scripts/infra/state")
+local format = require("../../scripts/presentation/format")
+local Helpers = require("../../scripts/support/helpers")
+
+function H.gitea_account_picked(provider_id: string): ()
+    ctx.gitea_repos = json.array({})
+    ctx.gitea_branches = json.array({})
+    local api = State.api
+    if not api or provider_id == "" then
+        return
+    end
+    ctx.gitea_message = i18n.tr("carregando repositórios…")
+    ctx.gitea_busy = true
+    local git_repo_list_ok, git_repo_list_response =
+        api:rpc { GitRepoList = { provider_id = provider_id } }
+    ctx.gitea_busy = false
+    if git_repo_list_ok and git_repo_list_response.GitRepos then
+        ctx.gitea_repos = format.git_repos(git_repo_list_response.GitRepos)
+        ctx.gitea_message = tostring(#git_repo_list_response.GitRepos)
+            .. i18n.tr(" repositório(s)")
+    else
+        ctx.gitea_message = i18n.tr("erro ao listar repositórios")
+    end
+end
+
+-- Devolve a URL de clone e a branch padrão do repositório escolhido.
+function H.gitea_repo_picked(
+    provider_id: string,
+    full_name: string
+): (string?, string?)
+    local clone_url: string? = nil
+    local default_branch: string? = nil
+    if not full_name then
+        return nil, nil
+    end
+    -- Resolve clone_url/branch a partir da lista já carregada.
+    local json_decode_ok, repos = Helpers.decode_list(ctx.gitea_repos)
+    if json_decode_ok and type(repos) == "table" then
+        for _, repo in ipairs(repos) do
+            if repo.full_name == full_name then
+                if repo.clone_url and repo.clone_url ~= "" then
+                    clone_url = repo.clone_url
+                end
+                if repo.default_branch and repo.default_branch ~= "" then
+                    default_branch = repo.default_branch
+                end
+                break
+            end
+        end
+    end
+    ctx.gitea_branches = json.array({})
+    local api = State.api
+    if not api or provider_id == "" then
+        return clone_url, default_branch
+    end
+    ctx.gitea_message = i18n.tr("carregando branches…")
+    ctx.gitea_busy = true
+    local git_branch_list_ok, git_branch_list_response = api:rpc {
+        GitBranchList = {
+            provider_id = provider_id,
+            repo_full_name = full_name,
+        },
+    }
+    ctx.gitea_busy = false
+    if git_branch_list_ok and git_branch_list_response.GitBranches then
+        ctx.gitea_branches =
+            format.git_branches(git_branch_list_response.GitBranches)
+        ctx.gitea_message = tostring(#git_branch_list_response.GitBranches)
+            .. " branch(es)"
+    else
+        ctx.gitea_message = i18n.tr("erro ao listar branches")
+    end
+    return clone_url, default_branch
+end
+
+function H.registry_repo_picked(repo: string): ()
+    ctx.registry_picker_image = ""
+    Mod.registry_picker_fetch_tags(repo)
+end
+
+function H.registry_tag_picked(repo: string, tag: string): ()
+    ctx.registry_picker_image = Mod.registry_image(repo, tag)
+end
+
+function H.save_general(form: any): ()
+    -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
+    -- cima da origem dele.
+    if form.loaded_id ~= ctx.selected_service then
+        return
+    end
+    Mod.with_spec(function(spec: any): ()
+        local port = tonumber(Helpers.trim(form.service_port))
+        if port then
+            spec.port = math.floor(port)
+        end
+        local function non_empty_or_default(
+            raw_value: any,
+            fallback: string
+        ): string
+            local trimmed = Helpers.trim(raw_value)
+            if trimmed == "" then
+                return fallback
+            else
+                return trimmed
+            end
+        end
+        local function non_empty_or_nil(raw_value: any): string?
+            local trimmed = Helpers.trim(raw_value)
+            if trimmed == "" then
+                return nil
+            else
+                return trimmed
+            end
+        end
+        local repo = Helpers.trim(form.repo_url)
+        local watch = json.array {}
+        local watch_paths = form.watch_paths or ""
+        for part in string.gmatch(watch_paths, "[^,]+") do
+            local trimmed_part = Helpers.trim(part)
+            if trimmed_part ~= "" then
+                table.insert(watch, trimmed_part)
+            end
+        end
+        local git = {
+            Git = {
+                url = repo,
+                branch = non_empty_or_default(form.git_branch, "main"),
+                root_path = non_empty_or_default(form.build_path, "."),
+                watch_paths = watch,
+                submodules = Helpers.is_true(form.submodules),
+                dockerfile_path = non_empty_or_default(
+                    form.dockerfile,
+                    "Dockerfile"
+                ),
+                build_context = non_empty_or_default(form.context_path, "."),
+                build_stage = non_empty_or_nil(form.build_stage),
+                credentials = non_empty_or_nil(form.git_secret),
+                username = non_empty_or_nil(form.git_user),
+                provider_id = non_empty_or_nil(form.git_account),
+            },
+        }
+        if spec.source.Compose then
+            -- inalterado
+        elseif ctx.provider_tab == "registry" then
+            local image = Mod.registry_image(form.image_repo, form.image_tag)
+            if image ~= "" then
+                spec.source = { Registry = { image = image } }
+            end
+        elseif spec.source.Git or Helpers.looks_like_git_url(repo) then
+            spec.source = git
+        else
+            spec.source = { Registry = { image = repo } }
+        end
+    end)
+end
+
+-- Cancela o envio do zip em andamento (botão "Cancelar" da aba Zip). O
+-- controlador só existe enquanto `archive_upload` roda.
+local archive_upload_abort: any = nil
+
+function H.archive_upload_cancel(): ()
+    if archive_upload_abort then
+        archive_upload_abort:abort()
+    end
+end
+
+function H.upload_zip(archive_path: string): ()
+    local api = State.api
+    local service_id = ctx.selected_service or ""
+    local path = Helpers.trim(archive_path)
+    if not api or service_id == "" then
+        return
+    end
+    if path == "" then
+        ctx.service_action_message = i18n.tr("informe o caminho do zip")
+        return
+    end
+
+    -- O motor lê o zip do disco ao enviar (`body_file`): nada de ler o arquivo
+    -- inteiro para o Lua nem de base64. O progresso alimenta a barra da aba.
+    local filename = path:match("([^/\\]+)$") or "archive.zip"
+    archive_upload_abort = abort_controller()
+    ctx.archive_upload_percent = 0
+    ctx.archive_upload_active = true
+    ctx.service_action_message = i18n.tr("enviando zip…")
+    local upload_archive_ok, upload_archive_response =
+        api:upload_archive(service_id, filename, path, {
+            signal = archive_upload_abort,
+            on_progress = function(progress: any): ()
+                local percent = (progress.fraction or 0) * 100
+                ctx.archive_upload_percent = percent
+                ctx.service_action_message =
+                    `enviando zip… {math.floor(percent)}%`
+            end,
+        })
+    archive_upload_abort = nil
+    ctx.archive_upload_active = false
+
+    if upload_archive_ok and upload_archive_response.Service then
+        ctx.service_action_message = i18n.tr("zip enviado")
+        toast { message = tostring(i18n.tr("Zip enviado")), kind = "success" }
+        Mod.fetch_service_detail(service_id)
+    elseif upload_archive_response == "cancelado" then
+        ctx.service_action_message = i18n.tr("envio cancelado")
+    else
+        ctx.service_action_message = i18n.tr("erro: ")
+            .. tostring(upload_archive_response)
+        toast { message = tostring(upload_archive_response), kind = "error" }
+    end
+end
+
+function H.save_compose(loaded_id: string, content: string): ()
+    -- Editor que não carregou ESTE serviço não grava por cima do compose dele.
+    if loaded_id ~= ctx.selected_service then
+        return
+    end
+    Mod.with_spec(function(spec: any): ()
+        if spec.source.Compose then
+            spec.source = { Compose = { content = content } }
+        end
+    end)
 end
 
 return {
@@ -69,10 +291,10 @@ return {
             volumes().compose_volume_cancel()
         end,
         archive_upload_cancel = function(_vm)
-            registry_picker().archive_upload_cancel()
+            H.archive_upload_cancel()
         end,
         save_compose = function(vm)
-            require("../../scripts/handlers/services/services").save_compose(
+            H.save_compose(
                 vm.loaded_id,
                 vm.compose_text
             )
@@ -94,20 +316,20 @@ return {
         pick_account = function(vm, provider_id: string)
             vm.git_account = provider_id
             vm.account_repo = ""
-            require("../../scripts/handlers/services/services").gitea_account_picked(
+            H.gitea_account_picked(
                 provider_id
             )
         end,
         pick_image_repo = function(vm, repo: string)
             vm.image_repo = repo
             vm.image_tag = ""
-            require("../../scripts/handlers/services/services").registry_repo_picked(
+            H.registry_repo_picked(
                 repo
             )
         end,
         pick_image_tag = function(vm, tag: string)
             vm.image_tag = tag
-            require("../../scripts/handlers/services/services").registry_tag_picked(
+            H.registry_tag_picked(
                 vm.image_repo,
                 tag
             )
@@ -115,7 +337,7 @@ return {
         pick_repo = function(vm, full_name: string)
             vm.account_repo = full_name
             local url, branch =
-                require("../../scripts/handlers/services/services").gitea_repo_picked(
+                H.gitea_repo_picked(
                     vm.git_account,
                     full_name
                 )
@@ -123,10 +345,10 @@ return {
             vm.git_branch = branch or vm.git_branch
         end,
         save = function(vm)
-            require("../../scripts/handlers/services/services").save_general(vm)
+            H.save_general(vm)
         end,
         upload_zip = function(vm)
-            require("../../scripts/handlers/services/services").upload_zip(
+            H.upload_zip(
                 vm.archive_path
             )
         end,

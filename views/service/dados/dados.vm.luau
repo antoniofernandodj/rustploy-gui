@@ -3,10 +3,6 @@
 
 local H = {}
 
-local function data(): any
-    return require("../../scripts/handlers/services/detail/data")
-end
-
 local function mounted_volumes(): any
     return require("../../scripts/handlers/services/detail/mounted_volumes")
 end
@@ -101,17 +97,92 @@ function H.service_backup_delete(key: string): ()
     end
 end
 
+
+function H.data_pick_file(): ()
+    local path = open_file {
+        title = i18n.tr("Escolher pacote de dados"),
+        filters = {
+            { name = "Rustploy data", extensions = { "rpdata", "age" } },
+        },
+    }
+    if not path then
+        return
+    end
+    ctx.data_file_path = path
+    ctx.data_file_name = path:match("([^/\\]+)$") or path
+    ctx.data_preview_text = ""
+    ctx.data_result_text = ""
+    ctx.data_message = ""
+end
+
+--- 1º passo: o daemon confere o pacote e diz o que seria substituído (nada
+--- muda).
+function H.data_preview(): ()
+    local api = State.api
+    local service_id = ctx.selected_service or ""
+    local path = ctx.data_file_path or ""
+    if not api or service_id == "" then
+        return
+    end
+    if path == "" then
+        ctx.data_message = i18n.tr("escolha um pacote primeiro")
+        return
+    end
+    ctx.data_message = i18n.tr("conferindo…")
+    local ok, report = api:upload_service_data(service_id, path, false)
+    if not ok then
+        ctx.data_message = i18n.tr("erro: ") .. tostring(report)
+        toast { message = tostring(report), kind = "error" }
+        return
+    end
+    ctx.data_message = ""
+    ctx.data_preview_text = table.concat(report.parts or {}, "\n")
+end
+
+--- 2º passo: confirmado, envia de novo e aplica.
+function H.data_confirm(): ()
+    local api = State.api
+    local service_id = ctx.selected_service or ""
+    local path = ctx.data_file_path or ""
+    if not api or service_id == "" or path == "" then
+        return
+    end
+    local confirmed = confirm {
+        title = i18n.tr("Substituir os dados?"),
+        message = i18n.tr(
+            "Isto SUBSTITUI os dados atuais do serviço. Clique de novo para "
+                .. "confirmar."
+        ),
+        confirm_label = i18n.tr("Substituir"),
+        destructive = true,
+    }
+    if not confirmed then
+        return
+    end
+    ctx.data_message = i18n.tr("importando…")
+    local ok, report = api:upload_service_data(service_id, path, true)
+    if not ok then
+        ctx.data_message = i18n.tr("erro: ") .. tostring(report)
+        toast { message = tostring(report), kind = "error" }
+        return
+    end
+    ctx.data_message = ""
+    ctx.data_preview_text = ""
+    ctx.data_result_text = table.concat(report.checks or {}, "\n")
+    toast { message = i18n.tr("dados importados"), kind = "success" }
+end
+
 return {
     state = {},
     commands = {
         data_pick_file = function(_vm)
-            data().data_pick_file()
+            H.data_pick_file()
         end,
         data_preview = function(_vm)
-            data().data_preview()
+            H.data_preview()
         end,
         data_confirm = function(_vm)
-            data().data_confirm()
+            H.data_confirm()
         end,
         service_volume_detach = function(_vm, arg: any)
             mounted_volumes().service_volume_detach(arg)

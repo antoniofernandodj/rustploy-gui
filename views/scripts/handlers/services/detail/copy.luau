@@ -8,15 +8,6 @@
 -- `clipboard:` da markup não o alcança, por isso `copy` + toast).
 
 local M = {}
-function M.copy_container_name(name: string): ()
-    copy(name)
-    toast { message = i18n.tr("Nome copiado"), kind = "success" }
-end
-
-function M.copy_container_id(container_id: string): ()
-    copy(container_id)
-    toast { message = i18n.tr("ID copiado"), kind = "success" }
-end
 
 -- Botões "Copiar" da markup: copia o valor da chave de contexto e avisa por
 -- toast (o `clipboard:` embutido copia em silêncio). O sufixo é o NOME da

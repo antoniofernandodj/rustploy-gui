@@ -7,10 +7,6 @@ local function projects(): any
     return require("../../scripts/handlers/projects/projects")
 end
 
-local function lifecycle(): any
-    return require("../../scripts/handlers/services/detail/lifecycle")
-end
-
 local function wizard(): any
     return require("../../scripts/handlers/services/wizard")
 end
@@ -57,6 +53,56 @@ function H.open_services_reorder_window(): ()
     }
 end
 
+local Mod = require("../../scripts/handlers/services/services")
+
+-- Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
+function H.project_deploy(): ()
+    local api = State.api
+    local project_id = ctx.selected_project_id
+    if not api or not project_id or project_id == "" then
+        return
+    end
+    local plan_ok, plan_response = api:rpc_checked {
+        ProjectDeployPlan = {
+            project_id = project_id,
+            skip_running = false,
+        },
+    }
+    if not plan_ok or not plan_response.DeployBatch then
+        toast {
+            message = tostring(
+                plan_ok and i18n.tr("resposta inesperada do daemon")
+                    or plan_response
+            ),
+            kind = "error",
+        }
+        return
+    end
+    if #plan_response.DeployBatch == 0 then
+        toast {
+            message = tostring(i18n.tr("Nada para deployar")),
+            kind = "info",
+        }
+        return
+    end
+    local accepted = confirm {
+        title = i18n.tr("Deploy do projeto"),
+        message = i18n.tr("Ordem em que entram na fila:")
+            .. "\n"
+            .. Mod.plan_order_text(plan_response.DeployBatch),
+        confirm_label = i18n.tr("Aceitar"),
+        cancel_label = i18n.tr("Rejeitar"),
+    }
+    if accepted then
+        Mod.run_batch {
+            ProjectDeploy = {
+                project_id = project_id,
+                skip_running = false,
+            },
+        }
+    end
+end
+
 return {
     state = {},
     commands = {
@@ -67,7 +113,7 @@ return {
             nav().project_tab(arg)
         end,
         project_deploy = function(_vm)
-            lifecycle().project_deploy()
+            H.project_deploy()
         end,
         open_new_service_window = function(_vm)
             wizard().open_new_service_window()

@@ -1,8 +1,72 @@
 --!strict
+local H = {}
+
 local Migration = require("../../scripts/domain/migration")
 
-local function migration(): any
-    return require("../../scripts/handlers/services/detail/migration")
+local Mod = require("../../scripts/handlers/services/services")
+local State = require("../../scripts/infra/state")
+
+function H.migration_refresh(): ()
+    Mod.fetch_service_detail(ctx.selected_service)
+end
+
+function H.migration_rollback(): ()
+    local confirmed = confirm {
+        title = i18n.tr("Reverter a migração?"),
+        message = i18n.tr(
+            "A app volta ao banco antigo. O que foi escrito no banco novo "
+                .. "depois da migração se perde."
+        ),
+        confirm_label = i18n.tr("Reverter"),
+        destructive = true,
+    }
+    if not confirmed then
+        return
+    end
+    local migration_rollback_ok, migration_rollback_response =
+        State.api:rpc_checked {
+            MigrationRollback = {
+                id = ctx.migration_id,
+            },
+        }
+    if not migration_rollback_ok then
+        toast {
+            message = tostring(migration_rollback_response),
+            kind = "error",
+        }
+    end
+    Mod.fetch_service_detail(ctx.selected_service)
+end
+
+function H.migration_discard(): ()
+    local confirmed = confirm {
+        title = i18n.tr("Descartar o banco antigo?"),
+        message = i18n.tr(
+            "O serviço do banco antigo é removido, com os dados dele. Sem "
+                .. "volta."
+        ),
+        confirm_label = i18n.tr("Descartar"),
+        destructive = true,
+    }
+    if not confirmed then
+        return
+    end
+    local migration_discard_ok, migration_discard_response =
+        State.api:rpc_checked {
+            MigrationDiscard = {
+                id = ctx.migration_id,
+            },
+        }
+    if not migration_discard_ok then
+        toast {
+            message = tostring(migration_discard_response),
+            kind = "error",
+        }
+        return
+    end
+    ctx.view = "projects"
+    ctx.selected_service = ""
+    toast { message = i18n.tr("Banco antigo descartado"), kind = "success" }
 end
 
 return {
@@ -19,13 +83,13 @@ return {
 
     commands = {
         migration_refresh = function(_vm)
-            migration().migration_refresh()
+            H.migration_refresh()
         end,
         migration_rollback = function(_vm)
-            migration().migration_rollback()
+            H.migration_rollback()
         end,
         migration_discard = function(_vm)
-            migration().migration_discard()
+            H.migration_discard()
         end,
         start = function(vm)
             if not Migration.complete(vm.database, vm.destination) then
