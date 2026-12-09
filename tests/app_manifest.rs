@@ -216,7 +216,7 @@ fn windows_declare_title_and_size() {
             "620 720",
             "handlers/services/bundle.luau",
         ),
-        ("log", None, "900 560", "handlers/services/services.luau"),
+        ("log", None, "900 560", "handlers/services/detail/execution_logs.luau"),
     ];
     for (tela, titulo, tamanho, handler) in filhas {
         let mut c = GlacierUI::new();
