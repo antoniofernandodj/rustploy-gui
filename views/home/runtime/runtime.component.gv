@@ -108,5 +108,5 @@ component {
   RuntimeImagesTab(if = @runtime_tab == "images")
   RuntimeVolumesTab(if = @runtime_tab == "volumes")
   RuntimeNetworksTab(if = @runtime_tab == "networks")
-  RuntimeRegistryTab(if = @runtime_tab == "registry", tokens_stamp = @registry_tokens_stamp)
+  RuntimeRegistryTab(if = @runtime_tab == "registry")
 }

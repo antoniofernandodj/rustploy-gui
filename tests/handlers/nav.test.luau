@@ -91,12 +91,10 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     tela:eval([[ require("handlers/shell/nav").deploy_tab("logs") ]])
     tela:call("tab", "domains")
     tela:eval([[ require("handlers/shell/nav").select_provider_tab("github") ]])
-    tela:eval([[ require("handlers/shell/nav").runtime_tab("images") ]])
     assert_eq(tela:get("project_tab"), "jobs")
     assert_eq(tela:get("deploy_engine_tab"), "historico")
     assert_eq(tela:get("deploy_tab"), "logs")
     assert_eq(tela:get("tab"), "domains")
     assert_eq(tela:get("provider_tab"), "github")
-    assert_eq(tela:get("runtime_tab"), "images")
 end
 

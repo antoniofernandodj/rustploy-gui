@@ -1,16 +1,28 @@
 --!strict
+-- infra_grant.vm.luau — dar a um projeto acesso ao item da Infra aberto (instância inteira, ou um banco/bucket com nome).
+
 return {
     state = { project = "", name = "" },
     reset_on = { "service_id" },
     commands = {
         grant = function(vm)
-            if
-                require("../../scripts/handlers/platform/infra").grant(
-                    vm.project,
-                    vm.name
-                )
-            then
+            local state = require("../../scripts/infra/state")
+            local store = require("../../scripts/domain/infra_store")
+            local item = store.item_by_id(tostring(ctx.selected_service or ""))
+            local name = (tostring(vm.name or "")):match("^%s*(.-)%s*$") or ""
+            local project_id = tostring(vm.project or "")
+            local whole = item ~= nil and item.resource_kind == "Instance"
+            if not state.api or not item or project_id == "" or (not whole and name == "") then
+                toast { message = i18n.tr("Escolha o projeto e o nome."), kind = "error" }
+                return
+            end
+            local ok, response = store.grant(state.api, item, project_id, name)
+            if ok then
+                toast { message = i18n.tr("acesso criado; vale no próximo deploy do projeto"), kind = "success" }
+                require("../../scripts/presentation/infra_view").load()
                 vm:reset("name")
+            else
+                toast { message = tostring(response), kind = "error" }
             end
         end,
     },

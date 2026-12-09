@@ -1,6 +1,6 @@
 --!strict
 -- registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas sob demanda, não vêm no snapshot),
--- remove tag/repositório, executa o GC e gerencia os tokens de acesso (Basic auth). A conversa com o daemon está em
+-- remove tag/repositório, executa o GC e revoga tokens de acesso (Basic auth; a lista é de presentation/registry_view). A conversa com o daemon está em
 -- domain/registry_api; o refresh do snapshot vem de handlers/shell/stream.
 
 local function api(): any
@@ -49,34 +49,14 @@ local function close_repo(vm: any)
     vm.tags_count = 0
 end
 
--- A lista de tokens não vem no snapshot (tela de baixo tráfego): busca ao entrar na sub-aba e depois de criar/revogar.
-local function refresh_tokens(vm: any)
-    local client = api()
-    if not client then
-        return
-    end
-    local ok, response = registry_api().token_list(client)
-    if ok and response.RegistryTokens then
-        vm.tokens = format().registry_tokens(response.RegistryTokens)
-        vm.tokens_count = #response.RegistryTokens
-    end
-end
-
 return {
     state = {
         selected_repo = "",
         tags = json.array({}),
         tags_count = 0,
         tags_loading = false,
-        tokens = json.array({}),
-        tokens_count = 0,
         message = "",
     },
-    -- `tokens_stamp` sobe quando a janela de criação avisa que um token nasceu: recarrega a lista.
-    reset_on = { "tokens_stamp" },
-    init = function(vm)
-        refresh_tokens(vm)
-    end,
     commands = {
         registry_open_repo = function(vm, name: string)
             open_repo(vm, name)
@@ -220,7 +200,7 @@ return {
             local ok, response = registry_api().token_revoke(client, name)
             if ok then
                 vm.message = i18n.tr("token revogado")
-                refresh_tokens(vm)
+                require("../../../scripts/presentation/registry_view").refresh_tokens()
             else
                 vm.message = i18n.tr("erro: ") .. tostring(response)
             end

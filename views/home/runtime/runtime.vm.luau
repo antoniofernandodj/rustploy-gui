@@ -1,15 +1,14 @@
 --!strict
--- runtime.vm.luau — os botões da tela; a lógica está nos handlers.
-
-local function nav(): any
-    return require("../../scripts/handlers/shell/nav")
-end
+-- runtime.vm.luau — as abas da tela Runtime. Entrar na sub-aba Registry busca os tokens (não vêm no snapshot).
 
 return {
     state = {},
     commands = {
-        runtime_tab = function(_vm, arg: any)
-            nav().runtime_tab(arg)
+        runtime_tab = function(_vm, tab_name: string)
+            ctx.runtime_tab = tab_name
+            if tab_name == "registry" then
+                require("../../scripts/presentation/registry_view").refresh_tokens()
+            end
         end,
     },
 }

@@ -1,8 +1,9 @@
 --!strict
--- infra.vm.luau — os botões de Infra; a lógica está nos handlers.
+-- infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
+-- A lista e a conversa com o daemon estão em domain/infra_store.
 
-local function infra(): any
-    return require("../../scripts/handlers/platform/infra")
+local function store(): any
+    return require("../../scripts/domain/infra_store")
 end
 
 local function wizard(): any
@@ -16,13 +17,24 @@ return {
             wizard().open_infra_wizard_window()
         end,
         infra_refresh = function(_vm)
-            infra().refresh()
+            require("../../scripts/presentation/infra_view").load()
         end,
         infra_plan_cancel = function(_vm)
-            infra().plan_cancel()
+            ctx.infra_plan_open = false
         end,
         infra_adopt = function(_vm)
-            infra().adopt()
+            local api = require("../../scripts/infra/state").api
+            if not api then
+                return
+            end
+            local ok, response = store().adopt(api, ctx.infra_plan_service)
+            if not ok then
+                toast { message = tostring(response), kind = "error" }
+                return
+            end
+            ctx.infra_plan_open = false
+            toast { message = i18n.tr("item movido para a Infra"), kind = "success" }
+            require("../../scripts/presentation/infra_view").load()
         end,
     },
 }

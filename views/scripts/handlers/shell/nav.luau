@@ -10,7 +10,7 @@ local Services = require("../services/services")
 local Environments = require("../projects/environments")
 local ProjectDatabases = require("../projects/project_databases")
 local Volumes = require("../services/volumes")
-local Infra = require("../platform/infra")
+local Infra = require("../../presentation/infra_view")
 
 local M = {}
 
@@ -114,10 +114,6 @@ function M.project_tab(tab_name: string): ()
     elseif tab_name == "databases" then
         ProjectDatabases.load()
     end
-end
-
-function M.runtime_tab(tab_name: string): ()
-    ctx.runtime_tab = tab_name
 end
 
 -- Abas da tela Ingress: domains, ports, custom.

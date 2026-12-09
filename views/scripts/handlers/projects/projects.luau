@@ -6,7 +6,7 @@
 
 local Revision = require("../../support/revision")
 local State = require("../../infra/state")
-local Infra = require("../platform/infra")
+local Infra = require("../../presentation/infra_view")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
@@ -157,8 +157,7 @@ function on_broadcast(event: string, payload: any): ()
             ),
             kind = "success",
         }
-        -- a sub-aba Registry recarrega os tokens quando este contador muda
-        ctx.registry_tokens_stamp = (ctx.registry_tokens_stamp or 0) + 1
+        require("../../presentation/registry_view").refresh_tokens()
     end
 end
 

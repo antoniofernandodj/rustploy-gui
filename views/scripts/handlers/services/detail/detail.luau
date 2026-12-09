@@ -6,7 +6,8 @@
 
 local Common = require("common")
 local State = require("../../../infra/state")
-local Infra = require("../../platform/infra")
+local InfraStore = require("../../../domain/infra_store")
+local Infra = require("../../../presentation/infra_view")
 local format = require("../../../presentation/format")
 local History = require("../../shell/history")
 local EnvRows = require("../../projects/env_rows")
@@ -45,7 +46,7 @@ function M.open_service(service_id: string, tab_name: string?): ()
     end
     ctx.service_loading = true
     ctx.release_diff_open = false
-    ctx.service_is_infra = Infra.is_infra(service_id)
+    ctx.service_is_infra = InfraStore.is_infra(service_id)
     Infra.load()
     M.fetch_service_detail(service_id)
 end
@@ -60,7 +61,7 @@ History.register("service", function(snap)
     if State.loaded_service_id == service_id then
         ctx.selected_service = service_id
         ctx.tab = snap.tab
-        ctx.service_is_infra = Infra.is_infra(service_id)
+        ctx.service_is_infra = InfraStore.is_infra(service_id)
         -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer
         ServiceJobs.update()
         ctx.view = "service"
