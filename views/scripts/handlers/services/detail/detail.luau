@@ -116,7 +116,7 @@ function M.fetch_service_detail(service_id: string): ()
 
     local status_label, status_color =
         format.status_label_color(service_record.status)
-    local source_kind, source_detail, source_build =
+    local source_kind, _source_detail, _source_build =
         format.source_summary_parts(spec.source)
 
     -- Campos editáveis da aba General (source).
@@ -181,18 +181,19 @@ function M.fetch_service_detail(service_id: string): ()
         ctx.edit_service_name = spec.name
     end
     ctx.error_edit_service_name = ""
-    if source_kind == "Compose" then
-        ctx.service_rename_note = i18n.tr(
-            "A stack e os volumes do Docker não mudam com o nome: os dados "
-                .. "continuam os mesmos."
-        )
-    else
-        ctx.service_rename_note = i18n.tr(
-            "O hostname interno (rp_<nome>) só passa a valer no próximo "
-                .. "deploy. Outros serviços que usam o nome antigo em "
-                .. "variáveis de ambiente precisam ser atualizados."
-        )
-    end
+    -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na aba General).
+    -- if source_kind == "Compose" then
+    -- ctx.service_rename_note = i18n.tr(
+    -- "A stack e os volumes do Docker não mudam com o nome: os dados "
+    -- .. "continuam os mesmos."
+    -- )
+    -- else
+    -- ctx.service_rename_note = i18n.tr(
+    -- "O hostname interno (rp_<nome>) só passa a valer no próximo "
+    -- .. "deploy. Outros serviços que usam o nome antigo em "
+    -- .. "variáveis de ambiente precisam ser atualizados."
+    -- )
+    -- end
     ctx.service_project = project_name
     ctx.service_project_id = spec.project_id
     ctx.service_status_label = status_label
@@ -211,16 +212,13 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_containers = format.containers(service_containers)
     ctx.service_containers_count = #service_containers
     ctx.service_source_kind = source_kind
-    ctx.service_source_detail = source_detail
     ctx.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
-    ctx.service_build = source_build
     ctx.service_port = tostring(spec.port)
     ctx.service_host_port = spec.host_port and tostring(spec.host_port)
         or "—"
     ctx.service_domain = pr_domain or "—"
     ctx.service_tls = pr_tls and "enabled" or "disabled"
-    ctx.service_replicas = tostring(spec.replicas)
     ctx.service_domains = format.domains_json(spec)
     ctx.service_domains_count = #routes
     ctx.service_tcp_ports = format.tcp_ports_json(spec, ctx.api_url)
@@ -279,10 +277,8 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_database_kind = spec.product or "—"
     M.load_shared_state(spec, service_id)
     M.load_migration_state(spec, service_id, project_env)
-    ctx.service_healthcheck = format.healthcheck_summary(spec.healthcheck)
     ctx.service_healthcheck_form =
         json.encode(Healthcheck.form(spec.healthcheck))
-    ctx.service_run_command = spec.run_command or "—"
     ctx.service_run_args = (spec.run_args and #spec.run_args > 0)
             and table.concat(spec.run_args, " ")
         or "—"
@@ -296,7 +292,6 @@ function M.fetch_service_detail(service_id: string): ()
     local dotenv =
         format.env_dotenv_with_comments(spec.env_vars, spec.env_comments)
     ctx.service_env_text = dotenv
-    ctx.service_env_text_original = dotenv
     -- Secrets DESTE serviço (só os nomes; no deploy o de serviço vale antes do
     -- de projeto).
     local service_secret_names: { string } = {}
