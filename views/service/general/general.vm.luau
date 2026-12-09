@@ -6,29 +6,30 @@ local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
 local Helpers = require("../../scripts/support/helpers")
 
-function H.gitea_account_picked(provider_id: string): ()
-    ctx.gitea_repos = json.array({})
-    ctx.gitea_branches = json.array({})
+function H.gitea_account_picked(vm: any, provider_id: string): ()
+    vm.gitea_repos = json.array({})
+    vm.gitea_branches = json.array({})
     local api = State.api
     if not api or provider_id == "" then
         return
     end
-    ctx.gitea_message = i18n.tr("carregando repositórios…")
-    ctx.gitea_busy = true
+    vm.gitea_message = i18n.tr("carregando repositórios…")
+    vm.gitea_busy = true
     local git_repo_list_ok, git_repo_list_response =
         api:rpc { GitRepoList = { provider_id = provider_id } }
-    ctx.gitea_busy = false
+    vm.gitea_busy = false
     if git_repo_list_ok and git_repo_list_response.GitRepos then
-        ctx.gitea_repos = format.git_repos(git_repo_list_response.GitRepos)
-        ctx.gitea_message = tostring(#git_repo_list_response.GitRepos)
+        vm.gitea_repos = format.git_repos(git_repo_list_response.GitRepos)
+        vm.gitea_message = tostring(#git_repo_list_response.GitRepos)
             .. i18n.tr(" repositório(s)")
     else
-        ctx.gitea_message = i18n.tr("erro ao listar repositórios")
+        vm.gitea_message = i18n.tr("erro ao listar repositórios")
     end
 end
 
 -- Devolve a URL de clone e a branch padrão do repositório escolhido.
 function H.gitea_repo_picked(
+    vm: any,
     provider_id: string,
     full_name: string
 ): (string?, string?)
@@ -38,7 +39,7 @@ function H.gitea_repo_picked(
         return nil, nil
     end
     -- Resolve clone_url/branch a partir da lista já carregada.
-    local json_decode_ok, repos = Helpers.decode_list(ctx.gitea_repos)
+    local json_decode_ok, repos = Helpers.decode_list(vm.gitea_repos)
     if json_decode_ok and type(repos) == "table" then
         for _, repo in ipairs(repos) do
             if repo.full_name == full_name then
@@ -52,29 +53,62 @@ function H.gitea_repo_picked(
             end
         end
     end
-    ctx.gitea_branches = json.array({})
+    vm.gitea_branches = json.array({})
     local api = State.api
     if not api or provider_id == "" then
         return clone_url, default_branch
     end
-    ctx.gitea_message = i18n.tr("carregando branches…")
-    ctx.gitea_busy = true
+    vm.gitea_message = i18n.tr("carregando branches…")
+    vm.gitea_busy = true
     local git_branch_list_ok, git_branch_list_response = api:rpc {
         GitBranchList = {
             provider_id = provider_id,
             repo_full_name = full_name,
         },
     }
-    ctx.gitea_busy = false
+    vm.gitea_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
-        ctx.gitea_branches =
+        vm.gitea_branches =
             format.git_branches(git_branch_list_response.GitBranches)
-        ctx.gitea_message = tostring(#git_branch_list_response.GitBranches)
+        vm.gitea_message = tostring(#git_branch_list_response.GitBranches)
             .. " branch(es)"
     else
-        ctx.gitea_message = i18n.tr("erro ao listar branches")
+        vm.gitea_message = i18n.tr("erro ao listar branches")
     end
     return clone_url, default_branch
+end
+
+-- Serviço já ligado a um provedor Git: pré-carrega os repositórios e as branches do repositório ligado.
+function H.gitea_preload(vm: any, seed: any): ()
+    local api = State.api
+    local provider_id = seed.account or ""
+    if not api or provider_id == "" then
+        return
+    end
+    local repo_ok, repo_response =
+        api:rpc { GitRepoList = { provider_id = provider_id } }
+    if not (repo_ok and repo_response.GitRepos) then
+        return
+    end
+    vm.gitea_repos = format.git_repos(repo_response.GitRepos)
+    vm.gitea_message = tostring(#repo_response.GitRepos)
+        .. i18n.tr(" repositório(s)")
+    local full
+    for _, git_repo in ipairs(repo_response.GitRepos) do
+        if git_repo.clone_url == seed.repo_url then
+            full = git_repo.full_name
+            break
+        end
+    end
+    if not full then
+        return
+    end
+    local branch_ok, branch_response = api:rpc {
+        GitBranchList = { provider_id = provider_id, repo_full_name = full },
+    }
+    if branch_ok and branch_response.GitBranches then
+        vm.gitea_branches = format.git_branches(branch_response.GitBranches)
+    end
 end
 
 function H.registry_repo_picked(repo: string): ()
@@ -168,7 +202,7 @@ function H.archive_upload_cancel(): ()
     end
 end
 
-function H.upload_zip(archive_path: string): ()
+function H.upload_zip(vm: any, archive_path: string): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     local path = Helpers.trim(archive_path)
@@ -184,21 +218,21 @@ function H.upload_zip(archive_path: string): ()
     -- inteiro para o Lua nem de base64. O progresso alimenta a barra da aba.
     local filename = path:match("([^/\\]+)$") or "archive.zip"
     archive_upload_abort = abort_controller()
-    ctx.archive_upload_percent = 0
-    ctx.archive_upload_active = true
+    vm.archive_upload_percent = 0
+    vm.archive_upload_active = true
     ctx.service_action_message = i18n.tr("enviando zip…")
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
             signal = archive_upload_abort,
             on_progress = function(progress: any): ()
                 local percent = (progress.fraction or 0) * 100
-                ctx.archive_upload_percent = percent
+                vm.archive_upload_percent = percent
                 ctx.service_action_message =
                     `enviando zip… {math.floor(percent)}%`
             end,
         })
     archive_upload_abort = nil
-    ctx.archive_upload_active = false
+    vm.archive_upload_active = false
 
     if upload_archive_ok and upload_archive_response.Service then
         ctx.service_action_message = i18n.tr("zip enviado")
@@ -294,6 +328,12 @@ return {
         build_stage = "",
         service_port = "",
         archive_path = "",
+        gitea_repos = json.array({}),
+        gitea_branches = json.array({}),
+        gitea_message = "",
+        gitea_busy = false,
+        archive_upload_active = false,
+        archive_upload_percent = 0,
     },
     reset_on = { "session" },
     init = function(vm)
@@ -319,6 +359,7 @@ return {
         vm.build_stage = seed.build_stage or ""
         vm.service_port = seed.general_port or ""
         vm.archive_path = seed.archive_path or ""
+        H.gitea_preload(vm, seed)
     end,
     commands = {
         select_provider_tab = function(_vm, arg: any)
@@ -356,9 +397,7 @@ return {
         pick_account = function(vm, provider_id: string)
             vm.git_account = provider_id
             vm.account_repo = ""
-            H.gitea_account_picked(
-                provider_id
-            )
+            H.gitea_account_picked(vm, provider_id)
         end,
         pick_image_repo = function(vm, repo: string)
             vm.image_repo = repo
@@ -378,6 +417,7 @@ return {
             vm.account_repo = full_name
             local url, branch =
                 H.gitea_repo_picked(
+                    vm,
                     vm.git_account,
                     full_name
                 )
@@ -388,9 +428,7 @@ return {
             H.save_general(vm)
         end,
         upload_zip = function(vm)
-            H.upload_zip(
-                vm.archive_path
-            )
+            H.upload_zip(vm, vm.archive_path)
         end,
     },
 }

@@ -7,8 +7,6 @@
 -- deixa passar o que o scanner não conheceu — tirá-la é o contrato fechado.
 declare ctx: {
     -- gravadas por script (`ctx.chave = …`)
-    archive_upload_active: boolean,
-    archive_upload_percent: number,
     compose_volume_open: boolean,
     connected: boolean,
     data_backup_blocked: string,
@@ -50,7 +48,6 @@ declare ctx: {
     export_error: string,
     export_message: string,
     git_provider_modes: { [any]: any },
-    gitea_busy: boolean,
     healthcheck_kinds: { [any]: any },
     infra_plan_open: boolean,
     ingress_tab: string,
@@ -256,4 +253,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 244 chave(s) em 186 vista(s) pelo scanner da árvore.
+-- 241 chave(s) em 183 vista(s) pelo scanner da árvore.

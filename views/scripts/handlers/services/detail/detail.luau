@@ -32,8 +32,6 @@ function M.open_service(service_id: string, tab_name: string?): ()
     ctx.deployment_selected = ""
     ctx.service_action_message = ""
     ctx.service_action_color = "#8B949E"
-    ctx.archive_upload_active = false
-    ctx.archive_upload_percent = 0
     M.data_reset()
     if State.deploy_track.service_id ~= service_id then
         ctx.service_deploy_running = false
@@ -342,41 +340,6 @@ function M.fetch_service_detail(service_id: string): ()
         ctx.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
         ctx.gitea_count = #git_provider_list_response.GitProviders
-        -- Serviço já ligado a um provedor: pré-carrega repos/branches.
-        if gen_provider_id ~= "" then
-            local git_repo_list_ok, git_repo_list_response =
-                api:rpc { GitRepoList = { provider_id = gen_provider_id } }
-            if git_repo_list_ok and git_repo_list_response.GitRepos then
-                ctx.gitea_repos =
-                    format.git_repos(git_repo_list_response.GitRepos)
-                ctx.gitea_message = tostring(#git_repo_list_response.GitRepos)
-                    .. i18n.tr(" repositório(s)")
-                local full
-                for _, git_repo in ipairs(git_repo_list_response.GitRepos) do
-                    if git_repo.clone_url == bound_url then
-                        full = git_repo.full_name
-                        break
-                    end
-                end
-                if full then
-                    local git_branch_list_ok, git_branch_list_response =
-                        api:rpc {
-                            GitBranchList = {
-                                provider_id = gen_provider_id,
-                                repo_full_name = full,
-                            },
-                        }
-                    if
-                        git_branch_list_ok
-                        and git_branch_list_response.GitBranches
-                    then
-                        ctx.gitea_branches = format.git_branches(
-                            git_branch_list_response.GitBranches
-                        )
-                    end
-                end
-            end
-        end
     end
 end
 
