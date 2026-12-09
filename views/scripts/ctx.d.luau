@@ -54,12 +54,6 @@ declare ctx: {
     git_provider_modes: { [any]: any },
     gitea_busy: boolean,
     healthcheck_kinds: { [any]: any },
-    import_busy: boolean,
-    import_error: string,
-    import_file: string,
-    import_message: string,
-    import_provider_id: string,
-    import_report: boolean,
     infra_plan_open: boolean,
     ingress_tab: string,
     job_env_edit_draft: string,
@@ -212,7 +206,6 @@ declare ctx: {
     environment_project_env_count: any,
     gitea_providers: any,
     has_move_target: any,
-    import_conflict: any,
     infra_access_is_bucket: any,
     infra_access_needs_name: any,
     infra_candidate_options: any,
@@ -266,4 +259,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 254 chave(s) em 195 vista(s) pelo scanner da árvore.
+-- 247 chave(s) em 189 vista(s) pelo scanner da árvore.

@@ -50,11 +50,5 @@ function init(): ()
             and "import_form"
         or "pick_type"
 
-    -- Passo "Importar" (handlers/services/bundle_import.luau).
-    ctx.import_file = ""
-    ctx.import_report = false
-    ctx.import_error = ""
-    ctx.import_message = ""
-    ctx.import_busy = false
-    ctx.import_provider_id = ""
+    -- O passo "Importar" (import_form.vm.luau) guarda o próprio estado: nasce zerado com o ViewModel.
 end

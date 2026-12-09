@@ -305,9 +305,11 @@ end
 
 --- o passo de importação nasce zerado
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado()
-    local tela = wizard()
-    assert_eq(tela:get("import_report"), "false")
-    assert_eq(tela:get("import_error"), "")
+    local tela = wizard({ new_service_start = "import" })
+    tela:render()
+    local importar = tela:vm("ImportForm")
+    assert_eq(importar:get("import_report"), false)
+    assert_eq(importar:get("import_error"), "")
 end
 
 --- catálogo ilegível não derruba a janela

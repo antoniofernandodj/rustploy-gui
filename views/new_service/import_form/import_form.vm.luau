@@ -93,7 +93,7 @@ function H.build_import_request(form: any, dry_run: boolean): any
     H.parse_key_value_lines(form.secret_values_text, secret_vals)
 
     local name = Helpers.trim(form.service_title)
-    local provider = ctx.import_provider_id or ""
+    local provider = form.import_provider_id or ""
     local project_env: { [string]: string } = {}
     for key, choice in pairs(choices) do
         project_env[key] = choice
@@ -136,21 +136,21 @@ function H.load_providers(api: any): ()
     providers = provider_options
 end
 
-function H.render_providers(): ()
+function H.render_providers(form: any): ()
     local rows = json.array {}
     for _, provider in ipairs(providers or {}) do
         table.insert(rows, {
             id = provider.id,
             label = provider.label,
-            mark = (ctx.import_provider_id == provider.id) and "◉" or "○",
+            mark = (form.import_provider_id == provider.id) and "◉" or "○",
         })
     end
-    ctx.import_providers = json.array(rows)
+    form.import_providers = json.array(rows)
 end
 
 function H.show_report(form: any, report: any): ()
-    ctx.import_report = true
-    ctx.import_conflict = report.name_conflict and true or false
+    form.import_report = true
+    form.import_conflict = report.name_conflict and true or false
     if Helpers.trim(form.service_title) == "" then
         form.service_title = report.service_name
     end
@@ -159,8 +159,8 @@ function H.show_report(form: any, report: any): ()
     for _, warning in ipairs(report.warnings or {}) do
         table.insert(warns, { text = "• " .. tostring(warning.message) })
     end
-    ctx.import_warnings = json.array(warns)
-    ctx.import_has_warnings = #warns > 0 and true or false
+    form.import_warnings = json.array(warns)
+    form.import_has_warnings = #warns > 0 and true or false
 
     form.service_values_text =
         H.key_value_text(report.missing_service_vars or {}, service_values)
@@ -168,16 +168,16 @@ function H.show_report(form: any, report: any): ()
         H.key_value_text(report.missing_project_vars or {}, project_values)
     form.secret_values_text =
         H.key_value_text(report.missing_secrets or {}, secret_vals)
-    ctx.import_has_service_missing = #(report.missing_service_vars or {}) > 0
+    form.import_has_service_missing = #(report.missing_service_vars or {}) > 0
             and true
         or false
-    ctx.import_has_project_missing = #(report.missing_project_vars or {}) > 0
+    form.import_has_project_missing = #(report.missing_project_vars or {}) > 0
             and true
         or false
-    ctx.import_has_secret_missing = #(report.missing_secrets or {}) > 0
+    form.import_has_secret_missing = #(report.missing_secrets or {}) > 0
             and true
         or false
-    ctx.import_has_missing = (
+    form.import_has_missing = (
         #(report.missing_service_vars or {})
             + #(report.missing_project_vars or {})
         > 0
@@ -185,7 +185,7 @@ function H.show_report(form: any, report: any): ()
             and true
         or false
 
-    ctx.import_missing_provider = report.missing_git_provider or ""
+    form.import_missing_provider = report.missing_git_provider or ""
 
     status = report.project_env or {}
     local rows = json.array {}
@@ -202,8 +202,8 @@ function H.show_report(form: any, report: any): ()
             choice = H.choice_label(status_entry, choices[status_entry.key]),
         })
     end
-    ctx.import_project_env = json.array(rows)
-    ctx.import_has_project_env = #rows > 0 and true or false
+    form.import_project_env = json.array(rows)
+    form.import_has_project_env = #rows > 0 and true or false
 end
 
 -- Pré-visualização (nada é gravado). Devolve se o relatório chegou.
@@ -213,26 +213,26 @@ function H.analyze_core(form: any): boolean
         return false
     end
     if Helpers.trim(form.yaml_text) == "" then
-        ctx.import_error =
+        form.import_error =
             i18n.tr("escolha um arquivo ou cole o texto do pacote")
         return false
     end
 
-    ctx.import_error = ""
-    ctx.import_message = i18n.tr("analisando…")
-    ctx.import_busy = true
+    form.import_error = ""
+    form.import_message = i18n.tr("analisando…")
+    form.import_busy = true
     local service_import_ok, service_import_response =
         api:rpc_checked { ServiceImport = H.build_import_request(form, true) }
-    ctx.import_busy = false
-    ctx.import_message = ""
+    form.import_busy = false
+    form.import_message = ""
 
     if
         not service_import_ok
         or type(service_import_response) ~= "table"
         or not service_import_response.ServiceImportReport
     then
-        ctx.import_report = false
-        ctx.import_error = "erro: " .. tostring(service_import_response)
+        form.import_report = false
+        form.import_error = "erro: " .. tostring(service_import_response)
         return false
     end
 
@@ -241,7 +241,7 @@ function H.analyze_core(form: any): boolean
         H.load_providers(api)
     end
     H.show_report(form, report)
-    H.render_providers()
+    H.render_providers(form)
     return true
 end
 
@@ -261,13 +261,13 @@ function H.pick_file(form: any): ()
 
     local read = fetch("file://" .. path)
     if not read.ok then
-        ctx.import_error = i18n.tr("erro ao ler o arquivo: ")
+        form.import_error = i18n.tr("erro ao ler o arquivo: ")
             .. tostring(read.error)
         return
     end
 
     form.yaml_text = read.body
-    ctx.import_file = path:match("([^/\\]+)$") or path
+    form.import_file = path:match("([^/\\]+)$") or path
     form.service_title = ""
     H.analyze_core(form)
 end
@@ -281,12 +281,12 @@ function H.clear(form: any): ()
     secret_vals = {}
     providers = nil
     form.yaml_text = ""
-    ctx.import_file = ""
+    form.import_file = ""
     form.service_title = ""
-    ctx.import_report = false
-    ctx.import_error = ""
-    ctx.import_message = ""
-    ctx.import_provider_id = ""
+    form.import_report = false
+    form.import_error = ""
+    form.import_message = ""
+    form.import_provider_id = ""
     form.drop_domains = false
     form.deploy_after = false
 end
@@ -336,7 +336,7 @@ function H.choose(form: any, key: string): ()
 end
 
 function H.use_provider(form: any, provider_id: string): ()
-    ctx.import_provider_id = (ctx.import_provider_id == provider_id) and ""
+    form.import_provider_id = (form.import_provider_id == provider_id) and ""
         or provider_id
     H.analyze_core(form)
 end
@@ -350,31 +350,31 @@ function H.create(form: any): ()
     if not H.analyze_core(form) then
         return
     end
-    if Helpers.is_true(ctx.import_conflict) then
-        ctx.import_error = i18n.tr(
+    if Helpers.is_true(form.import_conflict) then
+        form.import_error = i18n.tr(
             "já existe um serviço com esse nome neste projeto — escolha outro"
         )
         return
     end
-    if Helpers.is_true(ctx.import_has_missing) then
-        ctx.import_error = i18n.tr("preencha os valores obrigatórios acima")
+    if Helpers.is_true(form.import_has_missing) then
+        form.import_error = i18n.tr("preencha os valores obrigatórios acima")
         return
     end
 
-    ctx.import_error = ""
-    ctx.import_message = i18n.tr("criando…")
-    ctx.import_busy = true
+    form.import_error = ""
+    form.import_message = i18n.tr("criando…")
+    form.import_busy = true
     local service_import_ok, service_import_response =
         api:rpc_checked { ServiceImport = H.build_import_request(form, false) }
-    ctx.import_busy = false
-    ctx.import_message = ""
+    form.import_busy = false
+    form.import_message = ""
 
     if
         not service_import_ok
         or type(service_import_response) ~= "table"
         or not service_import_response.ServiceImportReport
     then
-        ctx.import_error = "erro: " .. tostring(service_import_response)
+        form.import_error = "erro: " .. tostring(service_import_response)
         return
     end
 
@@ -388,6 +388,23 @@ end
 
 return {
     state = {
+        import_busy = false,
+        import_conflict = false,
+        import_error = "",
+        import_file = "",
+        import_has_missing = false,
+        import_has_project_env = false,
+        import_has_project_missing = false,
+        import_has_secret_missing = false,
+        import_has_service_missing = false,
+        import_has_warnings = false,
+        import_message = "",
+        import_missing_provider = "",
+        import_project_env = json.array({}),
+        import_provider_id = "",
+        import_providers = json.array({}),
+        import_report = false,
+        import_warnings = json.array({}),
         yaml_text = "",
         service_title = "",
         service_values_text = "",
