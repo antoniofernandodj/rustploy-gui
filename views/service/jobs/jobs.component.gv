@@ -15,6 +15,8 @@ component {
     )
   }
 
+  viewmodel(src = "jobs.vm.luau")
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(width = fill, spacing = 12) {
       row(class = env__add) {
@@ -22,7 +24,7 @@ component {
         button(
           t("service_jobs.new_job"),
           class = [btn, btn--primary],
-          on_click = open_new_job_for_service()
+          on_click = new_job()
         )
       }
 
@@ -59,7 +61,7 @@ component {
                   button(
                     t("common.open"),
                     class = [btn, btn--ghost, btn--xs],
-                    on_click = job_open(@c.id)
+                    on_click = open(@c.id)
                   )
                 }
               } else {
@@ -81,7 +83,7 @@ component {
                   button(
                     t("common.open"),
                     class = [btn, btn--ghost, btn--xs],
-                    on_click = job_open(@c.id)
+                    on_click = open(@c.id)
                   )
                 }
               }

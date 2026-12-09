@@ -8,6 +8,8 @@ component {
     }
   }
 
+  viewmodel(src = "project_jobs.vm.luau")
+
   row(class = env__head) {
     text(
       t("project_jobs.job_s", project_jobs_count = project_jobs_count),
@@ -17,7 +19,7 @@ component {
     button(
       t("common.new_job"),
       class = [btn, btn--primary, btn--sm],
-      on_click = open_new_job_window()
+      on_click = new_job()
     )
   }
 

@@ -24,6 +24,8 @@ component {
     prop(name = is_warm, type = bool, default = false)
   }
 
+  viewmodel(src = "job_card.vm.luau")
+
   column(if = @filler, class = u-fill)
 
   column(else, class = card) {
@@ -78,7 +80,7 @@ component {
     button(
       t("common.open"),
       class = [card__action, card__action--open],
-      on_click = job_open(@id)
+      on_click = open(@id)
     )
 
     row(class = card__actions) {
@@ -86,7 +88,7 @@ component {
         "▶",
         if = !@running,
         class = [card__action, card__action--icon, card__action--deploy],
-        on_click = job_run_now(@id),
+        on_click = run_now(@id),
         :tooltip = t("job_actions.run_now"),
         tooltip_delay = "500ms",
       )
@@ -95,7 +97,7 @@ component {
         "■",
         if = @running,
         class = [card__action, card__action--icon, card__action--danger],
-        on_click = job_run_cancel(@last_run_id),
+        on_click = cancel_run(@last_run_id),
         :tooltip = t("job_actions.cancel_run"),
         tooltip_delay = "500ms",
       )
@@ -104,7 +106,7 @@ component {
         "‖",
         if = @has_recurrence && @enabled,
         class = [card__action, card__action--icon],
-        on_click = job_toggle(@id),
+        on_click = toggle(@id),
         :tooltip = t("job_card.pause_schedule"),
         tooltip_delay = "500ms",
       )
@@ -113,7 +115,7 @@ component {
         "⏵",
         if = @has_recurrence && !@enabled,
         class = [card__action, card__action--icon],
-        on_click = job_toggle(@id),
+        on_click = toggle(@id),
         :tooltip = t("job_card.resume_schedule"),
         tooltip_delay = "500ms",
       )
@@ -121,7 +123,7 @@ component {
       button(
         "◐",
         class = [card__action, card__action--icon],
-        on_click = job_warm(@id),
+        on_click = warm(@id),
         :tooltip = t("job_actions.warm"),
         tooltip_delay = "500ms",
       )
@@ -130,7 +132,7 @@ component {
         "↻",
         if = @is_warm,
         class = [card__action, card__action--icon],
-        on_click = job_rebuild(@id),
+        on_click = rebuild(@id),
         :tooltip = t("job_actions.rebuild_no_cache"),
         tooltip_delay = "500ms",
       )
@@ -139,7 +141,7 @@ component {
         "≡",
         if = @last_run_id != "",
         class = [card__action, card__action--icon],
-        on_click = open_job_logs_window(@last_run_id),
+        on_click = open_logs(@last_run_id),
         :tooltip = t("job_actions.view_logs"),
         tooltip_delay = "500ms",
       )
@@ -147,7 +149,7 @@ component {
       button(
         "✕",
         class = [card__action, card__action--icon, card__action--danger],
-        on_click = job_delete(@id),
+        on_click = delete(@id),
         :tooltip = t("job_actions.remove"),
         tooltip_delay = "500ms",
       )

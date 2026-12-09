@@ -1,5 +1,4 @@
 --!strict
---!nolint FunctionUnused
 -- handlers/jobs/jobs.luau — ações da tela global "Jobs" (sidebar) e da aba
 -- "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover, abrir a
 -- janela "Novo job".
@@ -8,6 +7,9 @@ local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local Util = require("../../presentation/util")
 local JobScreen = require("job_screen")
+local JobsApi = require("../../domain/jobs_api")
+
+local M = {}
 
 -- Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do
 -- backend chegar) e trava double-click: `State.jobs_inflight[id] = true` +
@@ -17,7 +19,7 @@ local JobScreen = require("job_screen")
 -- alguns segundos depois do click. Só desbloqueia em erro (na hora, sem
 -- esperar `refresh_now()`) ou depois que `refresh_now()` confirma o
 -- `job_run` criado (dali em diante `j.running` já vem do snapshot real).
-function job_run_now(job_id: string): ()
+function M.run_now(job_id: string): ()
     local api = State.api
     if not api then
         return
@@ -29,9 +31,7 @@ function job_run_now(job_id: string): ()
     Stream.update_open_project()
     Stream.refresh_jobs_summary_local()
 
-    local job_run_now_ok, job_run_now_response = api:rpc_checked {
-        JobRunNow = { id = job_id },
-    }
+    local job_run_now_ok, job_run_now_response = JobsApi.run_now(api, job_id)
     if not job_run_now_ok then
         toast { message = tostring(job_run_now_response), kind = "error" }
         State.jobs_inflight[job_id] = nil
@@ -50,7 +50,7 @@ end
 -- estado otimista (ver `job_run_now`, antes do primeiro refresh confirmar o
 -- job_run novo), pode ainda apontar pro run ANTERIOR; o daemon devolve
 -- NotFound nesse caso (inofensivo, só o toast de erro).
-function job_run_cancel(job_run_id: string): ()
+function M.run_cancel(job_run_id: string): ()
     if
         not confirm {
             title = i18n.tr("Cancelar a execução?"),
@@ -67,9 +67,8 @@ function job_run_cancel(job_run_id: string): ()
     if not api or not job_run_id or job_run_id == "" then
         return
     end
-    local job_run_cancel_ok, job_run_cancel_response = api:rpc_checked {
-        JobRunCancel = { job_run_id = job_run_id },
-    }
+    local job_run_cancel_ok, job_run_cancel_response =
+        JobsApi.cancel_run(api, job_run_id)
     if job_run_cancel_ok then
         toast {
             message = tostring(i18n.tr("Cancelamento solicitado")),
@@ -84,7 +83,7 @@ end
 -- Pausa/ativa um job: `JobUpdate` substitui o registro inteiro, então
 -- reenviamos os campos como estão (só invertendo `enabled`) — o Job cru vem
 -- de `State.jobs_by_id`, preenchido pelo `stream.luau` a cada snapshot.
-function job_toggle(job_id: string): ()
+function M.toggle(job_id: string): ()
     local api = State.api
     if not api then
         return
@@ -101,19 +100,8 @@ function job_toggle(job_id: string): ()
         }
         return
     end
-    local job_update_ok, job_update_response = api:rpc_checked {
-        JobUpdate = {
-            id = job_id,
-            name = job.name,
-            compose = job.compose,
-            git_source = job.git_source,
-            main_service = job.main_service,
-            env_vars = job.env_vars,
-            env_comments = job.env_comments,
-            enabled = not job.enabled,
-            recurrence = job.recurrence,
-        },
-    }
+    local job_update_ok, job_update_response =
+        JobsApi.set_enabled(api, job, not job.enabled)
     if job_update_ok then
         toast {
             message = tostring(
@@ -171,13 +159,13 @@ local function open_new_job(preset: { [string]: any }): ()
     }
 end
 
-function open_new_job_window(): ()
+function M.open_new_job_window(): ()
     open_new_job({})
 end
 
 -- "+ Novo job" da aba Jobs do serviço. Os secrets são buscados aqui porque a
 -- janela filha não busca no próprio init.
-function open_new_job_for_service(): ()
+function M.open_new_job_for_service(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
     local project_id = ctx.service_project_id or ""
@@ -216,22 +204,12 @@ end
 -- Logs da última execução de um job — mesma janela genérica de logs
 -- (log_window.gv/.luau) usada por runtime/build, agora apontando pro SSE
 -- dedicado `/api/jobs/runs/<id>/logs` (ver Event::JobLogLine).
-function open_job_logs_window(job_run_id: string): ()
+function M.open_logs_window(job_run_id: string): ()
     if not job_run_id or job_run_id == "" then
         return
     end
-    local seed = json.array({})
     local api = State.api
-    if api then
-        local get_job_logs_ok, get_job_logs_response = api:rpc {
-            GetJobLogs = {
-                job_run_id = job_run_id,
-            },
-        }
-        if get_job_logs_ok and get_job_logs_response.JobLogs then
-            seed = json.array(get_job_logs_response.JobLogs)
-        end
-    end
+    local seed = if api then JobsApi.run_logs(api, job_run_id) else json.array({})
     open_window {
         component = "log",
         size = "900 560",
@@ -270,7 +248,7 @@ local function pre_deploy_warning(job_id: string): string
         .. table.concat(names, ", ")
 end
 
-function job_delete(job_id: string): ()
+function M.delete(job_id: string): ()
     local api = State.api
     if not api then
         return
@@ -290,11 +268,7 @@ function job_delete(job_id: string): ()
     if not confirmed then
         return
     end
-    local job_delete_ok, job_delete_response = api:rpc_checked {
-        JobDelete = {
-            id = job_id,
-        },
-    }
+    local job_delete_ok, job_delete_response = JobsApi.delete(api, job_id)
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
         if ctx.view == "job" and ctx.selected_job == job_id then
@@ -310,7 +284,7 @@ end
 -- o build sem cache, mesmo com o job quente. Leva minutos e segura a vaga
 -- única da fila de jobs, então pede confirmação antes. O fim chega em
 -- `Event::JobWarmChanged`.
-function job_rebuild(job_id: string): ()
+function M.rebuild(job_id: string): ()
     local api = State.api
     if not api then
         return
@@ -331,9 +305,7 @@ function job_rebuild(job_id: string): ()
     if not confirmed then
         return
     end
-    local job_rebuild_ok, job_rebuild_response = api:rpc_checked {
-        JobWarm = { job_id = job_id, force = true },
-    }
+    local job_rebuild_ok, job_rebuild_response = JobsApi.warm(api, job_id, true)
     if not job_rebuild_ok then
         toast { message = tostring(job_rebuild_response), kind = "error" }
         return
@@ -348,19 +320,17 @@ end
 -- Aquece o job (baixa as imagens que faltam e popula o cache de build) sem
 -- executá-lo. Já quente: o daemon não dispara nada e só avisa. o fim do aquecimento chega depois, em
 -- `Event::JobWarmChanged` (handlers/shell/stream.luau).
-function job_warm(job_id: string): ()
+function M.warm(job_id: string): ()
     local api = State.api
     if not api then
         return
     end
-    local job_warm_ok, job_warm_response = api:rpc_checked {
-        JobWarm = { job_id = job_id },
-    }
+    local job_warm_ok, job_warm_response = JobsApi.warm(api, job_id)
     if not job_warm_ok then
         toast { message = tostring(job_warm_response), kind = "error" }
         return
     end
-    if job_warm_response.JobWarmRequested.already_warm then
+    if job_warm_response then
         toast {
             message = tostring(i18n.tr("Job já está aquecido")),
             kind = "success",
@@ -373,3 +343,5 @@ function job_warm(job_id: string): ()
     end
     Stream.refresh_now()
 end
+
+return M

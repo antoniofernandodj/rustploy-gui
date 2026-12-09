@@ -21,13 +21,15 @@ component {
     )
   }
 
+  viewmodel(src = "job.vm.luau")
+
   column(class = content) {
     each @job_detail as j {
       row(class = service__title-row) {
         button(
           t("common.back"),
           class = [btn, btn--ghost, btn--sm],
-          on_click = job_back()
+          on_click = back()
         )
         if @job_name_readonly {
           text("@job_name", class = page-head__title)
@@ -45,35 +47,35 @@ component {
         dropdownbutton(
           if = !@j.running,
           :label = t("job_actions.run_now"),
-          on_click = job_run_now(@j.id),
+          on_click = run_now(@j.id),
           button_class = "btn btn--primary",
         ) {
           menuitem(
             :label = t("job_actions.warm"),
-            on_click = job_warm(@j.id)
+            on_click = warm(@j.id)
           )
           menuitem(
             :label = t("job_actions.rebuild_no_cache"),
-            on_click = job_rebuild(@j.id)
+            on_click = rebuild(@j.id)
           )
         }
         button(
           t("job_actions.cancel_run"),
           if = @j.running,
           class = [btn, btn--danger],
-          on_click = job_run_cancel(@j.last_run_id)
+          on_click = cancel_run(@j.last_run_id)
         )
         button(
           t("job_card.pause_schedule"),
           if = @j.has_recurrence && @j.enabled,
           class = [btn, btn--ghost],
-          on_click = job_toggle(@j.id)
+          on_click = toggle(@j.id)
         )
         button(
           t("job_card.resume_schedule"),
           if = @j.has_recurrence && !@j.enabled,
           class = [btn, btn--ghost],
-          on_click = job_toggle(@j.id)
+          on_click = toggle(@j.id)
         )
       }
 
@@ -84,25 +86,25 @@ component {
           :label = t("service.general"),
           current = @job_tab,
           target = general,
-          action = job_tab("general"),
+          action = tab("general"),
         )
         TabButton(
           :label = t("job_screen.variables"),
           current = @job_tab,
           target = env,
-          action = job_tab("env"),
+          action = tab("env"),
         )
         TabButton(
           :label = t("job_screen.runs"),
           current = @job_tab,
           target = runs,
-          action = job_tab("runs"),
+          action = tab("runs"),
         )
         TabButton(
           :label = t("service.advanced"),
           current = @job_tab,
           target = advanced,
-          action = job_tab("advanced"),
+          action = tab("advanced"),
         )
       }
 
@@ -139,7 +141,7 @@ component {
               button(
                 t("job_actions.view_logs"),
                 class = [btn, btn--ghost, btn--xs],
-                on_click = open_job_logs_window(@run.id)
+                on_click = open_logs(@run.id)
               )
             }
           }
@@ -151,7 +153,7 @@ component {
           button(
             t("job_actions.remove"),
             class = [btn, btn--danger],
-            on_click = job_delete(@j.id)
+            on_click = delete(@j.id)
           )
         }
       }

@@ -10,6 +10,8 @@ component {
     }
   }
 
+  viewmodel(src = "schedules.vm.luau")
+
   row(class = page-head) {
     column(class = page-head__titles) {
       text(t("common.jobs"), class = page-head__title)
@@ -30,7 +32,7 @@ component {
     button(
       t("common.new_job"),
       class = [btn, btn--primary],
-      on_click = open_new_job_window()
+      on_click = new_job()
     )
   }
 

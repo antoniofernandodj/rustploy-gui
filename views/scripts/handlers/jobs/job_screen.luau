@@ -96,10 +96,6 @@ function M.open(job_id: string): ()
     show(job_id, "general")
 end
 
-function job_open(job_id: string): ()
-    M.open(job_id)
-end
-
 -- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
 -- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
 function M.save(config: any): ()
@@ -140,7 +136,7 @@ function M.save(config: any): ()
     end
 end
 
-function job_tab(tab_name: string): ()
+function M.tab(tab_name: string): ()
     ctx.job_tab = tab_name
     if tab_name == "runs" then
         load_runs(ctx.selected_job or "")
@@ -152,10 +148,6 @@ function M.back(): ()
     if not History.back() then
         ctx.view = "schedules"
     end
-end
-
-function job_back(): ()
-    M.back()
 end
 
 History.register("job", function(snapshot: any): ()
@@ -216,7 +208,7 @@ local function write_description(): ()
     end
 end
 
-function job_name_change(value: string): ()
+local function job_name_change(value: string): ()
     typed_name = value
     if name_timer then
         name_timer:cancel()
@@ -224,7 +216,7 @@ function job_name_change(value: string): ()
     name_timer = after(SAVE_DELAY_MS, write_name)
 end
 
-function job_description_change(value: string): ()
+local function job_description_change(value: string): ()
     typed_description = value
     if description_timer then
         description_timer:cancel()
@@ -241,11 +233,11 @@ function M.description_change(value: string): ()
 end
 
 -- As gravações em si, para os testes (`glacier test` não dispara os `after`).
-function job_name_flush(): ()
+function M.name_flush(): ()
     write_name()
 end
 
-function job_description_flush(): ()
+function M.description_flush(): ()
     write_description()
 end
 

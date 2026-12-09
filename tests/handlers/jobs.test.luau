@@ -29,7 +29,7 @@ end
 --- Remover: cancelar não manda nada
 function test_job_delete__cancelar_nao_manda_nada()
     local tela = nova()
-    tela:call("job_delete", "job_1")
+    tela:eval([[ require("handlers/jobs/jobs").delete("job_1") ]])
     tela:answer(false)
     assert_eq(enviados(tela), "")
 end
@@ -37,7 +37,7 @@ end
 --- Remover: confirmar manda JobDelete
 function test_job_delete__confirmar_remove()
     local tela = nova()
-    tela:call("job_delete", "job_1")
+    tela:eval([[ require("handlers/jobs/jobs").delete("job_1") ]])
     tela:answer(true)
     assert_eq(enviados(tela), "JobDelete")
 end
@@ -45,7 +45,7 @@ end
 --- Reconstruir sem cache: a mesma regra
 function test_job_rebuild__cancelar_nao_manda_nada()
     local tela = nova()
-    tela:call("job_rebuild", "job_1")
+    tela:eval([[ require("handlers/jobs/jobs").rebuild("job_1") ]])
     tela:answer(true)
     assert_eq(enviados(tela), "JobWarm")
 end
@@ -68,7 +68,7 @@ local function aberta()
         }
     ]])
     tela:set("screen", "shell")
-    tela:call("job_open", "job_1")
+    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     tela:eval([[ require("infra/state").enviados = {} ]])
     return tela
 end
@@ -86,22 +86,19 @@ end
 
 function test_job_name__grava_so_o_nome()
     local tela = aberta()
-    tela:call("job_name_change", "  novo  ")
-    tela:call("job_name_flush")
+    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.name_change("  novo  "); S.name_flush() ]])
     assert_eq(enviados(tela), "JobRename")
 end
 
 function test_job_name__vazio_nao_grava()
     local tela = aberta()
-    tela:call("job_name_change", "   ")
-    tela:call("job_name_flush")
+    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.name_change("   "); S.name_flush() ]])
     assert_eq(enviados(tela), "")
 end
 
 function test_job_description__grava_quando_muda()
     local tela = aberta()
-    tela:call("job_description_change", "apaga o banco")
-    tela:call("job_description_flush")
+    tela:eval([[ local S = require("handlers/jobs/job_screen"); S.description_change("apaga o banco"); S.description_flush() ]])
     assert_eq(enviados(tela), "JobDescriptionSet")
 end
 
@@ -115,7 +112,7 @@ local function com_job(campos)
         require("infra/state").jobs_by_id.job_1 = job
     ]])
     tela:set("screen", "shell")
-    tela:call("job_open", "job_1")
+    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     tela:eval([[ require("infra/state").enviados = {} ]])
     return tela, formulario(tela)
 end
@@ -163,11 +160,11 @@ end
 function test_job_open__destaque_de_quem_abriu()
     local tela = nova()
     tela:set("view", "project_services")
-    tela:call("job_open", "job_1")
+    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     assert_eq(tela:get("job_section"), "projects")
     tela:set("view", "service")
     tela:set("service_is_infra", true)
-    tela:call("job_open", "job_1")
+    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     assert_eq(tela:get("job_section"), "infra")
 end
 
