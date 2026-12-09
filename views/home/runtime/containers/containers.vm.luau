@@ -39,8 +39,24 @@ local function pruned(ok: boolean, response: any)
     end
 end
 
+local State = require("../../../scripts/infra/state")
+local format = require("../../../scripts/presentation/format")
+
+-- A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
+local function rows(): string
+    local snap = State.snap
+    if not snap then
+        return "[]"
+    end
+    return format.runtime_containers(snap.runtime_containers, State.search_term)
+end
+
 return {
-    state = {},
+    state = { runtime_containers = "[]" },
+    reset_on = { "rev" },
+    init = function(vm)
+        vm.runtime_containers = rows()
+    end,
     commands = {
         runtime_prune_containers = function(_vm)
             if

@@ -24,8 +24,25 @@ local function removed(ok: boolean, response: any)
     end
 end
 
+local State = require("../../../scripts/infra/state")
+local format = require("../../../scripts/presentation/format")
+local Filters = require("../../../scripts/support/filters")
+
+-- A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
+local function rows(): string
+    local snap = State.snap
+    if not snap then
+        return "[]"
+    end
+    return format.runtime_volumes(snap.runtime_volumes, State.search_term, Filters.on("runtime_volumes_only_used"), Filters.on("runtime_volumes_only_orphan"))
+end
+
 return {
-    state = {},
+    state = { runtime_volumes = "[]" },
+    reset_on = { "rev" },
+    init = function(vm)
+        vm.runtime_volumes = rows()
+    end,
     commands = {
         runtime_remove_volume = function(_vm, name: string)
             if

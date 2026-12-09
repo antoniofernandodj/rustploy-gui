@@ -15,7 +15,6 @@ local Services = require("../services/services")
 local ServiceJobs = require("../services/service_jobs")
 local EnvRows = require("../projects/env_rows")
 
-local Filters = require("../../support/filters")
 local MoveTarget = require("../projects/move_target")
 
 local M = {}
@@ -47,28 +46,9 @@ local function rebuild_lists(): ()
     )
     ctx.running = running
     ctx.running_count = running_count
-    -- ctx.runtime_rows: a antiga sub-aba Containers (só serviços rustploy) foi
-    -- substituída pela lista host-wide (runtime_containers). format.runtime_rows
-    -- fica disponível para reuso; não recalculamos aqui à toa. ctx.runtime_rows
-    -- = format.runtime_rows(State.last_pairs, term)
-    ctx.runtime_containers =
-        format.runtime_containers(snap.runtime_containers, term)
-    ctx.runtime_images = format.runtime_images(
-        snap.runtime_images,
-        term,
-        Filters.on("runtime_images_only_used")
-    )
-    ctx.runtime_volumes = format.runtime_volumes(
-        snap.runtime_volumes,
-        term,
-        Filters.on("runtime_volumes_only_used"),
-        Filters.on("runtime_volumes_only_orphan")
-    )
-    ctx.runtime_networks = format.runtime_networks(
-        snap.runtime_networks,
-        term,
-        Filters.on("runtime_networks_only_used")
-    )
+    -- As listas do Runtime (containers, imagens, volumes, redes) são do ViewModel de cada aba:
+    -- elas se refazem a partir do snapshot quando esta revisão muda.
+    ctx.snap_rev = (tonumber(ctx.snap_rev) or 0) + 1
     ctx.registry_repos = format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
     ctx.registry_picker_repos = format.registry_repos(snap.registry_repos, nil)

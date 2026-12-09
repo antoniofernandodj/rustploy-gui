@@ -104,9 +104,9 @@ component {
 
   hr
 
-  RuntimeContainersTab(if = @runtime_tab == "containers")
-  RuntimeImagesTab(if = @runtime_tab == "images")
-  RuntimeVolumesTab(if = @runtime_tab == "volumes")
-  RuntimeNetworksTab(if = @runtime_tab == "networks")
+  RuntimeContainersTab(if = @runtime_tab == "containers", rev = @snap_rev)
+  RuntimeImagesTab(if = @runtime_tab == "images", rev = @snap_rev)
+  RuntimeVolumesTab(if = @runtime_tab == "volumes", rev = @snap_rev)
+  RuntimeNetworksTab(if = @runtime_tab == "networks", rev = @snap_rev)
   RuntimeRegistryTab(if = @runtime_tab == "registry")
 }

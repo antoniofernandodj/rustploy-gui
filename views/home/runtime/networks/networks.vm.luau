@@ -24,8 +24,25 @@ local function removed(ok: boolean, response: any)
     end
 end
 
+local State = require("../../../scripts/infra/state")
+local format = require("../../../scripts/presentation/format")
+local Filters = require("../../../scripts/support/filters")
+
+-- A lista vem do snapshot: o `rev` (a revisão dele) reinicia o estado e o `init` a refaz.
+local function rows(): string
+    local snap = State.snap
+    if not snap then
+        return "[]"
+    end
+    return format.runtime_networks(snap.runtime_networks, State.search_term, Filters.on("runtime_networks_only_used"))
+end
+
 return {
-    state = {},
+    state = { runtime_networks = "[]" },
+    reset_on = { "rev" },
+    init = function(vm)
+        vm.runtime_networks = rows()
+    end,
     commands = {
         runtime_prune_networks = function(_vm)
             if

@@ -2,6 +2,10 @@
 component {
   viewmodel(src = "networks.vm.luau")
 
+  props {
+    prop(name = rev, default = 0)
+  }
+
   resources {
     link(
       rel = import,

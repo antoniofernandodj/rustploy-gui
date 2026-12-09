@@ -3,6 +3,10 @@
 component {
   viewmodel(src = "containers.vm.luau")
 
+  props {
+    prop(name = rev, default = 0)
+  }
+
   resources {
     link(
       rel = import,

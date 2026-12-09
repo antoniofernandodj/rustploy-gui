@@ -377,10 +377,13 @@ end
 
 -- ── runtime ─────────────────────────────────────────────────────────────────
 
-local function runtime()
-    return app("runtime", {
-        runtime_containers_count = 1,
-        runtime_containers = {
+-- As listas das quatro primeiras abas são `state` do ViewModel de cada uma (vêm do snapshot);
+-- o teste as grava direto, já com a aba montada.
+local LINHAS_RUNTIME = {
+    containers = {
+        vm = "RuntimeContainersTab",
+        campo = "runtime_containers",
+        linhas = {
             {
                 id_full = "c1",
                 name = "rp_api_live",
@@ -391,8 +394,11 @@ local function runtime()
                 can_remove = false,
             },
         },
-        runtime_images_count = 1,
-        runtime_images = {
+    },
+    images = {
+        vm = "RuntimeImagesTab",
+        campo = "runtime_images",
+        linhas = {
             {
                 id_full = "i1",
                 tags = "acme/api:latest",
@@ -403,8 +409,11 @@ local function runtime()
                 in_use_label = "EM USO",
             },
         },
-        runtime_volumes_count = 1,
-        runtime_volumes = {
+    },
+    volumes = {
+        vm = "RuntimeVolumesTab",
+        campo = "runtime_volumes",
+        linhas = {
             {
                 name = "pgdata",
                 owner = "—",
@@ -413,8 +422,11 @@ local function runtime()
                 in_use_label = "EM USO",
             },
         },
-        runtime_networks_count = 1,
-        runtime_networks = {
+    },
+    networks = {
+        vm = "RuntimeNetworksTab",
+        campo = "runtime_networks",
+        linhas = {
             {
                 name = "rp_net_acme",
                 owner = "acme",
@@ -422,6 +434,25 @@ local function runtime()
                 in_use_label = "EM USO",
             },
         },
+    },
+}
+
+--- abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no ViewModel dela
+local function mostra_aba(tela, aba)
+    tela:set("runtime_tab", aba)
+    tela:render()
+    local lista = LINHAS_RUNTIME[aba]
+    if lista then
+        tela:vm(lista.vm):set(lista.campo, json.encode(lista.linhas))
+    end
+end
+
+local function runtime()
+    return app("runtime", {
+        runtime_containers_count = 1,
+        runtime_images_count = 1,
+        runtime_volumes_count = 1,
+        runtime_networks_count = 1,
         registry_status_label = "ativo em 127.0.0.1:5100",
         registry_status_enabled = true,
         registry_storage_human = "340 MB",
@@ -445,7 +476,7 @@ function test_runtime_cada_aba()
     local tela = runtime()
     local abas = { "containers", "images", "volumes", "networks", "registry" }
     for _, aba in abas do
-        tela:set("runtime_tab", aba)
+        mostra_aba(tela, aba)
         rende(tela)
     end
 end
@@ -453,7 +484,7 @@ end
 --- a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
 function test_runtime_a_celula_da_linha_e_avaliada()
     local tela = runtime()
-    tela:set("runtime_tab", "containers")
+    mostra_aba(tela, "containers")
     assert_has_text(tela, "rp_api_live")
 end
 
