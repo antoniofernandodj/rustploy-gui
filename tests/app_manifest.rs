@@ -190,7 +190,7 @@ fn windows_declare_title_and_size() {
             "new_project",
             Some("{t(\"new_project_form.new_project_rustploy\")}"),
             "460 340",
-            "handlers/projects/projects.luau",
+            "../shell/projects/projects.vm.luau",
         ),
         (
             "new_job",

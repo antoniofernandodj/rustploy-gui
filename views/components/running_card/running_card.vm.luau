@@ -1,6 +1,8 @@
 --!strict
 -- running_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local H = {}
+
 local function projects(): any
     return require("../../scripts/handlers/projects/projects")
 end
@@ -13,6 +15,23 @@ local function lifecycle(): any
     return require("../../scripts/handlers/services/detail/lifecycle")
 end
 
+local State = require("../../scripts/infra/state")
+local Stream = require("../../scripts/handlers/shell/stream")
+
+-- Painel "Em execução": copia a URL COMPLETA do webhook (o card mostra o token
+-- mascarado até o usuário pedir).
+function H.copy_webhook(url: string): ()
+    copy(url)
+    toast { message = i18n.tr("Webhook copiado"), kind = "success" }
+end
+
+-- Alterna entre token mascarado e visível no card; reconstrói a lista na hora
+-- (sem rede) a partir do último snapshot.
+function H.running_toggle_reveal(service_id: string): ()
+    State.running_revealed[service_id] = not State.running_revealed[service_id]
+    Stream.rebuild_lists()
+end
+
 return {
     state = {},
     commands = {
@@ -23,10 +42,10 @@ return {
             lifecycle().running_deploy(arg)
         end,
         copy_webhook = function(_vm, arg: any)
-            projects().copy_webhook(arg)
+            H.copy_webhook(arg)
         end,
         running_toggle_reveal = function(_vm, arg: any)
-            projects().running_toggle_reveal(arg)
+            H.running_toggle_reveal(arg)
         end,
         service_stop_id = function(_vm, arg: any)
             projects().service_stop_id(arg)

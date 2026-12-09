@@ -1,15 +1,32 @@
 --!strict
 -- projects.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local function projects(): any
-    return require("../../scripts/handlers/projects/projects")
+local H = {}
+
+
+-- Abre a janela de cadastro de projeto (motor Glacier próprio, isolado). Passa
+-- a conexão atual (api_url/api_token) via `data` para que a janela chame
+-- ProjectCreate por conta própria; ao concluir, ela emite broadcast(
+-- "project_created"), recebido por `on_broadcast` abaixo. Ver
+-- views/new_project_form.screen.gv + scripts/new_project_window.luau.
+function H.open_new_project_window(): ()
+    open_window {
+        component = "new_project",
+        size = "460 340",
+        decorations = false,
+        resizable = false, -- diálogo fixo (borderless, sem alças de resize)
+        data = {
+            api_url = ctx.api_url or "",
+            api_token = ctx.api_token or "",
+        },
+    }
 end
 
 return {
     state = {},
     commands = {
         open_new_project_window = function(_vm)
-            projects().open_new_project_window()
+            H.open_new_project_window()
         end,
     },
 }

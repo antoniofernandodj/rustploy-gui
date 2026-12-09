@@ -1,12 +1,44 @@
 --!strict
 -- shell.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local function projects(): any
-    return require("../scripts/handlers/projects/projects")
-end
+local H = {}
 
 local function nav(): any
     return require("../scripts/handlers/shell/nav")
+end
+
+local State = require("../scripts/infra/state")
+
+function H.stop_all(): ()
+    local confirmed = confirm {
+        title = i18n.tr("Parar todos os serviços?"),
+        message = i18n.tr(
+            "Todos os serviços em execução serão parados agora. Você pode "
+                .. "reiniciá-los depois com um novo deploy."
+        ),
+        confirm_label = i18n.tr("Parar todos"),
+        destructive = true,
+    }
+
+    if not confirmed then
+        return
+    end
+
+    local api = State.api
+    if not api then
+        return
+    end
+    ctx.status_line = i18n.tr("parando todos…")
+    local stop_all_managed_ok, stop_all_managed_response =
+        api:rpc_checked("StopAllManaged")
+    if stop_all_managed_ok then
+        local stopped_count = stop_all_managed_response.StopAllResult
+                and stop_all_managed_response.StopAllResult.count
+            or 0
+        ctx.status_line = "parados: " .. tostring(stopped_count)
+    else
+        ctx.status_line = "erro: " .. stop_all_managed_response
+    end
 end
 
 return {
@@ -57,7 +89,7 @@ return {
             nav().nav_support()
         end,
         stop_all = function(_vm)
-            projects().stop_all()
+            H.stop_all()
         end,
     },
 }
