@@ -25,7 +25,7 @@ component {
     }
 
     row(class = env__toolbar) {
-        InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
+      InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
       column(class = u-fill)
       button(
         t("volumes.refresh"),

@@ -1,5 +1,5 @@
 // Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring,
-// Ingress, Deploy Engine, Docker (e Registry), Settings, Jobs e Suporte.
+// Ingress, Deploy Engine, Runtime (e Registry), Settings, Jobs e Suporte.
 component {
   resources {
     link(rel = import, href = "running/running.component.gv", as = HomeRunning)
@@ -14,7 +14,7 @@ component {
       href = "deploy_engine/deploy_engine.component.gv",
       as = HomeDeployEngine
     )
-    link(rel = import, href = "docker/docker.component.gv", as = HomeDocker)
+    link(rel = import, href = "runtime/runtime.component.gv", as = HomeRuntime)
     link(rel = import, href = "volumes/volumes.component.gv", as = HomeVolumes)
     link(rel = import, href = "infra/infra.component.gv", as = HomeInfra)
     link(rel = import, href = "settings/settings.component.gv", as = HomeSettings)
@@ -70,9 +70,9 @@ component {
       HomeDeployEngine
     }
 
-    // ── Docker ─────────────────────────────────────────────────────────
-    if @view == "docker" {
-      HomeDocker
+    // ── Runtime ────────────────────────────────────────────────────────
+    if @view == "runtime" {
+      HomeRuntime
     }
 
     // ── Volumes (os dados: quem monta, dono, órfão, backup) ───────────

@@ -24,7 +24,7 @@ component {
     field(
       :label = t("settings_web.registry_domain_public_exposure"),
       label_class = u-label-cap,
-      :description = t("settings_web.exposes_the_built_in_docker_registry"),
+      :description = t("settings_web.exposes_the_built_in_runtime_registry"),
     ) {
       input(
         :placeholder = t("settings_web.registry_mysite_com"),

@@ -35,12 +35,12 @@ end
 --- o init não pisa no que já estava no contexto
 function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto()
     local tela = nova({
-        view = "docker",
+        view = "runtime",
         menu = false,
         search = "api",
         status_line = "x",
     })
-    assert_eq(tela:get("view"), "docker")
+    assert_eq(tela:get("view"), "runtime")
     assert_eq(tela:get("menu"), "false")
     assert_eq(tela:get("search"), "api")
     assert_eq(tela:get("status_line"), "x")
@@ -55,7 +55,7 @@ function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler()
             "projects",
             "services",
             "service_rows",
-            "docker_images",
+            "runtime_images",
             "jobs_summary",
             "running",
             "project_services",
@@ -74,7 +74,7 @@ function test_init__os_contadores_nascem_e_nao_0_0_afirmaria_vazio_antes_do()
             "projects_count",
             "services_count",
             "jobs_count",
-            "docker_images_count",
+            "runtime_images_count",
             "services_running",
             "deploy_engine_total_24h",
         }
@@ -96,7 +96,7 @@ function test_init__as_colecoes_fixas_dos_widgets_sao_json_de_id_label()
     for _, chave in
         {
             "settings_tabs",
-            "docker_cleanup_kinds",
+            "runtime_cleanup_kinds",
             "git_provider_modes",
             "healthcheck_kinds",
             "weekdays",
@@ -200,7 +200,7 @@ end
 --- não enumera chaves: o init semeia os defaults de novo, como no boot
 function test_disconnect__nao_enumera_chaves_o_init_semeia_os_defaults_de()
     local tela = nova()
-    tela:set("view", "docker")
+    tela:set("view", "runtime")
     tela:set("chave_de_uma_tela_nova", "x")
     tela:call("disconnect")
     assert_eq(tela:get("view"), "deployments")

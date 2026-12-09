@@ -13,7 +13,7 @@ local Git = require("format/git")
 local Jobs = require("format/jobs")
 local Running = require("format/running")
 local Registry = require("format/registry")
-local DockerCleanup = require("format/docker_cleanup")
+local RuntimeCleanup = require("format/runtime_cleanup")
 local StateGit = require("format/state_git")
 
 local M = {}
@@ -47,11 +47,11 @@ M.services = Dashboard.services
 M.service_rows = Dashboard.service_rows
 M.projects = Dashboard.projects
 M.project_rows = Dashboard.project_rows
-M.docker_rows = Dashboard.docker_rows
-M.docker_containers = Dashboard.docker_containers
-M.docker_images = Dashboard.docker_images
-M.docker_volumes = Dashboard.docker_volumes
-M.docker_networks = Dashboard.docker_networks
+M.runtime_rows = Dashboard.runtime_rows
+M.runtime_containers = Dashboard.runtime_containers
+M.runtime_images = Dashboard.runtime_images
+M.runtime_volumes = Dashboard.runtime_volumes
+M.runtime_networks = Dashboard.runtime_networks
 M.ingress = Dashboard.ingress
 M.host_ports = Dashboard.host_ports
 M.monitoring = Dashboard.monitoring
@@ -114,14 +114,14 @@ M.job_detail = Jobs.detail
 M.pre_deploy_queue = Jobs.pre_deploy_queue
 M.pre_deploy_available = Jobs.pre_deploy_available
 
--- Limpeza automática de Docker (format/docker_cleanup.luau)
+-- Limpeza automática de Docker (format/runtime_cleanup.luau)
 M.service_warm_status = Jobs.service_warm_status
 M.warm_reason = Jobs.warm_reason
 M.running = Running.running
-M.docker_cleanup_resource_label = DockerCleanup.resource_label
-M.docker_cleanup_last_run_summary = DockerCleanup.last_run_summary
-M.docker_cleanup_warm_target_rows = DockerCleanup.warm_target_rows
-M.docker_cleanup_service_warm_choice = DockerCleanup.service_warm_choice
+M.runtime_cleanup_resource_label = RuntimeCleanup.resource_label
+M.runtime_cleanup_last_run_summary = RuntimeCleanup.last_run_summary
+M.runtime_cleanup_warm_target_rows = RuntimeCleanup.warm_target_rows
+M.runtime_cleanup_service_warm_choice = RuntimeCleanup.service_warm_choice
 
 -- Sincronização do estado com o git (format/state_git.luau)
 M.state_git_context = StateGit.context

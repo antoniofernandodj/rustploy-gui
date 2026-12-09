@@ -1,8 +1,8 @@
 --!strict
--- format/docker_cleanup.luau — resumo textual da limpeza automática de Docker
+-- format/runtime_cleanup.luau — resumo textual da limpeza automática de Docker
 -- (Settings → Manutenção). Usado tanto ao carregar a tela
--- (`DockerCleanupConfig`) quanto ao vivo, quando
--- `Event::DockerCleanupCompleted` chega (stream.luau).
+-- (`RuntimeCleanupConfig`) quanto ao vivo, quando
+-- `Event::RuntimeCleanupCompleted` chega (stream.luau).
 
 local Time = require("time")
 
@@ -20,7 +20,7 @@ function M.resource_label(name: string): string
     return i18n.tr(LABELS[name] or name)
 end
 
--- `lr`: `DockerCleanupLastRun?` (`{ at, results: { { resource, count,
+-- `lr`: `RuntimeCleanupLastRun?` (`{ at, results: { { resource, count,
 -- reclaimed_bytes, error } } }`). `nil` = nunca rodou.
 function M.last_run_summary(last_run: any): string
     if last_run == nil then

@@ -1,6 +1,6 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/docker.luau — limpeza de recursos Docker sem uso (imagens, volumes,
+-- handlers/runtime.luau — limpeza de recursos Docker sem uso (imagens, volumes,
 -- redes). A aba se atualiza no próximo snapshot (2s).
 
 local M = {}
@@ -14,22 +14,22 @@ local function prune(command: any, label: string): ()
     if not api then
         return
     end
-    ctx.docker_message = label
+    ctx.runtime_message = label
     local rpc_ok, rpc_response = api:rpc_checked(command)
     if rpc_ok and rpc_response.PruneResult then
-        ctx.docker_message = string.format(
+        ctx.runtime_message = string.format(
             i18n.tr("removidos: %d · %s liberados"),
             rpc_response.PruneResult.count or 0,
             format.format_bytes(rpc_response.PruneResult.reclaimed_bytes)
         )
     elseif rpc_ok then
-        ctx.docker_message = i18n.tr("limpeza concluída")
+        ctx.runtime_message = i18n.tr("limpeza concluída")
     else
-        ctx.docker_message = i18n.tr("erro: ") .. rpc_response
+        ctx.runtime_message = i18n.tr("erro: ") .. rpc_response
     end
 end
 
-function docker_prune_containers(): ()
+function runtime_prune_containers(): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar containers parados?"),
         message = i18n.tr(
@@ -90,7 +90,7 @@ function M.prune_volumes(all: boolean): ()
     )
 end
 
-function docker_prune_networks(): ()
+function runtime_prune_networks(): ()
     local confirmed = confirm {
         title = i18n.tr("Limpar redes sem uso?"),
         message = i18n.tr(
@@ -112,27 +112,27 @@ end
 -- Diferente do prune (em lote), remove UM recurso escolhido. Refresca na hora
 -- (refresh_now) para a linha sumir sem esperar o snapshot de 2s. O Docker
 -- recusa remover recursos em uso (sem force) — o erro volta e é exibido em
--- docker_message.
+-- runtime_message.
 
 local function remove_one(command: any, doing: string): ()
     local api = State.api
     if not api then
         return
     end
-    ctx.docker_message = doing
+    ctx.runtime_message = doing
     local rpc_ok, rpc_response = api:rpc_checked(command)
     if rpc_ok then
-        ctx.docker_message = i18n.tr("removido")
+        ctx.runtime_message = i18n.tr("removido")
         Stream.refresh_now()
     else
-        ctx.docker_message = i18n.tr("erro: ") .. tostring(rpc_response)
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(rpc_response)
     end
 end
 
 -- Cada par confirm→do_* espelha o padrão de delete_deployment: o `confirm`
 -- suspende e, se o usuário confirmar, chama o handler `do_*` na hora com o
 -- id/name capturado no escopo.
-function docker_remove_container(container_id: string): ()
+function runtime_remove_container(container_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover container?"),
         message = i18n.tr(
@@ -155,8 +155,8 @@ end
 -- Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda
 -- pertence a um serviço do estado (um serviço se para pelo serviço; senão o
 -- watchdog o religa). Depois de parar, o botão Remover
--- (docker_remove_container) fica disponível.
-function docker_stop_container(container_id: string): ()
+-- (runtime_remove_container) fica disponível.
+function runtime_stop_container(container_id: string): ()
     if
         not confirm {
             title = i18n.tr("Parar container?"),
@@ -173,18 +173,18 @@ function docker_stop_container(container_id: string): ()
     if not api then
         return
     end
-    ctx.docker_message = i18n.tr("parando container…")
+    ctx.runtime_message = i18n.tr("parando container…")
     local rpc_ok, rpc_response =
         api:rpc_checked { StopContainer = { id = container_id } }
     if rpc_ok then
-        ctx.docker_message = i18n.tr("parado")
+        ctx.runtime_message = i18n.tr("parado")
         Stream.refresh_now()
     else
-        ctx.docker_message = i18n.tr("erro: ") .. tostring(rpc_response)
+        ctx.runtime_message = i18n.tr("erro: ") .. tostring(rpc_response)
     end
 end
 
-function docker_remove_image(image_id: string): ()
+function runtime_remove_image(image_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover imagem?"),
         message = i18n.tr(
@@ -205,7 +205,7 @@ function docker_remove_image(image_id: string): ()
     )
 end
 
-function docker_remove_volume(name: string): ()
+function runtime_remove_volume(name: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover volume?"),
         message = i18n.tr(
@@ -226,7 +226,7 @@ function docker_remove_volume(name: string): ()
     )
 end
 
-function docker_remove_network(network_id: string): ()
+function runtime_remove_network(network_id: string): ()
     local confirmed = confirm {
         title = i18n.tr("Remover rede?"),
         message = i18n.tr(

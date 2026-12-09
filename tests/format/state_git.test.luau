@@ -192,8 +192,8 @@ function test_state_git__context_padroes_e_booleans()
 end
 
 --- Runtime → Containers: só o órfão que ainda roda oferece "Parar"
-function test_state_git__docker_containers_can_stop_so_no_orfao_rodando()
-    local rows = json.decode(Dashboard.docker_containers({
+function test_state_git__runtime_containers_can_stop_so_no_orfao_rodando()
+    local rows = json.decode(Dashboard.runtime_containers({
         {
             id = "a",
             name = "orfao_vivo",

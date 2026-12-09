@@ -2,16 +2,20 @@
 // push/pull via docker CLI; sem auth ainda).
 component {
   resources {
-    link(rel = import, href = "../retention_form/retention_form.component.gv", as = RetentionForm)
+    link(
+      rel = import,
+      href = "../retention_form/retention_form.component.gv",
+      as = RetentionForm
+    )
     component(name = SemRepositorios) {
       text(
-        t("docker_registry.no_repository_yet_run_docker_push"),
+        t("runtime_registry.no_repository_yet_run_docker_push"),
         if = @registry_repos_count == 0,
         class = u-muted,
       )
 
       text(
-        t("docker_registry.no_repository_matches_the_search"),
+        t("runtime_registry.no_repository_matches_the_search"),
         if = @registry_repos_count != 0,
         class = u-muted,
       )
@@ -19,7 +23,7 @@ component {
 
     component(name = SemTokens) {
       text(
-        t("docker_registry.no_token_yet_without_a_token"),
+        t("runtime_registry.no_token_yet_without_a_token"),
         class = u-muted,
       )
     }
@@ -28,12 +32,12 @@ component {
   column(class = [panel, panel--fill]) {
     row(class = env__head) {
       text(
-        t("docker_registry.registry_repository_ies", registry_status_label = registry_status_label, registry_repos_count = registry_repos_count, registry_storage_human = registry_storage_human),
+        t("runtime_registry.registry_repository_ies", registry_status_label = registry_status_label, registry_repos_count = registry_repos_count, registry_storage_human = registry_storage_human),
         class = [u-muted, u-fill],
       )
 
       button(
-        t("docker_registry.run_gc"),
+        t("runtime_registry.run_gc"),
         class = [btn, btn--danger],
         if = @registry_status_enabled,
         on_click = registry_gc()
@@ -94,7 +98,7 @@ component {
 
         tablecolumn(
           key = created,
-          :label = t("docker_registry.created"),
+          :label = t("runtime_registry.created"),
           class = table__col-dur
         ) {
           text(
@@ -113,7 +117,7 @@ component {
               "≡",
               class = [btn, btn--ghost, btn--xs],
               on_click = registry_open_repo(@r.name),
-              :tooltip = t("docker_registry.view_tags")
+              :tooltip = t("runtime_registry.view_tags")
             )
 
             button(
@@ -133,18 +137,18 @@ component {
       }
 
       text(
-        t("docker_registry.access_tokens", registry_tokens_count = registry_tokens_count),
+        t("runtime_registry.access_tokens", registry_tokens_count = registry_tokens_count),
         class = u-label-cap,
       )
 
       row(class = env__head) {
         text(
-          t("docker_registry.basic_auth_docker_login_the_secret"),
+          t("runtime_registry.basic_auth_docker_login_the_secret"),
           class = [u-muted, u-fill],
         )
 
         button(
-          t("docker_registry.new_token"),
+          t("runtime_registry.new_token"),
           class = [btn, btn--primary],
           on_click = registry_open_token_window()
         )
@@ -180,7 +184,7 @@ component {
 
           tablecolumn(
             key = created,
-            :label = t("docker_registry.created"),
+            :label = t("runtime_registry.created"),
             class = table__col-dur
           ) {
             text(
@@ -190,7 +194,7 @@ component {
 
           tablecolumn(
             key = last_used,
-            :label = t("docker_registry.last_used"),
+            :label = t("runtime_registry.last_used"),
             class = table__col-dur
           ) {
             text(
@@ -207,7 +211,7 @@ component {
               "✕",
               class = env__del,
               on_click = registry_remove_token(@tk.name),
-              :tooltip = t("docker_registry.revoke")
+              :tooltip = t("runtime_registry.revoke")
             )
           }
         }
@@ -220,12 +224,12 @@ component {
     ) {
       row(class = env__head) {
         text(
-          t("docker_registry.tag_s", registry_selected_repo = registry_selected_repo, registry_tags_count = registry_tags_count),
+          t("runtime_registry.tag_s", registry_selected_repo = registry_selected_repo, registry_tags_count = registry_tags_count),
           class = [u-muted, u-fill],
         )
 
         button(
-          t("docker_registry.back"),
+          t("runtime_registry.back"),
           class = [btn, btn--ghost],
           on_click = registry_close_repo()
         )
@@ -241,7 +245,7 @@ component {
       ) {
         tablecolumn(
           key = tag,
-          :label = t("docker_registry.tag"),
+          :label = t("runtime_registry.tag"),
           class = table__col-svc
         ) {
           text(
@@ -252,7 +256,7 @@ component {
 
         tablecolumn(
           key = digest,
-          :label = t("docker_registry.digest"),
+          :label = t("runtime_registry.digest"),
           class = table__col-proj
         ) {
           text("@t.digest", class = u-muted)
@@ -268,7 +272,7 @@ component {
 
         tablecolumn(
           key = updated,
-          :label = t("docker_registry.updated"),
+          :label = t("runtime_registry.updated"),
           class = table__col-dur
         ) {
           text("@t.updated", class = u-muted)

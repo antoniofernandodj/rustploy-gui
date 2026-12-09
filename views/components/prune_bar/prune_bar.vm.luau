@@ -1,14 +1,14 @@
 --!strict
-local Docker = require("../../scripts/handlers/docker")
+local Runtime = require("../../scripts/handlers/runtime")
 
 return {
     state = { all_unused = false },
     commands = {
         clean = function(vm)
             if vm.props.kind == "images" then
-                Docker.prune_images(vm.all_unused == true)
+                Runtime.prune_images(vm.all_unused == true)
             else
-                Docker.prune_volumes(vm.all_unused == true)
+                Runtime.prune_volumes(vm.all_unused == true)
             end
         end,
     },

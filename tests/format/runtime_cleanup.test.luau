@@ -1,5 +1,5 @@
 --!nonstrict
-local DockerCleanup = require("format/docker_cleanup")
+local RuntimeCleanup = require("format/runtime_cleanup")
 
 local function target(id, kind, project_id, warm, extra)
     local t = {
@@ -26,7 +26,7 @@ local TARGETS = {
 
 --- um cabeçalho por projeto e os itens embaixo, na ordem do daemon
 function test_lista_agrupa_por_projeto()
-    local rows = DockerCleanup.warm_target_rows(TARGETS, nil)
+    local rows = RuntimeCleanup.warm_target_rows(TARGETS, nil)
     assert_eq(#rows, 5)
     assert_eq(rows[1].kind, "project")
     assert_eq(rows[1].label, "Flow")
@@ -40,7 +40,7 @@ end
 
 --- a escolha ainda não salva vence a do daemon
 function test_escolha_pendente_vence()
-    local rows = DockerCleanup.warm_target_rows(
+    local rows = RuntimeCleanup.warm_target_rows(
         TARGETS,
         { svc_api = false, svc_web = true }
     )
@@ -50,12 +50,12 @@ end
 
 --- sem lista ainda, nada
 function test_sem_lista()
-    assert_eq(#DockerCleanup.warm_target_rows(nil, nil), 0)
+    assert_eq(#RuntimeCleanup.warm_target_rows(nil, nil), 0)
 end
 
 --- toggle do serviço: travado e desmarcado quando a limpeza está desligada
 function test_toggle_travado_sem_limpeza()
-    local choice = DockerCleanup.service_warm_choice(
+    local choice = RuntimeCleanup.service_warm_choice(
         {
             cleanup_enabled = false,
             warm_after_cleanup = true,
@@ -73,7 +73,7 @@ end
 
 --- toggle do serviço: travado quando o aquecimento geral está desligado
 function test_toggle_travado_sem_aquecimento()
-    local choice = DockerCleanup.service_warm_choice(
+    local choice = RuntimeCleanup.service_warm_choice(
         {
             cleanup_enabled = true,
             warm_after_cleanup = false,
@@ -99,15 +99,15 @@ function test_toggle_editavel()
         warm_after_cleanup = true,
         targets = TARGETS,
     }
-    local api = DockerCleanup.service_warm_choice(response, "svc_api")
+    local api = RuntimeCleanup.service_warm_choice(response, "svc_api")
     assert_eq(api.locked, false)
     assert_eq(api.checked, true)
     assert_eq(
-        DockerCleanup.service_warm_choice(response, "svc_web").checked,
+        RuntimeCleanup.service_warm_choice(response, "svc_web").checked,
         false
     )
     assert_eq(
-        DockerCleanup.service_warm_choice(response, "svc_sem_build").present,
+        RuntimeCleanup.service_warm_choice(response, "svc_sem_build").present,
         false
     )
 end

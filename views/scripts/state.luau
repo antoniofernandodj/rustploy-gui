@@ -77,11 +77,11 @@ export type State = {
     -- confirma o novo job_run — trava double-click durante o round-trip da RPC
     -- (o botão só reflete `running` do snapshot DEPOIS disso).
     jobs_inflight: { [string]: boolean },
-    -- DockerCleanupConfig.last_run_at cru (ISO8601 ou nil), round-trip opaco:
+    -- RuntimeCleanupConfig.last_run_at cru (ISO8601 ou nil), round-trip opaco:
     -- preserva o horário real entre saves do formulário de Manutenção, pra um
     -- agendamento IntervalHours não reiniciar a contagem a cada "Save" — ver
     -- handlers/settings.luau.
-    docker_cleanup_last_run_at_raw: any,
+    runtime_cleanup_last_run_at_raw: any,
     -- `WarmAfterCleanupTargets` cru (lista "aquecer depois da limpeza") e as
     -- escolhas marcadas na Manutenção e ainda não salvas (id → aquecer?).
     warm_targets: any,
@@ -120,7 +120,7 @@ local shared_state: State = {
     loaded_service_id = "",
     job_env_raw = nil,
     jobs_inflight = {},
-    docker_cleanup_last_run_at_raw = nil,
+    runtime_cleanup_last_run_at_raw = nil,
     warm_targets = nil,
     warm_targets_pending = {},
     update_checked_at = "",

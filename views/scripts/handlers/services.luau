@@ -532,7 +532,7 @@ function M.fetch_service_detail(service_id: string): ()
     if warm_targets_ok and warm_targets_response.WarmAfterCleanupTargets then
         State.warm_targets = warm_targets_response.WarmAfterCleanupTargets
     end
-    local warm_choice = format.docker_cleanup_service_warm_choice(
+    local warm_choice = format.runtime_cleanup_service_warm_choice(
         State.warm_targets,
         service_id
     )
@@ -2375,7 +2375,7 @@ function M.publish_volumes(service_record: any): ()
     ctx.service_volume_count = #rows
     local options = {}
     local snap = State.snap
-    for _, volume in ipairs((snap and snap.docker_volumes) or {}) do
+    for _, volume in ipairs((snap and snap.runtime_volumes) or {}) do
         -- Sem dono, e não anônimo (nome de 64 hex: o motor criou para um
         -- VOLUME da imagem; não há o que adotar).
         local anonymous = #volume.name == 64

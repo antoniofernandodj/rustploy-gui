@@ -11,7 +11,7 @@ local function tela_manutencao()
             screen = "shell",
             view = "settings",
             settings_tab = "maintenance",
-            docker_cleanup_form = json.encode({
+            runtime_cleanup_form = json.encode({
                 enabled = true, kind = "weekly", hours = "6", time = "04:30",
                 weekday = "2", containers = true, images = false,
                 images_all = false, images_older_than_hours = "72",
@@ -26,16 +26,16 @@ local function tela_manutencao()
     tela:eval([[
         local State = require("state")
         State.enviados = {}
-        State.docker_cleanup_last_run_at_raw = "2026-12-01T03:00:00Z"
+        State.runtime_cleanup_last_run_at_raw = "2026-12-01T03:00:00Z"
         State.api = {
             rpc_checked = function(_, command)
-                if command == "DockerCleanupRunNow" then
+                if command == "RuntimeCleanupRunNow" then
                     table.insert(State.enviados, "run_now")
                     return true, {}
                 end
-                local config = command.DockerCleanupConfigSet.config
+                local config = command.RuntimeCleanupConfigSet.config
                 table.insert(State.enviados, json.encode(config))
-                return true, { DockerCleanupConfig = { config = config } }
+                return true, { RuntimeCleanupConfig = { config = config } }
             end,
             rpc = function() return false, "fora do teste" end,
         }
@@ -106,7 +106,7 @@ function test_executar_agora_confirma_antes()
     vm:call("run_now")
     vm:answer(true)
     assert_eq(enviados(tela)[1], "run_now")
-    assert_eq(tela:get("docker_cleanup_running"), "true")
+    assert_eq(tela:get("runtime_cleanup_running"), "true")
 end
 
 local function campo(tela, kind, name)

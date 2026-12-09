@@ -1,6 +1,6 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/registry.luau — sub-aba Docker > Registry: navega repo→tags (fetch
+-- handlers/registry.luau — sub-aba Runtime > Registry: navega repo→tags (fetch
 -- sob demanda, tags não vêm no snapshot periódico), remove tag/repositório e
 -- executa o GC. Registry só existe pela Fase 1 do backend (push/pull via
 -- docker CLI); esta tela não cria/edita nada.
@@ -44,7 +44,7 @@ function registry_close_repo(): ()
 end
 
 -- ── Remoção ──────────────────────────────────────────────────────────────
--- Mesmo padrão confirm→do_* de handlers/docker.luau: o `confirm` suspende e,
+-- Mesmo padrão confirm→do_* de handlers/runtime.luau: o `confirm` suspende e,
 -- se confirmado, chama o `do_*` na hora com o argumento capturado no escopo. O
 -- repositório é lido de ctx.registry_selected_repo (a tag só é visível dentro
 -- de um repo já aberto).
@@ -213,7 +213,7 @@ end
 
 -- ── Tokens de acesso (Basic auth) ────────────────────────────────────────
 -- Lista não vem no snapshot (tela de baixo tráfego) — buscada ao entrar na
--- sub-aba (ver handlers/nav.luau::docker_tab) e reatualizada após criar/
+-- sub-aba (ver handlers/nav.luau::runtime_tab) e reatualizada após criar/
 -- revogar um token.
 function registry_refresh_tokens(): ()
     local api = State.api

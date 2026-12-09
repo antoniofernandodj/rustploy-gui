@@ -187,8 +187,8 @@ component {
       NavItem(
         :label = t("common.runtime"),
         icon = "◉",
-        target = docker,
-        action = nav_docker()
+        target = runtime,
+        action = nav_runtime()
       )
 
       NavItem(

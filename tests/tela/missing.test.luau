@@ -154,13 +154,13 @@ function test_shell_cada_visao__deploy_engine()
     })
 end
 
---- docker
-function test_shell_cada_visao__docker()
+--- runtime
+function test_shell_cada_visao__runtime()
     confere(
-        app("docker"),
+        app("runtime"),
         MOTOR,
         SESSAO,
-        { "docker_containers_count", "docker_tab" }
+        { "runtime_containers_count", "runtime_tab" }
     )
 end
 

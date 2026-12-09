@@ -159,7 +159,7 @@ component {
         }
 
         if @settings_tab == "maintenance" {
-          SettingsMaintenanceTab(saved = @docker_cleanup_form)
+          SettingsMaintenanceTab(saved = @runtime_cleanup_form)
         }
 
         if @settings_tab == "gitsync" {

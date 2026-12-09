@@ -1,7 +1,7 @@
 --!nonstrict
 local Git = require("format/git")
 local Registry = require("format/registry")
-local DockerCleanup = require("format/docker_cleanup")
+local RuntimeCleanup = require("format/runtime_cleanup")
 
 --- provedor conectado mostra o @login
 function test_provedor_conectado_mostra_o_login()
@@ -128,20 +128,20 @@ function test_format_registry__tokens_que_nunca_foram_usados_dizem_nunca()
 end
 
 --- resource_label traduz os conhecidos e devolve o resto
-function test_format_docker_cleanup__resource_label_traduz_os_conhecidos_e()
-    assert_eq(DockerCleanup.resource_label("images"), "images")
-    assert_eq(DockerCleanup.resource_label("build_cache"), "build cache")
-    assert_eq(DockerCleanup.resource_label("outro"), "outro")
+function test_format_runtime_cleanup__resource_label_traduz_os_conhecidos_e()
+    assert_eq(RuntimeCleanup.resource_label("images"), "images")
+    assert_eq(RuntimeCleanup.resource_label("build_cache"), "build cache")
+    assert_eq(RuntimeCleanup.resource_label("outro"), "outro")
 end
 
 --- sem execução anterior
-function test_format_docker_cleanup__sem_execucao_anterior()
-    assert_eq(DockerCleanup.last_run_summary(nil), "has not run yet")
+function test_format_runtime_cleanup__sem_execucao_anterior()
+    assert_eq(RuntimeCleanup.last_run_summary(nil), "has not run yet")
 end
 
 --- resumo soma os bytes e lista cada recurso
-function test_format_docker_cleanup__resumo_soma_os_bytes_e_lista_cada()
-    local texto = DockerCleanup.last_run_summary({
+function test_format_runtime_cleanup__resumo_soma_os_bytes_e_lista_cada()
+    local texto = RuntimeCleanup.last_run_summary({
         at = "2026-03-01T10:00:00Z",
         results = {
             {
@@ -158,8 +158,8 @@ function test_format_docker_cleanup__resumo_soma_os_bytes_e_lista_cada()
 end
 
 --- um recurso com erro avisa e não soma contagem
-function test_format_docker_cleanup__um_recurso_com_erro_avisa_e_nao_soma()
-    local texto = DockerCleanup.last_run_summary({
+function test_format_runtime_cleanup__um_recurso_com_erro_avisa_e_nao_soma()
+    local texto = RuntimeCleanup.last_run_summary({
         at = "2026-03-01T10:00:00Z",
         results = { { resource = "networks", error = "boom" } },
     })
@@ -168,8 +168,8 @@ function test_format_docker_cleanup__um_recurso_com_erro_avisa_e_nao_soma()
 end
 
 --- execução sem resultados mostra só o cabeçalho
-function test_format_docker_cleanup__execucao_sem_resultados_mostra_so_o()
-    local texto = DockerCleanup.last_run_summary({
+function test_format_runtime_cleanup__execucao_sem_resultados_mostra_so_o()
+    local texto = RuntimeCleanup.last_run_summary({
         at = "2026-03-01T10:00:00Z",
         results = {},
     })

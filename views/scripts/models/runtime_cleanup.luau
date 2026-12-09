@@ -1,6 +1,6 @@
 --!strict
--- models/docker_cleanup.luau — a configuração da limpeza automática do Docker:
--- da `DockerCleanupConfig` do daemon para os campos do formulário (texto) e dos
+-- models/runtime_cleanup.luau — a configuração da limpeza automática do Docker:
+-- da `RuntimeCleanupConfig` do daemon para os campos do formulário (texto) e dos
 -- campos de volta para ela. Puro: não toca no `ctx` nem na API.
 
 local Helpers = require("../helpers")
@@ -107,7 +107,7 @@ local function retention_hours(value: string): number
     return math.max(0, math.floor(hours))
 end
 
--- A `DockerCleanupConfig` do protocolo. `last_run_at` volta como veio: um
+-- A `RuntimeCleanupConfig` do protocolo. `last_run_at` volta como veio: um
 -- agendamento por intervalo não reinicia a contagem a cada "Salvar".
 function M.config(form: Form, last_run_at: any): any
     return {

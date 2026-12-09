@@ -23,7 +23,7 @@ local KEYS = {
     "selected_project_id",
     "tab",
     "project_tab",
-    "docker_tab",
+    "runtime_tab",
     "deploy_engine_tab",
     "ingress_tab",
     "selected_job",

@@ -1,39 +1,47 @@
 // Networks — projeto reconhecido pela convenção rp_net_&lt;id curto&gt;.
 component {
   resources {
-    link(rel = import, href = "../../../components/filter_flag/filter_flag.component.gv", as = FilterFlag)
-    link(rel = import, href = "../../../components/state_cell/state_cell.component.gv", as = StateCell)
+    link(
+      rel = import,
+      href = "../../../components/filter_flag/filter_flag.component.gv",
+      as = FilterFlag
+    )
+    link(
+      rel = import,
+      href = "../../../components/state_cell/state_cell.component.gv",
+      as = StateCell
+    )
     component(name = SemNetworks) {
-      text(t("docker_networks.no_networks"), class = u-muted)
+      text(t("runtime_networks.no_networks"), class = u-muted)
     }
   }
 
   column(class = [panel, panel--fill]) {
     row(class = env__toolbar) {
       text(
-        t("docker_networks.network_s", docker_networks_count = docker_networks_count),
+        t("runtime_networks.network_s", runtime_networks_count = runtime_networks_count),
         class = [u-muted, u-fill],
       )
 
-      // O filtro mora em format.docker_networks — ver images.component.gv.
-      FilterFlag(flag = "docker_networks_only_used", :caption = t("common.in_use_only"))
+      // O filtro mora em format.runtime_networks — ver images.component.gv.
+      FilterFlag(flag = "runtime_networks_only_used", :caption = t("common.in_use_only"))
 
       button(
         t("common.clean_unused"),
         class = [btn, btn--danger],
-        on_click = docker_prune_networks()
+        on_click = runtime_prune_networks()
       )
     }
 
     text(
-      "@docker_message",
-      if = @docker_message != "",
+      "@runtime_message",
+      if = @runtime_message != "",
       class = u-muted,
     )
 
     tableview(
-      ::items = @docker_networks,
-      ::sort = @docker_networks_sort,
+      ::items = @runtime_networks,
+      ::sort = @runtime_networks_sort,
       var = n,
       header_class = "table__head table__head-cell",
       row_class = "table__row table__cell table__row--divided",
@@ -88,7 +96,7 @@ component {
           t("common.remove"),
           if = !@n.in_use,
           class = [btn, btn--danger, btn--xs],
-          on_click = docker_remove_network(@n.id_full)
+          on_click = runtime_remove_network(@n.id_full)
         )
       }
 

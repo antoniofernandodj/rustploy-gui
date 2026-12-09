@@ -1,6 +1,6 @@
 //! Os catálogos de idioma (`locales/en.json` e `locales/pt-BR.json`) e as views que os usam.
 //!
-//! Duas famílias de chave convivem: a **semântica** do markup (`{t('docker_images.no_images')}`,
+//! Duas famílias de chave convivem: a **semântica** do markup (`{t('runtime_images.no_images')}`,
 //! sempre com ponto e sem espaço) e o **texto de origem** do Luau (`i18n.tr("Remover tag?")`, o
 //! próprio texto é a chave). Este teste guarda a primeira: toda chave usada num `.gv` existe nos
 //! dois idiomas, e nenhuma chave semântica sobra sem uso. Para a segunda não há o que conferir —

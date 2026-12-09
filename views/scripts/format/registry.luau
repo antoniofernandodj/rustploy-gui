@@ -1,13 +1,13 @@
 --!strict
 -- format/registry.luau — formata repositórios/tags do registry OCI embutido
--- pra exibição na sub-aba Docker > Registry.
+-- pra exibição na sub-aba Runtime > Registry.
 
 local Time = require("time")
 local Util = require("util")
 
 local M = {}
 
--- Lista de repositórios (filtrada pela busca global, como docker_images etc.).
+-- Lista de repositórios (filtrada pela busca global, como runtime_images etc.).
 function M.repos(repositories: { any }?, term: string?): string
     local rows = {}
     for _, repository in ipairs(repositories or {}) do

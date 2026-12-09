@@ -2,35 +2,39 @@
 // projeto/serviço é direta, já que o container nasce de um Service).
 component {
   resources {
-    link(rel = import, href = "../../../components/state_cell/state_cell.component.gv", as = StateCell)
-    component(name = SemContainersDocker) {
-      text(t("docker_containers.no_containers"), class = u-muted)
+    link(
+      rel = import,
+      href = "../../../components/state_cell/state_cell.component.gv",
+      as = StateCell
+    )
+    component(name = SemContainersRuntime) {
+      text(t("runtime_containers.no_containers"), class = u-muted)
     }
   }
 
   column(class = [panel, panel--fill]) {
     row(class = env__head) {
       text(
-        t("docker_containers.container_s", docker_containers_count = docker_containers_count),
+        t("runtime_containers.container_s", runtime_containers_count = runtime_containers_count),
         class = [u-muted, u-fill],
       )
 
       button(
-        t("docker_containers.clean_stopped"),
+        t("runtime_containers.clean_stopped"),
         class = [btn, btn--danger],
-        on_click = docker_prune_containers()
+        on_click = runtime_prune_containers()
       )
     }
 
     text(
-      "@docker_message",
-      if = @docker_message != "",
+      "@runtime_message",
+      if = @runtime_message != "",
       class = u-muted,
     )
 
     tableview(
-      ::items = @docker_containers,
-      ::sort = @docker_containers_sort,
+      ::items = @runtime_containers,
+      ::sort = @runtime_containers_sort,
       var = c,
       header_class = "table__head table__head-cell",
       row_class = "table__row table__cell table__row--divided",
@@ -49,13 +53,13 @@ component {
 
       tablecolumn(
         key = image,
-        :label = t("docker_containers.image"),
+        :label = t("runtime_containers.image"),
         class = table__col-img
       )
 
       tablecolumn(
         key = owner,
-        :label = t("docker_containers.owner"),
+        :label = t("runtime_containers.owner"),
         class = table__col-state
       ) {
         text(
@@ -80,17 +84,17 @@ component {
         // Só o container órfão ("removido no git") que
         // ainda roda: para-se aqui e depois remove-se.
         button(
-          t("docker_containers.stop"),
+          t("runtime_containers.stop"),
           if = @c.can_stop,
           class = [btn, btn--danger, btn--xs],
-          on_click = docker_stop_container(@c.id_full)
+          on_click = runtime_stop_container(@c.id_full)
         )
 
         button(
           t("common.remove"),
           if = @c.can_remove,
           class = [btn, btn--danger, btn--xs],
-          on_click = docker_remove_container(@c.id_full)
+          on_click = runtime_remove_container(@c.id_full)
         )
       }
 
@@ -98,7 +102,7 @@ component {
       if @data_loading {
         LoadingRow
       } else {
-        SemContainersDocker
+        SemContainersRuntime
       }
     }
   }

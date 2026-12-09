@@ -13,7 +13,7 @@ return {
             local value = checked == true or checked == "true"
             vm.flag_on = value
             Filters.set(vm.props.flag, value)
-            if string.find(vm.props.flag, "^docker_") then
+            if string.find(vm.props.flag, "^runtime_") then
                 Stream.rebuild_lists()
             else
                 Volumes.publish()

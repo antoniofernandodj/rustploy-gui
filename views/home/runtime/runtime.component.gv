@@ -1,4 +1,4 @@
-// Seção `docker` (view = docker) das telas globais; importada por
+// Seção `runtime` (view = runtime) das telas globais; importada por
 // home.component.gv.
 component {
   resources {
@@ -7,27 +7,27 @@ component {
     link(
       rel = import,
       href = "containers/containers.component.gv",
-      as = DockerContainersTab
+      as = RuntimeContainersTab
     )
     link(
       rel = import,
       href = "images/images.component.gv",
-      as = DockerImagesTab
+      as = RuntimeImagesTab
     )
     link(
       rel = import,
       href = "volumes/volumes.component.gv",
-      as = DockerVolumesTab
+      as = RuntimeVolumesTab
     )
     link(
       rel = import,
       href = "networks/networks.component.gv",
-      as = DockerNetworksTab
+      as = RuntimeNetworksTab
     )
     link(
       rel = import,
       href = "registry/registry.component.gv",
-      as = DockerRegistryTab
+      as = RuntimeRegistryTab
     )
   }
 
@@ -36,7 +36,7 @@ component {
       text(t("common.runtime"), class = page-head__title)
 
       text(
-        t("docker.containers_images_volumes_and_networks"),
+        t("runtime.containers_images_volumes_and_networks"),
         class = page-head__subtitle,
       )
     }
@@ -44,19 +44,19 @@ component {
     row(class = [page-head__stats, page-head__stats--hide-md]) {
       StatCard(
         :label = t("common.containers"),
-        value = @docker_containers_count
+        value = @runtime_containers_count
       )
       StatCard(
-        :label = t("docker.images"),
-        value = @docker_images_count
+        :label = t("runtime.images"),
+        value = @runtime_images_count
       )
       StatCard(
-        :label = t("docker.volumes"),
-        value = @docker_volumes_count
+        :label = t("runtime.volumes"),
+        value = @runtime_volumes_count
       )
       StatCard(
-        :label = t("docker.networks"),
-        value = @docker_networks_count, accent = true
+        :label = t("runtime.networks"),
+        value = @runtime_networks_count, accent = true
       )
     }
   }
@@ -64,47 +64,47 @@ component {
   scroll(class = tabs__scroll, direction = horizontal) {
     row(class = tabs__main) {
       TabButton(
-        :label = t("docker.containers"),
-        current = @docker_tab,
+        :label = t("runtime.containers"),
+        current = @runtime_tab,
         target = containers,
-        action = docker_tab("containers"),
+        action = runtime_tab("containers"),
       )
 
       TabButton(
-        :label = t("docker.images_2"),
-        current = @docker_tab,
+        :label = t("runtime.images_2"),
+        current = @runtime_tab,
         target = images,
-        action = docker_tab("images"),
+        action = runtime_tab("images"),
       )
 
       TabButton(
-        :label = t("docker.volumes_2"),
-        current = @docker_tab,
+        :label = t("runtime.volumes_2"),
+        current = @runtime_tab,
         target = volumes,
-        action = docker_tab("volumes"),
+        action = runtime_tab("volumes"),
       )
 
       TabButton(
-        :label = t("docker.networks_2"),
-        current = @docker_tab,
+        :label = t("runtime.networks_2"),
+        current = @runtime_tab,
         target = networks,
-        action = docker_tab("networks"),
+        action = runtime_tab("networks"),
       )
 
       TabButton(
-        :label = t("docker.registry"),
-        current = @docker_tab,
+        :label = t("runtime.registry"),
+        current = @runtime_tab,
         target = registry,
-        action = docker_tab("registry"),
+        action = runtime_tab("registry"),
       )
     }
   }
 
   hr
 
-  DockerContainersTab(if = @docker_tab == "containers")
-  DockerImagesTab(if = @docker_tab == "images")
-  DockerVolumesTab(if = @docker_tab == "volumes")
-  DockerNetworksTab(if = @docker_tab == "networks")
-  DockerRegistryTab(if = @docker_tab == "registry")
+  RuntimeContainersTab(if = @runtime_tab == "containers")
+  RuntimeImagesTab(if = @runtime_tab == "images")
+  RuntimeVolumesTab(if = @runtime_tab == "volumes")
+  RuntimeNetworksTab(if = @runtime_tab == "networks")
+  RuntimeRegistryTab(if = @runtime_tab == "registry")
 }

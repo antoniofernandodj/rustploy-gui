@@ -104,7 +104,7 @@ function test_visoes_do_shell()
         { "service" },
         { "monitoring" },
         { "ingress" },
-        { "docker" },
+        { "runtime" },
         { "settings" },
         { "schedules" },
         { "support" },
@@ -382,12 +382,12 @@ function test_ingress_portas_do_host()
     rende(tela)
 end
 
--- ── docker ──────────────────────────────────────────────────────────────────
+-- ── runtime ─────────────────────────────────────────────────────────────────
 
-local function docker()
-    return app("docker", {
-        docker_containers_count = 1,
-        docker_containers = {
+local function runtime()
+    return app("runtime", {
+        runtime_containers_count = 1,
+        runtime_containers = {
             {
                 id_full = "c1",
                 name = "rp_api_live",
@@ -398,8 +398,8 @@ local function docker()
                 can_remove = false,
             },
         },
-        docker_images_count = 1,
-        docker_images = {
+        runtime_images_count = 1,
+        runtime_images = {
             {
                 id_full = "i1",
                 tags = "acme/api:latest",
@@ -410,8 +410,8 @@ local function docker()
                 in_use_label = "EM USO",
             },
         },
-        docker_volumes_count = 1,
-        docker_volumes = {
+        runtime_volumes_count = 1,
+        runtime_volumes = {
             {
                 name = "pgdata",
                 owner = "—",
@@ -420,8 +420,8 @@ local function docker()
                 in_use_label = "EM USO",
             },
         },
-        docker_networks_count = 1,
-        docker_networks = {
+        runtime_networks_count = 1,
+        runtime_networks = {
             {
                 name = "rp_net_acme",
                 owner = "acme",
@@ -447,28 +447,28 @@ local function docker()
     })
 end
 
---- cada aba do Docker avalia
-function test_docker_cada_aba()
-    local tela = docker()
+--- cada aba do Runtime avalia
+function test_runtime_cada_aba()
+    local tela = runtime()
     local abas = { "containers", "images", "volumes", "networks", "registry" }
     for _, aba in abas do
-        tela:set("docker_tab", aba)
+        tela:set("runtime_tab", aba)
         rende(tela)
     end
 end
 
 --- a célula da tabela sai avaliada com a linha (`@c.name`), não só o cabeçalho
-function test_docker_a_celula_da_linha_e_avaliada()
-    local tela = docker()
-    tela:set("docker_tab", "containers")
+function test_runtime_a_celula_da_linha_e_avaliada()
+    local tela = runtime()
+    tela:set("runtime_tab", "containers")
     assert_has_text(tela, "rp_api_live")
 end
 
 --- o registry com um repositório selecionado lista as tags
-function test_docker_registry_com_repositorio_selecionado()
-    local tela = docker()
+function test_runtime_registry_com_repositorio_selecionado()
+    local tela = runtime()
     seta(tela, {
-        docker_tab = "registry",
+        runtime_tab = "registry",
         registry_selected_repo = "acme/api",
         registry_tags_count = 1,
         registry_tags = {
@@ -957,17 +957,17 @@ function test_configuracoes_manutencao()
     local tela = app("settings", {
         settings_tab = "maintenance",
         weekdays = SEMANA,
-        docker_cleanup_form = json.encode({
+        runtime_cleanup_form = json.encode({
             enabled = true, kind = "daily", hours = "6", time = "03:00",
             weekday = "0", containers = true, images = true, images_all = false,
             images_older_than_hours = "168", volumes = false, volumes_all = false,
             networks = true, build_cache = true,
             build_cache_older_than_hours = "168", warm_after = true,
         }),
-        docker_cleanup_next_run_label = "hoje às 03:00",
-        docker_cleanup_last_run_text = "12/07 03:00 · 3 removidos · 120 MB "
+        runtime_cleanup_next_run_label = "hoje às 03:00",
+        runtime_cleanup_last_run_text = "12/07 03:00 · 3 removidos · 120 MB "
             .. "liberados",
-        docker_cleanup_running = false,
+        runtime_cleanup_running = false,
     })
     for _, tipo in { "interval", "daily", "weekly" } do
         tela:vm("SettingsMaintenanceTab"):set("kind", tipo)

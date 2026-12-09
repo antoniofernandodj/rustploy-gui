@@ -486,7 +486,7 @@ function M.project_rows(
 end
 
 -- Linhas Docker (containers gerenciados) derivadas dos serviços, ordenadas.
-function M.docker_rows(service_pairs: { ServicePair }, term: string?): string
+function M.runtime_rows(service_pairs: { ServicePair }, term: string?): string
     local sorted: { ServicePair } = {}
     for _, pair in ipairs(service_pairs) do
         table.insert(sorted, pair)
@@ -521,7 +521,7 @@ end
 
 -- `only_used`: o "Somente em uso" da aba — filtrado aqui porque a tabela
 -- (tableview) desenha toda linha que recebe.
-function M.docker_images(
+function M.runtime_images(
     images: { any }?,
     term: string?,
     only_used: boolean?
@@ -547,7 +547,7 @@ function M.docker_images(
         then
             -- Trunca por caractere (não por palavra): uma tag sem espaços mais
             -- longa que a coluna estoura e sobrepõe as vizinhas (o Row não
-            -- clipa filhos) — mesmo caso do sha256 em docker_containers.
+            -- clipa filhos) — mesmo caso do sha256 em runtime_containers.
             local tags = (#(image.tags or {}) == 0) and "<none>"
                 or Util.ellipsis(
                     table.concat(image.tags, ", "),
@@ -586,7 +586,7 @@ function M.docker_images(
     return Util.encode_array(rows)
 end
 
-function M.docker_volumes(
+function M.runtime_volumes(
     volumes: { any }?,
     term: string?,
     only_used: boolean?,
@@ -647,7 +647,7 @@ function M.docker_volumes(
     return Util.encode_array(rows)
 end
 
-function M.docker_networks(
+function M.runtime_networks(
     networks: { any }?,
     term: string?,
     only_used: boolean?
@@ -686,12 +686,12 @@ function M.docker_networks(
     return Util.encode_array(rows)
 end
 
--- Containers do host (DockerContainerInfo): todos, rodando + parados.
+-- Containers do host (RuntimeContainerInfo): todos, rodando + parados.
 -- `can_remove`
 -- só nos parados (o Docker recusa remover um rodando sem force). `owner`
 -- mostra projeto/serviço quando atribuído (label rustploy.service_id), senão
 -- "rustploy" (managed) ou "—".
-function M.docker_containers(containers: { any }?, term: string?): string
+function M.runtime_containers(containers: { any }?, term: string?): string
     local column_budgets = Util.column_budgets()
     local sorted = {}
     for _, container in ipairs(containers or {}) do
@@ -722,7 +722,7 @@ function M.docker_containers(containers: { any }?, term: string?): string
             -- original some (imagem removida/reconstruída) — sem espaços, não
             -- quebra linha e, sem truncar, estoura a coluna e sobrepõe as
             -- vizinhas (o Row não clipa filhos). Tira o prefixo redundante
-            -- (igual a docker_images) e trunca por caractere (Util.ellipsis,
+            -- (igual a runtime_images) e trunca por caractere (Util.ellipsis,
             -- não por palavra).
             local image = item.image or "—"
             image = string.gsub(image, "^sha256:", "")

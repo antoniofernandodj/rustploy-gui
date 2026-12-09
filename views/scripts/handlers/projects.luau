@@ -687,14 +687,14 @@ function stop_delete_service(service_id: string): ()
         return
     end
     -- Segunda pergunta: os volumes (os dados) vão junto? Não = ficam no
-    -- servidor e aparecem como órfãos em Docker → Volumes.
+    -- servidor e aparecem como órfãos em Runtime → Volumes.
     local delete_volumes = confirm {
         title = i18n.tr(
             "Apagar também os volumes deste serviço (os dados)?"
         ),
         message = i18n.tr(
             "Apagar = os dados são apagados, sem volta. Manter = os volumes "
-                .. "ficam no servidor e aparecem como órfãos na tela Docker → "
+                .. "ficam no servidor e aparecem como órfãos na tela Runtime → "
                 .. "Volumes."
         ),
         confirm_label = i18n.tr("Apagar os dados"),

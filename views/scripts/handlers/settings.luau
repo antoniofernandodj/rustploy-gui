@@ -4,7 +4,7 @@
 -- Gitea: conectar via OAuth/PAT, atualizar lista, remover).
 
 local State = require("../state")
-local DockerCleanup = require("../models/docker_cleanup")
+local RuntimeCleanup = require("../models/runtime_cleanup")
 local Helpers = require("../helpers")
 local format = require("../format")
 local Stream = require("stream")
@@ -237,7 +237,7 @@ end
 -- ── Settings → Manutenção (limpeza automática de Docker) ─────────────────
 -- Ver docs/arquivo/plano-limpeza-automatica-docker.md. Config é um singleton do daemon
 -- (não uma lista) — sem tabela própria, carregada/salva inteira a cada
--- Get/Set. `docker_cleanup_last_run_at_raw`/`dc_next_run_at_raw` são campos
+-- Get/Set. `runtime_cleanup_last_run_at_raw`/`dc_next_run_at_raw` são campos
 -- "mudos" (não exibidos, só round-trip): preservam o `last_run_at` real entre
 -- saves pra um agendamento `IntervalHours` não reiniciar a contagem toda vez
 -- que o usuário aperta "Save" sem ter mudado nada de agendamento.
@@ -245,12 +245,12 @@ end
 -- A config gravada vira o formulário da aba (JSON, para a prop `saved` do
 -- ViewModel de Manutenção — views/home/settings/maintenance.vm.luau) e o rótulo
 -- da próxima execução.
-local function docker_cleanup_apply_config(config: any): ()
-    ctx.docker_cleanup_form = json.encode(DockerCleanup.form(config))
-    ctx.docker_cleanup_next_run_label = config.next_run_at
+local function runtime_cleanup_apply_config(config: any): ()
+    ctx.runtime_cleanup_form = json.encode(RuntimeCleanup.form(config))
+    ctx.runtime_cleanup_next_run_label = config.next_run_at
             and format.date_day_month_hour_minute(config.next_run_at)
         or "—"
-    State.docker_cleanup_last_run_at_raw = config.last_run_at
+    State.runtime_cleanup_last_run_at_raw = config.last_run_at
 end
 
 -- ── Lista "aquecer depois da limpeza" (Command::WarmAfterCleanupTargets) ──
@@ -261,7 +261,7 @@ end
 local function warm_targets_publish(): ()
     local response = State.warm_targets
     local targets = response and response.targets or {}
-    local rows = format.docker_cleanup_warm_target_rows(
+    local rows = format.runtime_cleanup_warm_target_rows(
         targets,
         State.warm_targets_pending
     )
@@ -276,7 +276,7 @@ local function warm_targets_publish(): ()
     end
     ctx.warm_targets = format.encode_array(rows)
     ctx.warm_targets_empty = (#targets == 0) and true or false
-    local choice = format.docker_cleanup_service_warm_choice(
+    local choice = format.runtime_cleanup_service_warm_choice(
         response,
         ctx.service_id or ""
     )
@@ -350,26 +350,26 @@ end
 
 -- Carregado uma vez na conexão (handlers/connection.luau::load_settings) — não
 -- faz parte do snapshot de 2s, é config, não estado que muda sozinho (exceto
--- por `last_run`, atualizado ao vivo por `Event::DockerCleanupCompleted` em
+-- por `last_run`, atualizado ao vivo por `Event::RuntimeCleanupCompleted` em
 -- stream.luau, sem precisar buscar de novo).
-function M.docker_cleanup_load(): ()
+function M.runtime_cleanup_load(): ()
     local api = State.api
     if not api then
         return
     end
     M.warm_targets_load()
-    local docker_cleanup_config_get_ok, docker_cleanup_config_get_response =
-        api:rpc("DockerCleanupConfigGet")
+    local runtime_cleanup_config_get_ok, runtime_cleanup_config_get_response =
+        api:rpc("RuntimeCleanupConfigGet")
     if
-        docker_cleanup_config_get_ok
-        and docker_cleanup_config_get_response.DockerCleanupConfig
+        runtime_cleanup_config_get_ok
+        and runtime_cleanup_config_get_response.RuntimeCleanupConfig
     then
-        docker_cleanup_apply_config(
-            docker_cleanup_config_get_response.DockerCleanupConfig.config
+        runtime_cleanup_apply_config(
+            runtime_cleanup_config_get_response.RuntimeCleanupConfig.config
         )
-        ctx.docker_cleanup_last_run_text =
-            format.docker_cleanup_last_run_summary(
-                docker_cleanup_config_get_response.DockerCleanupConfig.last_run
+        ctx.runtime_cleanup_last_run_text =
+            format.runtime_cleanup_last_run_summary(
+                runtime_cleanup_config_get_response.RuntimeCleanupConfig.last_run
             )
     end
 end
@@ -377,15 +377,15 @@ end
 -- Grava a config (já no formato do protocolo, vinda do ViewModel). As escolhas
 -- da lista "aquecer depois da limpeza" têm comando próprio: manda só as que
 -- mudaram. Devolve o erro (ou nil se gravou); o toast já foi mostrado.
-function M.docker_cleanup_save(config: any): string?
+function M.runtime_cleanup_save(config: any): string?
     local api = State.api
     if not api then
         return "sem conexão"
     end
-    config.last_run_at = State.docker_cleanup_last_run_at_raw
+    config.last_run_at = State.runtime_cleanup_last_run_at_raw
     local ok, response =
-        api:rpc_checked { DockerCleanupConfigSet = { config = config } }
-    if not ok or not response.DockerCleanupConfig then
+        api:rpc_checked { RuntimeCleanupConfigSet = { config = config } }
+    if not ok or not response.RuntimeCleanupConfig then
         toast { message = tostring(response), kind = "error" }
         return tostring(response)
     end
@@ -401,9 +401,9 @@ function M.docker_cleanup_save(config: any): string?
         end
     end
     M.warm_targets_load()
-    docker_cleanup_apply_config(response.DockerCleanupConfig.config)
-    ctx.docker_cleanup_last_run_text = format.docker_cleanup_last_run_summary(
-        response.DockerCleanupConfig.last_run
+    runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
+    ctx.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
+        response.RuntimeCleanupConfig.last_run
     )
     toast {
         message = tostring(i18n.tr("Limpeza automática salva")),
@@ -414,18 +414,18 @@ end
 
 -- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
 -- marcados fora do horário agendado, independente do interruptor geral. Roda
--- em background no daemon — `ctx.docker_cleanup_running` volta a "false"
--- quando `Event::DockerCleanupCompleted` chega (stream.luau), não pela
+-- em background no daemon — `ctx.runtime_cleanup_running` volta a "false"
+-- quando `Event::RuntimeCleanupCompleted` chega (stream.luau), não pela
 -- resposta deste RPC. Devolve o erro (ou nil).
-function M.docker_cleanup_run_now(): string?
+function M.runtime_cleanup_run_now(): string?
     local api = State.api
     if not api then
         return "sem conexão"
     end
-    ctx.docker_cleanup_running = true
-    local ok, response = api:rpc_checked("DockerCleanupRunNow")
+    ctx.runtime_cleanup_running = true
+    local ok, response = api:rpc_checked("RuntimeCleanupRunNow")
     if not ok then
-        ctx.docker_cleanup_running = false
+        ctx.runtime_cleanup_running = false
         toast { message = tostring(response), kind = "error" }
         return tostring(response)
     end

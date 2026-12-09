@@ -63,8 +63,8 @@ function nav_infra(): ()
     Infra.load()
 end
 
-function nav_docker(): ()
-    goto_view("docker")
+function nav_runtime(): ()
+    goto_view("runtime")
 end
 
 function nav_projects(): ()
@@ -107,7 +107,7 @@ function nav(view: string?): ()
     end
 end
 
--- Abas (TabButton dispara `project_tab:services`, `docker_tab:images`, …).
+-- Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
 function project_tab(tab_name: string): ()
     ctx.project_tab = tab_name
     if tab_name == "environments" then
@@ -117,8 +117,8 @@ function project_tab(tab_name: string): ()
     end
 end
 
-function docker_tab(tab_name: string): ()
-    ctx.docker_tab = tab_name
+function runtime_tab(tab_name: string): ()
+    ctx.runtime_tab = tab_name
     if tab_name == "registry" then
         Registry.refresh_tokens()
     end

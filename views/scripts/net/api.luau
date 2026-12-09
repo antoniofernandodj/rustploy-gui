@@ -19,6 +19,7 @@
 -- Convenção de Response (idem): { Projects = {...} }, { DaemonStatus = {...}
 -- }.
 
+local Legacy = require("legacy")
 local M = {}
 M.__index = M
 
@@ -119,6 +120,13 @@ function M:rpc(command: any): (boolean, any)
     )
 
     if not http_response.ok then
+        -- Daemon antigo não conhece o nome novo: repete com o antigo.
+        local old = if http_response.status == 400
+            then Legacy.old_command(command)
+            else nil
+        if old then
+            return self:rpc(old)
+        end
         return false, M.failure_text(http_response)
     end
 
@@ -127,7 +135,7 @@ function M:rpc(command: any): (boolean, any)
         return false, i18n.tr("resposta inválida do daemon")
     end
 
-    return true, decoded
+    return true, Legacy.response(decoded)
 end
 
 --- Como `rpc`, mas trata `Response::Err { code, message }` como falha.

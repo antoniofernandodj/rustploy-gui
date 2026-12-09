@@ -156,7 +156,7 @@ function init(): ()
     -- estado ser determinístico e o `do_import` nunca ler `nil`.
     ctx.data_loading = true
     -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
-    -- aqui, e não no docker_cleanup_apply_config, porque não depende da config
+    -- aqui, e não no runtime_cleanup_apply_config, porque não depende da config
     -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
     ctx.weekdays = format.weekdays()
     -- Itens das <tabbar> de rótulo fixo ({id,label}); a barra grava o id na
@@ -312,8 +312,8 @@ function init(): ()
         .. "https://raw.githubusercontent.com/"
         .. "antoniofernandodj/rustploy/main/install.sh "
         .. "| sudo sh"
-    ctx.docker_cleanup_form = ctx.docker_cleanup_form or ""
-    ctx.docker_cleanup_kinds = {
+    ctx.runtime_cleanup_form = ctx.runtime_cleanup_form or ""
+    ctx.runtime_cleanup_kinds = {
         { id = "interval", label = i18n.tr("A cada N horas") },
         { id = "daily", label = i18n.tr("Todo dia") },
         { id = "weekly", label = i18n.tr("Toda semana") },
@@ -342,10 +342,10 @@ function init(): ()
         "project_rows",
         "services",
         "service_rows",
-        "docker_rows",
-        "docker_images",
-        "docker_volumes",
-        "docker_networks",
+        "runtime_rows",
+        "runtime_images",
+        "runtime_volumes",
+        "runtime_networks",
         "ingress",
         "host_ports",
         "jobs_summary",
@@ -382,9 +382,9 @@ function init(): ()
         "project_env_count",
         "project_jobs_count",
         "project_secrets_count",
-        "docker_images_count",
-        "docker_volumes_count",
-        "docker_networks_count",
+        "runtime_images_count",
+        "runtime_volumes_count",
+        "runtime_networks_count",
         "deploy_engine_active_count",
         "deploy_engine_recent_count",
         "deploy_engine_success_24h",
@@ -501,7 +501,7 @@ local function load_settings(): ()
     if git_provider_list_ok and git_provider_list_response.GitProviders then
         ctx.gitea_count = #git_provider_list_response.GitProviders
     end
-    Settings.docker_cleanup_load()
+    Settings.runtime_cleanup_load()
 end
 
 -- O esquema de um `host:porta`: o token de conexão não o carrega. Sonda `GET

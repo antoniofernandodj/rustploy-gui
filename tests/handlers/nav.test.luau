@@ -16,7 +16,7 @@ function test_visoes__a_sidebar_troca_a_visao_e_limpa_o_servico_selecionado()
             nav_monitoring = "monitoring",
             nav_schedules = "schedules",
             nav_ingress = "ingress",
-            nav_docker = "docker",
+            nav_runtime = "runtime",
             nav_support = "support",
         }
     do
@@ -77,10 +77,10 @@ end
 --- nav genérico vai para a visão pedida e ignora valor vazio
 function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor()
     local tela = nova()
-    tela:call("nav", "docker")
-    assert_eq(tela:get("view"), "docker")
+    tela:call("nav", "runtime")
+    assert_eq(tela:get("view"), "runtime")
     tela:call("nav")
-    assert_eq(tela:get("view"), "docker")
+    assert_eq(tela:get("view"), "runtime")
 end
 
 --- cada aba grava a sua chave
@@ -91,12 +91,12 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     tela:call("deploy_tab", "logs")
     tela:call("tab", "domains")
     tela:call("select_provider_tab", "github")
-    tela:call("docker_tab", "images")
+    tela:call("runtime_tab", "images")
     assert_eq(tela:get("project_tab"), "jobs")
     assert_eq(tela:get("deploy_engine_tab"), "historico")
     assert_eq(tela:get("deploy_tab"), "logs")
     assert_eq(tela:get("tab"), "domains")
     assert_eq(tela:get("provider_tab"), "github")
-    assert_eq(tela:get("docker_tab"), "images")
+    assert_eq(tela:get("runtime_tab"), "images")
 end
 

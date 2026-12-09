@@ -102,7 +102,7 @@ fn every_screen_builds_iced_elements() {
         "service",
         "monitoring",
         "ingress",
-        "docker",
+        "runtime",
         "settings",
         "schedules",
         "support",

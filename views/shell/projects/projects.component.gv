@@ -1,8 +1,16 @@
 // Lista de projetos (view = projects); importada por shell.component.gv.
 component {
   resources {
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/project_card/project_card.component.gv", as = ProjectCard)
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard
+    )
+    link(
+      rel = import,
+      href = "../../components/project_card/project_card.component.gv",
+      as = ProjectCard
+    )
     component(name = SemProjetos) {
       text(t("common.no_projects_yet"), class = u-muted)
     }

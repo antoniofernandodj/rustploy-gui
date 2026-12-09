@@ -9,6 +9,7 @@ local State = require("../state")
 local Helpers = require("../helpers")
 local format = require("../format")
 local Infra = require("infra")
+local Legacy = require("../net/legacy")
 local Api = require("../net/api")
 local Services = require("services")
 local ServiceJobs = require("service_jobs")
@@ -46,27 +47,27 @@ local function rebuild_lists(): ()
     )
     ctx.running = running
     ctx.running_count = running_count
-    -- ctx.docker_rows: a antiga sub-aba Containers (só serviços rustploy) foi
-    -- substituída pela lista host-wide (docker_containers). format.docker_rows
-    -- fica disponível para reuso; não recalculamos aqui à toa. ctx.docker_rows
-    -- = format.docker_rows(State.last_pairs, term)
-    ctx.docker_containers =
-        format.docker_containers(snap.docker_containers, term)
-    ctx.docker_images = format.docker_images(
-        snap.docker_images,
+    -- ctx.runtime_rows: a antiga sub-aba Containers (só serviços rustploy) foi
+    -- substituída pela lista host-wide (runtime_containers). format.runtime_rows
+    -- fica disponível para reuso; não recalculamos aqui à toa. ctx.runtime_rows
+    -- = format.runtime_rows(State.last_pairs, term)
+    ctx.runtime_containers =
+        format.runtime_containers(snap.runtime_containers, term)
+    ctx.runtime_images = format.runtime_images(
+        snap.runtime_images,
         term,
-        Filters.on("docker_images_only_used")
+        Filters.on("runtime_images_only_used")
     )
-    ctx.docker_volumes = format.docker_volumes(
-        snap.docker_volumes,
+    ctx.runtime_volumes = format.runtime_volumes(
+        snap.runtime_volumes,
         term,
-        Filters.on("docker_volumes_only_used"),
-        Filters.on("docker_volumes_only_orphan")
+        Filters.on("runtime_volumes_only_used"),
+        Filters.on("runtime_volumes_only_orphan")
     )
-    ctx.docker_networks = format.docker_networks(
-        snap.docker_networks,
+    ctx.runtime_networks = format.runtime_networks(
+        snap.runtime_networks,
         term,
-        Filters.on("docker_networks_only_used")
+        Filters.on("runtime_networks_only_used")
     )
     ctx.registry_repos = format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
@@ -392,10 +393,10 @@ local function apply_snapshot(
     end
     ctx.projects_count = listed_projects
     ctx.services_count = #State.last_pairs
-    ctx.docker_images_count = #(snapshot.docker_images or {})
-    ctx.docker_volumes_count = #(snapshot.docker_volumes or {})
-    ctx.docker_networks_count = #(snapshot.docker_networks or {})
-    ctx.docker_containers_count = #(snapshot.docker_containers or {})
+    ctx.runtime_images_count = #(snapshot.runtime_images or {})
+    ctx.runtime_volumes_count = #(snapshot.runtime_volumes or {})
+    ctx.runtime_networks_count = #(snapshot.runtime_networks or {})
+    ctx.runtime_containers_count = #(snapshot.runtime_containers or {})
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
     -- específico são buscadas sob demanda (ver handlers/registry.luau), não
@@ -625,18 +626,18 @@ local function apply_bus_event(bus_event: any): ()
             end
         end
         refresh_now()
-    elseif bus_event.DockerCleanupCompleted then
+    elseif bus_event.RuntimeCleanupCompleted then
         -- Settings.luau não é `require`ado aqui de propósito: ele já requer
         -- este arquivo (`Stream = require("stream")`), e um require cíclico
         -- devolveria um módulo incompleto. Atualiza os 3 campos direto.
-        local cleanup_event = bus_event.DockerCleanupCompleted
-        ctx.docker_cleanup_running = false
-        ctx.docker_cleanup_last_run_text =
-            format.docker_cleanup_last_run_summary({
+        local cleanup_event = bus_event.RuntimeCleanupCompleted
+        ctx.runtime_cleanup_running = false
+        ctx.runtime_cleanup_last_run_text =
+            format.runtime_cleanup_last_run_summary({
                 at = cleanup_event.at,
                 results = cleanup_event.results,
             })
-        State.docker_cleanup_last_run_at_raw = cleanup_event.at
+        State.runtime_cleanup_last_run_at_raw = cleanup_event.at
     elseif bus_event.ContainerMetrics then
         local container_metrics = bus_event.ContainerMetrics
         if container_metrics.service_id then
@@ -788,7 +789,7 @@ function M.open_stream(): ()
     -- `patch=1`: depois do primeiro snapshot, o daemon manda só as seções que
     -- mudaram (`snapshot_patch`). Um daemon antigo ignora o parâmetro e segue
     -- mandando o snapshot inteiro — o `snapshot` abaixo continua tratado.
-    local sse_url = ctx.api_url .. "/api/events?patch=1"
+    local sse_url = ctx.api_url .. "/api/events?patch=1&names=runtime"
 
     State.state_conn = sse(sse_url, {
         -- Cada evento SSE traz um `data:` JSON auto-descritivo com `kind`.
@@ -803,6 +804,7 @@ function M.open_stream(): ()
             if not json_decode_ok or type(decoded) ~= "table" then
                 return
             end
+            decoded = Legacy.frame(decoded)
             if decoded.kind == "snapshot" then
                 reconnect_attempts = 0
                 apply_snapshot(decoded)

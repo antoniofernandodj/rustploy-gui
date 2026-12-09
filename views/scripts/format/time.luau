@@ -140,7 +140,7 @@ end
 -- ── Ponte entre o <timeedit> e o protocolo ──────────────────────────────────
 -- O <timeedit> do glacier-ui (0.68) guarda o horário numa chave ÚNICA, em ISO
 -- ("HH:MM"). O daemon, do outro lado, sempre falou em dois campos separados
--- (`{hour, minute}`, em Recurrence::Daily/Weekly e em DockerCleanupConfig).
+-- (`{hour, minute}`, em Recurrence::Daily/Weekly e em RuntimeCleanupConfig).
 -- Estas duas funções são a tradução, e existem para que o contrato HTTP não
 -- precise mudar por causa de uma troca de widget.
 

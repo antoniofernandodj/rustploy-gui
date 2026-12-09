@@ -31,7 +31,7 @@ component {
             tabbar(
               ::value = @kind,
               active = @kind,
-              ::items = @docker_cleanup_kinds,
+              ::items = @runtime_cleanup_kinds,
               tab_class = tabs__tab,
               tab_active_class = "tabs__tab tabs__tab--active",
               padding = "7 14",
@@ -76,13 +76,13 @@ component {
           if = @kind != "interval",
           :label = t("common.time"),
           label_class = u-label-cap,
-          :description = t("settings_maintenance.next_scheduled_run", docker_cleanup_next_run_label = docker_cleanup_next_run_label),
+          :description = t("settings_maintenance.next_scheduled_run", runtime_cleanup_next_run_label = runtime_cleanup_next_run_label),
         ) {
           timeedit(::value = @time)
         }
 
         text(
-          t("settings_maintenance.next_scheduled_run", docker_cleanup_next_run_label = docker_cleanup_next_run_label),
+          t("settings_maintenance.next_scheduled_run", runtime_cleanup_next_run_label = runtime_cleanup_next_run_label),
           if = @kind == "interval",
           class = u-muted,
         )
@@ -252,14 +252,14 @@ component {
           button(
             t("settings_maintenance.run_now"),
             class = [btn, btn--ghost],
-            if = !@docker_cleanup_running,
+            if = !@runtime_cleanup_running,
             on_click = run_now()
           )
 
           button(
             t("settings_maintenance.running"),
             class = [btn, btn--ghost],
-            if = @docker_cleanup_running,
+            if = @runtime_cleanup_running,
             disabled = true
           )
 
@@ -270,7 +270,7 @@ component {
           :label = t("common.last_run"),
           label_class = u-label-cap
         ) {
-          text("@docker_cleanup_last_run_text", class = u-muted)
+          text("@runtime_cleanup_last_run_text", class = u-muted)
         }
       }
     }

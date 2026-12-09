@@ -351,9 +351,9 @@ function test_projetos__a_busca_olha_nome_e_descricao()
     assert_eq(Dashboard.projects(nil, {}, ""), "[]")
 end
 
---- docker_rows ordena por nome e resume a imagem
-function test_docker__docker_rows_ordena_por_nome_e_resume_a_imagem()
-    local linhas = json.decode(Dashboard.docker_rows({
+--- runtime_rows ordena por nome e resume a imagem
+function test_runtime__runtime_rows_ordena_por_nome_e_resume_a_imagem()
+    local linhas = json.decode(Dashboard.runtime_rows({
         par("zeta", "p", { live_container_id = "0123456789abcdefff" }),
         par("alfa", "p"),
     }, ""))
@@ -384,8 +384,8 @@ local imagens = {
 }
 
 --- imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
-function test_docker__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as()
-    local linhas = json.decode(Dashboard.docker_images(imagens, "", false))
+function test_runtime__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as()
+    local linhas = json.decode(Dashboard.runtime_images(imagens, "", false))
     assert_eq(#linhas, 3)
     -- ordem por tags unidas: "" < "api:2" < "web:1"
     assert_eq(linhas[1].tags, "<none>")
@@ -396,8 +396,8 @@ function test_docker__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as()
 end
 
 --- imagens: em uso, dono e tamanhos crus para ordenar
-function test_docker__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar()
-    local linhas = json.decode(Dashboard.docker_images(imagens, "", false))
+function test_runtime__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar()
+    local linhas = json.decode(Dashboard.runtime_images(imagens, "", false))
     local web = linhas[3]
     assert_eq(web.in_use_label, "IN USE")
     assert_eq(web.in_use_kind, "ok")
@@ -414,16 +414,16 @@ function test_docker__imagens_em_uso_dono_e_tamanhos_crus_para_ordenar()
 end
 
 --- imagens: 'somente em uso' esconde as órfãs, e a busca olha tags e dono
-function test_docker__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha()
-    local em_uso = json.decode(Dashboard.docker_images(imagens, "", true))
+function test_runtime__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha()
+    local em_uso = json.decode(Dashboard.runtime_images(imagens, "", true))
     assert_eq(#em_uso, 1)
     assert_eq(em_uso[1].tags, "web:1")
-    assert_eq(#json.decode(Dashboard.docker_images(imagens, "loja", false)), 1)
-    assert_eq(#json.decode(Dashboard.docker_images(imagens, "api", false)), 1)
+    assert_eq(#json.decode(Dashboard.runtime_images(imagens, "loja", false)), 1)
+    assert_eq(#json.decode(Dashboard.runtime_images(imagens, "api", false)), 1)
 end
 
 --- volumes: filtro de uso, tamanho desconhecido e dono
-function test_docker__volumes_filtro_de_uso_tamanho_desconhecido_e_dono()
+function test_runtime__volumes_filtro_de_uso_tamanho_desconhecido_e_dono()
     local volumes = {
         {
             name = "dados",
@@ -446,7 +446,7 @@ function test_docker__volumes_filtro_de_uso_tamanho_desconhecido_e_dono()
             size_bytes = -1,
         },
     }
-    local todos = json.decode(Dashboard.docker_volumes(volumes, "", false))
+    local todos = json.decode(Dashboard.runtime_volumes(volumes, "", false))
     assert_eq(#todos, 3)
     assert_eq(todos[1].name, "antigo")
     assert_eq(todos[1].size, "—")
@@ -456,14 +456,14 @@ function test_docker__volumes_filtro_de_uso_tamanho_desconhecido_e_dono()
     assert_eq(todos[2].in_use_label, "IN USE")
     assert_eq(todos[3].size, "—")
 
-    local em_uso = json.decode(Dashboard.docker_volumes(volumes, "", true))
+    local em_uso = json.decode(Dashboard.runtime_volumes(volumes, "", true))
     assert_eq(#em_uso, 1)
     assert_eq(em_uso[1].name_full, "dados")
-    assert_eq(#json.decode(Dashboard.docker_volumes(volumes, "nfs", false)), 1)
+    assert_eq(#json.decode(Dashboard.runtime_volumes(volumes, "nfs", false)), 1)
 end
 
 --- redes: ordem, contagem de containers e filtro
-function test_docker__redes_ordem_contagem_de_containers_e_filtro()
+function test_runtime__redes_ordem_contagem_de_containers_e_filtro()
     local redes = {
         {
             name = "zz",
@@ -482,18 +482,18 @@ function test_docker__redes_ordem_contagem_de_containers_e_filtro()
             project = "loja",
         },
     }
-    local linhas = json.decode(Dashboard.docker_networks(redes, "", false))
+    local linhas = json.decode(Dashboard.runtime_networks(redes, "", false))
     assert_eq(linhas[1].name, "aa")
     assert_eq(linhas[1].containers, "3")
     assert_eq(linhas[1].project, "loja")
     assert_eq(linhas[2].containers, "0")
     assert_eq(linhas[2].project, "—")
-    assert_eq(#json.decode(Dashboard.docker_networks(redes, "", true)), 1)
+    assert_eq(#json.decode(Dashboard.runtime_networks(redes, "", true)), 1)
 end
 
 --- containers: dono, removível só parado, imagem sem sha256:
-function test_docker__containers_dono_removivel_so_parado_imagem_sem_sha256()
-    local linhas = json.decode(Dashboard.docker_containers({
+function test_runtime__containers_dono_removivel_so_parado_imagem_sem_sha256()
+    local linhas = json.decode(Dashboard.runtime_containers({
         {
             id = "0123456789abcdef",
             name = "rp_api",
@@ -527,7 +527,7 @@ function test_docker__containers_dono_removivel_so_parado_imagem_sem_sha256()
 end
 
 --- containers: a busca olha nome, imagem, estado e dono
-function test_docker__containers_a_busca_olha_nome_imagem_estado_e_dono()
+function test_runtime__containers_a_busca_olha_nome_imagem_estado_e_dono()
     local lista = {
         { name = "a", image = "pg:16", state = "running" },
         {
@@ -538,10 +538,10 @@ function test_docker__containers_a_busca_olha_nome_imagem_estado_e_dono()
             service = "web",
         },
     }
-    assert_eq(#json.decode(Dashboard.docker_containers(lista, "pg")), 1)
-    assert_eq(#json.decode(Dashboard.docker_containers(lista, "exited")), 1)
-    assert_eq(#json.decode(Dashboard.docker_containers(lista, "loja")), 1)
-    assert_eq(Dashboard.docker_containers(nil, ""), "[]")
+    assert_eq(#json.decode(Dashboard.runtime_containers(lista, "pg")), 1)
+    assert_eq(#json.decode(Dashboard.runtime_containers(lista, "exited")), 1)
+    assert_eq(#json.decode(Dashboard.runtime_containers(lista, "loja")), 1)
+    assert_eq(Dashboard.runtime_containers(nil, ""), "[]")
 end
 
 --- ingress: uma linha por rota, com a porta do upstream

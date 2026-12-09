@@ -1,11 +1,11 @@
 --!strict
 -- maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza
 -- automática do Docker. Parte da config gravada (prop `saved`, em JSON, montada
--- por models/docker_cleanup.luau) e volta a ela quando o gravado muda. Salvar e
+-- por models/runtime_cleanup.luau) e volta a ela quando o gravado muda. Salvar e
 -- "Executar agora" falam com o daemon por handlers/settings.luau, que também
 -- guarda a lista "aquecer depois da limpeza" e o último resultado.
 
-local DockerCleanup = require("../../../scripts/models/docker_cleanup")
+local RuntimeCleanup = require("../../../scripts/models/runtime_cleanup")
 
 local function settings(): any
     return require("../../../scripts/handlers/settings")
@@ -75,8 +75,8 @@ return {
     commands = {
         save = function(vm)
             vm.message = i18n.tr("salvando…")
-            local problem = settings().docker_cleanup_save(
-                DockerCleanup.config(form(vm), nil)
+            local problem = settings().runtime_cleanup_save(
+                RuntimeCleanup.config(form(vm), nil)
             )
             vm.message = if problem == nil
                 then i18n.tr("configurações salvas")
@@ -84,7 +84,7 @@ return {
         end,
 
         run_now = function(vm)
-            if not DockerCleanup.any_selected(form(vm)) then
+            if not RuntimeCleanup.any_selected(form(vm)) then
                 vm.message = i18n.tr("marque pelo menos um recurso")
                 return
             end
@@ -102,7 +102,7 @@ return {
                 return
             end
             vm.message = i18n.tr("executando…")
-            local problem = settings().docker_cleanup_run_now()
+            local problem = settings().runtime_cleanup_run_now()
             if problem ~= nil then
                 vm.message = i18n.tr("erro: ") .. problem
             end

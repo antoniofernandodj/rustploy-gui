@@ -10,12 +10,12 @@ component {
   column(class = form-panel) {
     toggle(
       ::checked = @enabled,
-      :label = t("docker_registry.retention_toggle"),
+      :label = t("runtime_registry.retention_toggle"),
     )
 
     row(class = env__add) {
       field(
-        :label = t("docker_registry.retention_keep"),
+        :label = t("runtime_registry.retention_keep"),
         label_class = u-label-cap
       ) {
         spinbox(
@@ -35,6 +35,6 @@ component {
       )
     }
 
-    text(t("docker_registry.retention_hint"), class = u-muted)
+    text(t("runtime_registry.retention_hint"), class = u-muted)
   }
 }
