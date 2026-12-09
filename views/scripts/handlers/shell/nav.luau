@@ -9,7 +9,6 @@ local RecoveryKey = require("../settings/recovery_key")
 local Services = require("../services/services")
 local Environments = require("../projects/environments")
 local ProjectDatabases = require("../projects/project_databases")
-local Routes = require("../platform/routes")
 local Volumes = require("../services/volumes")
 local Infra = require("../platform/infra")
 
@@ -51,7 +50,6 @@ function M.nav_ingress(): ()
     if (ctx.ingress_tab or "") == "" then
         ctx.ingress_tab = "domains"
     end
-    Routes.load()
 end
 
 function M.nav_volumes(): ()

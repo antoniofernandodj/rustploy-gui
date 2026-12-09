@@ -1,5 +1,10 @@
 --!strict
-local Routes = require("../../scripts/handlers/platform/routes")
+-- route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e
+-- senha. O estado das linhas de caminho e a conversa com o daemon estão em domain/routes_store.
+
+local function store(): any
+    return require("../../scripts/domain/routes_store")
+end
 
 return {
     state = {
@@ -34,23 +39,40 @@ return {
     commands = {
         pick_project = function(vm, project_id: string)
             vm.owner_project = project_id
-            Routes.project_changed(project_id)
+            local snap = require("../../scripts/infra/state").snap
+            ctx.route_service_options = json.array(store().service_options(snap, project_id or ""))
+            store().reset_rule_services()
+            store().publish_rules(ctx)
         end,
         forward = function(vm)
             vm.editor_mode = "forward"
-            Routes.publish_rules()
+            store().publish_rules(ctx)
         end,
         redirect = function(vm)
             vm.editor_mode = "redirect"
         end,
-        add_rule = function(vm)
-            Routes.rule_add()
+        add_rule = function(_vm)
+            store().rule_add()
+            store().publish_rules(ctx)
         end,
-        close = function(vm)
+        close = function(_vm)
             ctx.route_editor_open = false
         end,
         save = function(vm)
-            Routes.save(vm)
+            local state = require("../../scripts/infra/state")
+            local api = state.api
+            if not api then
+                return
+            end
+            local route = store().build_route(vm)
+            local ok, response = store().save(api, route)
+            if ok then
+                toast { message = string.format(i18n.tr("rota %s salva"), route.domain), kind = "success" }
+                ctx.route_editor_open = false
+                store().publish_list(ctx, api, state.snap)
+            else
+                ctx.route_editor_error = tostring(response)
+            end
         end,
     },
 }

@@ -29,6 +29,11 @@ return {
         end,
         nav_ingress = function(_vm)
             nav().nav_ingress()
+            -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
+            local state = require("../scripts/infra/state")
+            if state.api then
+                require("../scripts/domain/routes_store").publish_list(ctx, state.api, state.snap)
+            end
         end,
         nav_volumes = function(_vm)
             nav().nav_volumes()

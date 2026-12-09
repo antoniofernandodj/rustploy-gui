@@ -1,12 +1,41 @@
 --!strict
--- ingress.vm.luau — os botões de rotas do ingress; a lógica está nos handlers.
+-- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar). O estado das rotas e
+-- das linhas de caminho está em domain/routes_store; o editor em route_editor.vm.
 
-local function routes(): any
-    return require("../../scripts/handlers/platform/routes")
+local function store(): any
+    return require("../../scripts/domain/routes_store")
+end
+
+local function state(): any
+    return require("../../scripts/infra/state")
 end
 
 local function nav(): any
     return require("../../scripts/handlers/shell/nav")
+end
+
+-- Recarrega a lista de rotas (depois de apagar).
+local function load_routes()
+    local api = state().api
+    if api then
+        store().publish_list(ctx, api, state().snap)
+    end
+end
+
+local editor_session = 0
+
+local function open_editor(route: any?)
+    local snap = state().snap
+    ctx.route_project_options = json.array(store().project_options(snap))
+    ctx.route_editor_error = ""
+    local form = store().open_form(snap, route)
+    ctx.route_editor_title = if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
+    ctx.route_service_options = json.array(store().service_options(snap, form.owner_project or ""))
+    store().publish_rules(ctx)
+    ctx.route_editor_seed = json.encode(form)
+    editor_session += 1
+    ctx.route_editor_session = editor_session
+    ctx.route_editor_open = true
 end
 
 return {
@@ -16,13 +45,40 @@ return {
             nav().ingress_tab(arg)
         end,
         route_new = function(_vm)
-            routes().new()
+            open_editor(nil)
         end,
-        route_edit = function(_vm, arg: any)
-            routes().edit(arg)
+        route_edit = function(_vm, route_id: string)
+            local route = store().route(route_id)
+            if route then
+                open_editor(route)
+            end
         end,
-        route_delete = function(_vm, arg: any)
-            routes().delete(arg)
+        route_delete = function(_vm, route_id: string)
+            local route = store().route(route_id)
+            if not route then
+                return
+            end
+            if
+                not confirm {
+                    title = string.format(i18n.tr("Apagar a rota de %s?"), route.domain),
+                    message = i18n.tr("O domínio passa a responder 404 até outra rota ou serviço assumi-lo."),
+                    confirm_label = i18n.tr("Apagar"),
+                    destructive = true,
+                }
+            then
+                return
+            end
+            local api = state().api
+            if not api then
+                return
+            end
+            local ok, response = store().delete(api, route_id)
+            if ok then
+                toast { message = string.format(i18n.tr("rota %s apagada"), route.domain), kind = "success" }
+                load_routes()
+            else
+                toast { message = tostring(response), kind = "error" }
+            end
         end,
     },
 }
