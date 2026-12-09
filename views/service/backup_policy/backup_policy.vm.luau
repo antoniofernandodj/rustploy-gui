@@ -3,8 +3,6 @@ local H = {}
 
 local Mod = require("../../scripts/handlers/services/service_backup")
 local State = require("../../scripts/infra/state")
-local Helpers = require("../../scripts/support/helpers")
-local format = require("../../scripts/presentation/format")
 
 function H.save_policy(values: any): ()
     local api = State.api
