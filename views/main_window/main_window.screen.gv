@@ -90,7 +90,7 @@ screen(title = Rustploy) {
         }
 
         if @screen == "login" {
-          Login(seed = @login_seed)
+          Login(token_hint = @access_key)
         } else {
           Shell
         }

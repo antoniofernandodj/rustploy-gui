@@ -116,47 +116,51 @@ end
 --- o init aponta o servidor da chave semeada
 function test_init__o_init_aponta_o_servidor_da_chave_semeada()
     local tela = nova()
-    assert_eq(tela:get("access_key_target"), "connects to zz-teste.invalid:1")
+    assert_eq(tela:vm("Login"):get("target"), "connects to zz-teste.invalid:1")
 end
 
 --- digitar uma chave válida mostra o servidor e limpa o erro
 function test_campo_do_token__digitar_uma_chave_valida_mostra_o_servidor_e()
     local tela = nova()
-    tela:set("error_access_key", "velho")
-    tela:vm("Login"):call("type_token", AccessKey.encode("https://outro.invalid:9797", "t"))
-    assert_eq(tela:get("access_key_target"), "connects to outro.invalid:9797")
-    assert_eq(tela:get("error_access_key"), "")
+    local login = tela:vm("Login")
+    login:set("token_error", "velho")
+    login:call("type_token", AccessKey.encode("https://outro.invalid:9797", "t"))
+    assert_eq(login:get("target"), "connects to outro.invalid:9797")
+    assert_eq(login:get("token_error"), "")
 end
 
 --- uma chave inválida não mostra servidor nenhum
 function test_campo_do_token__uma_chave_invalida_nao_mostra_servidor_nenhum()
     local tela = nova()
-    tela:vm("Login"):call("type_token", "isso-nao-e-base64!!")
-    assert_eq(tela:get("access_key_target"), "")
-    assert_eq(tela:get("access_key"), "isso-nao-e-base64!!")
+    local login = tela:vm("Login")
+    login:call("type_token", "isso-nao-e-base64!!")
+    assert_eq(login:get("target"), "")
+    assert_eq(login:get("token"), "isso-nao-e-base64!!")
 end
 
 --- escolher um servidor salvo preenche o campo do mesmo jeito
 function test_campo_do_token__escolher_um_servidor_salvo_preenche_o_campo_do()
     local tela = nova()
     local chave = AccessKey.encode("https://salvo.invalid:1", "t")
-    tela:vm("Login"):call("type_token", chave)
-    assert_eq(tela:get("access_key"), chave)
-    assert_eq(tela:get("access_key_target"), "connects to salvo.invalid:1")
+    local login = tela:vm("Login")
+    login:call("type_token", chave)
+    assert_eq(login:get("token"), chave)
+    assert_eq(login:get("target"), "connects to salvo.invalid:1")
 end
 
 --- a lista de servidores salvos é um array JSON
 function test_campo_do_token__a_lista_de_servidores_salvos_e_um_array_json()
     local tela = nova()
-    assert_eq(type(json.decode(tela:get("saved_servers") or "null")), "table")
+    assert_eq(type(json.decode(tela:vm("Login"):get("saved_servers") or "null")), "table")
 end
 
 --- sem token pede para colar
 function test_connect_so_o_que_falha_antes_da_rede__sem_token_pede_para_colar()
     local tela = nova()
-    tela:set("access_key", "")
-    tela:call("connect")
-    assert_has(tela:get("error_access_key"), "paste the connection token")
+    local login = tela:vm("Login")
+    login:set("token", "")
+    login:call("submit")
+    assert_has(login:get("token_error"), "paste the connection token")
     assert_eq(tela:get("screen"), "login")
     assert_eq(tela:get("connected"), "false")
 end
@@ -164,18 +168,20 @@ end
 --- o token da API no lugar do de conexão é explicado
 function test_connect_so_o_que_falha_antes_da_rede__o_token_da_api_no_lugar()
     local tela = nova()
-    tela:set("access_key", "0123456789abcdef0123456789abcdef")
-    tela:call("connect")
-    assert_has(tela:get("error_access_key"), "not a connection token")
+    local login = tela:vm("Login")
+    login:set("token", "0123456789abcdef0123456789abcdef")
+    login:call("submit")
+    assert_has(login:get("token_error"), "not a connection token")
     assert_eq(tela:get("screen"), "login")
 end
 
 --- chave corrompida avisa e não muda de tela
 function test_connect_so_o_que_falha_antes_da_rede__chave_corrompida_avisa_e()
     local tela = nova()
-    tela:set("access_key", "!!!!")
-    tela:call("connect")
-    assert_has(tela:get("error_access_key"), "corrupted")
+    local login = tela:vm("Login")
+    login:set("token", "!!!!")
+    login:call("submit")
+    assert_has(login:get("token_error"), "corrupted")
     assert_nil(tela:get("api_token"))
 end
 
@@ -215,5 +221,5 @@ function test_forget_server__recusar_a_confirmacao_nao_apaga()
     local tela = nova()
     tela:vm("Login"):call("forget")
     tela:answer(false)
-    assert_eq(tela:get("access_key"), CHAVE)
+    assert_eq(tela:vm("Login"):get("token"), CHAVE)
 end

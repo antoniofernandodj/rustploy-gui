@@ -11,119 +11,14 @@ local format = require("../../presentation/format")
 local Stream = require("stream")
 local Settings = require("../settings/settings")
 local AccessKey = require("../../domain/access_key")
+local SavedServers = require("../../domain/saved_servers")
 local History = require("history")
 local Language = require("../settings/language")
 
--- ── login lembrado: lista de servidor/token (via o `storage` do glacier) ────
--- O login é UM campo: o token de conexão (endereço + token, ver
--- access_key.luau). Toda conexão bem-sucedida salva/atualiza o par sozinha
--- (ver `connect()`), e quem administra mais de um daemon tem a lista inteira
--- no `<select>` (login.component.gv): cada item mostra o `host:porta`, e
--- escolher um preenche o campo com o token de conexão dele. O armazenamento
--- continua `{url, token}` (o token é montado na hora de mostrar), então
--- servidores salvos antes do login por token não se perdem. `storage` grava em
--- `~/.local/share/rustploy/.glacier-storage/app.json` (raiz definida por
--- `app(id = rustploy)` de `views/app.gv`).
-local saved_servers: { { url: string, token: string } } = {}
-local seed_count = 0
-
--- Publica `{label, value}` para o `<select>` de servidores salvos: o rótulo é
--- o `host:porta` (para ver aonde vai conectar), o valor é o token de conexão,
--- que vai para o campo ao escolher. Select e campo são widgets separados de
--- propósito: num `<ComboEdit>` o campo mostra o RÓTULO da opção escolhida, e
--- não dá para ter o endereço na lista e o token no campo ao mesmo tempo.
-local function publish_saved_servers(): ()
-    local server_options = json.array {}
-    for _, saved_server in ipairs(saved_servers) do
-        local key = AccessKey.encode(saved_server.url, saved_server.token)
-        table.insert(
-            server_options,
-            { label = AccessKey.address_of(saved_server.url), value = key }
-        )
-    end
-    ctx.saved_servers = json.encode(server_options)
-end
-
--- A linha "conecta em host:porta" sob o campo, e o item do select que
--- corresponde ao token digitado/colado (vazio quando não é nenhum salvo).
-local function publish_access_key_target(): ()
-    local decoded_key = AccessKey.decode(ctx.access_key)
-    ctx.access_key_target = if decoded_key
-        then i18n.tr("conecta em ") .. decoded_key.address
-        else ""
-    ctx.saved_server_choice = ""
-    for _, saved_server in ipairs(saved_servers) do
-        local key = AccessKey.encode(saved_server.url, saved_server.token)
-        if key == ctx.access_key then
-            ctx.saved_server_choice = key
-            break
-        end
-    end
-end
-
--- Salva/atualiza um par e o move pro topo da lista — o mais usado por último
--- fica em primeiro, e é também o que `init()` pré-preenche no próximo boot.
--- A igualdade é por `host:porta`, não pela URL: o token de conexão não tem
--- esquema, então `http://h:1` e `https://h:1` são o mesmo servidor (e dariam o
--- mesmo item na lista).
-local function remember_server(url: string, token: string): ()
-    local address = AccessKey.address_of(url)
-    for index = #saved_servers, 1, -1 do
-        if AccessKey.address_of(saved_servers[index].url) == address then
-            table.remove(saved_servers, index)
-        end
-    end
-    table.insert(saved_servers, 1, { url = url, token = token })
-    storage.set("saved_servers", saved_servers)
-    publish_saved_servers()
-end
-
--- O que o ViewModel do login (login.component.gv) chama.
+-- O login lembrado (lista de servidor/token no `storage`) é o Model
+-- domain/saved_servers.luau; o estado da tela (token digitado, servidor
+-- escolhido, "conecta em…", erro do campo) é do ViewModel do login.
 local M = {}
-
--- Campo do token de conexão (cada tecla/colagem) e o `<select>` de servidores
--- salvos, cujo valor é o próprio token.
-function M.set_token(value: string): ()
-    ctx.access_key = value
-    ctx.error_access_key = ""
-    publish_access_key_target()
-end
-
--- Botão "Esquecer": remove da lista o servidor do token atual e limpa o
--- campo. Casa pelo token de conexão inteiro e, se ele decodificar, também
--- pelo `host:porta` — um par salvo sem token (daemon sem `[api].token`) gera
--- `host:porta::`, que antes não decodificava e por isso nunca era esquecido.
-function M.forget(): ()
-    if
-        not confirm {
-            title = i18n.tr("Esquecer este servidor?"),
-            message = i18n.tr(
-                "O endereço e o token salvos deste servidor serão apagados deste computador. Para entrar de novo, você vai precisar do token de conexão."
-            ),
-            confirm_label = i18n.tr("Esquecer"),
-            destructive = true,
-        }
-    then
-        return
-    end
-    local decoded_key = AccessKey.decode(ctx.access_key)
-    local address = if decoded_key then decoded_key.address else nil
-    for index = #saved_servers, 1, -1 do
-        local saved_server = saved_servers[index]
-        if
-            AccessKey.encode(saved_server.url, saved_server.token)
-                == ctx.access_key
-            or AccessKey.address_of(saved_server.url) == address
-        then
-            table.remove(saved_servers, index)
-        end
-    end
-    storage.set("saved_servers", saved_servers)
-    publish_saved_servers()
-    ctx.access_key = ""
-    ctx.error_access_key = ""
-    publish_access_key_target()
-end
 
 -- ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
 function init(): ()
@@ -399,30 +294,12 @@ function init(): ()
             ctx[key] = "…"
         end
     end
-    -- Semeia o formulário de login com a lista de servidores salvos, e
-    -- pré-preenche o token de conexão do mais usado por último (topo da lista)
-    -- — para nascer pronto pra conectar de novo sem escolher nada.
-    local stored = storage.get("saved_servers")
-    if type(stored) == "table" then
-        saved_servers = stored
+    -- Token de conexão do servidor mais usado por último (topo da lista): o
+    -- login nasce pronto para conectar de novo sem escolher nada. Um valor já
+    -- no contexto (teste, ou um login anterior) não é pisado.
+    if not ctx.access_key or ctx.access_key == "" then
+        ctx.access_key = SavedServers.latest_key()
     end
-    publish_saved_servers()
-    if #saved_servers > 0 and (not ctx.access_key or ctx.access_key == "") then
-        ctx.access_key =
-            AccessKey.encode(saved_servers[1].url, saved_servers[1].token)
-        -- Contador do script, não do ctx: o `disconnect` apaga o ctx, e um
-        -- número repetido não semearia o campo de novo.
-        seed_count += 1
-    end
-    ctx.login_seed = seed_count
-    publish_access_key_target()
-    -- A tela de login já mostra se há versão nova do APP: a consulta é ao
-    -- GitHub (não ao daemon), então não depende de estar conectado. Fora do
-    -- init porque `fetch` suspende; falha aqui é silenciosa (só a mensagem,
-    -- que a tela de login não exibe).
-    after(0, function(): ()
-        Settings.update_app_check()
-    end)
 end
 
 -- Configurações do daemon + provedores Git, buscados uma vez na conexão (não
@@ -511,17 +388,9 @@ end
 -- conexão fechada) passa para o próximo.
 local function resolve_base(address: string): (string?, string?)
     local schemes: { string } = {}
-    for _, saved_server in ipairs(saved_servers) do
-        if AccessKey.address_of(saved_server.url) == address then
-            table.insert(
-                schemes,
-                string.lower(
-                    string.match(saved_server.url, "^(%a[%w+.-]*)://")
-                        or "https"
-                )
-            )
-            break
-        end
+    local saved_scheme = SavedServers.scheme_for(address)
+    if saved_scheme then
+        table.insert(schemes, saved_scheme)
     end
     for _, scheme in ipairs({ "https", "http" }) do
         if not table.find(schemes, scheme) then
@@ -551,14 +420,14 @@ end
 -- direto como Bearer — sem `/api/login`, o daemon não precisa de nada novo.
 -- Valida a sessão com um DaemonStatus antes de abrir o stream. `fetch`
 -- suspende a corrotina.
-function connect(): ()
-    local decoded_key, key_error = AccessKey.decode(ctx.access_key)
+-- Devolve a mensagem de erro do CAMPO do token (que o ViewModel do login mostra
+-- sob o campo) quando o token não decodifica; nil quando seguiu adiante (a
+-- falha de rede vai para `ctx.error`).
+local function connect(access_key: string): string?
+    local decoded_key, key_error = AccessKey.decode(access_key)
     if not decoded_key then
-        ctx.error_access_key = key_error
-            or i18n.tr("token de conexão inválido")
-        return
+        return key_error or i18n.tr("token de conexão inválido")
     end
-    ctx.error_access_key = ""
     ctx.status_line = i18n.tr("conectando…")
     ctx.error = ""
 
@@ -574,7 +443,7 @@ function connect(): ()
             )
         ctx.status_line = i18n.tr("falha na conexão")
         ctx.connected = false
-        return
+        return nil
     end
     local token = decoded_key.token
 
@@ -591,13 +460,12 @@ function connect(): ()
         ctx.error = daemon_status_response
         ctx.status_line = i18n.tr("falha na conexão")
         ctx.connected = false
-        return
+        return nil
     end
 
     -- Só salva na lista quando a conexão realmente deu certo — uma tentativa
     -- com URL/token errados não deve virar entrada salva.
-    remember_server(base, token)
-    publish_access_key_target()
+    SavedServers.remember(base, token)
 
     History.clear()
     ctx.connected = true
@@ -614,6 +482,7 @@ function connect(): ()
     -- ~15 s, e o painel ao vivo não pode esperar por isso.
     Settings.update_check(false)
     Settings.update_app_check()
+    return nil
 end
 
 -- Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o
@@ -665,9 +534,8 @@ function disconnect(): ()
     ctx.status_line = i18n.tr("desconectado")
 end
 
-function M.connect_with(token: string): ()
-    ctx.access_key = token
-    connect()
+function M.connect_with(token: string): string?
+    return connect(token)
 end
 
 return M

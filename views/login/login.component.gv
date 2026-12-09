@@ -5,11 +5,15 @@ component {
   viewmodel(src = "login.vm.luau")
 
   props {
-    prop(name = seed, default = "")
+    prop(name = token_hint, default = "")
   }
 
   resources {
-    link(rel = import, href = "../components/manual_command/manual_command.component.gv", as = ManualCommand)
+    link(
+      rel = import,
+      href = "../components/manual_command/manual_command.component.gv",
+      as = ManualCommand
+    )
     style(global = true) {
       .login           { width: fill; height: fill; }
       .login__body {
@@ -80,11 +84,11 @@ component {
           on_submit = submit(),
           class = [form, form--gap-16]
         ) {
-          // O erro vem do script (connection.luau grava {error_access_key}); o
+          // O erro vem do script (o ViewModel guarda {token_error}); o
           // `field` o põe sob o campo, no lugar onde o `text(if …)` ficava.
           field(
             :label = t("login.connection_token"),
-            error = @error_access_key
+            error = @token_error
           ) {
             template(slot = aside) {
               text(t("login.secure"), class = field__label)
@@ -109,8 +113,8 @@ component {
             )
 
             text(
-              "→ @access_key_target",
-              if = @access_key_target != "",
+              "→ @target",
+              if = @target != "",
               class = u-muted,
             )
           }

@@ -7,7 +7,6 @@
 -- deixa passar o que o scanner não conheceu — tirá-la é o contrato fechado.
 declare ctx: {
     -- gravadas por script (`ctx.chave = …`)
-    access_key: string,
     archive_upload_active: boolean,
     archive_upload_percent: number,
     backup_destination_recovery_missing: boolean,
@@ -47,7 +46,6 @@ declare ctx: {
     environment_destroy_open: boolean,
     environment_is_environment: boolean,
     error: string,
-    error_access_key: string,
     error_edit_service_name: string,
     error_new_project_inline_name: string,
     error_new_service_name: string,
@@ -124,7 +122,6 @@ declare ctx: {
     route_editor_open: boolean,
     runtime_cleanup_kinds: { [any]: any },
     runtime_cleanup_running: boolean,
-    saved_server_choice: string,
     screen: string,
     selected_project_id: string,
     selected_service: string,
@@ -207,7 +204,6 @@ declare ctx: {
     scope: string,
     service_id: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
-    access_key_target: any,
     custom_routes_count: any,
     deploy_engine_active: any,
     deploy_engine_paused: any,
@@ -253,7 +249,6 @@ declare ctx: {
     route_service_options: any,
     runtime_message: any,
     runtime_tab: any,
-    saved_servers: any,
     service_can_share: any,
     service_consumer_options: any,
     service_database_kind: any,
@@ -277,4 +272,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 265 chave(s) em 198 vista(s) pelo scanner da árvore.
+-- 260 chave(s) em 195 vista(s) pelo scanner da árvore.

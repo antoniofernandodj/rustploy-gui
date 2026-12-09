@@ -66,9 +66,7 @@ end
 
 --- a tela de login só espera o erro opcional e o estado da janela
 function test_login__a_tela_de_login_so_espera_o_erro_opcional_e_o_estado_da()
-    -- error_access_key só é escrita quando o conectar falha;
-    -- `if=@error_access_key`.
-    confere(app(), MOTOR, { "error_access_key" })
+    confere(app(), MOTOR, {})
 end
 
 --- deployments

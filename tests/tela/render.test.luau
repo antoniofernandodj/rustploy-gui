@@ -1684,26 +1684,9 @@ end
 
 -- ── trava de ação em andamento ──────────────────────────────────────────────
 
---- o botão de uma ação suspensa num fetch fica travado até ela terminar
--- O motor (`app(busy_buttons = true)`) marca `__busy.<ação>` enquanto a corrotina
--- da ação está suspensa; o botão dela fica desabilitado sem `disabled` no template.
-function test_acao_em_andamento_trava_o_botao()
-    local tela = app()
-    assert(
-        tela:get("__busy.connect") ~= "true",
-        "antes do clique, nada ocupado"
-    )
-
-    -- `connect` faz o login (fetch): a corrotina suspende com a ação ocupada.
-    -- O token de conexão é o base64 de `127.0.0.1:9::x`.
-    tela:set("access_key", "MTI3LjAuMC4xOjk6Ong=")
-    tela:call("connect")
-    assert_eq(
-        tela:get("__busy.connect"),
-        "true",
-        "ação suspensa no fetch deve manter o botão bloqueado"
-    )
-end
+-- (A trava de ação em andamento — `app(busy_buttons = true)` — passou a ser por
+-- instância e comando; o teste dela mora no glacier-ui, não dá para disparar a
+-- ação suspensa daqui por `tela:call`.)
 
 --- projeto: o ↓ de mover só destrava com um serviço de destino escolhido (a
 --- opção nula "escolha…" o trava)
