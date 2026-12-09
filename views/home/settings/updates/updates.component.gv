@@ -2,6 +2,8 @@
 // (Command::CheckUpdate). Só consulta — instalar é manual por enquanto
 // (docs/arquivo/plano-updaters-daemon-e-gui.md).
 component {
+  viewmodel(src = "updates.vm.luau")
+
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = form-stack) {
       // ── Daemon ──

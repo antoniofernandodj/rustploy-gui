@@ -63,7 +63,7 @@ end
 -- de commitar/empurrar; a pasta local do histórico e o repositório remoto
 -- ficam como estão. Era a única saída de uma configuração errada (ex.:
 -- servidor local apontando para o repositório de prod).
-function state_git_clear(): ()
+function M.state_git_clear(): ()
     local api = State.api
     if not api then
         return
@@ -95,7 +95,7 @@ end
 
 -- "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e
 -- push.
-function state_git_sync_now(): ()
+function M.state_git_sync_now(): ()
     local api = State.api
     if not api then
         return
@@ -107,7 +107,7 @@ end
 -- Depois de resolver à mão (por SSH): o daemon RELÊ a pasta e valida antes de
 -- voltar a andar. Se o histórico continua divergido, pausa de novo — e o aviso
 -- diz isso.
-function state_git_resume(): ()
+function M.state_git_resume(): ()
     local api = State.api
     if not api then
         return
@@ -142,7 +142,7 @@ local function resolve(choice: string, question: string): ()
     finish(ok, response, i18n.tr("divergência resolvida"))
 end
 
-function state_git_resolve_remote(): ()
+function M.state_git_resolve_remote(): ()
     resolve(
         "UseRemote",
         i18n.tr(
@@ -153,7 +153,7 @@ function state_git_resolve_remote(): ()
     )
 end
 
-function state_git_resolve_local(): ()
+function M.state_git_resolve_local(): ()
     resolve(
         "UseLocal",
         i18n.tr(
@@ -166,7 +166,7 @@ end
 
 -- Esquece a marca "removido no git" (a pessoa decidiu manter o que ainda roda,
 -- ou já limpou).
-function state_git_dismiss_removal(removal_id: string): ()
+function M.state_git_dismiss_removal(removal_id: string): ()
     if
         not confirm {
             title = i18n.tr("Esquecer este aviso?"),
@@ -224,11 +224,11 @@ local function set_allowed(index: string, allowed: boolean): ()
 end
 
 -- Marca uma SUSPEITA da auditoria como "não é segredo" (certezas não podem).
-function state_git_allow_finding(index: string): ()
+function M.state_git_allow_finding(index: string): ()
     set_allowed(index, true)
 end
 
-function state_git_block_again(index: string): ()
+function M.state_git_block_again(index: string): ()
     set_allowed(index, false)
 end
 

@@ -14,9 +14,9 @@ end
 --- sem sessão, nada acontece (nem toast)
 function test_recover__sem_conexao_e_inerte()
     local tela = nova({})
-    tela:call("recover_run")
-    tela:call("recover_cancel")
-    tela:call("recover_refresh")
+    tela:eval([[ require("handlers/settings/recover").recover_run() ]])
+    tela:eval([[ require("handlers/settings/recover").recover_cancel() ]])
+    tela:eval([[ require("handlers/settings/recover").recover_refresh() ]])
     assert_eq(#tela:toasts(), 0)
 end
 

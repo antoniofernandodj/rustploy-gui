@@ -152,7 +152,7 @@ end
 --- verificar sem conexão não faz nada
 function test_atualizacoes__verificar_sem_conexao_nao_faz_nada()
     local tela = nova()
-    tela:call("update_check_now")
+    tela:eval([[ require("handlers/settings/settings").update_check_now() ]])
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_message"), "")
     assert_eq(tela:get("update_is_available"), "false")
@@ -171,8 +171,8 @@ end
 --- atualizar e reverter sem conexão não fazem nada (nem pedem confirmação)
 function test_atualizacoes__atualizar_e_reverter_sem_conexao_nao_fazem_nada()
     local tela = nova()
-    tela:call("update_apply")
-    tela:call("update_rollback")
+    tela:eval([[ require("handlers/settings/settings").update_apply() ]])
+    tela:eval([[ require("handlers/settings/settings").update_rollback() ]])
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_progress_message"), "")
 end
@@ -180,8 +180,8 @@ end
 --- atualizar o app sem a ponte nativa (como nos testes) não faz nada
 function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada()
     local tela = nova()
-    tela:call("update_app_apply")
-    tela:call("update_check_now")
+    tela:eval([[ require("handlers/settings/settings").update_app_apply() ]])
+    tela:eval([[ require("handlers/settings/settings").update_check_now() ]])
     assert_eq(#tela:toasts(), 0)
     assert_eq(tela:get("update_app_message"), "")
 end

@@ -14,6 +14,10 @@ local function api(): any
     return require("../../../scripts/infra/state").api
 end
 
+local function settings_handlers(): any
+    return require("../../../scripts/handlers/settings/settings")
+end
+
 return {
     state = {
         kind = "gitea",
@@ -39,6 +43,9 @@ return {
     },
 
     commands = {
+        git_provider_delete = function(_vm, arg: any)
+            settings_handlers().git_provider_delete(arg)
+        end,
         pick_kind = function(vm, kind: string)
             vm.kind = if kind == "github" then "github" else "gitea"
             -- GitHub conecta ao github.com por padrão; o nome nasce "GitHub".

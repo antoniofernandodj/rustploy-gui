@@ -28,7 +28,7 @@ function test_recovery_key__dismiss_esquece_a_privada()
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
         recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })
-    tela:call("recovery_key_dismiss")
+    tela:eval([[ require("handlers/settings/recovery_key").recovery_key_dismiss() ]])
     tela:answer(true)
     assert_eq(tela:get("recovery_key_generated"), "false")
     assert_eq(tela:get("recovery_key_private"), "")
@@ -42,7 +42,7 @@ function test_recovery_key__recusar_a_confirmacao_mantem_a_privada()
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
         recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })
-    tela:call("recovery_key_dismiss")
+    tela:eval([[ require("handlers/settings/recovery_key").recovery_key_dismiss() ]])
     tela:answer(false)
     assert_eq(tela:get("recovery_key_generated"), "true")
     assert_eq(tela:get("recovery_key_private"), "AGE-SECRET-KEY-1ABC")

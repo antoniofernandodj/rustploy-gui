@@ -43,12 +43,12 @@ function M.restore(): ()
     end
 end
 
-function language_select_english(): ()
+function M.language_select_english(): ()
     language_apply(LANGUAGE_ENGLISH)
     storage.set(STORAGE_KEY, LANGUAGE_ENGLISH)
 end
 
-function language_select_portuguese(): ()
+function M.language_select_portuguese(): ()
     language_apply(LANGUAGE_PORTUGUESE)
     storage.set(STORAGE_KEY, LANGUAGE_PORTUGUESE)
 end

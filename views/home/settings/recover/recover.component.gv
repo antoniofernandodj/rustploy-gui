@@ -3,6 +3,8 @@
 // handlers/settings/recover.luau; a webui faz o mesmo em `webui/index.html` (aba
 // "Recuperar"): mude os dois juntos. A chave e o token só vivem no campo.
 component {
+  viewmodel(src = "recover.vm.luau")
+
   resources {
     link(rel = import, href = "../recover_form/recover_form.component.gv", as = RecoverForm)
   }

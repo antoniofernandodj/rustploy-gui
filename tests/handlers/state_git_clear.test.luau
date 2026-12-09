@@ -65,7 +65,7 @@ end
 function test_state_git_clear__recusar_nao_envia()
     local tela = nova()
     com_api(tela)
-    tela:call("state_git_clear")
+    tela:eval([[ require("handlers/settings/state_git").state_git_clear() ]])
     tela:answer(false)
     assert_eq(enviados(tela), "")
 end
@@ -78,7 +78,7 @@ function test_state_git_clear__confirmar_desliga_e_limpa_o_formulario()
     tela:set("state_git_form_mode", "sync")
     tela:set("state_git_form_remote", "https://github.com/x/y.git")
     tela:set("state_git_form_provider_id", "gp_1")
-    tela:call("state_git_clear")
+    tela:eval([[ require("handlers/settings/state_git").state_git_clear() ]])
     tela:answer(true)
     assert_eq(enviados(tela), "StateGitConfigure")
     tela:eval([[

@@ -1,6 +1,8 @@
 // Seção `settings` (view = settings) das telas globais; importada por
 // home.component.gv.
 component {
+  viewmodel(src = "settings.vm.luau")
+
   resources {
     style {
       .settings           { width: fill; height: fill; spacing: 16; }

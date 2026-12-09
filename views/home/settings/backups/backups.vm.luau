@@ -42,6 +42,10 @@ local function failed(vm: any, problem: string)
     toast { message = problem, kind = "error" }
 end
 
+local function recovery_key(): any
+    return require("../../../scripts/handlers/settings/recovery_key")
+end
+
 return {
     state = {
         endpoint = "",
@@ -68,6 +72,9 @@ return {
     end,
 
     commands = {
+        recovery_key_open = function(_vm)
+            recovery_key().recovery_key_open()
+        end,
         save = function(vm)
             if not api() then
                 return

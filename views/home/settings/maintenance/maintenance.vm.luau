@@ -45,6 +45,10 @@ local function form(vm: any): any
     return current
 end
 
+local function settings_handlers(): any
+    return require("../../../scripts/handlers/settings/settings")
+end
+
 return {
     state = {
         enabled = false,
@@ -73,6 +77,9 @@ return {
     end,
 
     commands = {
+        warm_target_toggle = function(_vm, arg: any)
+            settings_handlers().warm_target_toggle(arg)
+        end,
         save = function(vm)
             vm.message = i18n.tr("salvando…")
             local problem = settings().runtime_cleanup_save(

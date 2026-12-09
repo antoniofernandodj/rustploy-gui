@@ -4,6 +4,8 @@
 // os dois juntos. A privada só existe aqui logo depois de gerar; o servidor
 // guarda só a pública.
 component {
+  viewmodel(src = "recoverykey.vm.luau")
+
   resources {
     link(rel = import, href = "../recovery_file_form/recovery_file_form.component.gv", as = RecoveryFileForm)
   }

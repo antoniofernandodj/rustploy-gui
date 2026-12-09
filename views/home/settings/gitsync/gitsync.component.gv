@@ -4,6 +4,8 @@
 // (presentation/state_git.luau → ctx.state_git_*); a webui faz o mesmo em
 // `webui/index.html` (aba "Sync"): mude os dois juntos.
 component {
+  viewmodel(src = "gitsync.vm.luau")
+
   resources {
     link(rel = import, href = "../gitsync_form/gitsync_form.component.gv", as = GitSyncForm)
     component(name = SemRemovidosNoGit) {

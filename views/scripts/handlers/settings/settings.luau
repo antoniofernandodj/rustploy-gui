@@ -125,7 +125,7 @@ function M.save(typed_email: string, typed_registry_domain: string): ()
     }
 end
 
-function git_provider_delete(provider_id: string): ()
+function M.git_provider_delete(provider_id: string): ()
     local api = State.api
     if not api then
         return
@@ -182,7 +182,7 @@ end
 -- glacier-ui 0.123+) no caminho escolhido no diálogo nativo do SO. Não há
 -- importar: restaurar é pôr a árvore num repositório e sincronizar.
 
-function infra_download(): ()
+function M.infra_download(): ()
     local api = State.api
     if not api then
         return
@@ -323,7 +323,7 @@ local function warm_target_choice_set(id: string, warm: boolean): boolean
 end
 
 -- Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function warm_target_toggle(id: string, value: any): ()
+function M.warm_target_toggle(id: string, value: any): ()
     State.warm_targets_pending[id] = Helpers.is_true(value)
     warm_targets_publish()
 end
@@ -462,7 +462,7 @@ function M.update_check(force: boolean): ()
     M.update_load_progress()
 end
 
-function update_check_now(): ()
+function M.update_check_now(): ()
     M.update_check(true)
     M.update_app_check()
 end
@@ -599,7 +599,7 @@ end
 
 -- Cancela o download em andamento (depois dele, a senha e a instalação não se
 -- cancelam).
-function update_app_cancel(): ()
+function M.update_app_cancel(): ()
     if app_update then
         app_update.install_cancel()
     end
@@ -608,7 +608,7 @@ end
 -- Baixa o pacote, pede a senha (pkexec) e instala; ao fim reabre o app. Tudo
 -- roda numa thread do app: a janela continua respondendo e a barra mostra o
 -- download.
-function update_app_apply(): ()
+function M.update_app_apply(): ()
     local native = app_update
     if not native or ctx.update_app_deb_url == "" then
         return
@@ -702,7 +702,7 @@ end
 -- Atualiza o daemon pelo app (Command::ApplyUpdate). A confirmação diz o que
 -- vai acontecer; se há deploy em andamento o daemon recusa e a pessoa decide
 -- de novo.
-function update_apply(): ()
+function M.update_apply(): ()
     local api = State.api
     if not api then
         return
@@ -766,7 +766,7 @@ end
 
 -- Volta os binários para os do backup da última atualização
 -- (Command::UpdateRollback).
-function update_rollback(): ()
+function M.update_rollback(): ()
     local api = State.api
     if not api then
         return
@@ -805,7 +805,7 @@ end
 
 -- Item do menu vertical de Settings (home/settings.component.gv): abre a
 -- seção.
-function settings_tab_pick(id: string): ()
+function M.settings_tab_pick(id: string): ()
     ctx.settings_tab = id
 end
 

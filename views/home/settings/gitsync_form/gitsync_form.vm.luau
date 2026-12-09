@@ -1,4 +1,8 @@
 --!strict
+local function state_git(): any
+    return require("../../../scripts/handlers/settings/state_git")
+end
+
 return {
     state = { mode = "off", remote = "", branch = "main", provider_id = "" },
     reset_on = {
@@ -14,6 +18,12 @@ return {
         vm.provider_id = tostring(vm.props.saved_provider_id or "")
     end,
     commands = {
+        state_git_clear = function(_vm)
+            state_git().state_git_clear()
+        end,
+        state_git_sync_now = function(_vm)
+            state_git().state_git_sync_now()
+        end,
         save = function(vm)
             require("../../../scripts/handlers/settings/state_git").save {
                 mode = vm.mode,

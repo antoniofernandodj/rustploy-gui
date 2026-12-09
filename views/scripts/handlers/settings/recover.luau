@@ -89,7 +89,7 @@ function M.load(): ()
     end
 end
 
-function recover_refresh(): ()
+function M.recover_refresh(): ()
     M.load()
 end
 
@@ -170,7 +170,7 @@ end
 
 --- Passo 2: restaura os dados e sobe os serviços na ordem das dependências (em
 --- segundo plano).
-function recover_run(): ()
+function M.recover_run(): ()
     local api = State.api
     if not api then
         return
@@ -199,7 +199,7 @@ function recover_run(): ()
     end
 end
 
-function recover_cancel(): ()
+function M.recover_cancel(): ()
     if
         not confirm {
             title = i18n.tr("Cancelar a recuperação?"),

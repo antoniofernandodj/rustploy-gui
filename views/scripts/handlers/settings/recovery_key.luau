@@ -97,7 +97,7 @@ local function save_file_now(): ()
 end
 
 --- Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
-function recovery_key_open(): ()
+function M.recovery_key_open(): ()
     ctx.view = "settings"
     ctx.settings_tab = "recoverykey"
     M.load()
@@ -191,14 +191,14 @@ function M.generate(form: any): ()
 end
 
 --- "Baixar de novo" (a pessoa moveu/apagou o arquivo antes de guardar).
-function recovery_key_save_again(): ()
+function M.recovery_key_save_again(): ()
     if ctx.recovery_key_generated ~= true then
         return
     end
     save_file_now()
 end
 
-function recovery_key_copy(): ()
+function M.recovery_key_copy(): ()
     if ctx.recovery_key_generated ~= true then
         return
     end
@@ -207,7 +207,7 @@ function recovery_key_copy(): ()
 end
 
 --- "Guardei em lugar seguro": esquece a privada.
-function recovery_key_dismiss(): ()
+function M.recovery_key_dismiss(): ()
     if
         not confirm {
             title = i18n.tr("Fechar a chave de recuperação?"),
