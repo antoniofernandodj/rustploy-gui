@@ -11,7 +11,6 @@ local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
 local EnvRows = require("env_rows")
-local Registry = require("../platform/registry")
 local History = require("../shell/history")
 local Volumes = require("../services/volumes")
 local ProjectDatabases = require("project_databases")
@@ -158,7 +157,8 @@ function on_broadcast(event: string, payload: any): ()
             ),
             kind = "success",
         }
-        Registry.refresh_tokens()
+        -- a sub-aba Registry recarrega os tokens quando este contador muda
+        ctx.registry_tokens_stamp = (ctx.registry_tokens_stamp or 0) + 1
     end
 end
 

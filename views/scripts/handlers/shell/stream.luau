@@ -399,7 +399,7 @@ local function apply_snapshot(
     ctx.runtime_containers_count = #(snapshot.runtime_containers or {})
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
-    -- específico são buscadas sob demanda (ver handlers/platform/registry.luau), não
+    -- específico são buscadas sob demanda (ver home/runtime/registry/registry.vm.luau), não
     -- fazem parte do snapshot.
     local registry_status = snapshot.registry_status
     if registry_status then

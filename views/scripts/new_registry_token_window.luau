@@ -2,7 +2,7 @@
 --!nolint FunctionUnused
 -- new_registry_token_window.luau — script da JANELA "Novo token do registry",
 -- um motor Glacier próprio e ISOLADO do app principal (aberto via open_window
--- por handlers/platform/registry.luau::registry_open_token_window). Recebe a conexão
+-- por home/runtime/registry/registry.vm.luau::registry_open_token_window). Recebe a conexão
 -- (api_url/api_token) e o host do registry (registry_host) já conhecidos pela
 -- janela principal, semeados via open_window({ data = ... }).
 --

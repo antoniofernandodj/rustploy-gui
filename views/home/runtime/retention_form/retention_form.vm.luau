@@ -1,4 +1,7 @@
 --!strict
+-- retention_form.vm.luau — política de retenção de tags do registry (ligar/desligar e quantas manter). Roda antes de
+-- cada GC no daemon; nunca apaga a tag que um serviço usa.
+
 return {
     state = {
         enabled = false,
@@ -14,10 +17,23 @@ return {
 
     commands = {
         save = function(vm)
-            require("../../../scripts/handlers/platform/registry").save_retention(
-                vm.enabled,
-                tostring(vm.keep_last)
-            )
+            local api = require("../../../scripts/infra/state").api
+            if not api then
+                return
+            end
+            local keep_last = math.floor(tonumber(require("../../../scripts/support/helpers").trim(tostring(vm.keep_last))) or 0)
+            if keep_last < 1 then
+                toast { message = i18n.tr("informe quantas tags manter (mínimo 1)"), kind = "error" }
+                return
+            end
+            local ok, response =
+                require("../../../scripts/domain/registry_api").retention_set(api, vm.enabled :: boolean, keep_last)
+            if ok then
+                toast { message = i18n.tr("retenção salva"), kind = "success" }
+                require("../../../scripts/handlers/shell/stream").refresh_now()
+            else
+                toast { message = i18n.tr("erro: ") .. tostring(response), kind = "error" }
+            end
         end,
     },
 }

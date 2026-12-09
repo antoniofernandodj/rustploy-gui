@@ -208,7 +208,7 @@ fn windows_declare_title_and_size() {
             "new_registry_token",
             Some("{t(\"new_registry_token_window.new_token_rustploy\")}"),
             "480 420",
-            "handlers/platform/registry.luau",
+            "../home/runtime/registry/registry.vm.luau",
         ),
         (
             "service_export",

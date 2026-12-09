@@ -1,5 +1,59 @@
 --!strict
-local Token = require("../../scripts/handlers/platform/new_registry_token")
+-- registry_token_steps.vm.luau — a janela "Novo token do registry": cria o token, mostra o comando de login e grava
+-- o arquivo com o segredo (que só existe nesta resposta).
+
+local function trim(text: string): string
+    return require("../../scripts/support/helpers").trim(text)
+end
+
+local function create(vm: any, title: string, access_scope: string)
+    local url = ctx.api_url or ""
+    if url == "" then
+        ctx.new_registry_token_error = i18n.tr("sem conexão — reabra a janela pelo app")
+        return
+    end
+    local api = require("../../scripts/infra/net/api").new(url, ctx.api_token)
+    local name = trim(title)
+    ctx.new_registry_token_error = ""
+    ctx.new_registry_token_message = i18n.tr("criando…")
+    ctx.new_registry_token_busy = true
+
+    local ok, response = require("../../scripts/domain/registry_api").token_create(api, name, access_scope)
+    ctx.new_registry_token_busy = false
+    if not ok then
+        ctx.new_registry_token_message = ""
+        ctx.new_registry_token_error = "erro: " .. tostring(response)
+        return
+    end
+
+    local created = (type(response) == "table" and response.RegistryTokenCreated) or {}
+    local secret = created.secret or ""
+    local token_name = created.name or name
+    local login_line = string.format("docker login %s -u %s -p %s", ctx.registry_host, token_name, secret)
+    vm.login_line = login_line
+    ctx.new_registry_token_step = "reveal"
+
+    -- O segredo só existe nesta resposta: grava o arquivo em Downloads na hora (sem diálogo).
+    local safe_host = string.gsub(tostring(ctx.registry_host), "[^%w%.%-]+", "_")
+    local saved, where = require("../../scripts/infra/download").save(
+        string.format("rustploy-registry-token-%s-%s-%s.txt", token_name, safe_host, os.date("%Y%m%d")),
+        string.format(
+            "# Rustploy — token do registry (%s)\n"
+                .. "# Guarde em um cofre: o segredo não é mostrado de novo.\n"
+                .. "registry: %s\nusuário: %s\ntoken: %s\n\n%s\n",
+            tostring(access_scope),
+            tostring(ctx.registry_host),
+            token_name,
+            secret,
+            login_line
+        ),
+        i18n.tr("Salvar o token do registry")
+    )
+    ctx.new_registry_token_message = if saved then i18n.tr("salvo em ") .. where else where
+
+    -- Avisa a janela principal já — não espera o "Fechar".
+    broadcast("registry_token_created", { name = token_name })
+end
 
 return {
     state = {
@@ -16,14 +70,11 @@ return {
                 return
             end
             vm.title_failure = ""
-            Token.create(vm, title, vm.access_scope)
+            create(vm, title, vm.access_scope :: string)
         end,
         copy_login = function(vm)
             copy(vm.login_line)
-            toast {
-                message = i18n.tr("Copiado para a área de transferência"),
-                kind = "success",
-            }
+            toast { message = i18n.tr("Copiado para a área de transferência"), kind = "success" }
         end,
     },
 }

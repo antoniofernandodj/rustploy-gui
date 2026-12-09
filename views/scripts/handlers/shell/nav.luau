@@ -2,7 +2,6 @@
 --!nolint FunctionUnused
 -- handlers/shell/nav.luau — navegação da sidebar/tabs.
 
-local Registry = require("../platform/registry")
 local History = require("history")
 local Settings = require("../settings/settings")
 local Recover = require("../settings/recover")
@@ -121,9 +120,6 @@ end
 
 function M.runtime_tab(tab_name: string): ()
     ctx.runtime_tab = tab_name
-    if tab_name == "registry" then
-        Registry.refresh_tokens()
-    end
 end
 
 -- Abas da tela Ingress: domains, ports, custom.

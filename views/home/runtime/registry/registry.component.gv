@@ -3,6 +3,10 @@
 component {
   viewmodel(src = "registry.vm.luau")
 
+  props {
+    prop(name = tokens_stamp, default = 0)
+  }
+
   resources {
     link(
       rel = import,
@@ -54,14 +58,14 @@ component {
     )
 
     text(
-      "@registry_message",
-      if = @registry_message != "",
+      "@message",
+      if = @message != "",
       class = u-muted,
     )
 
     column(
       class = [panel, panel--fill],
-      if = @registry_selected_repo == ""
+      if = @selected_repo == ""
     ) {
       tableview(
         ::items = @registry_repos,
@@ -139,7 +143,7 @@ component {
       }
 
       text(
-        t("runtime_registry.access_tokens", registry_tokens_count = registry_tokens_count),
+        t("runtime_registry.access_tokens", registry_tokens_count = tokens_count),
         class = u-label-cap,
       )
 
@@ -158,11 +162,11 @@ component {
 
       // Sem `height`: a lista é curta e cresce com o painel. O cabeçalho só
       // aparece com algum token — sem nenhum, só o aviso.
-      if @registry_tokens is empty {
+      if @tokens is empty {
         SemTokens
       } else {
         tableview(
-          ::items = @registry_tokens,
+          ::items = @tokens,
           var = tk,
           header_class = "table__head table__head-cell",
           row_class = "table__row table__cell table__row--divided",
@@ -222,11 +226,11 @@ component {
 
     column(
       class = [panel, panel--fill],
-      if = @registry_selected_repo != "",
+      if = @selected_repo != "",
     ) {
       row(class = env__head) {
         text(
-          t("runtime_registry.tag_s", registry_selected_repo = registry_selected_repo, registry_tags_count = registry_tags_count),
+          t("runtime_registry.tag_s", registry_selected_repo = selected_repo, registry_tags_count = tags_count),
           class = [u-muted, u-fill],
         )
 
@@ -238,7 +242,7 @@ component {
       }
 
       tableview(
-        ::items = @registry_tags,
+        ::items = @tags,
         ::sort = @registry_tags_sort,
         var = t,
         header_class = "table__head table__head-cell",
@@ -291,7 +295,7 @@ component {
           )
         }
 
-        if @registry_tags_loading {
+        if @tags_loading {
           LoadingRow
         }
       }

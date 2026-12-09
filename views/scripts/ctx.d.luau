@@ -113,13 +113,9 @@ declare ctx: {
     recovery_key_saved_message: string,
     recovery_key_warning: string,
     registry_loopback: string,
-    registry_message: string,
     registry_picker_busy: boolean,
     registry_picker_image: string,
     registry_picker_message: string,
-    registry_selected_repo: string,
-    registry_tags_count: number,
-    registry_tags_loading: boolean,
     release_diff_open: boolean,
     release_diff_release_id: string,
     reorder_busy: boolean,
@@ -281,4 +277,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 269 chave(s) em 202 vista(s) pelo scanner da árvore.
+-- 265 chave(s) em 198 vista(s) pelo scanner da árvore.
