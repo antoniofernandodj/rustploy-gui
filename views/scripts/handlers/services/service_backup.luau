@@ -91,35 +91,6 @@ function M.form_from_policy(policy: any): { [string]: any }
     return form
 end
 
---- O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do
---- formulário. Pura. `enabled` chega bool (flag tipada no `ctx`) ou texto
---- (formulário antigo) — o `is_true` cobre os dois.
-function M.policy_from_values(form: { [string]: any }): any
-    local recurrence: any
-    if form.kind == "interval" then
-        recurrence = { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
-    else
-        local hour, minute = format.hour_minute_split(form.time)
-        if form.kind == "weekly" then
-            recurrence = {
-                Weekly = {
-                    weekday = tonumber(form.weekday) or 0,
-                    hour = hour,
-                    minute = minute,
-                },
-            }
-        else
-            recurrence = { Daily = { hour = hour, minute = minute } }
-        end
-    end
-    return {
-        enabled = Helpers.is_true(form.enabled),
-        recurrence = recurrence,
-        keep = math.max(1, tonumber(form.keep) or 7),
-        stop = not Helpers.is_false(form.stop),
-    }
-end
-
 local function fill_form(policy: any): ()
     local form = M.form_from_policy(policy)
     ctx.data_backup_enabled = Helpers.is_true(form.enabled)
@@ -132,7 +103,7 @@ local function fill_form(policy: any): ()
     ctx.data_backup_session = (tonumber(ctx.data_backup_session) or 0) + 1
 end
 
-local function apply(list: any, fill: boolean): ()
+function M.apply(list: any, fill: boolean): ()
     local rows = json.array {}
     for _, entry in ipairs(list.entries or {}) do
         table.insert(rows, {
@@ -179,7 +150,7 @@ function M.load(fill: boolean?): ()
     if not ok or type(response) ~= "table" or not response.ServiceBackups then
         return
     end
-    apply(response.ServiceBackups, fill == true)
+    M.apply(response.ServiceBackups, fill == true)
     if ctx.data_backup_running == true and ctx.tab == "dados" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
@@ -187,116 +158,6 @@ function M.load(fill: boolean?): ()
                 M.load(false)
             end
         end)
-    end
-end
-
-function M.service_backup_refresh(): ()
-    M.load(false)
-end
-
-function M.service_backup_now(): ()
-    local api = State.api
-    local service_id = ctx.selected_service or ""
-    if not api or service_id == "" then
-        return
-    end
-    local ok, response =
-        api:rpc_checked { ServiceBackupNow = { service_id = service_id } }
-    if ok then
-        toast {
-            message = tostring(i18n.tr("backup iniciado")),
-            kind = "success",
-        }
-        M.load()
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-end
-
-function M.save_policy(values: any): ()
-    local api = State.api
-    local service_id = ctx.selected_service or ""
-    if not api or service_id == "" then
-        return
-    end
-    local ok, response = api:rpc_checked {
-        ServiceBackupPolicySet = {
-            service_id = service_id,
-            policy = M.policy_from_values(values),
-        },
-    }
-    if ok and response.ServiceBackups ~= nil then
-        apply(response.ServiceBackups, true)
-        toast {
-            message = tostring(i18n.tr("política de backup salva")),
-            kind = "success",
-        }
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-end
-
-function M.service_backup_restore(key: string): ()
-    local api = State.api
-    local service_id = ctx.selected_service or ""
-    if not api or service_id == "" or key == "" then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Restaurar o backup?"),
-        message = i18n.tr(
-            "Isto SUBSTITUI os dados atuais do serviço pelo backup escolhido."
-        ),
-        confirm_label = i18n.tr("Restaurar"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    local ok, response = api:rpc_checked {
-        ServiceBackupRestore = {
-            service_id = service_id,
-            key = key,
-            confirm = true,
-        },
-    }
-    if ok then
-        toast {
-            message = tostring(i18n.tr("restauração iniciada")),
-            kind = "success",
-        }
-        M.load()
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-end
-
-function M.service_backup_delete(key: string): ()
-    local api = State.api
-    local service_id = ctx.selected_service or ""
-    if not api or service_id == "" or key == "" then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Apagar o backup?"),
-        message = i18n.tr("Ação irreversível."),
-        confirm_label = i18n.tr("Apagar"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    local ok, response = api:rpc_checked {
-        ServiceBackupDelete = { service_id = service_id, key = key },
-    }
-    if ok then
-        toast {
-            message = tostring(i18n.tr("backup apagado")),
-            kind = "success",
-        }
-        M.load()
-    else
-        toast { message = tostring(response), kind = "error" }
     end
 end
 
