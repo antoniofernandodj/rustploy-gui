@@ -16,7 +16,6 @@ local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Stream = require("../shell/stream")
 local MoveTarget = require("./move_target")
-local SecretRows = require("secret_rows")
 
 -- Nomes atualmente conhecidos (do snapshot já renderizado), para saber se um
 -- SecretSet cria ou substitui — o daemon não distingue os dois casos.
@@ -58,48 +57,11 @@ function M.add_secret(name: string, value: string): boolean
     return true
 end
 
-function M.secret_delete(name: string): ()
-    local project_id = ctx.selected_project_id or ""
-    if project_id == "" or name == "" then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Remover secret?"),
-        message = i18n.tr(
-            "O valor cifrado será apagado e não há como recuperá-lo. "
-                .. 'Variáveis que referenciam "'
-        )
-            .. name
-            .. i18n.tr('" passarão a receber valor vazio no próximo deploy.'),
-        confirm_label = i18n.tr("Remover secret"),
-        destructive = true,
-    }
-    if not confirmed then
-        return
-    end
-    local api = State.api
-    if not api then
-        return
-    end
-    local secret_delete_ok, secret_delete_response = api:rpc_checked {
-        SecretDelete = { project_id = project_id, name = name },
-    }
-    if secret_delete_ok then
-        toast {
-            message = tostring(i18n.tr("Secret removido")),
-            kind = "success",
-        }
-        Stream.refresh_now()
-    else
-        toast { message = tostring(secret_delete_response), kind = "error" }
-    end
-end
-
 -- ── Movimentos (SecretMove) a partir do PROJETO ─────────────────────────────
 -- O destino dos "↓ para o serviço" é o serviço escolhido no <select> do topo
 -- da aba (scripts/move_target.luau); os outros movimentos não precisam dele.
 
-local function project_move(
+function M.project_move(
     op: string,
     name: string,
     service_id: string?,
@@ -127,7 +89,7 @@ local function project_move(
 end
 
 -- Devolve o serviço de destino escolhido, ou avisa e devolve nil.
-local function target_service(): string?
+function M.target_service(): string?
     local service_id = MoveTarget.get()
     if service_id == "" then
         toast {
@@ -139,25 +101,6 @@ local function target_service(): string?
         return nil
     end
     return service_id
-end
-
-function M.project_env_to_secret(key: string): ()
-    local confirmed = confirm {
-        title = i18n.tr("Mover para secret?"),
-        message = i18n.tr('O valor de "') .. key .. i18n.tr(
-            '" passa a ser guardado cifrado.'
-        ),
-        confirm_label = i18n.tr("Mover para secret"),
-    }
-    if not confirmed then
-        return
-    end
-    project_move(
-        "EnvToSecret",
-        key,
-        nil,
-        i18n.tr("Variável movida para secret: ")
-    )
 end
 
 function M.project_secret_to_env(name: string): ()
@@ -175,7 +118,7 @@ function M.project_secret_to_env(name: string): ()
     if not confirmed then
         return
     end
-    project_move(
+    M.project_move(
         "SecretToEnv",
         name,
         nil,
@@ -183,90 +126,10 @@ function M.project_secret_to_env(name: string): ()
     )
 end
 
-function M.project_secret_to_service(name: string): ()
-    local service_id = target_service()
-    if service_id == nil then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Mover para o serviço?"),
-        message = i18n.tr('O secret "')
-            .. name
-            .. i18n.tr(
-                '" vai para o serviço escolhido; os outros serviços e jobs '
-                    .. "deixam de enxergá-lo."
-            ),
-        confirm_label = i18n.tr("Mover para o serviço"),
-    }
-    if not confirmed then
-        return
-    end
-    project_move(
-        "ProjectSecretToService",
-        name,
-        service_id,
-        i18n.tr("Secret movido para o serviço: ")
-    )
-end
-
-function M.project_env_to_service(key: string): ()
-    local service_id = target_service()
-    if service_id == nil then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Mover para o serviço?"),
-        message = i18n.tr('A variável "')
-            .. key
-            .. i18n.tr(
-                '" vai para o serviço escolhido; os outros serviços e jobs '
-                    .. "deixam de herdá-la."
-            ),
-        confirm_label = i18n.tr("Mover para o serviço"),
-    }
-    if not confirmed then
-        return
-    end
-    project_move(
-        "EnvProjectToService",
-        key,
-        service_id,
-        i18n.tr("Variável movida para o serviço: ")
-    )
-end
-
 -- ── O nome de um secret do projeto, editado no lugar ────────────────────────
 -- Sem botão "Renomear": o nome é um campo sem borda que renomeia (SecretRename
 -- — o valor nunca passa pela tela) meio segundo depois da última tecla, como o
 -- nome do projeto. Ver handlers/projects/secret_rows.luau.
-
-function M.secret_name_change(name: string, value: string): ()
-    SecretRows.change(
-        "project",
-        name,
-        value,
-        function(from: string, to: string): boolean
-            local project_id = ctx.selected_project_id or ""
-            local api = State.api
-            if project_id == "" or not api then
-                return false
-            end
-            local rename_ok, rename_response = api:rpc_checked {
-                SecretRename = {
-                    project_id = project_id,
-                    from = from,
-                    to = to,
-                },
-            }
-            if not rename_ok then
-                toast { message = tostring(rename_response), kind = "error" }
-                return false
-            end
-            Stream.refresh_now()
-            return true
-        end
-    )
-end
 
 -- Substituído pela linha editável com OK + confirmação (handlers/projects/env_rows.luau
 -- e os handlers `*_env_row_*` logo abaixo), 2026-11-16. Fica comentado para
@@ -400,46 +263,5 @@ end
 -- ── Ver o valor de um secret do PROJETO ─────────────────────────────────────
 -- SecretReveal grava auditoria (quem, qual, quando; nunca o valor) e fica de
 -- fora do MCP.
-
-function M.secret_reveal(name: string): ()
-    local project_id = ctx.selected_project_id or ""
-    local api = State.api
-    if project_id == "" or name == "" or not api then
-        return
-    end
-    local confirmed = confirm {
-        title = i18n.tr("Ver o valor do secret?"),
-        message = i18n.tr('O valor de "')
-            .. name
-            .. i18n.tr(
-                '" vai aparecer na tela. O acesso fica registrado na '
-                    .. "auditoria do servidor (quem, qual secret e quando; "
-                    .. "nunca o valor)."
-            ),
-        confirm_label = i18n.tr("Ver valor"),
-    }
-    if not confirmed then
-        return
-    end
-    local reveal_ok, reveal_response = api:rpc {
-        SecretReveal = { project_id = project_id, name = name },
-    }
-    if
-        not reveal_ok
-        or type(reveal_response) ~= "table"
-        or reveal_response.SecretValue == nil
-    then
-        toast { message = tostring(reveal_response), kind = "error" }
-        return
-    end
-    State.revealed_secrets["project:" .. name] =
-        reveal_response.SecretValue :: string
-    Stream.refresh_now()
-end
-
-function M.secret_hide(name: string): ()
-    State.revealed_secrets["project:" .. name] = nil
-    Stream.refresh_now()
-end
 
 return M

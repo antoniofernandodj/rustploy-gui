@@ -87,10 +87,20 @@ end
 
 --- apagar sem projeto ou com nome vazio não pergunta nem faz nada
 function test_secrets__apagar_sem_projeto_ou_com_nome_vazio_nao_pergunta_nem()
-    local tela = nova()
-    tela:eval([[ require("handlers/projects/secrets").secret_delete("X") ]])
-    local com_projeto = nova({ selected_project_id = "p1" })
-    com_projeto:eval([[ require("handlers/projects/secrets").secret_delete("") ]])
+    local function aba(inicial)
+        inicial.screen = "shell"
+        inicial.view = "project_services"
+        inicial.project_tab = "secrets"
+        inicial.project_loading = false
+        inicial.project_secrets_count = 1
+        inicial.project_secrets = { { name = "A", name_display = "A" } }
+        local tela = nova(inicial)
+        return tela, tela:vm("ProjectSecretsTab")
+    end
+    local tela, vm = aba({})
+    vm:call("secret_delete", "X")
+    local com_projeto, vm2 = aba({ selected_project_id = "p1" })
+    vm2:call("secret_delete", "")
     assert_eq(#tela:toasts() + #com_projeto:toasts(), 0)
 end
 
