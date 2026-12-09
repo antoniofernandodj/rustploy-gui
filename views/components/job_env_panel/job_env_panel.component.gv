@@ -18,6 +18,8 @@ component {
     }
   }
 
+  viewmodel(src = "job_env_panel.vm.luau")
+
   column(class = env) {
     row(class = env__head) {
       text(
@@ -29,13 +31,13 @@ component {
         button(
           t("common.close"),
           class = [btn, btn--blue, btn--wide],
-          on_click = job_env_text_toggle()
+          on_click = toggle_text()
         )
       } else {
         button(
           t("common.env"),
           class = tabs__tab,
-          on_click = job_env_text_toggle()
+          on_click = toggle_text()
         )
       }
     }
@@ -50,7 +52,7 @@ component {
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = kv-list) {
-        each @job_env as e (on_reorder = job_env_reorder(), key = key, foreach_fallback = SemVariaveisDoJob) {
+        each @job_env as e (on_reorder = reorder(), key = key, foreach_fallback = SemVariaveisDoJob) {
           if @e.__dragging {
             row(
               class = [kv-list__row, kv-list__row--dragging],
@@ -75,7 +77,7 @@ component {
               button(
                 "✕",
                 class = env__del,
-                on_click = job_env_delete(@e.key)
+                on_click = delete_env(@e.key)
               )
 
               text(class = env__sep)
@@ -103,13 +105,13 @@ component {
               button(
                 "✕",
                 class = env__del,
-                on_click = job_env_delete(@e.key)
+                on_click = delete_env(@e.key)
               )
 
               button(
                 "🔒",
                 class = [btn, btn--ghost, btn--sm],
-                on_click = job_env_to_secret(@e.key),
+                on_click = env_to_secret(@e.key),
                 if = @e.kind == "plain",
                 :tooltip = t("environment.to_secret"),
                 tooltip_delay = "500ms",
@@ -118,7 +120,7 @@ component {
               button(
                 "↑",
                 class = [btn, btn--ghost, btn--sm],
-                on_click = job_env_to_project(@e.key),
+                on_click = env_to_project(@e.key),
                 if = @e.kind == "plain",
                 :tooltip = t("environment.env_to_project"),
                 tooltip_delay = "500ms",
@@ -127,7 +129,7 @@ component {
               button(
                 "🔓",
                 class = [btn, btn--ghost, btn--sm],
-                on_click = job_secret_to_env(@e.secret_name),
+                on_click = secret_to_env(@e.secret_name),
                 if = @e.kind == "secret",
                 :tooltip = t("environment.secret_to_env"),
                 tooltip_delay = "500ms",
@@ -166,13 +168,13 @@ component {
             button(
               "✕",
               class = env__del,
-              on_click = job_secret_delete(@s.name)
+              on_click = delete_secret(@s.name)
             )
 
             button(
               "🔓",
               class = [btn, btn--ghost, btn--sm],
-              on_click = job_secret_to_env(@s.name),
+              on_click = secret_to_env(@s.name),
               :tooltip = t("environment.secret_to_env"),
               tooltip_delay = "500ms",
             )
@@ -180,7 +182,7 @@ component {
             button(
               "↑",
               class = [btn, btn--ghost, btn--sm],
-              on_click = job_secret_to_project(@s.name),
+              on_click = secret_to_project(@s.name),
               :tooltip = t("environment.secret_to_project"),
               tooltip_delay = "500ms",
             )
@@ -188,7 +190,7 @@ component {
             button(
               "👁",
               class = [btn, btn--ghost, btn--sm],
-              on_click = job_secret_reveal(@s.name),
+              on_click = reveal_secret(@s.name),
               if = !@s.revealed,
               :tooltip = t("environment.secret_reveal"),
               tooltip_delay = "500ms",
@@ -197,7 +199,7 @@ component {
             button(
               "🙈",
               class = [btn, btn--ghost, btn--sm],
-              on_click = job_secret_hide(@s.name),
+              on_click = hide_secret(@s.name),
               if = @s.revealed,
               :tooltip = t("environment.secret_hide"),
               tooltip_delay = "500ms",
@@ -206,7 +208,7 @@ component {
             button(
               "📋",
               class = [btn, btn--ghost, btn--sm],
-              on_click = job_secret_copy(@s.ref),
+              on_click = copy_secret(@s.ref),
               if = @s.revealed,
               :tooltip = t("environment.secret_copy"),
               tooltip_delay = "500ms",
