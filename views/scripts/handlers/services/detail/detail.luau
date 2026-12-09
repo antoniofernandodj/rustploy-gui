@@ -13,7 +13,6 @@ local History = require("../../shell/history")
 local EnvRows = require("../../projects/env_rows")
 local ServiceDescription = require("../service_description")
 local ServiceJobs = require("../service_jobs")
-local Healthcheck = require("../../../domain/healthcheck")
 local pre_deploy_checks_ids = Common.pre_deploy_checks_ids
 local repo_full_name = Common.repo_full_name
 local split_registry_image = Common.split_registry_image
@@ -157,16 +156,6 @@ function M.fetch_service_detail(service_id: string): ()
         compose_content = spec.source.Compose.content or ""
     end
 
-    -- Rota primária (Connection) + provedores Gitea conectados.
-    local routes = {}
-    if spec.domains and #spec.domains > 0 then
-        for _, domain in ipairs(spec.domains) do
-            table.insert(routes, domain)
-        end
-    elseif spec.domain and spec.domain ~= "" then
-        routes = { { domain = spec.domain, tls = spec.tls_enabled == true } }
-    end
-
     ctx.service_loading = false
     ctx.service_error = ""
     ctx.service_id = service_record.id
@@ -198,14 +187,8 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     ctx.service_port = tostring(spec.port)
-    ctx.service_domains = format.domains_json(spec)
-    ctx.service_domains_count = #routes
-    ctx.service_tcp_ports = format.tcp_ports_json(spec, ctx.api_url)
-    ctx.service_tcp_ports_count = #format.tcp_routes(spec)
     M.load_shared_state(spec, service_id)
     M.load_migration_state(spec, service_id, project_env)
-    ctx.service_healthcheck_form =
-        json.encode(Healthcheck.form(spec.healthcheck))
     -- Via EnvRows: a lista ganha os campos editáveis de cada linha sem apagar
     -- um rascunho.
     EnvRows.publish(

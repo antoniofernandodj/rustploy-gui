@@ -12,10 +12,13 @@ local function tela_hc()
             view = "service",
             tab = "healthcheck",
             selected_service = "svc_1",
-            service_healthcheck_form = json.encode({
-                kind = "http", path = "/up", status = "204",
-                interval = "10", timeout = "3", retries = "2", start = "5",
-            }),
+            service_spec = {
+                healthcheck = {
+                    kind = { Http = { path = "/up", expected_status = 204 } },
+                    interval_secs = 10, timeout_secs = 3, retries = 2,
+                    start_period_secs = 5,
+                },
+            },
         }
     do
         tela:set(k, v)

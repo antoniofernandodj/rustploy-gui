@@ -97,6 +97,7 @@ end
 --- service
 function test_shell_cada_visao__service()
     confere(app("service"), MOTOR, SESSAO, {
+        "api_url", -- gravada ao conectar (connect)
         "daemon_uptime",
         "services_label",
         "service_action_message",

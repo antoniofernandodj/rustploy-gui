@@ -11,14 +11,10 @@ local function servico(aba)
             screen = "shell",
             view = "service",
             tab = aba,
-            service_domains = {
-                {
-                    domain = "app.example.com",
-                    port = "80",
-                    tls_label = "TLS",
-                },
+            service_spec = {
+                port = 80,
+                domains = { { domain = "app.example.com", port = 80, tls = true } },
             },
-            service_domains_count = 1,
             service_volumes_supported = true,
             service_volume_count = 1,
             service_volume_rows = {

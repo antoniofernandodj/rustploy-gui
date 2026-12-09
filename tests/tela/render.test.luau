@@ -1181,8 +1181,7 @@ function test_servico_domains_portas_tcp()
         },
     }
     seta(tela, {
-        service_tcp_ports = Format.tcp_ports_json(spec :: any),
-        service_tcp_ports_count = 2,
+        service_spec = spec,
         service_port_suggestions = Format.port_suggestions_json({
             {
                 port = 15692,
@@ -1212,7 +1211,7 @@ function test_servico_domains_portas_tcp()
     )
     assert_true(tem_trecho(botoes, "Add port"), "botão de adicionar ausente")
     -- sem portas: o estado vazio aparece
-    seta(tela, { service_tcp_ports = "[]", service_tcp_ports_count = 0 })
+    seta(tela, { service_spec = { port = 9000, tcp_ports = {} } })
     assert_true(
         tem_trecho(tela:texts(), "No TCP port configured."),
         "estado vazio ausente"

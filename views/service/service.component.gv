@@ -4,6 +4,11 @@
 component {
   viewmodel(src = "service.vm.luau")
 
+  props {
+    prop(name = spec, default = "{}")
+    prop(name = api_url, default = "")
+  }
+
   resources {
     link(rel = import, href = "../components/service_description/service_description.component.gv", as = ServiceDescription)
     link(rel = import, href = "../components/service_title/service_title.component.gv", as = ServiceTitle)
@@ -466,7 +471,7 @@ component {
         )
         ServiceConnectionTab(
           if = @tab == "connection",
-          spec = @service_spec,
+          spec = @spec,
           service_id = @selected_service,
           api_url = @api_url
         )
@@ -474,10 +479,10 @@ component {
         ServiceDomainsTab(
           if = @tab == "domains",
           service_id = @selected_service,
-          domains = @service_domains,
-          domains_count = @service_domains_count,
-          tcp_ports = @service_tcp_ports,
-          tcp_ports_count = @service_tcp_ports_count,
+          domains = @domains,
+          domains_count = @domains_count,
+          tcp_ports = @tcp_ports,
+          tcp_ports_count = @tcp_ports_count,
           suggestions = @service_port_suggestions,
           suggestions_count = @service_port_suggestions_count,
           action_message = @service_action_message
@@ -495,7 +500,7 @@ component {
         ServiceHealthcheckTab(
           if = @tab == "healthcheck",
           service_id = @selected_service,
-          saved = @service_healthcheck_form,
+          saved = @healthcheck_form,
           kinds = @healthcheck_kinds,
         )
         ServiceLogsTab(
@@ -507,7 +512,7 @@ component {
         )
         ServiceAdvancedTab(
           if = @tab == "advanced",
-          spec = @service_spec,
+          spec = @spec,
           service_id = @selected_service
         )
       }

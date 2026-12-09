@@ -12,12 +12,11 @@ local function tela_domains()
             view = "service",
             tab = "domains",
             selected_service = "svc_1",
-            service_domains = { { domain = "a.br", port = "80", tls_label = "—" } },
-            service_domains_count = 1,
-            service_tcp_ports = {
-                { host_port = "20000", container_port = "80", tls = true },
+            service_spec = {
+                port = 80,
+                domains = { { domain = "a.br", port = 80 } },
+                tcp_ports = { { host_port = 20000, container_port = 80, tls = true } },
             },
-            service_tcp_ports_count = 1,
             service_port_suggestions = {
                 { port = "9001", label = "console", text = "9001 console" },
             },

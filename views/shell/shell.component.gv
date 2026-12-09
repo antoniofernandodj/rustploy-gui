@@ -318,7 +318,7 @@ component {
         }
         "service" {
           // ── Service detail / demais views ────────────────────────────
-          ServiceDetail
+          ServiceDetail(spec = @service_spec, api_url = @api_url)
         }
         else {
           HomeViews

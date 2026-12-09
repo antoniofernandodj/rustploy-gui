@@ -11,6 +11,18 @@ local function bundle(): any
     return require("../scripts/handlers/services/bundle")
 end
 
+local format = require("../scripts/presentation/format")
+local Healthcheck = require("../scripts/domain/healthcheck")
+
+-- O spec chega como prop (JSON no `ctx`).
+local function spec_of(vm: any): any
+    local raw = vm.props.spec
+    if type(raw) == "string" then
+        return json.decode(raw) or {}
+    end
+    return raw or {}
+end
+
 local ExecutionLogs = require("../scripts/handlers/services/detail/execution_logs")
 
 local function nav(): any
@@ -104,6 +116,31 @@ end
 
 return {
     state = {},
+    computed = {
+        domains = function(vm)
+            return format.domains_json(spec_of(vm))
+        end,
+        domains_count = function(vm)
+            local spec = spec_of(vm)
+            if spec.domains and #spec.domains > 0 then
+                return #spec.domains
+            end
+            return if spec.domain and spec.domain ~= "" then 1 else 0
+        end,
+        tcp_ports = function(vm)
+            return format.tcp_ports_json(spec_of(vm), tostring(vm.props.api_url or ""))
+        end,
+        tcp_ports_count = function(vm)
+            return #format.tcp_routes(spec_of(vm))
+        end,
+        healthcheck_form = function(vm)
+            local healthcheck = spec_of(vm).healthcheck
+            if not healthcheck then
+                return "{}"
+            end
+            return json.encode(Healthcheck.form(healthcheck))
+        end,
+    },
     commands = {
         nav_infra = function(_vm)
             nav().nav_infra()
