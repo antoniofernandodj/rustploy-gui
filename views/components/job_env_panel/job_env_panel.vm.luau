@@ -8,7 +8,7 @@ local function core(): any
 end
 
 return {
-    store = { Screens.job_env_panel, Screens.job_env_panel_shared },
+    store = { Screens.job_env_panel, Screens.job_env_panel_shared, Screens.selection_job },
     state = {},
     commands = {
         toggle_text = function(_vm)

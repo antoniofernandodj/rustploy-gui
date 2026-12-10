@@ -25,7 +25,7 @@ local function report(ok: boolean, response: any, success_message: string)
 end
 
 return {
-    store = Screens.access,
+    store = { Screens.access, Screens.selection_service },
     state = {},
     commands = {
         infra_release = function(_vm, service_id: string)

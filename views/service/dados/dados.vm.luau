@@ -17,7 +17,7 @@ end
 
 function H.service_backup_now(): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -36,7 +36,7 @@ end
 
 function H.service_backup_restore(key: string): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     if not api or service_id == "" or key == "" then
         return
     end
@@ -71,7 +71,7 @@ end
 
 function H.service_backup_delete(key: string): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     if not api or service_id == "" or key == "" then
         return
     end
@@ -120,7 +120,7 @@ end
 --- muda).
 function H.data_preview(): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local path = State.session.data_file_path or ""
     if not api or service_id == "" then
         return
@@ -143,7 +143,7 @@ end
 --- 2º passo: confirmado, envia de novo e aplica.
 function H.data_confirm(): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local path = State.session.data_file_path or ""
     if not api or service_id == "" or path == "" then
         return
@@ -174,7 +174,7 @@ function H.data_confirm(): ()
 end
 
 return {
-    store = Screens.dados,
+    store = { Screens.dados, Screens.selection_service },
     state = {},
     commands = {
         data_pick_file = function(_vm)

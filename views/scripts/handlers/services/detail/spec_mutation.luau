@@ -12,7 +12,7 @@ local M = require("hub")
 -- `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o
 -- fetch do detalhe.
 function M.with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     local api = State.api
     if not api or service_id == "" then
         return false

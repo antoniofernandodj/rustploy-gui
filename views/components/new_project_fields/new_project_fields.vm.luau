@@ -7,13 +7,13 @@ local Helpers = require("../../scripts/support/helpers")
 local H = {}
 
 function H.create(title: string, summary: string): ()
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url == "" then
         Screens.new_project_fields.new_project_error =
             i18n.tr("sem conexão — reabra a janela pelo app")
         return
     end
-    local api = Api.new(url, ctx.api_token)
+    local api = Api.new(url, Screens.credential.api_token)
     Screens.new_project_fields.new_project_error = ""
     local name = Helpers.trim(title)
     local description = Helpers.trim(summary)

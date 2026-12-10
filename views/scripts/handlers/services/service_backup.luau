@@ -142,7 +142,7 @@ function M.load(fill: boolean?): ()
         poll_timer = nil
     end
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -155,7 +155,7 @@ function M.load(fill: boolean?): ()
     if Screens.dados.data_backup_running == true and ctx.tab == "dados" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
-            if (ctx.selected_service or "") == service_id then
+            if (Screens.selection_service.selected_service or "") == service_id then
                 M.load(false)
             end
         end)

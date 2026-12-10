@@ -2,6 +2,7 @@
 --!nolint FunctionUnused
 -- handlers/shell/nav.luau — navegação da sidebar/tabs.
 
+local Screens = require("../../infra/screen_stores")
 local History = require("history")
 local Services = require("../services/services")
 local Infra = require("../../presentation/infra_view")
@@ -9,11 +10,11 @@ local Infra = require("../../presentation/infra_view")
 local M = {}
 
 function M.goto_view(view: string): ()
-    if (ctx.view or "") ~= view or (ctx.selected_service or "") ~= "" then
+    if (ctx.view or "") ~= view or (Screens.selection_service.selected_service or "") ~= "" then
         History.push()
     end
     ctx.view = view
-    ctx.selected_service = ""
+    Screens.selection_service.selected_service = ""
 end
 
 function M.nav_infra(): ()
@@ -23,7 +24,7 @@ end
 
 function M.nav_projects(): ()
     M.goto_view("projects")
-    ctx.selected_project_id = ""
+    Screens.selection_project.selected_project_id = ""
 end
 
 -- Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor

@@ -7,7 +7,7 @@ local H = {}
 local Mod = require("../../scripts/handlers/services/services")
 
 function H.consumer_delete(consumer_id: string): ()
-    local self_id = ctx.selected_service
+    local self_id = Screens.selection_service.selected_service
     if
         not confirm {
             title = i18n.tr("Desfazer o vínculo?"),
@@ -80,7 +80,7 @@ local function project_services(vm: any): { any }
 end
 
 return {
-    store = { Screens.advanced, Screens.advanced_shared, Screens.advanced_shared_2 },
+    store = { Screens.advanced, Screens.advanced_shared, Screens.advanced_shared_2, Screens.selection_service },
     state = {},
     computed = {
         runtime_form = function(vm)

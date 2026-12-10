@@ -179,7 +179,7 @@ function H.project_env_export(): ()
 end
 
 return {
-    store = { Screens.job_env_panel_shared, Screens.project_env, Screens.project_env_shared },
+    store = { Screens.job_env_panel_shared, Screens.project_env, Screens.project_env_shared, Screens.selection_project },
     state = {},
     commands = {
         project_env_delete = function(_vm, arg: any)

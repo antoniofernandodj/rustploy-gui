@@ -563,4 +563,24 @@ M.volume_attach = app_store("volume_attach", {
     service_volume_options = "",
 })
 
+M.api = app_store("api", {
+    api_url = "",
+})
+
+M.credential = app_store("credential", {
+    api_token = "",
+})
+
+M.selection_service = app_store("selection_service", {
+    selected_service = "",
+})
+
+M.selection_project = app_store("selection_project", {
+    selected_project_id = "",
+})
+
+M.selection_job = app_store("selection_job", {
+    selected_job = "",
+})
+
 return M

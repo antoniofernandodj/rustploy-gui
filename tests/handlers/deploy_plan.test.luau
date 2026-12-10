@@ -60,7 +60,7 @@ local PLANO_3 = [[{
 function test_deploy_plan__sem_conexao_o_deploy_e_inerte()
     local tela = nova()
     tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy(ctx.selected_service) ]])
+    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy(require("infra/screen_stores").selection_service.selected_service) ]])
     assert_nil(tela:get("__dialog.message"))
     assert_eq(#tela:toasts(), 0)
 end

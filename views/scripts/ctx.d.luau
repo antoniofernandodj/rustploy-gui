@@ -17,8 +17,6 @@ declare ctx: {
     new_project_inline_name: string,
     reorder_error: string,
     screen: string,
-    selected_project_id: string,
-    selected_service: string,
     server_mcp_command: string,
     server_mcp_command_codex: string,
     server_mcp_command_gemini: string,
@@ -81,4 +79,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 69 chave(s) em 59 vista(s) pelo scanner da árvore.
+-- 67 chave(s) em 57 vista(s) pelo scanner da árvore.

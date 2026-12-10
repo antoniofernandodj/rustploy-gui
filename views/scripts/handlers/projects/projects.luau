@@ -22,7 +22,7 @@ local M = {}
 function M.open_project(project_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
-    ctx.selected_project_id = project_id
+    Screens.selection_project.selected_project_id = project_id
     ctx.view = "project_services"
     ctx.project_tab = tab_name or "services"
     State.session.project_edit_pending = false
@@ -173,8 +173,8 @@ function M.delete_project(project_id: string): ()
     local project_delete_ok, project_delete_response =
         api:rpc_checked { ProjectDelete = { id = project_id } }
     if project_delete_ok then
-        History.drop("selected_project_id", project_id)
-        ctx.selected_project_id = ""
+        History.drop("store.selection_project.selected_project_id", project_id)
+        Screens.selection_project.selected_project_id = ""
         ctx.view = "projects"
         toast {
             message = tostring(i18n.tr("Projeto removido")),
@@ -206,7 +206,7 @@ local typed_name: string? = nil
 local typed_description: string? = nil
 local function project_edit_save(): ()
     project_save_timer = nil
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     local name = Helpers.trim(typed_name or Screens.project_services.edit_project_name)
     local description =
@@ -288,7 +288,7 @@ end
 -- altera in place; enviamos as duas listas no ProjectEnvSet.
 
 function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
         return

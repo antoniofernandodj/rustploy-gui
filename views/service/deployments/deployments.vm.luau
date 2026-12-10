@@ -37,8 +37,10 @@ function H.deployment_logs(deployment_id: string): ()
         title = i18n.tr("Build — ") .. string.sub(deployment_id, 1, 12),
         resizable = true,
         data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
+            api_url = Screens.api.api_url or "",
+            ["store.api.api_url"] = Screens.api.api_url or "",
+            api_token = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token or "",
             log_window_title = i18n.tr("Build logs · ")
                 .. string.sub(deployment_id, 1, 12),
             log_window_stream_url = "/api/deployments/"
@@ -76,7 +78,7 @@ function H.delete_deployment(deployment_id: string): ()
     if not deploy_delete_ok then
         toast { message = tostring(deploy_delete_response), kind = "error" }
     end
-    Mod.fetch_service_detail(ctx.selected_service)
+    Mod.fetch_service_detail(Screens.selection_service.selected_service)
 end
 
 -- Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no
@@ -98,7 +100,7 @@ function H.regenerate_webhook(): ()
     end
 
     local api = State.api
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     if not api or service_id == "" then
         return
     end

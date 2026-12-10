@@ -12,7 +12,7 @@ local M = {}
 -- pré-deploy (a fila é a lista de cima, de services.luau).
 function M.update(): ()
     local snap = State.snap
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local queued: { [string]: boolean } = {}
     local queue = Screens.jobs.pre_deploy_checks
     if queue and queue ~= "" then

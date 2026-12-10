@@ -10,7 +10,7 @@ return {
         grant = function(vm)
             local state = require("../../scripts/infra/state")
             local store = require("../../scripts/domain/infra_store")
-            local item = store.item_by_id(tostring(ctx.selected_service or ""))
+            local item = store.item_by_id(tostring(Screens.selection_service.selected_service or ""))
             local name = (tostring(vm.name or "")):match("^%s*(.-)%s*$") or ""
             local project_id = tostring(vm.project or "")
             local whole = item ~= nil and item.resource_kind == "Instance"

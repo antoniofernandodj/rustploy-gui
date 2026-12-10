@@ -58,8 +58,8 @@ function init(): ()
     ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
-    ctx.selected_project_id = ctx.selected_project_id or ""
-    ctx.selected_service = ctx.selected_service or ""
+    Screens.selection_project.selected_project_id = Screens.selection_project.selected_project_id or ""
+    Screens.selection_service.selected_service = Screens.selection_service.selected_service or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
     ctx.state_git_form_mode = ctx.state_git_form_mode or "off"
@@ -274,8 +274,8 @@ local function connect(access_key: string): string?
     end
     local token = decoded_key.token
 
-    ctx.api_url = base
-    ctx.api_token = token
+    Screens.api.api_url = base
+    Screens.credential.api_token = token
     -- Topbar: a qual servidor esta janela está ligada (host:porta, sem
     -- esquema).
     Screens.shell.connected_server = string.match(base, "^%a[%w+.-]*://(.+)$") or base

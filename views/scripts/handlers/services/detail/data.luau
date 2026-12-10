@@ -37,7 +37,7 @@ end
 function M.data_load(): ()
     M.data_reset()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end

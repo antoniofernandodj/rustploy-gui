@@ -19,14 +19,14 @@ type Snapshot = { [string]: string }
 
 local KEYS = {
     "view",
-    "selected_service",
-    "selected_project_id",
+    "store.selection_service.selected_service",
+    "store.selection_project.selected_project_id",
     "tab",
     "project_tab",
     "runtime_tab",
     "deploy_engine_tab",
     "ingress_tab",
-    "selected_job",
+    "store.selection_job.selected_job",
     "store.job.job_tab",
     "store.shell.job_section",
     "store.settings.settings_tab",

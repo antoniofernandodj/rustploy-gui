@@ -99,7 +99,9 @@ function M.open_past(target_server: Target, target: any): ()
         resizable = true,
         data = {
             api_url = target_server.api_url,
+            ["store.api.api_url"] = target_server.api_url,
             api_token = target_server.api_token,
+            ["store.credential.api_token"] = target_server.api_token,
             log_window_title = i18n.tr("Logs · ")
                 .. (target_server.service_name ~= "" and target_server.service_name or service_id)
                 .. " · "
@@ -219,7 +221,9 @@ function M.open_live(target_server: Target): ()
         resizable = true,
         data = {
             api_url = target_server.api_url,
+            ["store.api.api_url"] = target_server.api_url,
             api_token = target_server.api_token,
+            ["store.credential.api_token"] = target_server.api_token,
             log_window_title = i18n.tr("Logs · ")
                 .. (target_server.service_name ~= "" and target_server.service_name or service_id),
             log_window_stream_url = "/api/services/" .. service_id .. "/logs",

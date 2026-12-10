@@ -25,7 +25,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         }
         return
     end
-    local destroyed_here = State.session.environment_destroy_project_id == ctx.selected_project_id
+    local destroyed_here = State.session.environment_destroy_project_id == Screens.selection_project.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
             project_id = State.session.environment_destroy_project_id,

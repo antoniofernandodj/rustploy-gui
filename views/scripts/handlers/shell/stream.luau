@@ -60,7 +60,7 @@ local function update_open_project(): ()
     if not snap then
         return
     end
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     if project_id == "" then
         return
     end
@@ -179,7 +179,7 @@ local function refresh_jobs_summary_local(): ()
         format.job_summaries(snap.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    Screens.job.job_detail = format.job_detail(jobs_summary, Screens.selection_job.selected_job)
     ServiceJobs.update()
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
@@ -263,7 +263,7 @@ local function apply_engine_section(engine: any): ()
         -- (apply_bus_event).
         if
             State.deploy_track.running
-            and ctx.selected_service == State.deploy_track.service_id
+            and Screens.selection_service.selected_service == State.deploy_track.service_id
         then
             for _, active_deployment in ipairs(engine.active or {}) do
                 if
@@ -403,7 +403,7 @@ local function apply_snapshot(
     Screens.ingress.ingress = ingress
     Screens.ingress.ingress_count = ingress_count
     local host_ports, host_ports_count =
-        format.host_ports(State.last_pairs, ctx.api_url)
+        format.host_ports(State.last_pairs, Screens.api.api_url)
     Screens.ingress.host_ports = host_ports
     Screens.ingress.host_ports_count = host_ports_count
     Screens.monitoring.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
@@ -420,7 +420,7 @@ local function apply_snapshot(
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    Screens.job.job_detail = format.job_detail(jobs_summary, Screens.selection_job.selected_job)
     ServiceJobs.update()
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
@@ -714,7 +714,7 @@ local function apply_bus_event(bus_event: any): ()
                         kind = "error",
                     }
                 end
-                if deploy_event.service_id == ctx.selected_service then
+                if deploy_event.service_id == Screens.selection_service.selected_service then
                     Screens.service.service_deploy_running = false
                     local failed_message = if failure_reason ~= ""
                         then i18n.tr("deploy falhou: ") .. failure_reason
@@ -725,7 +725,7 @@ local function apply_bus_event(bus_event: any): ()
                     Screens.service.service_action_color = live and "#3FB950" or "#F85149"
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
-            elseif deploy_event.service_id == ctx.selected_service then
+            elseif deploy_event.service_id == Screens.selection_service.selected_service then
                 Screens.service.service_deploy_running = true
                 Screens.advanced_shared_2.service_action_message = i18n.tr("deploy · ")
                     .. tostring(deploy_event.state)
@@ -761,7 +761,7 @@ function M.open_stream(): ()
     -- `patch=1`: depois do primeiro snapshot, o daemon manda só as seções que
     -- mudaram (`snapshot_patch`). Um daemon antigo ignora o parâmetro e segue
     -- mandando o snapshot inteiro — o `snapshot` abaixo continua tratado.
-    local sse_url = ctx.api_url .. "/api/events?patch=1&names=runtime"
+    local sse_url = Screens.api.api_url .. "/api/events?patch=1&names=runtime"
 
     State.state_conn = sse(sse_url, {
         -- Cada evento SSE traz um `data:` JSON auto-descritivo com `kind`.
@@ -769,7 +769,7 @@ function M.open_stream(): ()
         -- logs, que saíram daqui — ver apply_bus_event). Os lotes de log vivem
         -- no endpoint dedicado consumido pela janela isolada
         -- (log_window.luau).
-        headers = Api.auth_headers(ctx.api_token),
+        headers = Api.auth_headers(Screens.credential.api_token),
 
         on_message = function(data: string): ()
             local json_decode_ok, decoded = pcall(json.decode, data)

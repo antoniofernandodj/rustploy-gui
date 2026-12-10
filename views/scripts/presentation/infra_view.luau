@@ -44,7 +44,7 @@ end
 
 -- Aba "Acessos" do item aberto na tela de serviço.
 local function publish_access(): ()
-    local item = store.item_by_id(tostring(ctx.selected_service or ""))
+    local item = store.item_by_id(tostring(Screens.selection_service.selected_service or ""))
     Screens.service_shared.service_is_infra = item ~= nil
     if not item then
         Screens.access.infra_access_rows = json.array {}

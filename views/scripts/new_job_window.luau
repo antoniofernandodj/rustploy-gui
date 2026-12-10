@@ -18,11 +18,11 @@ local JobConfig = require("handlers/jobs/job_config")
 local format = require("presentation/format")
 
 local function client(): Api.Client?
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, ctx.api_token)
+    return Api.new(url, Screens.credential.api_token)
 end
 
 JobConfig.setup(function(): any

@@ -32,7 +32,7 @@ function M.load_runs(job_id: string): ()
         return
     end
     local ok, response = api:rpc { JobRunHistory = { job_id = job_id, limit = 30 } }
-    if ctx.selected_job ~= job_id then
+    if Screens.selection_job.selected_job ~= job_id then
         return
     end
     Screens.job.job_runs = (ok and response.JobRuns) and format.job_runs(response.JobRuns)
@@ -71,8 +71,8 @@ local function show(job_id: string, tab_name: string): ()
         end,
     }
     Core.reset_forms()
-    ctx.selected_job = job_id
-    ctx.selected_service = ""
+    Screens.selection_job.selected_job = job_id
+    Screens.selection_service.selected_service = ""
     Screens.job.job_tab = tab_name
     Screens.job.job_name = job.name
     typed_name = job.name
@@ -102,7 +102,7 @@ function M.back(): ()
 end
 
 History.register("job", function(snapshot: any): ()
-    local job_id = ctx.selected_job or ""
+    local job_id = Screens.selection_job.selected_job or ""
     if job_id ~= "" and State.jobs_by_id[job_id] then
         show(job_id, tostring(snapshot.job_tab or "general"))
         Screens.shell.job_section = snapshot.job_section
@@ -114,7 +114,7 @@ end)
 local function write_name(): ()
     name_timer = nil
     local api = State.api
-    local job_id = ctx.selected_job or ""
+    local job_id = Screens.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     local name = Helpers.trim(typed_name)
     if not api or not job or name == "" or name == job.name then
@@ -140,7 +140,7 @@ end
 local function write_description(): ()
     description_timer = nil
     local api = State.api
-    local job_id = ctx.selected_job or ""
+    local job_id = Screens.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     local text = Helpers.trim(typed_description)
     if not api or not job or text == Helpers.trim(job.description or "") then

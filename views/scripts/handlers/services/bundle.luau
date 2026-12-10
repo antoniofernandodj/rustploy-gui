@@ -8,6 +8,7 @@
 -- buscado AQUI e semeado na janela via `data`: o `init` de uma janela não pode
 -- fazer `fetch` (o motor descarta), só ações despachadas — como esta.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 
 local M = {}
@@ -20,7 +21,7 @@ function M.open_export_window(requested_service_id: string?): ()
         requested_service_id ~= nil and requested_service_id ~= ""
     )
             and requested_service_id
-        or (ctx.selected_service or "")
+        or (Screens.selection_service.selected_service or "")
     if not api or service_id == "" then
         return
     end
@@ -46,8 +47,10 @@ function M.open_export_window(requested_service_id: string?): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
+            api_url = Screens.api.api_url or "",
+            ["store.api.api_url"] = Screens.api.api_url or "",
+            api_token = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token or "",
             export_service_id = service_id,
             export_plan = json.encode(
                 service_export_plan_response.ServiceExportPlan

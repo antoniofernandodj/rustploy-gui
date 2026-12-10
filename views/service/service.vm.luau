@@ -34,7 +34,7 @@ local Mod = require("../scripts/handlers/services/services")
 local State = require("../scripts/infra/state")
 
 function H.service_lifecycle(command: any, message: string): ()
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     local api = State.api
     if not api or service_id == "" then
         return
@@ -48,17 +48,17 @@ function H.service_lifecycle(command: any, message: string): ()
 end
 
 function H.service_deploy(): ()
-    Mod.start_deploy(ctx.selected_service)
+    Mod.start_deploy(Screens.selection_service.selected_service)
 end
 
 function H.service_rebuild(): ()
-    Mod.start_deploy(ctx.selected_service)
+    Mod.start_deploy(Screens.selection_service.selected_service)
 end
 
 function H.service_reload(): ()
     H.service_lifecycle({
         ServiceReload = {
-            service_id = ctx.selected_service,
+            service_id = Screens.selection_service.selected_service,
         },
     }, i18n.tr("recarregando…"))
 end
@@ -79,7 +79,7 @@ function H.service_stop(): ()
 
     H.service_lifecycle({
         ServiceStop = {
-            service_id = ctx.selected_service,
+            service_id = Screens.selection_service.selected_service,
         },
     }, i18n.tr("parando…"))
 end
@@ -96,7 +96,7 @@ function H.service_warm(): ()
         return
     end
     local service_warm_ok, service_warm_response = api:rpc_checked {
-        ServiceWarm = { service_id = ctx.selected_service },
+        ServiceWarm = { service_id = Screens.selection_service.selected_service },
     }
     if not service_warm_ok then
         toast { message = tostring(service_warm_response), kind = "error" }
@@ -116,7 +116,7 @@ function H.service_warm(): ()
 end
 
 return {
-    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared, Screens.service_shared_2 },
+    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared, Screens.service_shared_2, Screens.credential, Screens.selection_service },
     state = {},
     computed = {
         domains = function(vm)
@@ -152,10 +152,10 @@ return {
         end,
         open_logs_window = function(vm)
             ExecutionLogs.open_live({
-                service_id = tostring(vm.ctx.selected_service or ""),
+                service_id = tostring(Screens.selection_service.selected_service or ""),
                 service_name = tostring(vm.ctx.service_name or ""),
-                api_url = tostring(vm.ctx.api_url or ""),
-                api_token = tostring(vm.ctx.api_token or ""),
+                api_url = tostring(Screens.api.api_url or ""),
+                api_token = tostring(Screens.credential.api_token or ""),
             })
         end,
         service_deploy = function(_vm)

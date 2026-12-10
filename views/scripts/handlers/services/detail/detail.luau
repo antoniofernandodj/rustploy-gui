@@ -26,7 +26,7 @@ local M = require("hub")
 function M.open_service(service_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
-    ctx.selected_service = service_id
+    Screens.selection_service.selected_service = service_id
     ctx.view = "service"
     ctx.tab = tab_name or "general"
     Screens.service.service_error = ""
@@ -52,7 +52,7 @@ History.register("service", function(snap)
     -- O detalhe ainda é o deste serviço (veio da tela de um job): só volta a
     -- mostrá-lo, já na aba certa, e atualiza por baixo.
     if State.loaded_service_id == service_id then
-        ctx.selected_service = service_id
+        Screens.selection_service.selected_service = service_id
         ctx.tab = snap.tab
         Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
         -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer

@@ -25,7 +25,7 @@ end
 -- Recarrega a lista do projeto aberto e os servidores que ele pode usar.
 function M.load(): ()
     M.seed()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
     Screens.project_databases.project_shared_servers = format.encode_array(servers)
     Screens.project_services.project_shared_servers_count = #servers

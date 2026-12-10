@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 
@@ -103,7 +104,7 @@ function H.build_import_request(form: any, dry_run: boolean): any
     -- seria ambíguo (objeto ou array) no JSON.
     return {
         yaml = form.yaml_text or "",
-        project_id = ctx.selected_project_id or "",
+        project_id = Screens.selection_project.selected_project_id or "",
         name = name ~= "" and name or nil,
         drop_domains = Helpers.is_true(form.drop_domains),
         git_provider_id = provider ~= "" and provider or nil,
@@ -380,7 +381,7 @@ function H.create(form: any): ()
 
     local report = service_import_response.ServiceImportReport
     broadcast("service_created", {
-        project_id = ctx.selected_project_id or "",
+        project_id = Screens.selection_project.selected_project_id or "",
         name = report.service_name,
     })
     close_window()

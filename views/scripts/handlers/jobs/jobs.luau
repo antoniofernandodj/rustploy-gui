@@ -143,8 +143,10 @@ local function open_new_job(preset: { [string]: any }): ()
         end
     end
     local data: { [string]: any } = {
-        api_url = ctx.api_url or "",
-        api_token = ctx.api_token or "",
+        api_url = Screens.api.api_url or "",
+        ["store.api.api_url"] = Screens.api.api_url or "",
+        api_token = Screens.credential.api_token or "",
+        ["store.credential.api_token"] = Screens.credential.api_token or "",
         new_job_projects = json.encode(projects),
         new_job_services = json.encode(services),
     }
@@ -168,7 +170,7 @@ end
 -- janela filha não busca no próprio init.
 function M.open_new_job_for_service(): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     if not api or service_id == "" then
         return
@@ -218,8 +220,10 @@ function M.open_logs_window(job_run_id: string): ()
         title = i18n.tr("Job — ") .. string.sub(job_run_id, 1, 12),
         resizable = true,
         data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
+            api_url = Screens.api.api_url or "",
+            ["store.api.api_url"] = Screens.api.api_url or "",
+            api_token = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token or "",
             log_window_title = i18n.tr("Job · ")
                 .. string.sub(job_run_id, 1, 12),
             log_window_stream_url = "/api/jobs/runs/" .. job_run_id .. "/logs",
@@ -272,7 +276,7 @@ function M.delete(job_id: string): ()
     local job_delete_ok, job_delete_response = JobsApi.delete(api, job_id)
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
-        if ctx.view == "job" and ctx.selected_job == job_id then
+        if ctx.view == "job" and Screens.selection_job.selected_job == job_id then
             JobScreen.back()
         end
     else

@@ -17,7 +17,7 @@ function H.create_shared_database(form: any): boolean
         return false
     end
     local create_request = {
-        server_service_id = ctx.selected_service,
+        server_service_id = Screens.selection_service.selected_service,
         project_id = form.project,
         name = name,
         env_var = Helpers.trim(form.env_var),
@@ -32,7 +32,7 @@ function H.create_shared_database(form: any): boolean
     if managed_database_create_ok then
         toast { message = i18n.tr("Database criado"), kind = "success" }
         Screens.advanced_shared_2.service_action_message = i18n.tr("database criado")
-        Mod.fetch_service_detail(ctx.selected_service)
+        Mod.fetch_service_detail(Screens.selection_service.selected_service)
         return true
     else
         Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")

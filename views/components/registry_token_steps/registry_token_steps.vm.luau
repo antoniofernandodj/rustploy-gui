@@ -8,12 +8,12 @@ local function trim(text: string): string
 end
 
 local function create(vm: any, title: string, access_scope: string)
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url == "" then
         Screens.registry_token_steps.new_registry_token_error = i18n.tr("sem conexão — reabra a janela pelo app")
         return
     end
-    local api = require("../../scripts/infra/net/api").new(url, ctx.api_token)
+    local api = require("../../scripts/infra/net/api").new(url, Screens.credential.api_token)
     local name = trim(title)
     Screens.registry_token_steps.new_registry_token_error = ""
     Screens.registry_token_steps.new_registry_token_message = i18n.tr("criando…")

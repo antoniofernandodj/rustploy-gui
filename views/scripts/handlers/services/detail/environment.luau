@@ -49,7 +49,7 @@ end
 -- Cria (ou sobrescreve) um secret do SERVIÇO aberto. Write-only como o do
 -- projeto: o daemon só devolve os nomes. O novo valor vale no próximo deploy.
 function M.add_secret(name: string, value: string): boolean
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or not api then

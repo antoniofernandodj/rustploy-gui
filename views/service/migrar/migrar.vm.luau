@@ -8,7 +8,7 @@ local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
 
 function H.migration_refresh(): ()
-    Mod.fetch_service_detail(ctx.selected_service)
+    Mod.fetch_service_detail(Screens.selection_service.selected_service)
 end
 
 function H.migration_rollback(): ()
@@ -36,7 +36,7 @@ function H.migration_rollback(): ()
             kind = "error",
         }
     end
-    Mod.fetch_service_detail(ctx.selected_service)
+    Mod.fetch_service_detail(Screens.selection_service.selected_service)
 end
 
 function H.migration_discard(): ()
@@ -66,7 +66,7 @@ function H.migration_discard(): ()
         return
     end
     ctx.view = "projects"
-    ctx.selected_service = ""
+    Screens.selection_service.selected_service = ""
     toast { message = i18n.tr("Banco antigo descartado"), kind = "success" }
 end
 

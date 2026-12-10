@@ -48,7 +48,7 @@ function H.pre_deploy_check_reorder(reorder_json: string?): ()
 end
 
 return {
-    store = Screens.jobs,
+    store = { Screens.jobs, Screens.selection_service },
     state = {},
     commands = {
         pre_deploy_check_delete = function(_vm, arg: any)

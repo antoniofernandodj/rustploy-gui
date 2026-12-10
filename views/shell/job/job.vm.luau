@@ -17,12 +17,12 @@ local Mod = require("../../scripts/handlers/jobs/job_screen")
 function H.tab(tab_name: string): ()
     Screens.job.job_tab = tab_name
     if tab_name == "runs" then
-        Mod.load_runs(ctx.selected_job or "")
+        Mod.load_runs(Screens.selection_job.selected_job or "")
     end
 end
 
 return {
-    store = { Screens.job, Screens.job_env_panel_shared },
+    store = { Screens.job, Screens.job_env_panel_shared, Screens.selection_job },
     state = {},
     commands = {
         back = function(_vm)

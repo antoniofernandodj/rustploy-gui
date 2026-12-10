@@ -34,7 +34,7 @@ local format = require("../../scripts/presentation/format")
 -- Sugestões de porta do container, para a aba Domains.
 function H.suggest_ports(): ()
     local api = State.api
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     if not api or not service_id or service_id == "" then
         return
     end

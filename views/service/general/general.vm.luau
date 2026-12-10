@@ -124,7 +124,7 @@ end
 function H.save_general(form: any): ()
     -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
     -- cima da origem dele.
-    if form.loaded_id ~= ctx.selected_service then
+    if form.loaded_id ~= Screens.selection_service.selected_service then
         return
     end
     Mod.with_spec(function(spec: any): ()
@@ -205,7 +205,7 @@ end
 
 function H.upload_zip(vm: any, archive_path: string): ()
     local api = State.api
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local path = Helpers.trim(archive_path)
     if not api or service_id == "" then
         return
@@ -250,7 +250,7 @@ end
 
 function H.save_compose(loaded_id: string, content: string): ()
     -- Editor que não carregou ESTE serviço não grava por cima do compose dele.
-    if loaded_id ~= ctx.selected_service then
+    if loaded_id ~= Screens.selection_service.selected_service then
         return
     end
     Mod.with_spec(function(spec: any): ()

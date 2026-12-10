@@ -83,7 +83,7 @@ function M.service_volume_detach(index_text: string): ()
     end
     local detach_ok, detach_response = api:rpc_checked {
         ServiceVolumeDetach = {
-            service_id = ctx.selected_service,
+            service_id = Screens.selection_service.selected_service,
             container_path = mount.container_path,
         },
     }
@@ -95,7 +95,7 @@ function M.service_volume_detach(index_text: string): ()
     else
         toast { message = tostring(detach_response), kind = "error" }
     end
-    M.fetch_service_detail(ctx.selected_service)
+    M.fetch_service_detail(Screens.selection_service.selected_service)
 end
 
 return M

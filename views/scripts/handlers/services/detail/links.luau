@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local format = require("../../../presentation/format")
@@ -52,7 +53,7 @@ function M.with_other_spec(other_id: string, mutate: (spec: any) -> ()): ()
                 pair.svc.spec = spec
             end
         end
-        M.fetch_service_detail(ctx.selected_service)
+        M.fetch_service_detail(Screens.selection_service.selected_service)
     else
         toast { message = tostring(update_response), kind = "error" }
     end

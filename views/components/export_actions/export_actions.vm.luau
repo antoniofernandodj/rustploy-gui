@@ -7,11 +7,11 @@ local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
 function H.client(): Api.Client?
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, ctx.api_token)
+    return Api.new(url, Screens.credential.api_token)
 end
 
 -- Pede o pacote ao daemon com as escolhas da tela. `(yaml, nome_de_arquivo)`

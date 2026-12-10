@@ -60,7 +60,7 @@ local Stream = require("../../scripts/handlers/shell/stream")
 -- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
 function H.save(config: any): ()
     local api = State.api
-    local job_id = ctx.selected_job or ""
+    local job_id = Screens.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     if not api or not job then
         return

@@ -313,15 +313,30 @@ local CAMPOS = {
     weekdays = { "store.job_form_shared.weekdays", "" },
 }
 
+-- sessão e seleção: o .gv das janelas lê a chave crua, o Luau a do store
+local DUPLOS = {
+    api_url = "store.api.api_url",
+    api_token = "store.credential.api_token",
+    selected_service = "store.selection_service.selected_service",
+    selected_project_id = "store.selection_project.selected_project_id",
+    selected_job = "store.selection_job.selected_job",
+}
+
 local M = {}
 
 local function adapta(tela)
     local proxy = {}
     function proxy:set(chave, valor)
+        if DUPLOS[chave] then
+            tela:set(DUPLOS[chave], valor)
+        end
         local campo = CAMPOS[chave]
         tela:set(if campo then campo[1] else chave, valor)
     end
     function proxy:get(chave)
+        if DUPLOS[chave] then
+            return tela:get(DUPLOS[chave]) or tela:get(chave)
+        end
         local campo = CAMPOS[chave]
         if not campo then
             return tela:get(chave)
@@ -337,7 +352,7 @@ local function adapta(tela)
     function proxy:missing(...)
         local faltando = {}
         for _, nome in tela:missing(...) do
-            if not CAMPOS[nome] and string.sub(nome, 1, 6) ~= "store." then
+            if not CAMPOS[nome] and not DUPLOS[nome] and string.sub(nome, 1, 6) ~= "store." then
                 table.insert(faltando, nome)
             end
         end
@@ -354,7 +369,7 @@ end
 
 --- o nome é um campo de store?
 function M.e_campo(nome)
-    return CAMPOS[nome] ~= nil
+    return CAMPOS[nome] ~= nil or DUPLOS[nome] ~= nil
 end
 
 --- envolve o `component` do runner
@@ -366,6 +381,9 @@ function M.wrap(component)
             for chave, valor in semente do
                 local campo = CAMPOS[chave]
                 traduzida[if campo then campo[1] else chave] = valor
+                if DUPLOS[chave] then
+                    traduzida[DUPLOS[chave]] = valor
+                end
             end
         end
         return adapta(component(caminho, traduzida, ...))

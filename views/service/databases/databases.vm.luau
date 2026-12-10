@@ -67,7 +67,7 @@ function H.shared_database_delete(shared_database_id: string): ()
         }
     if managed_database_delete_ok then
         Screens.databases.shared_database_url = ""
-        Mod.fetch_service_detail(ctx.selected_service)
+        Mod.fetch_service_detail(Screens.selection_service.selected_service)
     else
         toast {
             message = tostring(managed_database_delete_response),
@@ -77,7 +77,7 @@ function H.shared_database_delete(shared_database_id: string): ()
 end
 
 return {
-    store = { Screens.connection_shared, Screens.databases },
+    store = { Screens.connection_shared, Screens.databases, Screens.selection_service },
     state = { edit_session = 0 },
     commands = {
         copy_ctx = function(_vm, arg: any)

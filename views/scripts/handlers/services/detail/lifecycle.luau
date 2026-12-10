@@ -14,7 +14,7 @@ local M = require("hub")
 local function deploy_single(requested_service_id: string?): ()
     local service_id = (requested_service_id and requested_service_id ~= "")
             and requested_service_id
-        or ctx.selected_service
+        or Screens.selection_service.selected_service
     local api = State.api
     if not api or not service_id or service_id == "" then
         return
@@ -64,7 +64,7 @@ local function deploy_single(requested_service_id: string?): ()
             kind = "error",
         }
     end
-    if ctx.selected_service == service_id then
+    if Screens.selection_service.selected_service == service_id then
         M.fetch_service_detail(service_id)
     end
 end
@@ -121,7 +121,7 @@ end
 function M.start_deploy(requested_service_id: string?): ()
     local service_id = (requested_service_id and requested_service_id ~= "")
             and requested_service_id
-        or ctx.selected_service
+        or Screens.selection_service.selected_service
     local api = State.api
     if not api or not service_id or service_id == "" then
         return
@@ -154,7 +154,7 @@ function M.start_deploy(requested_service_id: string?): ()
                 skip_running = false,
             },
         }
-        if ctx.selected_service == service_id then
+        if Screens.selection_service.selected_service == service_id then
             M.fetch_service_detail(service_id)
         end
     elseif choice == "so" then

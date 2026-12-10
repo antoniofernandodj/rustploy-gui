@@ -9,14 +9,15 @@
 -- "Reordenar" grava a ordem no daemon (ProjectServicesReorder →
 -- `service_order` do project.yml); "Cancelar" só fecha.
 
+local Screens = require("infra/screen_stores")
 local Api = require("infra/net/api")
 
 local function client(): Api.Client?
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, ctx.api_token)
+    return Api.new(url, Screens.credential.api_token)
 end
 
 -- Ordem em edição: lista de {id, name}.

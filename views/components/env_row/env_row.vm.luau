@@ -77,8 +77,8 @@ function H.row_apply(
     local api = State.api
     local is_service = scope == "service"
     local project_id = is_service and (Screens.service.service_project_id or "")
-        or (ctx.selected_project_id or "")
-    local service_id = is_service and (ctx.selected_service or "") or nil
+        or (Screens.selection_project.selected_project_id or "")
+    local service_id = is_service and (Screens.selection_service.selected_service or "") or nil
     if not api or project_id == "" or (is_service and service_id == "") then
         return false
     end

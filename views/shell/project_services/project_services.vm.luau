@@ -19,7 +19,7 @@ local State = require("../../scripts/infra/state")
 -- project.yml). Ao gravar, a janela emite broadcast("services_reordered") —
 -- ver on_broadcast.
 function H.open_services_reorder_window(): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local items = json.array {}
     for _, last_pair in ipairs(State.last_pairs) do
         if last_pair.svc.spec.project_id == project_id then
@@ -42,8 +42,10 @@ function H.open_services_reorder_window(): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
+            api_url = Screens.api.api_url or "",
+            ["store.api.api_url"] = Screens.api.api_url or "",
+            api_token = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token or "",
             reorder_project_id = project_id,
             reorder_items = json.encode(items),
         },
@@ -55,7 +57,7 @@ local Mod = require("../../scripts/handlers/services/services")
 -- Botão "Deploy" do projeto: mostra a ordem de tudo e pede aceitar/rejeitar.
 function H.project_deploy(): ()
     local api = State.api
-    local project_id = ctx.selected_project_id
+    local project_id = Screens.selection_project.selected_project_id
     if not api or not project_id or project_id == "" then
         return
     end
@@ -115,7 +117,7 @@ local WizardMod = require("../../scripts/handlers/services/wizard")
 -- de serviço abre o wizard direto no passo Importar
 -- (`open_new_service_window:import`).
 function H.open_new_service_window(start: string?): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     if project_id ~= "" then
         WizardMod.open_wizard(project_id, start or "", false)
     end
@@ -135,7 +137,7 @@ function H.project_tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.job_env_panel_shared, Screens.project_jobs_shared, Screens.project_secrets_shared, Screens.project_services },
+    store = { Screens.job_env_panel_shared, Screens.project_jobs_shared, Screens.project_secrets_shared, Screens.project_services, Screens.selection_project },
     state = {},
     commands = {
         nav_projects = function(_vm)

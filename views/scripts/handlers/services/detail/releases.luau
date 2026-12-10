@@ -80,7 +80,7 @@ function M.release_rollback(release_id: string): ()
     else
         toast { message = tostring(release_rollback_response), kind = "error" }
     end
-    M.fetch_service_detail(ctx.selected_service)
+    M.fetch_service_detail(Screens.selection_service.selected_service)
 end
 
 return M

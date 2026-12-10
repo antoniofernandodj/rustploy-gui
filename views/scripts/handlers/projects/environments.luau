@@ -22,7 +22,7 @@ function M.open_project_record(): any
         return nil
     end
     for _, project in ipairs(snap.projects or {}) do
-        if project.id == ctx.selected_project_id then
+        if project.id == Screens.selection_project.selected_project_id then
             return project
         end
     end

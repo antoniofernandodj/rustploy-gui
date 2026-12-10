@@ -30,7 +30,7 @@ function H.update_shared_database(form: any): ()
     if update_ok then
         toast { message = i18n.tr("Database atualizado"), kind = "success" }
         Mod.shared_database_edit_reset()
-        Mod.fetch_service_detail(ctx.selected_service)
+        Mod.fetch_service_detail(Screens.selection_service.selected_service)
     else
         toast { message = tostring(update_response), kind = "error" }
     end

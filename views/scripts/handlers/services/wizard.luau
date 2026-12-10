@@ -48,9 +48,12 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = ctx.api_url or "",
-            api_token = ctx.api_token or "",
+            api_url = Screens.api.api_url or "",
+            ["store.api.api_url"] = Screens.api.api_url or "",
+            api_token = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token or "",
             selected_project_id = project_id,
+            ["store.selection_project.selected_project_id"] = project_id,
             project_name = ctx.project_name or "",
             new_service_start = start,
             infra_mode = infra,
@@ -64,7 +67,7 @@ end
 
 --- Cria o serviço com o que o formulário do passo atual tem.
 function M.create(form: { [string]: any }): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     local infra = Helpers.is_true(ctx.infra_mode)
     if (project_id == "" and not infra) or not api then

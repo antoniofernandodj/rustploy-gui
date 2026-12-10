@@ -34,7 +34,7 @@ end
 local M = {}
 
 function M.add_secret(name: string, value: string): boolean
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
         return false
@@ -68,7 +68,7 @@ function M.project_move(
     service_id: string?,
     done_message: string
 ): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or name == "" or not api then
         return

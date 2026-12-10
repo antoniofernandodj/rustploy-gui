@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 
@@ -25,7 +26,7 @@ function H.service_title_change(value: string): ()
     if Common.title_timers.save then
         Common.title_timers.save:cancel()
     end
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     Common.title_timers.save = after(TITLE_SAVE_DELAY_MS, function(): ()
         Common.title_timers.save = nil
         local name = Helpers.trim(typed_title)
@@ -33,7 +34,7 @@ function H.service_title_change(value: string): ()
         -- nada a gravar (vazio nunca é gravado; o campo volta ao nome real
         -- no próximo fetch).
         if
-            ctx.selected_service ~= service_id
+            Screens.selection_service.selected_service ~= service_id
             or name == ""
             or name == ctx.service_name
         then

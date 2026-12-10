@@ -41,7 +41,7 @@ end
 local function service_description_write(): ()
     description_save_timer = nil
     local api = State.api
-    local service_id = ctx.selected_service
+    local service_id = Screens.selection_service.selected_service
     if not api or not service_id or service_id == "" then
         return
     end

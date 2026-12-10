@@ -17,7 +17,7 @@ local State = require("../../scripts/infra/state")
 local Stream = require("../../scripts/handlers/shell/stream")
 
 function H.secret_delete(name: string): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     if project_id == "" or name == "" then
         return
     end
@@ -80,7 +80,7 @@ function H.project_secret_to_service(name: string): ()
 end
 
 function H.secret_reveal(name: string): ()
-    local project_id = ctx.selected_project_id or ""
+    local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or name == "" or not api then
         return
@@ -121,7 +121,7 @@ function H.secret_hide(name: string): ()
 end
 
 return {
-    store = { Screens.add_env_form_shared, Screens.job_env_panel_shared, Screens.project_env_shared, Screens.project_secrets_shared },
+    store = { Screens.add_env_form_shared, Screens.job_env_panel_shared, Screens.project_env_shared, Screens.project_secrets_shared, Screens.selection_project },
     state = {},
     commands = {
         secret_copy = function(_vm, arg: any)

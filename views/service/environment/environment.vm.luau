@@ -69,7 +69,7 @@ function H.reorder_env(
 end
 
 function H.service_secret_delete(name: string): ()
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
@@ -121,7 +121,7 @@ function H.env_to_secret(key: string): ()
     if not confirmed then
         return
     end
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or key == "" or not api then
@@ -150,7 +150,7 @@ end
 -- auditoria: quem, qual, quando; nunca o valor) e o mostra na linha. Só em
 -- memória; 🙈 ou trocar de tela esconde.
 function H.service_secret_reveal(name: string): ()
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
@@ -191,7 +191,7 @@ function H.service_secret_reveal(name: string): ()
 end
 
 function H.service_secret_hide(name: string): ()
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     State.revealed_secrets[service_id .. ":" .. name] = nil
     Mod.fetch_service_detail(service_id)
 end
@@ -199,7 +199,7 @@ end
 -- Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é
 -- o aviso de sucesso.
 function H.service_move(op: string, name: string, done_message: string): ()
-    local service_id = ctx.selected_service or ""
+    local service_id = Screens.selection_service.selected_service or ""
     local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
@@ -358,7 +358,7 @@ local function spec_of(vm: any): any
 end
 
 return {
-    store = { Screens.environment, Screens.job_env_panel_shared },
+    store = { Screens.environment, Screens.job_env_panel_shared, Screens.selection_service },
     state = {},
     computed = {
         env_count = function(vm)

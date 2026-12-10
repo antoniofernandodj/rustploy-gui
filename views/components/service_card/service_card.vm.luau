@@ -111,7 +111,7 @@ function H.stop_delete_service(service_id: string): ()
             and i18n.tr("serviço parado e removido")
         or (i18n.tr("erro ao remover: ") .. service_delete_response)
     if service_delete_ok then
-        History.drop("selected_service", service_id)
+        History.drop("store.selection_service.selected_service", service_id)
         toast {
             message = tostring(i18n.tr("Serviço removido")),
             kind = "success",

@@ -28,9 +28,9 @@ local Api = require("infra/net/api")
 function init(): ()
     -- Reconstrói o cliente da API a partir da conexão semeada (usado pelo
     -- new_service_create, que é uma ação despachada — aí o fetch funciona).
-    local url = ctx.api_url or ""
+    local url = Screens.api.api_url or ""
     if url ~= "" then
-        State.api = Api.new(url, ctx.api_token)
+        State.api = Api.new(url, Screens.credential.api_token)
     end
 
     -- Decodifica os templates semeados para State (usado por

@@ -29,6 +29,7 @@
 -- format/*) e "infra/net/api" (`auth_headers` do SSE e o cliente do "Carregar
 -- anteriores").
 
+local Screens = require("infra/screen_stores")
 local format = require("presentation/format")
 local Api = require("infra/net/api")
 local Helpers = require("support/helpers")
@@ -100,7 +101,7 @@ function log_window_load_older(): ()
     if before == "" or service_id == "" then
         return
     end
-    local client = Api.new(ctx.api_url or "", ctx.api_token)
+    local client = Api.new(Screens.api.api_url or "", Screens.credential.api_token)
     -- Só os containers desta execução (a janela "Logs de execução" não mistura
     -- as anteriores).
     local ids_ok, container_ids =
@@ -195,9 +196,9 @@ function init(): ()
     if with_date() or (ctx.log_window_stream_url or "") == "" then
         return
     end
-    local sse_url = (ctx.api_url or "") .. (ctx.log_window_stream_url or "")
+    local sse_url = (Screens.api.api_url or "") .. (ctx.log_window_stream_url or "")
     sse(sse_url, {
-        headers = Api.auth_headers(ctx.api_token),
+        headers = Api.auth_headers(Screens.credential.api_token),
         on_message = function(data: string): ()
             local json_decode_ok, decoded = pcall(json.decode, data)
             if not json_decode_ok or type(decoded) ~= "table" then
