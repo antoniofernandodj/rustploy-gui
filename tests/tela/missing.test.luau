@@ -238,5 +238,6 @@ end
 --- exportar serviço
 function test_janelas_auxiliares__exportar_servico()
     local path = "views/service_export_window/service_export_window.screen.gv"
-    confere(janela(path, { export_plan = "{}" }), {})
+    -- sem script: o estado é do ViewModel do corpo
+    confere(component(path, { export_plan = "{}", export_service_id = "s" }), {})
 end

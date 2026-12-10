@@ -2,7 +2,7 @@
 // partir do app principal (handlers/projects/projects.luau).
 screen(:title = t("services_reorder_window.reorder_services_rustploy")) {
   resources {
-    script(src = "../scripts/services_reorder_window.luau")
+    link(rel = import, href = reorder_body/reorder_body.component.gv, as = ReorderBody)
   }
 
   column(class = dialog__screen) {
@@ -27,62 +27,6 @@ screen(:title = t("services_reorder_window.reorder_services_rustploy")) {
       )
     }
 
-    column(class = dialog__body) {
-      column(class = form-panel) {
-        text(
-          t("services_reorder_window.drag_to_change_the_order_the"),
-          class = u-muted
-        )
-
-        scrollable(direction = vertical, class = u-fill-all) {
-          column(class = kv-list, height = shrink) {
-            each @reorder_rows as s (on_reorder = services_reorder_drag(), key = id) {
-              if @s.__dragging {
-                row(class = [kv-list__row, kv-list__row--dragging]) {
-                  text(
-                    "⋮",
-                    class = [env__drag-handle, env__drag-handle--dragging],
-                    drag_handle = true,
-                  )
-
-                  text("@s.index.", class = reorder__index)
-                  text("@s.name", class = [kv-list__val, kv-list__val--compact])
-                }
-              } else {
-                row(class = kv-list__row) {
-                  text(
-                    "⋮",
-                    class = env__drag-handle,
-                    drag_handle = true,
-                  )
-
-                  text("@s.index.", class = reorder__index)
-                  text("@s.name", class = [kv-list__val, kv-list__val--compact])
-                }
-              }
-            }
-          }
-        }
-
-        text(
-          "@reorder_error",
-          class = u-error,
-          if = @reorder_error != ""
-        )
-
-        row(class = dialog__actions) {
-          button(
-            t("services_reorder_window.reorder"),
-            class = [btn, btn--primary],
-            on_click = services_reorder_apply()
-          )
-          button(
-            t("services_reorder_window.cancel"),
-            class = [btn, btn--ghost],
-            on_click = cancel()
-          )
-        }
-      }
-    }
+    ReorderBody(items = @reorder_items, project_id = @reorder_project_id)
   }
 }

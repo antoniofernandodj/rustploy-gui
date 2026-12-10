@@ -32,7 +32,7 @@ local PLANO = {
 }
 
 local function exportar(plano)
-    return janela("views/service_export_window/service_export_window.screen.gv", {
+    return component("views/service_export_window/service_export_window.screen.gv", {
         export_plan = json.encode(plano or PLANO),
         export_service_id = "svc-1",
     })
@@ -40,7 +40,7 @@ end
 
 local function linhas(tela)
     local por_chave = {}
-    for _, linha in json.decode(tela:get("export_vars") or "[]") do
+    for _, linha in json.decode(tostring(tela:vm("ExportBody"):get("export_vars")) or "[]") do
         por_chave[linha.key] = linha
     end
     return por_chave
@@ -49,11 +49,11 @@ end
 --- o init resume o plano
 function test_janela_exportar_servico__o_init_resume_o_plano()
     local tela = exportar()
-    assert_eq(tela:get("export_service"), "api")
-    assert_eq(tela:get("export_project"), "loja")
-    assert_eq(tela:get("export_service_vars"), "A, S 🔒")
-    assert_eq(tela:get("export_service_count"), "2")
-    assert_eq(tela:get("export_has_vars"), "true")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_service")), "api")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_project")), "loja")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_service_vars")), "A, S 🔒")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_service_count")), "2")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_has_vars")), "true")
     assert_eq(tela:get("export_error"), "")
 end
 
@@ -64,7 +64,7 @@ function test_janela_exportar_servico__as_variaveis_do_projeto_nascem()
     assert_eq(vars.DB.mark, "☑")
     assert_eq(vars.LOG.mark, "☐")
     assert_eq(vars.TOK.mark, "☑")
-    assert_eq(tela:get("export_picked_count"), "2")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "2")
 end
 
 --- as etiquetas dizem se é secret e se o serviço a cita
@@ -78,24 +78,24 @@ end
 --- alternar uma variável inverte só ela
 function test_janela_exportar_servico__alternar_uma_variavel_inverte_so_ela()
     local tela = exportar()
-    tela:call("export_toggle", "LOG")
+    tela:vm("ExportBody"):call("export_toggle", "LOG")
     assert_eq(linhas(tela).LOG.mark, "☑")
-    assert_eq(tela:get("export_picked_count"), "3")
-    tela:call("export_toggle", "LOG")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "3")
+    tela:vm("ExportBody"):call("export_toggle", "LOG")
     assert_eq(linhas(tela).LOG.mark, "☐")
-    assert_eq(tela:get("export_picked_count"), "2")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "2")
 end
 
 --- todas, nenhuma e sugeridas
 function test_janela_exportar_servico__todas_nenhuma_e_sugeridas()
     local tela = exportar()
-    tela:call("export_all")
-    assert_eq(tela:get("export_picked_count"), "3")
-    tela:call("export_none")
-    assert_eq(tela:get("export_picked_count"), "0")
+    tela:vm("ExportBody"):call("export_all")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "3")
+    tela:vm("ExportBody"):call("export_none")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "0")
     assert_eq(linhas(tela).DB.mark, "☐")
-    tela:call("export_suggested")
-    assert_eq(tela:get("export_picked_count"), "2")
+    tela:vm("ExportBody"):call("export_suggested")
+    assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "2")
     assert_eq(linhas(tela).LOG.mark, "☐")
 end
 
@@ -104,7 +104,7 @@ function test_janela_exportar_servico__o_plano_bloqueado_repassa_o_motivo()
     local plano =
         { service_name = "x", blocked = "serviço compose não exporta" }
     assert_eq(
-        exportar(plano):get("export_blocked"),
+        tostring(exportar(plano):vm("ExportBody"):get("export_blocked")),
         "serviço compose não exporta"
     )
 end
@@ -112,19 +112,19 @@ end
 --- plano vazio ou ilegível não quebra: sem variáveis e lista []
 function test_janela_exportar_servico__plano_vazio_ou_ilegivel_nao_quebra_sem()
     for _, texto in { "{}", "isso não é json" } do
-        local tela = janela(
+        local tela = component(
             "views/service_export_window/service_export_window.screen.gv",
             { export_plan = texto }
         )
-        assert_eq(tela:get("export_service"), "")
+        assert_eq(tostring(tela:vm("ExportBody"):get("export_service")), "")
         assert_eq(
-            tela:get("export_service_vars"),
+            tostring(tela:vm("ExportBody"):get("export_service_vars")),
             "(this service has no variables of its own)"
         )
-        assert_eq(tela:get("export_service_count"), "0")
-        assert_eq(tela:get("export_has_vars"), "false")
-        assert_eq(tela:get("export_vars"), "[]")
-        assert_eq(tela:get("export_picked_count"), "0")
+        assert_eq(tostring(tela:vm("ExportBody"):get("export_service_count")), "0")
+        assert_eq(tostring(tela:vm("ExportBody"):get("export_has_vars")), "false")
+        assert_eq(tostring(tela:vm("ExportBody"):get("export_vars")), "[]")
+        assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "0")
     end
 end
 
@@ -331,7 +331,7 @@ end
 -- ── Reordenar serviços ──────────────────────────────────────────────────────
 
 local function reordenar()
-    return janela("views/services_reorder_window/services_reorder_window.screen.gv", {
+    return component("views/services_reorder_window/services_reorder_window.screen.gv", {
         reorder_project_id = "prj-1",
         reorder_items = json.encode({
             { id = "a", name = "alfa" },
@@ -343,7 +343,7 @@ end
 
 local function ordem(tela)
     local nomes = {}
-    for _, linha in json.decode(tela:get("reorder_rows") or "[]") do
+    for _, linha in json.decode(tostring(tela:vm("ReorderBody"):get("reorder_rows")) or "[]") do
         table.insert(nomes, linha.name)
     end
     return table.concat(nomes, ",")
@@ -353,23 +353,23 @@ end
 function test_janela_reordenar_servicos__o_init_mostra_a_ordem_recebida()
     local tela = reordenar()
     assert_eq(ordem(tela), "alfa,beta,gama")
-    local linhas_json = json.decode(tela:get("reorder_rows"))
+    local linhas_json = json.decode(tostring(tela:vm("ReorderBody"):get("reorder_rows")))
     assert_eq(linhas_json[3].index, "3")
-    assert_eq(tela:get("reorder_error"), "")
+    assert_eq(tela:vm("ReorderBody"):get("reorder_error"), "")
 end
 
 --- arrastar reescreve a ordem das linhas; o que o arraste não cita vai ao fim
 function test_janela_reordenar_servicos__arrastar_reescreve_a_ordem()
     local tela = reordenar()
-    tela:call("services_reorder_drag", json.encode({ "c", "a", "b" }))
+    tela:vm("ReorderBody"):call("services_reorder_drag", json.encode({ "c", "a", "b" }))
     assert_eq(ordem(tela), "gama,alfa,beta")
-    tela:call("services_reorder_drag", json.encode({ "b" }))
+    tela:vm("ReorderBody"):call("services_reorder_drag", json.encode({ "b" }))
     assert_eq(ordem(tela), "beta,gama,alfa")
 end
 
 --- arraste com JSON inválido não mexe na ordem
 function test_janela_reordenar_servicos__json_invalido_nao_mexe_na_ordem()
     local tela = reordenar()
-    tela:call("services_reorder_drag", "não é json")
+    tela:vm("ReorderBody"):call("services_reorder_drag", "não é json")
     assert_eq(ordem(tela), "alfa,beta,gama")
 end

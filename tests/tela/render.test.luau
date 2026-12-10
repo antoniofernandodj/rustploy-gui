@@ -263,7 +263,7 @@ end
 
 --- janela Exportar serviço: renderiza com o plano semeado
 function test_janela_exportar_servico_renderiza()
-    local tela = janela("views/service_export_window/service_export_window.screen.gv", {
+    local tela = component("views/service_export_window/service_export_window.screen.gv", {
         export_service_id = "svc_1",
         export_plan = {
             service_name = "api",
@@ -278,7 +278,6 @@ function test_janela_exportar_servico_renderiza()
             },
         },
     })
-    tela:call("init")
     rende(tela)
     assert_true(#tela:buttons() > 0)
 end

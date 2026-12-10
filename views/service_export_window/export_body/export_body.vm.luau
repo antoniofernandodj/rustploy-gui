@@ -1,0 +1,116 @@
+--!strict
+-- export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do
+-- PROJETO levar (o rustploy não sabe quais o app lê: o container recebe todas); o pacote
+-- é gerado em components/export_actions. `plan` é o JSON do ServiceExportPlan, semeado
+-- pelo app no open_window.
+
+local function decoded(raw: any): any
+    if type(raw) == "table" then
+        return raw
+    end
+    local ok, value = pcall(json.decode, raw or "{}")
+    return (ok and type(value) == "table") and value or {}
+end
+
+local function project_env(vm: any): { any }
+    return decoded(vm.props.plan).project_env or {}
+end
+
+local function service_names(vm: any): { string }
+    local names = {}
+    for _, env_var in ipairs(decoded(vm.props.plan).service_env or {}) do
+        table.insert(names, env_var.key .. (env_var.is_secret and " 🔒" or ""))
+    end
+    return names
+end
+
+local function pick(vm: any, rule: (env_var: any) -> boolean): ()
+    local picked: { [string]: boolean } = {}
+    for _, env_var in ipairs(project_env(vm)) do
+        if rule(env_var) then
+            picked[env_var.key] = true
+        end
+    end
+    vm.picked = picked
+end
+
+local function suggested(env_var: any): boolean
+    return env_var.suggested == true
+end
+
+return {
+    state = { picked = {} },
+    init = function(vm)
+        pick(vm, suggested)
+    end,
+    computed = {
+        export_service = function(vm)
+            return decoded(vm.props.plan).service_name or ""
+        end,
+        export_project = function(vm)
+            return decoded(vm.props.plan).project_name or ""
+        end,
+        export_blocked = function(vm)
+            return decoded(vm.props.plan).blocked or ""
+        end,
+        export_service_vars = function(vm)
+            local names = service_names(vm)
+            return #names > 0 and table.concat(names, ", ")
+                or i18n.tr("(este serviço não tem variáveis próprias)")
+        end,
+        export_service_count = function(vm)
+            return #service_names(vm)
+        end,
+        export_has_vars = function(vm)
+            return #project_env(vm) > 0
+        end,
+        export_picked_count = function(vm)
+            local count = 0
+            for _, env_var in ipairs(project_env(vm)) do
+                if vm.picked[env_var.key] then
+                    count += 1
+                end
+            end
+            return count
+        end,
+        -- ☑/☐ por variável do projeto.
+        export_vars = function(vm)
+            local rows = json.array {}
+            for _, env_var in ipairs(project_env(vm)) do
+                local tags = {}
+                if env_var.is_secret then
+                    table.insert(tags, "secret")
+                end
+                if env_var.suggested then
+                    table.insert(tags, i18n.tr("citada pelo serviço"))
+                end
+                table.insert(rows, {
+                    key = env_var.key,
+                    mark = vm.picked[env_var.key] and "☑" or "☐",
+                    tag = table.concat(tags, " · "),
+                })
+            end
+            return json.encode(rows)
+        end,
+    },
+    commands = {
+        export_toggle = function(vm, key: string)
+            local picked = table.clone(vm.picked)
+            picked[key] = if picked[key] then nil else true
+            vm.picked = picked
+        end,
+        export_suggested = function(vm)
+            pick(vm, suggested)
+        end,
+        export_all = function(vm)
+            pick(vm, function(_): boolean
+                return true
+            end)
+        end,
+        export_none = function(vm)
+            pick(vm, function(_): boolean
+                return false
+            end)
+        end,
+    },
+}

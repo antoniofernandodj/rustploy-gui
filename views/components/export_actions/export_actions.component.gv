@@ -2,6 +2,11 @@
 component {
   viewmodel(src = "export_actions.vm.luau")
 
+  props {
+    prop(name = rows, default = "[]")
+    prop(name = service_id, default = "")
+  }
+
   column(class = [form, form--gap-10]) {
     checkbox(
       ::checked = @include_values,

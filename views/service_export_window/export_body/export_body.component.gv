@@ -1,0 +1,92 @@
+component {
+  viewmodel(src = "export_body.vm.luau")
+
+  props {
+    prop(name = plan, default = "")
+    prop(name = service_id, default = "")
+  }
+
+  resources {
+    link(rel = import, href = "../../components/export_actions/export_actions.component.gv", as = ExportActions)
+  }
+
+  scrollable(class = dialog__body, direction = vertical) {
+    column(class = form-panel) {
+      text(
+        t("service_export_window.export", export_service = export_service),
+        class = u-label-cap
+      )
+
+      text(
+        t("service_export_window.generates_a_file_to_recreate_this"),
+        class = u-muted,
+      )
+
+      if @export_blocked != "" {
+        text("@export_blocked", class = u-error)
+      } else {
+        text(
+          t("service_export_window.service_variables_all_of_them", export_service_count = export_service_count),
+          class = u-label-cap
+        )
+        text(
+          "@export_service_vars",
+          class = u-muted
+        )
+        text(
+          t("service_export_window.project_variables_tick_the_ones", export_project = export_project),
+          class = u-label-cap
+        )
+
+        text(
+          t("service_export_window.the_container_receives_all_of_the"),
+          class = u-muted,
+        )
+
+        if @export_has_vars {
+          row(class = dialog__actions) {
+            button(
+              t("service_export_window.suggested"),
+              class = [btn, btn--ghost],
+              on_click = export_suggested()
+            )
+            button(
+              t("service_export_window.all"),
+              class = [btn, btn--ghost],
+              on_click = export_all()
+            )
+            button(
+              t("service_export_window.none"),
+              class = [btn, btn--ghost],
+              on_click = export_none()
+            )
+            text(
+              t("service_export_window.ticked", export_picked_count = export_picked_count),
+              class = u-muted
+            )
+          }
+
+          column(class = kv-list) {
+            each @export_vars as v {
+              row(class = dialog__actions) {
+                button(
+                  "@v.mark  @v.key",
+                  class = dialog__check,
+                  on_click = export_toggle(@v.key)
+                )
+                text("@v.tag", class = u-muted)
+              }
+            }
+          }
+        } else {
+          text(
+            t("service_export_window.the_project_has_no_variables"),
+            class = u-muted
+          )
+        }
+
+        ExportActions(rows = @export_vars, service_id = @service_id)
+      }
+    }
+  }
+}

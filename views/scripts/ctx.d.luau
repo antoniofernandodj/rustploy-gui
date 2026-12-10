@@ -15,7 +15,6 @@ declare ctx: {
     log_window_past: boolean,
     new_project_inline_description: string,
     new_project_inline_name: string,
-    reorder_error: string,
     screen: string,
     server_mcp_command: string,
     server_mcp_command_codex: string,
@@ -79,4 +78,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 67 chave(s) em 57 vista(s) pelo scanner da árvore.
+-- 66 chave(s) em 56 vista(s) pelo scanner da árvore.

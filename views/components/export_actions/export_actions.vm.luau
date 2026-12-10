@@ -15,17 +15,17 @@ function H.client(): Api.Client?
 end
 
 -- Pede o pacote ao daemon com as escolhas da tela. `(yaml, nome_de_arquivo)`
--- ou `nil` (com ctx.export_error preenchido).
-function H.generate(include_values: boolean): (string?, string?)
+-- ou `nil` (com `export_error` preenchido).
+function H.generate(include_values: boolean, props: any): (string?, string?)
     local api = H.client()
     if not api then
         Screens.export_actions.export_error = i18n.tr("sem conexão — reabra a janela pelo app")
         return nil, nil
     end
 
-    -- As marcadas moram na lista exibida (service_export_window.luau).
+    -- As marcadas vêm na lista exibida (export_body.vm.luau).
     local keys = json.array {}
-    local decoded_ok, rows = Helpers.decode_list(ctx.export_vars)
+    local decoded_ok, rows = Helpers.decode_list(props.rows)
     if decoded_ok and type(rows) == "table" then
         for _, row in ipairs(rows) do
             if row.mark == "☑" then
@@ -38,7 +38,7 @@ function H.generate(include_values: boolean): (string?, string?)
     Screens.export_actions.export_message = i18n.tr("gerando…")
     local service_export_ok, service_export_response = api:rpc_checked {
         ServiceExport = {
-            service_id = ctx.export_service_id,
+            service_id = props.service_id,
             include_values = include_values,
             project_env_keys = keys,
         },
@@ -58,8 +58,8 @@ function H.generate(include_values: boolean): (string?, string?)
         service_export_response.ServiceBundleYaml.filename
 end
 
-function H.save(include_values: boolean): ()
-    local yaml, filename = H.generate(include_values)
+function H.save(include_values: boolean, props: any): ()
+    local yaml, filename = H.generate(include_values, props)
     if not yaml then
         return
     end
@@ -88,10 +88,10 @@ return {
     state = { include_values = true, yaml_preview = "" },
     commands = {
         save = function(vm)
-            H.save(vm.include_values)
+            H.save(vm.include_values, vm.props)
         end,
         show = function(vm)
-            local yaml = H.generate(vm.include_values)
+            local yaml = H.generate(vm.include_values, vm.props)
             if yaml then
                 vm.yaml_preview = yaml
             end
