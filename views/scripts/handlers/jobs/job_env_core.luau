@@ -72,8 +72,6 @@ end
 
 function Core.reset_forms(): ()
     ctx.job_env_text_open = false
-    ctx.job_env_edit_id = ""
-    ctx.job_env_edit_draft = ""
 end
 
 -- Os nomes dos secrets de um escopo (do projeto, ou do serviço com
@@ -141,7 +139,6 @@ function Core.load(): ()
         return
     end
     raw = job
-    ctx.job_env_name = job.name
     EnvRows.publish(
         "job",
         format.env_json_with_comments(job.env_vars, job.env_comments)

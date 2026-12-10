@@ -106,7 +106,6 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     tela:vm("ServiceGeneralTab"):call("select_provider_tab", "github")
     assert_eq(tela:get("project_tab"), "jobs")
     assert_eq(tela:get("deploy_engine_tab"), "historico")
-    assert_eq(tela:get("deploy_tab"), "logs")
     assert_eq(tela:get("provider_tab"), "github")
 end
 

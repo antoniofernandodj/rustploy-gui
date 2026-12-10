@@ -60,7 +60,7 @@ function H.new_service_database(database_kind: string): ()
     end
     for _, database_option in ipairs(database_options) do
         if database_option.id == database_kind then
-            ctx.new_service_database_kind = database_kind
+            State.session.new_service_database_kind = database_kind
             ctx.new_service_database_label = database_option.label
             ctx.new_service_image = database_option.image
             ctx.new_service_database_name = database_option.has_db_name
@@ -98,7 +98,7 @@ function H.new_service_storage(storage_kind: string): ()
     end
     for _, storage_option in ipairs(storage_options) do
         if storage_option.id == storage_kind then
-            ctx.new_service_database_kind = storage_kind
+            State.session.new_service_database_kind = storage_kind
             ctx.new_service_database_label = storage_option.label
             ctx.new_service_image = storage_option.image
             ctx.new_service_database_name = ""
@@ -124,7 +124,7 @@ function H.new_service_broker(broker_kind: string): ()
     end
     for _, broker_option in ipairs(broker_options) do
         if broker_option.id == broker_kind then
-            ctx.new_service_database_kind = broker_kind
+            State.session.new_service_database_kind = broker_kind
             ctx.new_service_database_label = broker_option.label
             ctx.new_service_image = broker_option.image
             ctx.new_service_database_name = ""
@@ -149,9 +149,9 @@ local template_session = 0
 function H.new_service_pick_template(template_id: string): ()
     for _, template in ipairs(State.new_service_templates_all) do
         if template.id == template_id then
-            ctx.new_service_template_id = template_id
+            State.session.new_service_template_id = template_id
             ctx.new_service_template_name = template.name
-            ctx.new_service_name = template.slug or ""
+            State.session.new_service_name = template.slug or ""
             ctx.new_service_template_vars = template.vars or json.array({})
 
             for _, variable in ipairs(template.vars or {}) do

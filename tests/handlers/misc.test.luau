@@ -4,6 +4,14 @@
 -- nem toast, nem mudança de contexto —, porque o botão pode ser clicado no
 -- instante em que a sessão cai.
 
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function fila()
     return viewmodel_test("views/home/deploy_engine/fila/fila.vm.luau", {})
 end
@@ -54,7 +62,7 @@ function test_deploy_queue_detalhe_do_deploy__sem_um_deploy_ativo_com_esse_id()
     local tela = nova()
     local tela = nova({ screen = "shell", view = "deploy_engine", deploy_engine_tab = "executando" })
     tela:vm("EngineExecutandoTab"):call("deploy_engine_open_detail", "svc-9")
-    assert_eq(tela:get("deploy_engine_detail_id"), "")
+    assert_eq(sessao(tela, "deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
 end
 
@@ -64,11 +72,11 @@ function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca()
         screen = "shell",
         view = "deploy_engine",
         deploy_engine_tab = "executando",
-        deploy_engine_detail_id = "svc-9",
         deploy_engine_detail_open = true,
     })
+    tela:eval([[ require("infra/state").session.deploy_engine_detail_id = "svc-9" ]])
     tela:vm("EngineExecutandoTab"):call("deploy_engine_close_detail")
-    assert_eq(tela:get("deploy_engine_detail_id"), "")
+    assert_eq(sessao(tela, "deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
 end
 
@@ -128,8 +136,8 @@ function test_atualizacoes__o_init_semeia_as_chaves_e_a_aba()
     assert_eq(tela:get("update_app_current_version"), "")
     assert_eq(tela:get("update_app_is_available"), "false")
     assert_eq(tela:get("update_app_can_update"), "false")
-    assert_eq(tela:get("update_app_deb_url"), "")
-    assert_eq(tela:get("update_app_install_kind"), "")
+    assert_eq(sessao(tela, "update_app_deb_url"), "")
+    assert_eq(sessao(tela, "update_app_install_kind"), "")
     assert_true(
         string.find(tela:get("update_app_apply_hint"), "password", 1, true)
             ~= nil

@@ -33,8 +33,6 @@ local function rebuild_lists(): ()
     ctx.project_rows =
         format.project_rows(snap.projects, State.last_pairs, term)
     ctx.services = format.services(State.last_pairs, State.metrics_by_id, term)
-    ctx.service_rows =
-        format.service_rows(State.last_pairs, State.metrics_by_id, term)
     if ctx.view == "infra" or ctx.view == "service" then
         Infra.publish()
     end
@@ -82,10 +80,10 @@ local function update_open_project(): ()
         end
     end
     ctx.project_name = found_project.name
-    ctx.project_description = found_project.description or ""
+    State.session.project_description = found_project.description or ""
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects/projects.luau → project_title_change).
-    if ctx.project_edit_pending ~= true then
+    if State.session.project_edit_pending ~= true then
         ctx.edit_project_name = found_project.name
         ctx.edit_project_description = found_project.description or ""
     end
@@ -160,7 +158,6 @@ local function update_open_project(): ()
     end
     local jobs_json, jobs_count =
         format.job_summaries(project_jobs, State.jobs_inflight)
-    ctx.project_jobs = jobs_json
     ctx.project_jobs_grid = format.job_grid(jobs_json, false)
     ctx.project_jobs_count = jobs_count
 end
@@ -179,7 +176,6 @@ local function refresh_jobs_summary_local(): ()
     end
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
-    ctx.jobs_summary = jobs_summary
     ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
     ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
@@ -188,7 +184,7 @@ end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
 
 local function refresh_deploy_engine_detail(active: { any }?): ()
-    local detail_deployment_id = (ctx :: any).deploy_engine_detail_id
+    local detail_deployment_id = State.session.deploy_engine_detail_id
     if detail_deployment_id == nil or detail_deployment_id == "" then
         return
     end
@@ -201,7 +197,7 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
             return
         end
     end
-    ctx.deploy_engine_detail_id = ""
+    State.session.deploy_engine_detail_id = ""
     ctx.deploy_engine_detail_open = false
 end
 M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
@@ -231,8 +227,6 @@ local function apply_status_section(daemon_status: any): ()
     if daemon_status then
         ctx.daemon_version = daemon_status.version or ""
         ctx.daemon_uptime = format.format_uptime(daemon_status.uptime_secs)
-        ctx.services_running = tostring(daemon_status.services_running or 0)
-        ctx.services_total = tostring(daemon_status.services_total or 0)
         ctx.services_label = (
             tostring(daemon_status.services_running or 0)
             .. "/"
@@ -338,13 +332,13 @@ local function apply_snapshot(
     end
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
     -- usuário).
-    if snapshot.state_git ~= nil and ctx.state_git_form_loaded ~= true then
+    if snapshot.state_git ~= nil and State.session.state_git_form_loaded ~= true then
         local status = snapshot.state_git
         ctx.state_git_form_mode = status.mode or "off"
         ctx.state_git_form_remote = status.remote or ""
         ctx.state_git_form_branch = status.branch or "main"
         ctx.state_git_form_provider_id = status.provider_id or ""
-        ctx.state_git_form_loaded = true
+        State.session.state_git_form_loaded = true
     end
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.
     local open_warm = warm_by_id[ctx.service_id]
@@ -362,7 +356,6 @@ local function apply_snapshot(
     apply_engine_section(snapshot.engine)
 
     -- Contagens.
-    ctx.deployments_count = #(snapshot.deployments or {})
     -- Os que só hospedam itens de infra aparecem na seção Infra.
     local listed_projects = 0
     for _, project in ipairs(snapshot.projects or {}) do
@@ -388,7 +381,7 @@ local function apply_snapshot(
         )
                 and registry_status.domain
             or ("127.0.0.1:" .. tostring(registry_status.port))
-        ctx.registry_loopback = "127.0.0.1:" .. tostring(registry_status.port)
+        State.session.registry_loopback = "127.0.0.1:" .. tostring(registry_status.port)
         ctx.registry_status_label = registry_status.enabled
                 and (i18n.tr("ativo em ") .. ctx.registry_host)
             or "desabilitado"
@@ -424,7 +417,6 @@ local function apply_snapshot(
     State.jobs_by_id = jobs_by_id
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
-    ctx.jobs_summary = jobs_summary
     ctx.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
     ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
@@ -817,7 +809,7 @@ function M.open_stream(): ()
 
         on_close = function(): ()
             State.state_conn = nil
-            if not Helpers.is_true(ctx.connected) then
+            if not Helpers.is_true(State.session.connected) then
                 return
             end
 
@@ -828,7 +820,7 @@ function M.open_stream(): ()
                     .. `({reconnect_attempts}/{#RECONNECT_DELAYS_MS})…`
                 after(delay, function(): ()
                     if
-                        Helpers.is_true(ctx.connected)
+                        Helpers.is_true(State.session.connected)
                         and State.api ~= nil
                         and State.state_conn == nil
                     then
@@ -845,7 +837,7 @@ function M.open_stream(): ()
             else
                 ctx.status_line = i18n.tr("conexão encerrada")
             end
-            ctx.connected = false
+            State.session.connected = false
             ctx.screen = "login"
         end,
     })

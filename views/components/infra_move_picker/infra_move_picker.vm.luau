@@ -2,6 +2,7 @@
 -- infra_move_picker.vm.luau — escolher um serviço existente para mover para a Infra: mostra o plano (o que muda, o que
 -- fica, o que bloqueia) antes de confirmar na tela Infra.
 
+local State = require("../../scripts/infra/state")
 return {
     state = { choice = "" },
     reset_on = { "session" },
@@ -18,7 +19,7 @@ return {
                 return
             end
             local plan = response.InfraAdoptPlan
-            ctx.infra_plan_service = vm.choice
+            State.session.infra_plan_service = vm.choice
             ctx.infra_plan_changes = table.concat(plan.changes, "\n")
             ctx.infra_plan_unchanged = table.concat(plan.unchanged, "\n")
             ctx.infra_plan_blockers = table.concat(plan.blockers, "\n")

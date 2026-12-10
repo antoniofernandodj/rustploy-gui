@@ -1,6 +1,7 @@
 --!strict
 -- project_environments.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local State = require("../../scripts/infra/state")
 local H = {}
 
 local Mod = require("../../scripts/handlers/projects/environments")
@@ -11,7 +12,7 @@ function H.environment_open(project_id: string): ()
 end
 
 function H.environment_open_origin(): ()
-    local origin_id = ctx.environment_origin_project_id or ""
+    local origin_id = State.session.environment_origin_project_id or ""
     if origin_id ~= "" then
         Projects.open_project(origin_id)
     end
@@ -32,7 +33,7 @@ end
 function H.open_destroy(project_id: string, name: string): ()
     ctx.environment_destroy_open = true
     ctx.environment_destroy_session = (tonumber(ctx.environment_destroy_session) or 0) + 1
-    ctx.environment_destroy_project_id = project_id
+    State.session.environment_destroy_project_id = project_id
     ctx.environment_destroy_name = name
     ctx.environment_destroy_title = string.format(i18n.tr("Destruir o ambiente %s"), name)
     ctx.environment_destroy_hint = string.format(
@@ -45,9 +46,9 @@ function H.open_destroy(project_id: string, name: string): ()
 end
 
 function H.environment_destroy_here(): ()
-    local project_id = ctx.environment_here_project_id or ""
+    local project_id = State.session.environment_here_project_id or ""
     if project_id ~= "" then
-        H.open_destroy(project_id, ctx.environment_here_name or "")
+        H.open_destroy(project_id, State.session.environment_here_name or "")
     end
 end
 

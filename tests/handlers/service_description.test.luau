@@ -4,6 +4,14 @@
 -- falso injetado com `tela:eval`, e `glacier test` não dispara os `after` — por
 -- isso a gravação é exercitada por `service_description_flush`.
 
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")
@@ -76,7 +84,7 @@ function test_descricao__flush_manda_so_a_descricao()
     assert_eq(#lista, 1)
     assert_eq(lista[1].service_id, "svc_1")
     assert_eq(lista[1].description, "Nova descrição.")
-    assert_eq(tela:get("service_description_original"), "Nova descrição.")
+    assert_eq(sessao(tela, "service_description_original"), "Nova descrição.")
     assert_true(tela:get("service_description_message") ~= "")
 
     tela:eval([[ require("handlers/services/service_description").service_description_flush() ]])

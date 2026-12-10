@@ -1,6 +1,7 @@
 --!strict
 -- executando.vm.luau — deploys em execução: cancelar e abrir/fechar o painel de detalhe de um serviço.
 
+local State = require("../../../scripts/infra/state")
 local function stream(): any
     return require("../../../scripts/handlers/shell/stream")
 end
@@ -35,12 +36,12 @@ return {
         end,
         deploy_engine_open_detail = function(_vm, service_id: any)
             local snap = require("../../../scripts/infra/state").snap
-            ctx.deploy_engine_detail_id = service_id
+            State.session.deploy_engine_detail_id = service_id
             ctx.deploy_engine_detail_open = true
             stream().refresh_deploy_engine_detail(snap and snap.engine and snap.engine.active)
         end,
         deploy_engine_close_detail = function(_vm)
-            ctx.deploy_engine_detail_id = ""
+            State.session.deploy_engine_detail_id = ""
             ctx.deploy_engine_detail_open = false
         end,
     },

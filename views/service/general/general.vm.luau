@@ -337,10 +337,10 @@ return {
     },
     reset_on = { "session" },
     init = function(vm)
-        if (ctx.service_general_seed or "") == "" then
+        if (State.session.service_general_seed or "") == "" then
             return
         end
-        local seed = json.decode(ctx.service_general_seed)
+        local seed = json.decode(State.session.service_general_seed)
         vm.loaded_id = seed.service_id
         vm.compose_text = seed.compose or ""
         vm.git_account = seed.account or ""
@@ -381,7 +381,7 @@ return {
             )
         end,
         revert_compose = function(vm)
-            vm.compose_text = ctx.service_compose_original or ""
+            vm.compose_text = State.session.service_compose_original or ""
         end,
         insert_volume = function(vm)
             local changed =

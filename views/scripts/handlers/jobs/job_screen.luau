@@ -70,8 +70,6 @@ local function show(job_id: string, tab_name: string): ()
         end,
     }
     Core.reset_forms()
-    ctx.job_env_job_id = job_id
-    ctx.job_env_project_id = job.project_id
     ctx.selected_job = job_id
     ctx.selected_service = ""
     ctx.job_tab = tab_name

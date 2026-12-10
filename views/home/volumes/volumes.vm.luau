@@ -37,7 +37,7 @@ end
 
 function H.volumes_adopt(vm: any, volume_name: string): ()
     ctx.volumes_adopt_open = true
-    ctx.volumes_adopt_name = volume_name
+    State.session.volumes_adopt_name = volume_name
     ctx.volumes_adopt_title =
         string.format(i18n.tr("Adotar %s num serviço"), volume_name)
     ctx.volumes_adopt_service_options =

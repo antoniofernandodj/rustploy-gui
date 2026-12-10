@@ -29,7 +29,6 @@ function M.open_service(service_id: string, tab_name: string?): ()
     ctx.view = "service"
     ctx.tab = tab_name or "general"
     ctx.service_error = ""
-    ctx.deployment_selected = ""
     ctx.service_action_message = ""
     ctx.service_action_color = "#8B949E"
     M.data_reset()
@@ -163,7 +162,6 @@ function M.fetch_service_detail(service_id: string): ()
     if Common.title_timers.save == nil then
         ctx.edit_service_name = spec.name
     end
-    ctx.error_edit_service_name = ""
     -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na aba General).
     -- if source_kind == "Compose" then
     -- ctx.service_rename_note = i18n.tr(
@@ -182,7 +180,7 @@ function M.fetch_service_detail(service_id: string): ()
     ctx.service_status_label = status_label
     ctx.service_status_color = status_color
     ctx.service_source_kind = source_kind
-    ctx.service_compose_original = compose_content
+    State.session.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     ctx.service_port = tostring(spec.port)
     M.load_shared_state(spec, service_id)
@@ -252,7 +250,6 @@ function M.fetch_service_detail(service_id: string): ()
     -- daemon devolve WebhookUrl=null e a UI mostra o aviso em vez da URL.
     ctx.service_webhook_supported = not spec.source.Compose
     ctx.service_webhook_url = ""
-    ctx.service_webhook_url_short = ""
     if not spec.source.Compose then
         local get_webhook_url_ok, get_webhook_url_response =
             api:rpc { GetWebhookUrl = { service_id = service_id } }
@@ -265,17 +262,15 @@ function M.fetch_service_detail(service_id: string): ()
         end
     end
     -- Campos editáveis.
-    ctx.service_form_host_port = spec.host_port and tostring(spec.host_port)
-        or ""
     ctx.service_port_suggestions = "[]"
     ctx.service_port_suggestions_count = 0
     -- Semente do formulário da aba General (reset_on do ViewModel).
     local current_image = spec.source.Registry and spec.source.Registry.image
         or ""
     local seed_repo, seed_tag = split_registry_image(current_image)
-    ctx.service_general_seed = json.encode {
+    State.session.service_general_seed = json.encode {
         service_id = service_id,
-        compose = ctx.service_compose_original,
+        compose = State.session.service_compose_original,
         repo_url = source_fields.repo_url,
         branch = source_fields.branch,
         username = source_fields.username,
@@ -329,7 +324,7 @@ function M.fetch_service_detail(service_id: string): ()
     )
     ctx.service_warm_choice_present = warm_choice.present
     ctx.service_warm_after_cleanup = warm_choice.checked
-    ctx.service_warm_choice_editable = warm_choice.editable
+    State.session.service_warm_choice_editable = warm_choice.editable
     ctx.service_warm_choice_locked = warm_choice.locked
     ctx.service_warm_choice_locked_reason = warm_choice.locked_reason
 

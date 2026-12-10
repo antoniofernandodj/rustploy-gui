@@ -4,6 +4,14 @@
 
 
 -- Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function vm_da_aba(tela, aba, alias)
     tela:set("screen", "shell")
     tela:set("view", "settings")
@@ -35,13 +43,13 @@ function test_recovery_key__dismiss_esquece_a_privada()
     local tela = nova({
         recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
-        recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })
+    tela:eval([[ require("infra/state").session.recovery_key_contents = "# x" ]])
     vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call("recovery_key_dismiss")
     tela:answer(true)
     assert_eq(tela:get("recovery_key_generated"), "false")
     assert_eq(tela:get("recovery_key_private"), "")
-    assert_eq(tela:get("recovery_key_contents"), "")
+    assert_eq(sessao(tela, "recovery_key_contents"), "")
 end
 
 --- fechar pede confirmação: recusar mantém a chave privada na tela
@@ -49,8 +57,8 @@ function test_recovery_key__recusar_a_confirmacao_mantem_a_privada()
     local tela = nova({
         recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
-        recovery_key_contents = "# x\nAGE-SECRET-KEY-1ABC",
     })
+    tela:eval([[ require("infra/state").session.recovery_key_contents = "# x" ]])
     vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call("recovery_key_dismiss")
     tela:answer(false)
     assert_eq(tela:get("recovery_key_generated"), "true")

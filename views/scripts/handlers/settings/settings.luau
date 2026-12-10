@@ -85,7 +85,7 @@ function M.warm_targets_publish(): ()
     )
     ctx.service_warm_choice_present = choice.present
     ctx.service_warm_after_cleanup = choice.checked
-    ctx.service_warm_choice_editable = choice.editable
+    State.session.service_warm_choice_editable = choice.editable
     ctx.service_warm_choice_locked = choice.locked
     ctx.service_warm_choice_locked_reason = choice.locked_reason
 end
@@ -220,7 +220,7 @@ function M.update_app_check(): ()
     ctx.update_app_running = ctx.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
     ctx.update_app_can_update = info.can_update and true or false
-    ctx.update_app_install_kind = info.install_kind
+    State.session.update_app_install_kind = info.install_kind
     ctx.update_app_manual_command = info.os == "windows"
             and APP_MANUAL_COMMAND_WINDOWS
         or APP_MANUAL_COMMAND_LINUX
@@ -259,11 +259,11 @@ function M.update_app_check(): ()
         return
     end
     ctx.update_app_latest_version = plan.latest_version
-    ctx.update_app_release_url = plan.html_url
+    State.session.update_app_release_url = plan.html_url
     ctx.update_app_is_available = plan.is_update_available and true or false
-    ctx.update_app_deb_url = plan.deb_url or ""
-    ctx.update_app_deb_name = plan.deb_name or ""
-    ctx.update_app_signature_url = plan.signature_url or ""
+    State.session.update_app_deb_url = plan.deb_url or ""
+    State.session.update_app_deb_name = plan.deb_name or ""
+    State.session.update_app_signature_url = plan.signature_url or ""
     ctx.update_app_message = plan.is_update_available
             and (i18n.tr("Há uma versão nova do app: ") .. plan.latest_version)
         or i18n.tr("O app está na versão mais recente.")
@@ -324,10 +324,10 @@ end
 -- download.
 function M.update_app_apply(): ()
     local native = app_update
-    if not native or ctx.update_app_deb_url == "" then
+    if not native or State.session.update_app_deb_url == "" then
         return
     end
-    local is_zip = ctx.update_app_install_kind == "zip"
+    local is_zip = State.session.update_app_install_kind == "zip"
     local confirmed = confirm {
         title = i18n.tr("Atualizar o app?"),
         message = i18n.tr("O app baixa a versão ")
@@ -348,9 +348,9 @@ function M.update_app_apply(): ()
     ctx.update_app_message = i18n.tr("atualizando…")
     ctx.update_app_percent = 0
     local started, start_error = native.install_start(
-        ctx.update_app_deb_url,
-        ctx.update_app_signature_url,
-        ctx.update_app_deb_name
+        State.session.update_app_deb_url,
+        State.session.update_app_signature_url,
+        State.session.update_app_deb_name
     )
     if not started then
         ctx.update_app_message = i18n.tr("A atualização do app falhou: ")

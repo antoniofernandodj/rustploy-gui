@@ -24,7 +24,7 @@ function M.open_project(project_id: string, tab_name: string?): ()
     ctx.selected_project_id = project_id
     ctx.view = "project_services"
     ctx.project_tab = tab_name or "services"
-    ctx.project_edit_pending = false
+    State.session.project_edit_pending = false
     ctx.project_action_message = ""
     ctx.project_env_text_open = false
     ctx.project_loading = true
@@ -219,10 +219,10 @@ local function project_edit_save(): ()
         or name == ""
         or (
             name == (ctx.project_name or "")
-            and description == (ctx.project_description or "")
+            and description == (State.session.project_description or "")
         )
     then
-        ctx.project_edit_pending = false
+        State.session.project_edit_pending = false
         typed_name, typed_description = nil, nil
         if name == "" then
             Revision.bump()
@@ -236,14 +236,14 @@ local function project_edit_save(): ()
             description = (description ~= "" and description or nil),
         },
     }
-    ctx.project_edit_pending = false
+    State.session.project_edit_pending = false
     typed_name, typed_description = nil, nil
     if project_update_ok then
         ctx.edit_project_name = name
         ctx.edit_project_description = description
         ctx.project_action_message = ""
         ctx.project_name = name
-        ctx.project_description = description
+        State.session.project_description = description
         if project_toast_timer then
             project_toast_timer:cancel()
         end
@@ -262,7 +262,7 @@ local function project_edit_save(): ()
 end
 
 local function project_edit_schedule(): ()
-    ctx.project_edit_pending = true
+    State.session.project_edit_pending = true
     if project_save_timer then
         project_save_timer:cancel()
     end

@@ -7,6 +7,14 @@
 -- `confirm` suspende o handler: `tela:answer(true | false)` o retoma com o
 -- clique do usuário.
 
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")
@@ -109,6 +117,6 @@ function test_project_title__digitar_marca_pendente_sem_gravar_na_hora()
     tela:set("selected_project_id", "prj_1")
     tela:set("project_name", "Antigo")
     tela:call("project_title_change", "Novo nome")
-    assert_eq(tela:get("project_edit_pending"), "true")
+    assert_eq(sessao(tela, "project_edit_pending"), "true")
     assert_eq(enviados(tela), "")
 end

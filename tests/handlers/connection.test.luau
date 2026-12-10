@@ -10,6 +10,14 @@ local AccessKey = require("domain/access_key")
 
 local CHAVE = AccessKey.encode("https://zz-teste.invalid:1", "tok")
 
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function nova(ctx_inicial)
     local semente = { access_key = CHAVE }
     for k, v in ctx_inicial or {} do
@@ -25,7 +33,7 @@ function test_init__a_janela_nasce_no_login_na_visao_de_deployments()
     local tela = nova()
     assert_eq(tela:get("screen"), "login")
     assert_eq(tela:get("view"), "deployments")
-    assert_eq(tela:get("connected"), "false")
+    assert_eq(sessao(tela, "connected"), "false")
     assert_eq(tela:get("status_line"), "ready to connect")
     assert_eq(tela:get("menu"), "true")
 
@@ -54,8 +62,6 @@ function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler()
             "deployments",
             "projects",
             "services",
-            "service_rows",
-            "jobs_summary",
             "running",
             "project_services",
         }
@@ -74,7 +80,6 @@ function test_init__os_contadores_nascem_e_nao_0_0_afirmaria_vazio_antes_do()
             "services_count",
             "jobs_count",
             "runtime_images_count",
-            "services_running",
             "deploy_engine_total_24h",
         }
     do
@@ -149,7 +154,7 @@ function test_connect_so_o_que_falha_antes_da_rede__sem_token_pede_para_colar()
     login:call("submit")
     assert_has(login:get("token_error"), "paste the connection token")
     assert_eq(tela:get("screen"), "login")
-    assert_eq(tela:get("connected"), "false")
+    assert_eq(sessao(tela, "connected"), "false")
 end
 
 --- o token da API no lugar do de conexão é explicado
@@ -180,10 +185,10 @@ function test_disconnect__apaga_o_contexto_da_sessao_e_volta_ao_login()
     tela:set("running", '[{"p":1}]')
     tela:set("projeto_aberto", "loja")
     tela:set("screen", "shell")
-    tela:set("connected", true)
+    tela:eval([[ require("infra/state").session.connected = true ]])
     tela:call("disconnect")
     assert_eq(tela:get("screen"), "login")
-    assert_eq(tela:get("connected"), "false")
+    assert_eq(sessao(tela, "connected"), "false")
     assert_eq(tela:get("status_line"), "disconnected")
     assert_nil(tela:get("api_token"))
     assert_nil(tela:get("api_url"))

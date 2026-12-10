@@ -3,6 +3,14 @@
 -- open_window com `data`). Aqui entra o que cada init semeia e o que cada ação
 -- faz SEM conexão — o caminho de rede (`fetch`) suspende e não é exercitado.
 
+-- campos que a sessão guarda fora do `ctx` (`State.session`)
+local function sessao(tela, campo)
+    tela:eval(
+        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
+    )
+    return tela:get("lido_da_sessao")
+end
+
 local function janela(caminho, ctx_inicial)
     local tela = component(caminho, ctx_inicial)
     tela:call("init")
@@ -291,7 +299,7 @@ end
 function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario()
     local tela = wizard()
     assert_eq(tela:get("new_service_step"), "pick_type")
-    assert_eq(tela:get("new_service_name"), "")
+    assert_eq(sessao(tela, "new_service_name"), "")
     assert_eq(tela:get("new_service_busy"), "false")
 end
 

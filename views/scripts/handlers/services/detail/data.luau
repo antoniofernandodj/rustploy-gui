@@ -16,7 +16,7 @@ function M.data_reset(): ()
     ctx.data_can_export = false
     ctx.data_encrypt = false
     ctx.data_file_name = ""
-    ctx.data_file_path = ""
+    State.session.data_file_path = ""
     ctx.data_preview_text = ""
     ctx.data_result_text = ""
     ctx.data_message = ""

@@ -2,6 +2,7 @@
 -- infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
 -- A lista e a conversa com o daemon estão em domain/infra_store.
 
+local State = require("../../scripts/infra/state")
 local H = {}
 
 local function store(): any
@@ -33,7 +34,7 @@ return {
             if not api then
                 return
             end
-            local ok, response = store().adopt(api, ctx.infra_plan_service)
+            local ok, response = store().adopt(api, State.session.infra_plan_service)
             if not ok then
                 toast { message = tostring(response), kind = "error" }
                 return

@@ -59,7 +59,6 @@ function M.load_migration_state(
     end
     for _, key in ipairs({
         "migration_status",
-        "migration_id",
         "migration_message",
     }) do
         if ctx[key] == nil then
@@ -104,7 +103,7 @@ function M.load_migration_state(
                 end
                 ctx.migration_steps = json.array(steps)
                 ctx.migration_status = migration.status
-                ctx.migration_id = migration.id
+                State.session.migration_id = migration.id
                 ctx.migration_has = true
                 ctx.migration_can_finish = migration.status == "Completed"
                         and true

@@ -1,6 +1,7 @@
 --!strict
 -- recoverykey.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local State = require("../../../scripts/infra/state")
 local Mod = require("../../../scripts/handlers/settings/recovery_key")
 
 local H = {}
@@ -37,7 +38,7 @@ function H.recovery_key_dismiss(): ()
     end
     ctx.recovery_key_generated = false
     ctx.recovery_key_private = ""
-    ctx.recovery_key_contents = ""
+    State.session.recovery_key_contents = ""
     ctx.recovery_key_saved_message = ""
     ctx.recovery_key_warning = ""
     Mod.refresh_flags()

@@ -22,7 +22,7 @@ function H.adopt(service_id: string, typed_target: string): ()
         ServiceVolumeAttach = {
             service_id = service_id,
             volume = {
-                host_path = ctx.volumes_adopt_name,
+                host_path = State.session.volumes_adopt_name,
                 container_path = target,
                 read_only = false,
             },
@@ -32,7 +32,7 @@ function H.adopt(service_id: string, typed_target: string): ()
         toast {
             message = string.format(
                 i18n.tr("%s montado em %s: vale no próximo deploy"),
-                ctx.volumes_adopt_name,
+                State.session.volumes_adopt_name,
                 target
             ),
             kind = "success",

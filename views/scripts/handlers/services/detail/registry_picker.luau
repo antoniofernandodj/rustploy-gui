@@ -19,7 +19,7 @@ function M.registry_image(repo: string, tag: string): string
     if trimmed_repo == "" or trimmed_tag == "" then
         return ""
     end
-    local host = ctx.registry_loopback or "127.0.0.1:5100"
+    local host = State.session.registry_loopback or "127.0.0.1:5100"
     return host .. "/" .. trimmed_repo .. ":" .. trimmed_tag
 end
 

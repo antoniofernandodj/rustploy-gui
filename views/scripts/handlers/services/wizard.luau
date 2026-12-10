@@ -76,13 +76,13 @@ function M.create(form: { [string]: any }): ()
     elseif step == "compose_form" then
         kind, selected_template_id = "compose", ""
     elseif step == "db_form" then
-        selected_template_id = ctx.new_service_database_kind or ""
+        selected_template_id = State.session.new_service_database_kind or ""
         kind = new_service_is_broker(selected_template_id) and "broker"
             or new_service_is_storage(selected_template_id) and "storage"
             or "database"
     elseif step == "template_form" then
         kind, selected_template_id =
-            "template", ctx.new_service_template_id or ""
+            "template", State.session.new_service_template_id or ""
     else
         ctx.new_service_message = i18n.tr("passo inválido")
         return

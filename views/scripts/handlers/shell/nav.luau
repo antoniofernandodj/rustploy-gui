@@ -41,7 +41,6 @@ function nav(view: string?): ()
 end
 
 function M.deploy_tab(tab_name: string): ()
-    ctx.deploy_tab = tab_name
 end
 
 -- Abas do service detail e do healthcheck kind.

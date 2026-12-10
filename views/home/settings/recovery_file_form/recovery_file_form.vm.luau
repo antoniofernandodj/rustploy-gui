@@ -82,8 +82,8 @@ function H.generate(form: any): ()
     ctx.recovery_key_generated = true
     Mod.refresh_flags()
     ctx.recovery_key_private = generated.private_key
-    ctx.recovery_key_filename = generated.suggested_filename
-    ctx.recovery_key_contents = generated.file_base64 or ""
+    State.session.recovery_key_filename = generated.suggested_filename
+    State.session.recovery_key_contents = generated.file_base64 or ""
     ctx.recovery_key_warning = generated.warning or ""
     -- o aviso de "sem chave" das abas Backups e Sincronização some sem esperar
     -- a releitura

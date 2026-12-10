@@ -1,11 +1,12 @@
 --!strict
+local State = require("../../scripts/infra/state")
 local Wizard = require("../../scripts/handlers/services/wizard")
 
 return {
     state = { template_title = "" },
     reset_on = { "session" },
     init = function(vm)
-        vm.template_title = ctx.new_service_name or ""
+        vm.template_title = State.session.new_service_name or ""
     end,
     commands = {
         submit = function(vm)

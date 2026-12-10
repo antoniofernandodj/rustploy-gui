@@ -2,6 +2,7 @@
 -- route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e
 -- senha. O estado das linhas de caminho e a conversa com o daemon estão em domain/routes_store.
 
+local State = require("../../scripts/infra/state")
 local function store(): any
     return require("../../scripts/domain/routes_store")
 end
@@ -21,10 +22,10 @@ return {
     },
     reset_on = { "session" },
     init = function(vm)
-        if (ctx.route_editor_seed or "") == "" then
+        if (State.session.route_editor_seed or "") == "" then
             return
         end
-        local seed = json.decode(ctx.route_editor_seed)
+        local seed = json.decode(State.session.route_editor_seed)
         vm.route_id = seed.route_id
         vm.owner_project = seed.owner_project
         vm.domain_name = seed.domain_name

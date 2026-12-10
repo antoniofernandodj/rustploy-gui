@@ -89,10 +89,10 @@ function M.load(): ()
         end
         environment_comparison = compare_response.EnvironmentComparison
         environment_pairs = environment_comparison.services or {}
-        ctx.environment_origin_project_id =
+        State.session.environment_origin_project_id =
             environment_comparison.origin_project_id
-        ctx.environment_here_project_id = project.id
-        ctx.environment_here_name = project.environment.name
+        State.session.environment_here_project_id = project.id
+        State.session.environment_here_name = project.environment.name
         ctx.environment_compare_title = string.format(
             i18n.tr("Ambiente %s, comparado com %s"),
             project.environment.name,

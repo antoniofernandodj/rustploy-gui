@@ -27,14 +27,14 @@ local description_toast_timer: any = nil
 -- texto se for outro serviço ou se não há gravação pendente.
 function M.load(service_id: string, description: string?): ()
     local text = description or ""
-    local same_service = ctx.service_description_service_id == service_id
-    ctx.service_description_original = text
+    local same_service = State.session.service_description_service_id == service_id
+    State.session.service_description_original = text
     if not same_service or description_save_timer == nil then
         ctx.service_description = text
         typed = text
         ctx.service_description_message = ""
     end
-    ctx.service_description_service_id = service_id
+    State.session.service_description_service_id = service_id
 end
 
 local function service_description_write(): ()
@@ -49,8 +49,8 @@ local function service_description_write(): ()
     -- Esvaziar grava direto (sem diálogo): o campo é editável como texto comum,
     -- e o aviso do que se perde está no tooltip e na documentação.
     if
-        service_id ~= ctx.service_description_service_id
-        or text == Helpers.trim(ctx.service_description_original or "")
+        service_id ~= State.session.service_description_service_id
+        or text == Helpers.trim(State.session.service_description_original or "")
     then
         return
     end
@@ -64,7 +64,7 @@ local function service_description_write(): ()
         local saved = response.Service.spec.description or ""
         ctx.service_description = saved
         typed = saved
-        ctx.service_description_original = saved
+        State.session.service_description_original = saved
         ctx.service_description_message = i18n.tr("salvo")
         if description_toast_timer then
             description_toast_timer:cancel()

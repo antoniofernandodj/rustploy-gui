@@ -32,6 +32,78 @@ export type DeployTrack = {
     name: string,
 }
 
+-- O que a sessão lembra entre um passo e outro e nenhuma tela lê (por isso não
+-- é `ctx`). `disconnect` recria o registro, como faz com o `ctx`.
+export type Session = {
+    connected: boolean,
+    server_access_key: string,
+    service_description_original: string,
+    service_description_service_id: string,
+    state_git_form_loaded: boolean,
+    update_app_deb_name: string,
+    update_app_deb_url: string,
+    update_app_install_kind: string,
+    update_app_release_url: string,
+    update_app_signature_url: string,
+    data_file_path: string,
+    deploy_engine_detail_id: string,
+    environment_destroy_project_id: string,
+    environment_here_name: string,
+    environment_here_project_id: string,
+    environment_origin_project_id: string,
+    infra_plan_service: string,
+    migration_id: string,
+    new_service_database_kind: string,
+    new_service_name: string,
+    new_service_template_id: string,
+    project_description: string,
+    project_edit_pending: boolean,
+    recovery_key_contents: string,
+    recovery_key_filename: string,
+    registry_loopback: string?,
+    route_editor_seed: string,
+    service_compose_original: string,
+    service_general_seed: string,
+    service_warm_choice_editable: boolean,
+    volumes_adopt_name: string,
+}
+
+local function new_session(): Session
+    return {
+        connected = false,
+        server_access_key = "",
+        service_description_original = "",
+        service_description_service_id = "",
+        state_git_form_loaded = false,
+        update_app_deb_name = "",
+        update_app_deb_url = "",
+        update_app_install_kind = "",
+        update_app_release_url = "",
+        update_app_signature_url = "",
+        data_file_path = "",
+        deploy_engine_detail_id = "",
+        environment_destroy_project_id = "",
+        environment_here_name = "",
+        environment_here_project_id = "",
+        environment_origin_project_id = "",
+        infra_plan_service = "",
+        migration_id = "",
+        new_service_database_kind = "",
+        new_service_name = "",
+        new_service_template_id = "",
+        project_description = "",
+        project_edit_pending = false,
+        recovery_key_contents = "",
+        recovery_key_filename = "",
+        registry_loopback = nil,
+        route_editor_seed = "",
+        service_compose_original = "",
+        service_general_seed = "",
+        service_warm_choice_editable = false,
+        volumes_adopt_name = "",
+    }
+end
+
 export type State = {
     -- E-mail ACME e domínio do registry como o daemon os tem (nil = não lidos).
     saved_daemon_settings: { email: string, registry_domain: string }?,
@@ -95,9 +167,13 @@ export type State = {
     -- tempo de ler a mensagem da aba (ver handlers/shell/stream.luau::on_close).
     -- Vazio = nada.
     restart_notice: string,
+    session: Session,
+    new_session: () -> Session,
 }
 
 local shared_state: State = {
+    session = new_session(),
+    new_session = new_session,
     api = nil,
     state_conn = nil,
     snap = nil,

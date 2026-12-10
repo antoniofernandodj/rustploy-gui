@@ -29,7 +29,6 @@ function init(): ()
     if not ctx.view or ctx.view == "" then
         ctx.view = "deployments"
     end
-    ctx.connected = ctx.connected or false
     ctx.status_line = ctx.status_line or i18n.tr("pronto para conectar")
     ctx.error = ctx.error or ""
     ctx.service_is_infra = ctx.service_is_infra or false
@@ -98,8 +97,6 @@ function init(): ()
     end
     ctx.service_warm_choice_present = ctx.service_warm_choice_present or false
     ctx.service_warm_after_cleanup = ctx.service_warm_after_cleanup or false
-    ctx.service_warm_choice_editable = ctx.service_warm_choice_editable
-        or false
     ctx.service_warm_choice_locked_reason = ctx.service_warm_choice_locked_reason
         or ""
     if ctx.service_warm_choice_locked == nil then
@@ -111,7 +108,6 @@ function init(): ()
     ctx.state_git_form_remote = ctx.state_git_form_remote or ""
     ctx.state_git_form_branch = ctx.state_git_form_branch or "main"
     ctx.state_git_form_provider_id = ctx.state_git_form_provider_id or ""
-    ctx.state_git_form_loaded = ctx.state_git_form_loaded or false
     ctx.state_git_message = ctx.state_git_message or ""
     ctx.service_pending_deploy_visible = ctx.service_pending_deploy_visible
         or false
@@ -138,12 +134,7 @@ function init(): ()
     ctx.update_app_running = ctx.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
     ctx.update_app_can_update = ctx.update_app_can_update or false
-    ctx.update_app_release_url = ctx.update_app_release_url or ""
     ctx.update_app_message = ctx.update_app_message or ""
-    ctx.update_app_deb_url = ctx.update_app_deb_url or ""
-    ctx.update_app_deb_name = ctx.update_app_deb_name or ""
-    ctx.update_app_signature_url = ctx.update_app_signature_url or ""
-    ctx.update_app_install_kind = ctx.update_app_install_kind or ""
     ctx.update_app_manual_command = ctx.update_app_manual_command
         or (
             "curl -fsSL https://raw.githubusercontent.com/"
@@ -174,12 +165,9 @@ function init(): ()
         "projects",
         "project_rows",
         "services",
-        "service_rows",
         "ingress",
         "host_ports",
-        "jobs_summary",
         "jobs_grid",
-        "project_jobs",
         "project_jobs_grid",
         "monitoring",
         "running",
@@ -202,7 +190,6 @@ function init(): ()
     -- casam, então o estado vazio só pinta quando o dado realmente chegou e é
     -- zero.
     for _, key in ipairs {
-        "deployments_count",
         "projects_count",
         "services_count",
         "ingress_count",
@@ -219,8 +206,6 @@ function init(): ()
         "deploy_engine_success_24h",
         "deploy_engine_failed_24h",
         "deploy_engine_total_24h",
-        "services_running",
-        "services_total",
         "custom_routes_count",
         "volumes_count",
     } do
@@ -267,7 +252,7 @@ local function load_settings(): ()
     -- Montado aqui (já temos url + token da sessão) em vez de pedida ao
     -- daemon: assim ele é o que FUNCIONOU desta máquina, não o do
     -- `public_base_url`.
-    ctx.server_access_key = if api.token
+    State.session.server_access_key = if api.token
         then AccessKey.encode(api.base_url, api.token)
         else ""
     -- O comando que liga o Claude Code ao MCP deste servidor, pronto para
@@ -302,8 +287,8 @@ local function load_settings(): ()
         .. api.base_url
         .. "/mcp"
     ctx.server_access_key_short = if api.token
-        then string.sub(ctx.server_access_key, 1, 12) .. "…" .. string.sub(
-            ctx.server_access_key,
+        then string.sub(State.session.server_access_key, 1, 12) .. "…" .. string.sub(
+            State.session.server_access_key,
             -6
         )
         else i18n.tr("— (daemon sem token)")
@@ -376,7 +361,7 @@ local function connect(access_key: string): string?
                 .. decoded_key.address
             )
         ctx.status_line = i18n.tr("falha na conexão")
-        ctx.connected = false
+        State.session.connected = false
         return nil
     end
     local token = decoded_key.token
@@ -393,7 +378,7 @@ local function connect(access_key: string): string?
         State.api = nil
         ctx.error = daemon_status_response
         ctx.status_line = i18n.tr("falha na conexão")
-        ctx.connected = false
+        State.session.connected = false
         return nil
     end
 
@@ -402,7 +387,7 @@ local function connect(access_key: string): string?
     SavedServers.remember(base, token)
 
     History.clear()
-    ctx.connected = true
+    State.session.connected = true
     ctx.status_line = i18n.tr("conectado")
     ctx.screen = "shell"
     if not ctx.view or ctx.view == "" then
@@ -448,6 +433,7 @@ function disconnect(): ()
     State.new_service_templates_all = {}
     State.search_term = ""
     State.restart_notice = ""
+    State.session = State.new_session()
     State.deploy_track =
         { service_id = "", deployment_id = "", running = false, name = "" }
 
@@ -463,7 +449,7 @@ function disconnect(): ()
     end
 
     init()
-    ctx.connected = false
+    State.session.connected = false
     ctx.screen = "login"
     ctx.status_line = i18n.tr("desconectado")
 end

@@ -24,10 +24,10 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         }
         return
     end
-    local destroyed_here = ctx.environment_destroy_project_id == ctx.selected_project_id
+    local destroyed_here = State.session.environment_destroy_project_id == ctx.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
-            project_id = ctx.environment_destroy_project_id,
+            project_id = State.session.environment_destroy_project_id,
             confirm_name = typed,
             delete_volumes = delete_volumes,
         },
@@ -43,7 +43,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
     }
     Stream.refresh_now()
     if destroyed_here then
-        local origin_id = ctx.environment_origin_project_id or ""
+        local origin_id = State.session.environment_origin_project_id or ""
         if origin_id ~= "" then
             Projects.open_project(origin_id)
             return

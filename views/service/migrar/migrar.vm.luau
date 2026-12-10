@@ -26,7 +26,7 @@ function H.migration_rollback(): ()
     local migration_rollback_ok, migration_rollback_response =
         State.api:rpc_checked {
             MigrationRollback = {
-                id = ctx.migration_id,
+                id = State.session.migration_id,
             },
         }
     if not migration_rollback_ok then
@@ -54,7 +54,7 @@ function H.migration_discard(): ()
     local migration_discard_ok, migration_discard_response =
         State.api:rpc_checked {
             MigrationDiscard = {
-                id = ctx.migration_id,
+                id = State.session.migration_id,
             },
         }
     if not migration_discard_ok then

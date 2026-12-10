@@ -30,8 +30,6 @@ function M.set_defaults(): ()
     ctx.recovery_key_public = ctx.recovery_key_public or ""
     ctx.recovery_key_generated = ctx.recovery_key_generated or false
     ctx.recovery_key_private = ctx.recovery_key_private or ""
-    ctx.recovery_key_filename = ctx.recovery_key_filename or ""
-    ctx.recovery_key_contents = ctx.recovery_key_contents or ""
     ctx.recovery_key_saved_message = ctx.recovery_key_saved_message or ""
     ctx.recovery_key_warning = ctx.recovery_key_warning or ""
 end
@@ -75,14 +73,14 @@ end
 
 function M.save_file_now(): ()
     -- o daemon manda o arquivo binário em base64 (é JSON); grava os bytes
-    local bytes, decode_error = base64.decode(ctx.recovery_key_contents)
+    local bytes, decode_error = base64.decode(State.session.recovery_key_contents)
     if bytes == nil then
         ctx.recovery_key_saved_message = tostring(decode_error)
         toast { message = ctx.recovery_key_saved_message, kind = "error" }
         return
     end
     local saved, where = Download.save(
-        ctx.recovery_key_filename,
+        State.session.recovery_key_filename,
         bytes,
         i18n.tr("Salvar o arquivo de recuperação")
     )

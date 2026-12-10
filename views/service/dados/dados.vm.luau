@@ -108,7 +108,7 @@ function H.data_pick_file(): ()
     if not path then
         return
     end
-    ctx.data_file_path = path
+    State.session.data_file_path = path
     ctx.data_file_name = path:match("([^/\\]+)$") or path
     ctx.data_preview_text = ""
     ctx.data_result_text = ""
@@ -120,7 +120,7 @@ end
 function H.data_preview(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
-    local path = ctx.data_file_path or ""
+    local path = State.session.data_file_path or ""
     if not api or service_id == "" then
         return
     end
@@ -143,7 +143,7 @@ end
 function H.data_confirm(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
-    local path = ctx.data_file_path or ""
+    local path = State.session.data_file_path or ""
     if not api or service_id == "" or path == "" then
         return
     end

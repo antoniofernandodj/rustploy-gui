@@ -1,12 +1,13 @@
 --!strict
 
+local State = require("../../scripts/infra/state")
 local Mod = require("../../scripts/handlers/settings/settings")
 
 local H = {}
 
 -- Toggle da aba Advanced do serviço: grava na hora (não é campo do spec).
 function H.set_service_warm(value: boolean): ()
-    if ctx.service_warm_choice_editable ~= true then
+    if State.session.service_warm_choice_editable ~= true then
         Mod.warm_targets_publish()
         return
     end
