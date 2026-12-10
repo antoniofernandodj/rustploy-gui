@@ -2,11 +2,13 @@
 -- route_rule.vm.luau — uma linha de caminho do editor de rotas (caminho → serviço:porta). O rascunho de cada linha
 -- mora no Model (domain/routes_store); aqui só o estado dos campos.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local function store(): any
     return require("../../scripts/domain/routes_store")
 end
 
 return {
+    store = Screens.route_rule,
     state = {
         row_number = "",
         rule_path = "",

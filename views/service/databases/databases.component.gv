@@ -64,7 +64,7 @@ component {
         button(
           t("common.copy"),
           class = [btn, btn--ghost, btn--xs],
-          on_click = copy_ctx("shared_database_url")
+          on_click = copy_ctx("store.databases.shared_database_url")
         )
       }
 

@@ -43,7 +43,7 @@ return {
         pick_project = function(vm, project_id: string)
             vm.owner_project = project_id
             local snap = require("../../scripts/infra/state").snap
-            ctx.route_service_options = json.array(store().service_options(snap, project_id or ""))
+            Screens.route_rule.route_service_options = json.array(store().service_options(snap, project_id or ""))
             store().reset_rule_services()
             store().publish_rules(ctx)
         end,

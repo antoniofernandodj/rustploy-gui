@@ -7,7 +7,7 @@ local function stream(): any
 end
 
 return {
-    store = { Screens.deployments_2, Screens.executando_shared },
+    store = { Screens.deployments_2, Screens.executando_shared, Screens.service_shared_2 },
     state = {},
     commands = {
         deployments_clear_finished = function(_vm)

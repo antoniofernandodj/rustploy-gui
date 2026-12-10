@@ -56,7 +56,7 @@ function M.publish_volumes(service_record: any): ()
         end
         return left.name < right.name
     end)
-    ctx.service_volume_options = json.array(options)
+    Screens.volume_attach.service_volume_options = json.array(options)
 end
 
 function M.service_volume_detach(index_text: string): ()

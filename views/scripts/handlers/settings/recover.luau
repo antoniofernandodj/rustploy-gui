@@ -9,6 +9,7 @@
 -- nunca ficam em outro lugar. O que o daemon devolveu mora em `M.current`; o `ctx`
 -- só leva a revisão (`recover_rev`), que faz a aba reler.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local RecoveryKit = require("../../domain/recovery_kit")
 
@@ -91,7 +92,7 @@ function M.load(): ()
     if ok and type(response) == "table" and response.ServerRecover ~= nil then
         M.apply(response.ServerRecover)
     end
-    if M.current.phase == "running" and ctx.settings_tab == "recover" then
+    if M.current.phase == "running" and Screens.settings.settings_tab == "recover" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             M.load()

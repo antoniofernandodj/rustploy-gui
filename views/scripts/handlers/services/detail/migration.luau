@@ -59,7 +59,7 @@ function M.load_migration_state(
         return
     end
     for _, key in ipairs({
-        "migration_status",
+        "store.migrar.migration_status",
         "migration_message",
     }) do
         if ctx[key] == nil then
@@ -88,7 +88,7 @@ function M.load_migration_state(
             end
         end
     end
-    ctx.migration_destinations = json.array(dests)
+    Screens.migrar.migration_destinations = json.array(dests)
     local migration_list_ok, migration_list_response =
         api:rpc { MigrationList = { project_id = spec.project_id } }
     if migration_list_ok and migration_list_response.Migrations then
@@ -103,7 +103,7 @@ function M.load_migration_state(
                     })
                 end
                 Screens.migrar.migration_steps = json.array(steps)
-                ctx.migration_status = migration.status
+                Screens.migrar.migration_status = migration.status
                 State.session.migration_id = migration.id
                 Screens.migrar.migration_has = true
                 Screens.migrar.migration_can_finish = migration.status == "Completed"

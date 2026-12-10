@@ -29,7 +29,7 @@ function H.save_policy(values: any): ()
 end
 
 return {
-    store = Screens.backup_policy,
+    store = { Screens.backup_policy, Screens.job_form_shared },
     state = {
         kinds = json.array({}),
         enabled = false,

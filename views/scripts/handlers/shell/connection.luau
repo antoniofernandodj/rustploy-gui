@@ -34,14 +34,12 @@ function init(): ()
         Screens.login.status_line = i18n.tr("pronto para conectar")
     end
     ctx.error = ctx.error or ""
-    ctx.job_section = ctx.job_section or ""
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
-    if ctx.menu == nil then
-        ctx.menu = true
-    end
     -- Aba da tela Ingress (domains | ports | custom); sem ela a tela abriria
     -- sem nenhuma tabela.
+    -- O widget lê a chave crua: o padrão do store tem de estar gravado.
+    Screens.shell.menu = Screens.shell.menu
     if (ctx.ingress_tab or "") == "" then
         ctx.ingress_tab = "domains"
     end
@@ -50,19 +48,13 @@ function init(): ()
     -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
     -- aqui, e não no runtime_cleanup_apply_config, porque não depende da config
     -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
-    ctx.weekdays = format.weekdays()
+    Screens.job_form_shared.weekdays = format.weekdays()
     -- Aba Sincronização (estado de infra ↔ git). Os valores reais vêm no
     -- snapshot (handlers/shell/stream.luau); aqui só o formulário e os defaults,
     -- para o markup nunca ler `nil`. Ver presentation/state_git.luau e
     -- handlers/settings/state_git.luau.
     -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
     -- handlers/services/service_backup.luau.
-    if ctx.data_backup_enabled == nil then
-        ctx.data_backup_enabled = false
-    end
-    if ctx.data_backup_stop == nil then
-        ctx.data_backup_stop = true
-    end
     ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
@@ -70,13 +62,6 @@ function init(): ()
     ctx.selected_service = ctx.selected_service or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
-    if ctx.warm_targets_empty == nil then
-        ctx.warm_targets_empty = true
-    end
-    if ctx.service_warm_choice_locked == nil then
-        ctx.service_warm_choice_locked = true
-    end
-    ctx.project_service_options = ctx.project_service_options or "[]"
     ctx.state_git_form_mode = ctx.state_git_form_mode or "off"
     ctx.state_git_form_remote = ctx.state_git_form_remote or ""
     ctx.state_git_form_branch = ctx.state_git_form_branch or "main"
@@ -90,12 +75,9 @@ function init(): ()
     end
     -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
     -- nunca ler `nil`; `update_check` as preenche.
-    ctx.update_release_url = ctx.update_release_url or ""
     -- Atualização do APP (esta janela), ver
     -- handlers/settings/settings.luau::update_app_check.
-    ctx.update_app_percent = ctx.update_app_percent or 0
-    ctx.update_app_manual_command = ctx.update_app_manual_command
-        or (
+    Screens.updates_shared.update_app_manual_command = (
             "curl -fsSL https://raw.githubusercontent.com/"
             .. "antoniofernandodj/rustploy/main/install.sh | sudo sh -s -- gui"
         )
@@ -106,7 +88,7 @@ function init(): ()
                     .. "aceito. Depois ele reabre sozinho."
             )
     end
-    ctx.update_install_command = "curl -fsSL "
+    Screens.updates.update_install_command = "curl -fsSL "
         .. "https://raw.githubusercontent.com/"
         .. "antoniofernandodj/rustploy/main/install.sh "
         .. "| sudo sh"
@@ -115,15 +97,8 @@ function init(): ()
     -- Listas vazias (não nil): declaram que a chave existe, e `tela:missing()`
     -- acusa a que o markup lê e ninguém semeou.
     for _, key in ipairs {
-        "deployments",
         "projects",
         "services",
-        "ingress",
-        "host_ports",
-        "monitoring",
-        "running",
-        "deploy_engine_recent",
-        "project_services",
         "custom_routes",
     } do
         if not ctx[key] or ctx[key] == "" then
@@ -139,20 +114,8 @@ function init(): ()
     -- casam, então o estado vazio só pinta quando o dado realmente chegou e é
     -- zero.
     for _, key in ipairs {
-        "projects_count",
         "services_count",
-        "ingress_count",
-        "host_ports_count",
-        "jobs_count",
-        "runtime_images_count",
-        "runtime_volumes_count",
-        "runtime_networks_count",
-        "deploy_engine_active_count",
-        "deploy_engine_success_24h",
-        "deploy_engine_failed_24h",
-        "deploy_engine_total_24h",
         "custom_routes_count",
-        "volumes_count",
     } do
         if not ctx[key] or ctx[key] == "" then
             ctx[key] = "…"
@@ -184,7 +147,7 @@ local function load_settings(): ()
         -- webhook e montar a redirect URI do OAuth.
         local daemon_settings = get_daemon_settings_response.DaemonSettings
         local base = daemon_settings.public_base_url or ""
-        ctx.server_settings_public_base = base
+        Screens.settings_shared.server_settings_public_base = base
         Screens.web.server_settings_email = daemon_settings.acme_email or ""
         Screens.web.server_settings_registry_domain = daemon_settings.registry_domain
             or ""

@@ -10,7 +10,7 @@ end
 
 local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
-local Revision = require("../../scripts/support/revision")
+local Revision = require("../../scripts/infra/revision")
 local Helpers = require("../../scripts/support/helpers")
 local format = require("../../scripts/presentation/format")
 

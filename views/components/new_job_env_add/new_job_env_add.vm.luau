@@ -1,7 +1,9 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local Draft = require("../../scripts/domain/job_draft_env")
 
 return {
+    store = Screens.new_job_env_add,
     state = { env_key = "", env_value = "", from_secret = false },
     commands = {
         use_secret = function(vm, checked: any)

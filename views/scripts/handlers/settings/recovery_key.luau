@@ -21,12 +21,10 @@ function M.set_defaults(): ()
     -- Inverso de `configured`: o `.gv` só confia em `equals = true` para o
     -- botão de gerar (com `equals = false` sobre a string "false" do ctx o
     -- botão sumia quando o servidor não tinha chave).
-    if ctx.recovery_key_missing == nil then
-        ctx.recovery_key_missing = true
-    end
     Screens.recoverykey.recovery_key_warn = Screens.recoverykey.recovery_key_warn or false
-    Screens.recovery_file_form.recovery_key_generate_label = Screens.recovery_file_form.recovery_key_generate_label
-        or i18n.tr("Gerar e baixar")
+    if Screens.recovery_file_form.recovery_key_generate_label == "" then
+        Screens.recovery_file_form.recovery_key_generate_label = i18n.tr("Gerar e baixar")
+    end
     Screens.recoverykey.recovery_key_load_error = Screens.recoverykey.recovery_key_load_error or ""
     Screens.recoverykey.recovery_key_public = Screens.recoverykey.recovery_key_public or ""
     Screens.recoverykey.recovery_key_generated = Screens.recoverykey.recovery_key_generated or false
@@ -41,7 +39,7 @@ end
 function M.refresh_flags(): ()
     local configured = Screens.recoverykey.recovery_key_configured == true
     local generated = Screens.recoverykey.recovery_key_generated == true
-    ctx.recovery_key_missing = not configured
+    Screens.recoverykey.recovery_key_missing = not configured
     -- aviso de "trocar" só enquanto a privada NÃO está na tela (depois de
     -- gerar, o aviso de única cópia o substitui)
     Screens.recoverykey.recovery_key_warn = configured and not generated
@@ -97,7 +95,7 @@ end
 --- Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
 function M.recovery_key_open(): ()
     ctx.view = "settings"
-    ctx.settings_tab = "recoverykey"
+    Screens.settings.settings_tab = "recoverykey"
     M.load()
 end
 

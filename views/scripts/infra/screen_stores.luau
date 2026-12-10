@@ -15,10 +15,12 @@ M.add_env_form_shared = app_store("add_env_form_shared", {
 })
 
 M.adopt_volume = app_store("adopt_volume", {
+    volumes_adopt_service_options = "",
     volumes_adopt_title = "",
 })
 
 M.advanced = app_store("advanced", {
+    service_warm_choice_locked = true,
     service_warm_after_cleanup = false,
     service_warm_choice_locked_reason = "",
     service_warm_choice_present = false,
@@ -53,6 +55,8 @@ M.containers_shared = app_store("containers_shared", {
 })
 
 M.dados = app_store("dados", {
+    data_backup_enabled = false,
+    data_backup_stop = true,
     data_backup_blocked = "",
     data_backup_checks = "",
     data_backup_hours = "6",
@@ -93,6 +97,9 @@ M.database_form = app_store("database_form", {
 })
 
 M.databases = app_store("databases", {
+    service_shared_databases = "",
+    shared_database_url = "",
+    shared_database_url_short = "",
     service_shared_databases_count = "",
     shared_database_edit_env = "",
     shared_database_edit_id = "",
@@ -122,6 +129,7 @@ M.deployments = app_store("deployments", {
 })
 
 M.deployments_2 = app_store("deployments_2", {
+    deployments = json.array({}),
     deployments_message = "",
 })
 
@@ -135,12 +143,14 @@ M.edit_shared_database = app_store("edit_shared_database", {
 })
 
 M.environment = app_store("environment", {
+    service_env = json.array({}),
     env_text_open = false,
     service_secrets = json.array({}),
     service_secrets_count = "",
 })
 
 M.executando = app_store("executando", {
+    deploy_engine_detail_rows = "",
     deploy_engine_active = json.array({}),
     deploy_engine_detail_open = false,
     deploy_engine_detail_steps = json.array({}),
@@ -162,6 +172,9 @@ M.fila = app_store("fila", {
 })
 
 M.general = app_store("general", {
+    compose_volume_options = "",
+    registry_picker_repos = "",
+    registry_picker_tags = "",
     compose_volume_open = false,
     registry_picker_busy = false,
     registry_picker_image = "",
@@ -186,14 +199,20 @@ M.infra = app_store("infra", {
 })
 
 M.infra_grant = app_store("infra_grant", {
+    infra_project_options = "",
     infra_access_needs_name = "",
 })
 
 M.ingress = app_store("ingress", {
+    host_ports = json.array({}),
+    host_ports_count = "…",
+    ingress = json.array({}),
+    ingress_count = "…",
     route_editor_open = false,
 })
 
 M.job = app_store("job", {
+    job_tab = "",
     job_description = "",
     job_detail = json.array({}),
     job_form_session = "",
@@ -203,6 +222,7 @@ M.job = app_store("job", {
 })
 
 M.job_env_panel = app_store("job_env_panel", {
+    job_env = json.array({}),
     job_env_count = "",
     job_env_text = "",
     job_env_text_open = false,
@@ -233,6 +253,7 @@ M.login = app_store("login", {
 })
 
 M.maintenance = app_store("maintenance", {
+    warm_targets_empty = true,
     runtime_cleanup_last_run_text = "",
     runtime_cleanup_next_run_label = "",
     runtime_cleanup_running = false,
@@ -240,6 +261,8 @@ M.maintenance = app_store("maintenance", {
 })
 
 M.migrar = app_store("migrar", {
+    migration_destinations = "",
+    migration_status = "",
     migration_can_finish = false,
     migration_has = false,
     migration_steps = "",
@@ -262,6 +285,7 @@ M.new_service = app_store("new_service", {
 })
 
 M.project_env = app_store("project_env", {
+    project_env = json.array({}),
     project_env_text = "",
     project_env_text_open = false,
 })
@@ -296,6 +320,8 @@ M.project_secrets_shared = app_store("project_secrets_shared", {
 })
 
 M.project_services = app_store("project_services", {
+    project_databases = json.array({}),
+    project_services = json.array({}),
     edit_project_description = "",
     edit_project_name = "",
     project_action_message = "",
@@ -315,6 +341,7 @@ M.recovery_file_form = app_store("recovery_file_form", {
 })
 
 M.recoverykey = app_store("recoverykey", {
+    recovery_key_missing = true,
     recovery_key_configured = false,
     recovery_key_generated = false,
     recovery_key_load_error = "",
@@ -326,6 +353,8 @@ M.recoverykey = app_store("recoverykey", {
 })
 
 M.registry = app_store("registry", {
+    registry_repos = "",
+    registry_tokens = "",
     registry_repos_count = "",
     registry_retention_saved_enabled = false,
     registry_retention_saved_keep_last = "10",
@@ -336,6 +365,7 @@ M.registry = app_store("registry", {
 })
 
 M.registry_token_steps = app_store("registry_token_steps", {
+    new_registry_token_scopes = "",
     new_registry_token_busy = false,
     new_registry_token_error = "",
     new_registry_token_message = "",
@@ -343,11 +373,13 @@ M.registry_token_steps = app_store("registry_token_steps", {
 })
 
 M.route_editor = app_store("route_editor", {
+    route_project_options = "",
     route_editor_error = "",
     route_editor_title = "",
 })
 
 M.schedules = app_store("schedules", {
+    jobs_count = "…",
     jobs_grid = json.array({}),
 })
 
@@ -382,11 +414,14 @@ M.service_shared = app_store("service_shared", {
 })
 
 M.settings = app_store("settings", {
+    settings_tab = "",
     gitea_count = "",
     runtime_cleanup_form = "",
 })
 
 M.shell = app_store("shell", {
+    job_section = "",
+    menu = true,
     connected_server = "",
     daemon_version = "",
 })
@@ -397,6 +432,8 @@ M.template_form = app_store("template_form", {
 })
 
 M.updates = app_store("updates", {
+    update_install_command = "",
+    update_release_url = "",
     update_app_apply_hint = "",
     update_app_current_version = "",
     update_checked_at_label = "",
@@ -408,6 +445,8 @@ M.updates = app_store("updates", {
 })
 
 M.updates_shared = app_store("updates_shared", {
+    update_app_manual_command = "",
+    update_app_percent = 0,
     update_app_can_update = false,
     update_app_is_available = false,
     update_app_latest_version = "",
@@ -420,6 +459,7 @@ M.updates_shared_2 = app_store("updates_shared_2", {
 })
 
 M.volumes = app_store("volumes", {
+    volumes_count = "…",
     volumes_adopt_open = false,
     volumes_rows = json.array({}),
 })
@@ -428,6 +468,99 @@ M.web = app_store("web", {
     server_access_key_short = "",
     server_settings_email = "",
     server_settings_registry_domain = "",
+})
+
+M.containers_shared_2 = app_store("containers_shared_2", {
+    runtime_containers_count = "",
+})
+
+M.deploy_engine = app_store("deploy_engine", {
+    deploy_engine_failed_24h = "…",
+    deploy_engine_success_24h = "…",
+    deploy_engine_total_24h = "…",
+    deploy_engine_uptime = "",
+})
+
+M.deploy_engine_shared_3 = app_store("deploy_engine_shared_3", {
+    deploy_engine_active_count = "…",
+})
+
+M.gitsync_form_shared = app_store("gitsync_form_shared", {
+    gitea_providers = "",
+})
+
+M.historico = app_store("historico", {
+    deploy_engine_recent = json.array({}),
+})
+
+M.images_shared = app_store("images_shared", {
+    runtime_images_count = "…",
+})
+
+M.infra_move_picker = app_store("infra_move_picker", {
+    infra_candidate_options = "",
+})
+
+M.job_form_shared = app_store("job_form_shared", {
+    weekdays = "",
+})
+
+M.monitoring = app_store("monitoring", {
+    host_cpu = "",
+    host_disk = "",
+    host_load = "",
+    host_memory = "",
+    monitoring = json.array({}),
+})
+
+M.move_target_picker = app_store("move_target_picker", {
+    project_service_options = "[]",
+})
+
+M.networks_shared = app_store("networks_shared", {
+    runtime_networks_count = "…",
+})
+
+M.new_job_env_add = app_store("new_job_env_add", {
+    new_job_env_secret_options = "",
+})
+
+M.new_shared_database = app_store("new_shared_database", {
+    service_shared_database_projects = json.array({}),
+})
+
+M.project_databases = app_store("project_databases", {
+    project_shared_servers = json.array({}),
+})
+
+M.projects_shared = app_store("projects_shared", {
+    projects_count = "…",
+})
+
+M.route_rule = app_store("route_rule", {
+    route_service_options = "",
+})
+
+M.running = app_store("running", {
+    running = json.array({}),
+    running_count = "",
+})
+
+M.runtime_shared = app_store("runtime_shared", {
+    runtime_volumes_count = "…",
+})
+
+M.service_shared_2 = app_store("service_shared_2", {
+    daemon_uptime = "",
+    services_label = "",
+})
+
+M.settings_shared = app_store("settings_shared", {
+    server_settings_public_base = "",
+})
+
+M.volume_attach = app_store("volume_attach", {
+    service_volume_options = "",
 })
 
 return M

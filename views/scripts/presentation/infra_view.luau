@@ -119,7 +119,7 @@ function M.publish(): ()
             )
         end
     end
-    ctx.infra_project_options = json.array(project_options)
+    Screens.infra_grant.infra_project_options = json.array(project_options)
 
     local candidates = {}
     local snap = State.snap
@@ -137,7 +137,7 @@ function M.publish(): ()
             })
         end
     end
-    ctx.infra_candidate_options = json.array(candidates)
+    Screens.infra_move_picker.infra_candidate_options = json.array(candidates)
     Screens.infra.infra_has_candidates = #candidates > 0
 end
 

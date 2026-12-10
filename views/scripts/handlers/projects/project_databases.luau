@@ -14,10 +14,10 @@ local M = {}
 
 -- Semeia as chaves que a aba lê (antes do primeiro load).
 function M.seed(): ()
-    if ctx.project_databases == nil then
-        ctx.project_databases = json.array({})
+    if Screens.project_services.project_databases_count == "" then
+        Screens.project_services.project_databases = json.array({})
         Screens.project_services.project_databases_count = 0
-        ctx.project_shared_servers = json.array({})
+        Screens.project_databases.project_shared_servers = json.array({})
         Screens.project_services.project_shared_servers_count = 0
     end
 end
@@ -27,7 +27,7 @@ function M.load(): ()
     M.seed()
     local project_id = ctx.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
-    ctx.project_shared_servers = format.encode_array(servers)
+    Screens.project_databases.project_shared_servers = format.encode_array(servers)
     Screens.project_services.project_shared_servers_count = #servers
     local api = State.api
     if not api or project_id == "" then
@@ -39,7 +39,7 @@ function M.load(): ()
         all_ok and all_response.ManagedDatabases or {},
         State.last_pairs
     )
-    ctx.project_databases = format.encode_array(rows)
+    Screens.project_services.project_databases = format.encode_array(rows)
     Screens.project_services.project_databases_count = #rows
 end
 

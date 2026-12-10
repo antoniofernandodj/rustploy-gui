@@ -21,7 +21,7 @@ function M.git_provider_refresh_list(): ()
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        ctx.gitea_providers =
+        Screens.gitsync_form_shared.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
         Screens.settings.gitea_count = #git_provider_list_response.GitProviders
     end
@@ -79,7 +79,7 @@ function M.warm_targets_publish(): ()
         end
     end
     Screens.maintenance.warm_targets = format.encode_array(rows)
-    ctx.warm_targets_empty = (#targets == 0) and true or false
+    Screens.maintenance.warm_targets_empty = (#targets == 0) and true or false
     local choice = format.runtime_cleanup_service_warm_choice(
         response,
         ctx.service_id or ""
@@ -87,7 +87,7 @@ function M.warm_targets_publish(): ()
     Screens.advanced.service_warm_choice_present = choice.present
     Screens.advanced.service_warm_after_cleanup = choice.checked
     State.session.service_warm_choice_editable = choice.editable
-    ctx.service_warm_choice_locked = choice.locked
+    Screens.advanced.service_warm_choice_locked = choice.locked
     Screens.advanced.service_warm_choice_locked_reason = choice.locked_reason
 end
 
@@ -219,10 +219,10 @@ function M.update_app_check(): ()
     local info = native.info()
     Screens.updates.update_app_current_version = info.version
     Screens.updates_shared.update_app_running = Screens.updates_shared.update_app_running or false
-    ctx.update_app_percent = ctx.update_app_percent or 0
+    Screens.updates_shared.update_app_percent = Screens.updates_shared.update_app_percent or 0
     Screens.updates_shared.update_app_can_update = info.can_update and true or false
     State.session.update_app_install_kind = info.install_kind
-    ctx.update_app_manual_command = info.os == "windows"
+    Screens.updates_shared.update_app_manual_command = info.os == "windows"
             and APP_MANUAL_COMMAND_WINDOWS
         or APP_MANUAL_COMMAND_LINUX
     Screens.updates.update_app_apply_hint = info.install_kind == "zip"
@@ -280,7 +280,7 @@ local function update_app_poll(is_zip: boolean): ()
     end
     local status = native.install_status()
     if status.running then
-        ctx.update_app_percent = status.percent or 0
+        Screens.updates_shared.update_app_percent = status.percent or 0
         Screens.updates_shared.update_app_message = if status.percent
             then `{status.phase}… {math.floor(status.percent)}%`
             else `{status.phase}…`
@@ -347,7 +347,7 @@ function M.update_app_apply(): ()
         return
     end
     Screens.updates_shared.update_app_message = i18n.tr("atualizando…")
-    ctx.update_app_percent = 0
+    Screens.updates_shared.update_app_percent = 0
     local started, start_error = native.install_start(
         State.session.update_app_deb_url,
         State.session.update_app_signature_url,

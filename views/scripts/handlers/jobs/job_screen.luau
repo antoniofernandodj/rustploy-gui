@@ -9,7 +9,7 @@ local M = {}
 
 local typed_name = ""
 local typed_description = ""
-local Revision = require("../../support/revision")
+local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local History = require("../shell/history")
@@ -56,11 +56,11 @@ local function show(job_id: string, tab_name: string): ()
     -- De onde se veio decide o destaque da barra lateral.
     local from = ctx.view or ""
     if from == "project_services" then
-        ctx.job_section = "projects"
+        Screens.shell.job_section = "projects"
     elseif from == "service" then
-        ctx.job_section = Screens.service_shared.service_is_infra and "infra" or "projects"
+        Screens.shell.job_section = Screens.service_shared.service_is_infra and "infra" or "projects"
     elseif from ~= "job" then
-        ctx.job_section = "schedules"
+        Screens.shell.job_section = "schedules"
     end
     Core.setup {
         api = State.api,
@@ -73,7 +73,7 @@ local function show(job_id: string, tab_name: string): ()
     Core.reset_forms()
     ctx.selected_job = job_id
     ctx.selected_service = ""
-    ctx.job_tab = tab_name
+    Screens.job.job_tab = tab_name
     Screens.job.job_name = job.name
     typed_name = job.name
     Screens.job.job_name_readonly = false
@@ -105,7 +105,7 @@ History.register("job", function(snapshot: any): ()
     local job_id = ctx.selected_job or ""
     if job_id ~= "" and State.jobs_by_id[job_id] then
         show(job_id, tostring(snapshot.job_tab or "general"))
-        ctx.job_section = snapshot.job_section
+        Screens.shell.job_section = snapshot.job_section
     else
         ctx.view = "schedules"
     end

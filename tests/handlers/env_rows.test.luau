@@ -35,7 +35,7 @@ end
 local function linha(tela, n, campo)
     tela:eval(
         string.format(
-            [[ ctx.lido = tostring(json.decode(ctx.project_env)[%d].%s) ]],
+            [[ ctx.lido = tostring(json.decode(require("infra/screen_stores").project_env.project_env)[%d].%s) ]],
             n,
             campo
         )

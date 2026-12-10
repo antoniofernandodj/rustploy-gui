@@ -64,7 +64,7 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
     let mut m = boot();
     m.define_data("screen", "shell");
     m.define_data("view", "deployments");
-    m.define_value("menu", true);
+    m.define_value("store.shell.menu", true);
     m.reevaluate_all().expect("eval shell");
     let _ = m.dispatch(&EngineMessage::Viewport {
         width: 731.0,
@@ -78,7 +78,7 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
 
     // `false` é o que o app grava; `""` é o que o toggle da `<drawer>` grava.
     for fechado in [serde_json::json!(false), serde_json::json!("")] {
-        m.define_value("menu", fechado.clone());
+        m.define_value("store.shell.menu", fechado.clone());
         m.reevaluate_all().expect("eval shell menu fechado");
         assert_eq!(
             reveal_open(m.evaluated("app").expect("app evaluated")).as_deref(),

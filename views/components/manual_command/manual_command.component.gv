@@ -8,7 +8,7 @@ component {
 
   inputgroup(
     :action = t("common.copy"),
-    on_action = copy_ctx("update_app_manual_command")
+    on_action = copy_ctx("store.updates_shared.update_app_manual_command")
   ) {
     input(::value = @command_text, readonly = true)
   }

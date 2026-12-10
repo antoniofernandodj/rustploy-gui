@@ -16,7 +16,7 @@
 -- segundo republica a lista sem apagar o que a pessoa está digitando.
 
 local Helpers = require("../../support/helpers")
-local Revision = require("../../support/revision")
+local Revision = require("../../infra/revision")
 
 local M = {}
 

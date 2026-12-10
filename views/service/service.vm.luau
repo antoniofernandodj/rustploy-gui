@@ -116,7 +116,7 @@ function H.service_warm(): ()
 end
 
 return {
-    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared },
+    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared, Screens.service_shared_2 },
     state = {},
     computed = {
         domains = function(vm)

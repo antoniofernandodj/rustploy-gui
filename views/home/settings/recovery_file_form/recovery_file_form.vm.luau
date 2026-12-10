@@ -93,7 +93,7 @@ function H.generate(form: any): ()
 end
 
 return {
-    store = Screens.recovery_file_form,
+    store = { Screens.recovery_file_form, Screens.gitsync_form_shared },
     state = { remote = "", branch = "", provider_id = "" },
     reset_on = { "saved_remote", "saved_branch", "saved_provider_id" },
     init = function(vm)

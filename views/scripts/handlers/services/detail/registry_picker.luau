@@ -25,7 +25,7 @@ function M.registry_image(repo: string, tag: string): string
 end
 
 function M.registry_picker_fetch_tags(repo: string): ()
-    ctx.registry_picker_tags = json.array({})
+    Screens.general.registry_picker_tags = json.array({})
     local api = State.api
     if not api or repo == "" then
         return
@@ -35,7 +35,7 @@ function M.registry_picker_fetch_tags(repo: string): ()
     local ok, response = api:rpc_checked { RegistryTagList = { repo = repo } }
     Screens.general.registry_picker_busy = false
     if ok and response.RegistryTags then
-        ctx.registry_picker_tags = format.registry_tags(response.RegistryTags)
+        Screens.general.registry_picker_tags = format.registry_tags(response.RegistryTags)
         Screens.general.registry_picker_message = ""
     else
         Screens.general.registry_picker_message = i18n.tr("erro: ") .. tostring(response)

@@ -262,7 +262,7 @@ component {
         button(
           "☰",
           class = topbar__menu,
-          on_click = app:drawer::toggle:menu,
+          on_click = app:drawer::toggle:store.shell.menu,
           :tooltip = t("shell.show_hide_the_menu")
         )
 

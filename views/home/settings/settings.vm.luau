@@ -8,11 +8,11 @@ local H = {}
 -- Item do menu vertical de Settings (home/settings.component.gv): abre a
 -- seção.
 function H.settings_tab_pick(id: string): ()
-    ctx.settings_tab = id
+    Screens.settings.settings_tab = id
 end
 
 return {
-    store = Screens.settings,
+    store = { Screens.settings, Screens.gitsync_form_shared, Screens.settings_shared },
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
     state = { tabs = json.array({}) },
     init = function(vm)

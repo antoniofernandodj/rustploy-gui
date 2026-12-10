@@ -114,7 +114,7 @@ function H.runtime_cleanup_run_now(): string?
 end
 
 return {
-    store = Screens.maintenance,
+    store = { Screens.maintenance, Screens.job_form_shared },
     state = {
         kinds = json.array({}),
         enabled = false,

@@ -1,7 +1,7 @@
 --!strict
 -- Manda os campos do cabeçalho voltarem ao valor do servidor.
 
-local Screens = require("../infra/screen_stores")
+local Screens = require("./screen_stores")
 local M = {}
 local count = 0
 

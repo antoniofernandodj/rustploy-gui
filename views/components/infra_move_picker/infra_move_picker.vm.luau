@@ -5,6 +5,7 @@
 local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 return {
+    store = Screens.infra_move_picker,
     state = { choice = "" },
     reset_on = { "session" },
     commands = {

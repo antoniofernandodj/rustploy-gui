@@ -53,7 +53,7 @@ local function rows(): string
 end
 
 return {
-    store = { Screens.containers_shared, Screens.executando_shared },
+    store = { Screens.containers_shared, Screens.executando_shared, Screens.containers_shared_2 },
     state = { runtime_containers = "[]" },
     reset_on = { "rev" },
     init = function(vm)

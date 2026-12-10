@@ -1,6 +1,7 @@
 --!strict
 -- new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function connection(vm: any): { api_url: string, api_token: string }
@@ -52,7 +53,7 @@ function H.draft_env_secret_options(
         add(service_id, i18n.tr(" (serviço)"))
     end
     add(nil, i18n.tr(" (projeto)"))
-    ctx.new_job_env_secret_options = json.encode(json.array(options))
+    Screens.new_job_env_add.new_job_env_secret_options = json.encode(json.array(options))
 end
 
 -- Zera o rascunho das variáveis e busca os secrets que o serviço escolhido empresta.

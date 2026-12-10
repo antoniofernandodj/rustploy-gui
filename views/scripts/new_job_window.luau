@@ -41,15 +41,15 @@ function init(): ()
     ctx.new_job_preset_service_name = ctx.new_job_preset_service_name or ""
     -- Variáveis do job novo (scripts/job_draft_env.luau): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
-    ctx.new_job_env_secret_options = json.array({})
+    Screens.new_job_env_add.new_job_env_secret_options = json.array({})
     Screens.job_form.new_job_env_rows = json.array({})
     Screens.job_form.new_job_env_count = 0
     Screens.job_form.new_job_env_stamp = 0
 
-    ctx.weekdays = format.weekdays()
+    Screens.job_form_shared.weekdays = format.weekdays()
 
     -- Aberta pela aba Jobs de um serviço: os secrets vêm semeados.
     if ctx.new_job_preset_service_id ~= "" then
-        ctx.new_job_env_secret_options = ctx.new_job_preset_secret_options
+        Screens.new_job_env_add.new_job_env_secret_options = ctx.new_job_preset_secret_options
     end
 end

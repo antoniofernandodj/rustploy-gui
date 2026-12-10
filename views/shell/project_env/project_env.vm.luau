@@ -10,7 +10,7 @@ end
 
 local Mod = require("../../scripts/handlers/projects/secrets")
 local Projects = require("../../scripts/handlers/projects/projects")
-local Revision = require("../../scripts/support/revision")
+local Revision = require("../../scripts/infra/revision")
 local Helpers = require("../../scripts/support/helpers")
 
 function H.project_env_to_secret(key: string): ()

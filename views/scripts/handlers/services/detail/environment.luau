@@ -30,7 +30,7 @@ function M.add_env(
         end
         secret = name
     end
-    if not Helpers.confirm_env_key(key, ctx.service_env) then
+    if not Helpers.confirm_env_key(key, Screens.environment.service_env) then
         return false
     end
     return with_spec(function(spec: any): ()

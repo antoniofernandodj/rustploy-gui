@@ -1593,14 +1593,14 @@ function test_sidebar_e_uma_gaveta_ligada_a_chave_menu()
 
     local gatilhos = 0
     for _, b in tela:find_all({ kind = "button" }) do
-        if b.attrs.on_click == "drawer::toggle:menu" then
+        if b.attrs.on_click == "drawer::toggle:store.shell.menu" then
             gatilhos += 1
         end
     end
     assert_eq(
         gatilhos,
         1,
-        'esperava um botão on_click="drawer::toggle:menu" (o ☰ da topbar)'
+        'esperava um botão on_click="drawer::toggle:store.shell.menu" (o ☰ da topbar)'
     )
 
     -- Gaveta aberta: os rótulos aparecem. `texts()` só devolve os visíveis,
@@ -1759,7 +1759,7 @@ function test_job_env_tela()
     tela:set("job_env_job_id", "job_1")
     tela:eval([[
         local EnvRows = require("handlers/projects/env_rows")
-        EnvRows.publish("job", ctx.job_env)
+        EnvRows.publish("job", require("infra/screen_stores").job_env_panel.job_env)
         EnvRows.set_secret_options(
             "job",
             { { name = "TOKEN", label = "TOKEN" } }

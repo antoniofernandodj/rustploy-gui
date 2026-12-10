@@ -17,7 +17,7 @@ function M.refresh_tokens(): ()
     end
     local ok, response = registry_api.token_list(api)
     if ok and response.RegistryTokens then
-        ctx.registry_tokens = format.registry_tokens(response.RegistryTokens)
+        Screens.registry.registry_tokens = format.registry_tokens(response.RegistryTokens)
         Screens.registry.registry_tokens_count = #response.RegistryTokens
     end
 end

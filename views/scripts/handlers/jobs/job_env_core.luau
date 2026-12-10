@@ -19,7 +19,7 @@ local format = require("../../presentation/format")
 local EnvRows = require("../projects/env_rows")
 local SecretRows = require("../projects/secret_rows")
 
-local Revision = require("../../support/revision")
+local Revision = require("../../infra/revision")
 
 local Core = {}
 
@@ -215,7 +215,7 @@ function Core.add_env(
             return false
         end
     end
-    if not Helpers.confirm_env_key(key, ctx.job_env) then
+    if not Helpers.confirm_env_key(key, Screens.job_env_panel.job_env) then
         return false
     end
     local kept = json.array {}

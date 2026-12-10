@@ -5,7 +5,7 @@
 -- (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
 local Screens = require("../../infra/screen_stores")
-local Revision = require("../../support/revision")
+local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
 local Infra = require("../../presentation/infra_view")
 local Helpers = require("../../support/helpers")
@@ -354,7 +354,7 @@ local function add_env(
     --     valor carrega o NOME puro do secret, não o conteúdo;
     --   • `<secret:NOME>`/`secret:NOME` digitado no valor, como no editor
     --     .env.
-    if not Helpers.confirm_env_key(key, ctx.project_env) then
+    if not Helpers.confirm_env_key(key, Screens.project_env.project_env) then
         return false
     end
     local secret_name: string? = Helpers.parse_secret_ref(raw_value)

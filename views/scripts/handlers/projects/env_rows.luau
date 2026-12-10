@@ -34,9 +34,9 @@ export type Draft = {
 -- Chave do ctx que o ForEach de cada escopo lê, e a da lista de secrets do
 -- select.
 local LIST_KEY: { [string]: string } = {
-    project = "project_env",
-    service = "service_env",
-    job = "job_env",
+    project = "store.project_env.project_env",
+    service = "store.environment.service_env",
+    job = "store.job_env_panel.job_env",
 }
 local OPTIONS_KEY: { [string]: string } = {
     project = "project_env_secret_options",

@@ -46,7 +46,7 @@ function H.create_shared_database(form: any): boolean
 end
 
 return {
-    store = Screens.advanced_shared_2,
+    store = { Screens.advanced_shared_2, Screens.new_shared_database },
     state = {
         name = "",
         project = "",

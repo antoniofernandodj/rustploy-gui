@@ -90,7 +90,7 @@ function M.publish(): ()
         end
     end
     Screens.volumes.volumes_rows = json.array(rows)
-    ctx.volumes_count = #rows
+    Screens.volumes.volumes_count = #rows
 end
 
 function M.load(): ()

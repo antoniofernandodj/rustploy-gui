@@ -41,7 +41,7 @@ function H.volumes_adopt(vm: any, volume_name: string): ()
     State.session.volumes_adopt_name = volume_name
     Screens.adopt_volume.volumes_adopt_title =
         string.format(i18n.tr("Adotar %s num serviço"), volume_name)
-    ctx.volumes_adopt_service_options =
+    Screens.adopt_volume.volumes_adopt_service_options =
         json.array(H.application_service_options())
     vm.adopt_session += 1
 end

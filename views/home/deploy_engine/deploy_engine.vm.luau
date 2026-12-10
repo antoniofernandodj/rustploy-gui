@@ -10,7 +10,7 @@ function H.deploy_engine_tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.deploy_engine_shared, Screens.deploy_engine_shared_2 },
+    store = { Screens.deploy_engine_shared, Screens.deploy_engine_shared_2, Screens.deploy_engine, Screens.deploy_engine_shared_3 },
     state = {},
     commands = {
         deploy_engine_tab = function(_vm, arg: any)

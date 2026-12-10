@@ -15,13 +15,10 @@ local M = require("hub")
 -- usa fica na tela do projeto (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
-    for _, key in ipairs({ "shared_database_url", "shared_database_url_short" }) do
+    for _, key in ipairs({ "store.databases.shared_database_url", "store.databases.shared_database_url_short" }) do
         if ctx[key] == nil then
             ctx[key] = ""
         end
-    end
-    if ctx.service_shared_database_projects == nil then
-        ctx.service_shared_database_projects = json.array({})
     end
     M.shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
@@ -29,7 +26,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
     Screens.connection.service_can_share = can_share and true or false
     local shared = can_share and spec.shared ~= nil
     Screens.connection_shared.service_shared = shared and true or false
-    ctx.service_shared_databases = json.array({})
+    Screens.databases.service_shared_databases = json.array({})
     Screens.databases.service_shared_databases_count = 0
     -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
     -- tela do projeto (handlers/projects/project_databases.luau).
@@ -49,7 +46,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
             table.insert(projs, { id = project.id, name = project.name })
         end
     end
-    ctx.service_shared_database_projects = json.array(projs)
+    Screens.new_shared_database.service_shared_database_projects = json.array(projs)
     local managed_database_list_ok, managed_database_list_response =
         api:rpc { ManagedDatabaseList = { server_service_id = service_id } }
     local rows = {}
@@ -76,7 +73,7 @@ function M.load_shared_state(spec: any, service_id: string): ()
             })
         end
     end
-    ctx.service_shared_databases = rows
+    Screens.databases.service_shared_databases = rows
     Screens.databases.service_shared_databases_count = #rows
 end
 

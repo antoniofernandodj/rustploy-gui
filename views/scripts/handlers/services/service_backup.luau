@@ -30,13 +30,13 @@ function M.reset(): ()
     Screens.dados.data_backup_checks = ""
     Screens.dados.data_backup_running = false
     Screens.dados.data_backup_ready = false
-    ctx.data_backup_enabled = false
+    Screens.dados.data_backup_enabled = false
     Screens.dados.data_backup_kind = "daily"
     Screens.dados.data_backup_hours = "6"
     Screens.dados.data_backup_time = "03:00"
     Screens.dados.data_backup_weekday = "0"
     Screens.dados.data_backup_keep = "7"
-    ctx.data_backup_stop = true
+    Screens.dados.data_backup_stop = true
     Screens.backup_policy.data_backup_next = ""
 end
 
@@ -94,9 +94,9 @@ end
 
 local function fill_form(policy: any): ()
     local form = M.form_from_policy(policy)
-    ctx.data_backup_enabled = Helpers.is_true(form.enabled)
+    Screens.dados.data_backup_enabled = Helpers.is_true(form.enabled)
     Screens.dados.data_backup_keep = form.keep
-    ctx.data_backup_stop = form.stop
+    Screens.dados.data_backup_stop = form.stop
     Screens.dados.data_backup_kind = form.kind
     Screens.dados.data_backup_hours = form.hours
     Screens.dados.data_backup_time = form.time

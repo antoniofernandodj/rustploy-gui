@@ -14,7 +14,7 @@ local State = require("../../scripts/infra/state")
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function H.shared_database_row(shared_database_id: string): any
-    for _, key in ipairs({ "service_shared_databases" }) do
+    for _, key in ipairs({ "store.databases.service_shared_databases" }) do
         local _, list = Helpers.decode_list(ctx[key])
         for _, row in ipairs(list) do
             if row.id == shared_database_id then
@@ -43,8 +43,8 @@ end
 function H.shared_database_show(shared_database_id: string): ()
     local row = H.shared_database_row(shared_database_id)
     if row then
-        ctx.shared_database_url = row.url
-        ctx.shared_database_url_short = row.name .. " → " .. row.env_var
+        Screens.databases.shared_database_url = row.url
+        Screens.databases.shared_database_url_short = row.name .. " → " .. row.env_var
     end
 end
 
@@ -66,7 +66,7 @@ function H.shared_database_delete(shared_database_id: string): ()
             ManagedDatabaseDelete = { id = shared_database_id },
         }
     if managed_database_delete_ok then
-        ctx.shared_database_url = ""
+        Screens.databases.shared_database_url = ""
         Mod.fetch_service_detail(ctx.selected_service)
     else
         toast {

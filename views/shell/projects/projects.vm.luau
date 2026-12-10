@@ -24,7 +24,7 @@ function H.open_new_project_window(): ()
 end
 
 return {
-    store = { Screens.executando_shared, Screens.projects },
+    store = { Screens.executando_shared, Screens.projects, Screens.projects_shared },
     state = {},
     commands = {
         open_new_project_window = function(_vm)

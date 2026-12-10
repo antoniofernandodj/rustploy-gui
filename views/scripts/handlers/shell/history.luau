@@ -27,9 +27,9 @@ local KEYS = {
     "deploy_engine_tab",
     "ingress_tab",
     "selected_job",
-    "job_tab",
-    "job_section",
-    "settings_tab",
+    "store.job.job_tab",
+    "store.shell.job_section",
+    "store.settings.settings_tab",
 }
 local MAX_DEPTH = 50
 

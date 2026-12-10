@@ -386,7 +386,7 @@ function H.collect(form: any): any
 end
 
 return {
-    store = Screens.job_form,
+    store = { Screens.job_form, Screens.job_form_shared },
     state = {
         new_name = "",
         summary = "",
@@ -412,7 +412,7 @@ return {
     },
     reset_on = { "session" },
     init = function(vm)
-        ctx.weekdays = format.weekdays()
+        Screens.job_form_shared.weekdays = format.weekdays()
         if vm.props.mode == "edit" then
             local State = require("../../scripts/infra/state")
             H.load(vm, State.jobs_by_id[vm.props.job_id])

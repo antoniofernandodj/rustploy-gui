@@ -39,7 +39,7 @@ local function rows(): string
 end
 
 return {
-    store = { Screens.containers_shared, Screens.executando_shared },
+    store = { Screens.containers_shared, Screens.executando_shared, Screens.networks_shared },
     state = { runtime_networks = "[]" },
     reset_on = { "rev" },
     init = function(vm)

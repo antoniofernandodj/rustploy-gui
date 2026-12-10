@@ -89,7 +89,7 @@ end
 
 function H.nav_settings(): ()
     Mod.goto_view("settings")
-    ctx.settings_tab = "web"
+    Screens.settings.settings_tab = "web"
     -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
     -- carregada.
     Settings.git_provider_refresh_list()
@@ -100,7 +100,7 @@ end
 -- Botão "Abrir" do aviso do topo da sincronização com o git.
 function H.state_git_open(): ()
     Mod.goto_view("settings")
-    ctx.settings_tab = "gitsync"
+    Screens.settings.settings_tab = "gitsync"
     Settings.git_provider_refresh_list()
 end
 
@@ -109,7 +109,7 @@ function H.nav_support(): ()
 end
 
 return {
-    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2 },
+    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2, Screens.projects_shared },
     state = {},
     commands = {
         nav_deployments = function(_vm)

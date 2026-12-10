@@ -15,7 +15,7 @@ end
 local Mod = require("../../scripts/handlers/jobs/job_screen")
 
 function H.tab(tab_name: string): ()
-    ctx.job_tab = tab_name
+    Screens.job.job_tab = tab_name
     if tab_name == "runs" then
         Mod.load_runs(ctx.selected_job or "")
     end

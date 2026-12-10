@@ -264,7 +264,7 @@ local VolumesMod = require("../../scripts/handlers/services/volumes")
 
 function H.compose_volume_pick(): ()
     VolumesMod.load()
-    ctx.compose_volume_options = json.array(VolumesMod.unused_options())
+    Screens.general.compose_volume_options = json.array(VolumesMod.unused_options())
     Screens.general.compose_volume_open = true
 end
 
@@ -309,7 +309,7 @@ function H.select_provider_tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.advanced_shared, Screens.advanced_shared_2, Screens.general },
+    store = { Screens.advanced_shared, Screens.advanced_shared_2, Screens.general, Screens.gitsync_form_shared },
     state = {
         loaded_id = "",
         compose_text = "",

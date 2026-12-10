@@ -326,14 +326,14 @@ function M.fetch_service_detail(service_id: string): ()
     Screens.advanced.service_warm_choice_present = warm_choice.present
     Screens.advanced.service_warm_after_cleanup = warm_choice.checked
     State.session.service_warm_choice_editable = warm_choice.editable
-    ctx.service_warm_choice_locked = warm_choice.locked
+    Screens.advanced.service_warm_choice_locked = warm_choice.locked
     Screens.advanced.service_warm_choice_locked_reason = warm_choice.locked_reason
 
     -- Provedores Gitea conectados (para o picker de conta).
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        ctx.gitea_providers =
+        Screens.gitsync_form_shared.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
         Screens.settings.gitea_count = #git_provider_list_response.GitProviders
     end

@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../../scripts/infra/screen_stores")
 local Mod = require("../../../scripts/handlers/settings/state_git")
 local State = require("../../../scripts/infra/state")
 local Helpers = require("../../../scripts/support/helpers")
@@ -79,6 +80,7 @@ function H.state_git_sync_now(): ()
 end
 
 return {
+    store = Screens.gitsync_form_shared,
     state = {
         mode = "off",
         remote = "",

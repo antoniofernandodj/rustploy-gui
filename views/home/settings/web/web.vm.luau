@@ -7,7 +7,7 @@ local function copy(): any
 end
 
 return {
-    store = Screens.web,
+    store = { Screens.web, Screens.settings_shared },
     state = {},
     commands = {
         copy_ctx = function(_vm, arg: any)

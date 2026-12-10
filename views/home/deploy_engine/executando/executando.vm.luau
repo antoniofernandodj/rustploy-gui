@@ -8,7 +8,7 @@ local function stream(): any
 end
 
 return {
-    store = { Screens.executando, Screens.executando_shared },
+    store = { Screens.executando, Screens.executando_shared, Screens.deploy_engine_shared_3 },
     state = {},
     commands = {
         queue_cancel = function(_vm, deployment_id: any)

@@ -28,7 +28,7 @@ local function rebuild_lists(): ()
         return
     end
     local term = State.search_term
-    ctx.deployments =
+    Screens.deployments_2.deployments =
         format.deployments(snap.deployments, term, State.last_pairs)
     ctx.projects = format.projects(snap.projects, State.last_pairs, term)
     Screens.projects.project_rows =
@@ -43,14 +43,14 @@ local function rebuild_lists(): ()
         term,
         State.running_revealed
     )
-    ctx.running = running
-    ctx.running_count = running_count
+    Screens.running.running = running
+    Screens.running.running_count = running_count
     -- As listas do Runtime (containers, imagens, volumes, redes) são do ViewModel de cada aba:
     -- elas se refazem a partir do snapshot quando esta revisão muda.
     ctx.snap_rev = (tonumber(ctx.snap_rev) or 0) + 1
-    ctx.registry_repos = format.registry_repos(snap.registry_repos, term)
+    Screens.registry.registry_repos = format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
-    ctx.registry_picker_repos = format.registry_repos(snap.registry_repos, nil)
+    Screens.general.registry_picker_repos = format.registry_repos(snap.registry_repos, nil)
 end
 M.rebuild_lists = rebuild_lists
 
@@ -90,7 +90,7 @@ local function update_open_project(): ()
     end
     Screens.project_services.project_can_delete = #project_pairs == 0
     Screens.project_services.project_loading = false
-    ctx.project_services = format.service_rows(
+    Screens.project_services.project_services = format.service_rows(
         project_pairs,
         State.metrics_by_id,
         State.search_term
@@ -111,7 +111,7 @@ local function update_open_project(): ()
             target_still_valid = true
         end
     end
-    ctx.project_service_options = json.array(service_options)
+    Screens.move_target_picker.project_service_options = json.array(service_options)
     if not target_still_valid then
         MoveTarget.set("")
     end
@@ -178,7 +178,7 @@ local function refresh_jobs_summary_local(): ()
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
-    ctx.jobs_count = jobs_count
+    Screens.schedules.jobs_count = jobs_count
     Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
     ServiceJobs.update()
 end
@@ -194,7 +194,7 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
             Screens.executando.deploy_engine_detail_title = info.service_name
             Screens.executando.deploy_engine_detail_steps =
                 format.deploy_engine_detail_steps(info)
-            ctx.deploy_engine_detail_rows = format.deploy_engine_detail(info)
+            Screens.executando.deploy_engine_detail_rows = format.deploy_engine_detail(info)
             return
         end
     end
@@ -213,7 +213,7 @@ function M.apply_update_info(update_info: any): ()
     Screens.updates.update_current_version = update_info.current_version
     Screens.updates.update_latest_version = update_info.latest_version
     Screens.updates_shared_2.update_is_available = update_info.is_update_available and true or false
-    ctx.update_release_url = update_info.release_url
+    Screens.updates.update_release_url = update_info.release_url
     Screens.updates.update_checked_at_label =
         format.date_day_month_hour_minute(update_info.checked_at)
     Screens.updates.update_message = update_info.is_update_available
@@ -227,8 +227,8 @@ end
 local function apply_status_section(daemon_status: any): ()
     if daemon_status then
         Screens.shell.daemon_version = daemon_status.version or ""
-        ctx.daemon_uptime = format.format_uptime(daemon_status.uptime_secs)
-        ctx.services_label = (
+        Screens.service_shared_2.daemon_uptime = format.format_uptime(daemon_status.uptime_secs)
+        Screens.service_shared_2.services_label = (
             tostring(daemon_status.services_running or 0)
             .. "/"
             .. tostring(daemon_status.services_total or 0)
@@ -240,15 +240,15 @@ end
 -- todo tick (uptime e `elapsed_secs`).
 local function apply_engine_section(engine: any): ()
     if engine then
-        ctx.deploy_engine_active_count = #(engine.active or {})
-        ctx.deploy_engine_success_24h = tostring(engine.successful_24h or 0)
-        ctx.deploy_engine_failed_24h = tostring(engine.failed_24h or 0)
-        ctx.deploy_engine_total_24h = tostring(engine.total_24h or 0)
-        ctx.deploy_engine_uptime = format.format_uptime(engine.uptime_secs)
+        Screens.deploy_engine_shared_3.deploy_engine_active_count = #(engine.active or {})
+        Screens.deploy_engine.deploy_engine_success_24h = tostring(engine.successful_24h or 0)
+        Screens.deploy_engine.deploy_engine_failed_24h = tostring(engine.failed_24h or 0)
+        Screens.deploy_engine.deploy_engine_total_24h = tostring(engine.total_24h or 0)
+        Screens.deploy_engine.deploy_engine_uptime = format.format_uptime(engine.uptime_secs)
         Screens.executando.deploy_engine_active =
             format.deploy_engine_active(engine.active, State.last_pairs)
         M.refresh_deploy_engine_detail(engine.active)
-        ctx.deploy_engine_recent =
+        Screens.historico.deploy_engine_recent =
             format.deploy_engine_recent(engine.recent, State.last_pairs)
         Screens.deploy_engine_shared_2.deploy_engine_recent_count = #(engine.recent or {})
         -- Fila global (um por vez): itens esperando + estado pausado.
@@ -364,12 +364,12 @@ local function apply_snapshot(
             listed_projects += 1
         end
     end
-    ctx.projects_count = listed_projects
+    Screens.projects_shared.projects_count = listed_projects
     ctx.services_count = #State.last_pairs
-    ctx.runtime_images_count = #(snapshot.runtime_images or {})
-    ctx.runtime_volumes_count = #(snapshot.runtime_volumes or {})
-    ctx.runtime_networks_count = #(snapshot.runtime_networks or {})
-    ctx.runtime_containers_count = #(snapshot.runtime_containers or {})
+    Screens.images_shared.runtime_images_count = #(snapshot.runtime_images or {})
+    Screens.runtime_shared.runtime_volumes_count = #(snapshot.runtime_volumes or {})
+    Screens.networks_shared.runtime_networks_count = #(snapshot.runtime_networks or {})
+    Screens.containers_shared_2.runtime_containers_count = #(snapshot.runtime_containers or {})
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
     -- específico são buscadas sob demanda (ver home/runtime/registry/registry.vm.luau), não
@@ -400,13 +400,13 @@ local function apply_snapshot(
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
-    ctx.ingress = ingress
-    ctx.ingress_count = ingress_count
+    Screens.ingress.ingress = ingress
+    Screens.ingress.ingress_count = ingress_count
     local host_ports, host_ports_count =
         format.host_ports(State.last_pairs, ctx.api_url)
-    ctx.host_ports = host_ports
-    ctx.host_ports_count = host_ports_count
-    ctx.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
+    Screens.ingress.host_ports = host_ports
+    Screens.ingress.host_ports_count = host_ports_count
+    Screens.monitoring.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
 
     -- Jobs one-shot (tela global "Jobs"): guarda o Job cru por id
     -- (job_toggle precisa do compose/name/main_service completos pra
@@ -419,7 +419,7 @@ local function apply_snapshot(
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
-    ctx.jobs_count = jobs_count
+    Screens.schedules.jobs_count = jobs_count
     Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
     ServiceJobs.update()
 
@@ -618,18 +618,18 @@ local function apply_bus_event(bus_event: any): ()
         end
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
-        ctx.host_cpu = string.format("%.0f%%", system_metrics.cpu_percent or 0)
-        ctx.host_memory = (
+        Screens.monitoring.host_cpu = string.format("%.0f%%", system_metrics.cpu_percent or 0)
+        Screens.monitoring.host_memory = (
             format.format_bytes(system_metrics.mem_used_bytes)
             .. " / "
             .. format.format_bytes(system_metrics.mem_total_bytes)
         )
-        ctx.host_disk = (
+        Screens.monitoring.host_disk = (
             format.format_bytes(system_metrics.disk_used_bytes)
             .. " / "
             .. format.format_bytes(system_metrics.disk_total_bytes)
         )
-        ctx.host_load = string.format(
+        Screens.monitoring.host_load = string.format(
             "%.2f %.2f %.2f",
             system_metrics.load_avg_1 or 0,
             system_metrics.load_avg_5 or 0,

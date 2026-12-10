@@ -14,7 +14,7 @@ function init(): ()
     ctx.registry_host = ctx.registry_host or "127.0.0.1:5100"
 
     Screens.registry_token_steps.new_registry_token_step = "form"
-    ctx.new_registry_token_scopes = {
+    Screens.registry_token_steps.new_registry_token_scopes = {
         { id = "pull", label = i18n.tr("Somente leitura (pull)") },
         { id = "push", label = i18n.tr("Leitura e escrita (push)") },
     }

@@ -5,7 +5,7 @@ local H = {}
 local Mod = require("../../scripts/handlers/services/services")
 local Common = require("../../scripts/handlers/services/detail/common")
 local Helpers = require("../../scripts/support/helpers")
-local Revision = require("../../scripts/support/revision")
+local Revision = require("../../scripts/infra/revision")
 
 -- Título editável do serviço (service.component.gv): cada tecla reinicia
 -- `title_save_timer` (debounce de 0,5 s antes de gravar) e `title_toast_timer`
