@@ -5,6 +5,10 @@
 component {
   viewmodel(src = "recover.vm.luau")
 
+  props {
+    prop(name = rev, default = 0)
+  }
+
   resources {
     link(rel = import, href = "../recover_form/recover_form.component.gv", as = RecoverForm)
   }
@@ -17,21 +21,21 @@ component {
           text(t("settings_recover.intro"), class = u-muted)
         }
 
-        RecoverForm(if = @recover_services_count == 0)
+        RecoverForm(if = @services_count == 0, server_message = @message)
 
         // Resumo e acompanhamento.
-        column(spacing = 6, if = @recover_services_count != 0) {
+        column(spacing = 6, if = @services_count != 0) {
           text(
-            t("settings_recover.found", recover_projects = recover_projects),
+            t("settings_recover.found", projects = projects),
             class = u-label-cap,
           )
           text(
-            "@recover_destination_error",
-            if = @recover_destination_error != "",
+            "@destination_error",
+            if = @destination_error != "",
             class = u-error
           )
 
-          each @recover_services as r {
+          each @services as r {
             row(class = kv-list__row) {
               text("@r.kind", class = env__key)
               text("@r.who", class = kv-list__val)
@@ -42,28 +46,28 @@ component {
 
           text(
             t("settings_recover.ready_hint"),
-            if = @recover_phase == "ready",
+            if = @phase == "ready",
             class = u-muted
           )
           text(
             t("settings_recover.running"),
-            if = @recover_phase == "running",
+            if = @phase == "running",
             class = u-muted
           )
           text(
             t("settings_recover.done"),
-            if = @recover_phase == "done",
+            if = @phase == "done",
             class = u-muted
           )
           text(
-            "@recover_message",
-            if = @recover_message != "",
+            "@message",
+            if = @message != "",
             class = u-error
           )
 
           row(
             class = form-panel__actions,
-            if = @recover_phase == "ready"
+            if = @phase == "ready"
           ) {
             button(
               t("settings_recover.restore_data"),

@@ -37,8 +37,12 @@ end
 --- a tela nasce no estado "nada em curso"
 function test_recover__estado_inicial()
     local tela = nova({})
-    assert_eq(tela:get("recover_phase"), "idle")
-    assert_eq(tela:get("recover_services_count"), "0")
+    tela:set("screen", "shell")
+    tela:set("view", "settings")
+    tela:set("settings_tab", "recover")
+    local aba = tela:vm("SettingsRecoverTab")
+    assert_eq(aba:get("phase"), "idle")
+    assert_eq(aba:get("services_count"), 0)
 end
 
 --- a linha de um serviço: banco/volume, projeto/nome, backup achado (ou "sobe

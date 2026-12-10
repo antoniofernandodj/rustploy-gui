@@ -6,7 +6,8 @@
 -- `webui/app.js` (`recover*`): mude os dois juntos.
 --
 -- A chave e o token só vivem no campo: somem ao enviar, deem certo ou não, e
--- nunca ficam em outro lugar do `ctx`.
+-- nunca ficam em outro lugar. O que o daemon devolveu mora em `M.current`; o `ctx`
+-- só leva a revisão (`recover_rev`), que faz a aba reler.
 
 local State = require("../../infra/state")
 local RecoveryKit = require("../../domain/recovery_kit")
@@ -53,17 +54,27 @@ function M.service_row(service: any): { [string]: string }
     }
 end
 
+M.current = {
+    phase = "idle",
+    projects = 0,
+    destination_error = "",
+    message = "",
+    services = {} :: { { [string]: string } },
+}
+
 function M.apply(info: any): ()
-    ctx.recover_phase = tostring(info.phase or "idle")
-    ctx.recover_projects = info.projects or 0
-    ctx.recover_destination_error = info.destination_error or ""
-    ctx.recover_message = info.message or ""
-    local rows = json.array {}
+    local rows: { { [string]: string } } = {}
     for _, service in ipairs(info.services or {}) do
         table.insert(rows, M.service_row(service))
     end
-    ctx.recover_services = rows
-    ctx.recover_services_count = #rows
+    M.current = {
+        phase = tostring(info.phase or "idle"),
+        projects = info.projects or 0,
+        destination_error = info.destination_error or "",
+        message = info.message or "",
+        services = rows,
+    }
+    ctx.recover_rev = (tonumber(ctx.recover_rev) or 0) + 1
 end
 
 --- Lê em que ponto a recuperação está e, enquanto roda, repolla.
@@ -80,7 +91,7 @@ function M.load(): ()
     if ok and type(response) == "table" and response.ServerRecover ~= nil then
         M.apply(response.ServerRecover)
     end
-    if ctx.recover_phase == "running" and ctx.settings_tab == "recover" then
+    if M.current.phase == "running" and ctx.settings_tab == "recover" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             M.load()
@@ -92,10 +103,10 @@ function M.recover_refresh(): ()
     M.load()
 end
 
---- Anuncia o kit lido. Os campos são do formulário (recover_form).
-function M.announce_kit(kit: RecoveryKit.Kit): ()
+--- O anúncio do kit lido. Quem o mostra é o formulário (recover_form).
+function M.kit_message(kit: RecoveryKit.Kit): string
     local origin = if kit.server ~= "" then kit.server else "?"
-    ctx.recover_message = string.format(
+    return string.format(
         i18n.tr(
             "arquivo de recuperação de %s (%s) carregado: confira e restaure"
         ),

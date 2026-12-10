@@ -88,14 +88,15 @@ function test_recovery_kit__preenche_a_tela_recuperar()
         ctx.kit_branch = kit.infra_branch
         ctx.kit_token = kit.infra_token
         ctx.kit_key = kit.private_key
-        require("handlers/settings/recover").announce_kit(kit)
+        ctx.kit_message =
+            require("handlers/settings/recover").kit_message(kit)
     ]])
     assert_eq(tela:get("kit_remote"), "https://g.io/i.git")
     assert_eq(tela:get("kit_branch"), "main")
     assert_eq(tela:get("kit_token"), "tok")
     assert_eq(tela:get("kit_key"), "AGE-SECRET-KEY-1X")
     assert_true(
-        string.find(tela:get("recover_message"), "vps", 1, true) ~= nil,
-        tela:get("recover_message")
+        string.find(tela:get("kit_message"), "vps", 1, true) ~= nil,
+        tela:get("kit_message")
     )
 end

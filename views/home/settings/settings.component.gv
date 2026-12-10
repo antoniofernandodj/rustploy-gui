@@ -176,7 +176,7 @@ component {
         }
 
         if @settings_tab == "recover" {
-          SettingsRecoverTab
+          SettingsRecoverTab(rev = @recover_rev)
         }
 
         if @settings_tab == "updates" {

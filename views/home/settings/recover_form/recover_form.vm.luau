@@ -8,7 +8,7 @@ local RecoveryKit = require("../../../scripts/domain/recovery_kit")
 
 --- "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave
 --- e preenche repositório, branch, token e chave.
-function H.load_kit(): RecoveryKit.Kit?
+function H.load_kit(vm: any): RecoveryKit.Kit?
     local path = open_file {
         title = i18n.tr("Arquivo de recuperação"),
         filters = {
@@ -23,19 +23,21 @@ function H.load_kit(): RecoveryKit.Kit?
     end
     local bytes, read_error = read_file(path)
     if bytes == nil then
-        ctx.recover_message = i18n.tr("erro ao ler o arquivo: ")
+        local message = i18n.tr("erro ao ler o arquivo: ")
             .. tostring(read_error)
-        toast { message = ctx.recover_message, kind = "error" }
+        vm.message = message
+        toast { message = message, kind = "error" }
         return nil
     end
     local kit, decode_error = RecoveryKit.decode(bytes)
     if kit == nil then
-        ctx.recover_message = tostring(decode_error)
-        toast { message = ctx.recover_message, kind = "error" }
+        vm.message = tostring(decode_error)
+        toast { message = tostring(decode_error), kind = "error" }
         return nil
     end
-    Mod.announce_kit(kit)
-    toast { message = ctx.recover_message, kind = "success" }
+    local message = Mod.kit_message(kit)
+    vm.message = message
+    toast { message = message, kind = "success" }
     return kit
 end
 
@@ -70,10 +72,10 @@ function H.start(form: any): boolean
 end
 
 return {
-    state = { remote = "", token = "", branch = "", key = "" },
+    state = { remote = "", token = "", branch = "", key = "", message = "" },
     commands = {
         load_kit = function(vm)
-            local kit = H.load_kit()
+            local kit = H.load_kit(vm)
             if kit == nil then
                 return
             end

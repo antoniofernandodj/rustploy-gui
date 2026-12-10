@@ -216,10 +216,6 @@ declare ctx: {
     project_secrets_count: any,
     project_service_options: any,
     project_shared_servers: any,
-    recover_destination_error: any,
-    recover_message: any,
-    recover_phase: any,
-    recover_services_count: any,
     recovery_key_warn: any,
     registry_repos_count: any,
     registry_status_enabled: any,
@@ -248,4 +244,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 236 chave(s) em 178 vista(s) pelo scanner da árvore.
+-- 232 chave(s) em 178 vista(s) pelo scanner da árvore.

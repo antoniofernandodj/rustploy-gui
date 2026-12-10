@@ -80,15 +80,6 @@ function init(): ()
         ctx.data_backup_stop = true
     end
     ctx.data_backup_next = ctx.data_backup_next or ""
-    -- Aba Recuperar (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 4);
-    -- handlers/settings/recover.luau. A chave e o token só moram no campo: o handler os
-    -- apaga ao enviar.
-    ctx.recover_phase = ctx.recover_phase or "idle"
-    ctx.recover_projects = ctx.recover_projects or 0
-    ctx.recover_destination_error = ctx.recover_destination_error or ""
-    ctx.recover_message = ctx.recover_message or ""
-    ctx.recover_services = ctx.recover_services or json.array {}
-    ctx.recover_services_count = ctx.recover_services_count or 0
     ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()

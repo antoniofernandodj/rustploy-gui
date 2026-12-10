@@ -962,11 +962,11 @@ function test_configuracoes_backups_chave_e_recuperar()
         )
     end
     for _, quantos in { "0", "1" } do
-        seta(tela, {
-            settings_tab = "recover",
-            recover_services_count = quantos,
-            recover_phase = "ready",
-        })
+        seta(tela, { settings_tab = "recover" })
+        tela:render()
+        local aba = tela:vm("SettingsRecoverTab")
+        aba:set("services_count", tonumber(quantos))
+        aba:set("phase", "ready")
         rende(tela)
         assert_eq(
             tem_trecho(tela:buttons(), "Load recovery file"),

@@ -67,7 +67,25 @@ function H.recover_cancel(): ()
 end
 
 return {
-    state = {},
+    state = {
+        phase = "idle",
+        projects = 0,
+        destination_error = "",
+        message = "",
+        services = json.array({}),
+        services_count = 0,
+    },
+    -- `rev` avança quando o handler recebe do daemon um estado novo.
+    reset_on = { "rev" },
+    init = function(vm)
+        local current = Mod.current
+        vm.phase = current.phase
+        vm.projects = current.projects
+        vm.destination_error = current.destination_error
+        vm.message = current.message
+        vm.services = json.array(current.services)
+        vm.services_count = #current.services
+    end,
     commands = {
         recover_run = function(_vm)
             H.recover_run()

@@ -2,6 +2,10 @@
 component {
   viewmodel(src = "recover_form.vm.luau")
 
+  props {
+    prop(name = server_message, default = "")
+  }
+
   column(class = form-panel__body) {
     field(:description = t("settings_recover.load_file_hint")) {
       row(class = form-panel__actions) {
@@ -13,7 +17,8 @@ component {
       }
     }
 
-    text("@recover_message", if = @recover_message != "", class = u-muted)
+    text("@server_message", if = @server_message != "", class = u-muted)
+    text("@message", if = @message != "", class = u-muted)
 
     field(:label = t("settings_recover.repository"), label_class = u-label-cap) {
       input(
