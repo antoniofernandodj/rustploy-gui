@@ -2,6 +2,7 @@
 -- Aba Dados: sem conexão os handlers são inertes (o botão pode ser clicado
 -- quando a sessão cai).
 
+local component = require("stores_de_tela").wrap(component)
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)
     tela:call("init")

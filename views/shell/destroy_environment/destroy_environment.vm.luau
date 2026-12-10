@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/projects/environments")
@@ -7,12 +8,12 @@ local Stream = require("../../scripts/handlers/shell/stream")
 local Projects = require("../../scripts/handlers/projects/projects")
 
 function H.environment_destroy_cancel(): ()
-    ctx.environment_destroy_open = false
+    Screens.project_environments.environment_destroy_open = false
 end
 
 function H.destroy(typed_text: string, delete_volumes: boolean): ()
     local api = State.api
-    local name = ctx.environment_destroy_name or ""
+    local name = Screens.project_environments.environment_destroy_name or ""
     local typed = typed_text:match("^%s*(.-)%s*$") or ""
     if not api then
         return
@@ -36,7 +37,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         toast { message = tostring(destroy_response), kind = "error" }
         return
     end
-    ctx.environment_destroy_open = false
+    Screens.project_environments.environment_destroy_open = false
     toast {
         message = string.format(i18n.tr("ambiente %s destruído"), name),
         kind = "success",
@@ -53,6 +54,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
 end
 
 return {
+    store = Screens.destroy_environment,
     state = {
         typed = "",
         delete_volumes = false,

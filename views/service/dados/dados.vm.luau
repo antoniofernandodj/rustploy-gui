@@ -1,6 +1,7 @@
 --!strict
 -- dados.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function mounted_volumes(): any
@@ -109,10 +110,10 @@ function H.data_pick_file(): ()
         return
     end
     State.session.data_file_path = path
-    ctx.data_file_name = path:match("([^/\\]+)$") or path
-    ctx.data_preview_text = ""
-    ctx.data_result_text = ""
-    ctx.data_message = ""
+    Screens.dados.data_file_name = path:match("([^/\\]+)$") or path
+    Screens.dados.data_preview_text = ""
+    Screens.dados.data_result_text = ""
+    Screens.dados.data_message = ""
 end
 
 --- 1º passo: o daemon confere o pacote e diz o que seria substituído (nada
@@ -125,18 +126,18 @@ function H.data_preview(): ()
         return
     end
     if path == "" then
-        ctx.data_message = i18n.tr("escolha um pacote primeiro")
+        Screens.dados.data_message = i18n.tr("escolha um pacote primeiro")
         return
     end
-    ctx.data_message = i18n.tr("conferindo…")
+    Screens.dados.data_message = i18n.tr("conferindo…")
     local ok, report = api:upload_service_data(service_id, path, false)
     if not ok then
-        ctx.data_message = i18n.tr("erro: ") .. tostring(report)
+        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(report)
         toast { message = tostring(report), kind = "error" }
         return
     end
-    ctx.data_message = ""
-    ctx.data_preview_text = table.concat(report.parts or {}, "\n")
+    Screens.dados.data_message = ""
+    Screens.dados.data_preview_text = table.concat(report.parts or {}, "\n")
 end
 
 --- 2º passo: confirmado, envia de novo e aplica.
@@ -159,20 +160,21 @@ function H.data_confirm(): ()
     if not confirmed then
         return
     end
-    ctx.data_message = i18n.tr("importando…")
+    Screens.dados.data_message = i18n.tr("importando…")
     local ok, report = api:upload_service_data(service_id, path, true)
     if not ok then
-        ctx.data_message = i18n.tr("erro: ") .. tostring(report)
+        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(report)
         toast { message = tostring(report), kind = "error" }
         return
     end
-    ctx.data_message = ""
-    ctx.data_preview_text = ""
-    ctx.data_result_text = table.concat(report.checks or {}, "\n")
+    Screens.dados.data_message = ""
+    Screens.dados.data_preview_text = ""
+    Screens.dados.data_result_text = table.concat(report.checks or {}, "\n")
     toast { message = i18n.tr("dados importados"), kind = "success" }
 end
 
 return {
+    store = Screens.dados,
     state = {},
     commands = {
         data_pick_file = function(_vm)

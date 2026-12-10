@@ -2,6 +2,7 @@
 -- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 -- Item do menu vertical de Settings (home/settings.component.gv): abre a
@@ -11,6 +12,7 @@ function H.settings_tab_pick(id: string): ()
 end
 
 return {
+    store = Screens.settings,
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
     state = { tabs = json.array({}) },
     init = function(vm)

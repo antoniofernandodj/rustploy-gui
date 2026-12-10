@@ -29,7 +29,7 @@
     // janela. `require` já enxerga views/scripts e views/ (ex.: `require("format/running")`);
     // só pastas ALÉM dessas entram em "luau_path".
     "release": false,
-    "luau_path": []
+    "luau_path": ["tests/fixtures"]
   },
 
   // `glacier serve desktop -c release` = `cargo run --release`.

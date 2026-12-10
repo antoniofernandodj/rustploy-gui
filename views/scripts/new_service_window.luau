@@ -20,6 +20,7 @@
 -- ações despachadas rodam no executor); por isso o antigo `load_catalog()` no
 -- init deixava as listas vazias.
 
+local Screens = require("infra/screen_stores")
 local Helpers = require("support/helpers")
 local State = require("infra/state")
 local Api = require("infra/net/api")
@@ -42,11 +43,11 @@ function init(): ()
 
     -- Estado inicial do wizard (o catálogo já veio no contexto via data).
     State.session.new_service_name = ""
-    ctx.new_service_message = ""
-    ctx.new_service_busy = false
-    ctx.error_new_service_name = ""
+    Screens.new_service.new_service_message = ""
+    Screens.new_service.new_service_busy = false
+    Screens.app_form_shared.error_new_service_name = ""
     ctx.infra_mode = ctx.infra_mode == true
-    ctx.new_service_step = (ctx.new_service_start == "import")
+    Screens.new_service.new_service_step = (ctx.new_service_start == "import")
             and "import_form"
         or "pick_type"
 

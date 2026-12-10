@@ -3,6 +3,7 @@
 -- remove tag/repositório, executa o GC e revoga tokens de acesso (Basic auth; a lista é de presentation/registry_view). A conversa com o daemon está em
 -- domain/registry_api; o refresh do snapshot vem de handlers/shell/stream.
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -50,6 +51,7 @@ local function close_repo(vm: any)
 end
 
 return {
+    store = { Screens.executando_shared, Screens.registry },
     state = {
         selected_repo = "",
         tags = json.array({}),
@@ -133,7 +135,7 @@ return {
                     .. "mais de 24h. Imagens com tag não são afetadas."
             )
             -- Com a retenção ligada o GC manual também a aplica: a confirmação tem de dizer.
-            if ctx.registry_retention_saved_enabled == true then
+            if Screens.registry.registry_retention_saved_enabled == true then
                 message = message
                     .. " "
                     .. string.format(
@@ -142,7 +144,7 @@ return {
                                 .. "recentes de cada repositório também serão "
                                 .. "apagadas (menos as que um serviço usa)."
                         ),
-                        tostring(ctx.registry_retention_saved_keep_last or "10")
+                        tostring(Screens.registry.registry_retention_saved_keep_last or "10")
                     )
             end
             if not confirm_removal(i18n.tr("Executar GC?"), message, i18n.tr("Executar")) then

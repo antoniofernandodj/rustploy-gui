@@ -1,6 +1,7 @@
 --!strict
 -- projects.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 
@@ -23,6 +24,7 @@ function H.open_new_project_window(): ()
 end
 
 return {
+    store = { Screens.executando_shared, Screens.projects },
     state = {},
     commands = {
         open_new_project_window = function(_vm)

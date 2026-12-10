@@ -10,6 +10,7 @@
 -- (Rejeitar / fundo). O contrato do próprio `open_dialog`/`choice` (qual botão
 -- produz qual valor) é testado no glacier-ui.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")

@@ -6,6 +6,7 @@
 -- O login lembrado vem do `storage`, então todo teste que roda o `init` semeia
 -- um `access_key` próprio — senão o pré-preenchimento dependeria de quem roda.
 
+local component = require("stores_de_tela").wrap(component)
 local AccessKey = require("domain/access_key")
 
 local CHAVE = AccessKey.encode("https://zz-teste.invalid:1", "tok")

@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
 
@@ -15,7 +16,7 @@ local service_volume_mounts: { any } = {}
 function M.publish_volumes(service_record: any): ()
     local spec = service_record.spec
     local supported = spec.source.Compose == nil
-    ctx.service_volumes_supported = supported
+    Screens.dados.service_volumes_supported = supported
     service_volume_mounts = spec.volumes or {}
     local rows = {}
     for index, mount in ipairs(service_volume_mounts) do
@@ -26,8 +27,8 @@ function M.publish_volumes(service_record: any): ()
             mode = mount.read_only and i18n.tr("só leitura") or "",
         })
     end
-    ctx.service_volume_rows = json.array(rows)
-    ctx.service_volume_count = #rows
+    Screens.dados.service_volume_rows = json.array(rows)
+    Screens.dados.service_volume_count = #rows
     local options = {}
     local snap = State.snap
     for _, volume in ipairs((snap and snap.runtime_volumes) or {}) do

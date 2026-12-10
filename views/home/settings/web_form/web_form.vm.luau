@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../../scripts/infra/screen_stores")
 local State = require("../../../scripts/infra/state")
 local Helpers = require("../../../scripts/support/helpers")
 
@@ -53,8 +54,8 @@ function H.save(ctx: any, vm: any, typed_email: string, typed_registry_domain: s
     if set_ok then
         State.saved_daemon_settings =
             { email = email, registry_domain = registry_domain }
-        ctx.server_settings_email = email
-        ctx.server_settings_registry_domain = registry_domain
+        Screens.web.server_settings_email = email
+        Screens.web.server_settings_registry_domain = registry_domain
     end
     toast {
         message = if set_ok

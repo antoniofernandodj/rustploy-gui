@@ -2,6 +2,7 @@
 -- handlers/services/service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
 -- Módulo à parte porque stream.luau e services.luau o usam.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local format = require("../../presentation/format")
 
@@ -13,7 +14,7 @@ function M.update(): ()
     local snap = State.snap
     local service_id = ctx.selected_service or ""
     local queued: { [string]: boolean } = {}
-    local queue = ctx.pre_deploy_checks
+    local queue = Screens.jobs.pre_deploy_checks
     if queue and queue ~= "" then
         for _, check in ipairs(json.decode(queue)) do
             queued[check.id] = true
@@ -26,9 +27,9 @@ function M.update(): ()
         end
     end
     local summaries, count = format.job_summaries(linked, State.jobs_inflight)
-    ctx.service_jobs_grid = format.job_grid(summaries, false)
-    ctx.service_jobs_linked_count = count
-    ctx.service_jobs_count = count + (tonumber(ctx.pre_deploy_checks_count) or 0)
+    Screens.jobs.service_jobs_grid = format.job_grid(summaries, false)
+    Screens.jobs.service_jobs_linked_count = count
+    Screens.service.service_jobs_count = count + (tonumber(Screens.jobs.pre_deploy_checks_count) or 0)
 end
 
 return M

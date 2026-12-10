@@ -3,6 +3,7 @@
 -- validação do formulário. Os testes de `new_job_create` só chegam
 -- até onde a validação recusa — passar dela dispararia o RPC (rede).
 
+local component = require("stores_de_tela").wrap(component)
 local CAMINHO = "views/new_job_window/new_job_window.screen.gv"
 
 -- O ViewModel do formulário, montado na janela já no passo "form".

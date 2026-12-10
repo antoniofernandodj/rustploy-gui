@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local SHAREABLE = Common.SHAREABLE
@@ -48,9 +49,9 @@ function M.load_migration_state(
     local can_migrate = SHAREABLE[kind] == true
         and spec.source.Compose ~= nil
         and spec.shared == nil
-    ctx.service_can_migrate = can_migrate and true or false
-    ctx.migration_has = false
-    ctx.migration_can_finish = false
+    Screens.service.service_can_migrate = can_migrate and true or false
+    Screens.migrar.migration_has = false
+    Screens.migrar.migration_can_finish = false
     if not can_migrate or not api then
         if ctx.tab == "migrar" then
             ctx.tab = "general"
@@ -65,7 +66,7 @@ function M.load_migration_state(
             ctx[key] = ""
         end
     end
-    ctx.migration_default_database = default_source_database(spec, project_env)
+    Screens.service.migration_default_database = default_source_database(spec, project_env)
     local managed_database_list_all_ok, managed_database_list_all_response =
         api:rpc("ManagedDatabaseListAll")
     local dests = {}
@@ -101,11 +102,11 @@ function M.load_migration_state(
                         detail = step.detail or "",
                     })
                 end
-                ctx.migration_steps = json.array(steps)
+                Screens.migrar.migration_steps = json.array(steps)
                 ctx.migration_status = migration.status
                 State.session.migration_id = migration.id
-                ctx.migration_has = true
-                ctx.migration_can_finish = migration.status == "Completed"
+                Screens.migrar.migration_has = true
+                Screens.migrar.migration_can_finish = migration.status == "Completed"
                         and true
                     or false
                 return

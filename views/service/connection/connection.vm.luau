@@ -1,6 +1,7 @@
 --!strict
 -- connection.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -107,8 +108,8 @@ end
 
 function H.shared_disable(): ()
     if
-        tonumber(ctx.service_shared_databases_count)
-        and tonumber(ctx.service_shared_databases_count) > 0
+        tonumber(Screens.databases.service_shared_databases_count)
+        and tonumber(Screens.databases.service_shared_databases_count) > 0
     then
         toast {
             message = i18n.tr(
@@ -125,6 +126,7 @@ function H.shared_disable(): ()
 end
 
 return {
+    store = { Screens.connection, Screens.connection_shared },
     state = { internal_url = "" },
     reset_on = { "spec", "service_id" },
     init = function(vm)

@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../scripts/infra/screen_stores")
 local Connection = require("../scripts/handlers/shell/connection")
 local AccessKey = require("../scripts/domain/access_key")
 local SavedServers = require("../scripts/domain/saved_servers")
@@ -27,6 +28,7 @@ local function refresh(vm: any): ()
 end
 
 return {
+    store = { Screens.login, Screens.updates_shared },
     state = {
         token = "",
         server_choice = "",

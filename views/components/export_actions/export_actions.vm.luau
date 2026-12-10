@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 
@@ -18,7 +19,7 @@ end
 function H.generate(include_values: boolean): (string?, string?)
     local api = H.client()
     if not api then
-        ctx.export_error = i18n.tr("sem conexão — reabra a janela pelo app")
+        Screens.export_actions.export_error = i18n.tr("sem conexão — reabra a janela pelo app")
         return nil, nil
     end
 
@@ -33,8 +34,8 @@ function H.generate(include_values: boolean): (string?, string?)
         end
     end
 
-    ctx.export_error = ""
-    ctx.export_message = i18n.tr("gerando…")
+    Screens.export_actions.export_error = ""
+    Screens.export_actions.export_message = i18n.tr("gerando…")
     local service_export_ok, service_export_response = api:rpc_checked {
         ServiceExport = {
             service_id = ctx.export_service_id,
@@ -42,14 +43,14 @@ function H.generate(include_values: boolean): (string?, string?)
             project_env_keys = keys,
         },
     }
-    ctx.export_message = ""
+    Screens.export_actions.export_message = ""
 
     if
         not service_export_ok
         or type(service_export_response) ~= "table"
         or not service_export_response.ServiceBundleYaml
     then
-        ctx.export_error = "erro: " .. tostring(service_export_response)
+        Screens.export_actions.export_error = "erro: " .. tostring(service_export_response)
         return nil, nil
     end
 
@@ -75,14 +76,15 @@ function H.save(include_values: boolean): ()
 
     local write_ok, write_error = write_file(path, yaml)
     if not write_ok then
-        ctx.export_error = i18n.tr("falha ao gravar: ")
+        Screens.export_actions.export_error = i18n.tr("falha ao gravar: ")
             .. tostring(write_error)
         return
     end
-    ctx.export_message = i18n.tr("salvo em ") .. path
+    Screens.export_actions.export_message = i18n.tr("salvo em ") .. path
 end
 
 return {
+    store = Screens.export_actions,
     state = { include_values = true, yaml_preview = "" },
     commands = {
         save = function(vm)

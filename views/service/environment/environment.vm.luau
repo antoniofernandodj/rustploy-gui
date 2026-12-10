@@ -1,6 +1,7 @@
 --!strict
 -- environment.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function environment(): any
@@ -69,7 +70,7 @@ end
 
 function H.service_secret_delete(name: string): ()
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -121,7 +122,7 @@ function H.env_to_secret(key: string): ()
         return
     end
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or key == "" or not api then
         return
@@ -150,7 +151,7 @@ end
 -- memória; 🙈 ou trocar de tela esconde.
 function H.service_secret_reveal(name: string): ()
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -199,7 +200,7 @@ end
 -- o aviso de sucesso.
 function H.service_move(op: string, name: string, done_message: string): ()
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -323,12 +324,12 @@ function H.env_export(): ()
     Revision.bump()
     -- Abre o editor .env já preenchido (o texto vem do fetch em
     -- service_env_text).
-    ctx.env_text_open = true
+    Screens.environment.env_text_open = true
 end
 
 function H.env_text_toggle(): ()
     Revision.bump()
-    ctx.env_text_open = not (Helpers.is_true(ctx.env_text_open))
+    Screens.environment.env_text_open = not (Helpers.is_true(Screens.environment.env_text_open))
 end
 
 -- Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
@@ -357,6 +358,7 @@ local function spec_of(vm: any): any
 end
 
 return {
+    store = { Screens.environment, Screens.job_env_panel_shared },
     state = {},
     computed = {
         env_count = function(vm)

@@ -1,6 +1,7 @@
 --!strict
 -- images.vm.luau — Runtime > Imagens: remover uma imagem (a limpeza em lote é do prune_bar).
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -17,10 +18,10 @@ end
 -- uso (sem force); o erro volta em runtime_message.
 local function removed(ok: boolean, response: any)
     if ok then
-        ctx.runtime_message = i18n.tr("removido")
+        Screens.containers_shared.runtime_message = i18n.tr("removido")
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
-        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
     end
 end
 
@@ -38,6 +39,7 @@ local function rows(): string
 end
 
 return {
+    store = { Screens.containers_shared, Screens.executando_shared },
     state = { runtime_images = "[]" },
     reset_on = { "rev" },
     init = function(vm)
@@ -57,7 +59,7 @@ return {
             if not api() then
                 return
             end
-            ctx.runtime_message = i18n.tr("removendo imagem…")
+            Screens.containers_shared.runtime_message = i18n.tr("removendo imagem…")
             removed(runtime_api().remove_image(api(), image_id))
         end,
     },

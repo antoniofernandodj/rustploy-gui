@@ -4,6 +4,7 @@
 -- features/data_backup/recovery_kit.rs), recusa qualquer byte mudado, e a tela
 -- Recuperar preenche os quatro campos com o que leu.
 
+local component = require("stores_de_tela").wrap(component)
 local RecoveryKit = require("domain/recovery_kit")
 
 -- O vetor do daemon, em hex. Se o formato mudar, mude os três testes juntos.

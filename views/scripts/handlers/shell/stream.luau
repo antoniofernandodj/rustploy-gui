@@ -5,6 +5,7 @@
 -- open_stream/rebuild_lists/update_open_project/refresh_now para os demais
 -- handlers (login, busca, abrir projeto, mutações que refletem na hora).
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -30,7 +31,7 @@ local function rebuild_lists(): ()
     ctx.deployments =
         format.deployments(snap.deployments, term, State.last_pairs)
     ctx.projects = format.projects(snap.projects, State.last_pairs, term)
-    ctx.project_rows =
+    Screens.projects.project_rows =
         format.project_rows(snap.projects, State.last_pairs, term)
     ctx.services = format.services(State.last_pairs, State.metrics_by_id, term)
     if ctx.view == "infra" or ctx.view == "service" then
@@ -84,11 +85,11 @@ local function update_open_project(): ()
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects/projects.luau → project_title_change).
     if State.session.project_edit_pending ~= true then
-        ctx.edit_project_name = found_project.name
-        ctx.edit_project_description = found_project.description or ""
+        Screens.project_services.edit_project_name = found_project.name
+        Screens.project_services.edit_project_description = found_project.description or ""
     end
-    ctx.project_can_delete = #project_pairs == 0
-    ctx.project_loading = false
+    Screens.project_services.project_can_delete = #project_pairs == 0
+    Screens.project_services.project_loading = false
     ctx.project_services = format.service_rows(
         project_pairs,
         State.metrics_by_id,
@@ -124,22 +125,22 @@ local function update_open_project(): ()
         "project",
         format.env_json_with_comments(project_env_vars, project_comments)
     )
-    ctx.project_env_count = #project_env_vars
+    Screens.project_services.project_env_count = #project_env_vars
     -- O snapshot chega ~1x/s; se reescrevêssemos project_env_text (o value do
     -- textarea) toda vez, o que o usuário digita seria resetado. Só
     -- ressincroniza o editor .env quando ele está fechado.
-    if not Helpers.is_true(ctx.project_env_text_open) then
+    if not Helpers.is_true(Screens.project_env.project_env_text_open) then
         local project_dotenv =
             format.env_dotenv_with_comments(project_env_vars, project_comments)
-        ctx.project_env_text = project_dotenv
+        Screens.project_env.project_env_text = project_dotenv
     end
 
     -- Aba "Secrets (N)": só os nomes — `projects[].secrets` vem do snapshot
     -- (ver http_api.rs::snapshot), nunca o valor. A mesma lista alimenta os
     -- chips de "usar secret" da aba Variáveis.
     local secrets = found_project.secrets or {}
-    ctx.project_secrets = format.secret_rows(secrets, "project", State.revealed_secrets)
-    ctx.project_secrets_count = #secrets
+    Screens.add_env_form_shared.project_secrets = format.secret_rows(secrets, "project", State.revealed_secrets)
+    Screens.project_secrets_shared.project_secrets_count = #secrets
     -- O "usar secret" de uma variável do projeto só oferece os secrets do
     -- projeto.
     local secret_options = {}
@@ -158,8 +159,8 @@ local function update_open_project(): ()
     end
     local jobs_json, jobs_count =
         format.job_summaries(project_jobs, State.jobs_inflight)
-    ctx.project_jobs_grid = format.job_grid(jobs_json, false)
-    ctx.project_jobs_count = jobs_count
+    Screens.project_jobs.project_jobs_grid = format.job_grid(jobs_json, false)
+    Screens.project_jobs_shared.project_jobs_count = jobs_count
 end
 
 M.update_open_project = update_open_project
@@ -176,9 +177,9 @@ local function refresh_jobs_summary_local(): ()
     end
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
-    ctx.jobs_grid = format.job_grid(jobs_summary, true)
+    Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
-    ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
     ServiceJobs.update()
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
@@ -190,15 +191,15 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
     end
     for _, info in ipairs(active or {}) do
         if info.service_id == detail_deployment_id then
-            ctx.deploy_engine_detail_title = info.service_name
-            ctx.deploy_engine_detail_steps =
+            Screens.executando.deploy_engine_detail_title = info.service_name
+            Screens.executando.deploy_engine_detail_steps =
                 format.deploy_engine_detail_steps(info)
             ctx.deploy_engine_detail_rows = format.deploy_engine_detail(info)
             return
         end
     end
     State.session.deploy_engine_detail_id = ""
-    ctx.deploy_engine_detail_open = false
+    Screens.executando.deploy_engine_detail_open = false
 end
 M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 
@@ -209,13 +210,13 @@ M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 -- settings já requer este módulo.
 function M.apply_update_info(update_info: any): ()
     State.update_checked_at = update_info.checked_at
-    ctx.update_current_version = update_info.current_version
-    ctx.update_latest_version = update_info.latest_version
-    ctx.update_is_available = update_info.is_update_available and true or false
+    Screens.updates.update_current_version = update_info.current_version
+    Screens.updates.update_latest_version = update_info.latest_version
+    Screens.updates_shared_2.update_is_available = update_info.is_update_available and true or false
     ctx.update_release_url = update_info.release_url
-    ctx.update_checked_at_label =
+    Screens.updates.update_checked_at_label =
         format.date_day_month_hour_minute(update_info.checked_at)
-    ctx.update_message = update_info.is_update_available
+    Screens.updates.update_message = update_info.is_update_available
             and (i18n.tr("Há uma versão nova: ") .. update_info.latest_version)
         or i18n.tr("Você está na versão mais recente.")
 end
@@ -225,7 +226,7 @@ end
 -- (e o engine) mudou não refaz as listas.
 local function apply_status_section(daemon_status: any): ()
     if daemon_status then
-        ctx.daemon_version = daemon_status.version or ""
+        Screens.shell.daemon_version = daemon_status.version or ""
         ctx.daemon_uptime = format.format_uptime(daemon_status.uptime_secs)
         ctx.services_label = (
             tostring(daemon_status.services_running or 0)
@@ -244,17 +245,17 @@ local function apply_engine_section(engine: any): ()
         ctx.deploy_engine_failed_24h = tostring(engine.failed_24h or 0)
         ctx.deploy_engine_total_24h = tostring(engine.total_24h or 0)
         ctx.deploy_engine_uptime = format.format_uptime(engine.uptime_secs)
-        ctx.deploy_engine_active =
+        Screens.executando.deploy_engine_active =
             format.deploy_engine_active(engine.active, State.last_pairs)
         M.refresh_deploy_engine_detail(engine.active)
         ctx.deploy_engine_recent =
             format.deploy_engine_recent(engine.recent, State.last_pairs)
-        ctx.deploy_engine_recent_count = #(engine.recent or {})
+        Screens.deploy_engine_shared_2.deploy_engine_recent_count = #(engine.recent or {})
         -- Fila global (um por vez): itens esperando + estado pausado.
-        ctx.deploy_engine_queued =
+        Screens.fila.deploy_engine_queued =
             format.deploy_engine_queued(engine.queued, State.last_pairs)
-        ctx.deploy_engine_queued_count = #(engine.queued or {})
-        ctx.deploy_engine_paused = (engine.paused and true or false)
+        Screens.deploy_engine_shared.deploy_engine_queued_count = #(engine.queued or {})
+        Screens.fila.deploy_engine_paused = (engine.paused and true or false)
 
         -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
         -- 2s — sem timer no Luau, vem do próprio snapshot; ver o plano de
@@ -269,8 +270,8 @@ local function apply_engine_section(engine: any): ()
                     active_deployment.service_id
                     == State.deploy_track.service_id
                 then
-                    ctx.service_deploy_running = true
-                    ctx.service_deploy_elapsed =
+                    Screens.service.service_deploy_running = true
+                    Screens.service.service_deploy_elapsed =
                         format.format_seconds(active_deployment.elapsed_secs)
                     break
                 end
@@ -320,7 +321,7 @@ local function apply_snapshot(
         last_pair.warm = warm_by_id[last_pair.svc.id]
         last_pair.pending_deploy = pending_by_id[last_pair.svc.id] == true
     end
-    ctx.service_pending_deploy_visible = pending_by_id[ctx.service_id] == true
+    Screens.service.service_pending_deploy_visible = pending_by_id[ctx.service_id] == true
             and true
         or false
     for key, value in
@@ -344,10 +345,10 @@ local function apply_snapshot(
     local open_warm = warm_by_id[ctx.service_id]
     local open_warm_label, open_warm_color =
         format.service_warm_status(open_warm)
-    ctx.service_warm_visible = open_warm ~= nil and true or false
-    ctx.service_warm_label = open_warm_label
-    ctx.service_warm_color = open_warm_color
-    ctx.service_warm_reason = open_warm ~= nil
+    Screens.service.service_warm_visible = open_warm ~= nil and true or false
+    Screens.service.service_warm_label = open_warm_label
+    Screens.service.service_warm_color = open_warm_color
+    Screens.service.service_warm_reason = open_warm ~= nil
             and not open_warm.warming
             and format.warm_reason(open_warm.reason)
         or ""
@@ -375,27 +376,27 @@ local function apply_snapshot(
     -- fazem parte do snapshot.
     local registry_status = snapshot.registry_status
     if registry_status then
-        ctx.registry_status_enabled = registry_status.enabled == true
+        Screens.registry.registry_status_enabled = registry_status.enabled == true
         ctx.registry_host = (
             registry_status.domain and registry_status.domain ~= ""
         )
                 and registry_status.domain
             or ("127.0.0.1:" .. tostring(registry_status.port))
         State.session.registry_loopback = "127.0.0.1:" .. tostring(registry_status.port)
-        ctx.registry_status_label = registry_status.enabled
+        Screens.registry.registry_status_label = registry_status.enabled
                 and (i18n.tr("ativo em ") .. ctx.registry_host)
             or "desabilitado"
-        ctx.registry_storage_human =
+        Screens.registry.registry_storage_human =
             format.format_bytes(registry_status.storage_bytes or 0)
         -- Retenção de tags: o formulário parte do salvo (retention_form).
         local retention = registry_status.retention
         if retention then
-            ctx.registry_retention_saved_enabled = retention.enabled == true
-            ctx.registry_retention_saved_keep_last =
+            Screens.registry.registry_retention_saved_enabled = retention.enabled == true
+            Screens.registry.registry_retention_saved_keep_last =
                 tostring(retention.keep_last or 10)
         end
     end
-    ctx.registry_repos_count = #(snapshot.registry_repos or {})
+    Screens.registry.registry_repos_count = #(snapshot.registry_repos or {})
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
@@ -417,9 +418,9 @@ local function apply_snapshot(
     State.jobs_by_id = jobs_by_id
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
-    ctx.jobs_grid = format.job_grid(jobs_summary, true)
+    Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     ctx.jobs_count = jobs_count
-    ctx.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
+    Screens.job.job_detail = format.job_detail(jobs_summary, ctx.selected_job)
     ServiceJobs.update()
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
@@ -433,7 +434,7 @@ local function apply_snapshot(
 
     rebuild_lists()
     update_open_project()
-    ctx.data_loading = false
+    Screens.executando_shared.data_loading = false
 end
 
 -- Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o
@@ -495,10 +496,10 @@ function M.deployments_clear_finished(): ()
         end
     end
     if #deployment_ids == 0 then
-        ctx.deployments_message = i18n.tr("nada para limpar")
+        Screens.deployments_2.deployments_message = i18n.tr("nada para limpar")
         return
     end
-    ctx.deployments_message = string.format(
+    Screens.deployments_2.deployments_message = string.format(
         i18n.tr("removendo %d deployment(s)…"),
         #deployment_ids
     )
@@ -515,10 +516,10 @@ function M.deployments_clear_finished(): ()
         end
     end
     if failed == 0 then
-        ctx.deployments_message =
+        Screens.deployments_2.deployments_message =
             string.format(i18n.tr("%d removido(s)"), removed)
     else
-        ctx.deployments_message = string.format(
+        Screens.deployments_2.deployments_message = string.format(
             i18n.tr("%d removido(s), %d falharam"),
             removed,
             failed
@@ -602,8 +603,8 @@ local function apply_bus_event(bus_event: any): ()
         -- este arquivo (`Stream = require("stream")`), e um require cíclico
         -- devolveria um módulo incompleto. Atualiza os 3 campos direto.
         local cleanup_event = bus_event.RuntimeCleanupCompleted
-        ctx.runtime_cleanup_running = false
-        ctx.runtime_cleanup_last_run_text =
+        Screens.maintenance.runtime_cleanup_running = false
+        Screens.maintenance.runtime_cleanup_last_run_text =
             format.runtime_cleanup_last_run_summary({
                 at = cleanup_event.at,
                 results = cleanup_event.results,
@@ -714,21 +715,21 @@ local function apply_bus_event(bus_event: any): ()
                     }
                 end
                 if deploy_event.service_id == ctx.selected_service then
-                    ctx.service_deploy_running = false
+                    Screens.service.service_deploy_running = false
                     local failed_message = if failure_reason ~= ""
                         then i18n.tr("deploy falhou: ") .. failure_reason
                         else "deploy: " .. tostring(deploy_event.state)
-                    ctx.service_action_message = if live
+                    Screens.advanced_shared_2.service_action_message = if live
                         then i18n.tr("deploy concluído")
                         else failed_message
-                    ctx.service_action_color = live and "#3FB950" or "#F85149"
+                    Screens.service.service_action_color = live and "#3FB950" or "#F85149"
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
             elseif deploy_event.service_id == ctx.selected_service then
-                ctx.service_deploy_running = true
-                ctx.service_action_message = i18n.tr("deploy · ")
+                Screens.service.service_deploy_running = true
+                Screens.advanced_shared_2.service_action_message = i18n.tr("deploy · ")
                     .. tostring(deploy_event.state)
-                ctx.service_action_color = "#58A6FF"
+                Screens.service.service_action_color = "#58A6FF"
             end
         end
     end
@@ -804,7 +805,7 @@ function M.open_stream(): ()
         end,
 
         on_error = function(error_message: string): ()
-            ctx.status_line = "stream: " .. tostring(error_message)
+            Screens.login.status_line = "stream: " .. tostring(error_message)
         end,
 
         on_close = function(): ()
@@ -816,7 +817,7 @@ function M.open_stream(): ()
             local delay = RECONNECT_DELAYS_MS[reconnect_attempts + 1]
             if State.restart_notice == "" and delay ~= nil then
                 reconnect_attempts += 1
-                ctx.status_line = `conexão perdida — reconectando `
+                Screens.login.status_line = `conexão perdida — reconectando `
                     .. `({reconnect_attempts}/{#RECONNECT_DELAYS_MS})…`
                 after(delay, function(): ()
                     if
@@ -832,10 +833,10 @@ function M.open_stream(): ()
 
             reconnect_attempts = 0
             if State.restart_notice ~= "" then
-                ctx.status_line = State.restart_notice
+                Screens.login.status_line = State.restart_notice
                 State.restart_notice = ""
             else
-                ctx.status_line = i18n.tr("conexão encerrada")
+                Screens.login.status_line = i18n.tr("conexão encerrada")
             end
             State.session.connected = false
             ctx.screen = "login"

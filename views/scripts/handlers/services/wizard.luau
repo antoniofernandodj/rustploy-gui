@@ -5,6 +5,7 @@
 -- cliente só coleta os campos e delega via Command::WizardCatalog (catálogos)
 -- + WizardCreate (montagem+criação).
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 
@@ -69,7 +70,7 @@ function M.create(form: { [string]: any }): ()
     if (project_id == "" and not infra) or not api then
         return
     end
-    local step = ctx.new_service_step
+    local step = Screens.new_service.new_service_step
     local kind, selected_template_id
     if step == "app_form" then
         kind, selected_template_id = "application", ""
@@ -84,7 +85,7 @@ function M.create(form: { [string]: any }): ()
         kind, selected_template_id =
             "template", State.session.new_service_template_id or ""
     else
-        ctx.new_service_message = i18n.tr("passo inválido")
+        Screens.new_service.new_service_message = i18n.tr("passo inválido")
         return
     end
 
@@ -96,16 +97,16 @@ function M.create(form: { [string]: any }): ()
         and app_name == ""
         and name == ""
     then
-        ctx.error_new_service_name = i18n.tr("informe um nome")
+        Screens.app_form_shared.error_new_service_name = i18n.tr("informe um nome")
         return
     end
-    ctx.error_new_service_name = ""
+    Screens.app_form_shared.error_new_service_name = ""
 
     -- Valores das variáveis do template, na ordem declarada.
     local tvals = json.array {}
     if step == "template_form" then
         local json_decode_ok, vars =
-            Helpers.decode_list(ctx.new_service_template_vars)
+            Helpers.decode_list(Screens.template_form.new_service_template_vars)
         if json_decode_ok and type(vars) == "table" then
             for _, variable in ipairs(vars) do
                 table.insert(
@@ -126,15 +127,15 @@ function M.create(form: { [string]: any }): ()
         user = Helpers.trim(form.user),
         password = Helpers.trim(form.password),
         root_password = Helpers.trim(form.root_password),
-        image = Helpers.trim(ctx.new_service_image),
+        image = Helpers.trim(Screens.database_form.new_service_image),
         use_replica = (Helpers.is_true(form.use_replica)),
         template_values = tvals,
         -- Porta externa automática + liberação no firewall (daemon aloca da
         -- faixa [external_ports]; sentinela host_port=0 no build_spec).
         expose_external = (Helpers.is_true(form.expose_external)),
     }
-    ctx.new_service_message = i18n.tr("criando…")
-    ctx.new_service_busy = true
+    Screens.new_service.new_service_message = i18n.tr("criando…")
+    Screens.new_service.new_service_busy = true
     local wizard_create_ok, wizard_create_response = api:rpc_checked(
         if infra
             then { InfraCreate = create_request } :: any
@@ -148,7 +149,7 @@ function M.create(form: { [string]: any }): ()
             toast { message = tostring(deploy_response), kind = "error" }
         end
     end
-    ctx.new_service_busy = false
+    Screens.new_service.new_service_busy = false
     if wizard_create_ok and wizard_create_response.Service then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
         -- do projeto aberto) e fecha esta janela do wizard.
@@ -159,7 +160,7 @@ function M.create(form: { [string]: any }): ()
         })
         close_window()
     else
-        ctx.new_service_message = wizard_create_ok
+        Screens.new_service.new_service_message = wizard_create_ok
                 and i18n.tr("resposta inesperada")
             or ("erro: " .. wizard_create_response)
         toast {

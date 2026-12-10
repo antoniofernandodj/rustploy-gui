@@ -3,6 +3,7 @@
 -- handlers/settings/settings.luau — Settings (Web Server) e Settings → Git (provedores
 -- Gitea: conectar via OAuth/PAT, atualizar lista, remover).
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local RuntimeCleanup = require("../../domain/runtime_cleanup")
 local format = require("../../presentation/format")
@@ -22,7 +23,7 @@ function M.git_provider_refresh_list(): ()
     if git_provider_list_ok and git_provider_list_response.GitProviders then
         ctx.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
-        ctx.gitea_count = #git_provider_list_response.GitProviders
+        Screens.settings.gitea_count = #git_provider_list_response.GitProviders
     end
 end
 
@@ -49,8 +50,8 @@ M.git_provider_refresh_list = M.git_provider_refresh_list
 -- ViewModel de Manutenção — views/home/settings/maintenance.vm.luau) e o rótulo
 -- da próxima execução.
 function M.runtime_cleanup_apply_config(config: any): ()
-    ctx.runtime_cleanup_form = json.encode(RuntimeCleanup.form(config))
-    ctx.runtime_cleanup_next_run_label = config.next_run_at
+    Screens.settings.runtime_cleanup_form = json.encode(RuntimeCleanup.form(config))
+    Screens.maintenance.runtime_cleanup_next_run_label = config.next_run_at
             and format.date_day_month_hour_minute(config.next_run_at)
         or "—"
     State.runtime_cleanup_last_run_at_raw = config.last_run_at
@@ -77,17 +78,17 @@ function M.warm_targets_publish(): ()
             row.bind_checked = key
         end
     end
-    ctx.warm_targets = format.encode_array(rows)
+    Screens.maintenance.warm_targets = format.encode_array(rows)
     ctx.warm_targets_empty = (#targets == 0) and true or false
     local choice = format.runtime_cleanup_service_warm_choice(
         response,
         ctx.service_id or ""
     )
-    ctx.service_warm_choice_present = choice.present
-    ctx.service_warm_after_cleanup = choice.checked
+    Screens.advanced.service_warm_choice_present = choice.present
+    Screens.advanced.service_warm_after_cleanup = choice.checked
     State.session.service_warm_choice_editable = choice.editable
     ctx.service_warm_choice_locked = choice.locked
-    ctx.service_warm_choice_locked_reason = choice.locked_reason
+    Screens.advanced.service_warm_choice_locked_reason = choice.locked_reason
 end
 
 local function warm_targets_apply(response: any): ()
@@ -144,7 +145,7 @@ function M.runtime_cleanup_load(): ()
         M.runtime_cleanup_apply_config(
             runtime_cleanup_config_get_response.RuntimeCleanupConfig.config
         )
-        ctx.runtime_cleanup_last_run_text =
+        Screens.maintenance.runtime_cleanup_last_run_text =
             format.runtime_cleanup_last_run_summary(
                 runtime_cleanup_config_get_response.RuntimeCleanupConfig.last_run
             )
@@ -163,18 +164,18 @@ function M.update_check(force: boolean): ()
     if not api then
         return
     end
-    ctx.update_message = i18n.tr("verificando…")
+    Screens.updates.update_message = i18n.tr("verificando…")
     local update_check_ok, update_check_response =
         api:rpc_checked { CheckUpdate = { force = force } }
     if not update_check_ok then
         -- Sem GitHub, limite de consultas, `enabled = false`: o texto do
         -- daemon já diz a causa. Mantém a última resposta boa na tela.
-        ctx.update_message = tostring(update_check_response)
+        Screens.updates.update_message = tostring(update_check_response)
         return
     end
     local update_info = update_check_response.UpdateInfo
     if not update_info then
-        ctx.update_message = i18n.tr("resposta inesperada do daemon")
+        Screens.updates.update_message = i18n.tr("resposta inesperada do daemon")
         return
     end
     Stream.apply_update_info(update_info)
@@ -216,15 +217,15 @@ function M.update_app_check(): ()
         return
     end
     local info = native.info()
-    ctx.update_app_current_version = info.version
-    ctx.update_app_running = ctx.update_app_running or false
+    Screens.updates.update_app_current_version = info.version
+    Screens.updates_shared.update_app_running = Screens.updates_shared.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
-    ctx.update_app_can_update = info.can_update and true or false
+    Screens.updates_shared.update_app_can_update = info.can_update and true or false
     State.session.update_app_install_kind = info.install_kind
     ctx.update_app_manual_command = info.os == "windows"
             and APP_MANUAL_COMMAND_WINDOWS
         or APP_MANUAL_COMMAND_LINUX
-    ctx.update_app_apply_hint = info.install_kind == "zip"
+    Screens.updates.update_app_apply_hint = info.install_kind == "zip"
             and APP_APPLY_HINT_ZIP
         or APP_APPLY_HINT_DEB
 
@@ -246,7 +247,7 @@ function M.update_app_check(): ()
         timeout = 15000,
     })
     if not http_response.ok then
-        ctx.update_app_message = i18n.tr("Não consegui consultar o GitHub: ")
+        Screens.updates_shared.update_app_message = i18n.tr("Não consegui consultar o GitHub: ")
             .. tostring(
                 http_response.error ~= "" and http_response.error
                     or http_response.status
@@ -255,16 +256,16 @@ function M.update_app_check(): ()
     end
     local plan, plan_error = native.plan(http_response.body)
     if not plan then
-        ctx.update_app_message = tostring(plan_error)
+        Screens.updates_shared.update_app_message = tostring(plan_error)
         return
     end
-    ctx.update_app_latest_version = plan.latest_version
+    Screens.updates_shared.update_app_latest_version = plan.latest_version
     State.session.update_app_release_url = plan.html_url
-    ctx.update_app_is_available = plan.is_update_available and true or false
+    Screens.updates_shared.update_app_is_available = plan.is_update_available and true or false
     State.session.update_app_deb_url = plan.deb_url or ""
     State.session.update_app_deb_name = plan.deb_name or ""
     State.session.update_app_signature_url = plan.signature_url or ""
-    ctx.update_app_message = plan.is_update_available
+    Screens.updates_shared.update_app_message = plan.is_update_available
             and (i18n.tr("Há uma versão nova do app: ") .. plan.latest_version)
         or i18n.tr("O app está na versão mais recente.")
 end
@@ -280,7 +281,7 @@ local function update_app_poll(is_zip: boolean): ()
     local status = native.install_status()
     if status.running then
         ctx.update_app_percent = status.percent or 0
-        ctx.update_app_message = if status.percent
+        Screens.updates_shared.update_app_message = if status.percent
             then `{status.phase}… {math.floor(status.percent)}%`
             else `{status.phase}…`
         after(250, function(): ()
@@ -289,19 +290,19 @@ local function update_app_poll(is_zip: boolean): ()
         return
     end
 
-    ctx.update_app_running = false
+    Screens.updates_shared.update_app_running = false
     if not status.ok then
-        ctx.update_app_message = i18n.tr("A atualização do app falhou: ")
+        Screens.updates_shared.update_app_message = i18n.tr("A atualização do app falhou: ")
             .. tostring(status.message)
         toast { message = tostring(status.message), kind = "error" }
         return
     end
-    ctx.update_app_message = is_zip
+    Screens.updates_shared.update_app_message = is_zip
             and i18n.tr("Conferido. Fechando para trocar os arquivos…")
         or i18n.tr("Atualizado. Reabrindo o app…")
     local restart_error = native.restart()
     if restart_error then
-        ctx.update_app_message = is_zip
+        Screens.updates_shared.update_app_message = is_zip
                 and (i18n.tr("Nada foi trocado: ") .. tostring(restart_error))
             or (
                 i18n.tr("Atualizado, mas não consegui reabrir: ")
@@ -331,7 +332,7 @@ function M.update_app_apply(): ()
     local confirmed = confirm {
         title = i18n.tr("Atualizar o app?"),
         message = i18n.tr("O app baixa a versão ")
-            .. ctx.update_app_latest_version
+            .. Screens.updates_shared.update_app_latest_version
             .. (is_zip and i18n.tr(
                 ", confere a assinatura e fecha para trocar os arquivos; "
                     .. "depois reabre. "
@@ -345,7 +346,7 @@ function M.update_app_apply(): ()
     if not confirmed then
         return
     end
-    ctx.update_app_message = i18n.tr("atualizando…")
+    Screens.updates_shared.update_app_message = i18n.tr("atualizando…")
     ctx.update_app_percent = 0
     local started, start_error = native.install_start(
         State.session.update_app_deb_url,
@@ -353,12 +354,12 @@ function M.update_app_apply(): ()
         State.session.update_app_deb_name
     )
     if not started then
-        ctx.update_app_message = i18n.tr("A atualização do app falhou: ")
+        Screens.updates_shared.update_app_message = i18n.tr("A atualização do app falhou: ")
             .. tostring(start_error)
         toast { message = tostring(start_error), kind = "error" }
         return
     end
-    ctx.update_app_running = true
+    Screens.updates_shared.update_app_running = true
     update_app_poll(is_zip)
 end
 
@@ -407,10 +408,10 @@ function M.update_load_progress(): ()
     if not update_progress then
         return
     end
-    ctx.update_is_helper_available = update_progress.is_helper_available
+    Screens.updates.update_is_helper_available = update_progress.is_helper_available
             and true
         or false
-    ctx.update_progress_message = update_progress_text(update_progress)
+    Screens.updates.update_progress_message = update_progress_text(update_progress)
 end
 
 return M

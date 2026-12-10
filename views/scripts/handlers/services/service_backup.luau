@@ -7,6 +7,7 @@
 -- webui faz o mesmo em `webui/screens/service_detail.js` (`loadBackups`…):
 -- mude os dois juntos.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -21,22 +22,22 @@ function M.reset(): ()
         poll_timer:cancel()
         poll_timer = nil
     end
-    ctx.data_backups = json.array {}
-    ctx.data_backups_count = 0
-    ctx.data_backup_blocked = ""
-    ctx.data_backup_list_error = ""
-    ctx.data_backup_run_label = ""
-    ctx.data_backup_checks = ""
-    ctx.data_backup_running = false
-    ctx.data_backup_ready = false
+    Screens.dados.data_backups = json.array {}
+    Screens.dados.data_backups_count = 0
+    Screens.dados.data_backup_blocked = ""
+    Screens.dados.data_backup_list_error = ""
+    Screens.dados.data_backup_run_label = ""
+    Screens.dados.data_backup_checks = ""
+    Screens.dados.data_backup_running = false
+    Screens.dados.data_backup_ready = false
     ctx.data_backup_enabled = false
-    ctx.data_backup_kind = "daily"
-    ctx.data_backup_hours = "6"
-    ctx.data_backup_time = "03:00"
-    ctx.data_backup_weekday = "0"
-    ctx.data_backup_keep = "7"
+    Screens.dados.data_backup_kind = "daily"
+    Screens.dados.data_backup_hours = "6"
+    Screens.dados.data_backup_time = "03:00"
+    Screens.dados.data_backup_weekday = "0"
+    Screens.dados.data_backup_keep = "7"
     ctx.data_backup_stop = true
-    ctx.data_backup_next = ""
+    Screens.backup_policy.data_backup_next = ""
 end
 
 --- Uma linha para a última operação: "backup · concluído 11/11 10:00:05 (3
@@ -94,13 +95,13 @@ end
 local function fill_form(policy: any): ()
     local form = M.form_from_policy(policy)
     ctx.data_backup_enabled = Helpers.is_true(form.enabled)
-    ctx.data_backup_keep = form.keep
+    Screens.dados.data_backup_keep = form.keep
     ctx.data_backup_stop = form.stop
-    ctx.data_backup_kind = form.kind
-    ctx.data_backup_hours = form.hours
-    ctx.data_backup_time = form.time
-    ctx.data_backup_weekday = form.weekday
-    ctx.data_backup_session = (tonumber(ctx.data_backup_session) or 0) + 1
+    Screens.dados.data_backup_kind = form.kind
+    Screens.dados.data_backup_hours = form.hours
+    Screens.dados.data_backup_time = form.time
+    Screens.dados.data_backup_weekday = form.weekday
+    Screens.dados.data_backup_session = (tonumber(Screens.dados.data_backup_session) or 0) + 1
 end
 
 function M.apply(list: any, fill: boolean): ()
@@ -112,20 +113,20 @@ function M.apply(list: any, fill: boolean): ()
             size = format.format_bytes(entry.size_bytes),
         })
     end
-    ctx.data_backups = rows
-    ctx.data_backups_count = #rows
-    ctx.data_backup_blocked = list.blocked or ""
-    ctx.data_backup_list_error = list.list_error or ""
-    ctx.data_backup_run_label = M.run_label(list.last_run)
-    ctx.data_backup_checks =
+    Screens.dados.data_backups = rows
+    Screens.dados.data_backups_count = #rows
+    Screens.dados.data_backup_blocked = list.blocked or ""
+    Screens.dados.data_backup_list_error = list.list_error or ""
+    Screens.dados.data_backup_run_label = M.run_label(list.last_run)
+    Screens.dados.data_backup_checks =
         table.concat((list.last_run and list.last_run.checks) or {}, "\n")
-    ctx.data_backup_running = (
+    Screens.dados.data_backup_running = (
         list.last_run ~= nil and list.last_run.state == "running"
     )
             and true
         or false
-    ctx.data_backup_ready = true
-    ctx.data_backup_next = if list.next_run_at ~= nil
+    Screens.dados.data_backup_ready = true
+    Screens.backup_policy.data_backup_next = if list.next_run_at ~= nil
         then format.date_time_full(list.next_run_at)
         else ""
     if fill then
@@ -151,7 +152,7 @@ function M.load(fill: boolean?): ()
         return
     end
     M.apply(response.ServiceBackups, fill == true)
-    if ctx.data_backup_running == true and ctx.tab == "dados" then
+    if Screens.dados.data_backup_running == true and ctx.tab == "dados" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             if (ctx.selected_service or "") == service_id then

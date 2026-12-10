@@ -1,6 +1,7 @@
 --!strict
 -- shell.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../scripts/infra/screen_stores")
 local H = {}
 
 local function nav(): any
@@ -28,16 +29,16 @@ function H.stop_all(): ()
     if not api then
         return
     end
-    ctx.status_line = i18n.tr("parando todos…")
+    Screens.login.status_line = i18n.tr("parando todos…")
     local stop_all_managed_ok, stop_all_managed_response =
         api:rpc_checked("StopAllManaged")
     if stop_all_managed_ok then
         local stopped_count = stop_all_managed_response.StopAllResult
                 and stop_all_managed_response.StopAllResult.count
             or 0
-        ctx.status_line = "parados: " .. tostring(stopped_count)
+        Screens.login.status_line = "parados: " .. tostring(stopped_count)
     else
-        ctx.status_line = "erro: " .. stop_all_managed_response
+        Screens.login.status_line = "erro: " .. stop_all_managed_response
     end
 end
 
@@ -108,6 +109,7 @@ function H.nav_support(): ()
 end
 
 return {
+    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2 },
     state = {},
     commands = {
         nav_deployments = function(_vm)

@@ -2,6 +2,7 @@
 -- fila.vm.luau — a fila global de deploys (um por vez): cancelar, furar fila, reordenar por arraste e pausar/retomar.
 -- A conversa com o daemon está em domain/deploy_queue_api; o refresh vem do snapshot (refresh_now).
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local function api_and_refresh(): (any, any)
     return require("../../../scripts/infra/state").api, require("../../../scripts/handlers/shell/stream")
 end
@@ -17,6 +18,7 @@ local function report(ok: boolean, response: any, success_message: string?)
 end
 
 return {
+    store = { Screens.deploy_engine_shared, Screens.fila },
     state = {},
     commands = {
         queue_cancel = function(_vm, deployment_id: any)
@@ -69,7 +71,7 @@ return {
             if not api then
                 return
             end
-            local paused = not require("../../../scripts/support/helpers").is_true(ctx.deploy_engine_paused)
+            local paused = not require("../../../scripts/support/helpers").is_true(Screens.fila.deploy_engine_paused)
             local ok, response = require("../../../scripts/domain/deploy_queue_api").set_paused(api, paused)
             report(ok, response, paused and i18n.tr("Fila pausada") or i18n.tr("Fila retomada"))
             stream.refresh_now()

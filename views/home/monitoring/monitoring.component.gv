@@ -1,6 +1,8 @@
 // Seção `monitoring` (view = monitoring) das telas globais; importada por
 // home.component.gv.
 component {
+  viewmodel(src = "monitoring.vm.luau")
+
   resources {
     link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
     link(rel = import, href = "../../components/table_link/table_link.component.gv", as = TableLink)

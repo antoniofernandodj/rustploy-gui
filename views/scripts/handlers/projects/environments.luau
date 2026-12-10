@@ -6,6 +6,7 @@
 -- por serviço, Promover para a origem / Trazer da origem. Ver
 -- docs/arquivo/plano-releases-ambientes-rotas-volumes.md §2.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 
 local M = {}
@@ -78,13 +79,13 @@ function M.load(): ()
         return
     end
     if project.environment ~= nil then
-        ctx.environment_is_environment = true
+        Screens.project_environments.environment_is_environment = true
         local compare_ok, compare_response = api:rpc {
             EnvironmentCompare = { project_id = project.id },
         }
         if not compare_ok or not compare_response.EnvironmentComparison then
-            ctx.environment_compare_title = tostring(compare_response)
-            ctx.environment_pairs = json.array({})
+            Screens.project_environments.environment_compare_title = tostring(compare_response)
+            Screens.project_environments.environment_pairs = json.array({})
             return
         end
         environment_comparison = compare_response.EnvironmentComparison
@@ -93,7 +94,7 @@ function M.load(): ()
             environment_comparison.origin_project_id
         State.session.environment_here_project_id = project.id
         State.session.environment_here_name = project.environment.name
-        ctx.environment_compare_title = string.format(
+        Screens.project_environments.environment_compare_title = string.format(
             i18n.tr("Ambiente %s, comparado com %s"),
             project.environment.name,
             environment_comparison.origin_project_name
@@ -125,10 +126,10 @@ function M.load(): ()
                 can_bring = pair.can_bring_from_origin == true,
             })
         end
-        ctx.environment_pairs = json.array(rows)
-        ctx.environment_project_env_count =
+        Screens.project_environments.environment_pairs = json.array(rows)
+        Screens.project_environments.environment_project_env_count =
             #(environment_comparison.project_env_changes or {})
-        ctx.environment_project_env_rows =
+        Screens.project_environments.environment_project_env_rows =
             json.encode(json.array(change_rows(environment_comparison.project_env_changes)))
         local only = {}
         if #(environment_comparison.only_in_origin or {}) > 0 then
@@ -149,9 +150,9 @@ function M.load(): ()
                 )
             )
         end
-        ctx.environment_only_label = table.concat(only, " · ")
+        Screens.project_environments.environment_only_label = table.concat(only, " · ")
     else
-        ctx.environment_is_environment = false
+        Screens.project_environments.environment_is_environment = false
         local list_ok, list_response = api:rpc {
             EnvironmentList = { project_id = project.id },
         }
@@ -165,7 +166,7 @@ function M.load(): ()
                 })
             end
         end
-        ctx.environment_list = json.encode(json.array(rows))
+        Screens.project_environments.environment_list = json.encode(json.array(rows))
     end
 end
 

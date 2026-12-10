@@ -1,0 +1,433 @@
+--!strict
+-- infra/screen_stores.luau — o estado que stream e handlers gravam e as telas leem,
+-- agrupado por quem lê (`app_store` do glacier-ui). Cada ViewModel declara os seus em
+-- `store = ...`; quem grava importa este módulo.
+
+local M = {}
+
+M.access = app_store("access", {
+    infra_access_is_bucket = "",
+    infra_access_rows = json.array({}),
+})
+
+M.add_env_form_shared = app_store("add_env_form_shared", {
+    project_secrets = json.array({}),
+})
+
+M.adopt_volume = app_store("adopt_volume", {
+    volumes_adopt_title = "",
+})
+
+M.advanced = app_store("advanced", {
+    service_warm_after_cleanup = false,
+    service_warm_choice_locked_reason = "",
+    service_warm_choice_present = false,
+})
+
+M.advanced_shared = app_store("advanced_shared", {
+    service_source_kind = "",
+})
+
+M.advanced_shared_2 = app_store("advanced_shared_2", {
+    service_action_message = "",
+})
+
+M.app_form_shared = app_store("app_form_shared", {
+    error_new_service_name = "",
+})
+
+M.backup_policy = app_store("backup_policy", {
+    data_backup_next = "",
+})
+
+M.connection = app_store("connection", {
+    service_can_share = false,
+})
+
+M.connection_shared = app_store("connection_shared", {
+    service_shared = false,
+})
+
+M.containers_shared = app_store("containers_shared", {
+    runtime_message = "",
+})
+
+M.dados = app_store("dados", {
+    data_backup_blocked = "",
+    data_backup_checks = "",
+    data_backup_hours = "6",
+    data_backup_keep = "7",
+    data_backup_kind = "daily",
+    data_backup_list_error = "",
+    data_backup_ready = false,
+    data_backup_run_label = "",
+    data_backup_running = false,
+    data_backup_session = "",
+    data_backup_time = "03:00",
+    data_backup_weekday = "0",
+    data_backups = json.array {},
+    data_backups_count = 0,
+    data_blocked = "",
+    data_can_export = false,
+    data_encrypt = false,
+    data_export_session = "",
+    data_file_name = "",
+    data_message = "",
+    data_notes_text = "",
+    data_parts_text = "",
+    data_preview_text = "",
+    data_result_text = "",
+    service_volume_count = "",
+    service_volume_rows = json.array({}),
+    service_volumes_supported = "",
+})
+
+M.database_form = app_store("database_form", {
+    new_service_database_has_dbname = false,
+    new_service_database_has_password = false,
+    new_service_database_has_replica = false,
+    new_service_database_has_rootpw = false,
+    new_service_database_has_user = false,
+    new_service_database_label = "",
+    new_service_image = "",
+})
+
+M.databases = app_store("databases", {
+    service_shared_databases_count = "",
+    shared_database_edit_env = "",
+    shared_database_edit_id = "",
+    shared_database_edit_limit = "",
+    shared_database_edit_timeout = "",
+})
+
+M.deploy_engine_shared = app_store("deploy_engine_shared", {
+    deploy_engine_queued_count = "",
+})
+
+M.deploy_engine_shared_2 = app_store("deploy_engine_shared_2", {
+    deploy_engine_recent_count = "…",
+})
+
+M.deployments = app_store("deployments", {
+    release_diff_can_rollback = "",
+    release_diff_groups = json.array({}),
+    release_diff_is_empty = "",
+    release_diff_open = false,
+    release_diff_release_id = "",
+    release_diff_title = "",
+    service_deployments = json.array({}),
+    service_deployments_count = "",
+    service_webhook_supported = "",
+    service_webhook_url = "",
+})
+
+M.deployments_2 = app_store("deployments_2", {
+    deployments_message = "",
+})
+
+M.destroy_environment = app_store("destroy_environment", {
+    environment_destroy_hint = "",
+    environment_destroy_title = "",
+})
+
+M.edit_shared_database = app_store("edit_shared_database", {
+    shared_database_edit_name = "",
+})
+
+M.environment = app_store("environment", {
+    env_text_open = false,
+    service_secrets = json.array({}),
+    service_secrets_count = "",
+})
+
+M.executando = app_store("executando", {
+    deploy_engine_active = json.array({}),
+    deploy_engine_detail_open = false,
+    deploy_engine_detail_steps = json.array({}),
+    deploy_engine_detail_title = "",
+})
+
+M.executando_shared = app_store("executando_shared", {
+    data_loading = true,
+})
+
+M.export_actions = app_store("export_actions", {
+    export_error = "",
+    export_message = "",
+})
+
+M.fila = app_store("fila", {
+    deploy_engine_paused = false,
+    deploy_engine_queued = json.array({}),
+})
+
+M.general = app_store("general", {
+    compose_volume_open = false,
+    registry_picker_busy = false,
+    registry_picker_image = "",
+    registry_picker_message = "",
+    service_loading = false,
+})
+
+M.infra = app_store("infra", {
+    infra_broker_rows = json.array({}),
+    infra_database_rows = json.array({}),
+    infra_empty = "",
+    infra_has_broker = "",
+    infra_has_candidates = "",
+    infra_has_database = "",
+    infra_has_storage = "",
+    infra_move_session = "",
+    infra_plan_blockers = "",
+    infra_plan_changes = "",
+    infra_plan_open = false,
+    infra_plan_unchanged = "",
+    infra_storage_rows = json.array({}),
+})
+
+M.infra_grant = app_store("infra_grant", {
+    infra_access_needs_name = "",
+})
+
+M.ingress = app_store("ingress", {
+    route_editor_open = false,
+})
+
+M.job = app_store("job", {
+    job_description = "",
+    job_detail = json.array({}),
+    job_form_session = "",
+    job_name = "",
+    job_name_readonly = false,
+    job_runs = json.array({}),
+})
+
+M.job_env_panel = app_store("job_env_panel", {
+    job_env_count = "",
+    job_env_text = "",
+    job_env_text_open = false,
+    job_secrets = json.array({}),
+    job_secrets_count = "",
+})
+
+M.job_env_panel_shared = app_store("job_env_panel_shared", {
+    header_revision = "",
+})
+
+M.job_form = app_store("job_form", {
+    new_job_env_count = "",
+    new_job_env_rows = json.array({}),
+    new_job_env_stamp = "",
+})
+
+M.jobs = app_store("jobs", {
+    pre_deploy_available_jobs = "",
+    pre_deploy_checks = json.array({}),
+    pre_deploy_checks_count = "",
+    service_jobs_grid = json.array({}),
+    service_jobs_linked_count = 0,
+})
+
+M.login = app_store("login", {
+    status_line = "",
+})
+
+M.maintenance = app_store("maintenance", {
+    runtime_cleanup_last_run_text = "",
+    runtime_cleanup_next_run_label = "",
+    runtime_cleanup_running = false,
+    warm_targets = "[]",
+})
+
+M.migrar = app_store("migrar", {
+    migration_can_finish = false,
+    migration_has = false,
+    migration_steps = "",
+})
+
+M.new_project_fields = app_store("new_project_fields", {
+    new_project_busy = false,
+    new_project_error = "",
+    new_project_message = "",
+})
+
+M.new_service = app_store("new_service", {
+    new_service_busy = false,
+    new_service_database_name = "",
+    new_service_database_user = "",
+    new_service_form_session = "",
+    new_service_message = "",
+    new_service_step = "",
+    new_service_template_session = "",
+})
+
+M.project_env = app_store("project_env", {
+    project_env_text = "",
+    project_env_text_open = false,
+})
+
+M.project_env_shared = app_store("project_env_shared", {
+    has_move_target = false,
+})
+
+M.project_environments = app_store("project_environments", {
+    environment_compare_title = "",
+    environment_destroy_name = "",
+    environment_destroy_open = false,
+    environment_destroy_session = "",
+    environment_is_environment = false,
+    environment_list = "[]",
+    environment_only_label = "",
+    environment_pairs = json.array({}),
+    environment_project_env_count = "",
+    environment_project_env_rows = json.array({}),
+})
+
+M.project_jobs = app_store("project_jobs", {
+    project_jobs_grid = json.array({}),
+})
+
+M.project_jobs_shared = app_store("project_jobs_shared", {
+    project_jobs_count = "…",
+})
+
+M.project_secrets_shared = app_store("project_secrets_shared", {
+    project_secrets_count = "…",
+})
+
+M.project_services = app_store("project_services", {
+    edit_project_description = "",
+    edit_project_name = "",
+    project_action_message = "",
+    project_can_delete = "",
+    project_databases_count = "",
+    project_env_count = "…",
+    project_loading = false,
+    project_shared_servers_count = "",
+})
+
+M.projects = app_store("projects", {
+    project_rows = json.array({}),
+})
+
+M.recovery_file_form = app_store("recovery_file_form", {
+    recovery_key_generate_label = "",
+})
+
+M.recoverykey = app_store("recoverykey", {
+    recovery_key_configured = false,
+    recovery_key_generated = false,
+    recovery_key_load_error = "",
+    recovery_key_private = "",
+    recovery_key_public = "",
+    recovery_key_saved_message = "",
+    recovery_key_warn = false,
+    recovery_key_warning = "",
+})
+
+M.registry = app_store("registry", {
+    registry_repos_count = "",
+    registry_retention_saved_enabled = false,
+    registry_retention_saved_keep_last = "10",
+    registry_status_enabled = false,
+    registry_status_label = "",
+    registry_storage_human = "",
+    registry_tokens_count = "",
+})
+
+M.registry_token_steps = app_store("registry_token_steps", {
+    new_registry_token_busy = false,
+    new_registry_token_error = "",
+    new_registry_token_message = "",
+    new_registry_token_step = "",
+})
+
+M.route_editor = app_store("route_editor", {
+    route_editor_error = "",
+    route_editor_title = "",
+})
+
+M.schedules = app_store("schedules", {
+    jobs_grid = json.array({}),
+})
+
+M.service = app_store("service", {
+    edit_service_name = "",
+    migration_default_database = "",
+    service_action_color = "",
+    service_can_migrate = false,
+    service_databases_tab = false,
+    service_deploy_elapsed = "",
+    service_deploy_running = false,
+    service_description = "",
+    service_description_message = "",
+    service_error = "",
+    service_general_session = "",
+    service_jobs_count = 0,
+    service_pending_deploy_visible = false,
+    service_port_suggestions = "",
+    service_port_suggestions_count = "",
+    service_project = "",
+    service_project_id = "",
+    service_status_color = "",
+    service_status_label = "",
+    service_warm_color = "",
+    service_warm_label = "",
+    service_warm_reason = "",
+    service_warm_visible = false,
+})
+
+M.service_shared = app_store("service_shared", {
+    service_is_infra = false,
+})
+
+M.settings = app_store("settings", {
+    gitea_count = "",
+    runtime_cleanup_form = "",
+})
+
+M.shell = app_store("shell", {
+    connected_server = "",
+    daemon_version = "",
+})
+
+M.template_form = app_store("template_form", {
+    new_service_template_name = "",
+    new_service_template_vars = json.array({}),
+})
+
+M.updates = app_store("updates", {
+    update_app_apply_hint = "",
+    update_app_current_version = "",
+    update_checked_at_label = "",
+    update_current_version = "",
+    update_is_helper_available = false,
+    update_latest_version = "",
+    update_message = "",
+    update_progress_message = "",
+})
+
+M.updates_shared = app_store("updates_shared", {
+    update_app_can_update = false,
+    update_app_is_available = false,
+    update_app_latest_version = "",
+    update_app_message = "",
+    update_app_running = false,
+})
+
+M.updates_shared_2 = app_store("updates_shared_2", {
+    update_is_available = false,
+})
+
+M.volumes = app_store("volumes", {
+    volumes_adopt_open = false,
+    volumes_rows = json.array({}),
+})
+
+M.web = app_store("web", {
+    server_access_key_short = "",
+    server_settings_email = "",
+    server_settings_registry_domain = "",
+})
+
+return M

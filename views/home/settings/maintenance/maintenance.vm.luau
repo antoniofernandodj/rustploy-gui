@@ -5,6 +5,7 @@
 -- "Executar agora" falam com o daemon por handlers/settings/settings.luau, que também
 -- guarda a lista "aquecer depois da limpeza" e o último resultado.
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
 local FIELDS = {
@@ -82,7 +83,7 @@ function H.runtime_cleanup_save(config: any): string?
     end
     Mod.warm_targets_load()
     Mod.runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
-    ctx.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
+    Screens.maintenance.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
         response.RuntimeCleanupConfig.last_run
     )
     toast {
@@ -102,10 +103,10 @@ function H.runtime_cleanup_run_now(): string?
     if not api then
         return "sem conexão"
     end
-    ctx.runtime_cleanup_running = true
+    Screens.maintenance.runtime_cleanup_running = true
     local ok, response = api:rpc_checked("RuntimeCleanupRunNow")
     if not ok then
-        ctx.runtime_cleanup_running = false
+        Screens.maintenance.runtime_cleanup_running = false
         toast { message = tostring(response), kind = "error" }
         return tostring(response)
     end
@@ -113,6 +114,7 @@ function H.runtime_cleanup_run_now(): string?
 end
 
 return {
+    store = Screens.maintenance,
     state = {
         kinds = json.array({}),
         enabled = false,

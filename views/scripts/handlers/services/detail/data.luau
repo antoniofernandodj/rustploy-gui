@@ -4,22 +4,23 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local ServiceBackup = require("../service_backup")
 local M = require("hub")
 
 function M.data_reset(): ()
     ServiceBackup.reset()
-    ctx.data_parts_text = ""
-    ctx.data_blocked = ""
-    ctx.data_notes_text = ""
-    ctx.data_can_export = false
-    ctx.data_encrypt = false
-    ctx.data_file_name = ""
+    Screens.dados.data_parts_text = ""
+    Screens.dados.data_blocked = ""
+    Screens.dados.data_notes_text = ""
+    Screens.dados.data_can_export = false
+    Screens.dados.data_encrypt = false
+    Screens.dados.data_file_name = ""
     State.session.data_file_path = ""
-    ctx.data_preview_text = ""
-    ctx.data_result_text = ""
-    ctx.data_message = ""
+    Screens.dados.data_preview_text = ""
+    Screens.dados.data_result_text = ""
+    Screens.dados.data_message = ""
 end
 
 --- Texto das partes do plano: uma por linha, `BD`/`VOL` na frente.
@@ -44,17 +45,17 @@ function M.data_load(): ()
         ServiceDataPlan = { service_id = service_id },
     }
     if not ok or type(response) ~= "table" or not response.ServiceDataPlan then
-        ctx.data_message = tostring(response)
+        Screens.dados.data_message = tostring(response)
         return
     end
     ServiceBackup.load(true)
     local plan = response.ServiceDataPlan
-    ctx.data_parts_text = M.data_parts_text(plan.parts)
-    ctx.data_blocked = plan.blocked or ""
-    ctx.data_notes_text = table.concat(plan.notes or {}, "\n")
-    ctx.data_encrypt = plan.encrypt_default and true or false
-    ctx.data_export_session = (tonumber(ctx.data_export_session) or 0) + 1
-    ctx.data_can_export = (plan.blocked == nil and #(plan.parts or {}) > 0)
+    Screens.dados.data_parts_text = M.data_parts_text(plan.parts)
+    Screens.dados.data_blocked = plan.blocked or ""
+    Screens.dados.data_notes_text = table.concat(plan.notes or {}, "\n")
+    Screens.dados.data_encrypt = plan.encrypt_default and true or false
+    Screens.dados.data_export_session = (tonumber(Screens.dados.data_export_session) or 0) + 1
+    Screens.dados.data_can_export = (plan.blocked == nil and #(plan.parts or {}) > 0)
             and true
         or false
 end

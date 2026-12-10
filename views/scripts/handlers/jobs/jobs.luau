@@ -3,6 +3,7 @@
 -- "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover, abrir a
 -- janela "Novo job".
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local Util = require("../../presentation/util")
@@ -168,7 +169,7 @@ end
 function M.open_new_job_for_service(): ()
     local api = State.api
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     if not api or service_id == "" then
         return
     end
@@ -194,9 +195,9 @@ function M.open_new_job_for_service(): ()
     end
     open_new_job {
         new_job_preset_project_id = project_id,
-        new_job_preset_project_name = ctx.service_project or "",
+        new_job_preset_project_name = Screens.service.service_project or "",
         new_job_preset_service_id = service_id,
-        new_job_preset_service_name = ctx.edit_service_name or "",
+        new_job_preset_service_name = Screens.service.edit_service_name or "",
         new_job_preset_secret_options = json.encode(json.array(options)),
     }
 end

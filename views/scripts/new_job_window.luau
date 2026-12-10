@@ -12,6 +12,7 @@
 -- "format" (só os builders de git_providers/git_repos/git_branches, reusados
 -- da aba Gitea de serviço — ver handlers/services/services.luau).
 
+local Screens = require("infra/screen_stores")
 local Api = require("infra/net/api")
 local JobConfig = require("handlers/jobs/job_config")
 local format = require("presentation/format")
@@ -41,9 +42,9 @@ function init(): ()
     -- Variáveis do job novo (scripts/job_draft_env.luau): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
     ctx.new_job_env_secret_options = json.array({})
-    ctx.new_job_env_rows = json.array({})
-    ctx.new_job_env_count = 0
-    ctx.new_job_env_stamp = 0
+    Screens.job_form.new_job_env_rows = json.array({})
+    Screens.job_form.new_job_env_count = 0
+    Screens.job_form.new_job_env_stamp = 0
 
     ctx.weekdays = format.weekdays()
 

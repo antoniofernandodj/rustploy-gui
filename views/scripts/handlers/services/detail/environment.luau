@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local Helpers = require("../../../support/helpers")
 local with_spec = require("spec_mutation").with_spec
@@ -49,7 +50,7 @@ end
 -- projeto: o daemon só devolve os nomes. O novo valor vale no próximo deploy.
 function M.add_secret(name: string, value: string): boolean
     local service_id = ctx.selected_service or ""
-    local project_id = ctx.service_project_id or ""
+    local project_id = Screens.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or not api then
         return false
@@ -115,11 +116,11 @@ function M.import_text(text: string): ()
         spec.env_vars = vars
         spec.env_comments = comments
     end)
-    ctx.env_text_open = false
+    Screens.environment.env_text_open = false
 end
 
 function M.cancel_text(): ()
-    ctx.env_text_open = false
+    Screens.environment.env_text_open = false
 end
 
 return M

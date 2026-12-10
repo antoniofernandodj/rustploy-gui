@@ -1,6 +1,7 @@
 --!strict
 -- project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function secrets(): any
@@ -120,6 +121,7 @@ function H.secret_hide(name: string): ()
 end
 
 return {
+    store = { Screens.add_env_form_shared, Screens.job_env_panel_shared, Screens.project_env_shared, Screens.project_secrets_shared },
     state = {},
     commands = {
         secret_copy = function(_vm, arg: any)

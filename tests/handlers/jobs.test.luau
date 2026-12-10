@@ -1,6 +1,7 @@
 --!nonstrict
 -- Ações dos jobs: Remover e Reconstruir pedem confirmação antes de mandar.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")

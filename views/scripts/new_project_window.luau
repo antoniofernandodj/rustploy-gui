@@ -9,10 +9,11 @@
 --
 -- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api" e "helpers".
 
+local Screens = require("infra/screen_stores")
 function init(): ()
-    ctx.new_project_error = ""
-    ctx.new_project_message = ""
-    ctx.new_project_busy = false
+    Screens.new_project_fields.new_project_error = ""
+    Screens.new_project_fields.new_project_message = ""
+    Screens.new_project_fields.new_project_busy = false
 end
 
 -- Botão "Cancelar": fecha ESTA janela (close_window fecha a janela dona deste

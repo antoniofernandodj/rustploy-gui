@@ -4,6 +4,7 @@
 -- (service.component.gv): grava só a descrição com ServiceDescriptionSet.
 -- Ver docs/arquivo/plano-descricao-do-servico.md.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 
@@ -30,9 +31,9 @@ function M.load(service_id: string, description: string?): ()
     local same_service = State.session.service_description_service_id == service_id
     State.session.service_description_original = text
     if not same_service or description_save_timer == nil then
-        ctx.service_description = text
+        Screens.service.service_description = text
         typed = text
-        ctx.service_description_message = ""
+        Screens.service.service_description_message = ""
     end
     State.session.service_description_service_id = service_id
 end
@@ -62,10 +63,10 @@ local function service_description_write(): ()
     }
     if ok and type(response) == "table" and response.Service then
         local saved = response.Service.spec.description or ""
-        ctx.service_description = saved
+        Screens.service.service_description = saved
         typed = saved
         State.session.service_description_original = saved
-        ctx.service_description_message = i18n.tr("salvo")
+        Screens.service.service_description_message = i18n.tr("salvo")
         if description_toast_timer then
             description_toast_timer:cancel()
         end
@@ -80,7 +81,7 @@ local function service_description_write(): ()
             end
         )
     else
-        ctx.service_description_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.service.service_description_message = i18n.tr("erro: ") .. tostring(response)
         toast { message = tostring(response), kind = "error" }
     end
 end

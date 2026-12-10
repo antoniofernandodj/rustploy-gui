@@ -3,6 +3,7 @@
 -- formulário nasce com padrões seguros, lê o destino gravado, nunca guarda a
 -- chave secreta que volta do daemon e confirma antes de remover.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_backups(com_api)
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

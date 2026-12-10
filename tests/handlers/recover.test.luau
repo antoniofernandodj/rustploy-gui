@@ -3,6 +3,7 @@
 -- clicado quando a sessão cai), o formulário nasce vazio, e a linha de cada
 -- serviço traz o que a tela precisa.
 
+local component = require("stores_de_tela").wrap(component)
 local Recover = require("handlers/settings/recover")
 
 local function nova(ctx_inicial)

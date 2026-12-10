@@ -1,5 +1,7 @@
 // Aba "Histórico" do Deploy Engine; importada por deploy_engine.component.gv.
 component {
+  viewmodel(src = "historico.vm.luau")
+
   resources {
     link(rel = import, href = "../../../components/table_link/table_link.component.gv", as = TableLink)
     link(rel = import, href = "../../../components/state_cell/state_cell.component.gv", as = StateCell)

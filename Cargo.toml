@@ -52,7 +52,7 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # `.luaurc`, que anularia o tipo dele. Ver docs/plano-glacier-0.171.md.
 # 0.172+: a verdade vem do tipo — o TEXTO "false"/"0" é verdadeiro, então flag
 # vai ao `ctx` como boolean. Ver docs/plano-glacier-0.172.md no agregador.
-glacier-ui = { version = "0.182.7", features = ["tray"] }
+glacier-ui = { version = "0.182.8", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }

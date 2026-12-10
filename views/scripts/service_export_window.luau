@@ -10,6 +10,7 @@
 -- daemon gera o pacote (YAML) — aqui só se escolhe e se grava.
 
 
+local Screens = require("infra/screen_stores")
 local plan: any = {}
 local picked: { [string]: boolean } = {}
 
@@ -72,8 +73,8 @@ function init(): ()
     ctx.export_service_count = #names
     ctx.export_has_vars = (#(plan.project_env or {}) > 0) and true or false
 
-    ctx.export_error = ""
-    ctx.export_message = ""
+    Screens.export_actions.export_error = ""
+    Screens.export_actions.export_message = ""
 
     pick(function(env_var: any): boolean
         return env_var.suggested == true

@@ -1,6 +1,7 @@
 --!strict
 -- service.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../scripts/infra/screen_stores")
 local H = {}
 
 local function projects(): any
@@ -38,10 +39,10 @@ function H.service_lifecycle(command: any, message: string): ()
     if not api or service_id == "" then
         return
     end
-    ctx.service_action_message = message
+    Screens.advanced_shared_2.service_action_message = message
     local rpc_ok, rpc_response = api:rpc_checked(command)
     if not rpc_ok then
-        ctx.service_action_message = i18n.tr("erro: ") .. rpc_response
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ") .. rpc_response
     end
     Mod.fetch_service_detail(service_id)
 end
@@ -115,6 +116,7 @@ function H.service_warm(): ()
 end
 
 return {
+    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared },
     state = {},
     computed = {
         domains = function(vm)

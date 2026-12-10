@@ -2,6 +2,7 @@
 -- Settings → Web Server → Salvar (`handlers/settings/settings.save`). O formulário chamava um
 -- handler que não existia: o botão não fazia nada.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")

@@ -1,6 +1,7 @@
 --!strict
 -- deployments.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function releases(): any
@@ -69,7 +70,7 @@ function H.delete_deployment(deployment_id: string): ()
     end
     local deploy_delete_ok, deploy_delete_response =
         api:rpc_checked { DeployDelete = { deployment_id = deployment_id } }
-    ctx.service_action_message = deploy_delete_ok
+    Screens.advanced_shared_2.service_action_message = deploy_delete_ok
             and i18n.tr("deployment removido")
         or ("erro: " .. deploy_delete_response)
     if not deploy_delete_ok then
@@ -113,7 +114,7 @@ function H.regenerate_webhook(): ()
         and regenerate_webhook_token_response.WebhookUrl
     then
         Mod.set_webhook_url(regenerate_webhook_token_response.WebhookUrl)
-        ctx.service_action_message = i18n.tr("token do webhook regenerado")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("token do webhook regenerado")
         toast {
             message = tostring(i18n.tr("Token do webhook regenerado")),
             kind = "success",
@@ -123,12 +124,13 @@ function H.regenerate_webhook(): ()
                     == "string"
                 and regenerate_webhook_token_response
             or i18n.tr("falha ao regenerar o token")
-        ctx.service_action_message = i18n.tr("erro: ") .. error_message
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ") .. error_message
         toast { message = tostring(error_message), kind = "error" }
     end
 end
 
 return {
+    store = Screens.deployments,
     state = {},
     commands = {
         deployment_logs = function(_vm, arg: any)

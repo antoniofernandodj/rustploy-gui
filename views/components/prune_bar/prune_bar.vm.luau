@@ -2,6 +2,7 @@
 -- prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só os dangling/anônimos, ou todos os sem
 -- uso). O resultado aparece em ctx.runtime_message.
 
+local Screens = require("../../scripts/infra/screen_stores")
 return {
     state = { all_unused = false },
     commands = {
@@ -26,11 +27,11 @@ return {
             end
             local runtime_api = require("../../scripts/domain/runtime_api")
             if is_images then
-                ctx.runtime_message = if all
+                Screens.containers_shared.runtime_message = if all
                     then i18n.tr("removendo TODAS as imagens sem uso…")
                     else i18n.tr("removendo imagens dangling…")
             else
-                ctx.runtime_message = i18n.tr("removendo volumes sem uso…")
+                Screens.containers_shared.runtime_message = i18n.tr("removendo volumes sem uso…")
             end
             local ok, response
             if is_images then
@@ -39,15 +40,15 @@ return {
                 ok, response = runtime_api.prune_volumes(api, all)
             end
             if ok and response.PruneResult then
-                ctx.runtime_message = string.format(
+                Screens.containers_shared.runtime_message = string.format(
                     i18n.tr("removidos: %d · %s liberados"),
                     response.PruneResult.count or 0,
                     require("../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
                 )
             elseif ok then
-                ctx.runtime_message = i18n.tr("limpeza concluída")
+                Screens.containers_shared.runtime_message = i18n.tr("limpeza concluída")
             else
-                ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+                Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
             end
         end,
     },

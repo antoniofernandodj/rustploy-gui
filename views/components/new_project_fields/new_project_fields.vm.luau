@@ -1,5 +1,6 @@
 --!strict
 
+local Screens = require("../../scripts/infra/screen_stores")
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
@@ -8,16 +9,16 @@ local H = {}
 function H.create(title: string, summary: string): ()
     local url = ctx.api_url or ""
     if url == "" then
-        ctx.new_project_error =
+        Screens.new_project_fields.new_project_error =
             i18n.tr("sem conexão — reabra a janela pelo app")
         return
     end
     local api = Api.new(url, ctx.api_token)
-    ctx.new_project_error = ""
+    Screens.new_project_fields.new_project_error = ""
     local name = Helpers.trim(title)
     local description = Helpers.trim(summary)
-    ctx.new_project_message = i18n.tr("criando…")
-    ctx.new_project_busy = true
+    Screens.new_project_fields.new_project_message = i18n.tr("criando…")
+    Screens.new_project_fields.new_project_busy = true
 
     local project_create_ok, project_create_response = api:rpc_checked {
         ProjectCreate = {
@@ -25,10 +26,10 @@ function H.create(title: string, summary: string): ()
             description = (description ~= "" and description or nil),
         },
     }
-    ctx.new_project_busy = false
+    Screens.new_project_fields.new_project_busy = false
     if not project_create_ok then
-        ctx.new_project_message = ""
-        ctx.new_project_error = "erro: " .. tostring(project_create_response)
+        Screens.new_project_fields.new_project_message = ""
+        Screens.new_project_fields.new_project_error = "erro: " .. tostring(project_create_response)
         return
     end
 
@@ -45,6 +46,7 @@ function H.create(title: string, summary: string): ()
 end
 
 return {
+    store = Screens.new_project_fields,
     state = { project_title = "", summary = "", title_failure = "" },
     commands = {
         submit = function(vm)

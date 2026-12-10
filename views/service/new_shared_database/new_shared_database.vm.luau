@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -25,16 +26,16 @@ function H.create_shared_database(form: any): boolean
         connection_limit = tonumber(Helpers.trim(form.limit)),
         statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
     }
-    ctx.service_action_message = i18n.tr("criando database…")
+    Screens.advanced_shared_2.service_action_message = i18n.tr("criando database…")
     local managed_database_create_ok, managed_database_create_response =
         api:rpc_checked { ManagedDatabaseCreate = create_request }
     if managed_database_create_ok then
         toast { message = i18n.tr("Database criado"), kind = "success" }
-        ctx.service_action_message = i18n.tr("database criado")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("database criado")
         Mod.fetch_service_detail(ctx.selected_service)
         return true
     else
-        ctx.service_action_message = i18n.tr("erro: ")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
             .. managed_database_create_response
         toast {
             message = tostring(managed_database_create_response),
@@ -45,6 +46,7 @@ function H.create_shared_database(form: any): boolean
 end
 
 return {
+    store = Screens.advanced_shared_2,
     state = {
         name = "",
         project = "",

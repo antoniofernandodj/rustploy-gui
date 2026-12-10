@@ -1,6 +1,7 @@
 --!nonstrict
 -- O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_volume()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

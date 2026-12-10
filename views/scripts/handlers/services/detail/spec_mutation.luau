@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local ServiceSpec = require("../../../domain/service_spec")
 local M = require("hub")
@@ -19,19 +20,19 @@ function M.with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
     local ok, message, load_failed =
         ServiceSpec.update(api, service_id, mutate)
     if load_failed then
-        ctx.service_action_message = i18n.tr("erro ao carregar spec")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro ao carregar spec")
         toast {
             message = tostring(i18n.tr("erro ao carregar o serviço")),
             kind = "error",
         }
     elseif ok then
-        ctx.service_action_message = i18n.tr("salvo")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("salvo")
         if not quiet then
             toast { message = tostring("Salvo"), kind = "success" }
         end
         M.fetch_service_detail(service_id)
     else
-        ctx.service_action_message = i18n.tr("erro: ") .. (message or "")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ") .. (message or "")
         toast { message = tostring(message), kind = "error" }
     end
     return ok

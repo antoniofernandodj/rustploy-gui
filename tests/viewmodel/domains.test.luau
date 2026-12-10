@@ -3,6 +3,7 @@
 -- é da aba, os comandos falam com a API e as remoções confirmam antes. O
 -- `State.api` é um falso injetado na VM da tela.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_domains()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

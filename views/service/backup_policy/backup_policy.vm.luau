@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/service_backup")
@@ -28,6 +29,7 @@ function H.save_policy(values: any): ()
 end
 
 return {
+    store = Screens.backup_policy,
     state = {
         kinds = json.array({}),
         enabled = false,

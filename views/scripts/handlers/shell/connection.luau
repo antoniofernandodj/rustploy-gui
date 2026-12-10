@@ -4,6 +4,7 @@
 -- contexto), login/logout, configurações do daemon buscadas uma vez na
 -- conexão.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Api = require("../../infra/net/api")
@@ -29,13 +30,11 @@ function init(): ()
     if not ctx.view or ctx.view == "" then
         ctx.view = "deployments"
     end
-    ctx.status_line = ctx.status_line or i18n.tr("pronto para conectar")
+    if Screens.login.status_line == "" then
+        Screens.login.status_line = i18n.tr("pronto para conectar")
+    end
     ctx.error = ctx.error or ""
-    ctx.service_is_infra = ctx.service_is_infra or false
-    ctx.service_jobs_count = ctx.service_jobs_count or 0
     ctx.job_section = ctx.job_section or ""
-    ctx.service_jobs_linked_count = ctx.service_jobs_linked_count or 0
-    ctx.service_jobs_grid = ctx.service_jobs_grid or json.array({})
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
     if ctx.menu == nil then
@@ -48,7 +47,6 @@ function init(): ()
     end
     -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
     -- estado ser determinístico e o `do_import` nunca ler `nil`.
-    ctx.data_loading = true
     -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
     -- aqui, e não no runtime_cleanup_apply_config, porque não depende da config
     -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
@@ -59,58 +57,31 @@ function init(): ()
     -- handlers/settings/state_git.luau.
     -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
     -- handlers/services/service_backup.luau.
-    ctx.data_backups = ctx.data_backups or json.array {}
-    ctx.data_backups_count = ctx.data_backups_count or 0
-    ctx.data_backup_blocked = ctx.data_backup_blocked or ""
-    ctx.data_backup_list_error = ctx.data_backup_list_error or ""
-    ctx.data_backup_run_label = ctx.data_backup_run_label or ""
-    ctx.data_backup_checks = ctx.data_backup_checks or ""
-    ctx.data_backup_running = ctx.data_backup_running or false
-    ctx.data_backup_ready = ctx.data_backup_ready or false
     if ctx.data_backup_enabled == nil then
         ctx.data_backup_enabled = false
     end
-    ctx.data_backup_kind = ctx.data_backup_kind or "daily"
-    ctx.data_backup_hours = ctx.data_backup_hours or "6"
-    ctx.data_backup_time = ctx.data_backup_time or "03:00"
-    ctx.data_backup_weekday = ctx.data_backup_weekday or "0"
-    ctx.data_backup_keep = ctx.data_backup_keep or "7"
     if ctx.data_backup_stop == nil then
         ctx.data_backup_stop = true
     end
-    ctx.data_backup_next = ctx.data_backup_next or ""
     ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
-    ctx.header_revision = ctx.header_revision or ""
-    ctx.edit_project_name = ctx.edit_project_name or ""
-    ctx.edit_project_description = ctx.edit_project_description or ""
     ctx.selected_project_id = ctx.selected_project_id or ""
-    ctx.edit_service_name = ctx.edit_service_name or ""
     ctx.selected_service = ctx.selected_service or ""
-    ctx.service_description = ctx.service_description or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
-    ctx.warm_targets = ctx.warm_targets or "[]"
     if ctx.warm_targets_empty == nil then
         ctx.warm_targets_empty = true
     end
-    ctx.service_warm_choice_present = ctx.service_warm_choice_present or false
-    ctx.service_warm_after_cleanup = ctx.service_warm_after_cleanup or false
-    ctx.service_warm_choice_locked_reason = ctx.service_warm_choice_locked_reason
-        or ""
     if ctx.service_warm_choice_locked == nil then
         ctx.service_warm_choice_locked = true
     end
     ctx.project_service_options = ctx.project_service_options or "[]"
-    ctx.has_move_target = ctx.has_move_target or false
     ctx.state_git_form_mode = ctx.state_git_form_mode or "off"
     ctx.state_git_form_remote = ctx.state_git_form_remote or ""
     ctx.state_git_form_branch = ctx.state_git_form_branch or "main"
     ctx.state_git_form_provider_id = ctx.state_git_form_provider_id or ""
     ctx.state_git_message = ctx.state_git_message or ""
-    ctx.service_pending_deploy_visible = ctx.service_pending_deploy_visible
-        or false
     for key, value in pairs(format.state_git_context(nil, nil)) do
         -- `== nil`, não `or`: uma flag já em `false` não pode voltar à semente.
         if (ctx :: any)[key] == nil then
@@ -119,63 +90,41 @@ function init(): ()
     end
     -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
     -- nunca ler `nil`; `update_check` as preenche.
-    ctx.update_current_version = ctx.update_current_version or ""
-    ctx.update_latest_version = ctx.update_latest_version or ""
-    ctx.update_checked_at_label = ctx.update_checked_at_label or ""
-    ctx.update_is_available = ctx.update_is_available or false
     ctx.update_release_url = ctx.update_release_url or ""
-    ctx.update_message = ctx.update_message or ""
-    ctx.update_progress_message = ctx.update_progress_message or ""
     -- Atualização do APP (esta janela), ver
     -- handlers/settings/settings.luau::update_app_check.
-    ctx.update_app_current_version = ctx.update_app_current_version or ""
-    ctx.update_app_latest_version = ctx.update_app_latest_version or ""
-    ctx.update_app_is_available = ctx.update_app_is_available or false
-    ctx.update_app_running = ctx.update_app_running or false
     ctx.update_app_percent = ctx.update_app_percent or 0
-    ctx.update_app_can_update = ctx.update_app_can_update or false
-    ctx.update_app_message = ctx.update_app_message or ""
     ctx.update_app_manual_command = ctx.update_app_manual_command
         or (
             "curl -fsSL https://raw.githubusercontent.com/"
             .. "antoniofernandodj/rustploy/main/install.sh | sudo sh -s -- gui"
         )
-    ctx.update_app_apply_hint = ctx.update_app_apply_hint
-        or i18n.tr(
-            "O app baixa a versão nova, pede a senha de administrador do "
-                .. "sistema e a instala; só um pacote assinado pelo projeto é "
-                .. "aceito. Depois ele reabre sozinho."
-        )
-    ctx.update_is_helper_available = ctx.update_is_helper_available or false
+    if Screens.updates.update_app_apply_hint == "" then
+        Screens.updates.update_app_apply_hint = i18n.tr(
+                "O app baixa a versão nova, pede a senha de administrador do "
+                    .. "sistema e a instala; só um pacote assinado pelo projeto é "
+                    .. "aceito. Depois ele reabre sozinho."
+            )
+    end
     ctx.update_install_command = "curl -fsSL "
         .. "https://raw.githubusercontent.com/"
         .. "antoniofernandodj/rustploy/main/install.sh "
         .. "| sudo sh"
-    ctx.runtime_cleanup_form = ctx.runtime_cleanup_form or ""
     -- Editor de rota própria (tela Ingress) nasce fechado.
-    ctx.route_editor_open = ctx.route_editor_open or false
     -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
-    ctx.volumes_adopt_open = ctx.volumes_adopt_open or false
-    ctx.compose_volume_open = ctx.compose_volume_open or false
-    ctx.environment_destroy_open = ctx.environment_destroy_open or false
     -- Listas vazias (não nil): declaram que a chave existe, e `tela:missing()`
     -- acusa a que o markup lê e ninguém semeou.
     for _, key in ipairs {
         "deployments",
         "projects",
-        "project_rows",
         "services",
         "ingress",
         "host_ports",
-        "jobs_grid",
-        "project_jobs_grid",
         "monitoring",
         "running",
-        "deploy_engine_active",
         "deploy_engine_recent",
         "project_services",
         "custom_routes",
-        "volumes_rows",
     } do
         if not ctx[key] or ctx[key] == "" then
             ctx[key] = json.array({})
@@ -195,14 +144,10 @@ function init(): ()
         "ingress_count",
         "host_ports_count",
         "jobs_count",
-        "project_env_count",
-        "project_jobs_count",
-        "project_secrets_count",
         "runtime_images_count",
         "runtime_volumes_count",
         "runtime_networks_count",
         "deploy_engine_active_count",
-        "deploy_engine_recent_count",
         "deploy_engine_success_24h",
         "deploy_engine_failed_24h",
         "deploy_engine_total_24h",
@@ -240,8 +185,8 @@ local function load_settings(): ()
         local daemon_settings = get_daemon_settings_response.DaemonSettings
         local base = daemon_settings.public_base_url or ""
         ctx.server_settings_public_base = base
-        ctx.server_settings_email = daemon_settings.acme_email or ""
-        ctx.server_settings_registry_domain = daemon_settings.registry_domain
+        Screens.web.server_settings_email = daemon_settings.acme_email or ""
+        Screens.web.server_settings_registry_domain = daemon_settings.registry_domain
             or ""
         State.saved_daemon_settings = {
             email = daemon_settings.acme_email or "",
@@ -286,7 +231,7 @@ local function load_settings(): ()
         .. "rustploy "
         .. api.base_url
         .. "/mcp"
-    ctx.server_access_key_short = if api.token
+    Screens.web.server_access_key_short = if api.token
         then string.sub(State.session.server_access_key, 1, 12) .. "…" .. string.sub(
             State.session.server_access_key,
             -6
@@ -295,7 +240,7 @@ local function load_settings(): ()
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        ctx.gitea_count = #git_provider_list_response.GitProviders
+        Screens.settings.gitea_count = #git_provider_list_response.GitProviders
     end
     Settings.runtime_cleanup_load()
 end
@@ -347,7 +292,7 @@ local function connect(access_key: string): string?
     if not decoded_key then
         return key_error or i18n.tr("token de conexão inválido")
     end
-    ctx.status_line = i18n.tr("conectando…")
+    Screens.login.status_line = i18n.tr("conectando…")
     ctx.error = ""
 
     local resolved_base, resolve_error = resolve_base(decoded_key.address)
@@ -360,7 +305,7 @@ local function connect(access_key: string): string?
                 i18n.tr("endereço inválido no token de conexão: ")
                 .. decoded_key.address
             )
-        ctx.status_line = i18n.tr("falha na conexão")
+        Screens.login.status_line = i18n.tr("falha na conexão")
         State.session.connected = false
         return nil
     end
@@ -370,14 +315,14 @@ local function connect(access_key: string): string?
     ctx.api_token = token
     -- Topbar: a qual servidor esta janela está ligada (host:porta, sem
     -- esquema).
-    ctx.connected_server = string.match(base, "^%a[%w+.-]*://(.+)$") or base
+    Screens.shell.connected_server = string.match(base, "^%a[%w+.-]*://(.+)$") or base
     local client = Api.new(base, token)
     State.api = client
     local daemon_status_ok, daemon_status_response = client:rpc("DaemonStatus")
     if not daemon_status_ok then
         State.api = nil
         ctx.error = daemon_status_response
-        ctx.status_line = i18n.tr("falha na conexão")
+        Screens.login.status_line = i18n.tr("falha na conexão")
         State.session.connected = false
         return nil
     end
@@ -388,11 +333,11 @@ local function connect(access_key: string): string?
 
     History.clear()
     State.session.connected = true
-    ctx.status_line = i18n.tr("conectado")
+    Screens.login.status_line = i18n.tr("conectado")
     ctx.screen = "shell"
     if not ctx.view or ctx.view == "" then
         ctx.view = "deployments"
-        ctx.service_is_infra = false
+        Screens.service_shared.service_is_infra = false
     end
 
     load_settings()
@@ -451,7 +396,7 @@ function disconnect(): ()
     init()
     State.session.connected = false
     ctx.screen = "login"
-    ctx.status_line = i18n.tr("desconectado")
+    Screens.login.status_line = i18n.tr("desconectado")
 end
 
 function M.connect_with(token: string): string?

@@ -13,6 +13,7 @@
 --
 -- (`make test-gui-layout` no agregador; o `glacier test` sem flags só avalia.)
 
+local component = require("stores_de_tela").wrap(component)
 local function projeto()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

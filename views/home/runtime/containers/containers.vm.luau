@@ -2,6 +2,7 @@
 -- containers.vm.luau — Runtime > Containers: limpar os parados, parar e remover um container. A conversa com o daemon
 -- está em domain/runtime_api; o resultado aparece em ctx.runtime_message (compartilhado pelas abas do Runtime).
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -18,24 +19,24 @@ end
 -- uso (sem force); o erro volta em runtime_message.
 local function removed(ok: boolean, response: any)
     if ok then
-        ctx.runtime_message = i18n.tr("removido")
+        Screens.containers_shared.runtime_message = i18n.tr("removido")
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
-        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
     end
 end
 
 local function pruned(ok: boolean, response: any)
     if ok and response.PruneResult then
-        ctx.runtime_message = string.format(
+        Screens.containers_shared.runtime_message = string.format(
             i18n.tr("removidos: %d · %s liberados"),
             response.PruneResult.count or 0,
             require("../../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
         )
     elseif ok then
-        ctx.runtime_message = i18n.tr("limpeza concluída")
+        Screens.containers_shared.runtime_message = i18n.tr("limpeza concluída")
     else
-        ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
     end
 end
 
@@ -52,6 +53,7 @@ local function rows(): string
 end
 
 return {
+    store = { Screens.containers_shared, Screens.executando_shared },
     state = { runtime_containers = "[]" },
     reset_on = { "rev" },
     init = function(vm)
@@ -71,7 +73,7 @@ return {
             if not api() then
                 return
             end
-            ctx.runtime_message = i18n.tr("removendo containers parados…")
+            Screens.containers_shared.runtime_message = i18n.tr("removendo containers parados…")
             pruned(runtime_api().prune_containers(api()))
         end,
         runtime_remove_container = function(_vm, container_id: string)
@@ -87,7 +89,7 @@ return {
             if not api() then
                 return
             end
-            ctx.runtime_message = i18n.tr("removendo container…")
+            Screens.containers_shared.runtime_message = i18n.tr("removendo container…")
             removed(runtime_api().remove_container(api(), container_id))
         end,
         -- Depois de parar, o botão Remover fica disponível.
@@ -106,13 +108,13 @@ return {
             if not api() then
                 return
             end
-            ctx.runtime_message = i18n.tr("parando container…")
+            Screens.containers_shared.runtime_message = i18n.tr("parando container…")
             local ok, response = runtime_api().stop_container(api(), container_id)
             if ok then
-                ctx.runtime_message = i18n.tr("parado")
+                Screens.containers_shared.runtime_message = i18n.tr("parado")
                 require("../../../scripts/handlers/shell/stream").refresh_now()
             else
-                ctx.runtime_message = i18n.tr("erro: ") .. tostring(response)
+                Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
             end
         end,
     },

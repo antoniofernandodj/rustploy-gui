@@ -3,6 +3,7 @@
 -- o formulário parte da config gravada, salvar manda a config no formato do
 -- daemon e "Executar agora" confirma e exige algum recurso marcado.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_manutencao()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

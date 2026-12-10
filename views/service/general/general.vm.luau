@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -112,12 +113,12 @@ function H.gitea_preload(vm: any, seed: any): ()
 end
 
 function H.registry_repo_picked(repo: string): ()
-    ctx.registry_picker_image = ""
+    Screens.general.registry_picker_image = ""
     Mod.registry_picker_fetch_tags(repo)
 end
 
 function H.registry_tag_picked(repo: string, tag: string): ()
-    ctx.registry_picker_image = Mod.registry_image(repo, tag)
+    Screens.general.registry_picker_image = Mod.registry_image(repo, tag)
 end
 
 function H.save_general(form: any): ()
@@ -210,7 +211,7 @@ function H.upload_zip(vm: any, archive_path: string): ()
         return
     end
     if path == "" then
-        ctx.service_action_message = i18n.tr("informe o caminho do zip")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("informe o caminho do zip")
         return
     end
 
@@ -220,14 +221,14 @@ function H.upload_zip(vm: any, archive_path: string): ()
     archive_upload_abort = abort_controller()
     vm.archive_upload_percent = 0
     vm.archive_upload_active = true
-    ctx.service_action_message = i18n.tr("enviando zip…")
+    Screens.advanced_shared_2.service_action_message = i18n.tr("enviando zip…")
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
             signal = archive_upload_abort,
             on_progress = function(progress: any): ()
                 local percent = (progress.fraction or 0) * 100
                 vm.archive_upload_percent = percent
-                ctx.service_action_message =
+                Screens.advanced_shared_2.service_action_message =
                     `enviando zip… {math.floor(percent)}%`
             end,
         })
@@ -235,13 +236,13 @@ function H.upload_zip(vm: any, archive_path: string): ()
     vm.archive_upload_active = false
 
     if upload_archive_ok and upload_archive_response.Service then
-        ctx.service_action_message = i18n.tr("zip enviado")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("zip enviado")
         toast { message = tostring(i18n.tr("Zip enviado")), kind = "success" }
         Mod.fetch_service_detail(service_id)
     elseif upload_archive_response == "cancelado" then
-        ctx.service_action_message = i18n.tr("envio cancelado")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("envio cancelado")
     else
-        ctx.service_action_message = i18n.tr("erro: ")
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
             .. tostring(upload_archive_response)
         toast { message = tostring(upload_archive_response), kind = "error" }
     end
@@ -264,11 +265,11 @@ local VolumesMod = require("../../scripts/handlers/services/volumes")
 function H.compose_volume_pick(): ()
     VolumesMod.load()
     ctx.compose_volume_options = json.array(VolumesMod.unused_options())
-    ctx.compose_volume_open = true
+    Screens.general.compose_volume_open = true
 end
 
 function H.compose_volume_cancel(): ()
-    ctx.compose_volume_open = false
+    Screens.general.compose_volume_open = false
 end
 
 -- Devolve o YAML com o volume declarado, ou nil se nada mudou.
@@ -286,7 +287,7 @@ function H.insert_into_compose(content: string, choice: string): string?
     }
     if insert_ok and insert_response.ComposeWithVolume then
         inserted = insert_response.ComposeWithVolume.content
-        ctx.compose_volume_open = false
+        Screens.general.compose_volume_open = false
         toast {
             message = string.format(
                 i18n.tr(
@@ -308,6 +309,7 @@ function H.select_provider_tab(tab_name: string): ()
 end
 
 return {
+    store = { Screens.advanced_shared, Screens.advanced_shared_2, Screens.general },
     state = {
         loaded_id = "",
         compose_text = "",

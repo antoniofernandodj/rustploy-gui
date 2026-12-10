@@ -3,6 +3,7 @@
 -- campos nascem do healthcheck gravado e o que se edita só vai para o spec ao
 -- salvar.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_hc()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

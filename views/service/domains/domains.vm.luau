@@ -3,6 +3,7 @@
 -- (domínio e porta TCP) e os comandos da aba. O que fala com a API e transforma
 -- o spec mora em domain/service_spec.luau.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Helpers = require("../../scripts/support/helpers")
@@ -49,8 +50,8 @@ function H.suggest_ports(): ()
         return
     end
     local suggestions = response.ServicePortSuggestions
-    ctx.service_port_suggestions = format.port_suggestions_json(suggestions)
-    ctx.service_port_suggestions_count = #suggestions
+    Screens.service.service_port_suggestions = format.port_suggestions_json(suggestions)
+    Screens.service.service_port_suggestions_count = #suggestions
     if #suggestions == 0 then
         toast {
             message = tostring(

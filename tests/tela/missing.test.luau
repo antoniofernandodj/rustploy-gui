@@ -15,6 +15,8 @@
 -- delas, não que o stream as escreve com o mesmo nome.
 
 -- o motor publica o estado da janela
+local Stores = require("stores_de_tela")
+local component = Stores.wrap(component)
 local MOTOR = { "glacier_window_maximized" }
 
 -- Publicadas em connect()/apply_snapshot, depois do login.
@@ -32,6 +34,12 @@ end
 
 local function confere(tela, ...)
     local esperado = conjunto(...)
+    -- um campo de store tem padrão declarado: nunca falta
+    for nome in table.clone(esperado) do
+        if Stores.e_campo(nome) then
+            esperado[nome] = nil
+        end
+    end
     local obtido = conjunto(tela:missing())
     local novas, sumidas = {}, {}
     for k in obtido do

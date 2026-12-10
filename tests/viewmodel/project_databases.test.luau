@@ -3,6 +3,7 @@
 -- (views/shell/project_databases/project_databases.vm.luau): usar um banco compartilhado, editar
 -- e remover. O `State.api` é um falso que registra o que recebe.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_bancos()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

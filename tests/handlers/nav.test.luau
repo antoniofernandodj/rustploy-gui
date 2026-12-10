@@ -1,6 +1,7 @@
 --!nonstrict
 -- Navegação da sidebar, abas e busca (handlers/shell/nav.luau), sem conexão.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv")
     tela:call("init")

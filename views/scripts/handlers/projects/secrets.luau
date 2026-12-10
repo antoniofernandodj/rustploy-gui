@@ -12,6 +12,7 @@
 -- montada por handlers/shell/stream.luau em
 -- ctx.project_secrets/project_secrets_count.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Stream = require("../shell/stream")
@@ -21,7 +22,7 @@ local MoveTarget = require("./move_target")
 -- SecretSet cria ou substitui — o daemon não distingue os dois casos.
 local function known_names(): { [string]: boolean }
     local names_set = {}
-    local json_decode_ok, rows = Helpers.decode_list(ctx.project_secrets)
+    local json_decode_ok, rows = Helpers.decode_list(Screens.add_env_form_shared.project_secrets)
     if json_decode_ok and type(rows) == "table" then
         for _, row in ipairs(rows) do
             names_set[tostring(row.name)] = true

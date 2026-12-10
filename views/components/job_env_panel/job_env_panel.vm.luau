@@ -2,11 +2,13 @@
 -- job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a lógica e o estado
 -- do job aberto moram em handlers/jobs/job_env_core.luau.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local function core(): any
     return require("../../scripts/handlers/jobs/job_env_core")
 end
 
 return {
+    store = { Screens.job_env_panel, Screens.job_env_panel_shared },
     state = {},
     commands = {
         toggle_text = function(_vm)

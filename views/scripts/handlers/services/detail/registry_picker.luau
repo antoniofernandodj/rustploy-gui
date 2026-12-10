@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local Helpers = require("../../../support/helpers")
@@ -29,23 +30,23 @@ function M.registry_picker_fetch_tags(repo: string): ()
     if not api or repo == "" then
         return
     end
-    ctx.registry_picker_busy = true
-    ctx.registry_picker_message = i18n.tr("carregando tags…")
+    Screens.general.registry_picker_busy = true
+    Screens.general.registry_picker_message = i18n.tr("carregando tags…")
     local ok, response = api:rpc_checked { RegistryTagList = { repo = repo } }
-    ctx.registry_picker_busy = false
+    Screens.general.registry_picker_busy = false
     if ok and response.RegistryTags then
         ctx.registry_picker_tags = format.registry_tags(response.RegistryTags)
-        ctx.registry_picker_message = ""
+        Screens.general.registry_picker_message = ""
     else
-        ctx.registry_picker_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.general.registry_picker_message = i18n.tr("erro: ") .. tostring(response)
     end
 end
 
 -- Chamada quando o serviço abre: tags do repositório da imagem atual.
 function M.registry_picker_load(image: string): ()
     local repo, tag = split_registry_image(image)
-    ctx.registry_picker_message = ""
-    ctx.registry_picker_image = M.registry_image(repo, tag)
+    Screens.general.registry_picker_message = ""
+    Screens.general.registry_picker_image = M.registry_image(repo, tag)
     M.registry_picker_fetch_tags(repo)
 end
 

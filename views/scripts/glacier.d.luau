@@ -383,3 +383,6 @@ declare app_update: {
     -- não houve).
     last_result: () -> (boolean?, string?),
 }?
+
+-- Estado do app com nome e padrão declarados; campo fora dos padrões é erro (glacier-ui 0.182.8).
+declare function app_store<T>(name: string, defaults: T): any

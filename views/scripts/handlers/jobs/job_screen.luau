@@ -4,6 +4,7 @@
 -- descrição editados no lugar, abas Geral, Variáveis, Execuções e Avançado.
 -- Ver docs/plano-jobs-como-servicos.md (F3 e F4).
 
+local Screens = require("../../infra/screen_stores")
 local M = {}
 
 local typed_name = ""
@@ -34,7 +35,7 @@ function M.load_runs(job_id: string): ()
     if ctx.selected_job ~= job_id then
         return
     end
-    ctx.job_runs = (ok and response.JobRuns) and format.job_runs(response.JobRuns)
+    Screens.job.job_runs = (ok and response.JobRuns) and format.job_runs(response.JobRuns)
         or json.array({})
 end
 
@@ -57,7 +58,7 @@ local function show(job_id: string, tab_name: string): ()
     if from == "project_services" then
         ctx.job_section = "projects"
     elseif from == "service" then
-        ctx.job_section = ctx.service_is_infra and "infra" or "projects"
+        ctx.job_section = Screens.service_shared.service_is_infra and "infra" or "projects"
     elseif from ~= "job" then
         ctx.job_section = "schedules"
     end
@@ -73,16 +74,16 @@ local function show(job_id: string, tab_name: string): ()
     ctx.selected_job = job_id
     ctx.selected_service = ""
     ctx.job_tab = tab_name
-    ctx.job_name = job.name
+    Screens.job.job_name = job.name
     typed_name = job.name
-    ctx.job_name_readonly = false
-    ctx.job_description = job.description or ""
+    Screens.job.job_name_readonly = false
+    Screens.job.job_description = job.description or ""
     typed_description = job.description or ""
-    ctx.job_runs = json.array({})
+    Screens.job.job_runs = json.array({})
     Stream.refresh_jobs_summary_local()
     ctx.view = "job"
     -- Formulário novo a cada abertura (reset_on do job_form).
-    ctx.job_form_session = (tonumber(ctx.job_form_session) or 0) + 1
+    Screens.job.job_form_session = (tonumber(Screens.job.job_form_session) or 0) + 1
     Core.load()
     if tab_name == "runs" then
         M.load_runs(job_id)
@@ -122,15 +123,15 @@ local function write_name(): ()
     local ok, response = api:rpc_checked { JobRename = { job_id = job_id, name = name } }
     if ok then
         job.name = name
-        ctx.job_name = name
+        Screens.job.job_name = name
         toast { message = tostring(i18n.tr("Nome do job salvo")), kind = "success" }
         Stream.refresh_now()
         return
     end
     -- Daemon anterior ao `JobRename`: o nome volta e fica só leitura.
     if string.find(tostring(response), "unknown variant", 1, true) then
-        ctx.job_name = job.name
-        ctx.job_name_readonly = true
+        Screens.job.job_name = job.name
+        Screens.job.job_name_readonly = true
         Revision.bump()
     end
     toast { message = tostring(response), kind = "error" }
@@ -150,7 +151,7 @@ local function write_description(): ()
     }
     if ok then
         job.description = text
-        ctx.job_description = text
+        Screens.job.job_description = text
         toast { message = tostring(i18n.tr("Descrição salva")), kind = "success" }
         Stream.refresh_now()
     else

@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
 
@@ -18,8 +19,8 @@ local function deploy_single(requested_service_id: string?): ()
     if not api or not service_id or service_id == "" then
         return
     end
-    ctx.service_action_message = i18n.tr("iniciando deploy…")
-    ctx.service_action_color = "#58A6FF"
+    Screens.advanced_shared_2.service_action_message = i18n.tr("iniciando deploy…")
+    Screens.service.service_action_color = "#58A6FF"
     -- Nome do serviço (para a notificação do SO no desfecho, ver stream.luau):
     -- resolvido agora, do snapshot corrente, pois o evento só traz o
     -- service_id.
@@ -42,19 +43,19 @@ local function deploy_single(requested_service_id: string?): ()
             running = true,
             name = service_name,
         }
-        ctx.service_deploy_running = true
-        ctx.service_deploy_elapsed = "0s"
-        ctx.service_action_message = i18n.tr("deploy iniciado · ")
+        Screens.service.service_deploy_running = true
+        Screens.service.service_deploy_elapsed = "0s"
+        Screens.advanced_shared_2.service_action_message = i18n.tr("deploy iniciado · ")
             .. tostring(deploy_start_response.Deployment.state)
         toast {
             message = tostring(i18n.tr("Deploy iniciado")),
             kind = "success",
         }
     else
-        ctx.service_action_message = deploy_start_ok
+        Screens.advanced_shared_2.service_action_message = deploy_start_ok
                 and i18n.tr("resposta inesperada")
             or ("erro: " .. deploy_start_response)
-        ctx.service_action_color = "#F85149"
+        Screens.service.service_action_color = "#F85149"
         toast {
             message = tostring(
                 deploy_start_ok and i18n.tr("resposta inesperada do daemon")

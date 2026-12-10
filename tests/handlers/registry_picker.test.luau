@@ -3,6 +3,7 @@
 -- registry embutido. Sem `State.api` as buscas de tags são inertes, então dá
 -- para exercitar só a montagem da string.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova(ctx_inicial)
     local tela = component("views/app.gv", ctx_inicial)
     tela:call("init")

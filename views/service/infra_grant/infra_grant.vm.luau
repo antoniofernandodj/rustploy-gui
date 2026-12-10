@@ -1,7 +1,9 @@
 --!strict
 -- infra_grant.vm.luau — dar a um projeto acesso ao item da Infra aberto (instância inteira, ou um banco/bucket com nome).
 
+local Screens = require("../../scripts/infra/screen_stores")
 return {
+    store = Screens.infra_grant,
     state = { project = "", name = "" },
     reset_on = { "service_id" },
     commands = {

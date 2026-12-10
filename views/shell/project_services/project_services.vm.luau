@@ -1,6 +1,7 @@
 --!strict
 -- project_services.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function projects(): any
@@ -134,6 +135,7 @@ function H.project_tab(tab_name: string): ()
 end
 
 return {
+    store = { Screens.job_env_panel_shared, Screens.project_jobs_shared, Screens.project_secrets_shared, Screens.project_services },
     state = {},
     commands = {
         nav_projects = function(_vm)

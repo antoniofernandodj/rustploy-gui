@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local format = require("../../scripts/presentation/format")
@@ -385,6 +386,7 @@ function H.collect(form: any): any
 end
 
 return {
+    store = Screens.job_form,
     state = {
         new_name = "",
         summary = "",

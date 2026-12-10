@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -13,12 +14,12 @@ end
 -- limite (a chave some do JSON e o daemon lê None).
 function H.update_shared_database(form: any): ()
     local api = State.api
-    if not api or ctx.shared_database_edit_id == "" then
+    if not api or Screens.databases.shared_database_edit_id == "" then
         return
     end
     local update_ok, update_response = api:rpc_checked {
         ManagedDatabaseUpdate = {
-            id = ctx.shared_database_edit_id,
+            id = Screens.databases.shared_database_edit_id,
             env_var = Helpers.trim(form.env_var),
             overwrite_env = form.overwrite,
             skip_env = form.skip_env,
@@ -36,6 +37,7 @@ function H.update_shared_database(form: any): ()
 end
 
 return {
+    store = Screens.edit_shared_database,
     state = {
         env_var = "",
         limit = "",

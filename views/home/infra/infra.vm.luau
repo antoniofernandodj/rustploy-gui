@@ -2,6 +2,7 @@
 -- infra.vm.luau — a tela Infra: recarregar, abrir o assistente e o painel de "mover para a Infra" (plano → confirmar).
 -- A lista e a conversa com o daemon estão em domain/infra_store.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
@@ -18,6 +19,7 @@ function H.open_infra_wizard_window(): ()
 end
 
 return {
+    store = Screens.infra,
     state = {},
     commands = {
         open_infra_wizard_window = function(_vm)
@@ -27,7 +29,7 @@ return {
             require("../../scripts/presentation/infra_view").load()
         end,
         infra_plan_cancel = function(_vm)
-            ctx.infra_plan_open = false
+            Screens.infra.infra_plan_open = false
         end,
         infra_adopt = function(_vm)
             local api = require("../../scripts/infra/state").api
@@ -39,7 +41,7 @@ return {
                 toast { message = tostring(response), kind = "error" }
                 return
             end
-            ctx.infra_plan_open = false
+            Screens.infra.infra_plan_open = false
             toast { message = i18n.tr("item movido para a Infra"), kind = "success" }
             require("../../scripts/presentation/infra_view").load()
         end,

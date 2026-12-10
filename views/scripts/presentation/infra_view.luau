@@ -4,6 +4,7 @@
 -- categoria, linhas de acesso do item aberto, opções de projeto e candidatos. `load` busca o InfraList e republica; o
 -- snapshot chama `publish` a cada atualização e a tela de serviço chama `load` ao abrir um item.
 
+local Screens = require("../infra/screen_stores")
 local State = require("../infra/state")
 local format = require("./format")
 local store = require("../domain/infra_store")
@@ -44,9 +45,9 @@ end
 -- Aba "Acessos" do item aberto na tela de serviço.
 local function publish_access(): ()
     local item = store.item_by_id(tostring(ctx.selected_service or ""))
-    ctx.service_is_infra = item ~= nil
+    Screens.service_shared.service_is_infra = item ~= nil
     if not item then
-        ctx.infra_access_rows = json.array {}
+        Screens.access.infra_access_rows = json.array {}
         return
     end
     local running = item.running_by_project or {}
@@ -90,9 +91,9 @@ local function publish_access(): ()
             )
         end
     end
-    ctx.infra_access_rows = json.array(rows)
-    ctx.infra_access_needs_name = item.resource_kind ~= "Instance"
-    ctx.infra_access_is_bucket = item.resource_kind == "Bucket"
+    Screens.access.infra_access_rows = json.array(rows)
+    Screens.infra_grant.infra_access_needs_name = item.resource_kind ~= "Instance"
+    Screens.access.infra_access_is_bucket = item.resource_kind == "Bucket"
 end
 
 function M.publish(): ()
@@ -100,13 +101,13 @@ function M.publish(): ()
     for _, item in ipairs(store.items()) do
         count[item.category] = (count[item.category] or 0) + 1
     end
-    ctx.infra_has_database = count.Database ~= nil
-    ctx.infra_has_broker = count.Broker ~= nil
-    ctx.infra_has_storage = count.Storage ~= nil
-    ctx.infra_empty = #store.items() == 0
-    ctx.infra_database_rows = cards("Database")
-    ctx.infra_broker_rows = cards("Broker")
-    ctx.infra_storage_rows = cards("Storage")
+    Screens.infra.infra_has_database = count.Database ~= nil
+    Screens.infra.infra_has_broker = count.Broker ~= nil
+    Screens.infra.infra_has_storage = count.Storage ~= nil
+    Screens.infra.infra_empty = #store.items() == 0
+    Screens.infra.infra_database_rows = cards("Database")
+    Screens.infra.infra_broker_rows = cards("Broker")
+    Screens.infra.infra_storage_rows = cards("Storage")
     publish_access()
 
     local project_options = {}
@@ -137,7 +138,7 @@ function M.publish(): ()
         end
     end
     ctx.infra_candidate_options = json.array(candidates)
-    ctx.infra_has_candidates = #candidates > 0
+    Screens.infra.infra_has_candidates = #candidates > 0
 end
 
 
@@ -149,8 +150,8 @@ function M.load(): ()
     local list_ok, list_response = api:rpc("InfraList")
     store.set_items((list_ok and list_response.Infra) or {})
     move_session += 1
-    ctx.infra_move_session = move_session
-    ctx.infra_plan_open = ctx.infra_plan_open or false
+    Screens.infra.infra_move_session = move_session
+    Screens.infra.infra_plan_open = Screens.infra.infra_plan_open or false
     M.publish()
 end
 

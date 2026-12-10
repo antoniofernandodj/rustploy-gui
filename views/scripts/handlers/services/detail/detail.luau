@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local InfraStore = require("../../../domain/infra_store")
@@ -28,17 +29,17 @@ function M.open_service(service_id: string, tab_name: string?): ()
     ctx.selected_service = service_id
     ctx.view = "service"
     ctx.tab = tab_name or "general"
-    ctx.service_error = ""
-    ctx.service_action_message = ""
-    ctx.service_action_color = "#8B949E"
+    Screens.service.service_error = ""
+    Screens.advanced_shared_2.service_action_message = ""
+    Screens.service.service_action_color = "#8B949E"
     M.data_reset()
     if State.deploy_track.service_id ~= service_id then
-        ctx.service_deploy_running = false
-        ctx.service_deploy_elapsed = ""
+        Screens.service.service_deploy_running = false
+        Screens.service.service_deploy_elapsed = ""
     end
-    ctx.service_loading = true
-    ctx.release_diff_open = false
-    ctx.service_is_infra = InfraStore.is_infra(service_id)
+    Screens.general.service_loading = true
+    Screens.deployments.release_diff_open = false
+    Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
     Infra.load()
     M.fetch_service_detail(service_id)
 end
@@ -53,7 +54,7 @@ History.register("service", function(snap)
     if State.loaded_service_id == service_id then
         ctx.selected_service = service_id
         ctx.tab = snap.tab
-        ctx.service_is_infra = InfraStore.is_infra(service_id)
+        Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
         -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer
         ServiceJobs.update()
         ctx.view = "service"
@@ -73,8 +74,8 @@ function M.fetch_service_detail(service_id: string): ()
     local service_get_ok, service_get_response =
         api:rpc { ServiceGet = { id = service_id } }
     if not service_get_ok or not service_get_response.Service then
-        ctx.service_loading = false
-        ctx.service_error = service_get_ok
+        Screens.general.service_loading = false
+        Screens.service.service_error = service_get_ok
                 and i18n.tr("serviço não encontrado")
             or service_get_response
         return
@@ -153,14 +154,14 @@ function M.fetch_service_detail(service_id: string): ()
         compose_content = spec.source.Compose.content or ""
     end
 
-    ctx.service_loading = false
-    ctx.service_error = ""
+    Screens.general.service_loading = false
+    Screens.service.service_error = ""
     ctx.service_id = service_record.id
     ctx.service_name = spec.name
     -- Aba General → "Nome do serviço": campo do form de rename + o aviso do
     -- que o rename muda (ou não) para este tipo de serviço.
     if Common.title_timers.save == nil then
-        ctx.edit_service_name = spec.name
+        Screens.service.edit_service_name = spec.name
     end
     -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na aba General).
     -- if source_kind == "Compose" then
@@ -175,11 +176,11 @@ function M.fetch_service_detail(service_id: string): ()
     -- .. "variáveis de ambiente precisam ser atualizados."
     -- )
     -- end
-    ctx.service_project = project_name
-    ctx.service_project_id = spec.project_id
-    ctx.service_status_label = status_label
-    ctx.service_status_color = status_color
-    ctx.service_source_kind = source_kind
+    Screens.service.service_project = project_name
+    Screens.service.service_project_id = spec.project_id
+    Screens.service.service_status_label = status_label
+    Screens.service.service_status_color = status_color
+    Screens.advanced_shared.service_source_kind = source_kind
     State.session.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     ctx.service_port = tostring(spec.port)
@@ -204,12 +205,12 @@ function M.fetch_service_detail(service_id: string): ()
     then
         service_secret_names = secret_list_response.SecretNames
     end
-    ctx.service_secrets = format.secret_rows(
+    Screens.environment.service_secrets = format.secret_rows(
         service_secret_names,
         service_id,
         State.revealed_secrets
     )
-    ctx.service_secrets_count = #service_secret_names
+    Screens.environment.service_secrets_count = #service_secret_names
     -- O "usar secret" de uma variável do serviço oferece os secrets dele e os
     -- do projeto — menos os do projeto que um do serviço com o mesmo nome
     -- esconde (no deploy o do serviço vale antes).
@@ -242,14 +243,14 @@ function M.fetch_service_detail(service_id: string): ()
     for _, release in ipairs(releases) do
         service_releases_by_id[release.id] = release
     end
-    ctx.service_deployments = format.deployments_detail(deployments, releases)
+    Screens.deployments.service_deployments = format.deployments_detail(deployments, releases)
     M.publish_volumes(service_record)
-    ctx.service_deployments_count = #deployments
+    Screens.deployments.service_deployments_count = #deployments
     -- Webhook de deploy (aba Deployments). Só serviços Application (Git ou
     -- Registry) têm token, e ele nasce no PRIMEIRO deploy — antes disso o
     -- daemon devolve WebhookUrl=null e a UI mostra o aviso em vez da URL.
-    ctx.service_webhook_supported = not spec.source.Compose
-    ctx.service_webhook_url = ""
+    Screens.deployments.service_webhook_supported = not spec.source.Compose
+    Screens.deployments.service_webhook_url = ""
     if not spec.source.Compose then
         local get_webhook_url_ok, get_webhook_url_response =
             api:rpc { GetWebhookUrl = { service_id = service_id } }
@@ -262,8 +263,8 @@ function M.fetch_service_detail(service_id: string): ()
         end
     end
     -- Campos editáveis.
-    ctx.service_port_suggestions = "[]"
-    ctx.service_port_suggestions_count = 0
+    Screens.service.service_port_suggestions = "[]"
+    Screens.service.service_port_suggestions_count = 0
     -- Semente do formulário da aba General (reset_on do ViewModel).
     local current_image = spec.source.Registry and spec.source.Registry.image
         or ""
@@ -290,7 +291,7 @@ function M.fetch_service_detail(service_id: string): ()
         image_repo = seed_repo,
         image_tag = seed_tag,
     }
-    ctx.service_general_session = (tonumber(ctx.service_general_session) or 0)
+    Screens.service.service_general_session = (tonumber(Screens.service.service_general_session) or 0)
         + 1
     ctx.provider_tab = provider_tab
     M.registry_picker_load(current_image)
@@ -300,9 +301,9 @@ function M.fetch_service_detail(service_id: string): ()
     local job_list_ok, job_list_response =
         api:rpc { JobList = { project_id = spec.project_id } }
     local project_jobs = job_list_ok and job_list_response.Jobs or nil
-    ctx.pre_deploy_checks = format.pre_deploy_queue(spec, project_jobs)
-    ctx.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
-    ctx.pre_deploy_available_jobs =
+    Screens.jobs.pre_deploy_checks = format.pre_deploy_queue(spec, project_jobs)
+    Screens.jobs.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
+    Screens.jobs.pre_deploy_available_jobs =
         format.pre_deploy_available(spec, project_jobs)
     ServiceJobs.update()
 
@@ -322,11 +323,11 @@ function M.fetch_service_detail(service_id: string): ()
         State.warm_targets,
         service_id
     )
-    ctx.service_warm_choice_present = warm_choice.present
-    ctx.service_warm_after_cleanup = warm_choice.checked
+    Screens.advanced.service_warm_choice_present = warm_choice.present
+    Screens.advanced.service_warm_after_cleanup = warm_choice.checked
     State.session.service_warm_choice_editable = warm_choice.editable
     ctx.service_warm_choice_locked = warm_choice.locked
-    ctx.service_warm_choice_locked_reason = warm_choice.locked_reason
+    Screens.advanced.service_warm_choice_locked_reason = warm_choice.locked_reason
 
     -- Provedores Gitea conectados (para o picker de conta).
     local git_provider_list_ok, git_provider_list_response =
@@ -334,7 +335,7 @@ function M.fetch_service_detail(service_id: string): ()
     if git_provider_list_ok and git_provider_list_response.GitProviders then
         ctx.gitea_providers =
             format.git_providers(git_provider_list_response.GitProviders)
-        ctx.gitea_count = #git_provider_list_response.GitProviders
+        Screens.settings.gitea_count = #git_provider_list_response.GitProviders
     end
 end
 

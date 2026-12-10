@@ -1,6 +1,7 @@
 --!strict
 -- project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function secrets(): any
@@ -165,8 +166,8 @@ end
 
 function H.project_env_text_toggle(): ()
     Revision.bump()
-    ctx.project_env_text_open = not (
-        Helpers.is_true(ctx.project_env_text_open)
+    Screens.project_env.project_env_text_open = not (
+        Helpers.is_true(Screens.project_env.project_env_text_open)
     )
 end
 
@@ -174,10 +175,11 @@ function H.project_env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do snapshot em
     -- project_env_text).
     Revision.bump()
-    ctx.project_env_text_open = true
+    Screens.project_env.project_env_text_open = true
 end
 
 return {
+    store = { Screens.job_env_panel_shared, Screens.project_env, Screens.project_env_shared },
     state = {},
     commands = {
         project_env_delete = function(_vm, arg: any)

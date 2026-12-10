@@ -3,6 +3,7 @@
 -- Com a largura fixa do `.env__key` (400 px) o texto à direita (porta, destino
 -- do volume) ficava espremido, uma letra por linha.
 
+local component = require("stores_de_tela").wrap(component)
 local function servico(aba)
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

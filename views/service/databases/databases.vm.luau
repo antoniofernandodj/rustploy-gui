@@ -1,6 +1,7 @@
 --!strict
 -- databases.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function copy(): any
@@ -31,12 +32,12 @@ function H.shared_database_edit(vm: any, shared_database_id: string): ()
         return
     end
     Mod.shared_database_edit_reset()
-    ctx.shared_database_edit_id = row.id
+    Screens.databases.shared_database_edit_id = row.id
     vm.edit_session += 1
-    ctx.shared_database_edit_name = row.name
-    ctx.shared_database_edit_env = row.env_var or ""
-    ctx.shared_database_edit_limit = row.limit or ""
-    ctx.shared_database_edit_timeout = row.timeout or ""
+    Screens.edit_shared_database.shared_database_edit_name = row.name
+    Screens.databases.shared_database_edit_env = row.env_var or ""
+    Screens.databases.shared_database_edit_limit = row.limit or ""
+    Screens.databases.shared_database_edit_timeout = row.timeout or ""
 end
 
 function H.shared_database_show(shared_database_id: string): ()
@@ -76,6 +77,7 @@ function H.shared_database_delete(shared_database_id: string): ()
 end
 
 return {
+    store = { Screens.connection_shared, Screens.databases },
     state = { edit_session = 0 },
     commands = {
         copy_ctx = function(_vm, arg: any)

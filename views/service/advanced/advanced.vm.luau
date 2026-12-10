@@ -1,6 +1,7 @@
 --!strict
 -- advanced.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -79,6 +80,7 @@ local function project_services(vm: any): { any }
 end
 
 return {
+    store = { Screens.advanced, Screens.advanced_shared, Screens.advanced_shared_2 },
     state = {},
     computed = {
         runtime_form = function(vm)

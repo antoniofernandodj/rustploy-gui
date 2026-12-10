@@ -5,6 +5,7 @@
 -- falso injetado na VM da tela com `tela:eval`; `confirm` suspende o handler e
 -- `tela:answer(true | false)` o retoma.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")

@@ -1,5 +1,7 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 return {
+    store = { Screens.app_form_shared, Screens.database_form },
     state = {
         name = "",
         db_name = "",

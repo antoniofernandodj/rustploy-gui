@@ -14,6 +14,7 @@
 -- `tests/app_manifest.rs`.
 
 -- O init do app pré-preencheria `access_key` com o servidor salvo da máquina.
+local component = require("stores_de_tela").wrap(component)
 local function app(visao, extra)
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")
@@ -1254,9 +1255,9 @@ end
 function test_servico_environment_secrets_do_servico()
     local tela = servico("environment")
     tela:eval([[
-        ctx.service_secrets =
+        require("infra/screen_stores").environment.service_secrets =
             require("presentation/format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
-        ctx.service_secrets_count = 2
+        require("infra/screen_stores").environment.service_secrets_count = 2
     ]])
     rende(tela)
     -- o nome é um campo sem borda (renomeia sozinho), sem botão ✏️

@@ -4,6 +4,7 @@
 -- variáveis de ambiente de projeto, ações de serviço a partir do card do grid
 -- (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
+local Screens = require("../../infra/screen_stores")
 local Revision = require("../../support/revision")
 local State = require("../../infra/state")
 local Infra = require("../../presentation/infra_view")
@@ -25,9 +26,9 @@ function M.open_project(project_id: string, tab_name: string?): ()
     ctx.view = "project_services"
     ctx.project_tab = tab_name or "services"
     State.session.project_edit_pending = false
-    ctx.project_action_message = ""
-    ctx.project_env_text_open = false
-    ctx.project_loading = true
+    Screens.project_services.project_action_message = ""
+    Screens.project_env.project_env_text_open = false
+    Screens.project_services.project_loading = true
     Stream.update_open_project()
     ProjectDatabases.load()
 end
@@ -168,7 +169,7 @@ function M.delete_project(project_id: string): ()
     if not api or project_id == "" then
         return
     end
-    ctx.project_action_message = i18n.tr("removendo…")
+    Screens.project_services.project_action_message = i18n.tr("removendo…")
     local project_delete_ok, project_delete_response =
         api:rpc_checked { ProjectDelete = { id = project_id } }
     if project_delete_ok then
@@ -181,7 +182,7 @@ function M.delete_project(project_id: string): ()
         }
         Stream.refresh_now()
     else
-        ctx.project_action_message = i18n.tr("erro: ")
+        Screens.project_services.project_action_message = i18n.tr("erro: ")
             .. project_delete_response
         toast { message = tostring(project_delete_response), kind = "error" }
     end
@@ -207,9 +208,9 @@ local function project_edit_save(): ()
     project_save_timer = nil
     local project_id = ctx.selected_project_id or ""
     local api = State.api
-    local name = Helpers.trim(typed_name or ctx.edit_project_name)
+    local name = Helpers.trim(typed_name or Screens.project_services.edit_project_name)
     local description =
-        Helpers.trim(typed_description or ctx.edit_project_description)
+        Helpers.trim(typed_description or Screens.project_services.edit_project_description)
     -- Saiu do projeto no meio do debounce, nome vazio (nunca é gravado; o
     -- campo volta ao nome real no próximo refresh) ou nada mudou: nada a
     -- gravar.
@@ -239,9 +240,9 @@ local function project_edit_save(): ()
     State.session.project_edit_pending = false
     typed_name, typed_description = nil, nil
     if project_update_ok then
-        ctx.edit_project_name = name
-        ctx.edit_project_description = description
-        ctx.project_action_message = ""
+        Screens.project_services.edit_project_name = name
+        Screens.project_services.edit_project_description = description
+        Screens.project_services.project_action_message = ""
         ctx.project_name = name
         State.session.project_description = description
         if project_toast_timer then
@@ -252,7 +253,7 @@ local function project_edit_save(): ()
             toast { message = i18n.tr("Projeto salvo"), kind = "success" }
         end)
     else
-        ctx.project_action_message = i18n.tr("erro: ")
+        Screens.project_services.project_action_message = i18n.tr("erro: ")
             .. project_update_response
         toast {
             message = tostring(project_update_response),
@@ -326,15 +327,15 @@ function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
                 project_env_record.env_comments
             )
         )
-        ctx.project_env_count = #project_env_record.env_vars
+        Screens.project_services.project_env_count = #project_env_record.env_vars
         -- Não sobrescrever o textarea enquanto o usuário edita (ver
         -- stream.luau).
-        if not Helpers.is_true(ctx.project_env_text_open) then
+        if not Helpers.is_true(Screens.project_env.project_env_text_open) then
             local dotenv = format.env_dotenv_with_comments(
                 project_env_record.env_vars,
                 project_env_record.env_comments
             )
-            ctx.project_env_text = dotenv
+            Screens.project_env.project_env_text = dotenv
         end
         toast { message = tostring("Salvo"), kind = "success" }
     else
@@ -384,7 +385,7 @@ end
 -- ── Editor .env do projeto (mesmo fluxo do serviço) ─────────────────────
 
 local function cancel_env_text(): ()
-    ctx.project_env_text_open = false
+    Screens.project_env.project_env_text_open = false
 end
 
 local function import_env_text(text: string): ()
@@ -412,7 +413,7 @@ local function import_env_text(text: string): ()
         project_env_record.env_vars = vars
         project_env_record.env_comments = comments
     end)
-    ctx.project_env_text_open = false
+    Screens.project_env.project_env_text_open = false
 end
 
 -- ── Ações de serviço a partir de um card do grid do projeto ─────────────
@@ -436,10 +437,10 @@ function M.service_stop_id(service_id: string): ()
     if not api then
         return
     end
-    ctx.project_action_message = i18n.tr("enviando…")
+    Screens.project_services.project_action_message = i18n.tr("enviando…")
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
-    ctx.project_action_message = service_stop_ok and i18n.tr("serviço parado")
+    Screens.project_services.project_action_message = service_stop_ok and i18n.tr("serviço parado")
         or ("erro: " .. service_stop_response)
     if not service_stop_ok then
         toast { message = tostring(service_stop_response), kind = "error" }

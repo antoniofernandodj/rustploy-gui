@@ -1,6 +1,7 @@
 --!nonstrict
 -- O formulário da aba Migrar (views/service/migrar/migrar.component.gv).
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_migrar()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

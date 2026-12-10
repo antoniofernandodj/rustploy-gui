@@ -3,6 +3,7 @@
 -- réplicas, comando, autostart e auto-deploy partem do spec gravado e só vão
 -- para o serviço ao salvar.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_runtime()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

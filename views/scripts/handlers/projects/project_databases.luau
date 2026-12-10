@@ -6,6 +6,7 @@
 -- do PROJETO (a env var é do projeto), por isso mora aqui e não no serviço.
 -- Ver docs/plano-banco-compartilhado-na-tela-do-projeto.md no agregador.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local format = require("../../presentation/format")
 
@@ -15,9 +16,9 @@ local M = {}
 function M.seed(): ()
     if ctx.project_databases == nil then
         ctx.project_databases = json.array({})
-        ctx.project_databases_count = 0
+        Screens.project_services.project_databases_count = 0
         ctx.project_shared_servers = json.array({})
-        ctx.project_shared_servers_count = 0
+        Screens.project_services.project_shared_servers_count = 0
     end
 end
 
@@ -27,7 +28,7 @@ function M.load(): ()
     local project_id = ctx.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
     ctx.project_shared_servers = format.encode_array(servers)
-    ctx.project_shared_servers_count = #servers
+    Screens.project_services.project_shared_servers_count = #servers
     local api = State.api
     if not api or project_id == "" then
         return
@@ -39,7 +40,7 @@ function M.load(): ()
         State.last_pairs
     )
     ctx.project_databases = format.encode_array(rows)
-    ctx.project_databases_count = #rows
+    Screens.project_services.project_databases_count = #rows
 end
 
 return M

@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local State = require("../../scripts/infra/state")
@@ -20,15 +21,15 @@ function H.export_data(encrypt: boolean): ()
     if not path then
         return
     end
-    ctx.data_message = i18n.tr("exportando…")
+    Screens.dados.data_message = i18n.tr("exportando…")
     -- Volume comum: para o serviço durante a cópia (o banco ignora, o dump é
     -- no ar).
     local ok, err = api:download_service_data(service_id, true, encrypt, path)
     if ok then
-        ctx.data_message = i18n.tr("pacote de dados salvo em ") .. path
-        toast { message = ctx.data_message, kind = "success" }
+        Screens.dados.data_message = i18n.tr("pacote de dados salvo em ") .. path
+        toast { message = Screens.dados.data_message, kind = "success" }
     else
-        ctx.data_message = i18n.tr("erro: ") .. tostring(err)
+        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(err)
         toast { message = tostring(err), kind = "error" }
     end
 end

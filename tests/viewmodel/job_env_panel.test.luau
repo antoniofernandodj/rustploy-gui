@@ -1,6 +1,7 @@
 --!nonstrict
 -- Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
 
+local component = require("stores_de_tela").wrap(component)
 local function aberta()
     local tela = component("views/app.gv", {})
     tela:call("init")

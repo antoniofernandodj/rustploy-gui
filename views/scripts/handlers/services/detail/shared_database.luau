@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local SHAREABLE = Common.SHAREABLE
@@ -25,14 +26,14 @@ function M.load_shared_state(spec: any, service_id: string): ()
     M.shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
     local can_share = SHAREABLE[kind] == true and spec.source.Compose ~= nil
-    ctx.service_can_share = can_share and true or false
+    Screens.connection.service_can_share = can_share and true or false
     local shared = can_share and spec.shared ~= nil
-    ctx.service_shared = shared and true or false
+    Screens.connection_shared.service_shared = shared and true or false
     ctx.service_shared_databases = json.array({})
-    ctx.service_shared_databases_count = 0
+    Screens.databases.service_shared_databases_count = 0
     -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
     -- tela do projeto (handlers/projects/project_databases.luau).
-    ctx.service_databases_tab = shared and true or false
+    Screens.service.service_databases_tab = shared and true or false
     if not shared or not api then
         if ctx.tab == "databases" and not shared then
             ctx.tab = "general"
@@ -76,15 +77,15 @@ function M.load_shared_state(spec: any, service_id: string): ()
         end
     end
     ctx.service_shared_databases = rows
-    ctx.service_shared_databases_count = #rows
+    Screens.databases.service_shared_databases_count = #rows
 end
 
 function M.shared_database_edit_reset(): ()
-    ctx.shared_database_edit_id = ""
-    ctx.shared_database_edit_name = ""
-    ctx.shared_database_edit_env = ""
-    ctx.shared_database_edit_limit = ""
-    ctx.shared_database_edit_timeout = ""
+    Screens.databases.shared_database_edit_id = ""
+    Screens.edit_shared_database.shared_database_edit_name = ""
+    Screens.databases.shared_database_edit_env = ""
+    Screens.databases.shared_database_edit_limit = ""
+    Screens.databases.shared_database_edit_timeout = ""
 end
 
 return M

@@ -1,6 +1,7 @@
 --!strict
 -- jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -47,6 +48,7 @@ function H.pre_deploy_check_reorder(reorder_json: string?): ()
 end
 
 return {
+    store = Screens.jobs,
     state = {},
     commands = {
         pre_deploy_check_delete = function(_vm, arg: any)

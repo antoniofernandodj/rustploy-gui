@@ -3,6 +3,7 @@
 -- ser clicado quando a sessão cai) e o texto da última operação cobre os três
 -- estados.
 
+local component = require("stores_de_tela").wrap(component)
 local ServiceBackup = require("handlers/services/service_backup")
 
 local function nova(ctx_inicial)

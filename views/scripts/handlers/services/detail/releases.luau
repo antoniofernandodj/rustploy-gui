@@ -4,6 +4,7 @@
 -- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
+local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local format = require("../../../presentation/format")
@@ -26,19 +27,19 @@ function M.release_compare(release_id: string): ()
     local release = service_releases_by_id[release_id]
     local number = release and tostring(release.number) or "?"
     local changes = release_diff_response.ReleaseDiff.changes or {}
-    ctx.release_diff_open = true
-    ctx.release_diff_release_id = release_id
-    ctx.release_diff_title = string.format(i18n.tr("Atual → v%s"), number)
-    ctx.release_diff_groups = format.release_diff_groups(changes)
-    ctx.release_diff_is_empty = #changes == 0
-    ctx.release_diff_can_rollback = release ~= nil
+    Screens.deployments.release_diff_open = true
+    Screens.deployments.release_diff_release_id = release_id
+    Screens.deployments.release_diff_title = string.format(i18n.tr("Atual → v%s"), number)
+    Screens.deployments.release_diff_groups = format.release_diff_groups(changes)
+    Screens.deployments.release_diff_is_empty = #changes == 0
+    Screens.deployments.release_diff_can_rollback = release ~= nil
         and release.is_current ~= true
         and release.image_status ~= "Missing"
 end
 
 function M.release_diff_close(): ()
-    ctx.release_diff_open = false
-    ctx.release_diff_release_id = ""
+    Screens.deployments.release_diff_open = false
+    Screens.deployments.release_diff_release_id = ""
 end
 
 -- "Voltar para esta": sobrescreve a configuração do serviço com a da release

@@ -2,6 +2,7 @@
 -- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar). O estado das rotas e
 -- das linhas de caminho está em domain/routes_store; o editor em route_editor.vm.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
@@ -24,14 +25,14 @@ end
 local function open_editor(vm: any, route: any?)
     local snap = state().snap
     ctx.route_project_options = json.array(store().project_options(snap))
-    ctx.route_editor_error = ""
+    Screens.route_editor.route_editor_error = ""
     local form = store().open_form(snap, route)
-    ctx.route_editor_title = if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
+    Screens.route_editor.route_editor_title = if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
     ctx.route_service_options = json.array(store().service_options(snap, form.owner_project or ""))
     store().publish_rules(ctx)
     State.session.route_editor_seed = json.encode(form)
     vm.editor_session += 1
-    ctx.route_editor_open = true
+    Screens.ingress.route_editor_open = true
 end
 
 
@@ -41,6 +42,7 @@ function H.ingress_tab(tab_name: string): ()
 end
 
 return {
+    store = { Screens.executando_shared, Screens.ingress },
     state = { editor_session = 0 },
     commands = {
         ingress_tab = function(_vm, arg: any)

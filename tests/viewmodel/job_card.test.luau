@@ -1,6 +1,7 @@
 --!nonstrict
 -- Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau): cada comando manda o RPC certo.
 
+local component = require("stores_de_tela").wrap(component)
 local function nova()
     local tela = component("views/app.gv", {})
     tela:call("init")

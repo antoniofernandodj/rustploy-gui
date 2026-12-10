@@ -8,6 +8,7 @@
 -- clique do usuário.
 
 -- campos que a sessão guarda fora do `ctx` (`State.session`)
+local component = require("stores_de_tela").wrap(component)
 local function sessao(tela, campo)
     tela:eval(
         `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`

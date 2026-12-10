@@ -6,6 +6,7 @@
 -- não apaga o que se digita. As contas puras vêm de handlers/projects/env_rows.luau; quem
 -- grava é o módulo do escopo.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local EnvRows = require("../../scripts/handlers/projects/env_rows")
 
 local H = {}
@@ -75,7 +76,7 @@ function H.row_apply(
 ): boolean
     local api = State.api
     local is_service = scope == "service"
-    local project_id = is_service and (ctx.service_project_id or "")
+    local project_id = is_service and (Screens.service.service_project_id or "")
         or (ctx.selected_project_id or "")
     local service_id = is_service and (ctx.selected_service or "") or nil
     if not api or project_id == "" or (is_service and service_id == "") then

@@ -1,4 +1,5 @@
 --!strict
+local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Migration = require("../../scripts/domain/migration")
@@ -70,6 +71,7 @@ function H.migration_discard(): ()
 end
 
 return {
+    store = Screens.migrar,
     state = {
         database = "",
         destination = "",

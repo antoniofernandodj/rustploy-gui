@@ -3,6 +3,7 @@
 -- de conexão é da aba, o provedor muda os textos e a redirect URI, e a conta só
 -- é criada com os campos que o modo pede. O `State.api` é um falso injetado.
 
+local component = require("stores_de_tela").wrap(component)
 local function tela_git()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")

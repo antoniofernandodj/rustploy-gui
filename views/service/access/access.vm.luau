@@ -2,6 +2,7 @@
 -- access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um
 -- projeto. A conversa com o daemon está em domain/infra_store.
 
+local Screens = require("../../scripts/infra/screen_stores")
 local function store(): any
     return require("../../scripts/domain/infra_store")
 end
@@ -24,6 +25,7 @@ local function report(ok: boolean, response: any, success_message: string)
 end
 
 return {
+    store = Screens.access,
     state = {},
     commands = {
         infra_release = function(_vm, service_id: string)
