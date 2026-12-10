@@ -1,6 +1,7 @@
 --!strict
 -- gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Screens = require("../../../scripts/infra/screen_stores")
 local function recovery_key(): any
     return require("../../../scripts/handlers/settings/recovery_key")
 end
@@ -22,8 +23,8 @@ function H.state_git_resume(): ()
     local ok, response = api:rpc_checked("StateGitResume")
     local status = ok and response.StateGit or nil
     if status ~= nil and status.paused_reason ~= nil then
-        ctx.state_git_message = i18n.tr("o histórico continua divergido")
-        toast { message = ctx.state_git_message, kind = "warning" }
+        Screens.state_git.state_git_message = i18n.tr("o histórico continua divergido")
+        toast { message = Screens.state_git.state_git_message, kind = "warning" }
         Stream.refresh_now()
         return
     end
@@ -193,6 +194,7 @@ function H.infra_download(vm: any): ()
 end
 
 return {
+    store = Screens.state_git,
     state = { download_message = "" },
     commands = {
         recovery_key_open = function(_vm)

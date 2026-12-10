@@ -324,21 +324,15 @@ local function apply_snapshot(
     Screens.service.service_pending_deploy_visible = pending_by_id[ctx.service_id] == true
             and true
         or false
-    for key, value in
-        pairs(
-            format.state_git_context(snapshot.state_git, snapshot.infra_audit)
-        )
-    do
-        (ctx :: any)[key] = value
-    end
+    Screens.publish_state_git(format.state_git_context(snapshot.state_git, snapshot.infra_audit))
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
     -- usuário).
     if snapshot.state_git ~= nil and State.session.state_git_form_loaded ~= true then
         local status = snapshot.state_git
-        ctx.state_git_form_mode = status.mode or "off"
-        ctx.state_git_form_remote = status.remote or ""
-        ctx.state_git_form_branch = status.branch or "main"
-        ctx.state_git_form_provider_id = status.provider_id or ""
+        Screens.state_git.state_git_form_mode = status.mode or "off"
+        Screens.state_git.state_git_form_remote = status.remote or ""
+        Screens.state_git.state_git_form_branch = status.branch or "main"
+        Screens.state_git.state_git_form_provider_id = status.provider_id or ""
         State.session.state_git_form_loaded = true
     end
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.

@@ -25,10 +25,10 @@ function H.save(form: any): ()
         },
     }
     if ok then
-        ctx.state_git_form_mode = form.mode
-        ctx.state_git_form_remote = remote
-        ctx.state_git_form_branch = branch
-        ctx.state_git_form_provider_id = provider_id
+        Screens.state_git.state_git_form_mode = form.mode
+        Screens.state_git.state_git_form_remote = remote
+        Screens.state_git.state_git_form_branch = branch
+        Screens.state_git.state_git_form_provider_id = provider_id
     end
     Mod.finish(ok, response, i18n.tr("sincronização configurada"))
 end
@@ -60,10 +60,10 @@ function H.state_git_clear(): ()
         StateGitConfigure = { mode = "off" },
     }
     if ok then
-        ctx.state_git_form_mode = "off"
-        ctx.state_git_form_remote = ""
-        ctx.state_git_form_branch = "main"
-        ctx.state_git_form_provider_id = ""
+        Screens.state_git.state_git_form_mode = "off"
+        Screens.state_git.state_git_form_remote = ""
+        Screens.state_git.state_git_form_branch = "main"
+        Screens.state_git.state_git_form_provider_id = ""
     end
     Mod.finish(ok, response, i18n.tr("configuração da sincronização limpa"))
 end
@@ -80,7 +80,7 @@ function H.state_git_sync_now(): ()
 end
 
 return {
-    store = Screens.gitsync_form_shared,
+    store = { Screens.gitsync_form_shared, Screens.state_git },
     state = {
         mode = "off",
         remote = "",

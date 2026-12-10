@@ -19,11 +19,6 @@ declare ctx: {
     server_mcp_command: string,
     server_mcp_command_codex: string,
     server_mcp_command_gemini: string,
-    state_git_form_branch: string,
-    state_git_form_mode: string,
-    state_git_form_provider_id: string,
-    state_git_form_remote: string,
-    state_git_recovery_missing: boolean,
     tab: string,
     view: string,
     -- props declaradas (`props { prop(type = …) }`)
@@ -72,10 +67,8 @@ declare ctx: {
     project_env_secret_options: any,
     runtime_tab: any,
     service_env_secret_options: any,
-    state_git_git_missing: any,
-    state_git_last_error: any,
     t: any,
     [string]: any,
 }
 
--- 66 chave(s) em 56 vista(s) pelo scanner da árvore.
+-- 59 chave(s) em 51 vista(s) pelo scanner da árvore.

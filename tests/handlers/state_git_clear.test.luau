@@ -53,19 +53,19 @@ function test_state_git_clear__flag_de_configurado()
     tela:eval([[
         local status = { mode = "off" }
         local context = require("presentation/format").state_git_context(status, nil)
-        for k, v in pairs(context) do ctx[k] = v end
+        require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "false")
     tela:eval([[
         local status = { mode = "off", remote = "https://github.com/x/y.git" }
         local context = require("presentation/format").state_git_context(status, nil)
-        for k, v in pairs(context) do ctx[k] = v end
+        require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
     tela:eval([[
         local status = { mode = "sync" }
         local context = require("presentation/format").state_git_context(status, nil)
-        for k, v in pairs(context) do ctx[k] = v end
+        require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
 end

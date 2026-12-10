@@ -46,7 +46,7 @@ function H.recovery_key_dismiss(): ()
 end
 
 return {
-    store = Screens.recoverykey,
+    store = { Screens.recoverykey, Screens.state_git },
     state = {},
     commands = {
         recovery_key_save_again = function(_vm)

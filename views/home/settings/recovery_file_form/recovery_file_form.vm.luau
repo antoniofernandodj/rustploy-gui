@@ -88,7 +88,7 @@ function H.generate(form: any): ()
     Screens.recoverykey.recovery_key_warning = generated.warning or ""
     -- o aviso de "sem chave" das abas Backups e Sincronização some sem esperar
     -- a releitura
-    ctx.state_git_recovery_missing = false
+    Screens.state_git.state_git_recovery_missing = false
     Mod.save_file_now()
 end
 

@@ -583,4 +583,44 @@ M.selection_job = app_store("selection_job", {
     selected_job = "",
 })
 
+M.state_git = app_store("state_git", {
+    state_git_mode = "off",
+    state_git_is_enabled = false,
+    state_git_is_sync = false,
+    state_git_is_configured = false,
+    state_git_git_missing = false,
+    state_git_recovery_missing = false,
+    state_git_last_commit_label = "—",
+    state_git_last_push_label = "—",
+    state_git_last_fetch_label = "—",
+    state_git_ahead_behind_label = "0 / 0",
+    state_git_last_error = "",
+    state_git_paused_reason = "",
+    state_git_is_paused = false,
+    state_git_rejected_label = "",
+    state_git_rejected_reason = "",
+    state_git_has_rejected = false,
+    state_git_removed = json.array({}),
+    state_git_removed_count = 0,
+    state_git_audit = json.array({}),
+    state_git_audit_count = 0,
+    state_git_form_mode = "off",
+    state_git_form_remote = "",
+    state_git_form_branch = "main",
+    state_git_form_provider_id = "",
+    state_git_message = "",
+})
+
+M.state_git_alert = app_store("state_git_alert", {
+    state_git_alert_message = "",
+})
+
+-- O que `presentation/state_git.context` devolve, espalhado pelos dois stores.
+function M.publish_state_git(values: { [string]: any }): ()
+    for key, value in values do
+        local target: any = if key == "state_git_alert_message" then M.state_git_alert else M.state_git
+        target[key] = value
+    end
+end
+
 return M

@@ -62,17 +62,6 @@ function init(): ()
     Screens.selection_service.selected_service = Screens.selection_service.selected_service or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
-    ctx.state_git_form_mode = ctx.state_git_form_mode or "off"
-    ctx.state_git_form_remote = ctx.state_git_form_remote or ""
-    ctx.state_git_form_branch = ctx.state_git_form_branch or "main"
-    ctx.state_git_form_provider_id = ctx.state_git_form_provider_id or ""
-    ctx.state_git_message = ctx.state_git_message or ""
-    for key, value in pairs(format.state_git_context(nil, nil)) do
-        -- `== nil`, não `or`: uma flag já em `false` não pode voltar à semente.
-        if (ctx :: any)[key] == nil then
-            (ctx :: any)[key] = value
-        end
-    end
     -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
     -- nunca ler `nil`; `update_check` as preenche.
     -- Atualização do APP (esta janela), ver
