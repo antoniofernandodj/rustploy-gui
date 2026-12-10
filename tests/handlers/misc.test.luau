@@ -146,9 +146,10 @@ function test_atualizacoes__o_init_semeia_as_chaves_e_a_aba()
         string.find(tela:get("update_install_command"), "install.sh", 1, true)
             ~= nil
     )
-    -- Listas chegam no ctx como JSON: confere a aba (a última, Idioma) e a aba
-    -- de sincronização.
-    local abas = tela:get("settings_tabs")
+    -- As abas são `state` do ViewModel da tela Settings: confere a ordem (a
+    -- última é Idioma) e os padrões da sincronização.
+    local abas =
+        json.encode(vm_da_aba(tela, "updates", "HomeSettings"):get("tabs"))
     local ids = {}
     for id in string.gmatch(abas, '"id":"([a-z]+)"') do
         table.insert(ids, id)

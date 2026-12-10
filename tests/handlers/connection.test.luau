@@ -55,7 +55,6 @@ function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler()
             "projects",
             "services",
             "service_rows",
-            "runtime_images",
             "jobs_summary",
             "running",
             "project_services",
@@ -90,27 +89,15 @@ function test_init__o_contador_ja_publicado_nao_e_trocado_por()
     assert_eq(tela:get("projects_count"), "7")
 end
 
---- as coleções fixas dos widgets são JSON de {id,label}
-function test_init__as_colecoes_fixas_dos_widgets_sao_json_de_id_label()
-    local tela = nova()
-    for _, chave in
-        {
-            "settings_tabs",
-            "runtime_cleanup_kinds",
-            "git_provider_modes",
-            "healthcheck_kinds",
-            "weekdays",
-        }
-    do
-        local itens = json.decode(tela:get(chave) or "")
-        assert_eq(#itens > 0, true)
-        for _, item in itens do
-            assert_eq(type(item.id), "string")
-            assert_eq(type(item.label), "string")
-        end
+--- a coleção fixa que ainda é global (dias da semana) é JSON de {id,label}; as
+--- demais são `state` do ViewModel de cada tela
+function test_init__os_dias_da_semana_sao_json_de_id_label()
+    local itens = json.decode(nova():get("weekdays") or "")
+    assert_eq(#itens, 7)
+    for _, item in itens do
+        assert_eq(type(item.id), "string")
+        assert_eq(type(item.label), "string")
     end
-    local abas = json.decode(tela:get("settings_tabs") or "")
-    assert_eq(abas[1].id, "web")
 end
 
 --- o init aponta o servidor da chave semeada

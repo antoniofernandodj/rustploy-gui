@@ -18,7 +18,7 @@ component {
         tabbar(
           ::value = @mode,
           active = @mode,
-          ::items = @state_git_form_modes,
+          ::items = @modes,
           tab_class = tabs__tab,
           tab_active_class = "tabs__tab tabs__tab--active",
           padding = "7 14",

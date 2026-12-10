@@ -501,7 +501,6 @@ component {
           if = @tab == "healthcheck",
           service_id = @selected_service,
           saved = @healthcheck_form,
-          kinds = @healthcheck_kinds,
         )
         ServiceLogsTab(
           if = @tab == "logs",

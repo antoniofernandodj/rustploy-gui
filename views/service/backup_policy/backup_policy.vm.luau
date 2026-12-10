@@ -29,6 +29,7 @@ end
 
 return {
     state = {
+        kinds = json.array({}),
         enabled = false,
         kind = "daily",
         hours = "6",
@@ -40,6 +41,11 @@ return {
     reset_on = { "session" },
 
     init = function(vm)
+        vm.kinds = json.array({
+            { id = "interval", label = i18n.tr("A cada N horas") },
+            { id = "daily", label = i18n.tr("Todo dia") },
+            { id = "weekly", label = i18n.tr("Toda semana") },
+        })
         vm.enabled = tostring(vm.props.saved_enabled) == "true"
         vm.kind = tostring(vm.props.saved_kind or "daily")
         vm.hours = tostring(vm.props.saved_hours or "6")

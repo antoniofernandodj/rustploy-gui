@@ -31,7 +31,7 @@ component {
             tabbar(
               ::value = @kind,
               active = @kind,
-              ::items = @runtime_cleanup_kinds,
+              ::items = @kinds,
               tab_class = tabs__tab,
               tab_active_class = "tabs__tab tabs__tab--active",
               padding = "7 14",

@@ -114,7 +114,14 @@ return {
         pat = "",
         message = "",
         oauth_url = "",
+        modes = json.array({}),
     },
+    init = function(vm)
+        vm.modes = json.array({
+            { id = "oauth", label = "OAuth2" },
+            { id = "pat", label = "Token (PAT)" },
+        })
+    end,
 
     computed = {
         is_github = function(vm)

@@ -47,8 +47,6 @@ declare ctx: {
     error_new_service_name: string,
     export_error: string,
     export_message: string,
-    git_provider_modes: { [any]: any },
-    healthcheck_kinds: { [any]: any },
     infra_plan_open: boolean,
     ingress_tab: string,
     job_env_edit_draft: string,
@@ -107,7 +105,6 @@ declare ctx: {
     reorder_error: string,
     route_editor_error: string,
     route_editor_open: boolean,
-    runtime_cleanup_kinds: { [any]: any },
     runtime_cleanup_running: boolean,
     screen: string,
     selected_project_id: string,
@@ -130,7 +127,6 @@ declare ctx: {
     service_webhook_url: string,
     service_webhook_url_short: string,
     settings_tab: string,
-    settings_tabs: { [any]: any },
     shared_database_edit_env: string,
     shared_database_edit_id: string,
     shared_database_edit_limit: string,
@@ -140,7 +136,6 @@ declare ctx: {
     state_git_form_branch: string,
     state_git_form_loaded: boolean,
     state_git_form_mode: string,
-    state_git_form_modes: { [any]: any },
     state_git_form_provider_id: string,
     state_git_form_remote: string,
     state_git_recovery_missing: boolean,
@@ -253,4 +248,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 241 chave(s) em 183 vista(s) pelo scanner da árvore.
+-- 236 chave(s) em 178 vista(s) pelo scanner da árvore.

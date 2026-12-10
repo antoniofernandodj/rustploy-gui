@@ -107,7 +107,7 @@ component {
     // Janela estreita: as seções viram abas acima do conteúdo (ver @media).
     scroll(class = [tabs__scroll, settings__tabs], direction = horizontal) {
       row(class = [tabs__main, settings__tabs-row]) {
-        each @settings_tabs as secao {
+        each @tabs as secao {
           button(
             "@secao.label",
             class = [tabs__tab, tabs__tab--active],
@@ -127,7 +127,7 @@ component {
 
     row(class = settings__split) {
       column(class = settings__nav) {
-        each @settings_tabs as secao {
+        each @tabs as secao {
           button(
             class = [settings__nav-item, settings__nav-item--active],
             if = @settings_tab == @secao.id,
@@ -156,7 +156,6 @@ component {
             providers = @gitea_providers,
             providers_count = @gitea_count,
             public_base = @server_settings_public_base,
-            modes = @git_provider_modes,
           )
         }
 

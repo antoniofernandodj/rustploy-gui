@@ -54,28 +54,10 @@ function init(): ()
     -- aqui, e não no runtime_cleanup_apply_config, porque não depende da config
     -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
     ctx.weekdays = format.weekdays()
-    -- Itens das <tabbar> de rótulo fixo ({id,label}); a barra grava o id na
-    -- chave `:value` sozinha, sem handler.
-    ctx.settings_tabs = {
-        { id = "web", label = "Web Server" },
-        { id = "git", label = "Git" },
-        { id = "maintenance", label = i18n.tr("Manutenção") },
-        { id = "gitsync", label = i18n.tr("Sincronização") },
-        { id = "backups", label = i18n.tr("Backups") },
-        { id = "recoverykey", label = i18n.tr("Chave de recuperação") },
-        { id = "recover", label = i18n.tr("Recuperar") },
-        { id = "updates", label = i18n.tr("Atualizações") },
-        { id = "language", label = i18n.tr("Idioma") },
-    }
     -- Aba Sincronização (estado de infra ↔ git). Os valores reais vêm no
     -- snapshot (handlers/shell/stream.luau); aqui só o formulário e os defaults,
     -- para o markup nunca ler `nil`. Ver presentation/state_git.luau e
     -- handlers/settings/state_git.luau.
-    ctx.state_git_form_modes = {
-        { id = "off", label = i18n.tr("Desligado") },
-        { id = "commit", label = i18n.tr("Só commit (local)") },
-        { id = "sync", label = i18n.tr("Sincronizar") },
-    }
     -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
     -- handlers/services/service_backup.luau.
     ctx.data_backups = ctx.data_backups or json.array {}
@@ -188,27 +170,12 @@ function init(): ()
         .. "antoniofernandodj/rustploy/main/install.sh "
         .. "| sudo sh"
     ctx.runtime_cleanup_form = ctx.runtime_cleanup_form or ""
-    ctx.runtime_cleanup_kinds = {
-        { id = "interval", label = i18n.tr("A cada N horas") },
-        { id = "daily", label = i18n.tr("Todo dia") },
-        { id = "weekly", label = i18n.tr("Toda semana") },
-    }
-    ctx.git_provider_modes = {
-        { id = "oauth", label = "OAuth2" },
-        { id = "pat", label = "Token (PAT)" },
-    }
     -- Editor de rota própria (tela Ingress) nasce fechado.
     ctx.route_editor_open = ctx.route_editor_open or false
     -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
     ctx.volumes_adopt_open = ctx.volumes_adopt_open or false
     ctx.compose_volume_open = ctx.compose_volume_open or false
     ctx.environment_destroy_open = ctx.environment_destroy_open or false
-    ctx.healthcheck_kinds = {
-        { id = "none", label = "None" },
-        { id = "tcp", label = "Tcp" },
-        { id = "http", label = "Http" },
-        { id = "docker", label = "Docker" },
-    }
     -- Listas vazias (não nil): declaram que a chave existe, e `tela:missing()`
     -- acusa a que o markup lê e ninguém semeou.
     for _, key in ipairs {
@@ -217,10 +184,6 @@ function init(): ()
         "project_rows",
         "services",
         "service_rows",
-        "runtime_rows",
-        "runtime_images",
-        "runtime_volumes",
-        "runtime_networks",
         "ingress",
         "host_ports",
         "jobs_summary",

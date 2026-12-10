@@ -11,7 +11,21 @@ function H.settings_tab_pick(id: string): ()
 end
 
 return {
-    state = {},
+    -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
+    state = { tabs = json.array({}) },
+    init = function(vm)
+        vm.tabs = json.array({
+            { id = "web", label = "Web Server" },
+            { id = "git", label = "Git" },
+            { id = "maintenance", label = i18n.tr("Manutenção") },
+            { id = "gitsync", label = i18n.tr("Sincronização") },
+            { id = "backups", label = i18n.tr("Backups") },
+            { id = "recoverykey", label = i18n.tr("Chave de recuperação") },
+            { id = "recover", label = i18n.tr("Recuperar") },
+            { id = "updates", label = i18n.tr("Atualizações") },
+            { id = "language", label = i18n.tr("Idioma") },
+        })
+    end,
     commands = {
         settings_tab_pick = function(_vm, arg: any)
             H.settings_tab_pick(arg)

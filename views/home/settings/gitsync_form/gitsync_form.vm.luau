@@ -79,7 +79,13 @@ function H.state_git_sync_now(): ()
 end
 
 return {
-    state = { mode = "off", remote = "", branch = "main", provider_id = "" },
+    state = {
+        mode = "off",
+        remote = "",
+        branch = "main",
+        provider_id = "",
+        modes = json.array({}),
+    },
     reset_on = {
         "saved_mode",
         "saved_remote",
@@ -87,6 +93,11 @@ return {
         "saved_provider_id",
     },
     init = function(vm)
+        vm.modes = json.array({
+            { id = "off", label = i18n.tr("Desligado") },
+            { id = "commit", label = i18n.tr("Só commit (local)") },
+            { id = "sync", label = i18n.tr("Sincronizar") },
+        })
         vm.mode = tostring(vm.props.saved_mode or "off")
         vm.remote = tostring(vm.props.saved_remote or "")
         vm.branch = tostring(vm.props.saved_branch or "main")

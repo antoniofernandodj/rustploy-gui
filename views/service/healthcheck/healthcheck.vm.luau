@@ -22,6 +22,7 @@ end
 
 return {
     state = {
+        kinds = json.array({}),
         kind = "tcp",
         path = "",
         status = "",
@@ -33,6 +34,12 @@ return {
     reset_on = { "service_id", "saved" },
 
     init = function(vm)
+        vm.kinds = json.array({
+            { id = "none", label = "None" },
+            { id = "tcp", label = "Tcp" },
+            { id = "http", label = "Http" },
+            { id = "docker", label = "Docker" },
+        })
         for name, value in saved(vm) do
             vm[name] = value
         end
