@@ -3,10 +3,10 @@
 -- apaga.
 --
 -- O `ctx` é injetado pelo motor; este arquivo é o que o editor sabe sobre
--- ele. Cada chave vem de um `.luau` (`ctx.x = …`), de um
--- `props { prop(type = …) }` ou de um `state { … }` dos `.gv` da árvore. A
--- reserva `[string]: any`, no fim, deixa passar o que o scanner não
--- conheceu — tirá-la é o contrato fechado.
+-- ele. Cada chave vem de um `props { prop(type = …) }` ou de um
+-- `state { … }` dos `.gv` da árvore.
+-- Contrato fechado: sem a reserva `[string]: any`, chave que o scanner
+-- não conheceu é erro do luau-lsp.
 declare ctx: {
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
