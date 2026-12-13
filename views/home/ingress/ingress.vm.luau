@@ -42,7 +42,7 @@ function H.ingress_tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.executando_shared, Screens.ingress },
+    store = { Screens.executando_shared, Screens.ingress, Screens.table_sort },
     state = { editor_session = 0 },
     commands = {
         ingress_tab = function(_vm, arg: any)

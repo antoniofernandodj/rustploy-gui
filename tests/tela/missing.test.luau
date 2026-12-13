@@ -83,7 +83,6 @@ function test_shell_cada_visao__deployments()
         "daemon_uptime",
         "services_label", -- snapshot
         "deployments_message", -- só depois de "limpar finalizados"
-        "deployments_sort", -- a tabela grava ao ordenar
     })
 end
 
@@ -136,7 +135,6 @@ function test_shell_cada_visao__monitoring()
         "host_disk",
         "host_load",
         "host_memory",
-        "monitoring_sort",
     })
 end
 
@@ -147,8 +145,7 @@ function test_shell_cada_visao__ingress()
         MOTOR,
         SESSAO,
         -- a aba vem do store (`ingress_tab`), que é computed: `missing()` não
-        -- roda computed, então não entra em aba nenhuma e não chega às
-        -- tabelas (ingress_sort, host_ports_sort)
+        -- roda computed, então não entra em aba nenhuma
         {}
     )
 end

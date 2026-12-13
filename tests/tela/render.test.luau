@@ -510,6 +510,33 @@ function test_runtime_a_celula_da_linha_e_avaliada()
     assert_has_text(tela, "rp_api_live")
 end
 
+--- a ordenação da tabela mora no store (`::sort = @runtime_volumes_sort`): o
+--- que está gravado lá decide a ordem das linhas
+function test_runtime_a_ordenacao_da_tabela_vem_do_store()
+    local tela = runtime()
+    mostra_aba(tela, "volumes")
+    local vm = tela:vm("RuntimeVolumesTab")
+    vm:set("runtime_volumes", json.encode({
+        { name = "alfa", owner = "—", size = "1 MB", in_use_kind = "ok", in_use_label = "EM USO" },
+        { name = "beta", owner = "—", size = "2 MB", in_use_kind = "ok", in_use_label = "EM USO" },
+    }))
+    local function ordem()
+        tela:render()
+        local alfa, beta
+        for i, texto in tela:texts() do
+            if texto == "alfa" then alfa = i end
+            if texto == "beta" then beta = i end
+        end
+        assert_not_nil(alfa)
+        assert_not_nil(beta)
+        return if alfa < beta then "alfa,beta" else "beta,alfa"
+    end
+    tela:set("runtime_volumes_sort", "name asc")
+    assert_eq(ordem(), "alfa,beta")
+    tela:set("runtime_volumes_sort", "name desc")
+    assert_eq(ordem(), "beta,alfa")
+end
+
 --- o registry com um repositório selecionado lista as tags
 function test_runtime_registry_com_repositorio_selecionado()
     local tela = runtime()

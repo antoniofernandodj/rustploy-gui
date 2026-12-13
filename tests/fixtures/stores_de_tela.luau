@@ -5,6 +5,17 @@
 
 -- campo = { chave no contexto, padrão como o `get` o devolveria }
 local CAMPOS = {
+    deployments_sort = { "store.table_sort.deployments_sort", "" },
+    monitoring_sort = { "store.table_sort.monitoring_sort", "" },
+    runtime_containers_sort = { "store.table_sort.runtime_containers_sort", "" },
+    runtime_images_sort = { "store.table_sort.runtime_images_sort", "" },
+    runtime_volumes_sort = { "store.table_sort.runtime_volumes_sort", "" },
+    runtime_networks_sort = { "store.table_sort.runtime_networks_sort", "" },
+    registry_repos_sort = { "store.table_sort.registry_repos_sort", "" },
+    registry_tags_sort = { "store.table_sort.registry_tags_sort", "" },
+    ingress_sort = { "store.table_sort.ingress_sort", "" },
+    host_ports_sort = { "store.table_sort.host_ports_sort", "" },
+    deploy_engine_recent_sort = { "store.table_sort.deploy_engine_recent_sort", "" },
     provider_tab = { "store.general.provider_tab", "git" },
     runtime_tab = { "store.runtime_shared.runtime_tab", "containers" },
     ingress_tab = { "store.ingress.ingress_tab", "domains" },

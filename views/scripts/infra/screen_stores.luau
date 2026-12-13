@@ -461,6 +461,22 @@ M.shell = app_store("shell", {
     daemon_version = "",
 })
 
+-- A ordenação de cada tabela ("coluna asc" | "coluna desc"): a própria tabela grava
+-- (`::sort = @x`). No store, e não no estado do ViewModel, para sobreviver a trocar de aba.
+M.table_sort = app_store("table_sort", {
+    deployments_sort = "",
+    monitoring_sort = "",
+    runtime_containers_sort = "",
+    runtime_images_sort = "",
+    runtime_volumes_sort = "",
+    runtime_networks_sort = "",
+    registry_repos_sort = "",
+    registry_tags_sort = "",
+    ingress_sort = "",
+    host_ports_sort = "",
+    deploy_engine_recent_sort = "",
+})
+
 M.template_form = app_store("template_form", {
     -- O que se digitou em cada variável do template: JSON { idx: valor }.
     new_service_template_values = "{}",

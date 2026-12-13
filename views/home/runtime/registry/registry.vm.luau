@@ -51,7 +51,7 @@ local function close_repo(vm: any)
 end
 
 return {
-    store = { Screens.executando_shared, Screens.registry },
+    store = { Screens.executando_shared, Screens.registry, Screens.table_sort },
     state = {
         selected_repo = "",
         tags = json.array({}),
