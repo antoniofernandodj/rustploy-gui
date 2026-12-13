@@ -47,12 +47,10 @@ function M.open_export_window(requested_service_id: string?): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
-            export_service_id = service_id,
-            export_plan = json.encode(
+            ["store.service_export_window.export_service_id"] = service_id,
+            ["store.service_export_window.export_plan"] = json.encode(
                 service_export_plan_response.ServiceExportPlan
             ),
         },

@@ -388,6 +388,8 @@ function H.create(form: any): ()
 end
 
 return {
+    -- O nome do projeto-alvo, no texto de cima.
+    store = Screens.new_service_window,
     state = {
         import_busy = false,
         import_conflict = false,

@@ -174,7 +174,7 @@ end
 local function wizard(dados)
     local base = {
         selected_project_id = "p1",
-        project_name = "demo",
+        new_service_project_name = "demo",
         new_service_database_has_dbname = true,
         new_service_database_has_user = true,
         new_service_database_has_rootpw = true,

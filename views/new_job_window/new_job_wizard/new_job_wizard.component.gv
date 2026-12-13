@@ -1,16 +1,5 @@
 // O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
 component {
-  props {
-    prop(name = projects, default = "[]")
-    prop(name = services_all, default = "[]")
-    prop(name = preset_project_id, default = "")
-    prop(name = preset_project_name, default = "")
-    prop(name = preset_service_id, default = "")
-    prop(name = preset_service_name, default = "")
-    prop(name = api_url, default = "")
-    prop(name = api_token, default = "")
-  }
-
   resources {
     component(name = SemProjetosParaJob) {
       text(t("common.no_projects_yet"), class = u-muted)
@@ -42,7 +31,7 @@ component {
         )
 
         column(class = kv-list) {
-          each @projects as p (fallback = SemProjetosParaJob) {
+          each @new_job_projects as p (fallback = SemProjetosParaJob) {
             PickerRow(
               title = @p.name,
               subtitle = "",

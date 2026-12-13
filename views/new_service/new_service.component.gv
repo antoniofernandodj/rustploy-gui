@@ -21,7 +21,7 @@ component {
     row(class = page-head) {
       column(class = page-head__titles) {
         text(
-          t("new_service.new_service", project_name = project_name),
+          t("new_service.new_service", project_name = @new_service_project_name),
           if = !@infra_mode,
           class = page-head__title
         )

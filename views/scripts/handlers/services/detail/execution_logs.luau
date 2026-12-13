@@ -98,23 +98,21 @@ function M.open_past(target_server: Target, target: any): ()
         ) .. " — " .. (target_server.service_name ~= "" and target_server.service_name or service_id),
         resizable = true,
         data = {
-            api_url = target_server.api_url,
             ["store.api.api_url"] = target_server.api_url,
-            api_token = target_server.api_token,
             ["store.credential.api_token"] = target_server.api_token,
-            log_window_title = i18n.tr("Logs · ")
+            ["store.log_window.log_window_title"] = i18n.tr("Logs · ")
                 .. (target_server.service_name ~= "" and target_server.service_name or service_id)
                 .. " · "
                 .. format.date_time_full(target.started_at)
                 .. " → "
                 .. format.date_time_full(target.ended_at),
-            log_window_stream_url = "",
-            log_window_seed = json.array(rows),
-            log_window_service_id = service_id,
-            log_window_has_more = more_before ~= "",
-            log_window_more_before = more_before,
-            log_window_container_ids = json.array(container_ids),
-            log_window_past = true,
+            ["store.log_window.log_window_stream_url"] = "",
+            ["store.log_window.log_window_seed"] = json.array(rows),
+            ["store.log_window.log_window_service_id"] = service_id,
+            ["store.log_window.log_window_has_more"] = more_before ~= "",
+            ["store.log_window.log_window_more_before"] = more_before,
+            ["store.log_window.log_window_container_ids"] = json.array(container_ids),
+            ["store.log_window.log_window_past"] = true,
         },
     }
 end
@@ -220,19 +218,17 @@ function M.open_live(target_server: Target): ()
         title = i18n.tr("Logs — ") .. (target_server.service_name ~= "" and target_server.service_name or service_id),
         resizable = true,
         data = {
-            api_url = target_server.api_url,
             ["store.api.api_url"] = target_server.api_url,
-            api_token = target_server.api_token,
             ["store.credential.api_token"] = target_server.api_token,
-            log_window_title = i18n.tr("Logs · ")
+            ["store.log_window.log_window_title"] = i18n.tr("Logs · ")
                 .. (target_server.service_name ~= "" and target_server.service_name or service_id),
-            log_window_stream_url = "/api/services/" .. service_id .. "/logs",
-            log_window_seed = seed,
-            log_window_service_id = service_id,
-            log_window_has_more = has_more,
-            log_window_more_before = more_before,
-            log_window_container_ids = json.array(container_ids),
-            log_window_past = false,
+            ["store.log_window.log_window_stream_url"] = "/api/services/" .. service_id .. "/logs",
+            ["store.log_window.log_window_seed"] = seed,
+            ["store.log_window.log_window_service_id"] = service_id,
+            ["store.log_window.log_window_has_more"] = has_more,
+            ["store.log_window.log_window_more_before"] = more_before,
+            ["store.log_window.log_window_container_ids"] = json.array(container_ids),
+            ["store.log_window.log_window_past"] = false,
         },
     }
 end

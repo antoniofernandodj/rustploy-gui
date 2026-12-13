@@ -3,8 +3,8 @@
 -- new_service_window.luau — script da JANELA do wizard "Novo serviço", um
 -- motor Glacier próprio e ISOLADO do app principal (aberto via open_window por
 -- handlers/services/wizard.luau::open_new_service_window). Recebe a conexão
--- (api_url/api_token) e o projeto-alvo (selected_project_id/project_name)
--- semeados no contexto por open_window({ data = ... }).
+-- (store `api`/`credential`), o projeto-alvo e o catálogo (store
+-- `new_service_window`) semeados por open_window({ data = ... }).
 --
 -- A lógica do wizard em si
 -- (new_service_kind/new_service_database/new_service_create/…) vem de
@@ -14,8 +14,8 @@
 -- app principal, mas neste motor isolado (State.api é reconstruído da conexão
 -- semeada).
 --
--- O catálogo (new_service_databases/new_service_brokers/new_service_templates)
--- vem SEMEADO via open_window({data}) — a janela principal já o buscou. NÃO
+-- O catálogo (new_service_databases/new_service_brokers/new_service_templates,
+-- no store `new_service_window`) vem SEMEADO via open_window({data}) — a janela principal já o buscou. NÃO
 -- buscamos aqui no init: o `fetch` de um init é descartado pelo motor (só
 -- ações despachadas rodam no executor); por isso o antigo `load_catalog()` no
 -- init deixava as listas vazias.
@@ -36,7 +36,7 @@ function init(): ()
     -- Decodifica os templates semeados para State (usado por
     -- new_service_pick_template/ a busca, que leem
     -- State.new_service_templates_all, não o contexto).
-    local json_decode_ok, all = Helpers.decode_list(ctx.new_service_templates)
+    local json_decode_ok, all = Helpers.decode_list(Screens.new_service_window.new_service_templates)
     State.new_service_templates_all = (json_decode_ok and type(all) == "table")
             and all
         or {}
@@ -46,8 +46,14 @@ function init(): ()
     Screens.new_service.new_service_message = ""
     Screens.new_service.new_service_busy = false
     Screens.app_form_shared.error_new_service_name = ""
-    ctx.infra_mode = ctx.infra_mode == true
-    Screens.new_service.new_service_step = (ctx.new_service_start == "import")
+    -- As listas que o markup percorre com `each` leem a chave crua: grava-as
+    -- (sem semente do pai, valem os padrões do store).
+    local window = Screens.new_service_window
+    window.new_service_templates = window.new_service_templates
+    window.new_service_databases = window.new_service_databases
+    window.new_service_brokers = window.new_service_brokers
+    window.new_service_storages = window.new_service_storages
+    Screens.new_service.new_service_step = (window.new_service_start == "import")
             and "import_form"
         or "pick_type"
 

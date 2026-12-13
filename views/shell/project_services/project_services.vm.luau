@@ -42,12 +42,10 @@ function H.open_services_reorder_window(): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
-            reorder_project_id = project_id,
-            reorder_items = json.encode(items),
+            ["store.services_reorder_window.reorder_project_id"] = project_id,
+            ["store.services_reorder_window.reorder_items"] = json.encode(items),
         },
     }
 end

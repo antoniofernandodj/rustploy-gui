@@ -48,19 +48,16 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
         decorations = false,
         resizable = false,
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
-            selected_project_id = project_id,
             ["store.selection_project.selected_project_id"] = project_id,
-            project_name = State.session.project_name,
-            new_service_start = start,
-            infra_mode = infra,
-            new_service_databases = databases_json,
-            new_service_brokers = brokers,
-            new_service_storages = storages,
-            new_service_templates = templates,
+            ["store.new_service_window.new_service_project_name"] = State.session.project_name,
+            ["store.new_service_window.new_service_start"] = start,
+            ["store.new_service_window.infra_mode"] = infra,
+            ["store.new_service_window.new_service_databases"] = databases_json,
+            ["store.new_service_window.new_service_brokers"] = brokers,
+            ["store.new_service_window.new_service_storages"] = storages,
+            ["store.new_service_window.new_service_templates"] = templates,
         },
     }
 end
@@ -69,7 +66,7 @@ end
 function M.create(form: { [string]: any }): ()
     local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
-    local infra = Helpers.is_true(ctx.infra_mode)
+    local infra = Helpers.is_true(Screens.new_service_window.infra_mode)
     if (project_id == "" and not infra) or not api then
         return
     end

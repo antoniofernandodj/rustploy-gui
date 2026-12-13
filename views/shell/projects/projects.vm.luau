@@ -17,9 +17,7 @@ function H.open_new_project_window(): ()
         decorations = false,
         resizable = false, -- diálogo fixo (borderless, sem alças de resize)
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
         },
     }

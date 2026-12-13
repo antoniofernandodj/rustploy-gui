@@ -37,16 +37,14 @@ function H.deployment_logs(deployment_id: string): ()
         title = i18n.tr("Build — ") .. string.sub(deployment_id, 1, 12),
         resizable = true,
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
-            log_window_title = i18n.tr("Build logs · ")
+            ["store.log_window.log_window_title"] = i18n.tr("Build logs · ")
                 .. string.sub(deployment_id, 1, 12),
-            log_window_stream_url = "/api/deployments/"
+            ["store.log_window.log_window_stream_url"] = "/api/deployments/"
                 .. deployment_id
                 .. "/build-logs",
-            log_window_seed = seed,
+            ["store.log_window.log_window_seed"] = seed,
         },
     }
 end

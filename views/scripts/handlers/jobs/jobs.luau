@@ -143,12 +143,10 @@ local function open_new_job(preset: { [string]: any }): ()
         end
     end
     local data: { [string]: any } = {
-        api_url = Screens.api.api_url or "",
         ["store.api.api_url"] = Screens.api.api_url or "",
-        api_token = Screens.credential.api_token or "",
         ["store.credential.api_token"] = Screens.credential.api_token or "",
-        new_job_projects = json.encode(projects),
-        new_job_services = json.encode(services),
+        ["store.new_job_window.new_job_projects"] = json.encode(projects),
+        ["store.new_job_window.new_job_services"] = json.encode(services),
     }
     for key, value in preset do
         data[key] = value
@@ -196,11 +194,11 @@ function M.open_new_job_for_service(): ()
         end
     end
     open_new_job {
-        new_job_preset_project_id = project_id,
-        new_job_preset_project_name = Screens.service.service_project or "",
-        new_job_preset_service_id = service_id,
-        new_job_preset_service_name = Screens.service.edit_service_name or "",
-        new_job_preset_secret_options = json.encode(json.array(options)),
+        ["store.new_job_window.new_job_preset_project_id"] = project_id,
+        ["store.new_job_window.new_job_preset_project_name"] = Screens.service.service_project or "",
+        ["store.new_job_window.new_job_preset_service_id"] = service_id,
+        ["store.new_job_window.new_job_preset_service_name"] = Screens.service.edit_service_name or "",
+        ["store.new_job_window.new_job_preset_secret_options"] = json.encode(json.array(options)),
     }
 end
 
@@ -220,14 +218,12 @@ function M.open_logs_window(job_run_id: string): ()
         title = i18n.tr("Job — ") .. string.sub(job_run_id, 1, 12),
         resizable = true,
         data = {
-            api_url = Screens.api.api_url or "",
             ["store.api.api_url"] = Screens.api.api_url or "",
-            api_token = Screens.credential.api_token or "",
             ["store.credential.api_token"] = Screens.credential.api_token or "",
-            log_window_title = i18n.tr("Job · ")
+            ["store.log_window.log_window_title"] = i18n.tr("Job · ")
                 .. string.sub(job_run_id, 1, 12),
-            log_window_stream_url = "/api/jobs/runs/" .. job_run_id .. "/logs",
-            log_window_seed = seed,
+            ["store.log_window.log_window_stream_url"] = "/api/jobs/runs/" .. job_run_id .. "/logs",
+            ["store.log_window.log_window_seed"] = seed,
         },
     }
 end

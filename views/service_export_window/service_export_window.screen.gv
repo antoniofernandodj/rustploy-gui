@@ -36,6 +36,6 @@ screen(:title = t("service_export_window.export_service_rustploy")) {
       )
     }
 
-    ExportBody(plan = @export_plan, service_id = @export_service_id)
+    ExportBody
   }
 }

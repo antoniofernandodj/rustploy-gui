@@ -30,15 +30,8 @@ JobConfig.setup(function(): any
 end)
 
 function init(): ()
-    -- ctx.new_job_projects/new_job_services já chegam como JSON (semeados via
-    -- data).
-    ctx.new_job_projects = ctx.new_job_projects or json.array({})
-    ctx.new_job_services_all = ctx.new_job_services or json.array({})
-
-    ctx.new_job_preset_project_id = ctx.new_job_preset_project_id or ""
-    ctx.new_job_preset_project_name = ctx.new_job_preset_project_name or ""
-    ctx.new_job_preset_service_id = ctx.new_job_preset_service_id or ""
-    ctx.new_job_preset_service_name = ctx.new_job_preset_service_name or ""
+    -- Os catálogos e o preset chegam no store `new_job_window` (semeados via
+    -- data); o padrão de cada campo cobre o que o pai não mandou.
     -- Variáveis do job novo (scripts/job_draft_env.luau): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
     Screens.new_job_env_add.new_job_env_secret_options = json.array({})
@@ -49,7 +42,8 @@ function init(): ()
     Screens.job_form_shared.weekdays = format.weekdays()
 
     -- Aberta pela aba Jobs de um serviço: os secrets vêm semeados.
-    if ctx.new_job_preset_service_id ~= "" then
-        Screens.new_job_env_add.new_job_env_secret_options = ctx.new_job_preset_secret_options
+    local preset = Screens.new_job_window
+    if preset.new_job_preset_service_id ~= "" then
+        Screens.new_job_env_add.new_job_env_secret_options = preset.new_job_preset_secret_options
     end
 end

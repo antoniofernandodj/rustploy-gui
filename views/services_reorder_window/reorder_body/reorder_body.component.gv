@@ -1,11 +1,6 @@
 component {
   viewmodel(src = "reorder_body.vm.luau")
 
-  props {
-    prop(name = items, default = "")
-    prop(name = project_id, default = "")
-  }
-
   column(class = dialog__body) {
     column(class = form-panel) {
       text(

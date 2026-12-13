@@ -289,7 +289,7 @@ end
 -- ── Novo serviço ────────────────────────────────────────────────────────────
 
 local function wizard(ctx_inicial)
-    local base = { project_name = "loja", new_service_templates = "[]" }
+    local base = { new_service_project_name = "loja", new_service_templates = "[]" }
     for k, v in ctx_inicial or {} do
         base[k] = v
     end
@@ -319,6 +319,24 @@ function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado()
     local importar = tela:vm("ImportForm")
     assert_eq(importar:get("import_report"), false)
     assert_eq(importar:get("import_error"), "")
+end
+
+--- a busca de templates refiltra a lista visível (store da janela) a partir do catálogo semeado
+function test_janela_novo_servico__a_busca_refiltra_os_templates()
+    local tela = wizard({
+        new_service_templates = json.encode({
+            { id = "forgejo", name = "Forgejo", description = "git", logo = "", logo_kind = "svg" },
+            { id = "wordpress", name = "WordPress", description = "cms", logo = "", logo_kind = "img" },
+        }),
+    })
+    tela:set("new_service_step", "pick_template")
+    tela:render()
+    tela:vm("TemplateSearch"):call("type_term", "word")
+    local visiveis = json.decode(tela:get("new_service_templates") or "[]")
+    assert_eq(#visiveis, 1)
+    assert_eq(visiveis[1].id, "wordpress")
+    tela:vm("TemplateSearch"):call("type_term", "")
+    assert_eq(#json.decode(tela:get("new_service_templates") or "[]"), 2)
 end
 
 --- catálogo ilegível não derruba a janela

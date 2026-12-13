@@ -1,8 +1,10 @@
 --!strict
 -- export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do
 -- PROJETO levar (o rustploy não sabe quais o app lê: o container recebe todas); o pacote
--- é gerado em components/export_actions. `plan` é o JSON do ServiceExportPlan, semeado
--- pelo app no open_window.
+-- é gerado em components/export_actions. `export_plan` (store `service_export_window`) é o
+-- JSON do ServiceExportPlan, semeado pelo app no open_window.
+
+local Screens = require("../../scripts/infra/screen_stores")
 
 local function decoded(raw: any): any
     if type(raw) == "table" then
@@ -13,12 +15,12 @@ local function decoded(raw: any): any
 end
 
 local function project_env(vm: any): { any }
-    return decoded(vm.props.plan).project_env or {}
+    return decoded(Screens.service_export_window.export_plan).project_env or {}
 end
 
 local function service_names(vm: any): { string }
     local names = {}
-    for _, env_var in ipairs(decoded(vm.props.plan).service_env or {}) do
+    for _, env_var in ipairs(decoded(Screens.service_export_window.export_plan).service_env or {}) do
         table.insert(names, env_var.key .. (env_var.is_secret and " 🔒" or ""))
     end
     return names
@@ -39,19 +41,20 @@ local function suggested(env_var: any): boolean
 end
 
 return {
+    store = Screens.service_export_window,
     state = { picked = {} },
     init = function(vm)
         pick(vm, suggested)
     end,
     computed = {
         export_service = function(vm)
-            return decoded(vm.props.plan).service_name or ""
+            return decoded(Screens.service_export_window.export_plan).service_name or ""
         end,
         export_project = function(vm)
-            return decoded(vm.props.plan).project_name or ""
+            return decoded(Screens.service_export_window.export_plan).project_name or ""
         end,
         export_blocked = function(vm)
-            return decoded(vm.props.plan).blocked or ""
+            return decoded(Screens.service_export_window.export_plan).blocked or ""
         end,
         export_service_vars = function(vm)
             local names = service_names(vm)

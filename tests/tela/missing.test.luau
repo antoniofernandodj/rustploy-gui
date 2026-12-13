@@ -205,7 +205,7 @@ function test_janelas_auxiliares__novo_servico_com_o_projeto_alvo_semeado()
     confere(
         janela(
             "views/new_service_window/new_service_window.screen.gv",
-            { project_name = "loja", new_service_templates = "[]" }
+            { new_service_project_name = "loja", new_service_templates = "[]" }
         ),
         {}
     )

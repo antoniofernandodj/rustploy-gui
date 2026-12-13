@@ -31,9 +31,10 @@ local function current(vm: any): { any }
 end
 
 return {
+    store = Screens.services_reorder_window,
     state = { reorder_rows = json.array({}), reorder_error = "" },
     init = function(vm)
-        local ok, items = Helpers.decode_list(vm.props.items)
+        local ok, items = Helpers.decode_list(Screens.services_reorder_window.reorder_items)
         vm.reorder_rows = numbered((ok and items) or {})
     end,
     commands = {
@@ -73,7 +74,7 @@ return {
             for _, item in ipairs(current(vm)) do
                 table.insert(ids, item.id)
             end
-            local project_id = vm.props.project_id
+            local project_id = Screens.services_reorder_window.reorder_project_id
             local reorder_ok, reorder_response = api:rpc_checked {
                 ProjectServicesReorder = { project_id = project_id, service_ids = ids },
             }

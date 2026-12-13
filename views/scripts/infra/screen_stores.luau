@@ -307,6 +307,68 @@ M.navigation = app_store("navigation", {
     tab = "general",
 })
 
+-- Janela de logs (motor próprio, aberta por open_window): quem abre semeia
+-- `store.log_window.<campo>` no `data`. Ver handlers/windows/log_window.luau.
+M.log_window = app_store("log_window", {
+    log_window_title = "Logs",
+    -- Caminho do SSE a seguir; vazio = só o histórico semeado.
+    log_window_stream_url = "",
+    -- Histórico inicial que o pai já buscou (lista de {stream?, line, timestamp}).
+    log_window_seed = json.array({}),
+    log_window_service_id = "",
+    log_window_has_more = false,
+    log_window_more_before = "",
+    log_window_container_ids = json.array({}),
+    -- Execução passada: sem ao vivo, cada linha com a data completa.
+    log_window_past = false,
+    log_window_logs_text = "",
+    log_window_count = 0,
+})
+
+-- Janela "Novo job" (motor próprio): os catálogos que a janela principal já
+-- buscou e, aberta pela aba Jobs de um serviço, o projeto/serviço gatilho e os
+-- secrets que ele empresta. Quem abre semeia `store.new_job_window.<campo>`.
+M.new_job_window = app_store("new_job_window", {
+    new_job_projects = json.array({}),
+    new_job_services = json.array({}),
+    new_job_preset_project_id = "",
+    new_job_preset_project_name = "",
+    new_job_preset_service_id = "",
+    new_job_preset_service_name = "",
+    new_job_preset_secret_options = json.array({}),
+})
+
+-- Janela "Novo serviço" (motor próprio): o que a janela principal semeia ao
+-- abri-la (`store.new_service_window.<campo>` no `data`) — o projeto-alvo, o
+-- modo infra, o passo inicial e o catálogo já buscado. `new_service_templates` é a
+-- lista VISÍVEL (a busca a refiltra); a lista inteira fica em
+-- `State.new_service_templates_all`.
+M.new_service_window = app_store("new_service_window", {
+    new_service_project_name = "",
+    -- Serviço de infra (sem projeto): esconde os tipos que só valem num projeto.
+    infra_mode = false,
+    -- "import" abre direto no passo de importar; o resto começa escolhendo o tipo.
+    new_service_start = "",
+    new_service_databases = json.array({}),
+    new_service_brokers = json.array({}),
+    new_service_storages = json.array({}),
+    new_service_templates = json.array({}),
+})
+
+-- Janela "Exportar serviço" (motor próprio): o plano (JSON do ServiceExportPlan)
+-- e o serviço, semeados por handlers/services/bundle.luau.
+M.service_export_window = app_store("service_export_window", {
+    export_plan = "{}",
+    export_service_id = "",
+})
+
+-- Janela "Reordenar serviços" (motor próprio): o projeto e os serviços na ordem
+-- atual, semeados por shell/project_services.
+M.services_reorder_window = app_store("services_reorder_window", {
+    reorder_project_id = "",
+    reorder_items = json.array({}),
+})
+
 M.new_service = app_store("new_service", {
     new_service_busy = false,
     new_service_database_name = "",

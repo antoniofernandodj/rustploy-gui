@@ -7,7 +7,7 @@ component {
     text(t("new_service.import_exported_service"), class = u-label-cap)
 
     text(
-      t("new_service.the_service_is_created_in_the", project_name = project_name),
+      t("new_service.the_service_is_created_in_the", project_name = @new_service_project_name),
       class = u-muted,
     )
 

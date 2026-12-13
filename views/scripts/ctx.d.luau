@@ -6,10 +6,6 @@
 -- de um `state { … }` dos `.gv` da árvore. A reserva `[string]: any`, no fim,
 -- deixa passar o que o scanner não conheceu — tirá-la é o contrato fechado.
 declare ctx: {
-    -- gravadas por script (`ctx.chave = …`)
-    log_window_has_more: boolean,
-    log_window_more_before: string,
-    log_window_past: boolean,
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
     api_token: string,
@@ -49,10 +45,8 @@ declare ctx: {
     service_id: string,
     service_name: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
-    infra_mode: any,
-    log_window_logs_text: any,
     t: any,
     [string]: any,
 }
 
--- 43 chave(s) em 40 vista(s) pelo scanner da árvore.
+-- 38 chave(s) em 37 vista(s) pelo scanner da árvore.

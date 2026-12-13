@@ -66,7 +66,7 @@ function test_novo_job_init__os_catalogos_semeados_pelo_pai_ficam_a()
     local tela =
         nova({ new_job_projects = PROJETOS, new_job_services = SERVICOS })
     assert_eq(tela:get("new_job_projects"), PROJETOS)
-    assert_eq(tela:get("new_job_services_all"), SERVICOS)
+    assert_eq(tela:get("new_job_services"), SERVICOS)
     assert_eq(assistente(tela):get("services"), "[]")
 end
 
@@ -344,4 +344,21 @@ function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora()
         Draft.add("X", "", true)
     ]])
     assert_eq(tela:get("new_job_env_count"), "0")
+end
+
+--- aberta pela aba Jobs de um serviço: o preset do pai pula direto ao formulário
+function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario()
+    local tela = nova({
+        new_job_preset_project_id = "p1",
+        new_job_preset_project_name = "loja",
+        new_job_preset_service_id = "s1",
+        new_job_preset_service_name = "api",
+        new_job_preset_secret_options = json.encode({ { name = "DB_PASS", label = "DB_PASS (serviço)" } }),
+    })
+    local vm = assistente(tela)
+    assert_eq(vm:get("step"), "form")
+    assert_eq(vm:get("project_id"), "p1")
+    assert_eq(vm:get("service_name"), "api")
+    tela:eval([[ ctx.opcoes = tostring(require("infra/screen_stores").new_job_env_add.new_job_env_secret_options) ]])
+    assert_match(tela:get("opcoes"), "DB_PASS")
 end

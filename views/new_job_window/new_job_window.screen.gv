@@ -1,7 +1,7 @@
 // Janela "Novo job": motor Glacier próprio, aberto por open_window a partir
 // do app principal (handlers/jobs/jobs.luau → open_new_job_window), que semeia a
 // conexão + os catálogos de projetos/serviços já buscados pela janela
-// principal (open_window({ data = ...
+// principal nos stores (`store.new_job_window.*`, `store.api.*`).
 screen(:title = t("new_job_window.new_job_rustploy")) {
   resources {
     link(
@@ -29,16 +29,7 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
     }
 
     scrollable(class = dialog__body, direction = vertical) {
-      NewJobWizard(
-        projects = @new_job_projects,
-        services_all = @new_job_services_all,
-        preset_project_id = @new_job_preset_project_id,
-        preset_project_name = @new_job_preset_project_name,
-        preset_service_id = @new_job_preset_service_id,
-        preset_service_name = @new_job_preset_service_name,
-        api_url = @api_url,
-        api_token = @api_token,
-      )
+      NewJobWizard
     }
   }
 }

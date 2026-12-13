@@ -55,7 +55,7 @@ end
 -- Banco escolhido: pré-preenche o formulário (senhas geradas no cliente).
 function H.new_service_database(database_kind: string): ()
     local json_decode_ok, database_options = Helpers.decode_list(
-        ctx.new_service_databases
+        Screens.new_service_window.new_service_databases
     )
     if not json_decode_ok or type(database_options) ~= "table" then
         return
@@ -94,7 +94,7 @@ end
 -- como secret.
 function H.new_service_storage(storage_kind: string): ()
     local json_decode_ok, storage_options =
-        Helpers.decode_list(ctx.new_service_storages)
+        Helpers.decode_list(Screens.new_service_window.new_service_storages)
     if not json_decode_ok or type(storage_options) ~= "table" then
         return
     end
@@ -120,7 +120,7 @@ end
 -- Broker escolhido: compartilha o passo db_form (mesmas chaves ns_db_*).
 function H.new_service_broker(broker_kind: string): ()
     local json_decode_ok, broker_options =
-        Helpers.decode_list(ctx.new_service_brokers)
+        Helpers.decode_list(Screens.new_service_window.new_service_brokers)
     if not json_decode_ok or type(broker_options) ~= "table" then
         return
     end
@@ -166,7 +166,7 @@ function H.new_service_pick_template(template_id: string): ()
 end
 
 return {
-    store = Screens.new_service,
+    store = { Screens.new_service, Screens.new_service_window },
     state = {},
     commands = {
         new_service_cancel = function(_vm)

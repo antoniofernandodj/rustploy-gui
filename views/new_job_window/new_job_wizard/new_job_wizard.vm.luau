@@ -4,11 +4,11 @@
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function connection(vm: any): { api_url: string, api_token: string }
-    return { api_url = vm.props.api_url or "", api_token = vm.props.api_token or "" }
+local function connection(_vm: any): { api_url: string, api_token: string }
+    return { api_url = Screens.api.api_url or "", api_token = Screens.credential.api_token or "" }
 end
 
--- A lista (JSON) de uma prop, já decodificada.
+-- Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
 local function decode(list: any): { any }
     if type(list) == "table" then
         return list
@@ -67,6 +67,9 @@ function H.draft_env_start(
 end
 
 return {
+    -- `new_job_window`: catálogos e preset semeados pelo pai; `api`/`credential`
+    -- chegam ao JobForm do último passo.
+    store = { Screens.new_job_window, Screens.api, Screens.credential },
     state = {
         step = "pick_project",
         project_id = "",
@@ -78,11 +81,14 @@ return {
 
     -- Aberta pela aba Jobs de um serviço: projeto e serviço gatilho já vêm.
     init = function(vm)
-        if vm.props.preset_service_id ~= "" then
-            vm.project_id = vm.props.preset_project_id
-            vm.project_name = vm.props.preset_project_name
-            vm.service_id = vm.props.preset_service_id
-            vm.service_name = vm.props.preset_service_name
+        local preset = Screens.new_job_window
+        -- O `each` do primeiro passo lê o campo pela chave crua: grava-o.
+        preset.new_job_projects = preset.new_job_projects
+        if preset.new_job_preset_service_id ~= "" then
+            vm.project_id = preset.new_job_preset_project_id
+            vm.project_name = preset.new_job_preset_project_name
+            vm.service_id = preset.new_job_preset_service_id
+            vm.service_name = preset.new_job_preset_service_name
             vm.step = "form"
         end
     end,
@@ -91,7 +97,7 @@ return {
         pick_project = function(vm, project_id: string)
             vm.project_id = project_id
             local name = ""
-            for _, project in ipairs(decode(vm.props.projects)) do
+            for _, project in ipairs(decode(Screens.new_job_window.new_job_projects)) do
                 if project.id == project_id then
                     name = project.name
                 end
@@ -99,7 +105,7 @@ return {
             vm.project_name = name
 
             local filtered = {}
-            for _, service in ipairs(decode(vm.props.services_all)) do
+            for _, service in ipairs(decode(Screens.new_job_window.new_job_services)) do
                 if service.project_id == project_id then
                     table.insert(filtered, service)
                 end

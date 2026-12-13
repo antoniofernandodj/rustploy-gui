@@ -1,11 +1,6 @@
 component {
   viewmodel(src = "export_body.vm.luau")
 
-  props {
-    prop(name = plan, default = "")
-    prop(name = service_id, default = "")
-  }
-
   resources {
     link(rel = import, href = "../../components/export_actions/export_actions.component.gv", as = ExportActions)
   }
@@ -85,7 +80,7 @@ component {
           )
         }
 
-        ExportActions(rows = @export_vars, service_id = @service_id)
+        ExportActions(rows = @export_vars, service_id = @export_service_id)
       }
     }
   }
