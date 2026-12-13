@@ -408,8 +408,10 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
   avaliada; as demais são inlinadas dentro dela).
 - **Logout zera a RAM da sessão.** Nada do daemon anterior pode continuar no contexto
   (nomes de projeto, linhas de log, o próprio `api_token`). Foi um bug real: o
-  `disconnect` antigo limpava só quatro chaves à mão. Hoje ele apaga o `ctx` inteiro
-  e deixa o `init()` semear os defaults; o teste dispara a ação de verdade
+  `disconnect` antigo limpava só quatro chaves à mão. Hoje ele chama `app_reset()`
+  (glacier-ui 0.183): o estado inteiro volta aos padrões dos stores, os ViewModels
+  montam de novo e rodam o `init` — só a chave de acesso lembrada é guardada, para o
+  login voltar preenchido (`tests/handlers/connection.test.luau`); o teste dispara a ação de verdade
   (`UiClick`, o mesmo caminho do botão Disconnect) com um estado de sessão
   conectada "do trivial ao sensível" e inspeciona o contexto — que deve voltar ao
   estado de boot, não ao da sessão.
@@ -468,7 +470,7 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
 ### Flags são booleanos, contadores são números
 
 Uma flag nasce no Luau como `true`/`false` e o markup a testa nua (`if = @route_editor_open`,
-`if = !@v.is_orphan`). Um contador nasce como número (`ctx.custom_routes_count = #rows`) e o
+`if = !@v.is_orphan`). Um contador nasce como número (`Screens.ingress.custom_routes_count = #rows`) e o
 markup compara com número (`== 0`, `!= 0`). Os contadores do snapshot nascem `"…"` em
 `handlers/connection.luau` para a tela não afirmar vazio durante a carga: por isso o teste de
 vazio é `@x_count == 0`, e **não** `!@x_count` nem `is empty`, que dariam verdadeiro também antes
@@ -508,23 +510,24 @@ Esta seção reúne o que antes estava nos comentários dos `.gv`, agrupado por 
 A estrutura de arquivos (um roteador fino por tela, um arquivo por view ou aba) e as
 regras de divisão estão no `AGENTS.md`, em "Dividir um template grande em arquivos".
 
-### 6.0 Model, ViewModel e `ctx`
+### 6.0 Model, ViewModel e stores
 
-Desde o glacier-ui 0.175 uma aba pode ter o estado dela num ViewModel. O piloto é a aba Domains:
-`views/scripts/models/service_spec.luau` fala com a API e transforma o spec (sem `ctx`, toast ou diálogo);
-`views/service/domains.vm.luau` guarda o que se digita, valida e tem os comandos; o `.gv` recebe o dado do
-servidor por `props`. Os handlers são pedidos com `require` dentro do comando (o topo do módulo é puro). A
-convenção está no `AGENTS.md` do agregador; o estado da migração, em `docs/plano-viewmodel.md`.
+Toda tela tem o estado dela num ViewModel (`<nome>.vm.luau` na pasta do componente). Exemplo, a aba
+Domains: `views/scripts/domain/service_spec.luau` fala com a API e transforma o spec (sem store, toast ou
+diálogo); `views/service/domains/domains.vm.luau` guarda o que se digita, valida e tem os comandos; o `.gv`
+recebe o dado do servidor por `props`. O que várias telas dividem (sessão, navegação, seleção, snapshot)
+mora em `app_store`, declarado em `views/scripts/infra/screen_stores.luau`. O app **não usa o `ctx`
+global** desde a v0.1.136, e o `glacier check --sem-ctx` do `tools/check-gui.sh` acusa se ele voltar. A
+convenção está no `AGENTS.md` do agregador; a história da migração, em `docs/plano-mvvm-por-area.md`.
 
 ### 6.1 Regras que valem para todos os templates
 
-**Um só script, um só contexto.** Toda a lógica de rede e de estado (login, navegação,
-busca, stream SSE e ações) vive em Luau, no script que o `app.gv` carrega
-(`scripts/app.luau`, sucessor de `app/root.rs` + `app/net/*`). É o único script ativo.
-Como o contexto do glacier é **global**, os templates importados (login, shell, home,
-service) só têm markup, e os handlers deles resolvem para as funções desse script.
-`require("net/api")` e `require("format")` resolvem em `scripts/`, relativo ao diretório do
-script. As janelas auxiliares são a exceção: cada uma tem o próprio script e o próprio
+**Um script de entrada, um ViewModel por tela.** A entrada é o script que o `app.gv`
+carrega (`scripts/app.luau`, sucessor de `app/root.rs` + `app/net/*`): ele requer os
+módulos de `scripts/` (conexão, stream SSE, navegação) e define os ganchos globais que o
+motor chama pelo nome (`init`, `on_back`). Cada template importado (login, shell, home,
+service…) chama os comandos do **seu** ViewModel, que guarda o estado da tela e pede os
+módulos de `scripts/` com `require`, relativo ao arquivo que chama. As janelas auxiliares são a exceção: cada uma tem o próprio script e o próprio
 motor.
 
 **A rede (`net/api.luau`) é o cliente `http()` do glacier** (glacier-ui 0.145+). O `Client` guarda
