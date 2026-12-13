@@ -225,6 +225,21 @@ function test_janela_novo_projeto__o_init_zera_as_mensagens()
     assert_eq(tela:get("new_project_message"), "")
 end
 
+--- "Cancelar" é comando do ViewModel do formulário e fecha a janela
+function test_janela_novo_projeto__cancelar_fecha_a_janela()
+    local tela = janela("views/new_project_form/new_project_form.screen.gv")
+    tela:eval([[
+        close_window = function()
+            require("infra/state").fechou = true
+        end
+    ]])
+    tela:vm("NewProjectFields"):call("cancel")
+    assert_eq(
+        tela:eval([[ return tostring(require("infra/state").fechou) ]]),
+        "true"
+    )
+end
+
 --- sem nome, o erro fica no campo e nada é enviado
 function test_janela_novo_projeto__sem_nome_o_erro_fica_no_campo()
     local tela = janela("views/new_project_form/new_project_form.screen.gv")

@@ -50,6 +50,11 @@ return {
     store = Screens.new_project_fields,
     state = { project_title = "", summary = "", title_failure = "" },
     commands = {
+        -- "Cancelar": fecha ESTA janela (close_window fecha a janela dona
+        -- deste motor, sem depender de qual janela está em foco).
+        cancel = function(_vm)
+            close_window()
+        end,
         submit = function(vm)
             local title = vm.project_title :: string
             if title:match("^%s*$") then

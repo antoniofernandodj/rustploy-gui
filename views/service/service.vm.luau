@@ -162,6 +162,9 @@ return {
         end,
     },
     commands = {
+        tab = function(_vm, tab_name: string)
+            nav().tab(tab_name)
+        end,
         nav_infra = function(_vm)
             nav().nav_infra()
         end,

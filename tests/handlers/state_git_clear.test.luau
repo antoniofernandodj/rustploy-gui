@@ -118,7 +118,9 @@ function test_project_title__digitar_marca_pendente_sem_gravar_na_hora()
     com_api(tela)
     tela:set("selected_project_id", "prj_1")
     tela:set("project_name", "Antigo")
-    tela:call("project_title_change", "Novo nome")
+    tela:eval([[
+        require("handlers/projects/projects").title_change("Novo nome")
+    ]])
     assert_eq(sessao(tela, "project_edit_pending"), "true")
     assert_eq(enviados(tela), "")
 end

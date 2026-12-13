@@ -37,17 +37,10 @@ function M.on_back(): ()
     History.back()
 end
 
--- Genérico p/ NavItem que usa action="nav" com value=target (se algum usar).
-function nav(view: string?): ()
-    if view then
-        M.goto_view(view)
-    end
-end
-
 function M.deploy_tab(tab_name: string): () end
 
--- Abas do service detail e do healthcheck kind.
-function tab(tab_name: string): ()
+-- Abas do detalhe do serviço (comando `tab` do service.vm).
+function M.tab(tab_name: string): ()
     Screens.navigation.tab = tab_name
     if tab_name == "dados" then
         Services.data_load()

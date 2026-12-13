@@ -82,12 +82,10 @@ function test_visoes__as_configuracoes_abrem_na_aba_web()
     assert_eq(tela:get("settings_tab"), "web")
 end
 
---- nav genérico vai para a visão pedida e ignora valor vazio
-function test_visoes__nav_generico_vai_para_a_visao_pedida_e_ignora_valor()
+--- ir para uma visão pelo módulo de navegação
+function test_visoes__goto_view_vai_para_a_visao_pedida()
     local tela = nova()
-    tela:call("nav", "runtime")
-    assert_eq(tela:get("view"), "runtime")
-    tela:call("nav")
+    tela:eval([[ require("handlers/shell/nav").goto_view("runtime") ]])
     assert_eq(tela:get("view"), "runtime")
 end
 
@@ -100,9 +98,9 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     tela:set("view", "deploy_engine")
     tela:vm("HomeDeployEngine"):call("deploy_engine_tab", "historico")
     tela:eval([[ require("handlers/shell/nav").deploy_tab("logs") ]])
-    tela:call("tab", "domains")
-    assert_eq(tela:get("tab"), "domains")
     tela:set("view", "service")
+    tela:vm("ServiceDetail"):call("tab", "domains")
+    assert_eq(tela:get("tab"), "domains")
     tela:set("tab", "general")
     tela:vm("ServiceGeneralTab"):call("select_provider_tab", "github")
     assert_eq(tela:get("project_tab"), "jobs")

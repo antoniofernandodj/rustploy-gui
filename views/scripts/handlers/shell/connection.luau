@@ -283,7 +283,7 @@ end
 -- esquece alguma — `app_reset()` apaga TODO o estado do app e `init()` semeia
 -- os padrões como no boot. O login lembrado volta do `storage` (disco), não
 -- da memória, então conectar de novo continua nascendo preenchido.
-function disconnect(): ()
+function M.disconnect(): ()
     if State.state_conn then
         pcall(function()
             State.state_conn:close()

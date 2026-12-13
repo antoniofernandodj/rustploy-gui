@@ -16,9 +16,3 @@ function init(): ()
     Screens.new_project_fields.new_project_message = ""
     Screens.new_project_fields.new_project_busy = false
 end
-
--- Botão "Cancelar": fecha ESTA janela (close_window fecha a janela dona deste
--- motor com precisão, sem depender de qual janela está em foco).
-function cancel(): ()
-    close_window()
-end

@@ -273,7 +273,7 @@ local function project_edit_schedule(): ()
 end
 
 -- on_change do nome (título do cabeçalho).
-function project_title_change(value: string): ()
+local function project_title_change(value: string): ()
     typed_name = value
     project_edit_schedule()
 end

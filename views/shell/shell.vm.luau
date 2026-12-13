@@ -165,5 +165,8 @@ return {
         stop_all = function(_vm)
             H.stop_all()
         end,
+        disconnect = function(_vm)
+            require("../scripts/handlers/shell/connection").disconnect()
+        end,
     },
 }
