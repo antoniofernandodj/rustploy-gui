@@ -62,8 +62,8 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
         node.children.iter().find_map(reveal_open)
     }
     let mut m = boot();
-    m.define_data("screen", "shell");
-    m.define_data("view", "deployments");
+    m.define_data("store.navigation.screen", "shell");
+    m.define_data("store.navigation.view", "deployments");
     m.define_value("store.shell.menu", true);
     m.reevaluate_all().expect("eval shell");
     let _ = m.dispatch(&EngineMessage::Viewport {
@@ -107,8 +107,8 @@ fn every_screen_builds_iced_elements() {
         "schedules",
         "support",
     ] {
-        m.define_data("screen", "shell");
-        m.define_data("view", view);
+        m.define_data("store.navigation.screen", "shell");
+        m.define_data("store.navigation.view", view);
         m.reevaluate_all()
             .unwrap_or_else(|e| panic!("eval view {view}: {e}"));
         assert!(m.render("app").is_ok(), "render view {view}");
@@ -216,7 +216,12 @@ fn windows_declare_title_and_size() {
             "620 720",
             "handlers/services/bundle.luau",
         ),
-        ("log", None, "900 560", "handlers/services/detail/execution_logs.luau"),
+        (
+            "log",
+            None,
+            "900 560",
+            "handlers/services/detail/execution_logs.luau",
+        ),
     ];
     for (tela, titulo, tamanho, handler) in filhas {
         let mut c = GlacierUI::new();
@@ -291,8 +296,8 @@ fn every_template_starts_with_a_header() {
     let mut arquivos = Vec::new();
     let mut pastas = vec![std::path::PathBuf::from("views")];
     while let Some(pasta) = pastas.pop() {
-        for entrada in std::fs::read_dir(&pasta)
-            .unwrap_or_else(|e| panic!("ler {}: {e}", pasta.display()))
+        for entrada in
+            std::fs::read_dir(&pasta).unwrap_or_else(|e| panic!("ler {}: {e}", pasta.display()))
         {
             let caminho = entrada.expect("entry").path();
             if caminho.is_dir() {

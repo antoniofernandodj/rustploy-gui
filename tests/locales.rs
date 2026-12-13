@@ -41,19 +41,23 @@ fn keys_used_in_views() -> BTreeSet<String> {
     let mut keys = BTreeSet::new();
     for file in files {
         let text = std::fs::read_to_string(&file).expect("ler .gv");
-        for (open, close) in [("t('", '\''), ("t(\"", '"')] {
-            let mut from = 0;
-            while let Some(found) = text[from..].find(open) {
-                let start = from + found;
-                from = start + open.len();
-                // `t(` é a função, não o fim de `text(`/`select(`.
-                let before = text[..start].chars().next_back();
-                if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
-                    continue;
-                }
-                if let Some(end) = text[from..].find(close) {
-                    keys.insert(text[from..from + end].to_string());
-                }
+        let mut from = 0;
+        while let Some(found) = text[from..].find("t(") {
+            let start = from + found;
+            from = start + 2;
+            // `t(` é a função, não o fim de `text(`/`select(`.
+            let before = text[..start].chars().next_back();
+            if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
+                continue;
+            }
+            // A chave pode vir na linha de baixo (`t(` quebrado em várias
+            // linhas para caber em 79 colunas).
+            let rest = text[from..].trim_start();
+            let Some(close) = rest.chars().next().filter(|c| *c == '"' || *c == '\'') else {
+                continue;
+            };
+            if let Some(end) = rest[1..].find(close) {
+                keys.insert(rest[1..1 + end].to_string());
             }
         }
     }
