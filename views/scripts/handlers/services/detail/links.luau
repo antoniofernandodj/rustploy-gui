@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/links.luau — vínculos (dependências, consumidores, pré-deploy).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/links.luau — vínculos (dependências, consumidores,
+-- pré-deploy). Parte de handlers/services/services.luau (a fachada); as
+-- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
+-- os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
@@ -12,8 +13,9 @@ local LinkForm = require("../link_form")
 local pre_deploy_checks_ids = Common.pre_deploy_checks_ids
 local M = require("hub")
 
--- O spec do serviço aberto vai para o `ctx` UMA vez; as abas Avançado e Vínculos
--- derivam as suas linhas dele (computed), em vez de o hub escrever nove campos.
+-- O spec do serviço aberto vai para o store UMA vez; as abas Avançado e
+-- Vínculos derivam as suas linhas dele (computed), em vez de o hub escrever
+-- nove campos.
 function M.refresh_links(spec: any, _service_id: string): ()
     local project_env = {}
     for _, project in ipairs(State.snap and State.snap.projects or {}) do
@@ -46,8 +48,8 @@ function M.with_other_spec(other_id: string, mutate: (spec: any) -> ()): ()
         api:rpc_checked { ServiceUpdate = { id = other_id, spec = spec } }
     if update_ok then
         toast { message = tostring(i18n.tr("salvo")), kind = "success" }
-        -- O snapshot só traz o spec novo no próximo tick: atualiza a cópia local
-        -- para "quem usa este serviço" já aparecer certo.
+        -- O snapshot só traz o spec novo no próximo tick: atualiza a cópia
+        -- local para "quem usa este serviço" já aparecer certo.
         for _, pair in ipairs(State.last_pairs or {}) do
             if pair.svc and pair.svc.id == other_id then
                 pair.svc.spec = spec

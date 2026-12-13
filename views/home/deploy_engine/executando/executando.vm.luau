@@ -1,5 +1,6 @@
 --!strict
--- executando.vm.luau — deploys em execução: cancelar e abrir/fechar o painel de detalhe de um serviço.
+-- executando.vm.luau — deploys em execução: cancelar e abrir/fechar o painel
+-- de detalhe de um serviço.
 
 local Screens = require("../../../scripts/infra/screen_stores")
 local State = require("../../../scripts/infra/state")
@@ -8,7 +9,11 @@ local function stream(): any
 end
 
 return {
-    store = { Screens.executando, Screens.executando_shared, Screens.deploy_engine_shared_3 },
+    store = {
+        Screens.executando,
+        Screens.executando_shared,
+        Screens.deploy_engine_shared_3,
+    },
     state = {},
     commands = {
         queue_cancel = function(_vm, deployment_id: any)
@@ -16,7 +21,8 @@ return {
                 not confirm {
                     title = i18n.tr("Cancelar este deploy?"),
                     message = i18n.tr(
-                        "O deploy sai da fila, ou é interrompido se já começou. A versão que está no ar continua."
+                        "O deploy sai da fila, ou é interrompido se já "
+                            .. "começou. A versão que está no ar continua."
                     ),
                     confirm_label = i18n.tr("Cancelar deploy"),
                     destructive = true,
@@ -28,9 +34,14 @@ return {
             if not api or not deployment_id or deployment_id == "" then
                 return
             end
-            local ok, response = require("../../../scripts/domain/deploy_queue_api").cancel(api, deployment_id)
+            local ok, response = require(
+                "../../../scripts/domain/deploy_queue_api"
+            ).cancel(api, deployment_id)
             if ok then
-                toast { message = i18n.tr("Deploy cancelado"), kind = "success" }
+                toast {
+                    message = i18n.tr("Deploy cancelado"),
+                    kind = "success",
+                }
             else
                 toast { message = tostring(response), kind = "error" }
             end
@@ -40,7 +51,9 @@ return {
             local snap = require("../../../scripts/infra/state").snap
             State.session.deploy_engine_detail_id = service_id
             Screens.executando.deploy_engine_detail_open = true
-            stream().refresh_deploy_engine_detail(snap and snap.engine and snap.engine.active)
+            stream().refresh_deploy_engine_detail(
+                snap and snap.engine and snap.engine.active
+            )
         end,
         deploy_engine_close_detail = function(_vm)
             State.session.deploy_engine_detail_id = ""

@@ -22,7 +22,11 @@ component {
 
     row(class = env__add) {
       button(t("common.save"), class = [btn, btn--primary], on_click = save())
-      button(t("common.cancel"), class = [btn, btn--ghost], on_click = cancel())
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost],
+        on_click = cancel(),
+      )
     }
   }
 }

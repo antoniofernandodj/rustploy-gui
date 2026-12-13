@@ -1,5 +1,5 @@
-// Janela "Novo job": motor Glacier próprio, aberto por open_window a partir
-// do app principal (handlers/jobs/jobs.luau → open_new_job_window), que semeia a
+// Janela "Novo job": motor Glacier próprio, aberto por open_window a partir do
+// app principal (handlers/jobs/jobs.luau → open_new_job_window), que semeia a
 // conexão + os catálogos de projetos/serviços já buscados pela janela
 // principal nos stores (`store.new_job_window.*`, `store.api.*`).
 screen(:title = t("new_job_window.new_job_rustploy")) {

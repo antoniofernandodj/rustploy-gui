@@ -8,8 +8,16 @@ component {
 
   column(width = fill, class = form) {
     column(class = form-panel) {
-      text(t("new_service.new_application"), if = @kind == "application", class = u-label-cap)
-      text(t("new_service.new_compose_stack"), if = @kind == "compose", class = u-label-cap)
+      text(
+        t("new_service.new_application"),
+        if = @kind == "application",
+        class = u-label-cap,
+      )
+      text(
+        t("new_service.new_compose_stack"),
+        if = @kind == "compose",
+        class = u-label-cap,
+      )
 
       field(
         :label = t("common.name"),

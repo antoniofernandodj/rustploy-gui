@@ -28,7 +28,9 @@ component {
       }
       .settings__nav-item--active:hover { background: var(--blue-hover); }
       .settings__nav-label { size: 13; color: var(--muted); }
-      .settings__nav-item--active > .settings__nav-label { color: var(--text); }
+      .settings__nav-item--active > .settings__nav-label {
+        color: var(--text);
+      }
       .settings__body     { width: fill; height: fill; }
       /* Dois arranjos que se alternam por largura, como o service__actions
        (o motor não troca row↔column via @media, então os dois navs existem e

@@ -1,8 +1,8 @@
 --!strict
 -- domain/service_spec.luau — o spec de um serviço: o que fala com a API
--- (ServiceGet → muta → ServiceUpdate) e o que transforma domínios e portas TCP.
--- Não escreve no `ctx`, não abre toast nem diálogo: devolve o resultado e quem
--- chama (handler ou comando de ViewModel) decide o que mostrar.
+-- (ServiceGet → muta → ServiceUpdate) e o que transforma domínios e portas
+-- TCP. Não escreve em store, não abre toast nem diálogo: devolve o resultado e
+-- quem chama (handler ou comando de ViewModel) decide o que mostrar.
 
 local Helpers = require("../support/helpers")
 

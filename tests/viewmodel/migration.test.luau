@@ -13,7 +13,9 @@ local function tela_migrar()
             service_can_migrate = true,
             selected_service = "svc_1",
             migration_default_database = "app",
-            migration_destinations = json.encode({ { id = "mdb_1", name = "destino" } }),
+            migration_destinations = json.encode({
+                { id = "mdb_1", name = "destino" },
+            }),
         }
     do
         tela:set(k, v)

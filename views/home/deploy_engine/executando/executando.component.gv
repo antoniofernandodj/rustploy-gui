@@ -25,7 +25,10 @@ component {
     column(class = section) {
       row(class = section__head) {
         text(
-          t("deploy_engine_executando.running_now", deploy_engine_active_count = deploy_engine_active_count),
+          t(
+            "deploy_engine_executando.running_now",
+            deploy_engine_active_count = deploy_engine_active_count
+          ),
           class = section__title,
         )
       }
@@ -127,7 +130,10 @@ component {
       column(class = [panel, panel--round, detail]) {
         row(class = detail__head) {
           text(
-            t("deploy_engine_executando.deploy", deploy_engine_detail_title = deploy_engine_detail_title),
+            t(
+              "deploy_engine_executando.deploy",
+              deploy_engine_detail_title = deploy_engine_detail_title
+            ),
             class = detail__title
           )
 

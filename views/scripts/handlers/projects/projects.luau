@@ -1,8 +1,8 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/projects/projects.luau — grade de projetos: criar/editar/remover projeto,
--- variáveis de ambiente de projeto, ações de serviço a partir do card do grid
--- (parar/remover), e o "Stop All" de todo o cluster (topbar).
+-- handlers/projects/projects.luau — grade de projetos: criar/editar/remover
+-- projeto, variáveis de ambiente de projeto, ações de serviço a partir do card
+-- do grid (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
 local Screens = require("../../infra/screen_stores")
 local Revision = require("../../infra/revision")
@@ -195,8 +195,8 @@ end
 -- reinicia `project_save_timer` (grava 0,5 s depois da última) e
 -- `project_toast_timer` (o aviso "Projeto salvo" só sai depois de 2 s sem nova
 -- gravação). Enquanto há texto digitado ainda não gravado
--- (`ctx.project_edit_pending`), o refresh do stream (stream.luau) não pode
--- sobrescrever os campos com o valor antigo do servidor.
+-- (`State.session.project_edit_pending`), o refresh do stream (stream.luau)
+-- não pode sobrescrever os campos com o valor antigo do servidor.
 local PROJECT_SAVE_DELAY_MS = 500
 local PROJECT_TOAST_IDLE_MS = 2000
 local project_save_timer: any = nil
@@ -208,9 +208,11 @@ local function project_edit_save(): ()
     project_save_timer = nil
     local project_id = Screens.selection_project.selected_project_id or ""
     local api = State.api
-    local name = Helpers.trim(typed_name or Screens.project_services.edit_project_name)
-    local description =
-        Helpers.trim(typed_description or Screens.project_services.edit_project_description)
+    local name =
+        Helpers.trim(typed_name or Screens.project_services.edit_project_name)
+    local description = Helpers.trim(
+        typed_description or Screens.project_services.edit_project_description
+    )
     -- Saiu do projeto no meio do debounce, nome vazio (nunca é gravado; o
     -- campo volta ao nome real no próximo refresh) ou nada mudou: nada a
     -- gravar.
@@ -327,7 +329,8 @@ function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
                 project_env_record.env_comments
             )
         )
-        Screens.project_services.project_env_count = #project_env_record.env_vars
+        Screens.project_services.project_env_count =
+            #project_env_record.env_vars
         -- Não sobrescrever o textarea enquanto o usuário edita (ver
         -- stream.luau).
         if not Helpers.is_true(Screens.project_env.project_env_text_open) then
@@ -440,7 +443,8 @@ function M.service_stop_id(service_id: string): ()
     Screens.project_services.project_action_message = i18n.tr("enviando…")
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
-    Screens.project_services.project_action_message = service_stop_ok and i18n.tr("serviço parado")
+    Screens.project_services.project_action_message = service_stop_ok
+            and i18n.tr("serviço parado")
         or ("erro: " .. service_stop_response)
     if not service_stop_ok then
         toast { message = tostring(service_stop_response), kind = "error" }

@@ -1,7 +1,8 @@
 --!nonstrict
--- Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o formulário
--- de conexão é da aba, o provedor muda os textos e a redirect URI, e a conta só
--- é criada com os campos que o modo pede. O `State.api` é um falso injetado.
+-- Settings → Git pelo ViewModel (views/home/settings/git/git.vm.luau): o
+-- formulário de conexão é da aba, o provedor muda os textos e a redirect URI,
+-- e a conta só é criada com os campos que o modo pede. O `State.api` é um
+-- falso injetado.
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_git()
@@ -24,7 +25,10 @@ local function tela_git()
         State.api = {
             rpc = function(_, command)
                 if type(command) == "table" and command.GitProviderCreate then
-                    table.insert(State.enviados, json.encode(command.GitProviderCreate))
+                    table.insert(
+                        State.enviados,
+                        json.encode(command.GitProviderCreate)
+                    )
                     return true, { GitProviderInfo = { id = "gp_1" } }
                 end
                 if type(command) == "table" and command.GitOAuthStart then
@@ -45,8 +49,9 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
-    return json.decode(tela:get("enviados_json"))
+    return json.decode(tela:eval([[
+        return json.encode(require("infra/state").enviados)
+    ]]))
 end
 
 function test_o_formulario_nasce_em_gitea_com_oauth()
@@ -58,9 +63,15 @@ end
 
 function test_a_redirect_uri_segue_o_provedor()
     local vm = aba(tela_git())
-    assert_eq(vm:get("redirect"), "https://rp.example.com/oauth/gitea/callback")
+    assert_eq(
+        vm:get("redirect"),
+        "https://rp.example.com/oauth/gitea/callback"
+    )
     vm:call("pick_kind", "github")
-    assert_eq(vm:get("redirect"), "https://rp.example.com/oauth/github/callback")
+    assert_eq(
+        vm:get("redirect"),
+        "https://rp.example.com/oauth/github/callback"
+    )
     assert_eq(vm:get("is_github"), true)
 end
 
@@ -107,7 +118,10 @@ function test_oauth_cria_a_conta_guarda_a_url_e_limpa_o_formulario()
     assert_eq(vm:get("client_secret"), "")
     assert_eq(vm:get("base_url"), "")
     -- o botão de autorizar abre a URL guardada
-    local botao = tela:find({ kind = "button", text = "Open authorization in the browser" })
+    local botao = tela:find({
+        kind = "button",
+        text = "Open authorization in the browser",
+    })
     assert_not_nil(botao)
     local acao = tostring(botao.attrs.on_click)
     assert_true(

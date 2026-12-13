@@ -2,6 +2,8 @@
 -- new_service.vm.luau — os botões da tela; a lógica está nos handlers.
 
 local Screens = require("../scripts/infra/screen_stores")
+local NewService = Screens.new_service
+local DatabaseForm = Screens.database_form
 local H = {}
 
 local State = require("../scripts/infra/state")
@@ -15,7 +17,7 @@ end
 -- "‹ Voltar": num passo interno volta à escolha de tipo; no passo inicial
 -- (pick_type) fecha a janela.
 function H.new_service_back(): ()
-    local step = Screens.new_service.new_service_step
+    local step = NewService.new_service_step
     if
         step == "pick_db"
         or step == "pick_broker"
@@ -27,8 +29,8 @@ function H.new_service_back(): ()
         or step == "template_form"
         or step == "import_form"
     then
-        Screens.new_service.new_service_step = "pick_type"
-        Screens.new_service.new_service_message = ""
+        NewService.new_service_step = "pick_type"
+        NewService.new_service_message = ""
     else
         close_window()
     end
@@ -36,54 +38,54 @@ end
 
 function H.new_service_kind(kind_choice: string): ()
     if kind_choice == "application" then
-        Screens.new_service.new_service_step = "app_form"
+        NewService.new_service_step = "app_form"
     elseif kind_choice == "compose" then
-        Screens.new_service.new_service_step = "compose_form"
+        NewService.new_service_step = "compose_form"
     elseif kind_choice == "database" then
-        Screens.new_service.new_service_step = "pick_db"
+        NewService.new_service_step = "pick_db"
     elseif kind_choice == "broker" then
-        Screens.new_service.new_service_step = "pick_broker"
+        NewService.new_service_step = "pick_broker"
     elseif kind_choice == "storage" then
-        Screens.new_service.new_service_step = "pick_storage"
+        NewService.new_service_step = "pick_storage"
     elseif kind_choice == "template" then
-        Screens.new_service.new_service_step = "pick_template"
+        NewService.new_service_step = "pick_template"
     elseif kind_choice == "import" then
-        Screens.new_service.new_service_step = "import_form"
+        NewService.new_service_step = "import_form"
     end
 end
 
 -- Banco escolhido: pré-preenche o formulário (senhas geradas no cliente).
 function H.new_service_database(database_kind: string): ()
-    local json_decode_ok, database_options = Helpers.decode_list(
-        Screens.new_service_window.new_service_databases
-    )
+    local json_decode_ok, database_options =
+        Helpers.decode_list(Screens.new_service_window.new_service_databases)
     if not json_decode_ok or type(database_options) ~= "table" then
         return
     end
-    for _, database_option in ipairs(database_options) do
-        if database_option.id == database_kind then
+    for _, option in ipairs(database_options) do
+        if option.id == database_kind then
             State.session.new_service_database_kind = database_kind
-            Screens.database_form.new_service_database_label = database_option.label
-            Screens.database_form.new_service_image = database_option.image
-            Screens.new_service.new_service_database_name = database_option.has_db_name
-                    and "app"
+            DatabaseForm.new_service_database_label = option.label
+            DatabaseForm.new_service_image = option.image
+            NewService.new_service_database_name = option.has_db_name and "app"
                 or ""
-            Screens.new_service.new_service_database_user = database_option.user or ""
-            Screens.database_form.new_service_database_has_dbname = database_option.has_db_name
+            NewService.new_service_database_user = option.user or ""
+            DatabaseForm.new_service_database_has_dbname = option.has_db_name
                     and true
                 or false
-            Screens.database_form.new_service_database_has_user = database_option.has_user
+            DatabaseForm.new_service_database_has_user = option.has_user
                     and true
                 or false
-            Screens.database_form.new_service_database_has_password = true
-            Screens.database_form.new_service_database_has_rootpw = database_option.has_rootpw
+            DatabaseForm.new_service_database_has_password = true
+            DatabaseForm.new_service_database_has_rootpw = option.has_rootpw
                     and true
                 or false
-            Screens.database_form.new_service_database_has_replica = database_option.has_replica
+            DatabaseForm.new_service_database_has_replica = option.has_replica
                     and true
                 or false
-            Screens.new_service.new_service_form_session = (tonumber(Screens.new_service.new_service_form_session) or 0) + 1
-            Screens.new_service.new_service_step = "db_form"
+            NewService.new_service_form_session = (
+                tonumber(NewService.new_service_form_session) or 0
+            ) + 1
+            NewService.new_service_step = "db_form"
             return
         end
     end
@@ -101,17 +103,19 @@ function H.new_service_storage(storage_kind: string): ()
     for _, storage_option in ipairs(storage_options) do
         if storage_option.id == storage_kind then
             State.session.new_service_database_kind = storage_kind
-            Screens.database_form.new_service_database_label = storage_option.label
-            Screens.database_form.new_service_image = storage_option.image
-            Screens.new_service.new_service_database_name = ""
-            Screens.new_service.new_service_database_user = storage_option.user or ""
-            Screens.database_form.new_service_database_has_dbname = false
-            Screens.database_form.new_service_database_has_user = true
-            Screens.database_form.new_service_database_has_password = true
-            Screens.database_form.new_service_database_has_rootpw = false
-            Screens.database_form.new_service_database_has_replica = false
-            Screens.new_service.new_service_form_session = (tonumber(Screens.new_service.new_service_form_session) or 0) + 1
-            Screens.new_service.new_service_step = "db_form"
+            DatabaseForm.new_service_database_label = storage_option.label
+            DatabaseForm.new_service_image = storage_option.image
+            NewService.new_service_database_name = ""
+            NewService.new_service_database_user = storage_option.user or ""
+            DatabaseForm.new_service_database_has_dbname = false
+            DatabaseForm.new_service_database_has_user = true
+            DatabaseForm.new_service_database_has_password = true
+            DatabaseForm.new_service_database_has_rootpw = false
+            DatabaseForm.new_service_database_has_replica = false
+            NewService.new_service_form_session = (
+                tonumber(NewService.new_service_form_session) or 0
+            ) + 1
+            NewService.new_service_step = "db_form"
             return
         end
     end
@@ -124,22 +128,25 @@ function H.new_service_broker(broker_kind: string): ()
     if not json_decode_ok or type(broker_options) ~= "table" then
         return
     end
-    for _, broker_option in ipairs(broker_options) do
-        if broker_option.id == broker_kind then
+    for _, option in ipairs(broker_options) do
+        if option.id == broker_kind then
             State.session.new_service_database_kind = broker_kind
-            Screens.database_form.new_service_database_label = broker_option.label
-            Screens.database_form.new_service_image = broker_option.image
-            Screens.new_service.new_service_database_name = ""
-            Screens.new_service.new_service_database_user = broker_option.user or ""
-            Screens.database_form.new_service_database_has_dbname = false
-            Screens.database_form.new_service_database_has_user = broker_option.has_user and true
+            DatabaseForm.new_service_database_label = option.label
+            DatabaseForm.new_service_image = option.image
+            NewService.new_service_database_name = ""
+            NewService.new_service_database_user = option.user or ""
+            DatabaseForm.new_service_database_has_dbname = false
+            DatabaseForm.new_service_database_has_user = option.has_user
+                    and true
                 or false
-            Screens.database_form.new_service_database_has_password =
-                Screens.database_form.new_service_database_has_user
-            Screens.database_form.new_service_database_has_rootpw = false
-            Screens.database_form.new_service_database_has_replica = false
-            Screens.new_service.new_service_form_session = (tonumber(Screens.new_service.new_service_form_session) or 0) + 1
-            Screens.new_service.new_service_step = "db_form"
+            DatabaseForm.new_service_database_has_password =
+                DatabaseForm.new_service_database_has_user
+            DatabaseForm.new_service_database_has_rootpw = false
+            DatabaseForm.new_service_database_has_replica = false
+            NewService.new_service_form_session = (
+                tonumber(NewService.new_service_form_session) or 0
+            ) + 1
+            NewService.new_service_step = "db_form"
             return
         end
     end
@@ -154,12 +161,13 @@ function H.new_service_pick_template(template_id: string): ()
             State.session.new_service_template_id = template_id
             Screens.template_form.new_service_template_name = template.name
             State.session.new_service_name = template.slug or ""
-            Screens.template_form.new_service_template_vars = template.vars or json.array({})
+            Screens.template_form.new_service_template_vars = template.vars
+                or json.array({})
 
             Screens.template_form.new_service_template_values = "{}"
             template_session += 1
-            Screens.new_service.new_service_template_session = template_session
-            Screens.new_service.new_service_step = "template_form"
+            NewService.new_service_template_session = template_session
+            NewService.new_service_step = "template_form"
             return
         end
     end

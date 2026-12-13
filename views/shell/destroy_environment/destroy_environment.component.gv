@@ -1,4 +1,5 @@
-// Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar os dados.
+// Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar
+// os dados.
 component {
   props {
     prop(name = session)

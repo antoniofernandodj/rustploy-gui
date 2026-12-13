@@ -1,6 +1,7 @@
 --!strict
--- route_editor.vm.luau — o editor de uma rota (painel da tela Ingress): projeto, domínio, TLS, caminhos ou redirect e
--- senha. O estado das linhas de caminho e a conversa com o daemon estão em domain/routes_store.
+-- route_editor.vm.luau — o editor de uma rota (painel da tela Ingress):
+-- projeto, domínio, TLS, caminhos ou redirect e senha. O estado das linhas de
+-- caminho e a conversa com o daemon estão em domain/routes_store.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
@@ -43,7 +44,8 @@ return {
         pick_project = function(vm, project_id: string)
             vm.owner_project = project_id
             local snap = require("../../scripts/infra/state").snap
-            Screens.route_rule.route_service_options = json.array(store().service_options(snap, project_id or ""))
+            Screens.route_rule.route_service_options =
+                json.array(store().service_options(snap, project_id or ""))
             store().reset_rule_services()
             store().publish_rules(Screens.route_editor)
         end,
@@ -70,7 +72,13 @@ return {
             local route = store().build_route(vm)
             local ok, response = store().save(api, route)
             if ok then
-                toast { message = string.format(i18n.tr("rota %s salva"), route.domain), kind = "success" }
+                toast {
+                    message = string.format(
+                        i18n.tr("rota %s salva"),
+                        route.domain
+                    ),
+                    kind = "success",
+                }
                 Screens.ingress.route_editor_open = false
                 store().publish_list(Screens.ingress, api, state.snap)
             else

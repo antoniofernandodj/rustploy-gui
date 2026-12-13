@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/lifecycle.luau — ciclo de vida (deploy/reload/stop).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/lifecycle.luau — ciclo de vida
+-- (deploy/reload/stop). Parte de handlers/services/services.luau (a fachada);
+-- as funções ficam em `M` (detail/hub.luau), a tabela única que os
+-- consumidores e os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
@@ -10,7 +11,8 @@ local M = require("hub")
 
 -- Deploy de um serviço (a partir de um card / detalhe). Arma deploy_track para
 -- o timer decorrido (atualizado pelo snapshot de 2s, via engine.active) e o
--- desfecho (via evento bus DeployStateChanged, ver handlers/shell/stream.luau).
+-- desfecho (via evento bus DeployStateChanged, ver
+-- handlers/shell/stream.luau).
 local function deploy_single(requested_service_id: string?): ()
     local service_id = (requested_service_id and requested_service_id ~= "")
             and requested_service_id
@@ -19,7 +21,8 @@ local function deploy_single(requested_service_id: string?): ()
     if not api or not service_id or service_id == "" then
         return
     end
-    Screens.advanced_shared_2.service_action_message = i18n.tr("iniciando deploy…")
+    Screens.advanced_shared_2.service_action_message =
+        i18n.tr("iniciando deploy…")
     Screens.service.service_action_color = "#58A6FF"
     -- Nome do serviço (para a notificação do SO no desfecho, ver stream.luau):
     -- resolvido agora, do snapshot corrente, pois o evento só traz o
@@ -45,8 +48,9 @@ local function deploy_single(requested_service_id: string?): ()
         }
         Screens.service.service_deploy_running = true
         Screens.service.service_deploy_elapsed = "0s"
-        Screens.advanced_shared_2.service_action_message = i18n.tr("deploy iniciado · ")
-            .. tostring(deploy_start_response.Deployment.state)
+        Screens.advanced_shared_2.service_action_message = i18n.tr(
+            "deploy iniciado · "
+        ) .. tostring(deploy_start_response.Deployment.state)
         toast {
             message = tostring(i18n.tr("Deploy iniciado")),
             kind = "success",

@@ -1,6 +1,7 @@
 // Janela de LOGS AO VIVO (runtime OU build): motor Glacier próprio e ISOLADO
-// do app principal, aberta via open_window (execution_logs, jobs, deployments.vm).
-// O corpo é log_body (com ViewModel); o script daqui só tem o init.
+// do app principal, aberta via open_window (execution_logs, jobs,
+// deployments.vm). O corpo é log_body (com ViewModel); o script daqui só tem o
+// init.
 screen {
   resources {
     link(rel = import, href = "log_body/log_body.component.gv", as = LogBody)

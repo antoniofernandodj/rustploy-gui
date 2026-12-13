@@ -8,9 +8,10 @@
 -- `init()` é descartado pelo motor (só ações despachadas chegam ao
 -- executor), mesma razão de `new_service_window.luau`.
 --
--- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api", "helpers" e
--- "format" (só os builders de git_providers/git_repos/git_branches, reusados
--- da aba Gitea de serviço — ver handlers/services/services.luau).
+-- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api",
+-- "helpers" e "format" (só os builders de
+-- git_providers/git_repos/git_branches, reusados da aba Gitea de serviço — ver
+-- handlers/services/services.luau).
 
 local Screens = require("infra/screen_stores")
 local Api = require("infra/net/api")
@@ -44,6 +45,7 @@ function init(): ()
     -- Aberta pela aba Jobs de um serviço: os secrets vêm semeados.
     local preset = Screens.new_job_window
     if preset.new_job_preset_service_id ~= "" then
-        Screens.new_job_env_add.new_job_env_secret_options = preset.new_job_preset_secret_options
+        Screens.new_job_env_add.new_job_env_secret_options =
+            preset.new_job_preset_secret_options
     end
 end

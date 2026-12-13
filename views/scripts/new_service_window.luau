@@ -8,17 +8,17 @@
 --
 -- A lógica do wizard em si
 -- (new_service_kind/new_service_database/new_service_create/…) vem de
--- handlers/services/wizard.luau, carregado abaixo por require (define as funções
--- globais que o template usa). require resolve relativo a ESTE arquivo
--- (scripts/): "state", "infra/net/api" e "handlers/services/wizard" — os mesmos módulos do
--- app principal, mas neste motor isolado (State.api é reconstruído da conexão
--- semeada).
+-- handlers/services/wizard.luau, carregado abaixo por require (define as
+-- funções globais que o template usa). require resolve relativo a ESTE arquivo
+-- (scripts/): "state", "infra/net/api" e "handlers/services/wizard" — os
+-- mesmos módulos do app principal, mas neste motor isolado (State.api é
+-- reconstruído da conexão semeada).
 --
 -- O catálogo (new_service_databases/new_service_brokers/new_service_templates,
--- no store `new_service_window`) vem SEMEADO via open_window({data}) — a janela principal já o buscou. NÃO
--- buscamos aqui no init: o `fetch` de um init é descartado pelo motor (só
--- ações despachadas rodam no executor); por isso o antigo `load_catalog()` no
--- init deixava as listas vazias.
+-- no store `new_service_window`) vem SEMEADO via open_window({data}) — a
+-- janela principal já o buscou. NÃO buscamos aqui no init: o `fetch` de um
+-- init é descartado pelo motor (só ações despachadas rodam no executor); por
+-- isso o antigo `load_catalog()` no init deixava as listas vazias.
 
 local Screens = require("infra/screen_stores")
 local Helpers = require("support/helpers")
@@ -36,7 +36,8 @@ function init(): ()
     -- Decodifica os templates semeados para State (usado por
     -- new_service_pick_template/ a busca, que leem
     -- State.new_service_templates_all, não o contexto).
-    local json_decode_ok, all = Helpers.decode_list(Screens.new_service_window.new_service_templates)
+    local json_decode_ok, all =
+        Helpers.decode_list(Screens.new_service_window.new_service_templates)
     State.new_service_templates_all = (json_decode_ok and type(all) == "table")
             and all
         or {}
@@ -53,9 +54,12 @@ function init(): ()
     window.new_service_databases = window.new_service_databases
     window.new_service_brokers = window.new_service_brokers
     window.new_service_storages = window.new_service_storages
-    Screens.new_service.new_service_step = (window.new_service_start == "import")
+    Screens.new_service.new_service_step = (
+        window.new_service_start == "import"
+    )
             and "import_form"
         or "pick_type"
 
-    -- O passo "Importar" (import_form.vm.luau) guarda o próprio estado: nasce zerado com o ViewModel.
+    -- O passo "Importar" (import_form.vm.luau) guarda o próprio estado: nasce
+    -- zerado com o ViewModel.
 end

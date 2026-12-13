@@ -1,12 +1,16 @@
-// Campos de configuração do job (fonte do compose, main service e recorrência).
-// Usa o ViewModel de quem o usa (job_form.component.gv).
+// Campos de configuração do job (fonte do compose, main service e
+// recorrência). Usa o ViewModel de quem o usa (job_form.component.gv).
 component(scope = parent) {
   props {
     prop(name = part)
   }
 
   resources {
-    link(rel = import, href = "../tab_button/tab_button.component.gv", as = TabButton)
+    link(
+      rel = import,
+      href = "../tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
   }
 
   column(class = [form, form--gap-10]) {

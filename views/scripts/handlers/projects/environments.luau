@@ -40,19 +40,28 @@ end
 local function note_label(note: string?): string
     if note == "compose" then
         return i18n.tr(
-            "Stack Compose: não há uma imagem só para levar. Faça o deploy em cada ambiente."
+            "Stack Compose: não há uma imagem só para levar. Faça o deploy em "
+                .. "cada ambiente."
         )
     elseif note == "no_release_anywhere" then
-        return i18n.tr("Nenhum dos dois lados tem uma release no ar. Faça um deploy em um deles.")
+        return i18n.tr(
+            "Nenhum dos dois lados tem uma release no ar. Faça um deploy em "
+                .. "um deles."
+        )
     elseif note == "no_release_in_origin" then
-        return i18n.tr("A origem não tem uma release no ar: só dá para promover daqui para lá.")
+        return i18n.tr(
+            "A origem não tem uma release no ar: só dá para promover daqui "
+                .. "para lá."
+        )
     elseif note == "no_release_here" then
         return i18n.tr(
-            "Este ambiente ainda não tem deploy: traga a versão da origem ou faça um deploy."
+            "Este ambiente ainda não tem deploy: traga a versão da origem ou "
+                .. "faça um deploy."
         )
     elseif note == "running_without_release" then
         return i18n.tr(
-            "No ar desde antes das releases: ao levar, a imagem que está rodando vira a release."
+            "No ar desde antes das releases: ao levar, a imagem que está "
+                .. "rodando vira a release."
         )
     end
     return ""
@@ -84,7 +93,8 @@ function M.load(): ()
             EnvironmentCompare = { project_id = project.id },
         }
         if not compare_ok or not compare_response.EnvironmentComparison then
-            Screens.project_environments.environment_compare_title = tostring(compare_response)
+            Screens.project_environments.environment_compare_title =
+                tostring(compare_response)
             Screens.project_environments.environment_pairs = json.array({})
             return
         end
@@ -114,7 +124,9 @@ function M.load(): ()
                 -- "imagens diferentes" só quando os dois lados têm imagem.
                 image_label = if pair.same_image
                     then i18n.tr("mesma imagem")
-                    elseif both_released then i18n.tr("imagens diferentes")
+                    elseif both_released then i18n.tr(
+                        "imagens diferentes"
+                    )
                     else "",
                 image_class = if pair.same_image
                     then "u-ok"
@@ -127,10 +139,15 @@ function M.load(): ()
             })
         end
         Screens.project_environments.environment_pairs = json.array(rows)
-        Screens.project_environments.environment_project_env_count =
-            #(environment_comparison.project_env_changes or {})
+        Screens.project_environments.environment_project_env_count = #(
+            environment_comparison.project_env_changes or {}
+        )
         Screens.project_environments.environment_project_env_rows =
-            json.encode(json.array(change_rows(environment_comparison.project_env_changes)))
+            json.encode(
+                json.array(
+                    change_rows(environment_comparison.project_env_changes)
+                )
+            )
         local only = {}
         if #(environment_comparison.only_in_origin or {}) > 0 then
             table.insert(
@@ -146,11 +163,15 @@ function M.load(): ()
                 only,
                 string.format(
                     i18n.tr("só aqui: %s"),
-                    table.concat(environment_comparison.only_in_environment, ", ")
+                    table.concat(
+                        environment_comparison.only_in_environment,
+                        ", "
+                    )
                 )
             )
         end
-        Screens.project_environments.environment_only_label = table.concat(only, " · ")
+        Screens.project_environments.environment_only_label =
+            table.concat(only, " · ")
     else
         Screens.project_environments.environment_is_environment = false
         local list_ok, list_response = api:rpc {
@@ -166,7 +187,8 @@ function M.load(): ()
                 })
             end
         end
-        Screens.project_environments.environment_list = json.encode(json.array(rows))
+        Screens.project_environments.environment_list =
+            json.encode(json.array(rows))
     end
 end
 
@@ -188,7 +210,9 @@ function M.promote(index_text: string, direction: string): ()
         number, target = pair.origin_release_number, project.name
     end
     -- Sem número: o lado de origem está no ar desde antes das releases.
-    local version = if number == nil then i18n.tr("versão no ar") else release_label(number)
+    local version = if number == nil
+        then i18n.tr("versão no ar")
+        else release_label(number)
     local confirmed = confirm {
         title = string.format(
             i18n.tr("Levar a %s de %s para %s?"),
@@ -197,7 +221,8 @@ function M.promote(index_text: string, direction: string): ()
             target
         ),
         message = i18n.tr(
-            "O destino faz o deploy da mesma imagem, sem build. A configuração "
+            "O destino faz o deploy da mesma imagem, sem build. A "
+                .. "configuração "
                 .. "dele (variáveis, réplicas, domínios) não muda."
         ),
         confirm_label = i18n.tr("Fazer o deploy"),
@@ -207,7 +232,10 @@ function M.promote(index_text: string, direction: string): ()
         return
     end
     local promote_ok, promote_response = api:rpc_checked {
-        EnvironmentPromote = { from_service_id = from_id, to_service_id = to_id },
+        EnvironmentPromote = {
+            from_service_id = from_id,
+            to_service_id = to_id,
+        },
     }
     if promote_ok then
         toast {

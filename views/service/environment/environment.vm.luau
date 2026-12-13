@@ -329,7 +329,9 @@ end
 
 function H.env_text_toggle(): ()
     Revision.bump()
-    Screens.environment.env_text_open = not (Helpers.is_true(Screens.environment.env_text_open))
+    Screens.environment.env_text_open = not (
+        Helpers.is_true(Screens.environment.env_text_open)
+    )
 end
 
 -- Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
@@ -352,14 +354,19 @@ end
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        -- "" na primeira passada: o campo de store que a alimenta ainda não
+        -- chegou.
         return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end
 
 return {
-    store = { Screens.environment, Screens.job_env_panel_shared, Screens.selection_service },
+    store = {
+        Screens.environment,
+        Screens.job_env_panel_shared,
+        Screens.selection_service,
+    },
     state = {},
     computed = {
         env_count = function(vm)
@@ -367,7 +374,10 @@ return {
         end,
         env_text = function(vm)
             local spec = spec_of(vm)
-            return format.env_dotenv_with_comments(spec.env_vars, spec.env_comments)
+            return format.env_dotenv_with_comments(
+                spec.env_vars,
+                spec.env_comments
+            )
         end,
     },
     commands = {

@@ -1,13 +1,13 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/settings/recover.luau — Settings → Recuperar: recuperar este servidor a
--- partir do git + chave de recuperação + backups no S3
--- (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 4). A webui faz o mesmo em
--- `webui/app.js` (`recover*`): mude os dois juntos.
+-- handlers/settings/recover.luau — Settings → Recuperar: recuperar este
+-- servidor a partir do git + chave de recuperação + backups no S3
+-- (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 4). A webui faz o mesmo
+-- em `webui/app.js` (`recover*`): mude os dois juntos.
 --
 -- A chave e o token só vivem no campo: somem ao enviar, deem certo ou não, e
--- nunca ficam em outro lugar. O que o daemon devolveu mora em `M.current`; o `ctx`
--- só leva a revisão (`recover_rev`), que faz a aba reler.
+-- nunca ficam em outro lugar. O que o daemon devolveu mora em `M.current`; o
+-- store só leva a revisão (`recover_rev`), que faz a aba reler.
 
 local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
@@ -92,7 +92,10 @@ function M.load(): ()
     if ok and type(response) == "table" and response.ServerRecover ~= nil then
         M.apply(response.ServerRecover)
     end
-    if M.current.phase == "running" and Screens.settings.settings_tab == "recover" then
+    if
+        M.current.phase == "running"
+        and Screens.settings.settings_tab == "recover"
+    then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             M.load()

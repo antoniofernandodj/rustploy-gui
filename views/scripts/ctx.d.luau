@@ -1,10 +1,12 @@
 --!strict
--- GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração apaga.
+-- GERADO POR `glacier check --tipos` — não edite à mão: a próxima geração
+-- apaga.
 --
--- O `ctx` é injetado pelo motor; este arquivo é o que o editor sabe sobre ele.
--- Cada chave vem de um `.luau` (`ctx.x = …`), de um `props { prop(type = …) }` ou
--- de um `state { … }` dos `.gv` da árvore. A reserva `[string]: any`, no fim,
--- deixa passar o que o scanner não conheceu — tirá-la é o contrato fechado.
+-- O `ctx` é injetado pelo motor; este arquivo é o que o editor sabe sobre
+-- ele. Cada chave vem de um `.luau` (`ctx.x = …`), de um
+-- `props { prop(type = …) }` ou de um `state { … }` dos `.gv` da árvore. A
+-- reserva `[string]: any`, no fim, deixa passar o que o scanner não
+-- conheceu — tirá-la é o contrato fechado.
 declare ctx: {
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
@@ -46,7 +48,6 @@ declare ctx: {
     service_name: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
     t: any,
-    [string]: any,
 }
 
 -- 38 chave(s) em 37 vista(s) pelo scanner da árvore.

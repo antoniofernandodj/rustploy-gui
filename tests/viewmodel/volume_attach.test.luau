@@ -1,5 +1,6 @@
 --!nonstrict
--- O formulário "montar volume" da aba Data (views/service/volume_attach.vm.luau).
+-- O formulário "montar volume" da aba Data
+-- (views/service/volume_attach.vm.luau).
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_volume()
@@ -12,20 +13,28 @@ local function tela_volume()
             tab = "dados",
             service_volumes_supported = true,
             selected_service = "svc_1",
-            service_volume_options = json.encode({ { name = "vol_a", label = "vol_a", orphan = false } }),
+            service_volume_options = json.encode({
+                { name = "vol_a", label = "vol_a", orphan = false },
+            }),
         }
     do
         tela:set(k, v)
     end
     tela:eval([[
         local State = require("infra/state")
-        require("handlers/services/services").fetch_service_detail = function() end
+        local Services = require("handlers/services/services")
+        Services.fetch_service_detail = function() end
         State.enviados = {}
         State.recusa = false
         State.api = {
             rpc_checked = function(_, command)
-                if State.recusa then return false, "recusado" end
-                table.insert(State.enviados, json.encode(command.ServiceVolumeAttach))
+                if State.recusa then
+                    return false, "recusado"
+                end
+                table.insert(
+                    State.enviados,
+                    json.encode(command.ServiceVolumeAttach)
+                )
                 return true, {}
             end,
         }
@@ -38,8 +47,9 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
-    return json.decode(tela:get("enviados_json"))
+    return json.decode(tela:eval([[
+        return json.encode(require("infra/state").enviados)
+    ]]))
 end
 
 function test_sem_destino_ou_origem_nao_envia()

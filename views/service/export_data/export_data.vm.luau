@@ -26,7 +26,8 @@ function H.export_data(encrypt: boolean): ()
     -- no ar).
     local ok, err = api:download_service_data(service_id, true, encrypt, path)
     if ok then
-        Screens.dados.data_message = i18n.tr("pacote de dados salvo em ") .. path
+        Screens.dados.data_message = i18n.tr("pacote de dados salvo em ")
+            .. path
         toast { message = Screens.dados.data_message, kind = "success" }
     else
         Screens.dados.data_message = i18n.tr("erro: ") .. tostring(err)

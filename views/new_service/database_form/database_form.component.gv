@@ -11,7 +11,10 @@ component {
   column(width = fill, class = form) {
     column(class = form-panel) {
       text(
-        t("new_service.new", new_service_database_label = new_service_database_label),
+        t(
+          "new_service.new",
+          new_service_database_label = new_service_database_label
+        ),
         class = u-label-cap
       )
       field(
@@ -100,12 +103,18 @@ component {
       text(t("new_service.docker_image"), class = u-label-cap)
 
       row(class = kv-list__row) {
-        text("@new_service_image", class = [kv-list__val, kv-list__val--compact])
+        text(
+          "@new_service_image",
+          class = [kv-list__val, kv-list__val--compact],
+        )
       }
 
       row(class = env__add) {
         button(
-          t("new_service.create", new_service_database_label = new_service_database_label),
+          t(
+            "new_service.create",
+            new_service_database_label = new_service_database_label
+          ),
           class = [btn, btn--primary],
           on_click = create()
         )

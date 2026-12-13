@@ -10,9 +10,21 @@ component {
   }
 
   resources {
-    link(rel = import, href = "../components/service_description/service_description.component.gv", as = ServiceDescription)
-    link(rel = import, href = "../components/service_title/service_title.component.gv", as = ServiceTitle)
-    link(rel = import, href = "../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(
+      rel = import,
+      href = "../components/service_description/service_description.component.gv",
+      as = ServiceDescription,
+    )
+    link(
+      rel = import,
+      href = "../components/service_title/service_title.component.gv",
+      as = ServiceTitle,
+    )
+    link(
+      rel = import,
+      href = "../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
     link(rel = import, href = "logs/logs.component.gv", as = ServiceLogsTab)
     link(
       rel = import,
@@ -97,8 +109,8 @@ component {
       /* Sub-linha de status (badge + timer) logo abaixo do nome. */
       .service__substatus { spacing: 10; align_y: center; }
       /* Descrição do serviço: textarea sem borda no cabeçalho, como a do
-         projeto — três linhas visíveis, rola quando passa, e o fundo só aparece
-         com o ponteiro em cima ou em foco. */
+         projeto — três linhas visíveis, rola quando passa, e o fundo só
+         aparece com o ponteiro em cima ou em foco. */
       .service__description {
         width: fill;
         height: 66;
@@ -141,10 +153,18 @@ component {
         border_radius: 4;
       }
       .release-badge__current   { size: 11; color: var(--ok); }
-      .deployments__release-actions { spacing: 8; padding: 4 0 0 0; align_y: center; }
+      .deployments__release-actions {
+        spacing: 8;
+        padding: 4 0 0 0;
+        align_y: center;
+      }
       .release-diff             { width: fill; height: fill; spacing: 12; }
       .release-diff__scroll     { width: fill; height: fill; }
-      .release-diff__groups     { width: fill; spacing: 12; padding: 0 12 0 0; }
+      .release-diff__groups {
+        width: fill;
+        spacing: 12;
+        padding: 0 12 0 0;
+      }
       .deployments__history     { width: fill; height: fill; spacing: 8; }
       .release-diff__head       { width: fill; align_y: center; }
       .release-diff__group      { width: fill; spacing: 6; }
@@ -227,7 +247,11 @@ component {
 
           // Título = input sem borda: edita o nome in loco, sem botão (grava
           // com debounce em service_title_change).
-          ServiceTitle(owner = @selected_service, server = @edit_service_name, revision = @header_revision)
+          ServiceTitle(
+            owner = @selected_service,
+            server = @edit_service_name,
+            revision = @header_revision,
+          )
         }
 
         row(class = service__substatus) {
@@ -257,8 +281,13 @@ component {
         }
 
         // Descrição no cabeçalho (era um painel com botão na aba General):
-        // campo borderless de 3 linhas que grava sozinho (service_description_change).
-        ServiceDescription(owner = @selected_service, server = @service_description, revision = @header_revision)
+        // campo borderless de 3 linhas que grava sozinho
+        // (service_description_change).
+        ServiceDescription(
+          owner = @selected_service,
+          server = @service_description,
+          revision = @header_revision,
+        )
 
         text(
           "@service_description_message",

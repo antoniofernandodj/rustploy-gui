@@ -1,5 +1,6 @@
 --!strict
--- job_card.vm.luau — os botões do cartão de job; sem estado, o `job_id` vem de cada clique.
+-- job_card.vm.luau — os botões do cartão de job; sem estado, o `job_id` vem de
+-- cada clique.
 
 local function jobs(): any
     return require("../../scripts/handlers/jobs/jobs")

@@ -1,5 +1,6 @@
 --!strict
--- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do cabeçalho.
+-- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do
+-- cabeçalho.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
@@ -22,7 +23,11 @@ function H.tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.job, Screens.job_env_panel_shared, Screens.selection_job },
+    store = {
+        Screens.job,
+        Screens.job_env_panel_shared,
+        Screens.selection_job,
+    },
     state = {},
     commands = {
         back = function(_vm)

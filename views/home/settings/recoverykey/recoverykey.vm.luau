@@ -29,7 +29,8 @@ function H.recovery_key_dismiss(): ()
         not confirm {
             title = i18n.tr("Fechar a chave de recuperação?"),
             message = i18n.tr(
-                "A chave privada não será mostrada de novo. Confirme que você já a guardou num lugar seguro."
+                "A chave privada não será mostrada de novo. Confirme que você "
+                    .. "já a guardou num lugar seguro."
             ),
             confirm_label = i18n.tr("Já guardei, fechar"),
             destructive = true,

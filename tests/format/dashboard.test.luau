@@ -1,12 +1,14 @@
 --!nonstrict
 local Dashboard = require("presentation/dashboard")
 local Util = require("presentation/util")
+local Screens = require("infra/screen_stores")
 
 local env = _G :: any
 
--- grid_cols lê o global `ctx` (a gaveta lateral come largura da grade).
+-- grid_cols lê `Screens.shell.menu` (a gaveta lateral come largura da
+-- grade).
 local function com_menu(aberto)
-    env.ctx = { menu = aberto == true }
+    Screens.shell.menu = aberto == true
 end
 
 -- O orçamento da descrição sai da largura da janela; o teste fixa a sua para o
@@ -384,7 +386,7 @@ local imagens = {
 }
 
 --- imagens: ordenadas por tag, sem sha256: e com <none> para as sem tag
-function test_runtime__imagens_ordenadas_por_tag_sem_sha256_e_com_none_para_as()
+function test_runtime__imagens_ordenadas_por_tag_sem_sha256_com_none()
     local linhas = json.decode(Dashboard.runtime_images(imagens, "", false))
     assert_eq(#linhas, 3)
     -- ordem por tags unidas: "" < "api:2" < "web:1"
@@ -418,7 +420,10 @@ function test_runtime__imagens_somente_em_uso_esconde_as_orfas_e_a_busca_olha()
     local em_uso = json.decode(Dashboard.runtime_images(imagens, "", true))
     assert_eq(#em_uso, 1)
     assert_eq(em_uso[1].tags, "web:1")
-    assert_eq(#json.decode(Dashboard.runtime_images(imagens, "loja", false)), 1)
+    assert_eq(
+        #json.decode(Dashboard.runtime_images(imagens, "loja", false)),
+        1
+    )
     assert_eq(#json.decode(Dashboard.runtime_images(imagens, "api", false)), 1)
 end
 
@@ -459,7 +464,10 @@ function test_runtime__volumes_filtro_de_uso_tamanho_desconhecido_e_dono()
     local em_uso = json.decode(Dashboard.runtime_volumes(volumes, "", true))
     assert_eq(#em_uso, 1)
     assert_eq(em_uso[1].name_full, "dados")
-    assert_eq(#json.decode(Dashboard.runtime_volumes(volumes, "nfs", false)), 1)
+    assert_eq(
+        #json.decode(Dashboard.runtime_volumes(volumes, "nfs", false)),
+        1
+    )
 end
 
 --- redes: ordem, contagem de containers e filtro

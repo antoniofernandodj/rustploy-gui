@@ -1,6 +1,6 @@
 --!strict
--- handlers/shell/history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão
--- "voltar" do mouse; o motor chama `on_back()`, em nav.luau).
+-- handlers/shell/history.luau — a pilha do "voltar" (Backspace, Alt+← e o
+-- botão "voltar" do mouse; o motor chama `on_back()`, em nav.luau).
 --
 -- O app tem UMA tela: a visão, o serviço, o projeto e as abas são campos de
 -- store, e a pilha de telas do motor fica sempre vazia. Quem sabe o caminho
@@ -9,29 +9,36 @@
 --
 -- Telas com dados buscados (o detalhe de um serviço, a lista de um projeto)
 -- não se restauram só pelas chaves — os stores ainda guardam o detalhe do
--- ÚLTIMO serviço aberto. Quem as abre registra um `register(view, restaurar)` que as
--- reabre pelo mesmo caminho do clique; durante o voltar `replaying` impede que
--- essa reabertura empilhe de novo.
+-- ÚLTIMO serviço aberto. Quem as abre registra um `register(view, restaurar)`
+-- que as reabre pelo mesmo caminho do clique; durante o voltar `replaying`
+-- impede que essa reabertura empilhe de novo.
+
+local Screens = require("../../infra/screen_stores")
 
 local History = {}
 
 -- O retrato usa o nome curto (`snap.selected_service`), que é o que os
--- restauradores leem; cada nome aponta para a chave do contexto onde mora.
+-- restauradores leem; cada nome aponta para o store e o campo onde mora.
 type Snapshot = { [string]: string }
+type Entry = { name: string, store: any, field: string }
 
-local KEYS: { { string } } = {
-    { "view", "store.navigation.view" },
-    { "selected_service", "store.selection_service.selected_service" },
-    { "selected_project_id", "store.selection_project.selected_project_id" },
-    { "tab", "store.navigation.tab" },
-    { "project_tab", "store.project_services.project_tab" },
-    { "runtime_tab", "store.runtime_shared.runtime_tab" },
-    { "deploy_engine_tab", "store.deploy_engine.deploy_engine_tab" },
-    { "ingress_tab", "store.ingress.ingress_tab" },
-    { "selected_job", "store.selection_job.selected_job" },
-    { "job_tab", "store.job.job_tab" },
-    { "job_section", "store.shell.job_section" },
-    { "settings_tab", "store.settings.settings_tab" },
+local function entry(name: string, store: any, field: string?): Entry
+    return { name = name, store = store, field = field or name }
+end
+
+local KEYS: { Entry } = {
+    entry("view", Screens.navigation),
+    entry("selected_service", Screens.selection_service),
+    entry("selected_project_id", Screens.selection_project),
+    entry("tab", Screens.navigation),
+    entry("project_tab", Screens.project_services),
+    entry("runtime_tab", Screens.runtime_shared),
+    entry("deploy_engine_tab", Screens.deploy_engine),
+    entry("ingress_tab", Screens.ingress),
+    entry("selected_job", Screens.selection_job),
+    entry("job_tab", Screens.job),
+    entry("job_section", Screens.shell),
+    entry("settings_tab", Screens.settings),
 }
 local MAX_DEPTH = 50
 
@@ -41,16 +48,15 @@ local replaying = false
 
 local function snapshot(): Snapshot
     local snap: Snapshot = {}
-    local data = ctx :: { [string]: any }
-    for _, entry in ipairs(KEYS) do
-        snap[entry[1]] = tostring(data[entry[2]] or "")
+    for _, e in ipairs(KEYS) do
+        snap[e.name] = tostring(e.store[e.field] or "")
     end
     return snap
 end
 
 local function same(a: Snapshot, b: Snapshot): boolean
-    for _, entry in ipairs(KEYS) do
-        if a[entry[1]] ~= b[entry[1]] then
+    for _, e in ipairs(KEYS) do
+        if a[e.name] ~= b[e.name] then
             return false
         end
     end
@@ -93,9 +99,8 @@ function History.back(): boolean
         if restore then
             restore(snap)
         else
-            local data = ctx :: { [string]: any }
-            for _, entry in ipairs(KEYS) do
-                data[entry[2]] = snap[entry[1]]
+            for _, e in ipairs(KEYS) do
+                e.store[e.field] = snap[e.name]
             end
         end
     end)

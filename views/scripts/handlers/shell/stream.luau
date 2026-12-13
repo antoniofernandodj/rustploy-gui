@@ -1,11 +1,16 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/shell/stream.luau — consumidor do SSE de /api/events: aplica o snapshot
--- periódico (2s) e os eventos vivos do bus (métricas, logs, deploy). Exporta
--- open_stream/rebuild_lists/update_open_project/refresh_now para os demais
--- handlers (login, busca, abrir projeto, mutações que refletem na hora).
+-- handlers/shell/stream.luau — consumidor do SSE de /api/events: aplica o
+-- snapshot periódico (2s) e os eventos vivos do bus (métricas, logs, deploy).
+-- Exporta open_stream/rebuild_lists/update_open_project/refresh_now para os
+-- demais handlers (login, busca, abrir projeto, mutações que refletem na
+-- hora).
 
 local Screens = require("../../infra/screen_stores")
+local ProjectServices = Screens.project_services
+local UpdatesShared2 = Screens.updates_shared_2
+local Service = Screens.service
+local RegistryStore = Screens.registry
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -32,7 +37,10 @@ local function rebuild_lists(): ()
         format.deployments(snap.deployments, term, State.last_pairs)
     Screens.projects.project_rows =
         format.project_rows(snap.projects, State.last_pairs, term)
-    if Screens.navigation.view == "infra" or Screens.navigation.view == "service" then
+    if
+        Screens.navigation.view == "infra"
+        or Screens.navigation.view == "service"
+    then
         Infra.publish()
     end
     local running, running_count = format.running(
@@ -43,12 +51,15 @@ local function rebuild_lists(): ()
     )
     Screens.running.running = running
     Screens.running.running_count = running_count
-    -- As listas do Runtime (containers, imagens, volumes, redes) são do ViewModel de cada aba:
-    -- elas se refazem a partir do snapshot quando esta revisão muda.
+    -- As listas do Runtime (containers, imagens, volumes, redes) são do
+    -- ViewModel de cada aba: elas se refazem a partir do snapshot quando esta
+    -- revisão muda.
     Screens.runtime_shared.snap_rev += 1
-    Screens.registry.registry_repos = format.registry_repos(snap.registry_repos, term)
+    RegistryStore.registry_repos =
+        format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
-    Screens.general.registry_picker_repos = format.registry_repos(snap.registry_repos, nil)
+    Screens.general.registry_picker_repos =
+        format.registry_repos(snap.registry_repos, nil)
 end
 M.rebuild_lists = rebuild_lists
 
@@ -83,12 +94,13 @@ local function update_open_project(): ()
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects/projects.luau → project_title_change).
     if State.session.project_edit_pending ~= true then
-        Screens.project_services.edit_project_name = found_project.name
-        Screens.project_services.edit_project_description = found_project.description or ""
+        ProjectServices.edit_project_name = found_project.name
+        ProjectServices.edit_project_description = found_project.description
+            or ""
     end
-    Screens.project_services.project_can_delete = #project_pairs == 0
-    Screens.project_services.project_loading = false
-    Screens.project_services.project_services = format.service_rows(
+    ProjectServices.project_can_delete = #project_pairs == 0
+    ProjectServices.project_loading = false
+    ProjectServices.project_services = format.service_rows(
         project_pairs,
         State.metrics_by_id,
         State.search_term
@@ -109,7 +121,8 @@ local function update_open_project(): ()
             target_still_valid = true
         end
     end
-    Screens.move_target_picker.project_service_options = json.array(service_options)
+    Screens.move_target_picker.project_service_options =
+        json.array(service_options)
     if not target_still_valid then
         MoveTarget.set("")
     end
@@ -123,7 +136,7 @@ local function update_open_project(): ()
         "project",
         format.env_json_with_comments(project_env_vars, project_comments)
     )
-    Screens.project_services.project_env_count = #project_env_vars
+    ProjectServices.project_env_count = #project_env_vars
     -- O snapshot chega ~1x/s; se reescrevêssemos project_env_text (o value do
     -- textarea) toda vez, o que o usuário digita seria resetado. Só
     -- ressincroniza o editor .env quando ele está fechado.
@@ -137,7 +150,8 @@ local function update_open_project(): ()
     -- (ver http_api.rs::snapshot), nunca o valor. A mesma lista alimenta os
     -- chips de "usar secret" da aba Variáveis.
     local secrets = found_project.secrets or {}
-    Screens.add_env_form_shared.project_secrets = format.secret_rows(secrets, "project", State.revealed_secrets)
+    Screens.add_env_form_shared.project_secrets =
+        format.secret_rows(secrets, "project", State.revealed_secrets)
     Screens.project_secrets_shared.project_secrets_count = #secrets
     -- O "usar secret" de uma variável do projeto só oferece os secrets do
     -- projeto.
@@ -163,7 +177,7 @@ end
 
 M.update_open_project = update_open_project
 
--- Recomputa SÓ `ctx.jobs_summary`/`ctx.jobs_count` (tela global "Jobs")
+-- Recomputa SÓ o resumo e a contagem dos jobs (tela global "Jobs")
 -- a partir do último snapshot em cache — sem RPC. Chamada por
 -- handlers/jobs/jobs.luau::job_run_now logo após tocar `State.jobs_inflight`,
 -- pra o botão desabilitar na hora, sem esperar o round-trip do
@@ -177,7 +191,8 @@ local function refresh_jobs_summary_local(): ()
         format.job_summaries(snap.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail = format.job_detail(jobs_summary, Screens.selection_job.selected_job)
+    Screens.job.job_detail =
+        format.job_detail(jobs_summary, Screens.selection_job.selected_job)
     ServiceJobs.update()
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
@@ -192,7 +207,8 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
             Screens.executando.deploy_engine_detail_title = info.service_name
             Screens.executando.deploy_engine_detail_steps =
                 format.deploy_engine_detail_steps(info)
-            Screens.executando.deploy_engine_detail_rows = format.deploy_engine_detail(info)
+            Screens.executando.deploy_engine_detail_rows =
+                format.deploy_engine_detail(info)
             return
         end
     end
@@ -202,15 +218,17 @@ end
 M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 
 -- Preenche a aba Atualizações e o selo do Settings com um UpdateInfo. Vem do
--- CheckUpdate (handlers/settings/settings.luau::update_check) ou do campo `update` do
--- snapshot, que traz a última consulta do daemon, inclusive a periódica
--- (`[update] check_interval_hours`). Mora aqui, e não em settings, porque
--- settings já requer este módulo.
+-- CheckUpdate (handlers/settings/settings.luau::update_check) ou do campo
+-- `update` do snapshot, que traz a última consulta do daemon, inclusive a
+-- periódica (`[update] check_interval_hours`). Mora aqui, e não em settings,
+-- porque settings já requer este módulo.
 function M.apply_update_info(update_info: any): ()
     State.update_checked_at = update_info.checked_at
     Screens.updates.update_current_version = update_info.current_version
     Screens.updates.update_latest_version = update_info.latest_version
-    Screens.updates_shared_2.update_is_available = update_info.is_update_available and true or false
+    UpdatesShared2.update_is_available = update_info.is_update_available
+            and true
+        or false
     Screens.updates.update_release_url = update_info.release_url
     Screens.updates.update_checked_at_label =
         format.date_day_month_hour_minute(update_info.checked_at)
@@ -220,12 +238,13 @@ function M.apply_update_info(update_info: any): ()
 end
 
 -- Status do daemon (versão, uptime, contagem de serviços). Separado porque é a
--- seção que muda a TODO tick (uptime): com o patch do SSE, um tick em que só ela
--- (e o engine) mudou não refaz as listas.
+-- seção que muda a TODO tick (uptime): com o patch do SSE, um tick em que só
+-- ela (e o engine) mudou não refaz as listas.
 local function apply_status_section(daemon_status: any): ()
     if daemon_status then
         Screens.shell.daemon_version = daemon_status.version or ""
-        Screens.service_shared_2.daemon_uptime = format.format_uptime(daemon_status.uptime_secs)
+        Screens.service_shared_2.daemon_uptime =
+            format.format_uptime(daemon_status.uptime_secs)
         Screens.service_shared_2.services_label = (
             tostring(daemon_status.services_running or 0)
             .. "/"
@@ -234,25 +253,35 @@ local function apply_status_section(daemon_status: any): ()
     end
 end
 
--- Deploy Engine: contadores, fila e o cronômetro do deploy em voo. Também muda a
--- todo tick (uptime e `elapsed_secs`).
+-- Deploy Engine: contadores, fila e o cronômetro do deploy em voo. Também muda
+-- a todo tick (uptime e `elapsed_secs`).
 local function apply_engine_section(engine: any): ()
     if engine then
-        Screens.deploy_engine_shared_3.deploy_engine_active_count = #(engine.active or {})
-        Screens.deploy_engine.deploy_engine_success_24h = tostring(engine.successful_24h or 0)
-        Screens.deploy_engine.deploy_engine_failed_24h = tostring(engine.failed_24h or 0)
-        Screens.deploy_engine.deploy_engine_total_24h = tostring(engine.total_24h or 0)
-        Screens.deploy_engine.deploy_engine_uptime = format.format_uptime(engine.uptime_secs)
+        Screens.deploy_engine_shared_3.deploy_engine_active_count = #(
+            engine.active or {}
+        )
+        Screens.deploy_engine.deploy_engine_success_24h =
+            tostring(engine.successful_24h or 0)
+        Screens.deploy_engine.deploy_engine_failed_24h =
+            tostring(engine.failed_24h or 0)
+        Screens.deploy_engine.deploy_engine_total_24h =
+            tostring(engine.total_24h or 0)
+        Screens.deploy_engine.deploy_engine_uptime =
+            format.format_uptime(engine.uptime_secs)
         Screens.executando.deploy_engine_active =
             format.deploy_engine_active(engine.active, State.last_pairs)
         M.refresh_deploy_engine_detail(engine.active)
         Screens.historico.deploy_engine_recent =
             format.deploy_engine_recent(engine.recent, State.last_pairs)
-        Screens.deploy_engine_shared_2.deploy_engine_recent_count = #(engine.recent or {})
+        Screens.deploy_engine_shared_2.deploy_engine_recent_count = #(
+            engine.recent or {}
+        )
         -- Fila global (um por vez): itens esperando + estado pausado.
         Screens.fila.deploy_engine_queued =
             format.deploy_engine_queued(engine.queued, State.last_pairs)
-        Screens.deploy_engine_shared.deploy_engine_queued_count = #(engine.queued or {})
+        Screens.deploy_engine_shared.deploy_engine_queued_count = #(
+            engine.queued or {}
+        )
         Screens.fila.deploy_engine_paused = (engine.paused and true or false)
 
         -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
@@ -261,15 +290,16 @@ local function apply_engine_section(engine: any): ()
         -- (apply_bus_event).
         if
             State.deploy_track.running
-            and Screens.selection_service.selected_service == State.deploy_track.service_id
+            and Screens.selection_service.selected_service
+                == State.deploy_track.service_id
         then
             for _, active_deployment in ipairs(engine.active or {}) do
                 if
                     active_deployment.service_id
                     == State.deploy_track.service_id
                 then
-                    Screens.service.service_deploy_running = true
-                    Screens.service.service_deploy_elapsed =
+                    Service.service_deploy_running = true
+                    Service.service_deploy_elapsed =
                         format.format_seconds(active_deployment.elapsed_secs)
                     break
                 end
@@ -291,7 +321,8 @@ local function only_light_sections(changed: { [string]: boolean }): boolean
     return true
 end
 
--- `changed`: as seções que um `snapshot_patch` trouxe (nil = snapshot inteiro).
+-- `changed`: as seções que um `snapshot_patch` trouxe (nil = snapshot
+-- inteiro).
 local function apply_snapshot(
     snapshot: any,
     changed: { [string]: boolean }?
@@ -319,13 +350,18 @@ local function apply_snapshot(
         last_pair.warm = warm_by_id[last_pair.svc.id]
         last_pair.pending_deploy = pending_by_id[last_pair.svc.id] == true
     end
-    Screens.service.service_pending_deploy_visible = pending_by_id[State.loaded_service_id] == true
-            and true
+    local open_pending = pending_by_id[State.loaded_service_id]
+    Service.service_pending_deploy_visible = open_pending == true and true
         or false
-    Screens.publish_state_git(format.state_git_context(snapshot.state_git, snapshot.infra_audit))
+    Screens.publish_state_git(
+        format.state_git_context(snapshot.state_git, snapshot.infra_audit)
+    )
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
     -- usuário).
-    if snapshot.state_git ~= nil and State.session.state_git_form_loaded ~= true then
+    if
+        snapshot.state_git ~= nil
+        and State.session.state_git_form_loaded ~= true
+    then
         local status = snapshot.state_git
         Screens.state_git.state_git_form_mode = status.mode or "off"
         Screens.state_git.state_git_form_remote = status.remote or ""
@@ -337,10 +373,10 @@ local function apply_snapshot(
     local open_warm = warm_by_id[State.loaded_service_id]
     local open_warm_label, open_warm_color =
         format.service_warm_status(open_warm)
-    Screens.service.service_warm_visible = open_warm ~= nil and true or false
-    Screens.service.service_warm_label = open_warm_label
-    Screens.service.service_warm_color = open_warm_color
-    Screens.service.service_warm_reason = open_warm ~= nil
+    Service.service_warm_visible = open_warm ~= nil and true or false
+    Service.service_warm_label = open_warm_label
+    Service.service_warm_color = open_warm_color
+    Service.service_warm_reason = open_warm ~= nil
             and not open_warm.warming
             and format.warm_reason(open_warm.reason)
         or ""
@@ -358,37 +394,47 @@ local function apply_snapshot(
     end
     Screens.projects_shared.projects_count = listed_projects
     Screens.projects.services_count = #State.last_pairs
-    Screens.images_shared.runtime_images_count = #(snapshot.runtime_images or {})
-    Screens.runtime_shared.runtime_volumes_count = #(snapshot.runtime_volumes or {})
-    Screens.networks_shared.runtime_networks_count = #(snapshot.runtime_networks or {})
-    Screens.containers_shared_2.runtime_containers_count = #(snapshot.runtime_containers or {})
+    Screens.images_shared.runtime_images_count = #(
+        snapshot.runtime_images or {}
+    )
+    Screens.runtime_shared.runtime_volumes_count = #(
+        snapshot.runtime_volumes or {}
+    )
+    Screens.networks_shared.runtime_networks_count = #(
+        snapshot.runtime_networks or {}
+    )
+    Screens.containers_shared_2.runtime_containers_count = #(
+        snapshot.runtime_containers or {}
+    )
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
-    -- específico são buscadas sob demanda (ver home/runtime/registry/registry.vm.luau), não
-    -- fazem parte do snapshot.
+    -- específico são buscadas sob demanda (ver
+    -- home/runtime/registry/registry.vm.luau), não fazem parte do snapshot.
     local registry_status = snapshot.registry_status
     if registry_status then
-        Screens.registry.registry_status_enabled = registry_status.enabled == true
-        Screens.registry.registry_host = (
+        RegistryStore.registry_status_enabled = registry_status.enabled == true
+        RegistryStore.registry_host = (
             registry_status.domain and registry_status.domain ~= ""
         )
                 and registry_status.domain
             or ("127.0.0.1:" .. tostring(registry_status.port))
-        State.session.registry_loopback = "127.0.0.1:" .. tostring(registry_status.port)
-        Screens.registry.registry_status_label = registry_status.enabled
-                and (i18n.tr("ativo em ") .. Screens.registry.registry_host)
+        State.session.registry_loopback = "127.0.0.1:"
+            .. tostring(registry_status.port)
+        RegistryStore.registry_status_label = registry_status.enabled
+                and (i18n.tr("ativo em ") .. RegistryStore.registry_host)
             or "desabilitado"
-        Screens.registry.registry_storage_human =
+        RegistryStore.registry_storage_human =
             format.format_bytes(registry_status.storage_bytes or 0)
         -- Retenção de tags: o formulário parte do salvo (retention_form).
         local retention = registry_status.retention
         if retention then
-            Screens.registry.registry_retention_saved_enabled = retention.enabled == true
-            Screens.registry.registry_retention_saved_keep_last =
+            RegistryStore.registry_retention_saved_enabled = retention.enabled
+                == true
+            RegistryStore.registry_retention_saved_keep_last =
                 tostring(retention.keep_last or 10)
         end
     end
-    Screens.registry.registry_repos_count = #(snapshot.registry_repos or {})
+    RegistryStore.registry_repos_count = #(snapshot.registry_repos or {})
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
@@ -398,7 +444,8 @@ local function apply_snapshot(
         format.host_ports(State.last_pairs, Screens.api.api_url)
     Screens.ingress.host_ports = host_ports
     Screens.ingress.host_ports_count = host_ports_count
-    Screens.monitoring.monitoring = format.monitoring(State.last_pairs, State.metrics_by_id)
+    Screens.monitoring.monitoring =
+        format.monitoring(State.last_pairs, State.metrics_by_id)
 
     -- Jobs one-shot (tela global "Jobs"): guarda o Job cru por id
     -- (job_toggle precisa do compose/name/main_service completos pra
@@ -412,7 +459,8 @@ local function apply_snapshot(
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
     Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
     Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail = format.job_detail(jobs_summary, Screens.selection_job.selected_job)
+    Screens.job.job_detail =
+        format.job_detail(jobs_summary, Screens.selection_job.selected_job)
     ServiceJobs.update()
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
@@ -533,8 +581,8 @@ end
 -- NÃO passam mais aqui — o daemon os tirou do firehose `/api/events` e os
 -- serve por endpoints dedicados, consumidos só pelas janelas de log isoladas
 -- (ver log_window.luau; open_logs_window / deployment_logs em
--- handlers/services/services.luau). Assim a janela principal não reprocessa (reavalia)
--- sua árvore inteira por linha.
+-- handlers/services/services.luau). Assim a janela principal não reprocessa
+-- (reavalia) sua árvore inteira por linha.
 local function apply_bus_event(bus_event: any): ()
     -- Eventos unit-variant chegam como string JSON (ex.:
     -- "DeployQueueChanged"), não table — tratados antes do guard de table
@@ -610,7 +658,8 @@ local function apply_bus_event(bus_event: any): ()
         end
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
-        Screens.monitoring.host_cpu = string.format("%.0f%%", system_metrics.cpu_percent or 0)
+        Screens.monitoring.host_cpu =
+            string.format("%.0f%%", system_metrics.cpu_percent or 0)
         Screens.monitoring.host_memory = (
             format.format_bytes(system_metrics.mem_used_bytes)
             .. " / "
@@ -706,34 +755,41 @@ local function apply_bus_event(bus_event: any): ()
                         kind = "error",
                     }
                 end
-                if deploy_event.service_id == Screens.selection_service.selected_service then
-                    Screens.service.service_deploy_running = false
+                if
+                    deploy_event.service_id
+                    == Screens.selection_service.selected_service
+                then
+                    Service.service_deploy_running = false
                     local failed_message = if failure_reason ~= ""
                         then i18n.tr("deploy falhou: ") .. failure_reason
                         else "deploy: " .. tostring(deploy_event.state)
                     Screens.advanced_shared_2.service_action_message = if live
                         then i18n.tr("deploy concluído")
                         else failed_message
-                    Screens.service.service_action_color = live and "#3FB950" or "#F85149"
+                    Service.service_action_color = live and "#3FB950"
+                        or "#F85149"
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
-            elseif deploy_event.service_id == Screens.selection_service.selected_service then
-                Screens.service.service_deploy_running = true
-                Screens.advanced_shared_2.service_action_message = i18n.tr("deploy · ")
-                    .. tostring(deploy_event.state)
-                Screens.service.service_action_color = "#58A6FF"
+            elseif
+                deploy_event.service_id
+                == Screens.selection_service.selected_service
+            then
+                Service.service_deploy_running = true
+                Screens.advanced_shared_2.service_action_message = i18n.tr(
+                    "deploy · "
+                ) .. tostring(deploy_event.state)
+                Service.service_action_color = "#58A6FF"
             end
         end
     end
 end
 
--- Abre a conexão SSE (chamado por connect(), em handlers/shell/connection.luau, após
--- a autenticação inicial dar certo). Os callbacks vão inline: cada um é usado
--- num lugar só, e a assinatura dos três continua conferida contra o que o
--- motor entrega sem precisar anotar variável nenhuma — `glacier.d.luau`
--- declara
--- `sse(url, opts: StreamOptions?)`, então é a própria chamada que checa a
--- tabela literal contra `StreamOptions`.
+-- Abre a conexão SSE (chamado por connect(), em
+-- handlers/shell/connection.luau, após a autenticação inicial dar certo). Os
+-- callbacks vão inline: cada um é usado num lugar só, e a assinatura dos três
+-- continua conferida contra o que o motor entrega sem precisar anotar variável
+-- nenhuma — `glacier.d.luau` declara `sse(url, opts: StreamOptions?)`, então é
+-- a própria chamada que checa a tabela literal contra `StreamOptions`.
 
 -- Reconexão: uma queda de rede de poucos segundos não deve devolver a pessoa
 -- ao login. Quando o stream cai com a sessão aberta, tenta de novo com espera

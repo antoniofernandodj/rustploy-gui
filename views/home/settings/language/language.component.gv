@@ -1,5 +1,6 @@
 // Idioma: escolha do idioma da interface (antes ficava na barra do topo e no
-// login). Os botões chamam os mesmos handlers de handlers/settings/language.luau.
+// login). Os botões chamam os mesmos handlers de
+// handlers/settings/language.luau.
 component {
   viewmodel(src = "language.vm.luau")
 

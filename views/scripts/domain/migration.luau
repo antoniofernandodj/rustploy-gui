@@ -1,6 +1,6 @@
 --!strict
 -- domain/migration.luau — iniciar a migração de um banco para um servidor
--- compartilhado. Não toca no `ctx` nem abre toast.
+-- compartilhado. Não toca em store nem abre toast.
 
 local Helpers = require("../support/helpers")
 

@@ -54,10 +54,7 @@ return {
             H.volumes_adopt_cancel()
         end,
         mount = function(vm)
-            H.adopt(
-                vm.service,
-                vm.target
-            )
+            H.adopt(vm.service, vm.target)
         end,
     },
 }

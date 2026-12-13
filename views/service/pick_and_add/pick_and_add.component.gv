@@ -1,4 +1,5 @@
-// Escolher um item e adicioná-lo: dependência, consumidor ou job de pré-deploy.
+// Escolher um item e adicioná-lo: dependência, consumidor ou job de
+// pré-deploy.
 component {
   props {
     prop(name = kind, type = string)

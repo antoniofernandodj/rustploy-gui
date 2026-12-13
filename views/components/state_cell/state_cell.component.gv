@@ -17,8 +17,9 @@ component {
         size: 12;
       }
 
-      /* Paleta de estado (modificador na raiz): `.state-cell--ok > text` pinta o
-       ponto e o rótulo de uma vez — os filhos não carregam classe de cor. */
+      /* Paleta de estado (modificador na raiz): `.state-cell--ok > text`
+       pinta o ponto e o rótulo de uma vez — os filhos não carregam classe
+       de cor. */
       .state-cell--ok > text {
         color: var(--ok);
       }

@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/detail.luau — o fetch completo do painel de detalhe do serviço.
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/detail.luau — o fetch completo do painel de detalhe
+-- do serviço. Parte de handlers/services/services.luau (a fachada); as funções
+-- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
+-- testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
@@ -45,7 +46,7 @@ function M.open_service(service_id: string, tab_name: string?): ()
 end
 
 -- Voltar (history.luau) reabre o serviço pelo mesmo caminho do clique — o
--- `ctx` ainda guarda o detalhe do ÚLTIMO serviço aberto — e devolve a aba em
+-- store ainda guarda o detalhe do ÚLTIMO serviço aberto — e devolve a aba em
 -- que estava.
 History.register("service", function(snap)
     local service_id = snap.selected_service or ""
@@ -54,8 +55,10 @@ History.register("service", function(snap)
     if State.loaded_service_id == service_id then
         Screens.selection_service.selected_service = service_id
         Screens.navigation.tab = snap.tab
-        Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
-        -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer
+        Screens.service_shared.service_is_infra =
+            InfraStore.is_infra(service_id)
+        -- a tela do job zera o serviço escolhido: a lista volta antes de
+        -- aparecer
         ServiceJobs.update()
         Screens.navigation.view = "service"
         M.fetch_service_detail(service_id)
@@ -162,19 +165,14 @@ function M.fetch_service_detail(service_id: string): ()
     if Common.title_timers.save == nil then
         Screens.service.edit_service_name = spec.name
     end
-    -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na aba General).
-    -- if source_kind == "Compose" then
-    -- ctx.service_rename_note = i18n.tr(
-    -- "A stack e os volumes do Docker não mudam com o nome: os dados "
-    -- .. "continuam os mesmos."
-    -- )
-    -- else
-    -- ctx.service_rename_note = i18n.tr(
-    -- "O hostname interno (rp_<nome>) só passa a valer no próximo "
-    -- .. "deploy. Outros serviços que usam o nome antigo em "
-    -- .. "variáveis de ambiente precisam ser atualizados."
-    -- )
-    -- end
+    -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na
+    -- aba General). if source_kind == "Compose" then
+    -- Screens.service.service_rename_note = i18n.tr( -- campo a criar "A stack
+    -- e os volumes do Docker não mudam com o nome: os dados " .. "continuam os
+    -- mesmos." ) else Screens.service.service_rename_note = i18n.tr( "O
+    -- hostname interno (rp_<nome>) só passa a valer no próximo " .. "deploy.
+    -- Outros serviços que usam o nome antigo em " .. "variáveis de ambiente
+    -- precisam ser atualizados." ) end
     Screens.service.service_project = project_name
     Screens.service.service_project_id = spec.project_id
     Screens.service.service_status_label = status_label
@@ -241,7 +239,8 @@ function M.fetch_service_detail(service_id: string): ()
     for _, release in ipairs(releases) do
         service_releases_by_id[release.id] = release
     end
-    Screens.deployments.service_deployments = format.deployments_detail(deployments, releases)
+    Screens.deployments.service_deployments =
+        format.deployments_detail(deployments, releases)
     M.publish_volumes(service_record)
     Screens.deployments.service_deployments_count = #deployments
     -- Webhook de deploy (aba Deployments). Só serviços Application (Git ou
@@ -289,8 +288,9 @@ function M.fetch_service_detail(service_id: string): ()
         image_repo = seed_repo,
         image_tag = seed_tag,
     }
-    Screens.service.service_general_session = (tonumber(Screens.service.service_general_session) or 0)
-        + 1
+    Screens.service.service_general_session = (
+        tonumber(Screens.service.service_general_session) or 0
+    ) + 1
     Screens.general.provider_tab = provider_tab
     M.registry_picker_load(current_image)
 
@@ -299,7 +299,8 @@ function M.fetch_service_detail(service_id: string): ()
     local job_list_ok, job_list_response =
         api:rpc { JobList = { project_id = spec.project_id } }
     local project_jobs = job_list_ok and job_list_response.Jobs or nil
-    Screens.jobs.pre_deploy_checks = format.pre_deploy_queue(spec, project_jobs)
+    Screens.jobs.pre_deploy_checks =
+        format.pre_deploy_queue(spec, project_jobs)
     Screens.jobs.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
     Screens.jobs.pre_deploy_available_jobs =
         format.pre_deploy_available(spec, project_jobs)
@@ -325,7 +326,8 @@ function M.fetch_service_detail(service_id: string): ()
     Screens.advanced.service_warm_after_cleanup = warm_choice.checked
     State.session.service_warm_choice_editable = warm_choice.editable
     Screens.advanced.service_warm_choice_locked = warm_choice.locked
-    Screens.advanced.service_warm_choice_locked_reason = warm_choice.locked_reason
+    Screens.advanced.service_warm_choice_locked_reason =
+        warm_choice.locked_reason
 
     -- Provedores Gitea conectados (para o picker de conta).
     local git_provider_list_ok, git_provider_list_response =

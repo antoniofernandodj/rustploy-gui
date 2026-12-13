@@ -1,6 +1,6 @@
 --!nonstrict
--- Linha de variável editável no lugar (handlers/projects/env_rows.luau + o ViewModel
--- components/env_row.vm.luau): chave e valor sem borda, "usar
+-- Linha de variável editável no lugar (handlers/projects/env_rows.luau + o
+-- ViewModel components/env_row.vm.luau): chave e valor sem borda, "usar
 -- secret" com lista, e nada grava sem OK + confirmação. O `State.api` é um
 -- falso injetado na VM da tela com `tela:eval`; `confirm` suspende o handler e
 -- `tela:answer(true | false)` o retoma.
@@ -33,14 +33,15 @@ end
 
 -- Um campo (`campo`) da linha publicada `n` (1 = A, 2 = SENHA).
 local function linha(tela, n, campo)
-    tela:eval(
-        string.format(
-            [[ ctx.lido = tostring(json.decode(require("infra/screen_stores").project_env.project_env)[%d].%s) ]],
-            n,
-            campo
-        )
-    )
-    return tela:get("lido")
+    return tela:eval(string.format(
+        [[
+        local Screens = require("infra/screen_stores")
+        local linhas = json.decode(Screens.project_env.project_env)
+        return tostring(linhas[%d].%s)
+    ]],
+        n,
+        campo
+    ))
 end
 
 local function com_api(tela)
@@ -60,10 +61,9 @@ local function com_api(tela)
 end
 
 local function enviados(tela)
-    tela:eval(
-        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
-    )
-    return tela:get("enviados")
+    return tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]])
 end
 
 -- Abre a aba Variáveis do projeto com as linhas publicadas e devolve a VM da
@@ -141,13 +141,12 @@ end
 function test_env_rows__secret_sumido_fica_na_lista()
     local tela = nova()
     publica(tela, '"OUTRO"')
-    tela:eval([[
-        local opcoes = json.decode(require("infra/screen_stores").env_secret_options.project_env_secret_options)
-        ctx.n_opcoes = tostring(#opcoes)
-        ctx.ultima = opcoes[#opcoes].name
-    ]])
-    assert_eq(tela:get("n_opcoes"), "2")
-    assert_eq(tela:get("ultima"), "DB_PASS")
+    local opcoes = json.decode(tela:eval([[
+        local Screens = require("infra/screen_stores")
+        return Screens.env_secret_options.project_env_secret_options
+    ]]))
+    assert_eq(#opcoes, 2)
+    assert_eq(opcoes[#opcoes].name, "DB_PASS")
 end
 
 --- "usar secret" sem escolher um secret não grava nem pede confirmação
@@ -188,17 +187,19 @@ function test_env_rows__confirmar_grava_valor_e_depois_a_chave()
     a:call("save")
     a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet,EnvKeyRename")
-    tela:eval([[
+    local r = json.decode(tela:eval([[
         local State = require("infra/state")
-        ctx.chave_do_valor = State.ultimo_EnvValueSet.key
-        ctx.secret = State.ultimo_EnvValueSet.value.Secret
-        ctx.de = State.ultimo_EnvKeyRename.from
-        ctx.para = State.ultimo_EnvKeyRename.to
-    ]])
-    assert_eq(tela:get("chave_do_valor"), "A")
-    assert_eq(tela:get("secret"), "DB_PASS")
-    assert_eq(tela:get("de"), "A")
-    assert_eq(tela:get("para"), "B")
+        return json.encode({
+            chave_do_valor = State.ultimo_EnvValueSet.key,
+            secret = State.ultimo_EnvValueSet.value.Secret,
+            de = State.ultimo_EnvKeyRename.from,
+            para = State.ultimo_EnvKeyRename.to,
+        })
+    ]]))
+    assert_eq(r.chave_do_valor, "A")
+    assert_eq(r.secret, "DB_PASS")
+    assert_eq(r.de, "A")
+    assert_eq(r.para, "B")
 end
 
 --- desmarcar "usar secret" numa variável secret grava um valor em claro
@@ -212,10 +213,12 @@ function test_env_rows__deixar_de_usar_secret_grava_valor_em_claro()
     senha:call("save")
     senha:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
-    tela:eval(
-        [[ ctx.plain = require("infra/state").ultimo_EnvValueSet.value.Plain ]]
+    assert_eq(
+        tela:eval([[
+        return require("infra/state").ultimo_EnvValueSet.value.Plain
+    ]]),
+        "abc"
     )
-    assert_eq(tela:get("plain"), "abc")
 end
 
 -- ── envs de um job (job_env_core.luau, o painel da tela do job e da janela
@@ -268,14 +271,17 @@ end
 function test_env_rows__job_lista_secrets_do_job_servico_e_projeto()
     local tela = nova()
     job(tela)
-    tela:eval([[
+    local nomes = tela:eval([[
+        local Screens = require("infra/screen_stores")
+        local opcoes =
+            json.decode(Screens.env_secret_options.job_env_secret_options)
         local nomes = {}
-        for _, opcao in ipairs(json.decode(require("infra/screen_stores").env_secret_options.job_env_secret_options)) do
+        for _, opcao in ipairs(opcoes) do
             table.insert(nomes, opcao.name)
         end
-        ctx.nomes = table.concat(nomes, ",")
+        return table.concat(nomes, ",")
     ]])
-    assert_eq(tela:get("nomes"), "J,S,P")
+    assert_eq(nomes, "J,S,P")
 end
 
 --- no job, o OK pede confirmação e grava com o job_id
@@ -293,13 +299,15 @@ function test_env_rows__job_ok_grava_com_job_id()
     assert_eq(enviados(tela), "")
     a:answer(true)
     assert_eq(enviados(tela), "EnvValueSet")
-    tela:eval([[
+    local r = json.decode(tela:eval([[
         local State = require("infra/state")
-        ctx.job = State.ultimo_EnvValueSet.job_id
-        ctx.secret = State.ultimo_EnvValueSet.value.Secret
-    ]])
-    assert_eq(tela:get("job"), "job_1")
-    assert_eq(tela:get("secret"), "S")
+        return json.encode({
+            job = State.ultimo_EnvValueSet.job_id,
+            secret = State.ultimo_EnvValueSet.value.Secret,
+        })
+    ]]))
+    assert_eq(r.job, "job_1")
+    assert_eq(r.secret, "S")
 end
 
 --- adicionar no job: "usar secret" grava a referência ao secret
@@ -307,11 +315,13 @@ end
 function test_env_rows__job_adicionar_com_secret()
     local tela = nova()
     job(tela)
-    tela:eval([[require("handlers/jobs/job_env_core").add_env("B", "P", true)]])
-    tela:eval([[
+    tela:eval(
+        [[require("handlers/jobs/job_env_core").add_env("B", "P", true)]]
+    )
+    local ultima = tela:eval([[
         local vars = require("infra/state").ultimo_JobUpdate.env_vars
         local last = vars[#vars]
-        ctx.ultima = last.key .. "=" .. tostring(last.value.Secret)
+        return last.key .. "=" .. tostring(last.value.Secret)
     ]])
-    assert_eq(tela:get("ultima"), "B=P")
+    assert_eq(ultima, "B=P")
 end

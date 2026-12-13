@@ -16,7 +16,8 @@ function H.secret_name_change(name: string, value: string): ()
         name,
         value,
         function(from: string, to: string): boolean
-            local project_id = Screens.selection_project.selected_project_id or ""
+            local project_id = Screens.selection_project.selected_project_id
+                or ""
             local api = State.api
             if project_id == "" or not api then
                 return false
@@ -39,8 +40,8 @@ function H.secret_name_change(name: string, value: string): ()
 end
 
 -- O nome de um secret do SERVIÇO aberto, editado no lugar
--- (handlers/projects/secret_rows.luau): renomeia meio segundo depois da última tecla,
--- como o título do serviço.
+-- (handlers/projects/secret_rows.luau): renomeia meio segundo depois da última
+-- tecla, como o título do serviço.
 function H.service_secret_name_change(name: string, value: string): ()
     SecretRows.change(
         "service",

@@ -2,6 +2,7 @@
 -- gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 
 local Screens = require("../../../scripts/infra/screen_stores")
+local StateGitStore = Screens.state_git
 local function recovery_key(): any
     return require("../../../scripts/handlers/settings/recovery_key")
 end
@@ -23,8 +24,9 @@ function H.state_git_resume(): ()
     local ok, response = api:rpc_checked("StateGitResume")
     local status = ok and response.StateGit or nil
     if status ~= nil and status.paused_reason ~= nil then
-        Screens.state_git.state_git_message = i18n.tr("o histórico continua divergido")
-        toast { message = Screens.state_git.state_git_message, kind = "warning" }
+        StateGitStore.state_git_message =
+            i18n.tr("o histórico continua divergido")
+        toast { message = StateGitStore.state_git_message, kind = "warning" }
         Stream.refresh_now()
         return
     end
@@ -79,7 +81,8 @@ function H.state_git_dismiss_removal(removal_id: string): ()
         not confirm {
             title = i18n.tr("Esquecer este aviso?"),
             message = i18n.tr(
-                "A marca de removido no git sai da lista. Nada é apagado no servidor nem no repositório."
+                "A marca de removido no git sai da lista. Nada é apagado no "
+                    .. "servidor nem no repositório."
             ),
             confirm_label = i18n.tr("Esquecer"),
             destructive = true,
@@ -139,7 +142,6 @@ end
 function H.state_git_block_again(index: string): ()
     H.set_allowed(index, false)
 end
-
 
 function H.infra_download(vm: any): ()
     local api = State.api

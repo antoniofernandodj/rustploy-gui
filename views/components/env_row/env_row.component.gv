@@ -1,6 +1,6 @@
-// Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave e
-// valor sem borda, "usar secret" com a lista, OK (confirma e grava) e ✕ (desfaz).
-// O rascunho é o estado do ViewModel (env_row.vm.luau).
+// Uma variável de ambiente editável no lugar (projeto, serviço ou job): chave
+// e valor sem borda, "usar secret" com a lista, OK (confirma e grava) e ✕
+// (desfaz). O rascunho é o estado do ViewModel (env_row.vm.luau).
 component {
   props {
     prop(name = scope, type = string)

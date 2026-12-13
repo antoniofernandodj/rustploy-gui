@@ -1,15 +1,19 @@
 --!strict
--- domain/deploy_queue_api.luau — a conversa com a API da fila de deploys: devolve (ok, resposta), sem ctx, toast nem diálogo.
+-- domain/deploy_queue_api.luau — a conversa com a API da fila de deploys:
+-- devolve (ok, resposta), sem store, toast nem diálogo.
 
 local M = {}
 
--- O daemon remove da fila (ou interrompe, se já começou) e devolve o serviço ao repouso.
+-- O daemon remove da fila (ou interrompe, se já começou) e devolve o serviço
+-- ao repouso.
 function M.cancel(api: any, deployment_id: string): (boolean, any)
     return api:rpc_checked { DeployAbort = { deployment_id = deployment_id } }
 end
 
 function M.promote(api: any, deployment_id: string): (boolean, any)
-    return api:rpc_checked { DeployQueuePromote = { deployment_id = deployment_id } }
+    return api:rpc_checked {
+        DeployQueuePromote = { deployment_id = deployment_id },
+    }
 end
 
 -- `order` é a lista de deployment_ids na nova ordem.

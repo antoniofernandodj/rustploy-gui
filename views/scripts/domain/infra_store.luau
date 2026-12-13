@@ -1,8 +1,11 @@
 --!strict
 --!nolint FunctionUnused
--- domain/infra_store.luau — o Model da tela Infra (home/infra.component.gv): bancos, brokers e armazenamentos que o
--- servidor oferece aos projetos. Guarda a lista achatada (grupo, item, recurso), publica o que a tela lê no ctx  e conversa com o daemon (`*_api`). Confirmações e
--- toasts ficam nos ViewModels (infra, access, infra_move_picker, infra_grant). Ver docs/plano-infra-gerenciada.md.
+-- domain/infra_store.luau — o Model da tela Infra (home/infra.component.gv):
+-- bancos, brokers e armazenamentos que o servidor oferece aos projetos. Guarda
+-- a lista achatada (grupo, item, recurso), publica o que a tela lê nos stores
+-- e conversa com o daemon (`*_api`). Confirmações e toasts ficam nos
+-- ViewModels (infra, access, infra_move_picker, infra_grant). Ver
+-- docs/plano-infra-gerenciada.md.
 
 local State = require("../infra/state")
 
@@ -10,7 +13,8 @@ local M = {}
 
 local items: { any } = {}
 
--- A lista achatada do último InfraList (quem a busca é presentation/infra_view).
+-- A lista achatada do último InfraList (quem a busca é
+-- presentation/infra_view).
 function M.set_items(list: { any }): ()
     items = list
 end
@@ -18,7 +22,6 @@ end
 function M.items(): { any }
     return items
 end
-
 
 local PRODUCTS: { [string]: boolean } = {
     postgres = true,
@@ -105,10 +108,21 @@ function M.release(api: any, service_id: string): (boolean, any)
     return api:rpc_checked { InfraRelease = { service_id = service_id } }
 end
 
--- `item` é o item da Infra aberto; `typed_name` só vale para bucket/banco (a instância inteira não leva nome).
-function M.grant(api: any, item: any, project_id: string, typed_name: string): (boolean, any)
+-- `item` é o item da Infra aberto; `typed_name` só vale para bucket/banco (a
+-- instância inteira não leva nome).
+function M.grant(
+    api: any,
+    item: any,
+    project_id: string,
+    typed_name: string
+): (boolean, any)
     local command: any = if item.resource_kind == "Instance"
-        then { SharedAccessGrant = { server_service_id = item.service_id, project_id = project_id } }
+        then {
+            SharedAccessGrant = {
+                server_service_id = item.service_id,
+                project_id = project_id,
+            },
+        }
         else {
             ManagedDatabaseCreate = {
                 server_service_id = item.service_id,
@@ -124,8 +138,17 @@ function M.remove(api: any, resource_id: string): (boolean, any)
     return api:rpc_checked { ManagedDatabaseDelete = { id = resource_id } }
 end
 
-function M.revoke(api: any, service_id: string, project_id: string): (boolean, any)
-    return api:rpc_checked { SharedAccessRevoke = { server_service_id = service_id, project_id = project_id } }
+function M.revoke(
+    api: any,
+    service_id: string,
+    project_id: string
+): (boolean, any)
+    return api:rpc_checked {
+        SharedAccessRevoke = {
+            server_service_id = service_id,
+            project_id = project_id,
+        },
+    }
 end
 
 -- O item que tem este recurso (banco/bucket), com o recurso.

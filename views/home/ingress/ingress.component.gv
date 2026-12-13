@@ -4,10 +4,26 @@ component {
   viewmodel(src = "ingress.vm.luau")
 
   resources {
-    link(rel = import, href = "../route_editor/route_editor.component.gv", as = RouteEditor)
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
-    link(rel = import, href = "../../components/table_link/table_link.component.gv", as = TableLink)
+    link(
+      rel = import,
+      href = "../route_editor/route_editor.component.gv",
+      as = RouteEditor,
+    )
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
+    link(
+      rel = import,
+      href = "../../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
+    link(
+      rel = import,
+      href = "../../components/table_link/table_link.component.gv",
+      as = TableLink,
+    )
     component(name = SemPortasDeHost) {
       text(
         t("ingress.no_service_has_a_host"),
@@ -57,7 +73,10 @@ component {
       )
 
       TabButton(
-        :label = t("ingress.tab_custom", custom_routes_count = @custom_routes_count),
+        :label = t(
+          "ingress.tab_custom",
+          custom_routes_count = @custom_routes_count
+        ),
         current = @ingress_tab,
         target = custom,
         action = ingress_tab("custom"),
@@ -67,8 +86,8 @@ component {
 
   hr
 
-  // Rotas próprias (handlers/platform/routes.luau): o domínio fora do serviço —
-  // caminhos para vários serviços, redirect, senha. Valem na hora.
+  // Rotas próprias (handlers/platform/routes.luau): o domínio fora do serviço
+  // — caminhos para vários serviços, redirect, senha. Valem na hora.
   column(
     if = @ingress_tab == "custom",
     class = [panel, panel--fill, custom-routes],

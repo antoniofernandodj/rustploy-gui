@@ -1,9 +1,10 @@
 --!strict
 --!nolint FunctionUnused
 -- handlers/services/detail/execution_logs.luau — logs por execução (aba Logs).
--- Model da aba: fala com o daemon e abre as janelas de log; NÃO toca o `ctx`. Quem guarda
--- a lista e a seleção é o ViewModel da aba (views/service/logs/logs.vm.luau), que passa
--- o serviço e a conexão por parâmetro.
+-- Model da aba: fala com o daemon e abre as janelas de log; NÃO toca em store.
+-- Quem guarda a lista e a seleção é o ViewModel da aba
+-- (views/service/logs/logs.vm.luau), que passa o serviço e a conexão por
+-- parâmetro.
 
 local State = require("../../../infra/state")
 local format = require("../../../presentation/format")
@@ -89,19 +90,27 @@ function M.open_past(target_server: Target, target: any): ()
     local rows = format.history_rows(history.entries, nil)
     local more_before = history.next_before and tostring(history.next_before)
         or ""
+    local service_label = if target_server.service_name ~= ""
+        then target_server.service_name
+        else service_id
     open_window {
         component = "log",
         size = "900 560",
         decorations = false,
-        title = i18n.tr("Execução ") .. format.date_time_full(
-            target.started_at
-        ) .. " — " .. (target_server.service_name ~= "" and target_server.service_name or service_id),
+        title = i18n.tr("Execução ")
+            .. format.date_time_full(target.started_at)
+            .. " — "
+            .. (
+                target_server.service_name ~= ""
+                    and target_server.service_name
+                or service_id
+            ),
         resizable = true,
         data = {
             ["store.api.api_url"] = target_server.api_url,
             ["store.credential.api_token"] = target_server.api_token,
             ["store.log_window.log_window_title"] = i18n.tr("Logs · ")
-                .. (target_server.service_name ~= "" and target_server.service_name or service_id)
+                .. service_label
                 .. " · "
                 .. format.date_time_full(target.started_at)
                 .. " → "
@@ -111,14 +120,20 @@ function M.open_past(target_server: Target, target: any): ()
             ["store.log_window.log_window_service_id"] = service_id,
             ["store.log_window.log_window_has_more"] = more_before ~= "",
             ["store.log_window.log_window_more_before"] = more_before,
-            ["store.log_window.log_window_container_ids"] = json.array(container_ids),
+            ["store.log_window.log_window_container_ids"] = json.array(
+                container_ids
+            ),
             ["store.log_window.log_window_past"] = true,
         },
     }
 end
 
 -- Devolve true quando excluiu (o ViewModel recarrega a lista).
-function M.delete(service_id: string, keys: { string }, message: string): boolean
+function M.delete(
+    service_id: string,
+    keys: { string },
+    message: string
+): boolean
     local api = State.api
     if service_id == "" or not api or #keys == 0 then
         return false
@@ -215,19 +230,32 @@ function M.open_live(target_server: Target): ()
         component = "log",
         size = "900 560",
         decorations = false,
-        title = i18n.tr("Logs — ") .. (target_server.service_name ~= "" and target_server.service_name or service_id),
+        title = i18n.tr("Logs — ")
+            .. (
+                target_server.service_name ~= ""
+                    and target_server.service_name
+                or service_id
+            ),
         resizable = true,
         data = {
             ["store.api.api_url"] = target_server.api_url,
             ["store.credential.api_token"] = target_server.api_token,
             ["store.log_window.log_window_title"] = i18n.tr("Logs · ")
-                .. (target_server.service_name ~= "" and target_server.service_name or service_id),
-            ["store.log_window.log_window_stream_url"] = "/api/services/" .. service_id .. "/logs",
+                .. (
+                    target_server.service_name ~= ""
+                        and target_server.service_name
+                    or service_id
+                ),
+            ["store.log_window.log_window_stream_url"] = "/api/services/"
+                .. service_id
+                .. "/logs",
             ["store.log_window.log_window_seed"] = seed,
             ["store.log_window.log_window_service_id"] = service_id,
             ["store.log_window.log_window_has_more"] = has_more,
             ["store.log_window.log_window_more_before"] = more_before,
-            ["store.log_window.log_window_container_ids"] = json.array(container_ids),
+            ["store.log_window.log_window_container_ids"] = json.array(
+                container_ids
+            ),
             ["store.log_window.log_window_past"] = false,
         },
     }

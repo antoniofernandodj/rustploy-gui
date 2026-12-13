@@ -1,6 +1,6 @@
 --!nonstrict
 -- Toda chave que uma tela LÊ tem de ser publicada por alguém. `tela:missing()`
--- devolve as que o markup lê e o `ctx` não tem; handler que escreve `total` e
+-- devolve as que o markup lê e ninguém publicou; handler que escreve `total` e
 -- markup que lê `{totall}` passa em todo teste de handler e deixa a tela
 -- vazia.
 --
@@ -109,9 +109,11 @@ function test_shell_cada_visao__service()
         "services_label",
         "service_action_message",
         "service_can_migrate",
-        "service_databases_tab", -- aba Databases: servidor ou consumidor (load_shared_state)
+        -- aba Databases: servidor ou consumidor (load_shared_state)
+        "service_databases_tab",
         "service_deploy_running",
-        "service_description_message", -- só depois de gravar (o campo é o header)
+        -- só depois de gravar (o campo é o header)
+        "service_description_message",
         "service_error",
         "service_project",
         "service_project_id",
@@ -197,7 +199,10 @@ end
 
 --- novo job
 function test_janelas_auxiliares__novo_job()
-    confere(janela("views/new_job_window/new_job_window.screen.gv"), { "api_url", "api_token" })
+    confere(
+        janela("views/new_job_window/new_job_window.screen.gv"),
+        { "api_url", "api_token" }
+    )
 end
 
 --- novo serviço (com o projeto-alvo semeado pelo open_window)
@@ -220,22 +225,28 @@ function test_janelas_auxiliares__novo_projeto()
     -- de erro de um campo COM `rules` (error_new_project_name) passa a ser a
     -- que o próprio motor publica — sai da lista; fica só a da descrição, sem
     -- regras.
-    confere(
-        janela("views/new_project_form/new_project_form.screen.gv"),
-        {}
-    )
+    confere(janela("views/new_project_form/new_project_form.screen.gv"), {})
 end
 
 --- novo token do registry
 function test_janelas_auxiliares__novo_token_do_registry()
     -- error_new_registry_token_name saiu da lista na 0.1.69: com o
     -- `error_prefix = error_` do form, é a chave que o motor publica.
-    confere(janela("views/new_registry_token_window/new_registry_token_window.screen.gv"), {})
+    confere(
+        janela(
+            "views/new_registry_token_window/"
+                .. "new_registry_token_window.screen.gv"
+        ),
+        {}
+    )
 end
 
 --- exportar serviço
 function test_janelas_auxiliares__exportar_servico()
     local path = "views/service_export_window/service_export_window.screen.gv"
     -- sem script: o estado é do ViewModel do corpo
-    confere(component(path, { export_plan = "{}", export_service_id = "s" }), {})
+    confere(
+        component(path, { export_plan = "{}", export_service_id = "s" }),
+        {}
+    )
 end

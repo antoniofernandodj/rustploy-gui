@@ -3,7 +3,11 @@ component {
   viewmodel(src = "fila.vm.luau")
 
   resources {
-    link(rel = import, href = "../../../components/table_link/table_link.component.gv", as = TableLink)
+    link(
+      rel = import,
+      href = "../../../components/table_link/table_link.component.gv",
+      as = TableLink,
+    )
     component(name = FilaVazia) {
       text(
         t("deploy_engine_fila.no_deploy_in_the_queue"),
@@ -15,7 +19,10 @@ component {
   column(class = [section, section--fill]) {
     row(class = section__head) {
       text(
-        t("deploy_engine_fila.queued", deploy_engine_queued_count = deploy_engine_queued_count),
+        t(
+          "deploy_engine_fila.queued",
+          deploy_engine_queued_count = deploy_engine_queued_count
+        ),
         class = section__title
       )
 
@@ -46,7 +53,11 @@ component {
 
     scrollable(direction = vertical, class = section__scroll) {
       column(class = u-fill) {
-        each @deploy_engine_queued as q (foreach_fallback = FilaVazia, on_reorder = queue_reorder(), key = deployment_id) {
+        each @deploy_engine_queued as q (
+          foreach_fallback = FilaVazia,
+          on_reorder = queue_reorder(),
+          key = deployment_id,
+        ) {
           row(class = table__row) {
             text("⋮", class = env__drag-handle, drag_handle = true)
             row(class = table__col-svc, spacing = 6) {

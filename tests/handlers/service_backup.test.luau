@@ -115,16 +115,19 @@ function test_service_backup__formulario_da_politica_ida_e_volta()
 end
 
 local function formulario()
-    return viewmodel_test("views/service/backup_policy/backup_policy.vm.luau", {
-        session = 1,
-        saved_enabled = true,
-        saved_kind = "weekly",
-        saved_hours = "6",
-        saved_time = "04:30",
-        saved_weekday = "2",
-        saved_keep = "5",
-        saved_stop = false,
-    })
+    return viewmodel_test(
+        "views/service/backup_policy/backup_policy.vm.luau",
+        {
+            session = 1,
+            saved_enabled = true,
+            saved_kind = "weekly",
+            saved_hours = "6",
+            saved_time = "04:30",
+            saved_weekday = "2",
+            saved_keep = "5",
+            saved_stop = false,
+        }
+    )
 end
 
 --- o formulário parte da política gravada

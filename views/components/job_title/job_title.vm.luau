@@ -1,7 +1,6 @@
 --!strict
 local H = {}
 
-
 local Mod = require("../../scripts/handlers/jobs/job_screen")
 
 function H.name_change(value: string): ()

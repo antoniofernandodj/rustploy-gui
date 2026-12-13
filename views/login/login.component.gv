@@ -135,11 +135,15 @@ component {
         // Versão nova do app desktop: aparece ANTES do login (a consulta é ao
         // GitHub, não ao daemon), para dar para atualizar um app que já não
         // consegue falar com o servidor. A mesma ação da aba Settings →
-        // Atualizações (update_app_apply); ver handlers/settings/settings.luau.
+        // Atualizações (update_app_apply); ver
+        // handlers/settings/settings.luau.
         if @update_app_is_available {
           hr
           text(
-            t("login.app_update_available", version = update_app_latest_version),
+            t(
+              "login.app_update_available",
+              version = update_app_latest_version
+            ),
             class = u-label-cap,
           )
 
@@ -169,8 +173,8 @@ component {
               t("settings_updates.this_app_was_not_installed"),
               class = u-muted
             )
-            // o valor num campo só de leitura, com o Copiar colado (inputgroup,
-            // glacier-ui 0.164)
+            // o valor num campo só de leitura, com o Copiar colado
+            // (inputgroup, glacier-ui 0.164)
             ManualCommand(value = @update_app_manual_command)
           }
         }

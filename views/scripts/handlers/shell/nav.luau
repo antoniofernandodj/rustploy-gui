@@ -10,7 +10,10 @@ local Infra = require("../../presentation/infra_view")
 local M = {}
 
 function M.goto_view(view: string): ()
-    if (Screens.navigation.view or "") ~= view or (Screens.selection_service.selected_service or "") ~= "" then
+    if
+        (Screens.navigation.view or "") ~= view
+        or (Screens.selection_service.selected_service or "") ~= ""
+    then
         History.push()
     end
     Screens.navigation.view = view
@@ -41,8 +44,7 @@ function nav(view: string?): ()
     end
 end
 
-function M.deploy_tab(tab_name: string): ()
-end
+function M.deploy_tab(tab_name: string): () end
 
 -- Abas do service detail e do healthcheck kind.
 function tab(tab_name: string): ()
@@ -52,9 +54,11 @@ function tab(tab_name: string): ()
     end
 end
 
--- Órfão desde que a aba virou <tabbar>: a barra grava
--- `service_form_healthcheck_kind` sozinha. function hckind(k: string): ()
---     ctx.service_form_healthcheck_kind = k
+-- Órfão desde que a aba virou <tabbar>: a barra grava o tipo do
+-- healthcheck sozinha.
+--
+-- function hckind(k: string): ()
+--     form.healthcheck_kind = k
 -- end
 
 return M

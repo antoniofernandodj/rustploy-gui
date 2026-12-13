@@ -1,5 +1,6 @@
 // Passo "Importar" do assistente: o que se digita é do ViewModel; o relatório
-// da análise é do handlers/services/bundle_import.luau, que também preenche os campos.
+// da análise é do handlers/services/bundle_import.luau, que também preenche os
+// campos.
 component {
   viewmodel(src = "import_form.vm.luau")
 
@@ -7,7 +8,10 @@ component {
     text(t("new_service.import_exported_service"), class = u-label-cap)
 
     text(
-      t("new_service.the_service_is_created_in_the", project_name = @new_service_project_name),
+      t(
+        "new_service.the_service_is_created_in_the",
+        project_name = @new_service_project_name
+      ),
       class = u-muted,
     )
 
@@ -105,7 +109,10 @@ component {
 
       if @import_missing_provider != "" {
         text(
-          t("new_service.git_provider_does_not_exist", import_missing_provider = import_missing_provider),
+          t(
+            "new_service.git_provider_does_not_exist",
+            import_missing_provider = import_missing_provider
+          ),
           class = u-label-cap
         )
         text(

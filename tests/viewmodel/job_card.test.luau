@@ -1,5 +1,6 @@
 --!nonstrict
--- Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau): cada comando manda o RPC certo.
+-- Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau):
+-- cada comando manda o RPC certo.
 
 local component = require("stores_de_tela").wrap(component)
 local function nova()
@@ -11,8 +12,14 @@ local function nova()
         State.jobs_inflight = {}
         State.jobs_by_id = {
             job_1 = {
-                id = "job_1", name = "bucket", enabled = true, project_id = "prj_1",
-                compose = "services: {}", main_service = "job", env_vars = {}, env_comments = {},
+                id = "job_1",
+                name = "bucket",
+                enabled = true,
+                project_id = "prj_1",
+                compose = "services: {}",
+                main_service = "job",
+                env_vars = {},
+                env_comments = {},
             },
         }
         State.api = {
@@ -30,15 +37,21 @@ local function nova()
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]])
-    return tela:get("enviados")
+    return tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]])
 end
 
 local function cartao()
     local tela = nova()
     tela:set("view", "project_services")
     tela:set("project_tab", "jobs")
-    tela:set("project_jobs_grid", json.array({ { cards = json.array({ { id = "job_1", name = "bucket" } }) } }))
+    tela:set(
+        "project_jobs_grid",
+        json.array({
+            { cards = json.array({ { id = "job_1", name = "bucket" } }) },
+        })
+    )
     tela:render()
     return tela, tela:vm("JobCard", 1)
 end

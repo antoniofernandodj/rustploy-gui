@@ -4,8 +4,16 @@ component {
   viewmodel(src = "runtime.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
+    link(
+      rel = import,
+      href = "../../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
     link(
       rel = import,
       href = "containers/containers.component.gv",

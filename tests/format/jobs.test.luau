@@ -327,8 +327,14 @@ end
 function test_grade_de_jobs__ordena_e_completa_a_fileira()
     local Dashboard = require("presentation/dashboard")
     local rows_json = Jobs.summaries({
-        { job = { id = "2", name = "zeta", enabled = true }, project_name = "a" },
-        { job = { id = "1", name = "Alfa", enabled = true }, project_name = "a" },
+        {
+            job = { id = "2", name = "zeta", enabled = true },
+            project_name = "a",
+        },
+        {
+            job = { id = "1", name = "Alfa", enabled = true },
+            project_name = "a",
+        },
     }, {})
     local grid = json.decode(Dashboard.job_grid(rows_json, false))
     local cards = {}

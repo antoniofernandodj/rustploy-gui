@@ -4,6 +4,7 @@
 -- janela "Novo job".
 
 local Screens = require("../../infra/screen_stores")
+local Service = Screens.service
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local Util = require("../../presentation/util")
@@ -45,18 +46,20 @@ function M.run_now(job_id: string): ()
     State.jobs_inflight[job_id] = nil
 end
 
--- Cancela um job_run em execução (ver docs/arquivo/plano-cancelamento-de-jobs.md):
--- mata o processo `docker compose up` de verdade no daemon, não só a UI.
--- `job_run_id` vem de `j.last_run_id` — enquanto `j.running` só reflete o
--- estado otimista (ver `job_run_now`, antes do primeiro refresh confirmar o
--- job_run novo), pode ainda apontar pro run ANTERIOR; o daemon devolve
--- NotFound nesse caso (inofensivo, só o toast de erro).
+-- Cancela um job_run em execução (ver
+-- docs/arquivo/plano-cancelamento-de-jobs.md): mata o processo `docker compose
+-- up` de verdade no daemon, não só a UI. `job_run_id` vem de `j.last_run_id` —
+-- enquanto `j.running` só reflete o estado otimista (ver `job_run_now`, antes
+-- do primeiro refresh confirmar o job_run novo), pode ainda apontar pro run
+-- ANTERIOR; o daemon devolve NotFound nesse caso (inofensivo, só o toast de
+-- erro).
 function M.run_cancel(job_run_id: string): ()
     if
         not confirm {
             title = i18n.tr("Cancelar a execução?"),
             message = i18n.tr(
-                "A execução em andamento será interrompida. O que ela já fez não é desfeito."
+                "A execução em andamento será interrompida. O que ela já fez "
+                    .. "não é desfeito."
             ),
             confirm_label = i18n.tr("Cancelar execução"),
             destructive = true,
@@ -124,7 +127,8 @@ end
 -- conexão atual + os catálogos de projetos/serviços JÁ BUSCADOS pelo snapshot
 -- (a janela filha não pode buscar no init — só ações despachadas rodam o
 -- fetch). Ao concluir, ela emite broadcast("job_created"), recebido por
--- on_broadcast em handlers/projects/projects.luau. Ver views/new_job_window.screen.gv.
+-- on_broadcast em handlers/projects/projects.luau. Ver
+-- views/new_job_window.screen.gv.
 local function open_new_job(preset: { [string]: any }): ()
     local snap = State.snap
     local projects = {}
@@ -169,7 +173,7 @@ end
 function M.open_new_job_for_service(): ()
     local api = State.api
     local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local project_id = Service.service_project_id or ""
     if not api or service_id == "" then
         return
     end
@@ -177,28 +181,38 @@ function M.open_new_job_for_service(): ()
     local seen: { [string]: boolean } = {}
     for _, scope in
         {
-            { service = service_id :: string?, suffix = i18n.tr(" (serviço)") },
+            {
+                service = service_id :: string?,
+                suffix = i18n.tr(" (serviço)"),
+            },
             { service = nil, suffix = i18n.tr(" (projeto)") },
         }
     do
         local ok, response = api:rpc {
-            SecretList = { project_id = project_id, service_id = scope.service },
+            SecretList = {
+                project_id = project_id,
+                service_id = scope.service,
+            },
         }
         if ok and type(response) == "table" and response.SecretNames then
             for _, name in ipairs(response.SecretNames) do
                 if not seen[name] then
                     seen[name] = true
-                    table.insert(options, { name = name, label = name .. scope.suffix })
+                    table.insert(
+                        options,
+                        { name = name, label = name .. scope.suffix }
+                    )
                 end
             end
         end
     end
+    local preset = "store.new_job_window.new_job_preset_"
     open_new_job {
-        ["store.new_job_window.new_job_preset_project_id"] = project_id,
-        ["store.new_job_window.new_job_preset_project_name"] = Screens.service.service_project or "",
-        ["store.new_job_window.new_job_preset_service_id"] = service_id,
-        ["store.new_job_window.new_job_preset_service_name"] = Screens.service.edit_service_name or "",
-        ["store.new_job_window.new_job_preset_secret_options"] = json.encode(json.array(options)),
+        [preset .. "project_id"] = project_id,
+        [preset .. "project_name"] = Service.service_project or "",
+        [preset .. "service_id"] = service_id,
+        [preset .. "service_name"] = Service.edit_service_name or "",
+        [preset .. "secret_options"] = json.encode(json.array(options)),
     }
 end
 
@@ -210,7 +224,9 @@ function M.open_logs_window(job_run_id: string): ()
         return
     end
     local api = State.api
-    local seed = if api then JobsApi.run_logs(api, job_run_id) else json.array({})
+    local seed = if api
+        then JobsApi.run_logs(api, job_run_id)
+        else json.array({})
     open_window {
         component = "log",
         size = "900 560",
@@ -219,10 +235,13 @@ function M.open_logs_window(job_run_id: string): ()
         resizable = true,
         data = {
             ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token
+                or "",
             ["store.log_window.log_window_title"] = i18n.tr("Job · ")
                 .. string.sub(job_run_id, 1, 12),
-            ["store.log_window.log_window_stream_url"] = "/api/jobs/runs/" .. job_run_id .. "/logs",
+            ["store.log_window.log_window_stream_url"] = "/api/jobs/runs/"
+                .. job_run_id
+                .. "/logs",
             ["store.log_window.log_window_seed"] = seed,
         },
     }
@@ -272,7 +291,10 @@ function M.delete(job_id: string): ()
     local job_delete_ok, job_delete_response = JobsApi.delete(api, job_id)
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
-        if Screens.navigation.view == "job" and Screens.selection_job.selected_job == job_id then
+        if
+            Screens.navigation.view == "job"
+            and Screens.selection_job.selected_job == job_id
+        then
             JobScreen.back()
         end
     else
@@ -306,7 +328,8 @@ function M.rebuild(job_id: string): ()
     if not confirmed then
         return
     end
-    local job_rebuild_ok, job_rebuild_response = JobsApi.warm(api, job_id, true)
+    local job_rebuild_ok, job_rebuild_response =
+        JobsApi.warm(api, job_id, true)
     if not job_rebuild_ok then
         toast { message = tostring(job_rebuild_response), kind = "error" }
         return
@@ -319,8 +342,9 @@ function M.rebuild(job_id: string): ()
 end
 
 -- Aquece o job (baixa as imagens que faltam e popula o cache de build) sem
--- executá-lo. Já quente: o daemon não dispara nada e só avisa. o fim do aquecimento chega depois, em
--- `Event::JobWarmChanged` (handlers/shell/stream.luau).
+-- executá-lo. Já quente: o daemon não dispara nada e só avisa. o fim do
+-- aquecimento chega depois, em `Event::JobWarmChanged`
+-- (handlers/shell/stream.luau).
 function M.warm(job_id: string): ()
     local api = State.api
     if not api then

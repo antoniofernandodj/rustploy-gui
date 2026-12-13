@@ -3,7 +3,10 @@ local Legacy = require("infra/net/legacy")
 
 --- comando e resposta antigos
 function test_nomes_antigos__comando_e_resposta()
-    assert_eq(Legacy.old_command("RuntimeCleanupRunNow"), "DockerCleanupRunNow")
+    assert_eq(
+        Legacy.old_command("RuntimeCleanupRunNow"),
+        "DockerCleanupRunNow"
+    )
     assert_eq(Legacy.old_command("DaemonStatus"), nil)
     local old = Legacy.old_command { RuntimeCleanupConfigSet = { config = 1 } }
     assert_eq(old.DockerCleanupConfigSet.config, 1)

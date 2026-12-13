@@ -5,13 +5,37 @@ component {
   viewmodel(src = "new_service.vm.luau")
 
   resources {
-    link(rel = import, href = "../components/template_search/template_search.component.gv", as = TemplateSearch)
-    link(rel = import, href = "import_form/import_form.component.gv", as = ImportForm)
-    link(rel = import, href = "template_form/template_form.component.gv", as = TemplateForm)
+    link(
+      rel = import,
+      href = "../components/template_search/template_search.component.gv",
+      as = TemplateSearch,
+    )
+    link(
+      rel = import,
+      href = "import_form/import_form.component.gv",
+      as = ImportForm,
+    )
+    link(
+      rel = import,
+      href = "template_form/template_form.component.gv",
+      as = TemplateForm,
+    )
     link(rel = import, href = "app_form/app_form.component.gv", as = AppForm)
-    link(rel = import, href = "database_form/database_form.component.gv", as = DatabaseForm)
-    link(rel = import, href = "../components/picker_row/picker_row.component.gv", as = PickerRow)
-    link(rel = import, href = "../components/template_row/template_row.component.gv", as = TemplateRow)
+    link(
+      rel = import,
+      href = "database_form/database_form.component.gv",
+      as = DatabaseForm,
+    )
+    link(
+      rel = import,
+      href = "../components/picker_row/picker_row.component.gv",
+      as = PickerRow,
+    )
+    link(
+      rel = import,
+      href = "../components/template_row/template_row.component.gv",
+      as = TemplateRow,
+    )
     component(name = SemTemplates) {
       text(t("new_service.no_template_found"), class = u-muted)
     }
@@ -21,7 +45,10 @@ component {
     row(class = page-head) {
       column(class = page-head__titles) {
         text(
-          t("new_service.new_service", project_name = @new_service_project_name),
+          t(
+            "new_service.new_service",
+            project_name = @new_service_project_name
+          ),
           if = !@infra_mode,
           class = page-head__title
         )
@@ -118,7 +145,7 @@ component {
       }
     }
 
-    // ── Importar serviço exportado (handlers/services/bundle_import.luau) ────────
+    // ── Importar serviço exportado (handlers/services/bundle_import.luau) ───
     if @new_service_step == "import_form" {
       ImportForm
     }

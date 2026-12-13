@@ -1,13 +1,17 @@
 // Settings → Sincronização: o estado de infra (projetos, serviços, jobs,
 // secrets cifrados) versionado num repositório git. Fases 6 e 7 de
 // docs/arquivo/plano-backup-estado-em-git.md. O STATUS vem no snapshot
-// (presentation/state_git.luau → ctx.state_git_*); a webui faz o mesmo em
+// (presentation/state_git.luau → store `state_git`); a webui faz o mesmo em
 // `webui/index.html` (aba "Sync"): mude os dois juntos.
 component {
   viewmodel(src = "gitsync.vm.luau")
 
   resources {
-    link(rel = import, href = "../gitsync_form/gitsync_form.component.gv", as = GitSyncForm)
+    link(
+      rel = import,
+      href = "../gitsync_form/gitsync_form.component.gv",
+      as = GitSyncForm,
+    )
     component(name = SemRemovidosNoGit) {
       text(t("settings_gitsync.nothing_removed"), class = u-muted)
     }
@@ -54,7 +58,7 @@ component {
         )
       }
 
-      // ── Situação ────────────────────────────────────────────────────────────
+      // ── Situação ──────────────────────────────────────────────────────────
       if @state_git_is_enabled {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.status"), class = u-label-cap)
@@ -97,7 +101,7 @@ component {
         }
       }
 
-      // ── Divergência: o servidor não decide qual lado vence ──────────────────
+      // ── Divergência: o servidor não decide qual lado vence ────────────────
       if @state_git_is_paused {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.diverged_title"), class = u-label-cap)
@@ -129,7 +133,7 @@ component {
         }
       }
 
-      // ── Commit do repositório recusado ──────────────────────────────────────
+      // ── Commit do repositório recusado ────────────────────────────────────
       if @state_git_has_rejected {
         column(class = [form-panel, form-panel--grouped]) {
           text(t("settings_gitsync.rejected_title"), class = u-label-cap)
@@ -167,11 +171,14 @@ component {
         }
       }
 
-      // ── Auditoria: a trava para ligar (e para commitar) ─────────────────────
+      // ── Auditoria: a trava para ligar (e para commitar) ───────────────────
       column(class = [form-panel, form-panel--grouped]) {
         column(class = form-panel__head) {
           text(
-            t("settings_gitsync.plaintext_title", count = state_git_audit_count),
+            t(
+              "settings_gitsync.plaintext_title",
+              count = state_git_audit_count
+            ),
             class = u-label-cap
           )
           text(

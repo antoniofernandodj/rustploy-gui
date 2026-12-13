@@ -1,7 +1,8 @@
 --!strict
 -- backups.vm.luau — Settings → Backups: o formulário do destino S3. Ao abrir a
--- aba lê o destino gravado; a chave secreta nunca volta do daemon (o campo fica
--- vazio e, vazio, mantém a que já está lá). A webui faz o mesmo em `webui/`.
+-- aba lê o destino gravado; a chave secreta nunca volta do daemon (o campo
+-- fica vazio e, vazio, mantém a que já está lá). A webui faz o mesmo em
+-- `webui/`.
 
 local BackupDestination = require("../../../scripts/domain/backup_destination")
 
@@ -118,8 +119,10 @@ return {
                 not confirm {
                     title = i18n.tr("Remover o destino de backup?"),
                     message = i18n.tr(
-                        "Os backups que já estão no S3 continuam lá. Os próximos não "
-                            .. "serão enviados até você configurar outro destino."
+                        "Os backups que já estão no S3 continuam lá. Os "
+                            .. "próximos não "
+                            .. "serão enviados até você configurar outro "
+                            .. "destino."
                     ),
                     confirm_label = i18n.tr("Remover"),
                     destructive = true,

@@ -178,8 +178,8 @@ end
 --- Dica `host:porta · cnVzdH…TjQ=` de a qual servidor um token se refere. Sem
 --- uso por ora: era o rótulo dos itens do `<ComboEdit>`, mas o combo mostra o
 --- rótulo no próprio campo (ver `publish_saved_servers` em
---- handlers/shell/connection.luau). Volta quando o glacier separar o texto do campo
---- do texto da lista.
+--- handlers/shell/connection.luau). Volta quando o glacier separar o texto do
+--- campo do texto da lista.
 function M.hint(url: string, key: string): string
     return M.address_of(url)
         .. " · "

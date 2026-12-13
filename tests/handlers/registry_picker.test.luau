@@ -41,8 +41,10 @@ end
 --- a imagem existente perde o host e volta pelo loopback
 function test_registry_picker__carrega_a_imagem_atual()
     local tela = nova({})
-    tela:eval(
-        [[require("handlers/services/services").registry_picker_load("outro:5100/org/app:1.2")]]
-    )
+    tela:eval([[
+        require("handlers/services/services").registry_picker_load(
+            "outro:5100/org/app:1.2"
+        )
+    ]])
     assert_eq(tela:get("registry_picker_image"), "127.0.0.1:5100/org/app:1.2")
 end

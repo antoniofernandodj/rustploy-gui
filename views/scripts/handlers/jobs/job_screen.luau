@@ -1,8 +1,8 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/jobs/job_screen.luau — a tela de um job (shell/job.component.gv): nome e
--- descrição editados no lugar, abas Geral, Variáveis, Execuções e Avançado.
--- Ver docs/plano-jobs-como-servicos.md (F3 e F4).
+-- handlers/jobs/job_screen.luau — a tela de um job (shell/job.component.gv):
+-- nome e descrição editados no lugar, abas Geral, Variáveis, Execuções e
+-- Avançado. Ver docs/plano-jobs-como-servicos.md (F3 e F4).
 
 local Screens = require("../../infra/screen_stores")
 local M = {}
@@ -31,11 +31,13 @@ function M.load_runs(job_id: string): ()
     if not api then
         return
     end
-    local ok, response = api:rpc { JobRunHistory = { job_id = job_id, limit = 30 } }
+    local ok, response =
+        api:rpc { JobRunHistory = { job_id = job_id, limit = 30 } }
     if Screens.selection_job.selected_job ~= job_id then
         return
     end
-    Screens.job.job_runs = (ok and response.JobRuns) and format.job_runs(response.JobRuns)
+    Screens.job.job_runs = (ok and response.JobRuns)
+            and format.job_runs(response.JobRuns)
         or json.array({})
 end
 
@@ -58,7 +60,9 @@ local function show(job_id: string, tab_name: string): ()
     if from == "project_services" then
         Screens.shell.job_section = "projects"
     elseif from == "service" then
-        Screens.shell.job_section = Screens.service_shared.service_is_infra and "infra" or "projects"
+        Screens.shell.job_section = Screens.service_shared.service_is_infra
+                and "infra"
+            or "projects"
     elseif from ~= "job" then
         Screens.shell.job_section = "schedules"
     end
@@ -83,7 +87,9 @@ local function show(job_id: string, tab_name: string): ()
     Stream.refresh_jobs_summary_local()
     Screens.navigation.view = "job"
     -- Formulário novo a cada abertura (reset_on do job_form).
-    Screens.job.job_form_session = (tonumber(Screens.job.job_form_session) or 0) + 1
+    Screens.job.job_form_session = (
+        tonumber(Screens.job.job_form_session) or 0
+    ) + 1
     Core.load()
     if tab_name == "runs" then
         M.load_runs(job_id)
@@ -120,11 +126,15 @@ local function write_name(): ()
     if not api or not job or name == "" or name == job.name then
         return
     end
-    local ok, response = api:rpc_checked { JobRename = { job_id = job_id, name = name } }
+    local ok, response =
+        api:rpc_checked { JobRename = { job_id = job_id, name = name } }
     if ok then
         job.name = name
         Screens.job.job_name = name
-        toast { message = tostring(i18n.tr("Nome do job salvo")), kind = "success" }
+        toast {
+            message = tostring(i18n.tr("Nome do job salvo")),
+            kind = "success",
+        }
         Stream.refresh_now()
         return
     end
@@ -152,7 +162,10 @@ local function write_description(): ()
     if ok then
         job.description = text
         Screens.job.job_description = text
-        toast { message = tostring(i18n.tr("Descrição salva")), kind = "success" }
+        toast {
+            message = tostring(i18n.tr("Descrição salva")),
+            kind = "success",
+        }
         Stream.refresh_now()
     else
         toast { message = tostring(response), kind = "error" }

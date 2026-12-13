@@ -1,7 +1,8 @@
 --!nonstrict
 -- A aba "Bancos compartilhados" do projeto pelo ViewModel
--- (views/shell/project_databases/project_databases.vm.luau): usar um banco compartilhado, editar
--- e remover. O `State.api` é um falso que registra o que recebe.
+-- (views/shell/project_databases/project_databases.vm.luau): usar um banco
+-- compartilhado, editar e remover. O `State.api` é um falso que registra o que
+-- recebe.
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_bancos()
@@ -15,11 +16,20 @@ local function tela_bancos()
             project_tab = "databases",
             selected_project_id = "prj_1",
             project_databases = json.encode({
-                { id = "mdb_1", name = "rdo", server = "pg", env_var = "DATABASE_URL",
-                  url = "postgres://x", limit = "5", timeout = "" },
+                {
+                    id = "mdb_1",
+                    name = "rdo",
+                    server = "pg",
+                    env_var = "DATABASE_URL",
+                    url = "postgres://x",
+                    limit = "5",
+                    timeout = "",
+                },
             }),
             project_databases_count = 1,
-            project_shared_servers = json.encode({ { id = "svc_pg", name = "pg" } }),
+            project_shared_servers = json.encode({
+                { id = "svc_pg", name = "pg" },
+            }),
             project_shared_servers_count = 1,
         }
     do
@@ -44,8 +54,9 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
-    return json.decode(tela:get("enviados_json"))
+    return json.decode(tela:eval([[
+        return json.encode(require("infra/state").enviados)
+    ]]))
 end
 
 function test_usar_sem_servidor_ou_nome_avisa_e_nao_envia()

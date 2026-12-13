@@ -2,7 +2,11 @@
 // partir do app principal (handlers/projects/projects.luau).
 screen(:title = t("services_reorder_window.reorder_services_rustploy")) {
   resources {
-    link(rel = import, href = reorder_body/reorder_body.component.gv, as = ReorderBody)
+    link(
+      rel = import,
+      href = reorder_body/reorder_body.component.gv,
+      as = ReorderBody,
+    )
   }
 
   column(class = dialog__screen) {

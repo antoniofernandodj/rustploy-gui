@@ -1,6 +1,6 @@
 --!strict
--- job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a lógica e o estado
--- do job aberto moram em handlers/jobs/job_env_core.luau.
+-- job_env_panel.vm.luau — os botões do painel de envs e secrets de um job; a
+-- lógica e o estado do job aberto moram em handlers/jobs/job_env_core.luau.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local function core(): any
@@ -8,7 +8,11 @@ local function core(): any
 end
 
 return {
-    store = { Screens.job_env_panel, Screens.job_env_panel_shared, Screens.selection_job },
+    store = {
+        Screens.job_env_panel,
+        Screens.job_env_panel_shared,
+        Screens.selection_job,
+    },
     state = {},
     commands = {
         toggle_text = function(_vm)

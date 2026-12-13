@@ -1,7 +1,7 @@
 --!strict
--- infra/net/legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*` /
--- `docker_*`. Aqui a conversa é traduzida, para o resto do app só conhecer os
--- nomes atuais. Pode sair quando não houver mais servidor antigo.
+-- infra/net/legacy.luau — um daemon de antes do nome "Runtime" fala `Docker*`
+-- / `docker_*`. Aqui a conversa é traduzida, para o resto do app só conhecer
+-- os nomes atuais. Pode sair quando não houver mais servidor antigo.
 
 local M = {}
 
@@ -47,7 +47,8 @@ function M.frame(frame: any): any
     end
     local event = frame.event
     if type(event) == "table" and event.DockerCleanupCompleted then
-        frame.event = { RuntimeCleanupCompleted = event.DockerCleanupCompleted }
+        frame.event =
+            { RuntimeCleanupCompleted = event.DockerCleanupCompleted }
     end
     return frame
 end

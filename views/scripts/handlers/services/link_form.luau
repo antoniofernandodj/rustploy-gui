@@ -56,7 +56,8 @@ function M.pick(form: any, target_id: string?): ()
     form.target_kind = format.link_target_kind(target_id, State.last_pairs)
 end
 
--- "Editar": carrega o vínculo no formulário; salvar substitui o vínculo inteiro.
+-- "Editar": carrega o vínculo no formulário; salvar substitui o vínculo
+-- inteiro.
 function M.edit(form: any, target_id: string): ()
     local link = nil
     for _, existing in ipairs(current_spec and current_spec.links or {}) do

@@ -183,7 +183,10 @@
   gradient: var(--danger-a) var(--danger-b);
 }
 .btn--ghost    { background: var(--border); padding: 8 14; }
-.btn--blue     { background: var(--blue); gradient: var(--blue-a) var(--blue-b); }
+.btn--blue {
+  background: var(--blue);
+  gradient: var(--blue-a) var(--blue-b);
+}
 .btn--wide     { padding: 8 18; }
 .btn--sm       { padding: 6 11; border_radius: 4; size: 12 }
 .btn--xs       { padding: 4 10; border_radius: 4; size: 12 }
@@ -319,8 +322,8 @@
 /* Coluna IMAGEM da sub-aba Containers (Docker): mais larga que a de projeto
    porque uma referência de imagem (registry/repo:tag ou sha256:<digest>) é
    tipicamente mais longa que "projeto/serviço" — e, sem espaços, não quebra
-   linha (ver format.runtime_containers, que trunca com Util.ellipsis para nunca
-   estourar). */
+   linha (ver format.runtime_containers, que trunca com Util.ellipsis para
+   nunca estourar). */
 .table__col-img    { width: 340; }
 
 .stepper {
@@ -392,7 +395,8 @@
    padding: 24;
    spacing: 10;
 }
-/* Campo de recurso do vínculo (bucket ou database): o mesmo espaçamento do painel. */
+/* Campo de recurso do vínculo (bucket ou database): o mesmo espaçamento do
+   painel. */
 .link-resource { width: fill; height: shrink; spacing: 10; }
 .link-name { width: fill; height: shrink; spacing: 10; align_y: center; }
 .link-name__suffix { width: 80; }
@@ -827,7 +831,11 @@
 /* Rotas próprias (tela Ingress) */
 .custom-routes           { width: fill; spacing: 8; }
 .route-editor__scroll    { width: fill; height: fill; }
-.custom-routes__target   { size: 12; font: JetBrains Mono; color: var(--muted); }
+.custom-routes__target {
+  size: 12;
+  font: JetBrains Mono;
+  color: var(--muted);
+}
 .route-editor {
   width: fill;
   spacing: 10;

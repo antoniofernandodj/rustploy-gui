@@ -1,13 +1,17 @@
 // Settings → Chave de recuperação (plano em
-// docs/arquivo/plano-chave-de-recuperacao.md). Handlers em handlers/settings/recovery_key.luau;
-// a webui faz o mesmo em `webui/index.html` (aba "Chave de recuperação"): mude
-// os dois juntos. A privada só existe aqui logo depois de gerar; o servidor
-// guarda só a pública.
+// docs/arquivo/plano-chave-de-recuperacao.md). Handlers em
+// handlers/settings/recovery_key.luau; a webui faz o mesmo em
+// `webui/index.html` (aba "Chave de recuperação"): mude os dois juntos. A
+// privada só existe aqui logo depois de gerar; o servidor guarda só a pública.
 component {
   viewmodel(src = "recoverykey.vm.luau")
 
   resources {
-    link(rel = import, href = "../recovery_file_form/recovery_file_form.component.gv", as = RecoveryFileForm)
+    link(
+      rel = import,
+      href = "../recovery_file_form/recovery_file_form.component.gv",
+      as = RecoveryFileForm,
+    )
   }
 
   scrollable(direction = vertical, class = u-fill-all) {

@@ -1,6 +1,6 @@
 --!nonstrict
--- Settings → Web Server → Salvar (`handlers/settings/settings.save`). O formulário chamava um
--- handler que não existia: o botão não fazia nada.
+-- Settings → Web Server → Salvar (`handlers/settings/settings.save`). O
+-- formulário chamava um handler que não existia: o botão não fazia nada.
 
 local component = require("stores_de_tela").wrap(component)
 local function nova()
@@ -9,20 +9,25 @@ local function nova()
     tela:eval([[
         local State = require("infra/state")
         State.enviados = 0
-        State.saved_daemon_settings = { email = "a@b.com", registry_domain = "" }
+        State.saved_daemon_settings =
+            { email = "a@b.com", registry_domain = "" }
         State.api = {
             rpc_checked = function(_self, comando)
                 State.enviados += 1
-                ctx.email_enviado = comando.SetDaemonSettings.acme_email or "(nil)"
+                State.email_enviado = comando.SetDaemonSettings.acme_email
+                    or "(nil)"
                 return true, {}
             end,
-            rpc = function() return false, "sem snapshot no teste" end,
+            rpc = function()
+                return false, "sem snapshot no teste"
+            end,
         }
     ]])
     return tela
 end
 
--- O botão Salvar do formulário do servidor web: digita o e-mail e dispara o comando do ViewModel.
+-- O botão Salvar do formulário do servidor web: digita o e-mail e dispara o
+-- comando do ViewModel.
 local function salvar(tela, email)
     tela:set("screen", "shell")
     tela:set("view", "settings")
@@ -34,15 +39,19 @@ local function salvar(tela, email)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados = tostring(require("infra/state").enviados) ]])
-    return tela:get("enviados")
+    return tela:eval([[
+        return tostring(require("infra/state").enviados)
+    ]])
 end
 
 function test_settings_save__envia_o_que_foi_digitado()
     local tela = nova()
     salvar(tela, "  novo@b.com ")
     assert_eq(enviados(tela), "1")
-    assert_eq(tela:get("email_enviado"), "novo@b.com")
+    assert_eq(
+        tela:eval([[ return require("infra/state").email_enviado ]]),
+        "novo@b.com"
+    )
 end
 
 function test_settings_save__apagar_pede_confirmacao()

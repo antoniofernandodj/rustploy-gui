@@ -98,7 +98,6 @@ function H.service_backup_delete(key: string): ()
     end
 end
 
-
 function H.data_pick_file(): ()
     local path = open_file {
         title = i18n.tr("Escolher pacote de dados"),

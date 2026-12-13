@@ -1,7 +1,6 @@
 --!strict
 local H = {}
 
-
 local Mod = require("../../scripts/handlers/jobs/job_screen")
 
 function H.description_change(value: string): ()

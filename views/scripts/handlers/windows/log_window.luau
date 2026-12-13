@@ -1,12 +1,12 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/windows/log_window.luau — a JANELA de logs (runtime, build ou job) de um
--- serviço/deployment, um motor Glacier próprio e ISOLADO do app principal (aberto via
--- open_window por execution_logs, jobs e deployments.vm). O script da tela
--- (scripts/log_window.luau) chama `start` no init; o ViewModel do corpo
--- (log_window/log_body) chama `load_older` e `copy_all`.
--- Genérico: a mesma janela serve os tipos, parametrizada pelo store `log_window`
--- (quem abre semeia `store.log_window.<campo>` no `data`):
+-- handlers/windows/log_window.luau — a JANELA de logs (runtime, build ou job)
+-- de um serviço/deployment, um motor Glacier próprio e ISOLADO do app
+-- principal (aberto via open_window por execution_logs, jobs e
+-- deployments.vm). O script da tela (scripts/log_window.luau) chama `start` no
+-- init; o ViewModel do corpo (log_window/log_body) chama `load_older` e
+-- `copy_all`. Genérico: a mesma janela serve os tipos, parametrizada pelo
+-- store `log_window` (quem abre semeia `store.log_window.<campo>` no `data`):
 --   api_url / api_token   — conexão com o daemon
 --   log_window_title      — título (ex.: "Logs · api" / "Build logs ·
 --                           dep_01KX…")
@@ -79,10 +79,7 @@ local function push_batch(events: { any }): ()
         end
         set_full()
     else
-        append_textarea(
-            TEXT_KEY,
-            format.join_log_lines(events) .. "\n"
-        )
+        append_textarea(TEXT_KEY, format.join_log_lines(events) .. "\n")
         Log.log_window_count = #log_rows
     end
 end
@@ -109,7 +106,8 @@ function M.load_older(): ()
     if before == "" or service_id == "" then
         return
     end
-    local client = Api.new(Screens.api.api_url or "", Screens.credential.api_token)
+    local client =
+        Api.new(Screens.api.api_url or "", Screens.credential.api_token)
     -- Só os containers desta execução (a janela "Logs de execução" não mistura
     -- as anteriores).
     local ids_ok, container_ids =
@@ -175,7 +173,8 @@ function M.copy_all(): ()
     }
 end
 
--- O init da janela (os padrões do título, do "passado" e do "mais" vêm do store).
+-- O init da janela (os padrões do título, do "passado" e do "mais" vêm do
+-- store).
 function M.start(): ()
     -- Histórico inicial semeado pelo pai (SET completo — append_textarea de
     -- init seria descartado). Daí em diante, só appends vivos no on_message
@@ -193,7 +192,8 @@ function M.start(): ()
     if with_date() or (Log.log_window_stream_url or "") == "" then
         return
     end
-    local sse_url = (Screens.api.api_url or "") .. (Log.log_window_stream_url or "")
+    local sse_url = (Screens.api.api_url or "")
+        .. (Log.log_window_stream_url or "")
     sse(sse_url, {
         headers = Api.auth_headers(Screens.credential.api_token),
         on_message = function(data: string): ()

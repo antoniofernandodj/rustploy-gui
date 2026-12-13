@@ -38,7 +38,8 @@ function H.deployment_logs(deployment_id: string): ()
         resizable = true,
         data = {
             ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token
+                or "",
             ["store.log_window.log_window_title"] = i18n.tr("Build logs · ")
                 .. string.sub(deployment_id, 1, 12),
             ["store.log_window.log_window_stream_url"] = "/api/deployments/"
@@ -114,7 +115,8 @@ function H.regenerate_webhook(): ()
         and regenerate_webhook_token_response.WebhookUrl
     then
         Mod.set_webhook_url(regenerate_webhook_token_response.WebhookUrl)
-        Screens.advanced_shared_2.service_action_message = i18n.tr("token do webhook regenerado")
+        Screens.advanced_shared_2.service_action_message =
+            i18n.tr("token do webhook regenerado")
         toast {
             message = tostring(i18n.tr("Token do webhook regenerado")),
             kind = "success",
@@ -124,7 +126,8 @@ function H.regenerate_webhook(): ()
                     == "string"
                 and regenerate_webhook_token_response
             or i18n.tr("falha ao regenerar o token")
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ") .. error_message
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
+            .. error_message
         toast { message = tostring(error_message), kind = "error" }
     end
 end

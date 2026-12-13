@@ -1,7 +1,11 @@
 // Aba Jobs do projeto.
 component {
   resources {
-    link(rel = import, href = "../../components/job_card/job_card.component.gv", as = JobCard)
+    link(
+      rel = import,
+      href = "../../components/job_card/job_card.component.gv",
+      as = JobCard,
+    )
 
     component(name = SemJobsNoProjeto) {
       text(t("common.no_jobs_registered_yet"), class = u-muted)

@@ -9,11 +9,13 @@
 -- CHANGELOG do glacier-ui e docs/luau-modularizacao-pacotes.md):
 --   - Irmão no MESMO diretório/pacote → nome nu: `require("stream")` de
 --     dentro de `handlers/` acha `handlers/shell/stream.luau`.
---   - Pacote PAI (este arquivo, `helpers.luau`, `format.luau`, `infra/net/api.luau`,
---     todos na raiz de `views/scripts/`) a partir de dentro de `handlers/`
---     ou `format/` → prefixo explícito `../`: `require("../state")`.
+--   - Pacote PAI (este arquivo, `helpers.luau`, `format.luau`,
+--     `infra/net/api.luau`, todos na raiz de `views/scripts/`) a partir de
+--     dentro de `handlers/` ou `format/` → prefixo explícito `../`:
+--     `require("../state")`.
 --   - Do script de ENTRADA (`app.luau`, que fica na raiz) → caminho completo
---     nu: `require("../handlers/shell/connection")`, `require("../presentation/time")`.
+--     nu: `require("../handlers/shell/connection")`,
+--     `require("../presentation/time")`.
 -- Ver `docs/luau-modularizacao-pacotes.md` (raiz do repo rustploy) para a
 -- investigação completa que motivou essa convenção.
 
@@ -33,7 +35,7 @@ export type DeployTrack = {
 }
 
 -- O que a sessão lembra entre um passo e outro e nenhuma tela lê (por isso não
--- é `ctx`). `disconnect` recria o registro, como faz com o `ctx`.
+-- é store). `disconnect` recria o registro, como zera os stores.
 export type Session = {
     connected: boolean,
     server_access_key: string,
@@ -107,7 +109,8 @@ local function new_session(): Session
 end
 
 export type State = {
-    -- E-mail ACME e domínio do registry como o daemon os tem (nil = não lidos).
+    -- E-mail ACME e domínio do registry como o daemon os tem (nil = não
+    -- lidos).
     saved_daemon_settings: { email: string, registry_domain: string }?,
     api: Api.Client?, -- cliente Api conectado
     state_conn: any, -- handle do stream SSE
@@ -119,8 +122,8 @@ export type State = {
     -- Logs (runtime/build) NÃO vivem mais aqui: cada tipo roda numa janela
     -- isolada (log_window.luau) com seu próprio ring e SSE dedicada, para não
     -- pesar na reavaliação da árvore da janela principal. Ver
-    -- handlers/services/services (open_logs_window / deployment_logs) e o daemon
-    -- (endpoints /api/.../logs).
+    -- handlers/services/services (open_logs_window / deployment_logs) e o
+    -- daemon (endpoints /api/.../logs).
     deploy_track: DeployTrack,
     -- catálogo completo de templates (filtrar busca)
     new_service_templates_all: { any },
@@ -128,13 +131,13 @@ export type State = {
     running_revealed: { [string]: boolean },
     -- "escopo:nome" → valor de um secret que o usuário pediu para ver
     -- (SecretReveal). Só em memória, some ao trocar de projeto/serviço e ao
-    -- desconectar; nunca vai para o ctx persistido.
+    -- desconectar; nunca vai para store.
     revealed_secrets: { [string]: string },
-    -- Linha de variável editável no lugar (handlers/projects/env_rows.luau): o rascunho
-    -- de cada linha ("escopo|projeto|serviço|chave" → {key, value, use_secret,
-    -- secret}), as linhas cruas de cada escopo ("project" | "service" → JSON
-    -- de format.env_json_with_comments) e os secrets que o select de cada
-    -- escopo oferece.
+    -- Linha de variável editável no lugar (handlers/projects/env_rows.luau): o
+    -- rascunho de cada linha ("escopo|projeto|serviço|chave" → {key, value,
+    -- use_secret, secret}), as linhas cruas de cada escopo ("project" |
+    -- "service" → JSON de format.env_json_with_comments) e os secrets que o
+    -- select de cada escopo oferece.
     env_rows_raw: { [string]: string },
     env_secret_options: { [string]: { any } },
     -- service_id → ServiceWarmStatus (snapshot)
@@ -166,8 +169,8 @@ export type State = {
     update_checked_at: string,
     -- Aviso deixado por "Atualizar daemon"/"Reverter" para a tela de login: o
     -- daemon reinicia, o stream cai e a janela volta ao login antes de dar
-    -- tempo de ler a mensagem da aba (ver handlers/shell/stream.luau::on_close).
-    -- Vazio = nada.
+    -- tempo de ler a mensagem da aba (ver
+    -- handlers/shell/stream.luau::on_close). Vazio = nada.
     restart_notice: string,
     session: Session,
     new_session: () -> Session,

@@ -1,6 +1,6 @@
 --!strict
--- presentation/runtime_cleanup.luau — resumo textual da limpeza automática de Docker
--- (Settings → Manutenção). Usado tanto ao carregar a tela
+-- presentation/runtime_cleanup.luau — resumo textual da limpeza automática de
+-- Docker (Settings → Manutenção). Usado tanto ao carregar a tela
 -- (`RuntimeCleanupConfig`) quanto ao vivo, quando
 -- `Event::RuntimeCleanupCompleted` chega (stream.luau).
 
@@ -66,8 +66,8 @@ end
 -- Linhas da lista da Manutenção: um cabeçalho por projeto (`kind = "project"`)
 -- e, embaixo, cada serviço e job dele (`kind = "item"`), na ordem do daemon.
 -- `pending`: id → escolha ainda não salva, que vence a do daemon. Devolve a
--- tabela (o handler liga cada checkbox ao caminho do próprio `checked` antes de
--- codificar).
+-- tabela (o handler liga cada checkbox ao caminho do próprio `checked` antes
+-- de codificar).
 function M.warm_target_rows(
     targets: { any }?,
     pending: { [string]: boolean }?
@@ -125,11 +125,13 @@ function M.service_warm_choice(
     local locked_reason = ""
     if not cleanup_enabled then
         locked_reason = i18n.tr(
-            "A limpeza automática do Docker está desligada (Settings → Manutenção): não há o que aquecer depois dela."
+            "A limpeza automática do Docker está desligada (Settings → "
+                .. "Manutenção): não há o que aquecer depois dela."
         )
     elseif not warm_after then
         locked_reason = i18n.tr(
-            "O aquecimento depois da limpeza está desligado em Settings → Manutenção."
+            "O aquecimento depois da limpeza está desligado em Settings → "
+                .. "Manutenção."
         )
     end
     return {

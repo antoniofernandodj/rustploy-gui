@@ -1,7 +1,6 @@
 --!strict
 -- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
-
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -12,7 +11,11 @@ function H.settings_tab_pick(id: string): ()
 end
 
 return {
-    store = { Screens.settings, Screens.gitsync_form_shared, Screens.settings_shared },
+    store = {
+        Screens.settings,
+        Screens.gitsync_form_shared,
+        Screens.settings_shared,
+    },
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
     state = { tabs = json.array({}) },
     init = function(vm)

@@ -55,14 +55,11 @@ end
 
 --- toggle do serviço: travado e desmarcado quando a limpeza está desligada
 function test_toggle_travado_sem_limpeza()
-    local choice = RuntimeCleanup.service_warm_choice(
-        {
-            cleanup_enabled = false,
-            warm_after_cleanup = true,
-            targets = TARGETS,
-        },
-        "svc_api"
-    )
+    local choice = RuntimeCleanup.service_warm_choice({
+        cleanup_enabled = false,
+        warm_after_cleanup = true,
+        targets = TARGETS,
+    }, "svc_api")
     assert_eq(choice.present, true)
     assert_eq(choice.locked, true)
     assert_eq(choice.checked, false)
@@ -73,14 +70,11 @@ end
 
 --- toggle do serviço: travado quando o aquecimento geral está desligado
 function test_toggle_travado_sem_aquecimento()
-    local choice = RuntimeCleanup.service_warm_choice(
-        {
-            cleanup_enabled = true,
-            warm_after_cleanup = false,
-            targets = TARGETS,
-        },
-        "svc_api"
-    )
+    local choice = RuntimeCleanup.service_warm_choice({
+        cleanup_enabled = true,
+        warm_after_cleanup = false,
+        targets = TARGETS,
+    }, "svc_api")
     assert_eq(choice.locked, true)
     assert_true(
         string.find(

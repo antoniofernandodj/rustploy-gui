@@ -1,8 +1,8 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/settings/language.luau — idioma da interface: restaura o escolhido da última
--- vez, troca ao vivo e lembra. O catálogo está em locales/ (en.json e
--- pt-BR.json); a locale ativa é a chave `__locale` do contexto, e
+-- handlers/settings/language.luau — idioma da interface: restaura o escolhido
+-- da última vez, troca ao vivo e lembra. O catálogo está em locales/ (en.json
+-- e pt-BR.json); a locale ativa é a chave `__locale` do contexto, e
 -- `i18n.set_locale` a espalha para todas as janelas abertas. Inglês é o
 -- padrão.
 
@@ -20,7 +20,8 @@ local function language_apply(locale: string): ()
     -- A linha de status da tela de login é um texto gravado em estado (não se
     -- reavalia sozinha): se ela ainda mostra o "pronto para conectar" da
     -- subida, reescreve no idioma novo.
-    local status_was_ready = Screens.login.status_line == i18n.tr("pronto para conectar")
+    local status_was_ready = Screens.login.status_line
+        == i18n.tr("pronto para conectar")
     local active_locale = i18n.set_locale(locale) or LANGUAGE_ENGLISH
     if status_was_ready then
         Screens.login.status_line = i18n.tr("pronto para conectar")

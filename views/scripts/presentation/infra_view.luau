@@ -1,8 +1,10 @@
 --!strict
 --!nolint FunctionUnused
--- presentation/infra_view.luau — o que a tela Infra lê no ctx, derivado do Model (domain/infra_store): cartões por
--- categoria, linhas de acesso do item aberto, opções de projeto e candidatos. `load` busca o InfraList e republica; o
--- snapshot chama `publish` a cada atualização e a tela de serviço chama `load` ao abrir um item.
+-- presentation/infra_view.luau — o que a tela Infra lê dos stores, derivado do
+-- Model (domain/infra_store): cartões por categoria, linhas de acesso do item
+-- aberto, opções de projeto e candidatos. `load` busca o InfraList e
+-- republica; o snapshot chama `publish` a cada atualização e a tela de serviço
+-- chama `load` ao abrir um item.
 
 local Screens = require("../infra/screen_stores")
 local State = require("../infra/state")
@@ -44,7 +46,9 @@ end
 
 -- Aba "Acessos" do item aberto na tela de serviço.
 local function publish_access(): ()
-    local item = store.item_by_id(tostring(Screens.selection_service.selected_service or ""))
+    local item = store.item_by_id(
+        tostring(Screens.selection_service.selected_service or "")
+    )
     Screens.service_shared.service_is_infra = item ~= nil
     if not item then
         Screens.access.infra_access_rows = json.array {}
@@ -92,7 +96,8 @@ local function publish_access(): ()
         end
     end
     Screens.access.infra_access_rows = json.array(rows)
-    Screens.infra_grant.infra_access_needs_name = item.resource_kind ~= "Instance"
+    Screens.infra_grant.infra_access_needs_name = item.resource_kind
+        ~= "Instance"
     Screens.access.infra_access_is_bucket = item.resource_kind == "Bucket"
 end
 
@@ -140,7 +145,6 @@ function M.publish(): ()
     Screens.infra_move_picker.infra_candidate_options = json.array(candidates)
     Screens.infra.infra_has_candidates = #candidates > 0
 end
-
 
 function M.load(): ()
     local api = State.api

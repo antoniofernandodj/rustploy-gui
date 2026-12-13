@@ -1,10 +1,12 @@
 --!strict
--- export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais variáveis do
--- PROJETO levar (o rustploy não sabe quais o app lê: o container recebe todas); o pacote
--- é gerado em components/export_actions. `export_plan` (store `service_export_window`) é o
--- JSON do ServiceExportPlan, semeado pelo app no open_window.
+-- export_body.vm.luau — a janela "Exportar serviço": o usuário marca quais
+-- variáveis do PROJETO levar (o rustploy não sabe quais o app lê: o container
+-- recebe todas); o pacote é gerado em components/export_actions. `export_plan`
+-- (store `service_export_window`) é o JSON do ServiceExportPlan, semeado pelo
+-- app no open_window.
 
 local Screens = require("../../scripts/infra/screen_stores")
+local ServiceExportWindow = Screens.service_export_window
 
 local function decoded(raw: any): any
     if type(raw) == "table" then
@@ -15,13 +17,18 @@ local function decoded(raw: any): any
 end
 
 local function project_env(vm: any): { any }
-    return decoded(Screens.service_export_window.export_plan).project_env or {}
+    return decoded(ServiceExportWindow.export_plan).project_env or {}
 end
 
 local function service_names(vm: any): { string }
     local names = {}
-    for _, env_var in ipairs(decoded(Screens.service_export_window.export_plan).service_env or {}) do
-        table.insert(names, env_var.key .. (env_var.is_secret and " 🔒" or ""))
+    for _, env_var in
+        ipairs(decoded(ServiceExportWindow.export_plan).service_env or {})
+    do
+        table.insert(
+            names,
+            env_var.key .. (env_var.is_secret and " 🔒" or "")
+        )
     end
     return names
 end
@@ -48,13 +55,13 @@ return {
     end,
     computed = {
         export_service = function(vm)
-            return decoded(Screens.service_export_window.export_plan).service_name or ""
+            return decoded(ServiceExportWindow.export_plan).service_name or ""
         end,
         export_project = function(vm)
-            return decoded(Screens.service_export_window.export_plan).project_name or ""
+            return decoded(ServiceExportWindow.export_plan).project_name or ""
         end,
         export_blocked = function(vm)
-            return decoded(Screens.service_export_window.export_plan).blocked or ""
+            return decoded(ServiceExportWindow.export_plan).blocked or ""
         end,
         export_service_vars = function(vm)
             local names = service_names(vm)

@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/migration.luau — migração para banco compartilhado (aba Migrar).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/migration.luau — migração para banco compartilhado
+-- (aba Migrar). Parte de handlers/services/services.luau (a fachada); as
+-- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
+-- os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
@@ -58,7 +59,8 @@ function M.load_migration_state(
         end
         return
     end
-    Screens.service.migration_default_database = default_source_database(spec, project_env)
+    Screens.service.migration_default_database =
+        default_source_database(spec, project_env)
     local managed_database_list_all_ok, managed_database_list_all_response =
         api:rpc("ManagedDatabaseListAll")
     local dests = {}
@@ -98,7 +100,8 @@ function M.load_migration_state(
                 Screens.migrar.migration_status = migration.status
                 State.session.migration_id = migration.id
                 Screens.migrar.migration_has = true
-                Screens.migrar.migration_can_finish = migration.status == "Completed"
+                Screens.migrar.migration_can_finish = migration.status
+                            == "Completed"
                         and true
                     or false
                 return

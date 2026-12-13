@@ -1,7 +1,7 @@
 --!strict
 local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
-local Wizard = require("../../scripts/handlers/services/wizard")
+local WizardService = require("../../scripts/handlers/services/wizard")
 
 return {
     store = Screens.template_form,
@@ -12,7 +12,7 @@ return {
     end,
     commands = {
         submit = function(vm)
-            Wizard.create({ name = vm.template_title })
+            WizardService.create({ name = vm.template_title })
         end,
     },
 }

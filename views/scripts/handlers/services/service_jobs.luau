@@ -1,6 +1,6 @@
 --!strict
--- handlers/services/service_jobs.luau — o que a aba Jobs do serviço lista além da fila.
--- Módulo à parte porque stream.luau e services.luau o usam.
+-- handlers/services/service_jobs.luau — o que a aba Jobs do serviço lista além
+-- da fila. Módulo à parte porque stream.luau e services.luau o usam.
 
 local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
@@ -15,22 +15,26 @@ function M.update(): ()
     local snap = State.snap
     local service_id = Screens.selection_service.selected_service or ""
     local queued: { [string]: boolean } = {}
-    -- O campo de store vem como a tabela do padrão até alguém gravá-lo: decode_list
-    -- aceita os dois (json.decode de uma tabela aborta o apply_snapshot inteiro).
+    -- O campo de store vem como a tabela do padrão até alguém gravá-lo:
+    -- decode_list aceita os dois (json.decode de uma tabela aborta o
+    -- apply_snapshot inteiro).
     local _, queue = Helpers.decode_list(Screens.jobs.pre_deploy_checks)
     for _, check in ipairs(queue) do
         queued[check.id] = true
     end
     local linked = {}
     for _, job in ipairs((snap and snap.jobs) or {}) do
-        if job.job.trigger_service_id == service_id and not queued[job.job.id] then
+        if
+            job.job.trigger_service_id == service_id and not queued[job.job.id]
+        then
             table.insert(linked, job)
         end
     end
     local summaries, count = format.job_summaries(linked, State.jobs_inflight)
     Screens.jobs.service_jobs_grid = format.job_grid(summaries, false)
     Screens.jobs.service_jobs_linked_count = count
-    Screens.service.service_jobs_count = count + (tonumber(Screens.jobs.pre_deploy_checks_count) or 0)
+    Screens.service.service_jobs_count = count
+        + (tonumber(Screens.jobs.pre_deploy_checks_count) or 0)
 end
 
 return M

@@ -1,7 +1,8 @@
 --!nonstrict
--- Settings → Manutenção pelo ViewModel (views/home/settings/maintenance/maintenance.vm.luau):
--- o formulário parte da config gravada, salvar manda a config no formato do
--- daemon e "Executar agora" confirma e exige algum recurso marcado.
+-- Settings → Manutenção pelo ViewModel
+-- (views/home/settings/maintenance/maintenance.vm.luau): o formulário parte da
+-- config gravada, salvar manda a config no formato do daemon e "Executar
+-- agora" confirma e exige algum recurso marcado.
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_manutencao()
@@ -13,11 +14,20 @@ local function tela_manutencao()
             view = "settings",
             settings_tab = "maintenance",
             runtime_cleanup_form = json.encode({
-                enabled = true, kind = "weekly", hours = "6", time = "04:30",
-                weekday = "2", containers = true, images = false,
-                images_all = false, images_older_than_hours = "72",
-                volumes = false, volumes_all = false, networks = false,
-                build_cache = false, build_cache_older_than_hours = "168",
+                enabled = true,
+                kind = "weekly",
+                hours = "6",
+                time = "04:30",
+                weekday = "2",
+                containers = true,
+                images = false,
+                images_all = false,
+                images_older_than_hours = "72",
+                volumes = false,
+                volumes_all = false,
+                networks = false,
+                build_cache = false,
+                build_cache_older_than_hours = "168",
                 warm_after = true,
             }),
         }
@@ -49,8 +59,9 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
-    return json.decode(tela:get("enviados_json"))
+    return json.decode(tela:eval([[
+        return json.encode(require("infra/state").enviados)
+    ]]))
 end
 
 function test_o_formulario_parte_da_config_gravada()
@@ -135,18 +146,41 @@ local function lista_de_aquecer(tela)
     tela:eval([[
         local State = require("infra/state")
         State.warm_targets_pending = {}
-        State.warm_targets = { targets = {
-            { id = "svc_a", kind = "Service", project_id = "p1", project_name = "Loja",
-              name = "a", warm = false, default_warm = false, pre_deploy = false },
-            { id = "svc_b", kind = "Service", project_id = "p1", project_name = "Loja",
-              name = "b", warm = true, default_warm = true, pre_deploy = false },
-        } }
+        State.warm_targets = {
+            targets = {
+                {
+                    id = "svc_a",
+                    kind = "Service",
+                    project_id = "p1",
+                    project_name = "Loja",
+                    name = "a",
+                    warm = false,
+                    default_warm = false,
+                    pre_deploy = false,
+                },
+                {
+                    id = "svc_b",
+                    kind = "Service",
+                    project_id = "p1",
+                    project_name = "Loja",
+                    name = "b",
+                    warm = true,
+                    default_warm = true,
+                    pre_deploy = false,
+                },
+            },
+        }
         require("handlers/settings/settings").warm_targets_publish()
     ]])
     tela:render()
     local caixas = {}
     for _, node in tela:find_all({ kind = "checkbox" }) do
-        if string.find(node.attrs.checked_var or "", "^store%.maintenance%.warm_targets%.") then
+        if
+            string.find(
+                node.attrs.checked_var or "",
+                "^store%.maintenance%.warm_targets%."
+            )
+        then
             table.insert(caixas, node)
         end
     end
@@ -159,8 +193,14 @@ function test_aquecer_cada_caixa_le_a_propria_linha()
     local tela = tela_manutencao()
     local caixas = lista_de_aquecer(tela)
     assert_eq(#caixas, 2)
-    assert_eq(caixas[1].attrs.checked_var, "store.maintenance.warm_targets.1.checked")
-    assert_eq(caixas[2].attrs.checked_var, "store.maintenance.warm_targets.2.checked")
+    assert_eq(
+        caixas[1].attrs.checked_var,
+        "store.maintenance.warm_targets.1.checked"
+    )
+    assert_eq(
+        caixas[2].attrs.checked_var,
+        "store.maintenance.warm_targets.2.checked"
+    )
     assert_nil(tela:get("warm_target_2_checked"))
 end
 
@@ -170,12 +210,15 @@ function test_aquecer_marcar_guarda_a_escolha()
     local tela = tela_manutencao()
     lista_de_aquecer(tela)
     aba(tela):call("warm_target_toggle", "svc_a", true)
-    tela:eval([[
+    local r = json.decode(tela:eval([[
         local State = require("infra/state")
-        local linhas = json.decode(require("infra/screen_stores").maintenance.warm_targets)
-        ctx.pendente = tostring(State.warm_targets_pending.svc_a)
-        ctx.marcada = tostring(linhas[2].checked)
-    ]])
-    assert_eq(tela:get("pendente"), "true")
-    assert_eq(tela:get("marcada"), "true")
+        local Screens = require("infra/screen_stores")
+        local linhas = json.decode(Screens.maintenance.warm_targets)
+        return json.encode({
+            pendente = State.warm_targets_pending.svc_a,
+            marcada = linhas[2].checked,
+        })
+    ]]))
+    assert_eq(r.pendente, true)
+    assert_eq(r.marcada, true)
 end

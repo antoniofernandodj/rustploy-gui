@@ -1,4 +1,5 @@
-// O assistente do "Novo job": escolher o projeto, o serviço gatilho e preencher o formulário.
+// O assistente do "Novo job": escolher o projeto, o serviço gatilho e
+// preencher o formulário.
 component {
   resources {
     component(name = SemProjetosParaJob) {
@@ -53,7 +54,10 @@ component {
 
       if @step == "pick_service" {
         text(
-          t("new_job_window.trigger_service_optional", new_job_project_name = @project_name),
+          t(
+            "new_job_window.trigger_service_optional",
+            new_job_project_name = @project_name
+          ),
           class = u-label-cap,
         )
 
@@ -98,11 +102,23 @@ component {
 
       if @step == "form" {
         text(
-          t("new_job_window.new_job", new_job_project_name = @project_name, new_job_service_name = @service_name),
+          t(
+            "new_job_window.new_job",
+            new_job_project_name = @project_name,
+            new_job_service_name = @service_name
+          ),
           class = u-label-cap,
         )
 
-        JobForm(mode = "new", job_id = "", session = "", project_id = @project_id, trigger_service_id = @service_id, api_url = @api_url, api_token = @api_token)
+        JobForm(
+          mode = "new",
+          job_id = "",
+          session = "",
+          project_id = @project_id,
+          trigger_service_id = @service_id,
+          api_url = @api_url,
+          api_token = @api_token,
+        )
 
         row(class = dialog__actions) {
           button(

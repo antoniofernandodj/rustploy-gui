@@ -1,6 +1,6 @@
 --!strict
--- handlers/projects/env_rows.luau — a linha de variável editável no lugar, na aba
--- Variáveis do projeto (shell/project_env.component.gv), na Environment do
+-- handlers/projects/env_rows.luau — a linha de variável editável no lugar, na
+-- aba Variáveis do projeto (shell/project_env.component.gv), na Environment do
 -- serviço (service/environment.component.gv) e no painel das envs de um job
 -- (components/job_env_panel.component.gv, que também roda dentro da janela
 -- Novo/Editar job — por isso este módulo só depende de State, que é uma tabela
@@ -81,10 +81,11 @@ function M.row(scope: string, key: string): any?
     return nil
 end
 
--- Publica a lista do escopo no ctx: as linhas cruas e a lista de secrets do
+-- Publica a lista do escopo no store: as linhas cruas e a lista de secrets do
 -- select. Com `rows_json`, troca antes as linhas cruas (é o que
--- stream/services/projects chamam); sem, só reaplica as opções. O que se digita
--- numa linha é do ViewModel dela (components/env_row.vm.luau), não daqui.
+-- stream/services/projects chamam); sem, só reaplica as opções. O que se
+-- digita numa linha é do ViewModel dela (components/env_row.vm.luau), não
+-- daqui.
 function M.publish(scope: string, rows_json: string?): ()
     if rows_json ~= nil then
         State.env_rows_raw[scope] = rows_json
@@ -108,7 +109,11 @@ function M.publish(scope: string, rows_json: string?): ()
             })
         end
     end
-    publish_lists(scope, Util.encode_array(rows), Util.encode_array(all_options))
+    publish_lists(
+        scope,
+        Util.encode_array(rows),
+        Util.encode_array(all_options)
+    )
 end
 
 -- Os secrets que uma variável do escopo pode usar ({name, label}); republica a

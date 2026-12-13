@@ -106,8 +106,10 @@ return {
             local confirmed = confirm {
                 title = i18n.tr("Iniciar migração?"),
                 message = i18n.tr(
-                    "Os serviços do projeto que usam este banco serão parados durante "
-                        .. "o dump/restore e subirão de novo no banco novo. O banco "
+                    "Os serviços do projeto que usam este banco serão parados "
+                        .. "durante "
+                        .. "o dump/restore e subirão de novo no banco novo. O "
+                        .. "banco "
                         .. "antigo é mantido (parado) para rollback."
                 ),
                 confirm_label = i18n.tr("Migrar"),
@@ -132,9 +134,9 @@ return {
                 ),
                 kind = "success",
             }
-            require("../../scripts/handlers/services/services").fetch_service_detail(
-                vm.props.service_id
-            )
+            local Services =
+                require("../../scripts/handlers/services/services")
+            Services.fetch_service_detail(vm.props.service_id)
         end,
     },
 }

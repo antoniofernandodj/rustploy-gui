@@ -31,16 +31,28 @@ component {
   column(class = [panel, panel--fill]) {
     row(class = env__toolbar) {
       text(
-        t("runtime_volumes.volume_s", runtime_volumes_count = runtime_volumes_count),
+        t(
+          "runtime_volumes.volume_s",
+          runtime_volumes_count = runtime_volumes_count
+        ),
         class = [u-muted, u-fill]
       )
 
       // O filtro mora em format.runtime_volumes — ver images.component.gv.
-      FilterFlag(flag = "runtime_volumes_only_used", :caption = t("common.in_use_only"))
+      FilterFlag(
+        flag = "runtime_volumes_only_used",
+        :caption = t("common.in_use_only"),
+      )
 
-      FilterFlag(flag = "runtime_volumes_only_orphan", :caption = t("runtime_volumes.orphans_only"))
+      FilterFlag(
+        flag = "runtime_volumes_only_orphan",
+        :caption = t("runtime_volumes.orphans_only"),
+      )
 
-      PruneBar(kind = "volumes", :caption = t("runtime_volumes.a_clean_everything_not_just"))
+      PruneBar(
+        kind = "volumes",
+        :caption = t("runtime_volumes.a_clean_everything_not_just"),
+      )
     }
 
     text(

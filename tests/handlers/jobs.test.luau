@@ -21,10 +21,9 @@ local function nova()
 end
 
 local function enviados(tela)
-    tela:eval(
-        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
-    )
-    return tela:get("enviados")
+    return tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]])
 end
 
 --- Remover: cancelar não manda nada
@@ -112,12 +111,14 @@ end
 -- Aba Geral: o formulário do job aberto.
 local function com_job(campos)
     local tela = nova()
-    tela:set("job_seed", json.encode(campos))
-    tela:eval([[
-        local job = json.decode(ctx.job_seed)
+    tela:eval(string.format(
+        [[
+        local job = json.decode(%q)
         job.id = "job_1"
         require("infra/state").jobs_by_id.job_1 = job
-    ]])
+    ]],
+        json.encode(campos)
+    ))
     tela:set("screen", "shell")
     tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     tela:eval([[ require("infra/state").enviados = {} ]])
@@ -151,7 +152,8 @@ function test_job_form__fonte_git()
 end
 
 function test_job_config_save__grava_com_job_update()
-    local tela, vm = com_job({ main_service = "job", compose = "services: {}" })
+    local tela, vm =
+        com_job({ main_service = "job", compose = "services: {}" })
     vm:call("save")
     assert_eq(enviados(tela), "JobUpdate")
 end

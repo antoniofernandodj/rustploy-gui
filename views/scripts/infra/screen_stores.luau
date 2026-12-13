@@ -1,7 +1,7 @@
 --!strict
--- infra/screen_stores.luau — o estado que stream e handlers gravam e as telas leem,
--- agrupado por quem lê (`app_store` do glacier-ui). Cada ViewModel declara os seus em
--- `store = ...`; quem grava importa este módulo.
+-- infra/screen_stores.luau — o estado que stream e handlers gravam e as telas
+-- leem, agrupado por quem lê (`app_store` do glacier-ui). Cada ViewModel
+-- declara os seus em `store = ...`; quem grava importa este módulo.
 
 local M = {}
 
@@ -180,7 +180,8 @@ M.fila = app_store("fila", {
 })
 
 M.general = app_store("general", {
-    -- Sub-aba do provedor da fonte (git | zip | registry | gitea); o detalhe a acerta.
+    -- Sub-aba do provedor da fonte (git | zip | registry | gitea); o detalhe a
+    -- acerta.
     provider_tab = "git",
     compose_volume_options = "",
     registry_picker_repos = "",
@@ -262,7 +263,8 @@ M.jobs = app_store("jobs", {
     service_jobs_linked_count = 0,
 })
 
--- Qual dos dois botões de idioma está marcado (handlers/settings/language.luau).
+-- Qual dos dois botões de idioma está marcado
+-- (handlers/settings/language.luau).
 M.language = app_store("language", {
     language_english_class = "",
     language_portuguese_class = "",
@@ -299,8 +301,8 @@ M.new_project_fields = app_store("new_project_fields", {
 })
 
 -- Onde a janela principal está: login ou shell, a visão da sidebar e a aba do
--- serviço aberto. O retrato do "voltar" (handlers/shell/history.luau) guarda `view`
--- e `tab`.
+-- serviço aberto. O retrato do "voltar" (handlers/shell/history.luau) guarda
+-- `view` e `tab`.
 M.navigation = app_store("navigation", {
     screen = "login",
     view = "deployments",
@@ -313,7 +315,8 @@ M.log_window = app_store("log_window", {
     log_window_title = "Logs",
     -- Caminho do SSE a seguir; vazio = só o histórico semeado.
     log_window_stream_url = "",
-    -- Histórico inicial que o pai já buscou (lista de {stream?, line, timestamp}).
+    -- Histórico inicial que o pai já buscou (lista de {stream?, line,
+    -- timestamp}).
     log_window_seed = json.array({}),
     log_window_service_id = "",
     log_window_has_more = false,
@@ -340,14 +343,16 @@ M.new_job_window = app_store("new_job_window", {
 
 -- Janela "Novo serviço" (motor próprio): o que a janela principal semeia ao
 -- abri-la (`store.new_service_window.<campo>` no `data`) — o projeto-alvo, o
--- modo infra, o passo inicial e o catálogo já buscado. `new_service_templates` é a
--- lista VISÍVEL (a busca a refiltra); a lista inteira fica em
+-- modo infra, o passo inicial e o catálogo já buscado. `new_service_templates`
+-- é a lista VISÍVEL (a busca a refiltra); a lista inteira fica em
 -- `State.new_service_templates_all`.
 M.new_service_window = app_store("new_service_window", {
     new_service_project_name = "",
-    -- Serviço de infra (sem projeto): esconde os tipos que só valem num projeto.
+    -- Serviço de infra (sem projeto): esconde os tipos que só valem num
+    -- projeto.
     infra_mode = false,
-    -- "import" abre direto no passo de importar; o resto começa escolhendo o tipo.
+    -- "import" abre direto no passo de importar; o resto começa escolhendo o
+    -- tipo.
     new_service_start = "",
     new_service_databases = json.array({}),
     new_service_brokers = json.array({}),
@@ -355,15 +360,15 @@ M.new_service_window = app_store("new_service_window", {
     new_service_templates = json.array({}),
 })
 
--- Janela "Exportar serviço" (motor próprio): o plano (JSON do ServiceExportPlan)
--- e o serviço, semeados por handlers/services/bundle.luau.
+-- Janela "Exportar serviço" (motor próprio): o plano (JSON do
+-- ServiceExportPlan) e o serviço, semeados por handlers/services/bundle.luau.
 M.service_export_window = app_store("service_export_window", {
     export_plan = "{}",
     export_service_id = "",
 })
 
--- Janela "Reordenar serviços" (motor próprio): o projeto e os serviços na ordem
--- atual, semeados por shell/project_services.
+-- Janela "Reordenar serviços" (motor próprio): o projeto e os serviços na
+-- ordem atual, semeados por shell/project_services.
 M.services_reorder_window = app_store("services_reorder_window", {
     reorder_project_id = "",
     reorder_items = json.array({}),
@@ -429,7 +434,8 @@ M.project_services = app_store("project_services", {
 })
 
 M.projects = app_store("projects", {
-    -- Quantos serviços há no snapshot; "…" até o primeiro chegar (0 afirmaria vazio).
+    -- Quantos serviços há no snapshot; "…" até o primeiro chegar (0 afirmaria
+    -- vazio).
     services_count = "…",
     project_rows = json.array({}),
 })
@@ -526,7 +532,8 @@ M.settings = app_store("settings", {
 })
 
 M.shell = app_store("shell", {
-    -- O spec do serviço aberto (handlers/services/detail/links.luau); chega às abas por prop.
+    -- O spec do serviço aberto (handlers/services/detail/links.luau); chega às
+    -- abas por prop.
     service_spec = "{}",
     job_section = "",
     menu = true,
@@ -534,8 +541,9 @@ M.shell = app_store("shell", {
     daemon_version = "",
 })
 
--- A ordenação de cada tabela ("coluna asc" | "coluna desc"): a própria tabela grava
--- (`::sort = @x`). No store, e não no estado do ViewModel, para sobreviver a trocar de aba.
+-- A ordenação de cada tabela ("coluna asc" | "coluna desc"): a própria tabela
+-- grava (`::sort = @x`). No store, e não no estado do ViewModel, para
+-- sobreviver a trocar de aba.
 M.table_sort = app_store("table_sort", {
     deployments_sort = "",
     monitoring_sort = "",
@@ -678,7 +686,8 @@ M.running = app_store("running", {
 
 M.runtime_shared = app_store("runtime_shared", {
     runtime_tab = "containers",
-    -- Avança a cada snapshot: as abas do Runtime refazem as listas quando muda.
+    -- Avança a cada snapshot: as abas do Runtime refazem as listas quando
+    -- muda.
     snap_rev = 0,
     runtime_volumes_count = "…",
 })
@@ -751,7 +760,9 @@ M.state_git_alert = app_store("state_git_alert", {
 -- O que `presentation/state_git.context` devolve, espalhado pelos dois stores.
 function M.publish_state_git(values: { [string]: any }): ()
     for key, value in values do
-        local target: any = if key == "state_git_alert_message" then M.state_git_alert else M.state_git
+        local target: any = if key == "state_git_alert_message"
+            then M.state_git_alert
+            else M.state_git
         target[key] = value
     end
 end

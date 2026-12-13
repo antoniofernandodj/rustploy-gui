@@ -1,11 +1,11 @@
 --!strict
--- presentation/state_git.luau — a sincronização do estado com o git (Fases 6 e 7 de
--- docs/arquivo/plano-backup-estado-em-git.md) vista pela GUI: o aviso do topo, os
--- textos da tela Settings → Sync, as listas "removidos no git" e "valores em
--- claro", o selo "mudança pendente de deploy" e o dono do container órfão.
--- Tudo vem do snapshot (`snapshot.state_git`, `snapshot.infra_audit`); nada
--- aqui fala com a rede. A webui faz o mesmo em `webui/app.js` (`stateGit*`) —
--- mude os dois juntos.
+-- presentation/state_git.luau — a sincronização do estado com o git (Fases 6 e
+-- 7 de docs/arquivo/plano-backup-estado-em-git.md) vista pela GUI: o aviso do
+-- topo, os textos da tela Settings → Sync, as listas "removidos no git" e
+-- "valores em claro", o selo "mudança pendente de deploy" e o dono do
+-- container órfão. Tudo vem do snapshot (`snapshot.state_git`,
+-- `snapshot.infra_audit`); nada aqui fala com a rede. A webui faz o mesmo em
+-- `webui/app.js` (`stateGit*`) — mude os dois juntos.
 
 local Time = require("time")
 local Util = require("util")
@@ -168,9 +168,9 @@ function M.container_owner(container: any): string
     return "—"
 end
 
--- Todos os valores de ctx que a tela precisa, calculados do status. Booleanos
--- vão como booleanos. `plain` = sem
--- `Util`/`i18n` quando não há status ainda.
+-- Todos os campos do store `state_git` que a tela precisa, calculados do
+-- status. Booleanos vão como booleanos. `plain` = sem `Util`/`i18n` quando não
+-- há status ainda.
 function M.context(status: Status?, findings: { any }?): { [string]: any }
     local s: Status = status or {}
     local mode = s.mode or "off"

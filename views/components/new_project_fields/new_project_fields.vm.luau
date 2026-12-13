@@ -29,7 +29,8 @@ function H.create(title: string, summary: string): ()
     Screens.new_project_fields.new_project_busy = false
     if not project_create_ok then
         Screens.new_project_fields.new_project_message = ""
-        Screens.new_project_fields.new_project_error = "erro: " .. tostring(project_create_response)
+        Screens.new_project_fields.new_project_error = "erro: "
+            .. tostring(project_create_response)
         return
     end
 

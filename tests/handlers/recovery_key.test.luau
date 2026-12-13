@@ -2,15 +2,11 @@
 -- Settings → Chave de recuperação: sem conexão os handlers são inertes, a tela
 -- nasce sem chave, e "Guardei" esquece a privada da memória da tela.
 
-
 -- Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
--- campos que a sessão guarda fora do `ctx` (`State.session`)
+-- campos que a sessão guarda fora dos stores (`State.session`)
 local component = require("stores_de_tela").wrap(component)
 local function sessao(tela, campo)
-    tela:eval(
-        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
-    )
-    return tela:get("lido_da_sessao")
+    return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
 local function vm_da_aba(tela, aba, alias)
@@ -45,8 +41,12 @@ function test_recovery_key__dismiss_esquece_a_privada()
         recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
     })
-    tela:eval([[ require("infra/state").session.recovery_key_contents = "# x" ]])
-    vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call("recovery_key_dismiss")
+    tela:eval(
+        [[ require("infra/state").session.recovery_key_contents = "# x" ]]
+    )
+    vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call(
+        "recovery_key_dismiss"
+    )
     tela:answer(true)
     assert_eq(tela:get("recovery_key_generated"), "false")
     assert_eq(tela:get("recovery_key_private"), "")
@@ -59,8 +59,12 @@ function test_recovery_key__recusar_a_confirmacao_mantem_a_privada()
         recovery_key_generated = true,
         recovery_key_private = "AGE-SECRET-KEY-1ABC",
     })
-    tela:eval([[ require("infra/state").session.recovery_key_contents = "# x" ]])
-    vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call("recovery_key_dismiss")
+    tela:eval(
+        [[ require("infra/state").session.recovery_key_contents = "# x" ]]
+    )
+    vm_da_aba(tela, "recoverykey", "SettingsRecoveryKeyTab"):call(
+        "recovery_key_dismiss"
+    )
     tela:answer(false)
     assert_eq(tela:get("recovery_key_generated"), "true")
     assert_eq(tela:get("recovery_key_private"), "AGE-SECRET-KEY-1ABC")
@@ -69,11 +73,14 @@ end
 --- o formulário do arquivo de recuperação começa com o repositório, a branch e
 --- a conta que o Git Sync já usa
 function test_recovery_key__formulario_comeca_com_o_git_sync()
-    local vm = viewmodel_test("views/home/settings/recovery_file_form/recovery_file_form.vm.luau", {
-        saved_remote = "https://github.com/org/infra.git",
-        saved_branch = "estado",
-        saved_provider_id = "p1",
-    })
+    local vm = viewmodel_test(
+        "views/home/settings/recovery_file_form/recovery_file_form.vm.luau",
+        {
+            saved_remote = "https://github.com/org/infra.git",
+            saved_branch = "estado",
+            saved_provider_id = "p1",
+        }
+    )
     assert_eq(vm:get("remote"), "https://github.com/org/infra.git")
     assert_eq(vm:get("branch"), "estado")
     assert_eq(vm:get("provider_id"), "p1")
@@ -83,9 +90,15 @@ end
 --- antes de ir ao daemon; remoto local dispensa a conta
 function test_recovery_key__o_que_falta_para_gerar()
     local tela = nova({})
-    -- Com uma API que denuncia a chamada: o que falta sai por toast antes de ir ao daemon; sem falta, o `generate`
-    -- chega à API (e o toast é o dela).
-    tela:eval([[ require("infra/state").api = { rpc_checked = function() return false, "chegou-na-api" end } ]])
+    -- Com uma API que denuncia a chamada: o que falta sai por toast antes de
+    -- ir ao daemon; sem falta, o `generate` chega à API (e o toast é o dela).
+    tela:eval([[
+        require("infra/state").api = {
+            rpc_checked = function()
+                return false, "chegou-na-api"
+            end,
+        }
+    ]])
     local vm = vm_da_aba(tela, "recoverykey", "RecoveryFileForm")
     local function falta(remote, provider_id)
         vm:set("remote", remote)
@@ -97,7 +110,8 @@ function test_recovery_key__o_que_falta_para_gerar()
         if #toasts == antes or ultimo == nil then
             return ""
         end
-        local mensagem = type(ultimo) == "table" and ultimo.message or tostring(ultimo)
+        local mensagem = type(ultimo) == "table" and ultimo.message
+            or tostring(ultimo)
         return if mensagem == "chegou-na-api" then "" else mensagem
     end
     assert_true(falta("", "p1"):find("infra repository", 1, true) ~= nil)

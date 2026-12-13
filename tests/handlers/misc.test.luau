@@ -1,22 +1,18 @@
 --!nonstrict
--- Handlers que só mexem no ctx, ou que não fazem nada sem conexão:
+-- Handlers que só mexem nos stores, ou que não fazem nada sem conexão:
 -- deploy_queue, secrets e bundle. Sem `State.api` eles têm de ser inertes —
 -- nem toast, nem mudança de contexto —, porque o botão pode ser clicado no
 -- instante em que a sessão cai.
 
--- campos que a sessão guarda fora do `ctx` (`State.session`)
+-- campos que a sessão guarda fora dos stores (`State.session`)
 local component = require("stores_de_tela").wrap(component)
 local function sessao(tela, campo)
-    tela:eval(
-        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
-    )
-    return tela:get("lido_da_sessao")
+    return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
 local function fila()
     return viewmodel_test("views/home/deploy_engine/fila/fila.vm.luau", {})
 end
-
 
 -- Abre a aba `aba` das configurações e devolve o ViewModel `alias` dela.
 local function vm_da_aba(tela, aba, alias)
@@ -61,7 +57,11 @@ end
 --- sem um deploy ativo com esse id, o painel se fecha na hora
 function test_deploy_queue_detalhe_do_deploy__sem_um_deploy_ativo_com_esse_id()
     local tela = nova()
-    local tela = nova({ screen = "shell", view = "deploy_engine", deploy_engine_tab = "executando" })
+    local tela = nova({
+        screen = "shell",
+        view = "deploy_engine",
+        deploy_engine_tab = "executando",
+    })
     tela:vm("EngineExecutandoTab"):call("deploy_engine_open_detail", "svc-9")
     assert_eq(sessao(tela, "deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
@@ -75,7 +75,9 @@ function test_deploy_queue_detalhe_do_deploy__fechar_limpa_o_id_e_desmarca()
         deploy_engine_tab = "executando",
         deploy_engine_detail_open = true,
     })
-    tela:eval([[ require("infra/state").session.deploy_engine_detail_id = "svc-9" ]])
+    tela:eval(
+        [[ require("infra/state").session.deploy_engine_detail_id = "svc-9" ]]
+    )
     tela:vm("EngineExecutandoTab"):call("deploy_engine_close_detail")
     assert_eq(sessao(tela, "deploy_engine_detail_id"), "")
     assert_eq(tela:get("deploy_engine_detail_open"), "false")
@@ -85,11 +87,11 @@ end
 function test_secrets__adicionar_sem_projeto_ou_sem_conexao_nao_faz_nada()
     for _, inicial in { {}, { selected_project_id = "p1" } } do
         local tela = nova(inicial)
-        tela:eval([[
-            ctx.gravou =
-                tostring(require("handlers/projects/secrets").add_secret("A", "1"))
+        local gravou = tela:eval([[
+            local Secrets = require("handlers/projects/secrets")
+            return tostring(Secrets.add_secret("A", "1"))
         ]])
-        assert_eq(tela:get("gravou"), "false")
+        assert_eq(gravou, "false")
         assert_eq(#tela:toasts(), 0)
     end
 end
@@ -117,7 +119,9 @@ end
 function test_bundle_exportar_servico__sem_conexao_ou_sem_servico_escolhido()
     local tela = nova({ selected_service = "svc-1" })
     tela:eval([[ require("handlers/services/bundle").open_export_window("") ]])
-    tela:eval([[ require("handlers/services/bundle").open_export_window("svc-2") ]])
+    tela:eval(
+        [[ require("handlers/services/bundle").open_export_window("svc-2") ]]
+    )
     assert_eq(#tela:toasts(), 0)
 end
 
@@ -220,7 +224,8 @@ function test_atualizacoes__atualizar_o_app_sem_ponte_nativa_nao_faz_nada()
     assert_eq(tela:get("update_app_message"), "")
 end
 
---- as ações da aba Variáveis do projeto existem no VM (editor .env abre e fecha; apagar/reordenar sem conexão não fazem nada)
+--- as ações da aba Variáveis do projeto existem no VM (editor .env abre e
+--- fecha; apagar/reordenar sem conexão não fazem nada)
 function test_project_env__acoes_da_aba_existem_no_vm()
     local tela = nova({
         screen = "shell",
@@ -239,15 +244,17 @@ function test_project_env__acoes_da_aba_existem_no_vm()
 end
 
 --- a aba Jobs do serviço se refaz com a fila de pré-deploy ainda no padrão do
---- store (uma tabela, não JSON): o apply_snapshot chama isto a cada snapshot, e
---- um json.decode da tabela abortava o snapshot inteiro ("Loading data…" para sempre)
+--- store (uma tabela, não JSON): o apply_snapshot chama isto a cada snapshot,
+--- e um json.decode da tabela abortava o snapshot inteiro ("Loading data…"
+--- para sempre)
 function test_service_jobs__fila_no_padrao_do_store_nao_aborta()
     local tela = component("views/app.gv", { access_key = "x" })
     tela:call("init")
-    tela:eval([[
+    local contou = tela:eval([[
         require("infra/state").snap = { jobs = {} }
         require("handlers/services/service_jobs").update()
-        ctx.contou = tostring(require("infra/screen_stores").service.service_jobs_count)
+        local Screens = require("infra/screen_stores")
+        return tostring(Screens.service.service_jobs_count)
     ]])
-    assert_eq(tela:get("contou"), "0")
+    assert_eq(contou, "0")
 end

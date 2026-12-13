@@ -12,7 +12,13 @@ local function par(id, nome, projeto, proj_nome, extras)
 end
 
 local pares = {
-    par("svc_pg", "pg-central", "prj_infra", "infra", { shared = {}, product = "postgres" }),
+    par(
+        "svc_pg",
+        "pg-central",
+        "prj_infra",
+        "infra",
+        { shared = {}, product = "postgres" }
+    ),
     par("svc_api", "rdo-api", "prj_rdo", "rdo-itemize"),
     par("svc_web", "rdo-web", "prj_rdo", "rdo-itemize"),
 }
@@ -27,7 +33,8 @@ function test_banco_compartilhado__opcoes_sao_os_servidores()
     assert_eq(#SD.shared_server_options("svc_pg", pares), 0)
 end
 
---- só os databases do projeto do serviço, com o servidor de origem e os limites em texto
+--- só os databases do projeto do serviço, com o servidor de origem e os
+--- limites em texto
 function test_banco_compartilhado__linhas_do_projeto()
     local databases = {
         {
@@ -36,7 +43,8 @@ function test_banco_compartilhado__linhas_do_projeto()
             project_id = "prj_rdo",
             name = "rdo_itemize",
             env_var = "URL_BANCO_DADOS",
-            connection_url = "postgresql://rdo_itemize:pw@rp-shared-x:5432/rdo_itemize",
+            connection_url = "postgresql://rdo_itemize:pw@rp-shared-x:5432/"
+                .. "rdo_itemize",
             connection_limit = 10,
         },
         {

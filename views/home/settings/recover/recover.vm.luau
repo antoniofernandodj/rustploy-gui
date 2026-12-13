@@ -42,7 +42,8 @@ function H.recover_cancel(): ()
         not confirm {
             title = i18n.tr("Cancelar a recuperação?"),
             message = i18n.tr(
-                "A recuperação do servidor será interrompida e os passos que ainda não rodaram não serão feitos."
+                "A recuperação do servidor será interrompida e os passos que "
+                    .. "ainda não rodaram não serão feitos."
             ),
             confirm_label = i18n.tr("Cancelar recuperação"),
             destructive = true,

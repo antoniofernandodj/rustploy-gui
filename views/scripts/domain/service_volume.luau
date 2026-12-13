@@ -1,13 +1,13 @@
 --!strict
 -- domain/service_volume.luau — montar um volume num serviço: valida o que se
--- digitou e fala com a API. Não toca no `ctx` nem abre toast.
+-- digitou e fala com a API. Não toca em store nem abre toast.
 
 local Helpers = require("../support/helpers")
 
 local M = {}
 
--- A origem (o nome digitado vence o volume escolhido) e o destino no container,
--- ou o motivo de não servir.
+-- A origem (o nome digitado vence o volume escolhido) e o destino no
+-- container, ou o motivo de não servir.
 function M.source_and_target(
     existing: string,
     name: string,
@@ -22,7 +22,8 @@ function M.source_and_target(
         return nil,
             nil,
             i18n.tr(
-                "Escolha um volume (ou digite um nome) e o caminho no container."
+                "Escolha um volume (ou digite um nome) e o caminho no "
+                    .. "container."
             )
     end
     return source, container_path, nil

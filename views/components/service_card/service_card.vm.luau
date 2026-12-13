@@ -61,8 +61,9 @@ function H.stop_delete_service(service_id: string): ()
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
     if not service_stop_ok then
-        Screens.project_services.project_action_message = i18n.tr("erro ao parar: ")
-            .. service_stop_response
+        Screens.project_services.project_action_message = i18n.tr(
+            "erro ao parar: "
+        ) .. service_stop_response
         toast { message = tostring(service_stop_response), kind = "error" }
         return
     end
@@ -74,7 +75,8 @@ function H.stop_delete_service(service_id: string): ()
         ),
         message = i18n.tr(
             "Apagar = os dados são apagados, sem volta. Manter = os volumes "
-                .. "ficam no servidor e aparecem como órfãos na tela Runtime → "
+                .. "ficam no servidor e aparecem como órfãos na tela Runtime "
+                .. "→ "
                 .. "Volumes."
         ),
         confirm_label = i18n.tr("Apagar os dados"),
@@ -90,8 +92,10 @@ function H.stop_delete_service(service_id: string): ()
             title = i18n.tr("Apagar também os volumes emprestados?"),
             message = string.format(
                 i18n.tr(
-                    "Este serviço usa volumes que já existiam antes dele (external): %s. "
-                        .. "Apagar = esses dados somem também. Manter = eles ficam no servidor."
+                    "Este serviço usa volumes que já existiam antes dele "
+                        .. "(external): %s. "
+                        .. "Apagar = esses dados somem também. Manter = eles "
+                        .. "ficam no servidor."
                 ),
                 table.concat(borrowed, ", ")
             ),

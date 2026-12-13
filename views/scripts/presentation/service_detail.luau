@@ -1,7 +1,7 @@
 --!strict
--- presentation/service_detail.luau — builders da tela de detalhe de serviço (source,
--- healthcheck, env vars, logs, deployments, domains, connection URLs).
--- Equivalente às partes de view.rs usadas por services.rs.
+-- presentation/service_detail.luau — builders da tela de detalhe de serviço
+-- (source, healthcheck, env vars, logs, deployments, domains, connection
+-- URLs). Equivalente às partes de view.rs usadas por services.rs.
 
 local Types = require("types")
 type EnvVar = Types.EnvVar
@@ -116,8 +116,8 @@ local function env_var_row(env_var: EnvVar)
     end
     return {
         key = env_var.key,
-        -- Ids da edição no lugar (`ctx.env_edit_id`): a linha compara o seu
-        -- com o do contexto.
+        -- Ids da edição no lugar (o `env_edit_id` do ViewModel): a linha
+        -- compara o seu com o da edição aberta.
         edit_key_id = "key:" .. env_var.key,
         edit_value_id = "value:" .. env_var.key,
         key_display = Util.ellipsis(env_var.key, ENV_KEY_MAX),
@@ -200,12 +200,13 @@ function M.dependency_options(
 end
 
 -- ── Vínculos (aba Advanced) ─────────────────────────────────────────────────
--- Ver docs/plano-recursos-e-vinculos.md. `pairs` = State.last_pairs ({svc, proj})
--- de TODOS os projetos: um vínculo pode apontar para um banco compartilhado de
--- outro projeto.
+-- Ver docs/plano-recursos-e-vinculos.md. `pairs` = State.last_pairs ({svc,
+-- proj}) de TODOS os projetos: um vínculo pode apontar para um banco
+-- compartilhado de outro projeto.
 
 -- O prefixo padrão das variáveis de um vínculo: o mesmo cálculo do daemon
--- (`domain::link_env_prefix`): letras e dígitos em maiúsculas, o resto vira `_`.
+-- (`domain::link_env_prefix`): letras e dígitos em maiúsculas, o resto vira
+-- `_`.
 function M.link_env_prefix(name: string): string
     local out = string.upper((string.gsub(name or "", "[^%w]", "_")))
     if string.match(out, "^%d") then
@@ -224,7 +225,8 @@ local function pair_by_id(pairs_list: { any }?): { [string]: any }
     return by_id
 end
 
--- Nome para mostrar: "db", ou "pg-central (projeto infra)" se for de outro projeto.
+-- Nome para mostrar: "db", ou "pg-central (projeto infra)" se for de outro
+-- projeto.
 local function display_name(pair: any, own_project_id: string): string
     local name = pair.svc.spec and pair.svc.spec.name or pair.svc.id
     if pair.svc.spec and pair.svc.spec.project_id ~= own_project_id then
@@ -238,8 +240,9 @@ local function display_name(pair: any, own_project_id: string): string
     return name
 end
 
--- Que recurso um provedor oferece, pelo `product` (o mesmo de `domain::resource_kind`):
--- "bucket" (RustFS/MinIO), "database" (Postgres/MySQL/MariaDB) ou nil.
+-- Que recurso um provedor oferece, pelo `product` (o mesmo de
+-- `domain::resource_kind`): "bucket" (RustFS/MinIO), "database"
+-- (Postgres/MySQL/MariaDB) ou nil.
 function M.resource_kind(product: string?): string?
     local p = string.lower(product or "")
     if p == "rustfs" or p == "minio" then
@@ -255,8 +258,8 @@ function M.resource_kind(product: string?): string?
     return nil
 end
 
--- O que o serviço escolhido em "Vincular a" oferece ("bucket", "database" ou ""):
--- decide qual campo de recurso aparece no formulário.
+-- O que o serviço escolhido em "Vincular a" oferece ("bucket", "database" ou
+-- ""): decide qual campo de recurso aparece no formulário.
 function M.link_target_kind(target_id: string?, pairs_list: { any }?): string
     for _, pair in ipairs(pairs_list or {}) do
         if pair.svc and pair.svc.id == target_id then
@@ -267,8 +270,10 @@ function M.link_target_kind(target_id: string?, pairs_list: { any }?): string
 end
 
 -- O nome com que a variável `suffix` entra no container (o mesmo de
--- `ServiceLink::env_name` no daemon): trocado em `env_names` ("" = não entregar
--- → nil), senão prefixo + sufixo. Ver docs/arquivo/plano-nomes-das-variaveis-do-vinculo.md.
+-- `ServiceLink::env_name` no daemon): trocado em `env_names` ("" = não
+-- entregar
+-- → nil), senão prefixo + sufixo. Ver
+--   docs/arquivo/plano-nomes-das-variaveis-do-vinculo.md.
 function M.link_env_name(
     link: any,
     default_prefix: string,
@@ -282,7 +287,8 @@ function M.link_env_name(
     return (link.env_prefix or default_prefix) .. "_" .. suffix
 end
 
--- Os sufixos que um vínculo entrega: HOST, PORT, URL e, com recurso, BUCKET ou DATABASE.
+-- Os sufixos que um vínculo entrega: HOST, PORT, URL e, com recurso, BUCKET ou
+-- DATABASE.
 function M.link_suffixes(kind: string?, has_resource: boolean): { string }
     local suffixes = { "HOST", "PORT", "URL" }
     if has_resource and kind == "bucket" then
@@ -309,7 +315,8 @@ function M.typed_env_origins(
     return origins
 end
 
--- "Já digitada, a digitada ganha: X (projeto)" para os nomes que já existem; "" se nenhum.
+-- "Já digitada, a digitada ganha: X (projeto)" para os nomes que já existem;
+-- "" se nenhum.
 function M.link_shadow_warning(
     names: { string },
     origins: { [string]: string }?
@@ -328,8 +335,8 @@ function M.link_shadow_warning(
         .. table.concat(shadowed, ", ")
 end
 
--- Os vínculos deste serviço, com as variáveis que cada um entrega (nomes efetivos)
--- e o aviso das que já estão digitadas.
+-- Os vínculos deste serviço, com as variáveis que cada um entrega (nomes
+-- efetivos) e o aviso das que já estão digitadas.
 function M.link_rows(
     spec: any,
     pairs_list: { any }?,
@@ -377,7 +384,8 @@ function M.link_rows(
 end
 
 -- Quem pode virar vínculo: os outros serviços do projeto e os bancos
--- compartilhados de outros projetos com a trava aceitando; nenhum já vinculado.
+-- compartilhados de outros projetos com a trava aceitando; nenhum já
+-- vinculado.
 function M.link_options(
     spec: any,
     self_id: string,
@@ -405,8 +413,9 @@ function M.link_options(
     return Util.encode_array(rows)
 end
 
--- Servidores de banco compartilhado (de qualquer projeto) para o <select> do lado de quem usa:
--- "pg-central · infra" (docs/plano-banco-compartilhado-nas-duas-pontas.md).
+-- Servidores de banco compartilhado (de qualquer projeto) para o <select> do
+-- lado de quem usa: "pg-central · infra"
+-- (docs/plano-banco-compartilhado-nas-duas-pontas.md).
 function M.shared_server_label(server_id: string, pairs_list: { any }?): string
     for _, pair in ipairs(pairs_list or {}) do
         if pair.svc and pair.svc.id == server_id then
@@ -431,19 +440,17 @@ function M.shared_server_options(
             and svc.spec
             and svc.spec.shared ~= nil
         then
-            table.insert(
-                rows,
-                {
-                    id = svc.id,
-                    name = M.shared_server_label(svc.id, pairs_list),
-                }
-            )
+            table.insert(rows, {
+                id = svc.id,
+                name = M.shared_server_label(svc.id, pairs_list),
+            })
         end
     end
     return rows
 end
 
--- Os databases gerenciados do projeto (lado de quem usa), com o servidor de origem.
+-- Os databases gerenciados do projeto (lado de quem usa), com o servidor de
+-- origem.
 function M.consumer_database_rows(
     project_id: string,
     databases: { any }?,
@@ -483,13 +490,10 @@ function M.consumer_rows(
     for _, pair in ipairs(pairs_list or {}) do
         for _, link in ipairs(pair.svc and pair.svc.spec.links or {}) do
             if link.service_id == self_id then
-                table.insert(
-                    rows,
-                    {
-                        id = pair.svc.id,
-                        name = display_name(pair, own_project_id),
-                    }
-                )
+                table.insert(rows, {
+                    id = pair.svc.id,
+                    name = display_name(pair, own_project_id),
+                })
             end
         end
     end

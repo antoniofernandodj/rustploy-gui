@@ -79,7 +79,8 @@ function H.gitea_repo_picked(
     return clone_url, default_branch
 end
 
--- Serviço já ligado a um provedor Git: pré-carrega os repositórios e as branches do repositório ligado.
+-- Serviço já ligado a um provedor Git: pré-carrega os repositórios e as
+-- branches do repositório ligado.
 function H.gitea_preload(vm: any, seed: any): ()
     local api = State.api
     local provider_id = seed.account or ""
@@ -211,7 +212,8 @@ function H.upload_zip(vm: any, archive_path: string): ()
         return
     end
     if path == "" then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("informe o caminho do zip")
+        Screens.advanced_shared_2.service_action_message =
+            i18n.tr("informe o caminho do zip")
         return
     end
 
@@ -221,7 +223,8 @@ function H.upload_zip(vm: any, archive_path: string): ()
     archive_upload_abort = abort_controller()
     vm.archive_upload_percent = 0
     vm.archive_upload_active = true
-    Screens.advanced_shared_2.service_action_message = i18n.tr("enviando zip…")
+    Screens.advanced_shared_2.service_action_message =
+        i18n.tr("enviando zip…")
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
             signal = archive_upload_abort,
@@ -236,11 +239,13 @@ function H.upload_zip(vm: any, archive_path: string): ()
     vm.archive_upload_active = false
 
     if upload_archive_ok and upload_archive_response.Service then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("zip enviado")
+        Screens.advanced_shared_2.service_action_message =
+            i18n.tr("zip enviado")
         toast { message = tostring(i18n.tr("Zip enviado")), kind = "success" }
         Mod.fetch_service_detail(service_id)
     elseif upload_archive_response == "cancelado" then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("envio cancelado")
+        Screens.advanced_shared_2.service_action_message =
+            i18n.tr("envio cancelado")
     else
         Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
             .. tostring(upload_archive_response)
@@ -264,7 +269,8 @@ local VolumesMod = require("../../scripts/handlers/services/volumes")
 
 function H.compose_volume_pick(): ()
     VolumesMod.load()
-    Screens.general.compose_volume_options = json.array(VolumesMod.unused_options())
+    Screens.general.compose_volume_options =
+        json.array(VolumesMod.unused_options())
     Screens.general.compose_volume_open = true
 end
 
@@ -291,7 +297,8 @@ function H.insert_into_compose(content: string, choice: string): string?
         toast {
             message = string.format(
                 i18n.tr(
-                    "Volume declarado. Monte num serviço com `- %s:/caminho` e salve."
+                    "Volume declarado. Monte num serviço com `- %s:/caminho` "
+                        .. "e salve."
                 ),
                 insert_response.ComposeWithVolume.key
             ),
@@ -303,13 +310,17 @@ function H.insert_into_compose(content: string, choice: string): string?
     return inserted
 end
 
-
 function H.select_provider_tab(tab_name: string): ()
     Screens.general.provider_tab = tab_name
 end
 
 return {
-    store = { Screens.advanced_shared, Screens.advanced_shared_2, Screens.general, Screens.gitsync_form_shared },
+    store = {
+        Screens.advanced_shared,
+        Screens.advanced_shared_2,
+        Screens.general,
+        Screens.gitsync_form_shared,
+    },
     state = {
         loaded_id = "",
         compose_text = "",
@@ -377,20 +388,14 @@ return {
             H.archive_upload_cancel()
         end,
         save_compose = function(vm)
-            H.save_compose(
-                vm.loaded_id,
-                vm.compose_text
-            )
+            H.save_compose(vm.loaded_id, vm.compose_text)
         end,
         revert_compose = function(vm)
             vm.compose_text = State.session.service_compose_original or ""
         end,
         insert_volume = function(vm)
             local changed =
-                H.insert_into_compose(
-                    vm.compose_text,
-                    vm.volume_choice
-                )
+                H.insert_into_compose(vm.compose_text, vm.volume_choice)
             vm.compose_text = changed or vm.compose_text
             if changed then
                 vm.volume_choice = ""
@@ -404,25 +409,16 @@ return {
         pick_image_repo = function(vm, repo: string)
             vm.image_repo = repo
             vm.image_tag = ""
-            H.registry_repo_picked(
-                repo
-            )
+            H.registry_repo_picked(repo)
         end,
         pick_image_tag = function(vm, tag: string)
             vm.image_tag = tag
-            H.registry_tag_picked(
-                vm.image_repo,
-                tag
-            )
+            H.registry_tag_picked(vm.image_repo, tag)
         end,
         pick_repo = function(vm, full_name: string)
             vm.account_repo = full_name
             local url, branch =
-                H.gitea_repo_picked(
-                    vm,
-                    vm.git_account,
-                    full_name
-                )
+                H.gitea_repo_picked(vm, vm.git_account, full_name)
             vm.repo_url = url or vm.repo_url
             vm.git_branch = branch or vm.git_branch
         end,

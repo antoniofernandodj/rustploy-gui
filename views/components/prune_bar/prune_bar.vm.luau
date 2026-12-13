@@ -1,6 +1,7 @@
 --!strict
--- prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só os dangling/anônimos, ou todos os sem
--- uso). O resultado aparece em ctx.runtime_message.
+-- prune_bar.vm.luau — a barra "Limpar sem uso" das abas Imagens e Volumes (só
+-- os dangling/anônimos, ou todos os sem uso). O resultado aparece em
+-- `Screens.containers_shared.runtime_message`.
 
 local Screens = require("../../scripts/infra/screen_stores")
 return {
@@ -11,10 +12,18 @@ return {
             local all = vm.all_unused == true
             if
                 not confirm {
-                    title = if is_images then i18n.tr("Limpar imagens sem uso?") else i18n.tr("Limpar volumes sem uso?"),
+                    title = if is_images
+                        then i18n.tr("Limpar imagens sem uso?")
+                        else i18n.tr("Limpar volumes sem uso?"),
                     message = if is_images
-                        then i18n.tr("As imagens sem uso serão removidas agora. Essa limpeza não pode ser desfeita.")
-                        else i18n.tr("Os volumes sem uso serão removidos agora. Essa limpeza não pode ser desfeita."),
+                        then i18n.tr(
+                            "As imagens sem uso serão removidas agora. Essa "
+                                .. "limpeza não pode ser desfeita."
+                        )
+                        else i18n.tr(
+                            "Os volumes sem uso serão removidos agora. Essa "
+                                .. "limpeza não pode ser desfeita."
+                        ),
                     confirm_label = i18n.tr("Limpar"),
                     destructive = true,
                 }
@@ -31,7 +40,8 @@ return {
                     then i18n.tr("removendo TODAS as imagens sem uso…")
                     else i18n.tr("removendo imagens dangling…")
             else
-                Screens.containers_shared.runtime_message = i18n.tr("removendo volumes sem uso…")
+                Screens.containers_shared.runtime_message =
+                    i18n.tr("removendo volumes sem uso…")
             end
             local ok, response
             if is_images then
@@ -43,12 +53,16 @@ return {
                 Screens.containers_shared.runtime_message = string.format(
                     i18n.tr("removidos: %d · %s liberados"),
                     response.PruneResult.count or 0,
-                    require("../../scripts/presentation/format").format_bytes(response.PruneResult.reclaimed_bytes)
+                    require("../../scripts/presentation/format").format_bytes(
+                        response.PruneResult.reclaimed_bytes
+                    )
                 )
             elseif ok then
-                Screens.containers_shared.runtime_message = i18n.tr("limpeza concluída")
+                Screens.containers_shared.runtime_message =
+                    i18n.tr("limpeza concluída")
             else
-                Screens.containers_shared.runtime_message = i18n.tr("erro: ") .. tostring(response)
+                Screens.containers_shared.runtime_message = i18n.tr("erro: ")
+                    .. tostring(response)
             end
         end,
     },

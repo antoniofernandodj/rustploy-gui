@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/mounted_volumes.luau — volumes montados (aba Dados).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/mounted_volumes.luau — volumes montados (aba
+-- Dados). Parte de handlers/services/services.luau (a fachada); as funções
+-- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
+-- testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")

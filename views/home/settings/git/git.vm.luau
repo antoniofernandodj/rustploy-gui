@@ -82,7 +82,8 @@ function H.git_provider_delete(provider_id: string): ()
         not confirm {
             title = i18n.tr("Remover a conta Git?"),
             message = i18n.tr(
-                "A conta será removida deste servidor. Nenhum serviço ou job a usa hoje."
+                "A conta será removida deste servidor. Nenhum serviço ou job "
+                    .. "a usa hoje."
             ),
             confirm_label = i18n.tr("Remover"),
             destructive = true,

@@ -12,8 +12,9 @@ local function assistente(tela)
     return tela:vm("NewJobWizard")
 end
 
--- O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta ViewModels que o ctx
--- mostra, e este fica atrás do passo do assistente, que é estado do ViewModel dele.
+-- O formulário (job_form.vm.luau) sem a janela: o motor de testes só monta
+-- ViewModels que a tela mostra, e este fica atrás do passo do assistente,
+-- que é estado do ViewModel dele.
 local function formulario(conexao)
     local props = {
         mode = "new",
@@ -207,7 +208,8 @@ end
 
 -- `api_url` semeado: sem ele o envio para antes de validar qualquer campo.
 local function erro_ao_criar(campos, fonte)
-    local vm = formulario({ api_url = "https://zz-teste.invalid", api_token = "t" })
+    local vm =
+        formulario({ api_url = "https://zz-teste.invalid", api_token = "t" })
     if fonte then
         vm:call("pick_source", fonte)
     end
@@ -223,7 +225,10 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__sem_conexao_manda()
     local vm = formulario()
     vm:set("new_name", "x")
     vm:call("create")
-    assert_eq(vm:get("failure"), "no connection — reopen the window from the app")
+    assert_eq(
+        vm:get("failure"),
+        "no connection — reopen the window from the app"
+    )
 end
 
 --- o nome é obrigatório, mesmo só de espaços
@@ -314,7 +319,8 @@ function test_novo_job_envs_na_criacao__escolher_o_servico_zera_a_lista()
     assert_eq(tela:get("new_job_env_count"), "0")
 end
 
---- adicionar, editar e remover mexem só na lista local (domain/job_draft_env.luau)
+--- adicionar, editar e remover mexem só na lista local
+--- (domain/job_draft_env.luau)
 function test_novo_job_envs_na_criacao__adicionar_e_remover()
     local tela = com_catalogo()
     tela:eval([[
@@ -346,19 +352,25 @@ function test_novo_job_envs_na_criacao__chave_vazia_e_secret_sem_nome_fora()
     assert_eq(tela:get("new_job_env_count"), "0")
 end
 
---- aberta pela aba Jobs de um serviço: o preset do pai pula direto ao formulário
+--- aberta pela aba Jobs de um serviço: o preset do pai pula direto ao
+--- formulário
 function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario()
     local tela = nova({
         new_job_preset_project_id = "p1",
         new_job_preset_project_name = "loja",
         new_job_preset_service_id = "s1",
         new_job_preset_service_name = "api",
-        new_job_preset_secret_options = json.encode({ { name = "DB_PASS", label = "DB_PASS (serviço)" } }),
+        new_job_preset_secret_options = json.encode({
+            { name = "DB_PASS", label = "DB_PASS (serviço)" },
+        }),
     })
     local vm = assistente(tela)
     assert_eq(vm:get("step"), "form")
     assert_eq(vm:get("project_id"), "p1")
     assert_eq(vm:get("service_name"), "api")
-    tela:eval([[ ctx.opcoes = tostring(require("infra/screen_stores").new_job_env_add.new_job_env_secret_options) ]])
-    assert_match(tela:get("opcoes"), "DB_PASS")
+    local opcoes = tela:eval([[
+        local Screens = require("infra/screen_stores")
+        return tostring(Screens.new_job_env_add.new_job_env_secret_options)
+    ]])
+    assert_match(opcoes, "DB_PASS")
 end

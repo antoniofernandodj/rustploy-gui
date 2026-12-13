@@ -1,9 +1,14 @@
 // Janela "Novo projeto": motor Glacier próprio, aberto por open_window a
-// partir do app principal (handlers/projects/projects.luau → open_new_project_window),
-// que semeia a conexão (api_url/api_token) via open_window({ data = ...
+// partir do app principal (handlers/projects/projects.luau →
+// open_new_project_window), que semeia a conexão (api_url/api_token) via
+// open_window({ data = ...
 screen(:title = t("new_project_form.new_project_rustploy")) {
   resources {
-    link(rel = import, href = "../components/new_project_fields/new_project_fields.component.gv", as = NewProjectFields)
+    link(
+      rel = import,
+      href = "../components/new_project_fields/new_project_fields.component.gv",
+      as = NewProjectFields,
+    )
     style {
       .dialog__wrap  { width: fill; height: fill; padding: 24; spacing: 18; }
       .dialog__head  { width: fill; spacing: 5; }

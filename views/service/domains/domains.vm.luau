@@ -1,7 +1,7 @@
 --!strict
--- domains.vm.luau — aba Domains: o que está sendo digitado nos dois formulários
--- (domínio e porta TCP) e os comandos da aba. O que fala com a API e transforma
--- o spec mora em domain/service_spec.luau.
+-- domains.vm.luau — aba Domains: o que está sendo digitado nos dois
+-- formulários (domínio e porta TCP) e os comandos da aba. O que fala com a API
+-- e transforma o spec mora em domain/service_spec.luau.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
@@ -50,7 +50,8 @@ function H.suggest_ports(): ()
         return
     end
     local suggestions = response.ServicePortSuggestions
-    Screens.service.service_port_suggestions = format.port_suggestions_json(suggestions)
+    Screens.service.service_port_suggestions =
+        format.port_suggestions_json(suggestions)
     Screens.service.service_port_suggestions_count = #suggestions
     if #suggestions == 0 then
         toast {
@@ -163,10 +164,14 @@ return {
                 )
             local message = enabling
                     and i18n.tr(
-                        "O daemon passa a fazer o TLS na entrada com o certificado do servidor. Quem conecta em texto puro (HTTP, ou um banco/fila) deixa de conseguir."
+                        "O daemon passa a fazer o TLS na entrada com o "
+                            .. "certificado do servidor. Quem conecta em "
+                            .. "texto puro (HTTP, ou um banco/fila) deixa de "
+                            .. "conseguir."
                     )
                 or i18n.tr(
-                    "A porta volta a repassar os bytes como chegam. Quem conecta por https:// deixa de conseguir."
+                    "A porta volta a repassar os bytes como chegam. Quem "
+                        .. "conecta por https:// deixa de conseguir."
                 )
             if
                 not confirm {
@@ -196,7 +201,8 @@ return {
                         host_port
                     ),
                     message = i18n.tr(
-                        "A porta do host deixa de encaminhar para este serviço agora."
+                        "A porta do host deixa de encaminhar para este "
+                            .. "serviço agora."
                     ),
                     confirm_label = i18n.tr("Remover"),
                     destructive = true,

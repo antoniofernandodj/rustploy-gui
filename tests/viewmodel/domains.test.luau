@@ -1,7 +1,7 @@
 --!nonstrict
--- A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que se digita
--- é da aba, os comandos falam com a API e as remoções confirmam antes. O
--- `State.api` é um falso injetado na VM da tela.
+-- A aba Domains pelo ViewModel (views/service/domains/domains.vm.luau): o que
+-- se digita é da aba, os comandos falam com a API e as remoções confirmam
+-- antes. O `State.api` é um falso injetado na VM da tela.
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_domains()
@@ -16,7 +16,9 @@ local function tela_domains()
             service_spec = {
                 port = 80,
                 domains = { { domain = "a.br", port = 80 } },
-                tcp_ports = { { host_port = 20000, container_port = 80, tls = true } },
+                tcp_ports = {
+                    { host_port = 20000, container_port = 80, tls = true },
+                },
             },
             service_port_suggestions = {
                 { port = "9001", label = "console", text = "9001 console" },
@@ -29,16 +31,26 @@ local function tela_domains()
     tela:eval([[
         local State = require("infra/state")
         -- o refetch do detalhe, depois de salvar, não é assunto desta aba
-        require("handlers/services/services").fetch_service_detail = function() end
+        local Services = require("handlers/services/services")
+        Services.fetch_service_detail = function() end
         State.enviados = {}
         State.recusa = false
         State.api = {
             rpc = function(_, command)
                 if type(command) == "table" and command.ServiceGet then
-                    return true, { Service = { spec = {
-                        domains = json.array({ { domain = "a.br", tls = false } }),
-                        tcp_ports = json.array({ { host_port = 20000, tls = true } }),
-                    } } }
+                    return true,
+                        {
+                            Service = {
+                                spec = {
+                                    domains = json.array({
+                                        { domain = "a.br", tls = false },
+                                    }),
+                                    tcp_ports = json.array({
+                                        { host_port = 20000, tls = true },
+                                    }),
+                                },
+                            },
+                        }
                 end
                 return false, "fora do teste"
             end,
@@ -46,7 +58,10 @@ local function tela_domains()
                 if State.recusa then
                     return false, "recusado"
                 end
-                table.insert(State.enviados, json.encode(command.ServiceUpdate.spec))
+                table.insert(
+                    State.enviados,
+                    json.encode(command.ServiceUpdate.spec)
+                )
                 return true, {}
             end,
         }
@@ -55,15 +70,16 @@ local function tela_domains()
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_total = #require("infra/state").enviados ]])
-    return tonumber(tela:get("enviados_total"))
+    return tonumber(tela:eval([[
+        return #require("infra/state").enviados
+    ]]))
 end
 
 local function ultimo(tela)
-    tela:eval(
-        [[ local e = require("infra/state").enviados; ctx.ultimo_spec = e[#e] or "" ]]
-    )
-    return tela:get("ultimo_spec")
+    return tela:eval([[
+        local e = require("infra/state").enviados
+        return e[#e] or ""
+    ]])
 end
 
 local function aba(tela)
@@ -146,7 +162,9 @@ end
 function test_remover_confirma_antes()
     local tela = tela_domains()
     local vm = aba(tela)
-    for _, comando in { { "remove_domain", "a.br" }, { "remove_tcp_port", "20000" } } do
+    for _, comando in
+        { { "remove_domain", "a.br" }, { "remove_tcp_port", "20000" } }
+    do
         local antes = enviados(tela)
         vm:call(comando[1], comando[2])
         vm:answer(false)

@@ -1,7 +1,8 @@
 --!nonstrict
--- Settings → Backups pelo ViewModel (views/home/settings/backups/backups.vm.luau): o
--- formulário nasce com padrões seguros, lê o destino gravado, nunca guarda a
--- chave secreta que volta do daemon e confirma antes de remover.
+-- Settings → Backups pelo ViewModel
+-- (views/home/settings/backups/backups.vm.luau): o formulário nasce com
+-- padrões seguros, lê o destino gravado, nunca guarda a chave secreta que
+-- volta do daemon e confirma antes de remover.
 
 local component = require("stores_de_tela").wrap(component)
 local function tela_backups(com_api)
@@ -29,14 +30,19 @@ local function tela_backups(com_api)
                     return true, {}
                 end
                 local nome = next(command)
-                table.insert(State.enviados, json.encode(command[nome].destination))
+                local destination = command[nome].destination
+                table.insert(State.enviados, json.encode(destination))
                 return true, { BackupDestination = {
-                    configured = true, secret_set = true, recovery_configured = true,
-                    endpoint = command[nome].destination.endpoint,
+                    configured = true,
+                    secret_set = true,
+                    recovery_configured = true,
+                    endpoint = destination.endpoint,
                 } }
             end,
         }]] or "nil"))
-    for k, v in { screen = "shell", view = "settings", settings_tab = "backups" } do
+    for k, v in
+        { screen = "shell", view = "settings", settings_tab = "backups" }
+    do
         tela:set(k, v)
     end
     return tela
@@ -47,8 +53,9 @@ local function aba(tela)
 end
 
 local function enviados(tela)
-    tela:eval([[ ctx.enviados_json = json.encode(require("infra/state").enviados) ]])
-    return json.decode(tela:get("enviados_json"))
+    return json.decode(tela:eval([[
+        return json.encode(require("infra/state").enviados)
+    ]]))
 end
 
 function test_o_formulario_nasce_com_padroes_seguros_sem_conexao()

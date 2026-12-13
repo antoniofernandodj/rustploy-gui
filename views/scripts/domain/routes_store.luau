@@ -1,7 +1,9 @@
 --!strict
--- domain/routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de
--- caminho do editor aberto e a conversa com a API. Sem toast nem diálogo; só `publish_list` e `publish_rules` escrevem,
--- no store que lhe passam. Quem usa: ingress.vm, route_editor.vm e route_rule.vm (o estado é compartilhado entre os três).
+-- domain/routes_store.luau — o Model das rotas próprias (tela Ingress): as
+-- rotas do último RouteList, as linhas de caminho do editor aberto e a
+-- conversa com a API. Sem toast nem diálogo; só `publish_list` e
+-- `publish_rules` escrevem, no store que lhe passam. Quem usa: ingress.vm,
+-- route_editor.vm e route_rule.vm (o estado é compartilhado entre os três).
 
 local M = {}
 
@@ -9,7 +11,8 @@ local M = {}
 local routes_by_id: { [string]: any } = {}
 -- As linhas de caminho do editor aberto.
 local rule_rows: { any } = {}
--- Semeia as linhas quando a lista muda (o `disconnect` apaga o ctx, e um número repetido não semearia).
+-- Semeia as linhas quando a lista muda (o `disconnect` zera o estado do app
+-- com `app_reset()`, e um número repetido não semearia).
 local rules_stamp = 0
 
 local function trim(text: string?): string
@@ -17,7 +20,12 @@ local function trim(text: string?): string
 end
 
 local function blank_rule(path_prefix: string): any
-    return { path_prefix = path_prefix, service_id = "", port = "", strip_prefix = false }
+    return {
+        path_prefix = path_prefix,
+        service_id = "",
+        port = "",
+        strip_prefix = false,
+    }
 end
 
 local function service_name(snap: any, service_id: string): string
@@ -41,7 +49,10 @@ function M.service_options(snap: any, project_id: string): { any }
     local options = {}
     for _, pair in ipairs((snap and snap.services) or {}) do
         if pair.service.spec.project_id == project_id then
-            table.insert(options, { id = pair.service.id, name = pair.service.spec.name })
+            table.insert(
+                options,
+                { id = pair.service.id, name = pair.service.spec.name }
+            )
         end
     end
     return options
@@ -50,11 +61,17 @@ end
 local function target_label(snap: any, route: any): string
     if route.action.Redirect then
         local redirect = route.action.Redirect
-        return "↪ " .. redirect.to .. (redirect.permanent and " (301)" or " (302)")
+        return "↪ "
+            .. redirect.to
+            .. (redirect.permanent and " (301)" or " (302)")
     end
     local parts = {}
-    for _, rule in ipairs((route.action.Forward and route.action.Forward.rules) or {}) do
-        local part = rule.path_prefix .. " → " .. service_name(snap, rule.service_id)
+    for _, rule in
+        ipairs((route.action.Forward and route.action.Forward.rules) or {})
+    do
+        local part = rule.path_prefix
+            .. " → "
+            .. service_name(snap, rule.service_id)
         if rule.port then
             part = part .. ":" .. tostring(rule.port)
         end
@@ -97,8 +114,9 @@ function M.route(route_id: string): any?
     return routes_by_id[route_id]
 end
 
--- Publica as linhas de caminho no store que lhe passam. Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada
--- linha guarda o próprio rascunho.
+-- Publica as linhas de caminho no store que lhe passam. Só em abrir,
+-- adicionar, remover e trocar de projeto: durante a digitação cada linha
+-- guarda o próprio rascunho.
 function M.publish_rules(target: any): ()
     local rows = {}
     for index, rule in ipairs(rule_rows) do
@@ -116,7 +134,8 @@ function M.publish_rules(target: any): ()
     target.route_rules_stamp = rules_stamp
 end
 
--- O formulário do editor (nova rota ou a partir de `route`) e as linhas de caminho correspondentes.
+-- O formulário do editor (nova rota ou a partir de `route`) e as linhas de
+-- caminho correspondentes.
 function M.open_form(snap: any, route: any?): any
     local form: any = {}
     if route == nil then
@@ -137,12 +156,18 @@ function M.open_form(snap: any, route: any?): any
         form.domain_name = route.domain
         form.use_tls = route.tls == true
         form.editor_mode = route.action.Redirect and "redirect" or "forward"
-        form.redirect_to = route.action.Redirect and route.action.Redirect.to or ""
-        form.permanent = (route.action.Redirect == nil or route.action.Redirect.permanent == true)
+        form.redirect_to = route.action.Redirect and route.action.Redirect.to
+            or ""
+        form.permanent = (
+            route.action.Redirect == nil
+            or route.action.Redirect.permanent == true
+        )
         form.auth_on = route.basic_auth ~= nil
         form.auth_user = route.basic_auth and route.basic_auth.user or ""
         rule_rows = {}
-        for _, rule in ipairs((route.action.Forward and route.action.Forward.rules) or {}) do
+        for _, rule in
+            ipairs((route.action.Forward and route.action.Forward.rules) or {})
+        do
             table.insert(rule_rows, {
                 path_prefix = rule.path_prefix,
                 service_id = rule.service_id,
@@ -197,7 +222,12 @@ end
 function M.build_route(form: any): any
     local action: any
     if form.editor_mode == "redirect" then
-        action = { Redirect = { to = trim(form.redirect_to), permanent = is_true(form.permanent) } }
+        action = {
+            Redirect = {
+                to = trim(form.redirect_to),
+                permanent = is_true(form.permanent),
+            },
+        }
     else
         local rules = {}
         for _, rule in ipairs(rule_rows) do
@@ -219,8 +249,12 @@ function M.build_route(form: any): any
     }
     if is_true(form.auth_on) then
         local password = form.auth_password or ""
-        -- Senha vazia numa edição = manter a gravada (o campo `password` some do JSON, que o daemon lê como `None`).
-        route.basic_auth = { user = trim(form.auth_user), password = password ~= "" and password or nil }
+        -- Senha vazia numa edição = manter a gravada (o campo `password` some
+        -- do JSON, que o daemon lê como `None`).
+        route.basic_auth = {
+            user = trim(form.auth_user),
+            password = password ~= "" and password or nil,
+        }
     end
     return route
 end

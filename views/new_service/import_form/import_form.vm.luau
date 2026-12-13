@@ -2,7 +2,6 @@
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
-
 local State = require("../../scripts/infra/state")
 local Helpers = require("../../scripts/support/helpers")
 

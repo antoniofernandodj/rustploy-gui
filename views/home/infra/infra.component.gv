@@ -1,6 +1,6 @@
-// Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos que o
-// servidor oferece aos projetos, em cards como os de um projeto. Criar abre o
-// wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
+// Tela Infra (handlers/platform/infra.luau): bancos, brokers e armazenamentos
+// que o servidor oferece aos projetos, em cards como os de um projeto. Criar
+// abre o wizard de serviço em modo infra; "Abrir" leva à tela de serviço.
 component {
   viewmodel(src = "infra.vm.luau")
 
@@ -27,7 +27,10 @@ component {
     }
 
     row(class = env__toolbar) {
-      InfraMovePicker(if = @infra_has_candidates, session = @infra_move_session)
+      InfraMovePicker(
+        if = @infra_has_candidates,
+        session = @infra_move_session,
+      )
       column(class = u-fill)
       button(
         t("volumes.refresh"),
@@ -46,7 +49,11 @@ component {
       text("@infra_plan_changes")
       text(t("infra.what_stays"), class = u-label-cap)
       text("@infra_plan_unchanged", class = u-muted)
-      text("@infra_plan_blockers", if = @infra_plan_blockers != "", class = u-warn)
+      text(
+        "@infra_plan_blockers",
+        if = @infra_plan_blockers != "",
+        class = u-warn,
+      )
       row(class = route-editor__row) {
         column(class = u-fill)
         button(
@@ -67,7 +74,11 @@ component {
 
     scrollable(direction = vertical, class = u-fill-all) {
       column(class = grid) {
-        text(t("infra.databases"), if = @infra_has_database, class = u-label-cap)
+        text(
+          t("infra.databases"),
+          if = @infra_has_database,
+          class = u-label-cap,
+        )
         each @infra_database_rows as r {
           row(class = grid__row) {
             ServiceCard(each = @r.cards as c, spread = @c)

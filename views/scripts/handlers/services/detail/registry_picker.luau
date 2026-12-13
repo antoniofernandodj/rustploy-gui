@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/registry_picker.luau — select de repositório/tag do registry embutido.
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/registry_picker.luau — select de repositório/tag do
+-- registry embutido. Parte de handlers/services/services.luau (a fachada); as
+-- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
+-- os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
@@ -35,10 +36,12 @@ function M.registry_picker_fetch_tags(repo: string): ()
     local ok, response = api:rpc_checked { RegistryTagList = { repo = repo } }
     Screens.general.registry_picker_busy = false
     if ok and response.RegistryTags then
-        Screens.general.registry_picker_tags = format.registry_tags(response.RegistryTags)
+        Screens.general.registry_picker_tags =
+            format.registry_tags(response.RegistryTags)
         Screens.general.registry_picker_message = ""
     else
-        Screens.general.registry_picker_message = i18n.tr("erro: ") .. tostring(response)
+        Screens.general.registry_picker_message = i18n.tr("erro: ")
+            .. tostring(response)
     end
 end
 

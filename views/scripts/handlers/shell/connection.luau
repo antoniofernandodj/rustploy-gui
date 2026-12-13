@@ -5,6 +5,9 @@
 -- conexão.
 
 local Screens = require("../../infra/screen_stores")
+local SelectionProject = Screens.selection_project
+local SelectionService = Screens.selection_service
+local WebStore = Screens.web
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Api = require("../../infra/net/api")
@@ -28,35 +31,38 @@ function init(): ()
         Screens.login.status_line = i18n.tr("pronto para conectar")
     end
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
-    -- topbar alterna via `drawer::toggle:menu`.
-    -- O widget e o retrato do "voltar" (history.luau) leem a chave crua: o padrão
-    -- do store tem de estar gravado.
+    -- topbar alterna via `drawer::toggle:menu`. O widget e o retrato do
+    -- "voltar" (history.luau) leem a chave crua: o padrão do store tem de
+    -- estar gravado.
     Screens.shell.menu = Screens.shell.menu
     Screens.navigation.view = Screens.navigation.view
     Screens.navigation.tab = Screens.navigation.tab
     Screens.general.provider_tab = Screens.general.provider_tab
     Screens.runtime_shared.runtime_tab = Screens.runtime_shared.runtime_tab
     Screens.ingress.ingress_tab = Screens.ingress.ingress_tab
-    Screens.deploy_engine.deploy_engine_tab = Screens.deploy_engine.deploy_engine_tab
+    Screens.deploy_engine.deploy_engine_tab =
+        Screens.deploy_engine.deploy_engine_tab
     Screens.project_services.project_tab = Screens.project_services.project_tab
-    -- O spec do serviço vai por prop às abas, que o decodificam: tem de nascer "{}".
+    -- O spec do serviço vai por prop às abas, que o decodificam: tem de nascer
+    -- "{}".
     Screens.shell.service_spec = Screens.shell.service_spec
     -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
-    -- estado ser determinístico e o `do_import` nunca ler `nil`.
-    -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
-    -- aqui, e não no runtime_cleanup_apply_config, porque não depende da config
-    -- carregada: se o load falhasse, a lista sumiria e o grupo ficaria vazio.
+    -- estado ser determinístico e o `do_import` nunca ler `nil`. Coleção fixa
+    -- do <radiogroup> de dia da semana (aba Manutenção). Semeada aqui, e não
+    -- no runtime_cleanup_apply_config, porque não depende da config carregada:
+    -- se o load falhasse, a lista sumiria e o grupo ficaria vazio.
     Screens.job_form_shared.weekdays = format.weekdays()
     -- Aba Sincronização (estado de infra ↔ git). Os valores reais vêm no
-    -- snapshot (handlers/shell/stream.luau); aqui só o formulário e os defaults,
-    -- para o markup nunca ler `nil`. Ver presentation/state_git.luau e
-    -- handlers/settings/state_git.luau.
-    -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
-    -- handlers/services/service_backup.luau.
-    -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
+    -- snapshot (handlers/shell/stream.luau); aqui só o formulário e os
+    -- defaults, para o markup nunca ler `nil`. Ver presentation/state_git.luau
+    -- e handlers/settings/state_git.luau. Aba Dados → Backup no S3: a lista
+    -- nasce vazia (o markup nunca lê `nil`);
+    -- handlers/services/service_backup.luau. Aba "Bancos compartilhados" do
+    -- projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
-    Screens.selection_project.selected_project_id = Screens.selection_project.selected_project_id or ""
-    Screens.selection_service.selected_service = Screens.selection_service.selected_service or ""
+    SelectionProject.selected_project_id = SelectionProject.selected_project_id
+        or ""
+    SelectionService.selected_service = SelectionService.selected_service or ""
     -- Lista "aquecer depois da limpeza" e o toggle do serviço
     -- (handlers/settings/settings.luau::warm_targets_publish).
     -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
@@ -64,15 +70,15 @@ function init(): ()
     -- Atualização do APP (esta janela), ver
     -- handlers/settings/settings.luau::update_app_check.
     Screens.updates_shared.update_app_manual_command = (
-            "curl -fsSL https://raw.githubusercontent.com/"
-            .. "antoniofernandodj/rustploy/main/install.sh | sudo sh -s -- gui"
-        )
+        "curl -fsSL https://raw.githubusercontent.com/"
+        .. "antoniofernandodj/rustploy/main/install.sh | sudo sh -s -- gui"
+    )
     if Screens.updates.update_app_apply_hint == "" then
         Screens.updates.update_app_apply_hint = i18n.tr(
-                "O app baixa a versão nova, pede a senha de administrador do "
-                    .. "sistema e a instala; só um pacote assinado pelo projeto é "
-                    .. "aceito. Depois ele reabre sozinho."
-            )
+            "O app baixa a versão nova, pede a senha de administrador do "
+                .. "sistema e a instala; só um pacote assinado pelo projeto é "
+                .. "aceito. Depois ele reabre sozinho."
+        )
     end
     Screens.updates.update_install_command = "curl -fsSL "
         .. "https://raw.githubusercontent.com/"
@@ -107,9 +113,9 @@ local function load_settings(): ()
         local daemon_settings = get_daemon_settings_response.DaemonSettings
         local base = daemon_settings.public_base_url or ""
         Screens.settings_shared.server_settings_public_base = base
-        Screens.web.server_settings_email = daemon_settings.acme_email or ""
-        Screens.web.server_settings_registry_domain = daemon_settings.registry_domain
-            or ""
+        WebStore.server_settings_email = daemon_settings.acme_email or ""
+        local registry_domain = daemon_settings.registry_domain or ""
+        WebStore.server_settings_registry_domain = registry_domain
         State.saved_daemon_settings = {
             email = daemon_settings.acme_email or "",
             registry_domain = daemon_settings.registry_domain or "",
@@ -124,7 +130,8 @@ local function load_settings(): ()
         else ""
     -- O comando que liga o Claude Code ao MCP deste servidor, pronto para
     -- colar num terminal: o token já resolvido, sem `curl /api/login` no meio.
-    Screens.web.server_mcp_command = "claude mcp add --transport http --scope user "
+    WebStore.server_mcp_command = "claude mcp add --transport http --scope "
+        .. "user "
         .. "rustploy "
         .. api.base_url
         .. "/mcp"
@@ -135,7 +142,7 @@ local function load_settings(): ()
         )
     -- Codex lê MCP HTTP do ~/.codex/config.toml: o cabeçalho vai num bloco
     -- TOML.
-    Screens.web.server_mcp_command_codex = '[mcp_servers.rustploy]\nurl = "'
+    WebStore.server_mcp_command_codex = '[mcp_servers.rustploy]\nurl = "'
         .. api.base_url
         .. '/mcp"'
         .. (
@@ -145,7 +152,8 @@ local function load_settings(): ()
                     .. '" }'
                 else ""
         )
-    Screens.web.server_mcp_command_gemini = "gemini mcp add --transport http --scope "
+    WebStore.server_mcp_command_gemini = "gemini mcp add --transport http "
+        .. "--scope "
         .. "user "
         .. (if api.token
             then '--header "Authorization: Bearer ' .. api.token .. '" '
@@ -153,11 +161,10 @@ local function load_settings(): ()
         .. "rustploy "
         .. api.base_url
         .. "/mcp"
-    Screens.web.server_access_key_short = if api.token
-        then string.sub(State.session.server_access_key, 1, 12) .. "…" .. string.sub(
-            State.session.server_access_key,
-            -6
-        )
+    WebStore.server_access_key_short = if api.token
+        then string.sub(State.session.server_access_key, 1, 12)
+            .. "…"
+            .. string.sub(State.session.server_access_key, -6)
         else i18n.tr("— (daemon sem token)")
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
@@ -205,10 +212,10 @@ end
 -- (base64 de `host:porta::token`), descobre o esquema e usa o token da API
 -- direto como Bearer — sem `/api/login`, o daemon não precisa de nada novo.
 -- Valida a sessão com um DaemonStatus antes de abrir o stream. `fetch`
--- suspende a corrotina.
--- Devolve a mensagem de erro do CAMPO do token (que o ViewModel do login mostra
--- sob o campo) quando o token não decodifica; nil quando seguiu adiante (a
--- falha de rede vai para o `error` do store do login).
+-- suspende a corrotina. Devolve a mensagem de erro do CAMPO do token (que o
+-- ViewModel do login mostra sob o campo) quando o token não decodifica; nil
+-- quando seguiu adiante (a falha de rede vai para o `error` do store do
+-- login).
 local function connect(access_key: string): string?
     local decoded_key, key_error = AccessKey.decode(access_key)
     if not decoded_key then
@@ -237,7 +244,8 @@ local function connect(access_key: string): string?
     Screens.credential.api_token = token
     -- Topbar: a qual servidor esta janela está ligada (host:porta, sem
     -- esquema).
-    Screens.shell.connected_server = string.match(base, "^%a[%w+.-]*://(.+)$") or base
+    Screens.shell.connected_server = string.match(base, "^%a[%w+.-]*://(.+)$")
+        or base
     local client = Api.new(base, token)
     State.api = client
     local daemon_status_ok, daemon_status_response = client:rpc("DaemonStatus")
@@ -267,18 +275,14 @@ local function connect(access_key: string): string?
     return nil
 end
 
--- Logout: nada da sessão anterior pode sobreviver em RAM — nem no `ctx` (o
--- espelho do contexto do motor, de onde a UI pinta tudo: nomes de projeto,
+-- Logout: nada da sessão anterior pode sobreviver em RAM — nem nos stores
+-- e no estado dos ViewModels (de onde a UI pinta tudo: nomes de projeto,
 -- linhas de log, api_token…) nem no `State` (cache do snapshot/métricas).
 --
--- Em vez de enumerar as chaves a limpar — a lista cresce a cada tela nova e
--- sempre esquece alguma — apagamos o `ctx` INTEIRO e deixamos `init()` semear
--- os defaults como no boot. O login lembrado volta do `storage` (disco), não
+-- Em vez de enumerar o que limpar — a lista cresce a cada tela nova e sempre
+-- esquece alguma — `app_reset()` apaga TODO o estado do app e `init()` semeia
+-- os padrões como no boot. O login lembrado volta do `storage` (disco), não
 -- da memória, então conectar de novo continua nascendo preenchido.
---
--- `ctx[k] = nil` é remoção de verdade, não só sumiço do lado Luau: o glacier
--- espelha o contexto na tabela no início da execução e, no fim, remove do
--- motor toda chave ausente nela (sync_to_luau/sync_from_luau).
 function disconnect(): ()
     if State.state_conn then
         pcall(function()
@@ -301,17 +305,13 @@ function disconnect(): ()
     State.deploy_track =
         { service_id = "", deployment_id = "", running = false, name = "" }
 
-    -- Coleta as chaves antes de apagar: mutar a tabela durante o próprio
-    -- `pairs` sobre ela é comportamento indefinido.
-    local data = ctx :: { [string]: any }
-    local keys: { string } = {}
-    for key in pairs(data) do
-        table.insert(keys, key)
-    end
-    for _, key in ipairs(keys) do
-        data[key] = nil
-    end
-
+    -- Todo o estado do app volta ao padrão (stores e estado dos ViewModels),
+    -- e cada ViewModel roda o `init` de novo ao montar — o do login relê o
+    -- token e a lista de servidores salvos. O token lembrado atravessa o
+    -- reset: o login volta preenchido com o servidor de onde se saiu.
+    local remembered_key = Screens.login.access_key
+    app_reset()
+    Screens.login.access_key = remembered_key
     init()
     State.session.connected = false
     Screens.navigation.screen = "login"

@@ -1,12 +1,24 @@
-// O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral da
-// tela do job (`mode = "edit"`).
+// O formulário de um job: a janela "Novo job" (`mode = "new"`) e a aba Geral
+// da tela do job (`mode = "edit"`).
 component {
   viewmodel(src = "job_form.vm.luau")
 
   resources {
-    link(rel = import, href = "../job_config/job_config.component.gv", as = JobConfig)
-    link(rel = import, href = "../new_job_env_add/new_job_env_add.component.gv", as = NewJobEnvAdd)
-    link(rel = import, href = "../new_job_env_row/new_job_env_row.component.gv", as = NewJobEnvRow)
+    link(
+      rel = import,
+      href = "../job_config/job_config.component.gv",
+      as = JobConfig,
+    )
+    link(
+      rel = import,
+      href = "../new_job_env_add/new_job_env_add.component.gv",
+      as = NewJobEnvAdd,
+    )
+    link(
+      rel = import,
+      href = "../new_job_env_row/new_job_env_row.component.gv",
+      as = NewJobEnvRow,
+    )
   }
 
   props {
@@ -110,7 +122,11 @@ component {
       text("@failure", if = @failure != "", class = u-error)
       row(class = env__add) {
         column(class = u-fill)
-        button(t("common.save"), class = [btn, btn--primary], on_click = save())
+        button(
+          t("common.save"),
+          class = [btn, btn--primary],
+          on_click = save(),
+        )
       }
     }
   }

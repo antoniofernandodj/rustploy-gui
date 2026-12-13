@@ -3,8 +3,16 @@ component {
   viewmodel(src = "deployments.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/webhook_url/webhook_url.component.gv", as = WebhookUrl)
-    link(rel = import, href = "../../components/state_cell/state_cell.component.gv", as = StateCell)
+    link(
+      rel = import,
+      href = "../../components/webhook_url/webhook_url.component.gv",
+      as = WebhookUrl,
+    )
+    link(
+      rel = import,
+      href = "../../components/state_cell/state_cell.component.gv",
+      as = StateCell,
+    )
     component(name = SemDeploysDoServico) {
       text(t("deployments.no_deploy_yet"), class = u-muted)
     }
@@ -100,13 +108,19 @@ component {
       class = deployments__history,
     ) {
       text(
-        t("deployments.deployments", service_deployments_count = service_deployments_count),
+        t(
+          "deployments.deployments",
+          service_deployments_count = service_deployments_count
+        ),
         class = u-muted
       )
 
       scrollable(direction = vertical, class = deployments__list-scroll) {
         column(class = u-fill) {
-          each @service_deployments as d (key = id_full, fallback = SemDeploysDoServico) {
+          each @service_deployments as d (
+            key = id_full,
+            fallback = SemDeploysDoServico,
+          ) {
             column(class = u-fill) {
               row(class = table__row) {
                 text(

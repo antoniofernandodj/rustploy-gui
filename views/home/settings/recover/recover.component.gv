@@ -1,7 +1,8 @@
 // Settings → Recuperar: recuperar este servidor (git + chave de recuperação +
-// backups no S3), Fase 4 de docs/arquivo/plano-backup-de-dados-para-s3.md. Handlers em
-// handlers/settings/recover.luau; a webui faz o mesmo em `webui/index.html` (aba
-// "Recuperar"): mude os dois juntos. A chave e o token só vivem no campo.
+// backups no S3), Fase 4 de docs/arquivo/plano-backup-de-dados-para-s3.md.
+// Handlers em handlers/settings/recover.luau; a webui faz o mesmo em
+// `webui/index.html` (aba "Recuperar"): mude os dois juntos. A chave e o token
+// só vivem no campo.
 component {
   viewmodel(src = "recover.vm.luau")
 
@@ -10,7 +11,11 @@ component {
   }
 
   resources {
-    link(rel = import, href = "../recover_form/recover_form.component.gv", as = RecoverForm)
+    link(
+      rel = import,
+      href = "../recover_form/recover_form.component.gv",
+      as = RecoverForm,
+    )
   }
 
   scrollable(direction = vertical, class = u-fill-all) {

@@ -1,7 +1,7 @@
 --!strict
 -- domain/git_provider.luau — conectar uma conta Git (Gitea ou GitHub) ao
 -- servidor: monta o comando a partir do formulário e fala com a API. Não
--- escreve no `ctx`, não abre toast nem diálogo: devolve o resultado e quem
+-- escreve em store, não abre toast nem diálogo: devolve o resultado e quem
 -- chama (comando de ViewModel) decide o que mostrar.
 
 local Helpers = require("../support/helpers")

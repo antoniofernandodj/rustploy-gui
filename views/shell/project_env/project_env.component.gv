@@ -9,10 +9,26 @@ component {
   viewmodel(src = "project_env.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/move_target_picker/move_target_picker.component.gv", as = MoveTargetPicker)
-    link(rel = import, href = "../../components/dotenv_editor/dotenv_editor.component.gv", as = DotenvEditor)
-    link(rel = import, href = "../../components/add_env_form/add_env_form.component.gv", as = AddEnvForm)
-    link(rel = import, href = "../../components/env_row/env_row.component.gv", as = EnvRow)
+    link(
+      rel = import,
+      href = "../../components/move_target_picker/move_target_picker.component.gv",
+      as = MoveTargetPicker,
+    )
+    link(
+      rel = import,
+      href = "../../components/dotenv_editor/dotenv_editor.component.gv",
+      as = DotenvEditor,
+    )
+    link(
+      rel = import,
+      href = "../../components/add_env_form/add_env_form.component.gv",
+      as = AddEnvForm,
+    )
+    link(
+      rel = import,
+      href = "../../components/env_row/env_row.component.gv",
+      as = EnvRow,
+    )
     component(name = SemVariaveis) {
       text(t("common.no_variables"), class = u-muted)
     }
@@ -63,7 +79,11 @@ component {
 
       column(class = env--flow) {
         column(class = kv-list) {
-          each @project_env as e (foreach_fallback = SemVariaveis, on_reorder = project_env_reorder(), key = key) {
+          each @project_env as e (
+            foreach_fallback = SemVariaveis,
+            on_reorder = project_env_reorder(),
+            key = key,
+          ) {
             if @e.__dragging {
               if @e.kind == "comment" {
                 row(class = [kv-list__row, kv-list__row--dragging]) {
@@ -91,7 +111,10 @@ component {
 
                   text(class = env__sep)
                   text("@e.key_display", class = env__key)
-                  text("@e.value", class = [kv-list__val, kv-list__val--compact])
+                  text(
+                    "@e.value",
+                    class = [kv-list__val, kv-list__val--compact],
+                  )
                 }
               }
             } else {
@@ -159,8 +182,9 @@ component {
 
                   text(class = env__sep)
 
-                  // Chave e valor editáveis no lugar: a linha é um componente com o rascunho
-                  // no ViewModel dela (components/env_row.component.gv).
+                  // Chave e valor editáveis no lugar: a linha é um componente
+                  // com o rascunho no ViewModel dela
+                  // (components/env_row.component.gv).
                   EnvRow(
                     scope = "project",
                     row = @e,

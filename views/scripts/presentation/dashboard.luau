@@ -13,6 +13,7 @@ local Time = require("time")
 local Jobs = require("jobs")
 local Util = require("util")
 local StateGit = require("state_git")
+local Screens = require("../infra/screen_stores")
 
 local M = {}
 
@@ -20,16 +21,17 @@ local M = {}
 -- Row↔Column via @media, então o número de colunas tem que ser decidido aqui
 -- (recalculado a cada snapshot, ~2s). O que importa é a largura que SOBRA para
 -- a grade, não a da janela: a sidebar-gaveta (264) come espaço enquanto está
--- aberta (`ctx.menu`, o ☰ da topbar) e o `.content` tem padding lateral —
--- contar só a janela dava 3 colunas de ~235px numa janela de 1100px, e o card
--- era esmagado (o `name:`/`id:` do container quebrava em várias linhas). Cada
--- card precisa de CARD_MIN px; cabem os que couberem, entre 1 e 3.
+-- aberta (`Screens.shell.menu`, o ☰ da topbar) e o `.content` tem padding
+-- lateral — contar só a janela dava 3 colunas de ~235px numa janela de 1100px,
+-- e o card era esmagado (o `name:`/`id:` do container quebrava em várias
+-- linhas). Cada card precisa de CARD_MIN px; cabem os que couberem, entre 1 e
+-- 3.
 local CARD_MIN = 350
 local SIDEBAR = 264
 local CARD_GAP = 16
 local function grid_metrics(): (number, number, number)
     local viewport_width = viewport().width
-    local menu = (ctx :: any).menu
+    local menu = Screens.shell.menu
     local sidebar = if menu == true then SIDEBAR else 0
     -- Mesmos breakpoints do app.gss: padding lateral do `.content` e vão entre
     -- cards.
@@ -308,12 +310,14 @@ function M.service_rows(
     return Util.encode_array(rows)
 end
 
--- Cards de job em fileiras de N colunas. `rows` é o JSON de `format.job_summaries`;
--- ordena por projeto e nome. `show_owner = false` na aba do projeto.
+-- Cards de job em fileiras de N colunas. `rows` é o JSON de
+-- `format.job_summaries`; ordena por projeto e nome. `show_owner = false` na
+-- aba do projeto.
 function M.job_grid(rows_json: string, show_owner: boolean): string
     local jobs = json.decode(rows_json) :: { any }
     table.sort(jobs, function(left: any, right: any): boolean
-        local left_key = string.lower(tostring(left.project) .. "\0" .. left.name_full)
+        local left_key =
+            string.lower(tostring(left.project) .. "\0" .. left.name_full)
         local right_key =
             string.lower(tostring(right.project) .. "\0" .. right.name_full)
         return left_key < right_key
@@ -332,8 +336,10 @@ function M.job_grid(rows_json: string, show_owner: boolean): string
                     name = job.name_full,
                     description = job.description_line,
                     description_whole = description,
-                    description_truncated = job.description_line ~= description,
-                    description_popover_key = "job_description_open_" .. job.id,
+                    description_truncated = job.description_line
+                        ~= description,
+                    description_popover_key = "job_description_open_"
+                        .. job.id,
                     owner = if show_owner then job.owner else "",
                     recurrence = job.recurrence,
                     has_recurrence = job.has_recurrence,
@@ -714,7 +720,8 @@ function M.runtime_containers(containers: { any }?, term: string?): string
         then
             local label, kind = Util.container_state(item.state)
             -- O órfão ("removido no git": o serviço sumiu do estado por um
-            -- commit externo) é dito como tal; ver presentation/state_git.luau.
+            -- commit externo) é dito como tal; ver
+            -- presentation/state_git.luau.
             local owner = StateGit.container_owner(item)
             local is_orphan = item.removed_in_git ~= nil
                 and item.removed_in_git ~= ""
@@ -800,8 +807,8 @@ function M.host_ports(
                 host_port = tostring(route.host_port),
                 host_port_n = route.host_port,
                 container_port = container_port,
-                -- HTTPS feito pelo daemon na entrada (TcpPortRoute.tls); ausente
-                -- = repasse puro.
+                -- HTTPS feito pelo daemon na entrada (TcpPortRoute.tls);
+                -- ausente = repasse puro.
                 tls = if route.tls == true then "HTTPS" else "—",
                 -- https://<host do daemon>:<porta>; vazio no repasse puro.
                 url = url,

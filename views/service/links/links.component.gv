@@ -50,7 +50,8 @@ component {
       }
     }
 
-    // Editando um vínculo: no lugar do seletor, o nome do serviço e o Cancelar.
+    // Editando um vínculo: no lugar do seletor, o nome do serviço e o
+    // Cancelar.
     row(class = env__add, if = @editing != "") {
       text(
         t("advanced.link_editing", name = editing_title),
@@ -128,8 +129,9 @@ component {
       text(t("advanced.link_database_hint"), class = u-muted)
     }
 
-    // Nomes das variáveis (docs/arquivo/plano-nomes-das-variaveis-do-vinculo.md): em
-    // branco vale o padrão; desligar "Entregar" não entrega.
+    // Nomes das variáveis
+    // (docs/arquivo/plano-nomes-das-variaveis-do-vinculo.md): em branco vale o
+    // padrão; desligar "Entregar" não entrega.
     column(class = link-resource, if = @target_id != "") {
       text(t("advanced.link_names"), class = u-label-cap)
       text(t("advanced.link_names_hint"), class = u-muted)

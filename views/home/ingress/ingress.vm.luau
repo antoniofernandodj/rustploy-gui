@@ -1,6 +1,7 @@
 --!strict
--- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o editor, apagar). O estado das rotas e
--- das linhas de caminho está em domain/routes_store; o editor em route_editor.vm.
+-- ingress.vm.luau — a tela Ingress: abas e a lista de rotas próprias (abrir o
+-- editor, apagar). O estado das rotas e das linhas de caminho está em
+-- domain/routes_store; o editor em route_editor.vm.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
@@ -24,17 +25,20 @@ end
 
 local function open_editor(vm: any, route: any?)
     local snap = state().snap
-    Screens.route_editor.route_project_options = json.array(store().project_options(snap))
+    Screens.route_editor.route_project_options =
+        json.array(store().project_options(snap))
     Screens.route_editor.route_editor_error = ""
     local form = store().open_form(snap, route)
-    Screens.route_editor.route_editor_title = if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
-    Screens.route_rule.route_service_options = json.array(store().service_options(snap, form.owner_project or ""))
+    Screens.route_editor.route_editor_title = if route == nil
+        then i18n.tr("Nova rota")
+        else i18n.tr("Editar rota")
+    Screens.route_rule.route_service_options =
+        json.array(store().service_options(snap, form.owner_project or ""))
     store().publish_rules(Screens.route_editor)
     State.session.route_editor_seed = json.encode(form)
     vm.editor_session += 1
     Screens.ingress.route_editor_open = true
 end
-
 
 -- Abas da tela Ingress: domains, ports, custom.
 function H.ingress_tab(tab_name: string): ()
@@ -64,8 +68,14 @@ return {
             end
             if
                 not confirm {
-                    title = string.format(i18n.tr("Apagar a rota de %s?"), route.domain),
-                    message = i18n.tr("O domínio passa a responder 404 até outra rota ou serviço assumi-lo."),
+                    title = string.format(
+                        i18n.tr("Apagar a rota de %s?"),
+                        route.domain
+                    ),
+                    message = i18n.tr(
+                        "O domínio passa a responder 404 até outra rota ou "
+                            .. "serviço assumi-lo."
+                    ),
                     confirm_label = i18n.tr("Apagar"),
                     destructive = true,
                 }
@@ -78,7 +88,13 @@ return {
             end
             local ok, response = store().delete(api, route_id)
             if ok then
-                toast { message = string.format(i18n.tr("rota %s apagada"), route.domain), kind = "success" }
+                toast {
+                    message = string.format(
+                        i18n.tr("rota %s apagada"),
+                        route.domain
+                    ),
+                    kind = "success",
+                }
                 load_routes()
             else
                 toast { message = tostring(response), kind = "error" }

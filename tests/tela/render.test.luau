@@ -5,7 +5,7 @@
 -- botão certos, esconde o que deve esconder, e o estilo resolvido na largura
 -- da janela.
 --
--- `tela:render()` reavalia a tela do zero com o `ctx` de agora e LANÇA se o
+-- `tela:render()` reavalia a tela do zero com o estado de agora e LANÇA se o
 -- markup ou um import estiver quebrado — é o "sobe sem erro" de cada passo.
 --
 -- LIMITE: avalia, não desenha. Um widget que o iced recusa na construção só
@@ -28,7 +28,7 @@ local function app(visao, extra)
     return tela
 end
 
--- Avalia a tela com o ctx de agora; lança se o markup estiver quebrado.
+-- Avalia a tela com o estado de agora; lança se o markup estiver quebrado.
 local function rende(tela)
     assert_not_nil(tela:render())
 end
@@ -83,7 +83,10 @@ function test_cada_janela_auxiliar_carrega()
         { "views/new_job_window/new_job_window.screen.gv" },
         { "views/log_window/log_window.screen.gv" },
         { "views/new_service_window/new_service_window.screen.gv" },
-        { "views/new_registry_token_window/new_registry_token_window.screen.gv" },
+        {
+            "views/new_registry_token_window/"
+                .. "new_registry_token_window.screen.gv",
+        },
         { "views/service_export_window/service_export_window.screen.gv" },
     }, function(caminho)
         assert_renders(caminho)
@@ -205,7 +208,10 @@ local function wizard(dados)
     for k, v in dados or {} do
         base[k] = v
     end
-    return janela("views/new_service_window/new_service_window.screen.gv", base)
+    return janela(
+        "views/new_service_window/new_service_window.screen.gv",
+        base
+    )
 end
 
 --- wizard Novo serviço, em cada passo
@@ -229,7 +235,8 @@ function test_janela_novo_servico_passos()
 end
 
 --- o que se digita numa variável do template chega ao WizardCreate, na ordem
---- declarada (o valor mora no store do formulário, não numa chave por variável)
+--- declarada (o valor mora no store do formulário, não numa chave por
+--- variável)
 function test_janela_novo_servico_valor_da_variavel_chega_ao_create()
     local tela = wizard({ new_service_step = "template_form" })
     rende(tela)
@@ -241,13 +248,17 @@ function test_janela_novo_servico_valor_da_variavel_chega_ao_create()
         State.session.new_service_template_id = "forgejo"
         State.api = {
             rpc_checked = function(_, command)
-                ctx.valores = json.encode(command.WizardCreate.template_values)
+                State.valores =
+                    json.encode(command.WizardCreate.template_values)
                 return false, "fora do teste"
             end,
         }
         require("handlers/services/wizard").create({ name = "git" })
     ]])
-    assert_eq(tela:get("valores"), '["loja.com"]')
+    assert_eq(
+        tela:eval([[ return require("infra/state").valores ]]),
+        '["loja.com"]'
+    )
 end
 
 --- passo Importar, na tela do relatório (todas as listas e ramos preenchidos)
@@ -285,21 +296,28 @@ end
 
 --- janela Exportar serviço: renderiza com o plano semeado
 function test_janela_exportar_servico_renderiza()
-    local tela = component("views/service_export_window/service_export_window.screen.gv", {
-        export_service_id = "svc_1",
-        export_plan = {
-            service_name = "api",
-            project_name = "Flow",
-            service_env = {
-                { key = "CACHE", is_secret = false, suggested = false },
+    local tela = component(
+        "views/service_export_window/service_export_window.screen.gv",
+        {
+            export_service_id = "svc_1",
+            export_plan = {
+                service_name = "api",
+                project_name = "Flow",
+                service_env = {
+                    { key = "CACHE", is_secret = false, suggested = false },
+                },
+                project_env = {
+                    { key = "REDIS_URL", is_secret = false, suggested = true },
+                    {
+                        key = "NAO_LEVAR",
+                        is_secret = false,
+                        suggested = false,
+                    },
+                    { key = "SENTRY", is_secret = true, suggested = false },
+                },
             },
-            project_env = {
-                { key = "REDIS_URL", is_secret = false, suggested = true },
-                { key = "NAO_LEVAR", is_secret = false, suggested = false },
-                { key = "SENTRY", is_secret = true, suggested = false },
-            },
-        },
-    })
+        }
+    )
     rende(tela)
     assert_true(#tela:buttons() > 0)
 end
@@ -399,8 +417,8 @@ end
 
 -- ── runtime ─────────────────────────────────────────────────────────────────
 
--- As listas das quatro primeiras abas são `state` do ViewModel de cada uma (vêm do snapshot);
--- o teste as grava direto, já com a aba montada.
+-- As listas das quatro primeiras abas são `state` do ViewModel de cada uma
+-- (vêm do snapshot); o teste as grava direto, já com a aba montada.
 local LINHAS_RUNTIME = {
     containers = {
         vm = "RuntimeContainersTab",
@@ -459,7 +477,8 @@ local LINHAS_RUNTIME = {
     },
 }
 
---- abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no ViewModel dela
+--- abre a aba do Runtime e, nas que têm lista do snapshot, grava as linhas no
+--- ViewModel dela
 local function mostra_aba(tela, aba)
     tela:set("runtime_tab", aba)
     tela:render()
@@ -516,16 +535,35 @@ function test_runtime_a_ordenacao_da_tabela_vem_do_store()
     local tela = runtime()
     mostra_aba(tela, "volumes")
     local vm = tela:vm("RuntimeVolumesTab")
-    vm:set("runtime_volumes", json.encode({
-        { name = "alfa", owner = "—", size = "1 MB", in_use_kind = "ok", in_use_label = "EM USO" },
-        { name = "beta", owner = "—", size = "2 MB", in_use_kind = "ok", in_use_label = "EM USO" },
-    }))
+    vm:set(
+        "runtime_volumes",
+        json.encode({
+            {
+                name = "alfa",
+                owner = "—",
+                size = "1 MB",
+                in_use_kind = "ok",
+                in_use_label = "EM USO",
+            },
+            {
+                name = "beta",
+                owner = "—",
+                size = "2 MB",
+                in_use_kind = "ok",
+                in_use_label = "EM USO",
+            },
+        })
+    )
     local function ordem()
         tela:render()
         local alfa, beta
         for i, texto in tela:texts() do
-            if texto == "alfa" then alfa = i end
-            if texto == "beta" then beta = i end
+            if texto == "alfa" then
+                alfa = i
+            end
+            if texto == "beta" then
+                beta = i
+            end
         end
         assert_not_nil(alfa)
         assert_not_nil(beta)
@@ -1031,11 +1069,21 @@ function test_configuracoes_manutencao()
         settings_tab = "maintenance",
         weekdays = SEMANA,
         runtime_cleanup_form = json.encode({
-            enabled = true, kind = "daily", hours = "6", time = "03:00",
-            weekday = "0", containers = true, images = true, images_all = false,
-            images_older_than_hours = "168", volumes = false, volumes_all = false,
-            networks = true, build_cache = true,
-            build_cache_older_than_hours = "168", warm_after = true,
+            enabled = true,
+            kind = "daily",
+            hours = "6",
+            time = "03:00",
+            weekday = "0",
+            containers = true,
+            images = true,
+            images_all = false,
+            images_older_than_hours = "168",
+            volumes = false,
+            volumes_all = false,
+            networks = true,
+            build_cache = true,
+            build_cache_older_than_hours = "168",
+            warm_after = true,
         }),
         runtime_cleanup_next_run_label = "hoje às 03:00",
         runtime_cleanup_last_run_text = "12/07 03:00 · 3 removidos · 120 MB "
@@ -1303,8 +1351,9 @@ end
 function test_servico_environment_secrets_do_servico()
     local tela = servico("environment")
     tela:eval([[
-        require("infra/screen_stores").environment.service_secrets =
-            require("presentation/format").secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
+        require("infra/screen_stores").environment.service_secrets = require(
+            "presentation/format"
+        ).secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
         require("infra/screen_stores").environment.service_secrets_count = 2
     ]])
     rende(tela)
@@ -1341,11 +1390,22 @@ end
 function test_servico_advanced_dependencias()
     local State = require("infra/state")
     local tela = servico("advanced")
-    -- os candidatos saem do snapshot (o ViewModel da aba os lê de State.last_pairs)
+    -- os candidatos saem do snapshot (o ViewModel da aba os lê de
+    -- State.last_pairs)
     State.last_pairs = {
         { svc = { id = "svc_db", spec = { name = "db", project_id = "p1" } } },
-        { svc = { id = "svc_cache", spec = { name = "cache", project_id = "p1" } } },
-        { svc = { id = "svc_api", spec = { name = "api", project_id = "p1" } } },
+        {
+            svc = {
+                id = "svc_cache",
+                spec = { name = "cache", project_id = "p1" },
+            },
+        },
+        {
+            svc = {
+                id = "svc_api",
+                spec = { name = "api", project_id = "p1" },
+            },
+        },
     }
     seta(tela, {
         selected_service = "svc_api",
@@ -1648,7 +1708,8 @@ function test_sidebar_e_uma_gaveta_ligada_a_chave_menu()
     assert_eq(
         gatilhos,
         1,
-        'esperava um botão on_click="drawer::toggle:store.shell.menu" (o ☰ da topbar)'
+        'esperava um botão on_click="drawer::toggle:store.shell.menu" (o ☰ da '
+            .. "topbar)"
     )
 
     -- Gaveta aberta: os rótulos aparecem. `texts()` só devolve os visíveis,
@@ -1721,7 +1782,8 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     })
     local livre = tela:find_all({ text = "Clear selected (1)" })
     assert_eq(#livre, 1)
-    -- Sem `disabled` à mão (o ocupado é do motor): livre = atributo ausente ou false.
+    -- Sem `disabled` à mão (o ocupado é do motor): livre = atributo ausente ou
+    -- false.
     assert(
         livre[1].attrs.disabled ~= true,
         "com seleção o botão fica livre"
@@ -1754,9 +1816,9 @@ end
 
 -- ── trava de ação em andamento ──────────────────────────────────────────────
 
--- (A trava de ação em andamento — `app(busy_buttons = true)` — passou a ser por
--- instância e comando; o teste dela mora no glacier-ui, não dá para disparar a
--- ação suspensa daqui por `tela:call`.)
+-- (A trava de ação em andamento — `app(busy_buttons = true)` — passou a ser
+-- por instância e comando; o teste dela mora no glacier-ui, não dá para
+-- disparar a ação suspensa daqui por `tela:call`.)
 
 --- projeto: o ↓ de mover só destrava com um serviço de destino escolhido (a
 --- opção nula "escolha…" o trava)
@@ -1807,7 +1869,10 @@ function test_job_env_tela()
     tela:set("job_env_job_id", "job_1")
     tela:eval([[
         local EnvRows = require("handlers/projects/env_rows")
-        EnvRows.publish("job", require("infra/screen_stores").job_env_panel.job_env)
+        EnvRows.publish(
+            "job",
+            require("infra/screen_stores").job_env_panel.job_env
+        )
         EnvRows.set_secret_options(
             "job",
             { { name = "TOKEN", label = "TOKEN" } }
@@ -1882,7 +1947,8 @@ function test_databases_aba_do_projeto()
             .. '"server":"pg-central · infra","env_var":"URL_BANCO_DADOS",'
             .. '"url":"postgresql://x","limit":"","timeout":""}]',
         project_databases_count = 1,
-        project_shared_servers = '[{"id":"svc_pg","name":"pg-central · infra"}]',
+        project_shared_servers = '[{"id":"svc_pg","name":"pg-central · '
+            .. 'infra"}]',
         project_shared_servers_count = 1,
     })
     rende(tela)
@@ -1933,8 +1999,9 @@ function test_databases_lado_do_servidor()
         tab = "databases",
         service_shared = true,
         service_databases_tab = true,
-        service_shared_databases = '[{"id":"mdb_1","name":"gestao","project":"gestão",'
-            .. '"env_var":"DATABASE_URL","url":"postgresql://x","limit":"","timeout":""}]',
+        service_shared_databases = '[{"id":"mdb_1","name":"gestao",'
+            .. '"project":"gestão","env_var":"DATABASE_URL",'
+            .. '"url":"postgresql://x","limit":"","timeout":""}]',
         service_shared_databases_count = 1,
         shared_database_edit_id = "",
     })

@@ -1,7 +1,6 @@
 --!strict
 local H = {}
 
-
 local Mod = require("../../scripts/handlers/services/services")
 
 -- A trava do banco compartilhado: aceita vínculos novos de outros projetos?

@@ -1,5 +1,6 @@
 --!nonstrict
--- Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando chega ao job_env_core.
+-- Os botões do painel de envs do job (job_env_panel.vm.luau): cada comando
+-- chega ao job_env_core.
 
 local component = require("stores_de_tela").wrap(component)
 local function aberta()
@@ -9,8 +10,13 @@ local function aberta()
         local State = require("infra/state")
         State.enviados = {}
         State.jobs_by_id.job_1 = {
-            id = "job_1", name = "bucket", project_id = "prj_1",
-            compose = "services: {}", main_service = "job", env_vars = {}, env_comments = {},
+            id = "job_1",
+            name = "bucket",
+            project_id = "prj_1",
+            compose = "services: {}",
+            main_service = "job",
+            env_vars = {},
+            env_comments = {},
         }
         State.api = {
             rpc_checked = function(_, command)
@@ -43,6 +49,10 @@ function test_apagar_secret_cancelando_nao_manda_nada()
     local tela, vm = aberta()
     vm:call("delete_secret", "TOKEN")
     tela:answer(false)
-    tela:eval([[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]])
-    assert_eq(tela:get("enviados"), "")
+    assert_eq(
+        tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]]),
+        ""
+    )
 end

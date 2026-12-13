@@ -5,16 +5,28 @@ component {
   viewmodel(src = "shell.vm.luau")
 
   resources {
-    link(rel = import, href = "../components/top_search/top_search.component.gv", as = TopSearch)
+    link(
+      rel = import,
+      href = "../components/top_search/top_search.component.gv",
+      as = TopSearch,
+    )
     // ── Imports ────────────────────────────────────────────────────
-    link(rel = import, href = "../service/service.component.gv", as = ServiceDetail)
+    link(
+      rel = import,
+      href = "../service/service.component.gv",
+      as = ServiceDetail,
+    )
     link(rel = import, href = "../home/home.component.gv", as = HomeViews)
     link(
       rel = import,
       href = "deployments/deployments.component.gv",
       as = DeploymentsView
     )
-    link(rel = import, href = "projects/projects.component.gv", as = ProjectsView)
+    link(
+      rel = import,
+      href = "projects/projects.component.gv",
+      as = ProjectsView,
+    )
     link(
       rel = import,
       href = "project_services/project_services.component.gv",
@@ -51,8 +63,16 @@ component {
       href = "../components/table_link/table_link.component.gv",
       as = TableLink
     )
-    link(rel = import, href = "../components/badge/badge.component.gv", as = rp-badge)
-    link(rel = import, href = "../components/nav_item/nav_item.component.gv", as = NavItem)
+    link(
+      rel = import,
+      href = "../components/badge/badge.component.gv",
+      as = rp-badge,
+    )
+    link(
+      rel = import,
+      href = "../components/nav_item/nav_item.component.gv",
+      as = NavItem,
+    )
     link(
       rel = import,
       href = "../components/tab_button/tab_button.component.gv",
@@ -201,7 +221,8 @@ component {
       )
       text(t("shell.management"), class = sidebar__section)
 
-      // Um item de infra usa a tela de serviço: aí quem fica destacado é "Infra".
+      // Um item de infra usa a tela de serviço: aí quem fica destacado é
+      // "Infra".
       if @service_is_infra {
         NavItem(
           :label = t("shell.projects", projects_count = projects_count),
@@ -269,7 +290,11 @@ component {
         TopSearch
 
         text(
-          t("shell.daemon_v", connected_server = connected_server, daemon_version = daemon_version),
+          t(
+            "shell.daemon_v",
+            connected_server = connected_server,
+            daemon_version = daemon_version
+          ),
           class = [u-muted, topbar__status],
         )
 

@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/shared_database.luau — servidor de banco compartilhado (aba Databases).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/shared_database.luau — servidor de banco
+-- compartilhado (aba Databases). Parte de handlers/services/services.luau (a
+-- fachada); as funções ficam em `M` (detail/hub.luau), a tabela única que os
+-- consumidores e os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Common = require("common")
@@ -12,7 +13,8 @@ local M = require("hub")
 
 -- Preenche service_can_share / service_shared e, se compartilhado, a aba
 -- Databases: os databases dele e os projetos (para o <select>). O lado de quem
--- usa fica na tela do projeto (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
+-- usa fica na tela do projeto
+-- (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
     M.shared_database_edit_reset()
@@ -23,8 +25,8 @@ function M.load_shared_state(spec: any, service_id: string): ()
     Screens.connection_shared.service_shared = shared and true or false
     Screens.databases.service_shared_databases = json.array({})
     Screens.databases.service_shared_databases_count = 0
-    -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora na
-    -- tela do projeto (handlers/projects/project_databases.luau).
+    -- A aba Databases é só do servidor compartilhado; o lado de quem usa mora
+    -- na tela do projeto (handlers/projects/project_databases.luau).
     Screens.service.service_databases_tab = shared and true or false
     if not shared or not api then
         if Screens.navigation.tab == "databases" and not shared then
@@ -41,7 +43,8 @@ function M.load_shared_state(spec: any, service_id: string): ()
             table.insert(projs, { id = project.id, name = project.name })
         end
     end
-    Screens.new_shared_database.service_shared_database_projects = json.array(projs)
+    Screens.new_shared_database.service_shared_database_projects =
+        json.array(projs)
     local managed_database_list_ok, managed_database_list_response =
         api:rpc { ManagedDatabaseList = { server_service_id = service_id } }
     local rows = {}

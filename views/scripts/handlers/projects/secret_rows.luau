@@ -1,7 +1,7 @@
 --!strict
--- handlers/projects/secret_rows.luau — o NOME do secret editável no lugar, nas listas
--- de secrets do projeto (shell/project_secrets.component.gv), do serviço
--- (service/environment.component.gv) e do job
+-- handlers/projects/secret_rows.luau — o NOME do secret editável no lugar, nas
+-- listas de secrets do projeto (shell/project_secrets.component.gv), do
+-- serviço (service/environment.component.gv) e do job
 -- (components/job_env_panel.component.gv, que também roda na janela
 -- Novo/Editar job — por isso este módulo só depende de helpers).
 --
@@ -12,8 +12,8 @@
 -- devolve o campo ao nome gravado.
 --
 -- O campo é o components/secret_name.component.gv; o texto digitado e ainda
--- não gravado mora em `drafts` (por escopo e nome): o snapshot que chega a cada
--- segundo republica a lista sem apagar o que a pessoa está digitando.
+-- não gravado mora em `drafts` (por escopo e nome): o snapshot que chega a
+-- cada segundo republica a lista sem apagar o que a pessoa está digitando.
 
 local Helpers = require("../../support/helpers")
 local Revision = require("../../infra/revision")
@@ -33,9 +33,9 @@ function M.draft(scope: string, name: string): string
     return drafts[draft_id(scope, name)] or name
 end
 
--- `on_change` do campo: guarda o rascunho e (re)agenda a gravação. `rename(from, to)` faz o
--- SecretRename do escopo e devolve se deu certo — quem chama recarrega a
--- lista.
+-- `on_change` do campo: guarda o rascunho e (re)agenda a gravação.
+-- `rename(from, to)` faz o SecretRename do escopo e devolve se deu certo —
+-- quem chama recarrega a lista.
 function M.change(
     scope: string,
     name: string,

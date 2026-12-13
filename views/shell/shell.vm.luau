@@ -103,7 +103,15 @@ function H.nav_support(): ()
 end
 
 return {
-    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2, Screens.projects_shared, Screens.api, Screens.state_git_alert, Screens.navigation },
+    store = {
+        Screens.service_shared,
+        Screens.shell,
+        Screens.updates_shared_2,
+        Screens.projects_shared,
+        Screens.api,
+        Screens.state_git_alert,
+        Screens.navigation,
+    },
     state = {},
     commands = {
         nav_deployments = function(_vm)
@@ -126,7 +134,11 @@ return {
             -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
             local state = require("../scripts/infra/state")
             if state.api then
-                require("../scripts/domain/routes_store").publish_list(Screens.ingress, state.api, state.snap)
+                require("../scripts/domain/routes_store").publish_list(
+                    Screens.ingress,
+                    state.api,
+                    state.snap
+                )
             end
         end,
         nav_volumes = function(_vm)

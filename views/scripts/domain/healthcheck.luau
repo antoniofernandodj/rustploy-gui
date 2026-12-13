@@ -1,7 +1,7 @@
 --!strict
--- domain/healthcheck.luau — o healthcheck de um serviço: do spec para os campos
--- do formulário (texto) e dos campos de volta para o spec. Puro: não toca no
--- `ctx` nem na API.
+-- domain/healthcheck.luau — o healthcheck de um serviço: do spec para os
+-- campos do formulário (texto) e dos campos de volta para o spec. Puro: não
+-- toca no store nem na API.
 
 local Helpers = require("../support/helpers")
 

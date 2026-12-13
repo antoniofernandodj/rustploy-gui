@@ -3,8 +3,16 @@ component {
   viewmodel(src = "dados.vm.luau")
 
   resources {
-    link(rel = import, href = "../export_data/export_data.component.gv", as = ExportData)
-    link(rel = import, href = "../backup_policy/backup_policy.component.gv", as = BackupPolicyForm)
+    link(
+      rel = import,
+      href = "../export_data/export_data.component.gv",
+      as = ExportData,
+    )
+    link(
+      rel = import,
+      href = "../backup_policy/backup_policy.component.gv",
+      as = BackupPolicyForm,
+    )
     link(
       rel = import,
       href = "../volume_attach/volume_attach.component.gv",
@@ -77,9 +85,14 @@ component {
           class = u-muted
         )
 
-        ExportData(if = @data_can_export, session = @data_export_session, encrypt_default = @data_encrypt)
+        ExportData(
+          if = @data_can_export,
+          session = @data_export_session,
+          encrypt_default = @data_encrypt,
+        )
 
-        // ── Backup no S3 (Fase 2 de docs/arquivo/plano-backup-de-dados-para-s3.md;
+        // ── Backup no S3 (Fase 2 de
+        // docs/arquivo/plano-backup-de-dados-para-s3.md;
         // handlers/services/service_backup.luau) ──
         text(t("dados.s3_backup_title"), class = u-label-cap)
         text(t("dados.s3_backup_intro"), class = u-muted)

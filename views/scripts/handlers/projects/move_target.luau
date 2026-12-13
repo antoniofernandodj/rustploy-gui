@@ -1,6 +1,6 @@
 --!strict
 -- O serviço de destino dos "↓ para o serviço" das abas do projeto. A tela só
--- precisa saber SE há destino (ctx.has_move_target).
+-- precisa saber SE há destino (`Screens.project_env_shared.has_move_target`).
 
 local Screens = require("../../infra/screen_stores")
 local M = {}

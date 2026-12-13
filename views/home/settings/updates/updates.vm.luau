@@ -44,7 +44,8 @@ function H.update_apply(): ()
     if not confirmed then
         return
     end
-    Screens.updates.update_progress_message = i18n.tr("pedindo a atualização…")
+    Screens.updates.update_progress_message =
+        i18n.tr("pedindo a atualização…")
     local apply_ok, apply_response =
         api:rpc_checked { ApplyUpdate = { allow_active_deploys = false } }
     if
@@ -125,7 +126,11 @@ function H.update_rollback(): ()
 end
 
 return {
-    store = { Screens.updates, Screens.updates_shared, Screens.updates_shared_2 },
+    store = {
+        Screens.updates,
+        Screens.updates_shared,
+        Screens.updates_shared_2,
+    },
     state = {},
     commands = {
         copy_value = function(_vm, value: any)

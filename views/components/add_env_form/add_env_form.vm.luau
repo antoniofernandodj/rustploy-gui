@@ -16,7 +16,8 @@ return {
     },
     reset_on = { "owner" },
     commands = {
-        -- Com on_toggle o motor não grava sozinho. Num modo o valor é o texto digitado, no outro o NOME do secret.
+        -- Com on_toggle o motor não grava sozinho. Num modo o valor é o texto
+        -- digitado, no outro o NOME do secret.
         use_secret = function(vm, checked)
             vm.from_secret = tostring(checked) == "true"
             vm.env_value = ""

@@ -15,7 +15,10 @@ component {
   scrollable(direction = vertical, class = u-fill-all) {
     column(width = fill, spacing = 8, class = form-panel) {
       text(
-        t("project_databases.title", project_databases_count = @databases_count),
+        t(
+          "project_databases.title",
+          project_databases_count = @databases_count
+        ),
         class = u-label-cap
       )
 

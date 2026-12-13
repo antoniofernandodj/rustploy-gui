@@ -116,7 +116,7 @@ end
 -- `Recurrence::Weekly` usa no daemon — 0 = segunda —, então ele viaja para o
 -- payload sem conversão. Mora aqui, e não em cada tela, porque as duas janelas
 -- que agendam por semana (limpeza automática e jobs) precisam da mesma lista.
--- É uma tabela de dados: `ctx.weekdays = format.WEEKDAYS` já grava o JSON que
+-- É uma tabela de dados: gravá-la num campo de store já grava o JSON que
 -- o <radiogroup> espera em `:items`, sem escrever o JSON em string.
 local WEEKDAYS = {
     { id = "0", label = "Seg" },
@@ -129,8 +129,8 @@ local WEEKDAYS = {
 }
 
 -- Os dias da semana para o combo (rótulo traduzido na hora de chamar, para
--- acompanhar a troca de idioma): `ctx.weekdays = format.weekdays()` grava o
--- JSON que o combo consome.
+-- acompanhar a troca de idioma): gravar `format.weekdays()` no store
+-- (`Screens.job_form_shared.weekdays`) grava o JSON que o combo consome.
 function M.weekdays(): { { id: string, label: string } }
     local out = {}
     for _, weekday in ipairs(WEEKDAYS) do
@@ -139,8 +139,8 @@ function M.weekdays(): { { id: string, label: string } }
     return out
 end
 
--- "HH:MM" ↔ hora/minuto: a regra vive em support/hour_minute.luau (o domínio também
--- a usa, e não pode depender da apresentação).
+-- "HH:MM" ↔ hora/minuto: a regra vive em support/hour_minute.luau (o domínio
+-- também a usa, e não pode depender da apresentação).
 M.hour_minute_join = HourMinute.hour_minute_join
 M.hour_minute_split = HourMinute.hour_minute_split
 

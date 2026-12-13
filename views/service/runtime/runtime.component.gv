@@ -3,7 +3,11 @@
 // (runtime.vm.luau); o resto da aba continua em advanced.component.gv.
 component {
   resources {
-    link(rel = import, href = "../../components/warm_toggle/warm_toggle.component.gv", as = WarmToggle)
+    link(
+      rel = import,
+      href = "../../components/warm_toggle/warm_toggle.component.gv",
+      as = WarmToggle,
+    )
   }
 
   props {

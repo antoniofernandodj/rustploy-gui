@@ -2,7 +2,6 @@
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
-
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
@@ -19,7 +18,8 @@ end
 function H.generate(include_values: boolean, props: any): (string?, string?)
     local api = H.client()
     if not api then
-        Screens.export_actions.export_error = i18n.tr("sem conexão — reabra a janela pelo app")
+        Screens.export_actions.export_error =
+            i18n.tr("sem conexão — reabra a janela pelo app")
         return nil, nil
     end
 
@@ -50,7 +50,8 @@ function H.generate(include_values: boolean, props: any): (string?, string?)
         or type(service_export_response) ~= "table"
         or not service_export_response.ServiceBundleYaml
     then
-        Screens.export_actions.export_error = "erro: " .. tostring(service_export_response)
+        Screens.export_actions.export_error = "erro: "
+            .. tostring(service_export_response)
         return nil, nil
     end
 

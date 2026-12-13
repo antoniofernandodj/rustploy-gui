@@ -1,9 +1,10 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/services.luau — detalhe do serviço (service.component.gv): a fachada.
--- O código vive em detail/ (um módulo por aba/assunto); aqui só se carrega tudo, na ordem de
--- sempre, e se devolve a tabela `M` (detail/hub.luau). `fetch_service_detail` continua
--- exportada para handlers/shell/stream.luau reusar no desfecho de um deploy.
+-- handlers/services/services.luau — detalhe do serviço (service.component.gv):
+-- a fachada. O código vive em detail/ (um módulo por aba/assunto); aqui só se
+-- carrega tudo, na ordem de sempre, e se devolve a tabela `M`
+-- (detail/hub.luau). `fetch_service_detail` continua exportada para
+-- handlers/shell/stream.luau reusar no desfecho de um deploy.
 
 require("detail/rename")
 require("detail/detail")

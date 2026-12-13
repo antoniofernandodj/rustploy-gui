@@ -1,10 +1,10 @@
 --!strict
--- env_row.vm.luau — uma variável de ambiente editável no lugar (projeto, serviço
--- ou job). O rascunho é o estado da linha: nada grava sozinho, o OK confirma e
--- grava, o ✕ volta ao gravado. A linha só volta ao gravado sozinha quando o
--- que está gravado muda (prop `row`), então o snapshot que chega a cada segundo
--- não apaga o que se digita. As contas puras vêm de handlers/projects/env_rows.luau; quem
--- grava é o módulo do escopo.
+-- env_row.vm.luau — uma variável de ambiente editável no lugar (projeto,
+-- serviço ou job). O rascunho é o estado da linha: nada grava sozinho, o OK
+-- confirma e grava, o ✕ volta ao gravado. A linha só volta ao gravado sozinha
+-- quando o que está gravado muda (prop `row`), então o snapshot que chega a
+-- cada segundo não apaga o que se digita. As contas puras vêm de
+-- handlers/projects/env_rows.luau; quem grava é o módulo do escopo.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local EnvRows = require("../../scripts/handlers/projects/env_rows")
@@ -46,12 +46,7 @@ local function write(
             new_value
         )
     end
-    return H.row_apply(
-        scope,
-        key,
-        rename_to,
-        new_value
-    )
+    return H.row_apply(scope, key, rename_to, new_value)
 end
 
 local function load(vm: any)
@@ -66,7 +61,6 @@ local State = require("../../scripts/infra/state")
 local Stream = require("../../scripts/handlers/shell/stream")
 local Services = require("../../scripts/handlers/services/services")
 
-
 -- Devolve se gravou tudo (numa recusa o toast já foi mostrado).
 function H.row_apply(
     scope: string,
@@ -76,9 +70,12 @@ function H.row_apply(
 ): boolean
     local api = State.api
     local is_service = scope == "service"
-    local project_id = is_service and (Screens.service.service_project_id or "")
+    local project_id = is_service
+            and (Screens.service.service_project_id or "")
         or (Screens.selection_project.selected_project_id or "")
-    local service_id = is_service and (Screens.selection_service.selected_service or "") or nil
+    local service_id = is_service
+            and (Screens.selection_service.selected_service or "")
+        or nil
     if not api or project_id == "" or (is_service and service_id == "") then
         return false
     end
@@ -142,7 +139,9 @@ function H.changes(row: any, state: EnvRows.Draft): (string?, any?)
         if not Mod.is_secret_row(row) or state.secret ~= row.secret_name then
             new_value = { Secret = state.secret }
         end
-    elseif Mod.is_secret_row(row) or state.value ~= tostring(row.value or "") then
+    elseif
+        Mod.is_secret_row(row) or state.value ~= tostring(row.value or "")
+    then
         new_value = { Plain = state.value }
     end
     return rename_to, new_value
@@ -251,13 +250,7 @@ return {
                 then i18n.tr("Vale na próxima execução.")
                 else i18n.tr("Vale no próximo deploy.")
             if
-                not H.confirm_save(
-                    row.key,
-                    row,
-                    rename_to,
-                    new_value,
-                    footer
-                )
+                not H.confirm_save(row.key, row, rename_to, new_value, footer)
             then
                 return
             end

@@ -1,6 +1,7 @@
 --!strict
--- domain/runtime_api.luau — a conversa com a API do runtime (containers, imagens, volumes e redes do host): limpeza em
--- lote e remoção individual. Devolve (ok, resposta), sem ctx, toast nem diálogo.
+-- domain/runtime_api.luau — a conversa com a API do runtime (containers,
+-- imagens, volumes e redes do host): limpeza em lote e remoção individual.
+-- Devolve (ok, resposta), sem store, toast nem diálogo.
 
 local M = {}
 
@@ -24,7 +25,8 @@ function M.remove_container(api: any, id: string): (boolean, any)
     return api:rpc_checked { RemoveContainer = { id = id } }
 end
 
--- Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda pertence a um serviço do estado.
+-- Para um container ÓRFÃO ("removido no git"): o daemon recusa o que ainda
+-- pertence a um serviço do estado.
 function M.stop_container(api: any, id: string): (boolean, any)
     return api:rpc_checked { StopContainer = { id = id } }
 end

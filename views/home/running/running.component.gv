@@ -5,8 +5,16 @@ component {
   viewmodel(src = "running.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/running_card/running_card.component.gv", as = RunningCard)
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
+    link(
+      rel = import,
+      href = "../../components/running_card/running_card.component.gv",
+      as = RunningCard,
+    )
     component(name = NadaRodando) {
       text(t("running.no_service_running_right_now"), class = u-muted)
     }

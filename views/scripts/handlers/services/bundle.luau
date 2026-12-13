@@ -1,7 +1,7 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/bundle.luau — copiar um serviço para outro servidor (lado do app
--- principal): o botão "Exportar serviço" da tela do serviço. Ver
+-- handlers/services/bundle.luau — copiar um serviço para outro servidor (lado
+-- do app principal): o botão "Exportar serviço" da tela do serviço. Ver
 -- docs/arquivo/plano-copiar-servico-entre-servidores.md.
 --
 -- O plano (variáveis do serviço/projeto, com a sugestão de pré-marcação) é
@@ -48,7 +48,8 @@ function M.open_export_window(requested_service_id: string?): ()
         resizable = false,
         data = {
             ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token
+                or "",
             ["store.service_export_window.export_service_id"] = service_id,
             ["store.service_export_window.export_plan"] = json.encode(
                 service_export_plan_response.ServiceExportPlan

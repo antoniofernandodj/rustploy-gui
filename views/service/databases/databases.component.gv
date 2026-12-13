@@ -5,8 +5,16 @@ component {
   viewmodel(src = "databases.vm.luau")
 
   resources {
-    link(rel = import, href = "../edit_shared_database/edit_shared_database.component.gv", as = EditSharedDatabaseForm)
-    link(rel = import, href = "../new_shared_database/new_shared_database.component.gv", as = NewSharedDatabaseForm)
+    link(
+      rel = import,
+      href = "../edit_shared_database/edit_shared_database.component.gv",
+      as = EditSharedDatabaseForm,
+    )
+    link(
+      rel = import,
+      href = "../new_shared_database/new_shared_database.component.gv",
+      as = NewSharedDatabaseForm,
+    )
   }
 
   scrollable(
@@ -17,7 +25,10 @@ component {
       // ── Lado do servidor ───────────────────────────────────────────────
       column(width = fill, spacing = 8, if = @service_shared) {
         text(
-          t("databases.databases", service_shared_databases_count = service_shared_databases_count),
+          t(
+            "databases.databases",
+            service_shared_databases_count = service_shared_databases_count
+          ),
           class = u-label-cap
         )
 
@@ -78,7 +89,10 @@ component {
       )
 
       // ── Novo database (servidor) ───────────────────────────────────────
-      NewSharedDatabaseForm(if = @service_shared, service_id = @selected_service)
+      NewSharedDatabaseForm(
+        if = @service_shared,
+        service_id = @selected_service,
+      )
     }
   }
 }

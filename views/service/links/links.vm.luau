@@ -7,11 +7,13 @@ local Helpers = require("../../scripts/support/helpers")
 local format = require("../../scripts/presentation/format")
 local State = require("../../scripts/infra/state")
 
--- O spec chega como prop (JSON, do store `shell`): decodifica uma vez por cálculo.
+-- O spec chega como prop (JSON, do store `shell`): decodifica uma vez por
+-- cálculo.
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        -- "" na primeira passada: o campo de store que a alimenta ainda não
+        -- chegou.
         return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
@@ -49,8 +51,8 @@ function H.build(form: any): any
             public_read = kind == "bucket" and form.public_read,
         }
     end
-    -- Só os nomes mexidos (em branco + entregar = o padrão, fica fora), e só os
-    -- sufixos que este tipo de serviço entrega.
+    -- Só os nomes mexidos (em branco + entregar = o padrão, fica fora), e só
+    -- os sufixos que este tipo de serviço entrega.
     local env_names = {}
     for _, suffix in ipairs(format.link_suffixes(kind, kind ~= "")) do
         local key = string.lower(suffix)
@@ -102,7 +104,9 @@ function H.link_delete(target_id: string): ()
         not confirm {
             title = i18n.tr("Desfazer o vínculo?"),
             message = i18n.tr(
-                "Este serviço deixa de esperar o outro subir e, no próximo deploy, deixa de receber as variáveis de conexão dele. As variáveis que você digitou continuam."
+                "Este serviço deixa de esperar o outro subir e, no próximo "
+                    .. "deploy, deixa de receber as variáveis de conexão "
+                    .. "dele. As variáveis que você digitou continuam."
             ),
             confirm_label = i18n.tr("Desfazer vínculo"),
             destructive = true,
@@ -143,8 +147,8 @@ return {
         deliver_database = true,
     },
     reset_on = { "session" },
-    -- As opções do select são `state` (um derivado não se liga a `::options`): o `init`
-    -- roda de novo a cada `session`, isto é, a cada spec novo.
+    -- As opções do select são `state` (um derivado não se liga a `::options`):
+    -- o `init` roda de novo a cada `session`, isto é, a cada spec novo.
     init = function(vm)
         vm.link_options = format.link_options(
             spec_of(vm),
@@ -205,9 +209,7 @@ return {
             vm:reset()
         end,
         add = function(vm)
-            H.add_link(
-                H.build(vm)
-            )
+            H.add_link(H.build(vm))
         end,
     },
 }

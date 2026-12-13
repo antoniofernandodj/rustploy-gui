@@ -4,8 +4,16 @@ component {
   viewmodel(src = "monitoring.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/table_link/table_link.component.gv", as = TableLink)
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
+    link(
+      rel = import,
+      href = "../../components/table_link/table_link.component.gv",
+      as = TableLink,
+    )
     // Vazio das listas Docker/Monitoring e dos repositórios do registry.
     component(name = SemMetricas) {
       text(

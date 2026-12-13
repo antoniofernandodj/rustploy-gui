@@ -4,17 +4,41 @@ component {
   viewmodel(src = "project_services.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/project_description/project_description.component.gv", as = ProjectDescription)
-    link(rel = import, href = "../../components/project_title/project_title.component.gv", as = ProjectTitle)
-    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
-    link(rel = import, href = "../../components/service_card/service_card.component.gv", as = ServiceCard)
-    link(rel = import, href = "../project_env/project_env.component.gv", as = ProjectEnvTab)
+    link(
+      rel = import,
+      href = "../../components/project_description/project_description.component.gv",
+      as = ProjectDescription,
+    )
+    link(
+      rel = import,
+      href = "../../components/project_title/project_title.component.gv",
+      as = ProjectTitle,
+    )
+    link(
+      rel = import,
+      href = "../../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
+    link(
+      rel = import,
+      href = "../../components/service_card/service_card.component.gv",
+      as = ServiceCard,
+    )
+    link(
+      rel = import,
+      href = "../project_env/project_env.component.gv",
+      as = ProjectEnvTab,
+    )
     link(
       rel = import,
       href = "../project_secrets/project_secrets.component.gv",
       as = ProjectSecretsTab
     )
-    link(rel = import, href = "../project_jobs/project_jobs.component.gv", as = ProjectJobsTab)
+    link(
+      rel = import,
+      href = "../project_jobs/project_jobs.component.gv",
+      as = ProjectJobsTab,
+    )
     link(
       rel = import,
       href = "../project_environments/project_environments.component.gv",
@@ -44,7 +68,11 @@ component {
             on_click = nav_projects()
           )
 
-          ProjectTitle(owner = @selected_project_id, server = @edit_project_name, revision = @header_revision)
+          ProjectTitle(
+            owner = @selected_project_id,
+            server = @edit_project_name,
+            revision = @header_revision,
+          )
 
           flow(class = proj-bar__actions) {
             button(
@@ -80,7 +108,11 @@ component {
         // project_description_change) — o mesmo jeito do título do serviço.
         // textarea de ~3 linhas (rola se passar): a descrição longa não cabe
         // numa linha só. Mesmo visual sem borda do input do título.
-        ProjectDescription(owner = @selected_project_id, server = @edit_project_description, revision = @header_revision)
+        ProjectDescription(
+          owner = @selected_project_id,
+          server = @edit_project_description,
+          revision = @header_revision,
+        )
 
         text(
           "@project_action_message",
@@ -101,21 +133,30 @@ component {
         )
 
         TabButton(
-          :label = t("project_services.variables", project_env_count = project_env_count),
+          :label = t(
+            "project_services.variables",
+            project_env_count = project_env_count
+          ),
           current = @project_tab,
           target = env,
           action = project_tab("env"),
         )
 
         TabButton(
-          :label = t("project_services.secrets", project_secrets_count = project_secrets_count),
+          :label = t(
+            "project_services.secrets",
+            project_secrets_count = project_secrets_count
+          ),
           current = @project_tab,
           target = secrets,
           action = project_tab("secrets"),
         )
 
         TabButton(
-          :label = t("project_services.jobs", project_jobs_count = project_jobs_count),
+          :label = t(
+            "project_services.jobs",
+            project_jobs_count = project_jobs_count
+          ),
           current = @project_tab,
           target = jobs,
           action = project_tab("jobs"),
@@ -129,7 +170,10 @@ component {
         )
 
         TabButton(
-          :label = t("project_services.databases", project_databases_count = project_databases_count),
+          :label = t(
+            "project_services.databases",
+            project_databases_count = project_databases_count
+          ),
           current = @project_tab,
           target = databases,
           action = project_tab("databases"),

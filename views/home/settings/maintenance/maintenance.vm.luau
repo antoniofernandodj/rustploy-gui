@@ -1,9 +1,10 @@
 --!strict
 -- maintenance.vm.luau — Settings → Manutenção: o formulário da limpeza
--- automática do Docker. Parte da config gravada (prop `saved`, em JSON, montada
--- por domain/runtime_cleanup.luau) e volta a ela quando o gravado muda. Salvar e
--- "Executar agora" falam com o daemon por handlers/settings/settings.luau, que também
--- guarda a lista "aquecer depois da limpeza" e o último resultado.
+-- automática do Docker. Parte da config gravada (prop `saved`, em JSON,
+-- montada por domain/runtime_cleanup.luau) e volta a ela quando o gravado
+-- muda. Salvar e "Executar agora" falam com o daemon por
+-- handlers/settings/settings.luau, que também guarda a lista "aquecer depois
+-- da limpeza" e o último resultado.
 
 local Screens = require("../../../scripts/infra/screen_stores")
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
@@ -83,9 +84,10 @@ function H.runtime_cleanup_save(config: any): string?
     end
     Mod.warm_targets_load()
     Mod.runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
-    Screens.maintenance.runtime_cleanup_last_run_text = format.runtime_cleanup_last_run_summary(
-        response.RuntimeCleanupConfig.last_run
-    )
+    Screens.maintenance.runtime_cleanup_last_run_text =
+        format.runtime_cleanup_last_run_summary(
+            response.RuntimeCleanupConfig.last_run
+        )
     toast {
         message = tostring(i18n.tr("Limpeza automática salva")),
         kind = "success",
@@ -95,9 +97,9 @@ end
 
 -- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
 -- marcados fora do horário agendado, independente do interruptor geral. Roda
--- em background no daemon — `ctx.runtime_cleanup_running` volta a "false"
--- quando `Event::RuntimeCleanupCompleted` chega (stream.luau), não pela
--- resposta deste RPC. Devolve o erro (ou nil).
+-- em background no daemon — `Screens.maintenance.runtime_cleanup_running`
+-- volta a "false" quando `Event::RuntimeCleanupCompleted` chega (stream.luau),
+-- não pela resposta deste RPC. Devolve o erro (ou nil).
 function H.runtime_cleanup_run_now(): string?
     local api = State.api
     if not api then
@@ -154,9 +156,8 @@ return {
         end,
         save = function(vm)
             vm.message = i18n.tr("salvando…")
-            local problem = H.runtime_cleanup_save(
-                RuntimeCleanup.config(form(vm), nil)
-            )
+            local problem =
+                H.runtime_cleanup_save(RuntimeCleanup.config(form(vm), nil))
             vm.message = if problem == nil
                 then i18n.tr("configurações salvas")
                 else i18n.tr("erro: ") .. problem
@@ -171,7 +172,8 @@ return {
                 not confirm {
                     title = i18n.tr("Executar limpeza agora?"),
                     message = i18n.tr(
-                        "Roda a limpeza dos recursos marcados imediatamente, fora do "
+                        "Roda a limpeza dos recursos marcados imediatamente, "
+                            .. "fora do "
                             .. "horário agendado. Ação irreversível."
                     ),
                     confirm_label = i18n.tr("Executar"),

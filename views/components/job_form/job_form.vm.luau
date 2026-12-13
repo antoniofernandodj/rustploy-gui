@@ -26,20 +26,21 @@ function H.create(form: any): ()
 
     form.status_text = i18n.tr("criando…")
     form.busy_save = true
-    local save_ok, save_response = Api.new(url, form.props.api_token):rpc_checked {
-        JobCreate = {
-            project_id = form.props.project_id,
-            trigger_service_id = form.props.trigger_service_id,
-            name = name,
-            description = Helpers.trim(form.summary),
-            compose = config.compose,
-            git_source = config.git_source,
-            main_service = config.main_service,
-            env_vars = Draft.vars(),
-            env_comments = json.array({}),
-            recurrence = config.recurrence,
-        },
-    }
+    local save_ok, save_response = Api.new(url, form.props.api_token)
+        :rpc_checked {
+            JobCreate = {
+                project_id = form.props.project_id,
+                trigger_service_id = form.props.trigger_service_id,
+                name = name,
+                description = Helpers.trim(form.summary),
+                compose = config.compose,
+                git_source = config.git_source,
+                main_service = config.main_service,
+                env_vars = Draft.vars(),
+                env_comments = json.array({}),
+                recurrence = config.recurrence,
+            },
+        }
     form.busy_save = false
     if not save_ok then
         form.status_text = ""
@@ -144,7 +145,8 @@ function H.load(form: any, job: any): ()
         return
     end
     form.main_service = job.main_service or ""
-    local kind, hours, hour, minute, weekday = H.unpack_recurrence(job.recurrence)
+    local kind, hours, hour, minute, weekday =
+        H.unpack_recurrence(job.recurrence)
     form.schedule_kind = kind
     form.hours = hours
     form.time = HourMinute.hour_minute_join(hour, minute)
@@ -165,7 +167,8 @@ function H.load(form: any, job: any): ()
     end
     local ok, response = api:rpc("GitProviderList")
     if ok and response.GitProviders then
-        form.git_providers = H.as_list(format.git_providers(response.GitProviders))
+        form.git_providers =
+            H.as_list(format.git_providers(response.GitProviders))
     end
     if not git.provider_id then
         return
@@ -209,12 +212,12 @@ function H.source_picked(form: any, kind: string): ()
         if
             git_provider_list_ok and git_provider_list_response.GitProviders
         then
-            form.git_providers =
-                H.as_list(format.git_providers(git_provider_list_response.GitProviders))
+            form.git_providers = H.as_list(
+                format.git_providers(git_provider_list_response.GitProviders)
+            )
             form.git_message = ""
         else
-            form.git_message =
-                i18n.tr("erro ao listar contas conectadas")
+            form.git_message = i18n.tr("erro ao listar contas conectadas")
         end
     end
 end
@@ -278,8 +281,9 @@ function H.repo_picked(form: any, full_name: string): ()
     }
     form.git_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
-        form.git_branches =
-            H.as_list(format.git_branches(git_branch_list_response.GitBranches))
+        form.git_branches = H.as_list(
+            format.git_branches(git_branch_list_response.GitBranches)
+        )
         form.git_message = ""
     else
         form.git_message = i18n.tr("erro ao listar branches")
@@ -311,8 +315,7 @@ function H.collect(form: any): any
         -- URL de clone vem da lista de repos já carregada (mesma resolução
         -- de gitea_repo_pick em handlers/services/services.luau).
         local url = ""
-        local json_decode_ok, repos =
-            Helpers.decode_list(form.git_repos)
+        local json_decode_ok, repos = Helpers.decode_list(form.git_repos)
         if json_decode_ok and type(repos) == "table" then
             for _, repo in ipairs(repos) do
                 if repo.full_name == form.git_repo then
@@ -329,8 +332,7 @@ function H.collect(form: any): any
             return nil
         end
         git_source = {
-            provider_id = form.git_provider_id ~= ""
-                    and form.git_provider_id
+            provider_id = form.git_provider_id ~= "" and form.git_provider_id
                 or nil,
             url = url,
             branch = branch,
@@ -352,8 +354,7 @@ function H.collect(form: any): any
     local hour, minute = HourMinute.hour_minute_split(form.time)
     local recurrence: any = nil
     if form.schedule_kind == "interval" then
-        recurrence =
-            { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
+        recurrence = { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
     elseif form.schedule_kind == "daily" then
         recurrence = {
             Daily = {
@@ -432,7 +433,9 @@ return {
             vm.schedule_kind = kind
         end,
         delete_env = function(_vm, index: string)
-            require("../../scripts/domain/job_draft_env").delete(tonumber(index) or 0)
+            require("../../scripts/domain/job_draft_env").delete(
+                tonumber(index) or 0
+            )
         end,
         create = function(vm)
             H.create(vm)

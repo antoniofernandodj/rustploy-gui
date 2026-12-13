@@ -14,9 +14,11 @@ local VECTOR_HEX = "8952504b49540d0a0100070001001200000068747470733a2f2f672e"
     .. "070014000000323032362d31312d31385431323a30303a30305a1837508b"
 
 local function from_hex(hex: string): string
-    return (hex:gsub("..", function(pair)
-        return string.char(tonumber(pair, 16) or 0)
-    end))
+    return (
+        hex:gsub("..", function(pair)
+            return string.char(tonumber(pair, 16) or 0)
+        end)
+    )
 end
 
 local function nova(ctx_inicial)
@@ -65,8 +67,7 @@ function test_recovery_kit__mensagens_de_cada_estrago()
     local _, sobra = RecoveryKit.decode(bytes .. "\n")
     assert_not_nil(sobra)
     -- \r\n virou \n (conversão de fim de linha)
-    local _, fim_de_linha =
-        RecoveryKit.decode(bytes:sub(1, 6) .. bytes:sub(8))
+    local _, fim_de_linha = RecoveryKit.decode(bytes:sub(1, 6) .. bytes:sub(8))
     assert_true(
         string.find(fim_de_linha, "line-ending", 1, true) ~= nil,
         fim_de_linha
@@ -78,26 +79,25 @@ end
 --- a tela Recuperar preenche os quatro campos com o que o arquivo trouxe
 function test_recovery_kit__preenche_a_tela_recuperar()
     local tela = nova({})
-    tela:set("kit_hex", VECTOR_HEX)
-    tela:eval([[
-        local hex = ctx.kit_hex
-        local bytes = hex:gsub("..", function(pair)
+    local kit = json.decode(tela:eval(string.format(
+        [[
+        local bytes = (%q):gsub("..", function(pair)
             return string.char(tonumber(pair, 16))
         end)
         local kit = require("domain/recovery_kit").decode(bytes)
-        ctx.kit_remote = kit.infra_remote
-        ctx.kit_branch = kit.infra_branch
-        ctx.kit_token = kit.infra_token
-        ctx.kit_key = kit.private_key
-        ctx.kit_message =
-            require("handlers/settings/recover").kit_message(kit)
-    ]])
-    assert_eq(tela:get("kit_remote"), "https://g.io/i.git")
-    assert_eq(tela:get("kit_branch"), "main")
-    assert_eq(tela:get("kit_token"), "tok")
-    assert_eq(tela:get("kit_key"), "AGE-SECRET-KEY-1X")
-    assert_true(
-        string.find(tela:get("kit_message"), "vps", 1, true) ~= nil,
-        tela:get("kit_message")
-    )
+        return json.encode({
+            remote = kit.infra_remote,
+            branch = kit.infra_branch,
+            token = kit.infra_token,
+            key = kit.private_key,
+            message = require("handlers/settings/recover").kit_message(kit),
+        })
+    ]],
+        VECTOR_HEX
+    )))
+    assert_eq(kit.remote, "https://g.io/i.git")
+    assert_eq(kit.branch, "main")
+    assert_eq(kit.token, "tok")
+    assert_eq(kit.key, "AGE-SECRET-KEY-1X")
+    assert_true(string.find(kit.message, "vps", 1, true) ~= nil, kit.message)
 end

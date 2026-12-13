@@ -5,10 +5,14 @@ local Helpers = require("../../../scripts/support/helpers")
 
 local H = {}
 
--- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga o
--- ACME ou tira a rota do registry): limpar um valor gravado pede confirmação, e
--- sem a leitura inicial nada é enviado.
-function H.save(vm: any, typed_email: string, typed_registry_domain: string): ()
+-- Settings → Web Server → Salvar. Campo vazio apaga o valor no daemon (desliga
+-- o ACME ou tira a rota do registry): limpar um valor gravado pede
+-- confirmação, e sem a leitura inicial nada é enviado.
+function H.save(
+    vm: any,
+    typed_email: string,
+    typed_registry_domain: string
+): ()
     local api = State.api
     local saved = State.saved_daemon_settings
     if not api then
@@ -17,7 +21,8 @@ function H.save(vm: any, typed_email: string, typed_registry_domain: string): ()
     if not saved then
         toast {
             message = i18n.tr(
-                "As configurações do servidor não foram lidas. Reconecte antes de salvar."
+                "As configurações do servidor não foram lidas. Reconecte "
+                    .. "antes de salvar."
             ),
             kind = "error",
         }
@@ -32,7 +37,9 @@ function H.save(vm: any, typed_email: string, typed_registry_domain: string): ()
         local confirmed = confirm {
             title = i18n.tr("Apagar configuração do servidor?"),
             message = i18n.tr(
-                "Um campo vazio apaga o valor gravado: sem e-mail, o servidor para de emitir certificados; sem domínio, o registry deixa de ser publicado."
+                "Um campo vazio apaga o valor gravado: sem e-mail, o servidor "
+                    .. "para de emitir certificados; sem domínio, o registry "
+                    .. "deixa de ser publicado."
             ),
             confirm_label = i18n.tr("Apagar e salvar"),
             destructive = true,
@@ -74,11 +81,7 @@ return {
     end,
     commands = {
         save = function(vm)
-            H.save(
-                vm,
-                vm.email,
-                vm.registry_domain
-            )
+            H.save(vm, vm.email, vm.registry_domain)
         end,
     },
 }

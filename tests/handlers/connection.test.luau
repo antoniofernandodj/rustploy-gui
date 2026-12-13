@@ -1,7 +1,8 @@
 --!nonstrict
--- Sessão e login (handlers/shell/connection.luau). Nada aqui conecta de verdade nem
--- grava o `storage`: forget_server e o caminho de sucesso do connect gravam a
--- lista de servidores salvos da MÁQUINA, e um teste não pode apagar a sua.
+-- Sessão e login (handlers/shell/connection.luau). Nada aqui conecta de
+-- verdade nem grava o `storage`: forget_server e o caminho de sucesso do
+-- connect gravam a lista de servidores salvos da MÁQUINA, e um teste não pode
+-- apagar a sua.
 --
 -- O login lembrado vem do `storage`, então todo teste que roda o `init` semeia
 -- um `access_key` próprio — senão o pré-preenchimento dependeria de quem roda.
@@ -11,12 +12,9 @@ local AccessKey = require("domain/access_key")
 
 local CHAVE = AccessKey.encode("https://zz-teste.invalid:1", "tok")
 
--- campos que a sessão guarda fora do `ctx` (`State.session`)
+-- campos que a sessão guarda fora dos stores (`State.session`)
 local function sessao(tela, campo)
-    tela:eval(
-        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
-    )
-    return tela:get("lido_da_sessao")
+    return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
 local function nova(ctx_inicial)
@@ -115,7 +113,10 @@ function test_campo_do_token__digitar_uma_chave_valida_mostra_o_servidor_e()
     local tela = nova()
     local login = tela:vm("Login")
     login:set("token_error", "velho")
-    login:call("type_token", AccessKey.encode("https://outro.invalid:9797", "t"))
+    login:call(
+        "type_token",
+        AccessKey.encode("https://outro.invalid:9797", "t")
+    )
     assert_eq(login:get("target"), "connects to outro.invalid:9797")
     assert_eq(login:get("token_error"), "")
 end
@@ -142,7 +143,10 @@ end
 --- a lista de servidores salvos é um array JSON
 function test_campo_do_token__a_lista_de_servidores_salvos_e_um_array_json()
     local tela = nova()
-    assert_eq(type(json.decode(tela:vm("Login"):get("saved_servers") or "null")), "table")
+    assert_eq(
+        type(json.decode(tela:vm("Login"):get("saved_servers") or "null")),
+        "table"
+    )
 end
 
 --- sem token pede para colar
@@ -206,11 +210,24 @@ function test_disconnect__nao_enumera_chaves_o_init_semeia_os_defaults_de()
     assert_eq(tela:get("projects_count"), "…")
 end
 
---- "Esquecer este servidor" pede confirmação: recusar não apaga nada (o caminho
---- que confirma não é testado aqui porque gravaria o storage da máquina)
+--- "Esquecer este servidor" pede confirmação: recusar não apaga nada (o
+--- caminho que confirma não é testado aqui porque gravaria o storage da
+--- máquina)
 function test_forget_server__recusar_a_confirmacao_nao_apaga()
     local tela = nova()
     tela:vm("Login"):call("forget")
     tela:answer(false)
     assert_eq(tela:vm("Login"):get("token"), CHAVE)
+end
+
+--- depois de desconectar, o login volta com o token lembrado e o servidor
+--- dele (o `init` do ViewModel roda de novo; antes ele voltava vazio)
+function test_disconnect__o_login_volta_preenchido()
+    local tela = nova()
+    tela:vm("Login"):call("type_token", "rascunho")
+    tela:set("screen", "shell")
+    tela:call("disconnect")
+    local login = tela:vm("Login")
+    assert_eq(login:get("token"), CHAVE)
+    assert_has(login:get("target"), "zz-teste.invalid:1")
 end

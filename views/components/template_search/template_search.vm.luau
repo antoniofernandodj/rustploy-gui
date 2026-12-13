@@ -1,7 +1,6 @@
 --!strict
 local H = {}
 
-
 local State = require("../../scripts/infra/state")
 local Screens = require("../../scripts/infra/screen_stores")
 

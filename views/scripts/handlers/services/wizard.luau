@@ -1,9 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/wizard.luau — wizard "Novo serviço". A construção do ServiceSpec
--- (incl. compose de banco/broker e blueprints de template) vive no daemon: o
--- cliente só coleta os campos e delega via Command::WizardCatalog (catálogos)
--- + WizardCreate (montagem+criação).
+-- handlers/services/wizard.luau — wizard "Novo serviço". A construção do
+-- ServiceSpec (incl. compose de banco/broker e blueprints de template) vive no
+-- daemon: o cliente só coleta os campos e delega via Command::WizardCatalog
+-- (catálogos) + WizardCreate (montagem+criação).
 
 local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
@@ -42,6 +42,8 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
         templates = wizard_catalog_response.WizardCatalog.templates
             or json.array({})
     end
+    local window = "store.new_service_window."
+    local project_name = State.session.project_name
     open_window {
         component = "new_service",
         size = "560 700",
@@ -49,15 +51,16 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
         resizable = false,
         data = {
             ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token
+                or "",
             ["store.selection_project.selected_project_id"] = project_id,
-            ["store.new_service_window.new_service_project_name"] = State.session.project_name,
-            ["store.new_service_window.new_service_start"] = start,
-            ["store.new_service_window.infra_mode"] = infra,
-            ["store.new_service_window.new_service_databases"] = databases_json,
-            ["store.new_service_window.new_service_brokers"] = brokers,
-            ["store.new_service_window.new_service_storages"] = storages,
-            ["store.new_service_window.new_service_templates"] = templates,
+            [window .. "new_service_project_name"] = project_name,
+            [window .. "new_service_start"] = start,
+            [window .. "infra_mode"] = infra,
+            [window .. "new_service_databases"] = databases_json,
+            [window .. "new_service_brokers"] = brokers,
+            [window .. "new_service_storages"] = storages,
+            [window .. "new_service_templates"] = templates,
         },
     }
 end
@@ -92,12 +95,9 @@ function M.create(form: { [string]: any }): ()
     -- Nome obrigatório, exceto no template (tem slug default).
     local name = Helpers.trim(form.name)
     local app_name = Helpers.trim(form.app_name)
-    if
-        step ~= "template_form"
-        and app_name == ""
-        and name == ""
-    then
-        Screens.app_form_shared.error_new_service_name = i18n.tr("informe um nome")
+    if step ~= "template_form" and app_name == "" and name == "" then
+        Screens.app_form_shared.error_new_service_name =
+            i18n.tr("informe um nome")
         return
     end
     Screens.app_form_shared.error_new_service_name = ""
@@ -105,8 +105,9 @@ function M.create(form: { [string]: any }): ()
     -- Valores das variáveis do template, na ordem declarada.
     local tvals = json.array {}
     if step == "template_form" then
-        local json_decode_ok, vars =
-            Helpers.decode_list(Screens.template_form.new_service_template_vars)
+        local json_decode_ok, vars = Helpers.decode_list(
+            Screens.template_form.new_service_template_vars
+        )
         local typed_ok, typed = Helpers.decode_list(
             Screens.template_form.new_service_template_values
         )

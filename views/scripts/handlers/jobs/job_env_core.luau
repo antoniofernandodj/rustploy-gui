@@ -114,7 +114,7 @@ local function secret_options(job: any, job_names: { string }): { any }
     return options
 end
 
--- Relê o job (e os nomes dos secrets dele) e espalha no ctx.
+-- Relê o job (e os nomes dos secrets dele) e espalha nos stores.
 function Core.load(): ()
     if not api or project_id == "" or job_id == "" then
         return
@@ -159,7 +159,8 @@ function Core.load(): ()
     then
         names = secret_list_response.SecretNames
     end
-    Screens.job_env_panel.job_secrets = format.secret_rows(names, "job:" .. job_id, revealed)
+    Screens.job_env_panel.job_secrets =
+        format.secret_rows(names, "job:" .. job_id, revealed)
     Screens.job_env_panel.job_secrets_count = #names
     EnvRows.set_secret_options("job", secret_options(job, names))
 end
@@ -269,7 +270,9 @@ end
 
 function Core.text_toggle(): ()
     Revision.bump()
-    Screens.job_env_panel.job_env_text_open = not (Helpers.is_true(Screens.job_env_panel.job_env_text_open))
+    Screens.job_env_panel.job_env_text_open = not (
+        Helpers.is_true(Screens.job_env_panel.job_env_text_open)
+    )
 end
 
 function Core.cancel_text(): ()
@@ -361,15 +364,19 @@ function Core.reorder(reorder_json: string?): ()
     save_env(new_vars, new_comments, i18n.tr("Ordem salva"))
 end
 
--- ── Linha editável no lugar (handlers/projects/env_rows.luau) ───────────────────────
--- A chave e o valor são campos sem borda; o "usar secret" troca o valor por
--- uma lista de secrets. Digitar só muda o rascunho; o OK pede confirmação e
--- grava: EnvValueSet (o valor) e depois EnvKeyRename (a chave — o EnvValueSet
--- ainda acha a variável pelo nome antigo).
+-- ── Linha editável no lugar (handlers/projects/env_rows.luau)
+-- ─────────────────────── A chave e o valor são campos sem borda; o "usar
+-- secret" troca o valor por uma lista de secrets. Digitar só muda o rascunho;
+-- o OK pede confirmação e grava: EnvValueSet (o valor) e depois EnvKeyRename
+-- (a chave — o EnvValueSet ainda acha a variável pelo nome antigo).
 
 -- Grava a variável do job editada no lugar (a linha é o ViewModel
 -- components/env_row.vm.luau, que já confirmou). Devolve se gravou tudo.
-function Core.row_apply(key: string, rename_to: string?, new_value: any?): boolean
+function Core.row_apply(
+    key: string,
+    rename_to: string?,
+    new_value: any?
+): boolean
     if not api or job_id == "" then
         return false
     end

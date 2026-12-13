@@ -69,8 +69,8 @@ function M.confirm_env_key(key: string, existing_json: any): boolean
         }
         return false
     end
-    -- `existing_json` é a lista que a tela já exibe (o campo do store: o JSON, ou a
-    -- tabela do padrão enquanto ninguém o gravou).
+    -- `existing_json` é a lista que a tela já exibe (o campo do store: o JSON,
+    -- ou a tabela do padrão enquanto ninguém o gravou).
     local decode_ok, existing = M.decode_list(existing_json)
     for _, env_var in
         ipairs(decode_ok and type(existing) == "table" and existing or {})
@@ -239,7 +239,7 @@ function M.normalize_url(raw: string): string?
     return (scheme or "") .. "://" .. (rest or "")
 end
 
--- Uma chave JSON do `ctx` pode ser a TABELA (gravada como tabela ou semeada
+-- Um campo JSON de store pode ser a TABELA (gravada como tabela ou semeada
 -- com `json.array({})`) ou o TEXTO JSON (de `json.encode`, de `open_window`
 -- `data` ou do markup). `decode_list(valor)` é o substituto de
 -- `pcall(json.decode, valor or "[]")` que aceita as duas formas: `(true,
@@ -255,9 +255,9 @@ function M.decode_list(value: any): (boolean, any)
     return pcall(json.decode, value)
 end
 
--- Um booleano do `ctx` chega como o `boolean` (um checkbox/toggle que o motor
--- grava direto, ou `ctx.x = true`) ou como o TEXTO `"true"` (o que o markup,
--- um `open_window` `data` ou `ctx.x = "true"` escreveram). Comparar só com o
+-- Um booleano de store chega como o `boolean` (um checkbox/toggle que o motor
+-- grava direto, ou `Store.x = true`) ou como o TEXTO `"true"` (o que o markup,
+-- um `open_window` `data` ou `Store.x = "true"` escreveram). Comparar só com o
 -- texto erra o primeiro caso desde a glacier-ui 0.137; estas duas aceitam os
 -- dois.
 function M.is_true(value: any): boolean
@@ -270,11 +270,20 @@ function M.is_false(value: any): boolean
     return value == false or value == "false"
 end
 
--- `true` se a chave JSON do `ctx` é uma lista vazia (ou não é uma lista
+-- `true` se o campo JSON de store é uma lista vazia (ou não é uma lista
 -- legível).
 function M.list_is_empty(value: any): boolean
     local ok, list = M.decode_list(value)
     return not ok or type(list) ~= "table" or next(list) == nil
+end
+
+-- Grava o padrão de cada campo do store na chave crua: um widget ligado por
+-- nome (`::value`, `::items`) e o retrato do "voltar" leem a chave, não o
+-- padrão declarado.
+function M.seed(store: any, fields: { string }): ()
+    for _, field in fields do
+        store[field] = store[field]
+    end
 end
 
 return M

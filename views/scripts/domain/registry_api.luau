@@ -1,5 +1,6 @@
 --!strict
--- domain/registry_api.luau — a conversa com a API do registry embutido: devolve (ok, resposta), sem ctx, toast nem diálogo.
+-- domain/registry_api.luau — a conversa com a API do registry embutido:
+-- devolve (ok, resposta), sem store, toast nem diálogo.
 
 local M = {}
 
@@ -19,8 +20,16 @@ function M.gc(api: any): (boolean, any)
     return api:rpc_checked("RegistryGc")
 end
 
-function M.retention_set(api: any, enabled: boolean, keep_last: number): (boolean, any)
-    return api:rpc_checked { RegistryRetentionSet = { config = { enabled = enabled, keep_last = keep_last } } }
+function M.retention_set(
+    api: any,
+    enabled: boolean,
+    keep_last: number
+): (boolean, any)
+    return api:rpc_checked {
+        RegistryRetentionSet = {
+            config = { enabled = enabled, keep_last = keep_last },
+        },
+    }
 end
 
 function M.token_list(api: any): (boolean, any)
@@ -32,7 +41,9 @@ function M.token_revoke(api: any, name: string): (boolean, any)
 end
 
 function M.token_create(api: any, name: string, scope: string): (boolean, any)
-    return api:rpc_checked { RegistryTokenCreate = { name = name, scope = scope } }
+    return api:rpc_checked {
+        RegistryTokenCreate = { name = name, scope = scope },
+    }
 end
 
 return M

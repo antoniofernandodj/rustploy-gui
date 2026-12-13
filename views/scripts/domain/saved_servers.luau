@@ -1,14 +1,15 @@
 --!strict
 -- domain/saved_servers.luau — Model dos servidores lembrados no login: a lista
 -- de `{url, token}` guardada no `storage` do glacier
--- (`~/.local/share/rustploy/.glacier-storage/app.json`). Não toca o `ctx`: quem
--- mostra é o ViewModel do login.
+-- (`~/.local/share/rustploy/.glacier-storage/app.json`). Não toca em store:
+-- quem mostra é o ViewModel do login.
 --
--- O login é UM campo, o token de conexão (endereço + token, ver access_key.luau).
--- O armazenamento continua `{url, token}` (o token de conexão é montado na hora
--- de mostrar), então servidores salvos antes do login por token não se perdem.
--- A igualdade é por `host:porta`, não pela URL: o token de conexão não tem
--- esquema, então `http://h:1` e `https://h:1` são o mesmo servidor.
+-- O login é UM campo, o token de conexão (endereço + token, ver
+-- access_key.luau). O armazenamento continua `{url, token}` (o token de
+-- conexão é montado na hora de mostrar), então servidores salvos antes do
+-- login por token não se perdem. A igualdade é por `host:porta`, não pela URL:
+-- o token de conexão não tem esquema, então `http://h:1` e `https://h:1` são o
+-- mesmo servidor.
 
 local AccessKey = require("./access_key")
 
@@ -91,7 +92,10 @@ function M.forget(access_key: string): ()
     local list = stored()
     for index = #list, 1, -1 do
         local item = list[index]
-        if key_of(item) == access_key or AccessKey.address_of(item.url) == address then
+        if
+            key_of(item) == access_key
+            or AccessKey.address_of(item.url) == address
+        then
             table.remove(list, index)
         end
     end

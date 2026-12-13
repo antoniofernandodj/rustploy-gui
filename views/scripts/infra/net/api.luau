@@ -24,16 +24,18 @@ local M = {}
 M.__index = M
 
 -- Teto de cada requisição (ms). Sem ele um daemon que não responde deixaria a
--- ação suspensa para sempre — e o botão dela (o ocupado do motor) bloqueado junto. Estourar
--- vira `(false, erro)` como qualquer outra falha de transporte.
+-- ação suspensa para sempre — e o botão dela (o ocupado do motor) bloqueado
+-- junto. Estourar vira `(false, erro)` como qualquer outra falha de
+-- transporte.
 M.RPC_TIMEOUT_MS = 60000
 M.UPLOAD_TIMEOUT_MS = 600000
 
 --- Só o header `Authorization` (tabela vazia quando não há token). Função de
 --- MÓDULO (ponto, não dois-pontos) de propósito: também serve quem NÃO tem um
---- Client nas mãos — as chamadas cruas de `sse` em `handlers/shell/stream.luau` e
---- `log_window.luau`, que falam com o daemon sem passar por `rpc`. Assim o
---- formato "Bearer <token>" tem uma definição só, aqui.
+--- Client nas mãos — as chamadas cruas de `sse` em
+--- `handlers/shell/stream.luau` e `log_window.luau`, que falam com o daemon
+--- sem passar por `rpc`. Assim o formato "Bearer <token>" tem uma definição
+--- só, aqui.
 function M.auth_headers(token: string?): { [string]: string }
     if token == nil or token == "" then
         return {}

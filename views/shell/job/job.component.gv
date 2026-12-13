@@ -2,8 +2,16 @@
 // scripts/handlers/job_screen.luau.
 component {
   resources {
-    link(rel = import, href = "../../components/job_description/job_description.component.gv", as = JobDescription)
-    link(rel = import, href = "../../components/job_title/job_title.component.gv", as = JobTitle)
+    link(
+      rel = import,
+      href = "../../components/job_description/job_description.component.gv",
+      as = JobDescription,
+    )
+    link(
+      rel = import,
+      href = "../../components/job_title/job_title.component.gv",
+      as = JobTitle,
+    )
     link(
       rel = import,
       href = "../../components/job_form/job_form.component.gv",
@@ -34,7 +42,11 @@ component {
         if @job_name_readonly {
           text("@job_name", class = page-head__title)
         } else {
-          JobTitle(owner = @selected_job, server = @job_name, revision = @header_revision)
+          JobTitle(
+            owner = @selected_job,
+            server = @job_name,
+            revision = @header_revision,
+          )
         }
       }
 
@@ -79,7 +91,11 @@ component {
         )
       }
 
-      JobDescription(owner = @selected_job, server = @job_description, revision = @header_revision)
+      JobDescription(
+        owner = @selected_job,
+        server = @job_description,
+        revision = @header_revision,
+      )
 
       row(class = tabs__main) {
         TabButton(
@@ -132,12 +148,19 @@ component {
 
       if @job_tab == "runs" {
         column(class = kv-list) {
-          text(t("job_screen.no_runs"), class = u-muted, if = @job_runs == "[]")
+          text(
+            t("job_screen.no_runs"),
+            class = u-muted,
+            if = @job_runs == "[]",
+          )
           each @job_runs as run {
             row(class = kv-list__row) {
               rp-badge(color = @run.status_kind, label = @run.status_label)
               text("@run.started_at → @run.finished_at", class = u-fill)
-              text(t("job_screen.exit_code", code = run.exit_code), class = u-muted)
+              text(
+                t("job_screen.exit_code", code = run.exit_code),
+                class = u-muted,
+              )
               button(
                 t("job_actions.view_logs"),
                 class = [btn, btn--ghost, btn--xs],

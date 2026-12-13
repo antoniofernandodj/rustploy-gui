@@ -1,7 +1,8 @@
 --!strict
--- healthcheck.vm.luau — aba Healthcheck: os campos em edição. O ponto de partida
--- é o healthcheck gravado (prop `saved`, já em texto pelo domain/healthcheck);
--- trocar de serviço ou mudar o gravado volta o formulário a ele.
+-- healthcheck.vm.luau — aba Healthcheck: os campos em edição. O ponto de
+-- partida é o healthcheck gravado (prop `saved`, já em texto pelo
+-- domain/healthcheck); trocar de serviço ou mudar o gravado volta o formulário
+-- a ele.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local Healthcheck = require("../../scripts/domain/healthcheck")

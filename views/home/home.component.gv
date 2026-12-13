@@ -22,7 +22,11 @@ component {
     link(rel = import, href = "runtime/runtime.component.gv", as = HomeRuntime)
     link(rel = import, href = "volumes/volumes.component.gv", as = HomeVolumes)
     link(rel = import, href = "infra/infra.component.gv", as = HomeInfra)
-    link(rel = import, href = "settings/settings.component.gv", as = HomeSettings)
+    link(
+      rel = import,
+      href = "settings/settings.component.gv",
+      as = HomeSettings,
+    )
     link(
       rel = import,
       href = "schedules/schedules.component.gv",

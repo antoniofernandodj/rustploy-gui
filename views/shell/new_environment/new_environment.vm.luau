@@ -32,9 +32,7 @@ return {
     state = { name = "" },
     commands = {
         create = function(vm)
-            if
-                H.create(vm.name)
-            then
+            if H.create(vm.name) then
                 vm:reset("name")
             end
         end,

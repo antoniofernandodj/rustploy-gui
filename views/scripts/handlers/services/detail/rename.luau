@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
 -- handlers/services/detail/rename.luau — renomear o serviço (aba General).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- Parte de handlers/services/services.luau (a fachada); as funções ficam em
+-- `M` (detail/hub.luau), a tabela única que os consumidores e os testes
+-- enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local Helpers = require("../../../support/helpers")
@@ -31,10 +32,12 @@ end
 
 -- TODO(portas-tcp): substituídos pela lista de portas
 -- (tcp_port_add/tcp_port_delete), 2026-11. Mantidos comentados: editavam o
--- `host_port` único, que agora é só espelho. function domain_hostport_save():
--- ()
+-- `host_port` único, que agora é só espelho (o campo do formulário não
+-- existe mais).
+--
+-- function domain_hostport_save(): ()
 --     with_spec(function(spec: any): ()
---         spec.host_port = tonumber(Helpers.trim(ctx.service_form_host_port))
+--         spec.host_port = tonumber(Helpers.trim(form.host_port))
 --     end)
 -- end
 --

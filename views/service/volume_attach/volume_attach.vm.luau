@@ -51,9 +51,9 @@ return {
                 }
                 vm:reset("existing", "name", "target", "read_only")
             end
-            require("../../scripts/handlers/services/services").fetch_service_detail(
-                vm.props.service_id
-            )
+            local Services =
+                require("../../scripts/handlers/services/services")
+            Services.fetch_service_detail(vm.props.service_id)
         end,
     },
 }

@@ -5,8 +5,8 @@ local H = {}
 local Mod = require("../../scripts/handlers/services/services")
 local Helpers = require("../../scripts/support/helpers")
 
--- "Quem usa este serviço": a mesma edição, feita do lado de quem é usado (grava
--- no serviço consumidor).
+-- "Quem usa este serviço": a mesma edição, feita do lado de quem é usado
+-- (grava no serviço consumidor).
 function H.add_consumer(picked: string): ()
     local consumer_id = Helpers.trim(picked)
     local self_id = Screens.selection_service.selected_service
@@ -83,33 +83,25 @@ function H.add_picked(kind: string, picked: string): ()
 end
 
 return {
-    -- `options` é `state` porque o select não enxerga lista ligada a uma prop: o `init`
-    -- a copia de `choices`, e roda de novo quando `choices` muda.
+    -- `options` é `state` porque o select não enxerga lista ligada a uma prop:
+    -- o `init` a copia de `choices`, e roda de novo quando `choices` muda.
     state = { picked = "", options = "[]" },
     -- a contagem muda quando o item entra: o campo volta ao vazio
     reset_on = { "service_id", "count", "choices" },
     init = function(vm)
         vm.options = vm.props.choices or "[]"
     end,
-    -- um comando por caso: prop literal (`kind = consumer`) não chega em vm.props
+    -- um comando por caso: prop literal (`kind = consumer`) não chega em
+    -- vm.props
     commands = {
         submit_dependency = function(vm)
-            H.add_picked(
-                "dependency",
-                vm.picked
-            )
+            H.add_picked("dependency", vm.picked)
         end,
         submit_consumer = function(vm)
-            H.add_picked(
-                "consumer",
-                vm.picked
-            )
+            H.add_picked("consumer", vm.picked)
         end,
         submit_pre_deploy = function(vm)
-            H.add_picked(
-                "pre_deploy",
-                vm.picked
-            )
+            H.add_picked("pre_deploy", vm.picked)
         end,
     },
 }

@@ -15,7 +15,9 @@ local function tela_runtime()
             selected_service = "svc_1",
             service_source_kind = "Registry",
             service_spec = {
-                replicas = 2, run_command = "serve", autostart = false,
+                replicas = 2,
+                run_command = "serve",
+                autostart = false,
                 registry_auto_deploy = true,
             },
         }
@@ -24,19 +26,30 @@ local function tela_runtime()
     end
     tela:eval([[
         local State = require("infra/state")
-        require("handlers/services/services").fetch_service_detail = function() end
+        local Services = require("handlers/services/services")
+        Services.fetch_service_detail = function() end
         State.enviados = {}
         State.api = {
             rpc = function(_, command)
                 if type(command) == "table" and command.ServiceGet then
-                    return true, { Service = { spec = {
-                        replicas = 2, run_command = "serve", autostart = false,
-                    } } }
+                    return true,
+                        {
+                            Service = {
+                                spec = {
+                                    replicas = 2,
+                                    run_command = "serve",
+                                    autostart = false,
+                                },
+                            },
+                        }
                 end
                 return false, "fora do teste"
             end,
             rpc_checked = function(_, command)
-                table.insert(State.enviados, json.encode(command.ServiceUpdate.spec))
+                table.insert(
+                    State.enviados,
+                    json.encode(command.ServiceUpdate.spec)
+                )
                 return true, {}
             end,
         }
@@ -49,8 +62,10 @@ local function aba(tela)
 end
 
 local function ultimo(tela)
-    tela:eval([[ local e = require("infra/state").enviados; ctx.ultimo_spec = e[#e] or "" ]])
-    return json.decode(tela:get("ultimo_spec"))
+    return json.decode(tela:eval([[
+        local e = require("infra/state").enviados
+        return e[#e] or ""
+    ]]))
 end
 
 function test_os_campos_nascem_do_spec_gravado()

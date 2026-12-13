@@ -25,12 +25,18 @@ component {
   column(class = [panel, panel--fill]) {
     row(class = env__toolbar) {
       text(
-        t("runtime_networks.network_s", runtime_networks_count = runtime_networks_count),
+        t(
+          "runtime_networks.network_s",
+          runtime_networks_count = runtime_networks_count
+        ),
         class = [u-muted, u-fill],
       )
 
       // O filtro mora em format.runtime_networks — ver images.component.gv.
-      FilterFlag(flag = "runtime_networks_only_used", :caption = t("common.in_use_only"))
+      FilterFlag(
+        flag = "runtime_networks_only_used",
+        :caption = t("common.in_use_only"),
+      )
 
       button(
         t("common.clean_unused"),

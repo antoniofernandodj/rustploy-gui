@@ -7,13 +7,10 @@
 -- `confirm` suspende o handler: `tela:answer(true | false)` o retoma com o
 -- clique do usuário.
 
--- campos que a sessão guarda fora do `ctx` (`State.session`)
+-- campos que a sessão guarda fora dos stores (`State.session`)
 local component = require("stores_de_tela").wrap(component)
 local function sessao(tela, campo)
-    tela:eval(
-        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
-    )
-    return tela:get("lido_da_sessao")
+    return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
 local function nova()
@@ -41,10 +38,9 @@ local function com_api(tela)
 end
 
 local function enviados(tela)
-    tela:eval(
-        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
-    )
-    return tela:get("enviados")
+    return tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]])
 end
 
 --- o botão só aparece com algo gravado: modo ligado, repositório ou conta
@@ -52,19 +48,22 @@ function test_state_git_clear__flag_de_configurado()
     local tela = nova()
     tela:eval([[
         local status = { mode = "off" }
-        local context = require("presentation/format").state_git_context(status, nil)
+        local context =
+            require("presentation/format").state_git_context(status, nil)
         require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "false")
     tela:eval([[
         local status = { mode = "off", remote = "https://github.com/x/y.git" }
-        local context = require("presentation/format").state_git_context(status, nil)
+        local context =
+            require("presentation/format").state_git_context(status, nil)
         require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
     tela:eval([[
         local status = { mode = "sync" }
-        local context = require("presentation/format").state_git_context(status, nil)
+        local context =
+            require("presentation/format").state_git_context(status, nil)
         require("infra/screen_stores").publish_state_git(context)
     ]])
     assert_eq(tela:get("state_git_is_configured"), "true")
@@ -96,15 +95,17 @@ function test_state_git_clear__confirmar_desliga_e_limpa_o_formulario()
     tela:vm("GitSyncForm"):call("state_git_clear")
     tela:answer(true)
     assert_eq(enviados(tela), "StateGitConfigure")
-    tela:eval([[
+    local cmd = json.decode(tela:eval([[
         local cmd = require("infra/state").ultimo.StateGitConfigure
-        ctx.mode = cmd.mode
-        ctx.tem_remote = tostring(cmd.remote ~= nil)
-        ctx.tem_provider = tostring(cmd.provider_id ~= nil)
-    ]])
-    assert_eq(tela:get("mode"), "off")
-    assert_eq(tela:get("tem_remote"), "false")
-    assert_eq(tela:get("tem_provider"), "false")
+        return json.encode({
+            mode = cmd.mode,
+            tem_remote = cmd.remote ~= nil,
+            tem_provider = cmd.provider_id ~= nil,
+        })
+    ]]))
+    assert_eq(cmd.mode, "off")
+    assert_eq(cmd.tem_remote, false)
+    assert_eq(cmd.tem_provider, false)
     assert_eq(tela:get("state_git_form_mode"), "off")
     assert_eq(tela:get("state_git_form_remote"), "")
     assert_eq(tela:get("state_git_form_provider_id"), "")

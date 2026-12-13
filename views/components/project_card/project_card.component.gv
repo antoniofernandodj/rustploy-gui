@@ -1,5 +1,5 @@
-// Card de projeto da grade de Projetos: nome, contagem de serviços, a descrição
-// (cortada, com popover para o texto inteiro), Abrir e Remover.
+// Card de projeto da grade de Projetos: nome, contagem de serviços, a
+// descrição (cortada, com popover para o texto inteiro), Abrir e Remover.
 //
 // Template "fragment": dois nós de topo (o slot vazio e o card) — o glacier-ui
 // (0.4.12+) embrulha múltiplas raízes num Fragment e aplica os filhos no pai,
@@ -35,13 +35,17 @@ component {
       }
 
       text(
-        t("project_card.service_s_running", service_count = service_count, running_count = running_count),
+        t(
+          "project_card.service_s_running",
+          service_count = service_count,
+          running_count = running_count
+        ),
         class = u-muted,
         size = 11,
       )
 
-      // A descrição longa vem cortada (presentation/dashboard.luau); clicar nela
-      // abre um popover com o texto inteiro. Curta, é só o texto.
+      // A descrição longa vem cortada (presentation/dashboard.luau); clicar
+      // nela abre um popover com o texto inteiro. Curta, é só o texto.
       if @description_truncated {
         popover(
           :value = @description_popover_key,

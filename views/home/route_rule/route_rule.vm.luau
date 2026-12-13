@@ -1,6 +1,7 @@
 --!strict
--- route_rule.vm.luau — uma linha de caminho do editor de rotas (caminho → serviço:porta). O rascunho de cada linha
--- mora no Model (domain/routes_store); aqui só o estado dos campos.
+-- route_rule.vm.luau — uma linha de caminho do editor de rotas (caminho →
+-- serviço:porta). O rascunho de cada linha mora no Model
+-- (domain/routes_store); aqui só o estado dos campos.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local function store(): any
@@ -17,11 +18,11 @@ return {
         rule_strip = false,
     },
     reset_on = { "stamp" },
-    -- Os valores vêm do Model, não de props: na tela, o reinício por `stamp` chegou a ler as props antigas e apagar o
-    -- que fora digitado.
+    -- Os valores vêm do Model, não de props: na tela, o reinício por `stamp`
+    -- chegou a ler as props antigas e apagar o que fora digitado.
     init = function(vm)
-        -- Guardado no estado: num componente dentro de `each`, os comandos recebem `vm.props` vazio no primeiro uso
-        -- (a init enxerga).
+        -- Guardado no estado: num componente dentro de `each`, os comandos
+        -- recebem `vm.props` vazio no primeiro uso (a init enxerga).
         vm.row_number = tostring(vm.props.rule_number)
         local rule = store().rule_at(vm.row_number)
         if rule then

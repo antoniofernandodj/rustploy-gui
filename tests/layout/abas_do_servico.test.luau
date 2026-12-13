@@ -14,7 +14,9 @@ local function servico(aba)
             tab = aba,
             service_spec = {
                 port = 80,
-                domains = { { domain = "app.example.com", port = 80, tls = true } },
+                domains = {
+                    { domain = "app.example.com", port = 80, tls = true },
+                },
             },
             service_volumes_supported = true,
             service_volume_count = 1,

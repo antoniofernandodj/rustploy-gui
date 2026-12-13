@@ -1,8 +1,8 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/projects/project_databases.luau — aba "Bancos compartilhados" do projeto
--- (shell/project_databases.component.gv): os databases gerenciados que o
--- projeto usa, editar, remover e "usar um banco compartilhado". O database é
+-- handlers/projects/project_databases.luau — aba "Bancos compartilhados" do
+-- projeto (shell/project_databases.component.gv): os databases gerenciados que
+-- o projeto usa, editar, remover e "usar um banco compartilhado". O database é
 -- do PROJETO (a env var é do projeto), por isso mora aqui e não no serviço.
 -- Ver docs/plano-banco-compartilhado-na-tela-do-projeto.md no agregador.
 
@@ -27,7 +27,8 @@ function M.load(): ()
     M.seed()
     local project_id = Screens.selection_project.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
-    Screens.project_databases.project_shared_servers = format.encode_array(servers)
+    Screens.project_databases.project_shared_servers =
+        format.encode_array(servers)
     Screens.project_services.project_shared_servers_count = #servers
     local api = State.api
     if not api or project_id == "" then

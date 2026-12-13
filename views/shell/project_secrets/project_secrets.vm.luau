@@ -121,7 +121,13 @@ function H.secret_hide(name: string): ()
 end
 
 return {
-    store = { Screens.add_env_form_shared, Screens.job_env_panel_shared, Screens.project_env_shared, Screens.project_secrets_shared, Screens.selection_project },
+    store = {
+        Screens.add_env_form_shared,
+        Screens.job_env_panel_shared,
+        Screens.project_env_shared,
+        Screens.project_secrets_shared,
+        Screens.selection_project,
+    },
     state = {},
     commands = {
         secret_copy = function(_vm, arg: any)

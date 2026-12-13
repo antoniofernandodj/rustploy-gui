@@ -1,4 +1,5 @@
-// Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a instância).
+// Dar a um projeto acesso a um item da Infra (banco, vhost, bucket ou a
+// instância).
 component {
   props {
     prop(name = service_id, type = string)
@@ -21,6 +22,10 @@ component {
       :placeholder = t("infra.resource_name"),
       class = form-input
     )
-    button(t("infra.grant"), class = [btn, btn--primary, btn--sm], on_click = grant())
+    button(
+      t("infra.grant"),
+      class = [btn, btn--primary, btn--sm],
+      on_click = grant(),
+    )
   }
 }

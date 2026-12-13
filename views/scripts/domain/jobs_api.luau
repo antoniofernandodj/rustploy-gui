@@ -1,5 +1,6 @@
 --!strict
--- domain/jobs_api.luau — a conversa com a API dos jobs: devolve (ok, resposta), sem ctx, toast nem diálogo.
+-- domain/jobs_api.luau — a conversa com a API dos jobs: devolve (ok,
+-- resposta), sem store, toast nem diálogo.
 
 local M = {}
 
@@ -11,7 +12,8 @@ function M.cancel_run(api: any, job_run_id: string): (boolean, any)
     return api:rpc_checked { JobRunCancel = { job_run_id = job_run_id } }
 end
 
--- `JobUpdate` substitui o registro inteiro: reenvia o job como está, só com `enabled` trocado.
+-- `JobUpdate` substitui o registro inteiro: reenvia o job como está, só com
+-- `enabled` trocado.
 function M.set_enabled(api: any, job: any, enabled: boolean): (boolean, any)
     return api:rpc_checked {
         JobUpdate = {

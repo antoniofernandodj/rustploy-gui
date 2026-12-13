@@ -1,7 +1,7 @@
 // Corpo da janela de logs (tudo dentro da `screen`): a `screen` não leva
 // ViewModel, e o título, a contagem e o texto vêm do store `log_window`.
-// `textarea_top`/`textarea_end` recebem a chave crua do campo: o motor guarda o
-// editor pela chave do binding (a mesma do `append_textarea`).
+// `textarea_top`/`textarea_end` recebem a chave crua do campo: o motor guarda
+// o editor pela chave do binding (a mesma do `append_textarea`).
 component {
   viewmodel(src = "log_body.vm.luau")
 

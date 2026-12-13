@@ -12,7 +12,9 @@ function H.consumer_delete(consumer_id: string): ()
         not confirm {
             title = i18n.tr("Desfazer o vínculo?"),
             message = i18n.tr(
-                "O outro serviço deixa de esperar este subir e, no próximo deploy, deixa de receber as variáveis de conexão dele. As variáveis que foram digitadas lá continuam."
+                "O outro serviço deixa de esperar este subir e, no próximo "
+                    .. "deploy, deixa de receber as variáveis de conexão "
+                    .. "dele. As variáveis que foram digitadas lá continuam."
             ),
             confirm_label = i18n.tr("Desfazer vínculo"),
             destructive = true,
@@ -36,7 +38,8 @@ function H.dependency_delete(dependency_id: string): ()
         not confirm {
             title = i18n.tr("Remover dependência?"),
             message = i18n.tr(
-                "Este serviço deixa de esperar essa dependência subir antes dele."
+                "Este serviço deixa de esperar essa dependência subir antes "
+                    .. "dele."
             ),
             confirm_label = i18n.tr("Remover"),
             destructive = true,
@@ -62,7 +65,8 @@ local ServiceRuntime = require("../../scripts/domain/service_runtime")
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        -- "" na primeira passada: o campo de store que a alimenta ainda não
+        -- chegou.
         return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
@@ -73,7 +77,11 @@ local function project_services(vm: any): { any }
     local project_id = spec_of(vm).project_id
     local services = {}
     for _, pair in ipairs(State.last_pairs) do
-        if pair.svc and pair.svc.spec and pair.svc.spec.project_id == project_id then
+        if
+            pair.svc
+            and pair.svc.spec
+            and pair.svc.spec.project_id == project_id
+        then
             table.insert(services, pair.svc)
         end
     end
@@ -81,7 +89,12 @@ local function project_services(vm: any): { any }
 end
 
 return {
-    store = { Screens.advanced, Screens.advanced_shared, Screens.advanced_shared_2, Screens.selection_service },
+    store = {
+        Screens.advanced,
+        Screens.advanced_shared,
+        Screens.advanced_shared_2,
+        Screens.selection_service,
+    },
     state = {},
     computed = {
         runtime_form = function(vm)

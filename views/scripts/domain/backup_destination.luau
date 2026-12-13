@@ -1,7 +1,7 @@
 --!strict
 -- domain/backup_destination.luau — o destino S3 dos backups de dados: o que se
 -- digita vira o `BackupDestination` do protocolo e as chamadas à API. Não toca
--- no `ctx` nem abre toast. A chave secreta NUNCA volta do daemon: `secret_set`
+-- em store nem abre toast. A chave secreta NUNCA volta do daemon: `secret_set`
 -- só diz se existe uma gravada, e a chave em branco significa "manter".
 
 local Helpers = require("../support/helpers")

@@ -1,12 +1,13 @@
 --!strict
--- logs.vm.luau — a aba Logs: a lista "Execuções anteriores" e a seleção são do ViewModel.
--- Carrega no `init` (e de novo quando o serviço muda); o Model é
--- handlers/services/detail/execution_logs.luau, que não toca o `ctx`.
+-- logs.vm.luau — a aba Logs: a lista "Execuções anteriores" e a seleção são do
+-- ViewModel. Carrega no `init` (e de novo quando o serviço muda); o Model é
+-- handlers/services/detail/execution_logs.luau, que não toca em store.
 
 local Logs = require("../../scripts/handlers/services/detail/execution_logs")
 local format = require("../../scripts/presentation/format")
 
--- Execuções passadas do serviço aberto (cru, como veio do daemon) e as chaves marcadas.
+-- Execuções passadas do serviço aberto (cru, como veio do daemon) e as chaves
+-- marcadas.
 local past_executions: { any } = {}
 local selected_executions: { [string]: boolean? } = {}
 
@@ -71,7 +72,9 @@ return {
     end,
     commands = {
         log_exec_toggle = function(vm, key: string)
-            selected_executions[key] = if selected_executions[key] then nil else true
+            selected_executions[key] = if selected_executions[key]
+                then nil
+                else true
             render(vm)
         end,
         log_exec_toggle_all = function(vm)
@@ -102,7 +105,8 @@ return {
                 vm,
                 { key },
                 i18n.tr(
-                    "O log desta execução será excluído e não poderá ser recuperado."
+                    "O log desta execução será excluído e não poderá ser "
+                        .. "recuperado."
                 )
             )
         end,
@@ -122,7 +126,9 @@ return {
                 tostring(#keys)
                     .. i18n.tr(" execução(ões) (")
                     .. format.format_bytes(total_bytes)
-                    .. i18n.tr(") serão excluídas e não poderão ser recuperadas.")
+                    .. i18n.tr(
+                        ") serão excluídas e não poderão ser recuperadas."
+                    )
             )
         end,
         open_logs_window = function(vm)

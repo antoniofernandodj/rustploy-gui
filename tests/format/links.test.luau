@@ -68,7 +68,8 @@ function test_vinculos__quem_usa_e_quem_pode_passar_a_usar()
     assert_eq(#opcoes, 1)
     assert_eq(opcoes[1].id, "worker")
 
-    -- banco compartilhado: serviços de outros projetos também podem passar a usá-lo
+    -- banco compartilhado: serviços de outros projetos também podem passar a
+    -- usá-lo
     db_spec.shared = { accept_links = true }
     local com_fora = json.decode(SD.consumer_options(db_spec, "db", pares))
     assert_eq(#com_fora, 2)
@@ -83,13 +84,18 @@ function test_vinculos__linha_mostra_o_recurso()
     }
     local spec = pares[1].svc.spec
     spec.links = {
-        { service_id = "s3", resource = { name = "uploads", public_read = true } },
+        {
+            service_id = "s3",
+            resource = { name = "uploads", public_read = true },
+        },
         { service_id = "db", resource = { name = "pedidos" } },
     }
     local linhas = json.decode(SD.link_rows(spec, pares))
     assert_true(string.find(linhas[1].name, "bucket uploads", 1, true) ~= nil)
     assert_eq(linhas[1].vars, "S3_HOST · S3_PORT · S3_URL · S3_BUCKET")
-    assert_true(string.find(linhas[2].name, "database pedidos", 1, true) ~= nil)
+    assert_true(
+        string.find(linhas[2].name, "database pedidos", 1, true) ~= nil
+    )
     assert_eq(linhas[2].vars, "DB_HOST · DB_PORT · DB_URL · DB_DATABASE")
     assert_eq(SD.resource_kind("redis"), nil)
 end
@@ -107,9 +113,14 @@ function test_vinculos__campo_de_recurso_segue_o_servico_escolhido()
     assert_eq(SD.link_target_kind("", pares), "")
 end
 
---- nomes das variáveis: trocado, não entregar e o padrão (igual a ServiceLink::env_name)
+--- nomes das variáveis: trocado, não entregar e o padrão (igual a
+--- ServiceLink::env_name)
 function test_vinculos__nome_da_variavel_trocado_ou_omitido()
-    local link = { service_id = "s3", env_prefix = "STORAGE", env_names = { URL = "S3_ENDPOINT", PORT = "" } }
+    local link = {
+        service_id = "s3",
+        env_prefix = "STORAGE",
+        env_names = { URL = "S3_ENDPOINT", PORT = "" },
+    }
     assert_eq(SD.link_env_name(link, "S3", "URL"), "S3_ENDPOINT")
     assert_eq(SD.link_env_name(link, "S3", "PORT"), nil)
     assert_eq(SD.link_env_name(link, "S3", "HOST"), "STORAGE_HOST")
@@ -127,11 +138,18 @@ function test_vinculos__linha_mostra_nomes_efetivos_e_aviso()
         {
             service_id = "s3",
             resource = { name = "uploads" },
-            env_names = { URL = "S3_ENDPOINT", BUCKET = "S3_BUCKET_NAME_1", PORT = "" },
+            env_names = {
+                URL = "S3_ENDPOINT",
+                BUCKET = "S3_BUCKET_NAME_1",
+                PORT = "",
+            },
         },
     }
     spec.env_vars = {}
-    local origins = SD.typed_env_origins(spec, { { key = "S3_ENDPOINT", value = { Plain = "x" } } })
+    local origins = SD.typed_env_origins(
+        spec,
+        { { key = "S3_ENDPOINT", value = { Plain = "x" } } }
+    )
     local rows = json.decode(SD.link_rows(spec, pares, origins))
     assert_eq(rows[1].vars, "S3_HOST · S3_ENDPOINT · S3_BUCKET_NAME_1")
     assert_true(string.find(rows[1].warning, "S3_ENDPOINT", 1, true) ~= nil)

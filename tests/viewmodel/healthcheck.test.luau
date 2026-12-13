@@ -16,7 +16,9 @@ local function tela_hc()
             service_spec = {
                 healthcheck = {
                     kind = { Http = { path = "/up", expected_status = 204 } },
-                    interval_secs = 10, timeout_secs = 3, retries = 2,
+                    interval_secs = 10,
+                    timeout_secs = 3,
+                    retries = 2,
                     start_period_secs = 5,
                 },
             },
@@ -26,20 +28,34 @@ local function tela_hc()
     end
     tela:eval([[
         local State = require("infra/state")
-        require("handlers/services/services").fetch_service_detail = function() end
+        local Services = require("handlers/services/services")
+        Services.fetch_service_detail = function() end
         State.enviados = {}
         State.api = {
             rpc = function(_, command)
                 if type(command) == "table" and command.ServiceGet then
-                    return true, { Service = { spec = { healthcheck = {
-                        kind = "Tcp", interval_secs = 30, timeout_secs = 5,
-                        retries = 3, start_period_secs = 0,
-                    } } } }
+                    return true,
+                        {
+                            Service = {
+                                spec = {
+                                    healthcheck = {
+                                        kind = "Tcp",
+                                        interval_secs = 30,
+                                        timeout_secs = 5,
+                                        retries = 3,
+                                        start_period_secs = 0,
+                                    },
+                                },
+                            },
+                        }
                 end
                 return false, "fora do teste"
             end,
             rpc_checked = function(_, command)
-                table.insert(State.enviados, json.encode(command.ServiceUpdate.spec))
+                table.insert(
+                    State.enviados,
+                    json.encode(command.ServiceUpdate.spec)
+                )
                 return true, {}
             end,
         }
@@ -52,8 +68,10 @@ local function aba(tela)
 end
 
 local function ultimo(tela)
-    tela:eval([[ local e = require("infra/state").enviados; ctx.ultimo_spec = e[#e] or "" ]])
-    return json.decode(tela:get("ultimo_spec"))
+    return json.decode(tela:eval([[
+        local e = require("infra/state").enviados
+        return e[#e] or ""
+    ]]))
 end
 
 function test_os_campos_nascem_do_healthcheck_gravado()

@@ -1,8 +1,6 @@
 --!strict
 local H = {}
 
-
-
 function H.owner_of(scope: string): any
     if scope == "project" then
         return require("../projects/projects")

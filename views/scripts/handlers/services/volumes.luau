@@ -1,7 +1,7 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/volumes.luau — tela Volumes (home/volumes.component.gv): cada
--- volume com quem monta (serviço e caminho; "emprestado" = externo num
+-- handlers/services/volumes.luau — tela Volumes (home/volumes.component.gv):
+-- cada volume com quem monta (serviço e caminho; "emprestado" = externo num
 -- Compose), dono, órfão, backup; adotar num serviço Application e remover.
 -- Também o "usar volume existente" do editor do Compose e a pergunta dos
 -- volumes emprestados ao apagar um serviço. Ver
@@ -107,7 +107,8 @@ function M.load(): ()
             volumes_by_name[volume.name] = volume
         end
     end
-    Screens.volumes.volumes_adopt_open = Screens.volumes.volumes_adopt_open or false
+    Screens.volumes.volumes_adopt_open = Screens.volumes.volumes_adopt_open
+        or false
     M.publish()
 end
 

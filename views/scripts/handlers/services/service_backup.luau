@@ -1,11 +1,12 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/service_backup.luau — aba Dados → "Backup no S3": os backups dos
--- dados do serviço no S3 (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 2). O
--- backup e a restauração rodam em segundo plano no daemon; aqui só se dispara
--- e se acompanha `ServiceBackupList(.last_run)` a cada 3 s enquanto roda. A
--- webui faz o mesmo em `webui/screens/service_detail.js` (`loadBackups`…):
--- mude os dois juntos.
+-- handlers/services/service_backup.luau — aba Dados → "Backup no S3": os
+-- backups dos dados do serviço no S3
+-- (docs/arquivo/plano-backup-de-dados-para-s3.md, Fase 2). O backup e a
+-- restauração rodam em segundo plano no daemon; aqui só se dispara e se
+-- acompanha `ServiceBackupList(.last_run)` a cada 3 s enquanto roda. A webui
+-- faz o mesmo em `webui/screens/service_detail.js` (`loadBackups`…): mude os
+-- dois juntos.
 
 local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
@@ -66,7 +67,7 @@ function M.run_label(run: any): string
     return what .. " · " .. i18n.tr("concluído") .. " " .. finished .. size
 end
 
---- O formulário (como mora no `ctx`: flags bool, campos em texto) a partir da
+--- O formulário (como mora no store: flags bool, campos em texto) a partir da
 --- política do daemon. Pura.
 function M.form_from_policy(policy: any): { [string]: any }
     local form = {
@@ -101,7 +102,9 @@ local function fill_form(policy: any): ()
     Screens.dados.data_backup_hours = form.hours
     Screens.dados.data_backup_time = form.time
     Screens.dados.data_backup_weekday = form.weekday
-    Screens.dados.data_backup_session = (tonumber(Screens.dados.data_backup_session) or 0) + 1
+    Screens.dados.data_backup_session = (
+        tonumber(Screens.dados.data_backup_session) or 0
+    ) + 1
 end
 
 function M.apply(list: any, fill: boolean): ()
@@ -152,10 +155,16 @@ function M.load(fill: boolean?): ()
         return
     end
     M.apply(response.ServiceBackups, fill == true)
-    if Screens.dados.data_backup_running == true and Screens.navigation.tab == "dados" then
+    if
+        Screens.dados.data_backup_running == true
+        and Screens.navigation.tab == "dados"
+    then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
-            if (Screens.selection_service.selected_service or "") == service_id then
+            if
+                (Screens.selection_service.selected_service or "")
+                == service_id
+            then
                 M.load(false)
             end
         end)
@@ -163,7 +172,7 @@ function M.load(fill: boolean?): ()
 end
 
 --- O `BackupPolicy` do protocolo (horário em UTC) a partir dos valores do
---- formulário. Pura. `enabled` chega bool (flag tipada no `ctx`) ou texto
+--- formulário. Pura. `enabled` chega bool (flag tipada no store) ou texto
 --- (formulário antigo) — o `is_true` cobre os dois.
 function M.policy_from_values(form: { [string]: any }): any
     local recurrence: any

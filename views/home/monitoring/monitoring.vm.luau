@@ -4,5 +4,9 @@
 local Screens = require("../../scripts/infra/screen_stores")
 
 return {
-    store = { Screens.executando_shared, Screens.monitoring, Screens.table_sort },
+    store = {
+        Screens.executando_shared,
+        Screens.monitoring,
+        Screens.table_sort,
+    },
 }

@@ -2,8 +2,9 @@
 -- "Deploy com dependências": start_deploy pede o plano ao daemon, mostra a
 -- ordem num `dialog` declarado (app.gv) e decide pelo valor que `open_dialog`
 -- devolve ("aceitar" | "so" | nil). O `State.api` é um falso injetado na VM da
--- tela com `tela:eval` (cada `component()` tem a sua VM: um `require("infra/state")`
--- daqui devolveria outra tabela). Ele registra os comandos enviados ao daemon.
+-- tela com `tela:eval` (cada `component()` tem a sua VM: um
+-- `require("infra/state")` daqui devolveria outra tabela). Ele registra os
+-- comandos enviados ao daemon.
 --
 -- `open_dialog` suspende: o handler PARA nele, e `tela:answer(valor)` o retoma
 -- com o valor que o clique num `choice` devolveria ("aceitar" | "so") ou nil
@@ -42,10 +43,9 @@ end
 
 -- Os comandos enviados ao daemon, na ordem, separados por vírgula.
 local function enviados(tela)
-    tela:eval(
-        [[ ctx.enviados = table.concat(require("infra/state").enviados, ",") ]]
-    )
-    return tela:get("enviados")
+    return tela:eval([[
+        return table.concat(require("infra/state").enviados, ",")
+    ]])
 end
 
 local PLANO_3 = [[{
@@ -59,8 +59,14 @@ local PLANO_3 = [[{
 --- sem conexão, pedir o deploy não prepara dialog nenhum (nem toast)
 function test_deploy_plan__sem_conexao_o_deploy_e_inerte()
     local tela = nova()
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy(require("infra/screen_stores").selection_service.selected_service) ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy(
+            require("infra/screen_stores").selection_service.selected_service
+        )
+    ]])
     assert_nil(tela:get("__dialog.message"))
     assert_eq(#tela:toasts(), 0)
 end
@@ -70,7 +76,9 @@ end
 function test_deploy_plan__com_dependencias_semeia_o_plano_e_espera_a_escolha()
     local tela = nova()
     com_api(tela, PLANO_3)
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     assert_eq(enviados(tela), "DeployWithDependenciesPlan")
     assert_eq(tela:get("__dialog.message"), "1. db\n2. api\n3. worker")
     assert_eq(#tela:toasts(), 0)
@@ -88,7 +96,9 @@ function test_deploy_plan__ordem_indica_o_que_nao_entra_na_fila()
         } },
     }]]
     )
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     assert_eq(tela:get("__dialog.message"), "1. db (running)\n2. api")
 end
 
@@ -105,11 +115,17 @@ function test_deploy_plan__sem_dependencias_vai_direto_ao_deploy_simples()
         DeployStart = { Deployment = { id = "d1", state = "Queued" } },
     }]]
     )
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     assert_eq(enviados(tela), "DeployWithDependenciesPlan,DeployStart")
     assert_nil(tela:get("__dialog.message"))
-    tela:eval([[ ctx.alvo = require("infra/state").deploy_track.service_id ]])
-    assert_eq(tela:get("alvo"), "svc_1")
+    assert_eq(
+        tela:eval([[
+        return require("infra/state").deploy_track.service_id
+    ]]),
+        "svc_1"
+    )
 end
 
 --- plano indisponível (erro do daemon): também cai no deploy simples
@@ -119,7 +135,9 @@ function test_deploy_plan__plano_com_erro_cai_no_deploy_simples()
         tela,
         [[{ DeployStart = { Deployment = { id = "d1", state = "Queued" } } }]]
     )
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     assert_eq(enviados(tela), "DeployWithDependenciesPlan,DeployStart")
     assert_nil(tela:get("__dialog.message"))
 end
@@ -148,21 +166,23 @@ function test_deploy_plan__aceitar_deploya_com_dependencias()
         api.rpc_checked = function(self, comando)
             local nome = next(comando)
             if nome == "DeployWithDependencies" then
-                ctx.alvo = comando[nome].service_id
-                ctx.pulou = tostring(comando[nome].skip_running)
+                State.alvo = comando[nome].service_id
+                State.pulou = tostring(comando[nome].skip_running)
             end
             return original(self, comando)
         end
     ]])
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     assert_eq(enviados(tela), "DeployWithDependenciesPlan")
     tela:answer("aceitar")
     assert_eq(
         enviados(tela),
         "DeployWithDependenciesPlan,DeployWithDependencies"
     )
-    assert_eq(tela:get("alvo"), "svc_1")
-    assert_eq(tela:get("pulou"), "false")
+    assert_eq(tela:eval([[ return require("infra/state").alvo ]]), "svc_1")
+    assert_eq(tela:eval([[ return require("infra/state").pulou ]]), "false")
     assert_eq(#tela:toasts(), 1) -- "Deploy na fila: 2"
 end
 
@@ -179,18 +199,26 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples()
         DeployStart = { Deployment = { id = "d1", state = "Queued" } },
     }]]
     )
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     tela:answer("so")
     assert_eq(enviados(tela), "DeployWithDependenciesPlan,DeployStart")
-    tela:eval([[ ctx.alvo = require("infra/state").deploy_track.service_id ]])
-    assert_eq(tela:get("alvo"), "svc_1")
+    assert_eq(
+        tela:eval([[
+        return require("infra/state").deploy_track.service_id
+    ]]),
+        "svc_1"
+    )
 end
 
 --- Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast
 function test_deploy_plan__rejeitar_nao_deploya_nada()
     local tela = nova()
     com_api(tela, PLANO_3)
-    tela:eval([[ require("handlers/services/detail/lifecycle").start_deploy("svc_1") ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("svc_1")
+    ]])
     tela:answer(nil)
     assert_eq(enviados(tela), "DeployWithDependenciesPlan")
     assert_eq(#tela:toasts(), 0)

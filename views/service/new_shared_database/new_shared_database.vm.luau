@@ -26,12 +26,14 @@ function H.create_shared_database(form: any): boolean
         connection_limit = tonumber(Helpers.trim(form.limit)),
         statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
     }
-    Screens.advanced_shared_2.service_action_message = i18n.tr("criando database…")
+    Screens.advanced_shared_2.service_action_message =
+        i18n.tr("criando database…")
     local managed_database_create_ok, managed_database_create_response =
         api:rpc_checked { ManagedDatabaseCreate = create_request }
     if managed_database_create_ok then
         toast { message = i18n.tr("Database criado"), kind = "success" }
-        Screens.advanced_shared_2.service_action_message = i18n.tr("database criado")
+        Screens.advanced_shared_2.service_action_message =
+            i18n.tr("database criado")
         Mod.fetch_service_detail(Screens.selection_service.selected_service)
         return true
     else
@@ -60,16 +62,15 @@ return {
 
     commands = {
         create = function(vm)
-            local created =
-                H.create_shared_database {
-                    name = vm.name,
-                    project = vm.project,
-                    env_var = vm.env_var,
-                    limit = tostring(vm.limit),
-                    timeout = tostring(vm.timeout),
-                    overwrite = vm.overwrite,
-                    skip_env = vm.skip_env,
-                }
+            local created = H.create_shared_database {
+                name = vm.name,
+                project = vm.project,
+                env_var = vm.env_var,
+                limit = tostring(vm.limit),
+                timeout = tostring(vm.timeout),
+                overwrite = vm.overwrite,
+                skip_env = vm.skip_env,
+            }
             if created then
                 vm:reset("name")
             end

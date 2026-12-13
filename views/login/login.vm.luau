@@ -66,7 +66,9 @@ return {
             local confirmed = confirm {
                 title = i18n.tr("Esquecer este servidor?"),
                 message = i18n.tr(
-                    "O endereço e o token salvos deste servidor serão apagados deste computador. Para entrar de novo, você vai precisar do token de conexão."
+                    "O endereço e o token salvos deste servidor serão "
+                        .. "apagados deste computador. Para entrar de novo, "
+                        .. "você vai precisar do token de conexão."
                 ),
                 confirm_label = i18n.tr("Esquecer"),
                 destructive = true,

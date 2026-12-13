@@ -20,12 +20,16 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
     end
     if typed ~= name then
         toast {
-            message = string.format(i18n.tr("Digite o nome do ambiente (%s) para confirmar."), name),
+            message = string.format(
+                i18n.tr("Digite o nome do ambiente (%s) para confirmar."),
+                name
+            ),
             kind = "error",
         }
         return
     end
-    local destroyed_here = State.session.environment_destroy_project_id == Screens.selection_project.selected_project_id
+    local destroyed_here = State.session.environment_destroy_project_id
+        == Screens.selection_project.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
             project_id = State.session.environment_destroy_project_id,
@@ -65,10 +69,7 @@ return {
             H.environment_destroy_cancel()
         end,
         confirm_destroy = function(vm)
-            H.destroy(
-                vm.typed,
-                vm.delete_volumes
-            )
+            H.destroy(vm.typed, vm.delete_volumes)
         end,
     },
 }

@@ -2,10 +2,11 @@
 local Screens = require("../../scripts/infra/screen_stores")
 local Helpers = require("../../scripts/support/helpers")
 
--- O que se digitou em cada variável do template (o `create` do assistente lê na
--- ordem declarada): um objeto JSON { idx: valor } no store do formulário.
+-- O que se digitou em cada variável do template (o `create` do assistente lê
+-- na ordem declarada): um objeto JSON { idx: valor } no store do formulário.
 local function typed_values(): { [string]: string }
-    local ok, decoded = Helpers.decode_list(Screens.template_form.new_service_template_values)
+    local ok, decoded =
+        Helpers.decode_list(Screens.template_form.new_service_template_values)
     return if ok and type(decoded) == "table" then decoded else {}
 end
 
@@ -22,7 +23,8 @@ return {
             vm.typed = value
             local values = typed_values()
             values[vm.var_key] = value
-            Screens.template_form.new_service_template_values = json.encode(values)
+            Screens.template_form.new_service_template_values =
+                json.encode(values)
         end,
     },
 }

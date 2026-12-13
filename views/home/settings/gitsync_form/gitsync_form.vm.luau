@@ -65,7 +65,11 @@ function H.state_git_clear(): ()
         Screens.state_git.state_git_form_branch = "main"
         Screens.state_git.state_git_form_provider_id = ""
     end
-    Mod.finish(ok, response, i18n.tr("configuração da sincronização limpa"))
+    Mod.finish(
+        ok,
+        response,
+        i18n.tr("configuração da sincronização limpa")
+    )
 end
 
 -- "Sincronizar agora": commit pendente, fetch, aplicação do que veio de fora e

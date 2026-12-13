@@ -10,8 +10,16 @@ component {
   }
 
   resources {
-    link(rel = import, href = "../../components/accept_links_toggle/accept_links_toggle.component.gv", as = AcceptLinksToggle)
-    link(rel = import, href = "../pick_and_add/pick_and_add.component.gv", as = PickAndAdd)
+    link(
+      rel = import,
+      href = "../../components/accept_links_toggle/accept_links_toggle.component.gv",
+      as = AcceptLinksToggle,
+    )
+    link(
+      rel = import,
+      href = "../pick_and_add/pick_and_add.component.gv",
+      as = PickAndAdd,
+    )
     link(rel = import, href = "../links/links.component.gv", as = LinkPanel)
     link(
       rel = import,

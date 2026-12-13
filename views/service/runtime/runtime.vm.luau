@@ -1,8 +1,8 @@
 --!strict
--- runtime.vm.luau — o formulário de execução da aba Avançado (réplicas, comando,
--- autostart, auto-deploy). O ponto de partida é o que está gravado (prop
--- `saved`, em texto, vinda do domain/service_runtime); trocar de serviço ou
--- mudar o gravado volta o formulário a ele.
+-- runtime.vm.luau — o formulário de execução da aba Avançado (réplicas,
+-- comando, autostart, auto-deploy). O ponto de partida é o que está gravado
+-- (prop `saved`, em texto, vinda do domain/service_runtime); trocar de serviço
+-- ou mudar o gravado volta o formulário a ele.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local ServiceRuntime = require("../../scripts/domain/service_runtime")

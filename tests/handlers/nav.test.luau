@@ -110,8 +110,8 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     assert_eq(tela:get("provider_tab"), "github")
 end
 
-
--- Abre pelo caminho do clique, sem conexão (os fetch voltam cedo sem `State.api`).
+-- Abre pelo caminho do clique, sem conexão (os fetch voltam cedo sem
+-- `State.api`).
 local function abre(tela, codigo)
     tela:eval(codigo)
 end
@@ -125,7 +125,12 @@ end
 function test_voltar__reabre_o_projeto_na_mesma_aba()
     local tela = nova()
     tela:set("screen", "shell")
-    abre(tela, [[ require("handlers/projects/projects").open_project("prj_1", "secrets") ]])
+    abre(
+        tela,
+        [[
+        require("handlers/projects/projects").open_project("prj_1", "secrets")
+    ]]
+    )
     assert_eq(tela:get("view"), "project_services")
     sidebar(tela, "nav_ingress")
     assert_eq(tela:get("view"), "ingress")
@@ -139,7 +144,12 @@ end
 function test_voltar__reabre_o_servico_na_mesma_aba()
     local tela = nova()
     tela:set("screen", "shell")
-    abre(tela, [[ require("handlers/services/services").open_service("svc_1", "domains") ]])
+    abre(
+        tela,
+        [[
+        require("handlers/services/services").open_service("svc_1", "domains")
+    ]]
+    )
     assert_eq(tela:get("view"), "service")
     assert_eq(tela:get("tab"), "domains")
     sidebar(tela, "nav_runtime")

@@ -76,13 +76,19 @@ component {
           if = @kind != "interval",
           :label = t("common.time"),
           label_class = u-label-cap,
-          :description = t("settings_maintenance.next_scheduled_run", runtime_cleanup_next_run_label = runtime_cleanup_next_run_label),
+          :description = t(
+            "settings_maintenance.next_scheduled_run",
+            runtime_cleanup_next_run_label = runtime_cleanup_next_run_label
+          ),
         ) {
           timeedit(::value = @time)
         }
 
         text(
-          t("settings_maintenance.next_scheduled_run", runtime_cleanup_next_run_label = runtime_cleanup_next_run_label),
+          t(
+            "settings_maintenance.next_scheduled_run",
+            runtime_cleanup_next_run_label = runtime_cleanup_next_run_label
+          ),
           if = @kind == "interval",
           class = u-muted,
         )
@@ -115,7 +121,9 @@ component {
             field(
               :label = t("settings_maintenance.only_images_older_than"),
               label_class = u-label-cap,
-              :description = t("settings_maintenance.0_does_not_filter_by_age"),
+              :description = t(
+                "settings_maintenance.0_does_not_filter_by_age"
+              ),
             ) {
               spinbox(
                 field_class = field__spin,
@@ -147,7 +155,9 @@ component {
             field(
               :label = t("settings_maintenance.keep_the_cache_used_in"),
               label_class = u-label-cap,
-              :description = t("settings_maintenance.0_removes_all_unused_cache_with"),
+              :description = t(
+                "settings_maintenance.0_removes_all_unused_cache_with"
+              ),
             ) {
               spinbox(
                 field_class = field__spin,

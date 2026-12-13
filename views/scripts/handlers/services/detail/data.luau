@@ -1,7 +1,7 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/data.luau — dados do serviço (aba Dados).
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
+-- handlers/services/detail/data.luau — dados do serviço (aba Dados). Parte de
+-- handlers/services/services.luau (a fachada); as funções ficam em `M`
 -- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
@@ -54,8 +54,12 @@ function M.data_load(): ()
     Screens.dados.data_blocked = plan.blocked or ""
     Screens.dados.data_notes_text = table.concat(plan.notes or {}, "\n")
     Screens.dados.data_encrypt = plan.encrypt_default and true or false
-    Screens.dados.data_export_session = (tonumber(Screens.dados.data_export_session) or 0) + 1
-    Screens.dados.data_can_export = (plan.blocked == nil and #(plan.parts or {}) > 0)
+    Screens.dados.data_export_session = (
+        tonumber(Screens.dados.data_export_session) or 0
+    ) + 1
+    Screens.dados.data_can_export = (
+        plan.blocked == nil and #(plan.parts or {}) > 0
+    )
             and true
         or false
 end

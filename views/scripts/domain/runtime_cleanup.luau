@@ -1,7 +1,7 @@
 --!strict
--- domain/runtime_cleanup.luau — a configuração da limpeza automática do Docker:
--- da `RuntimeCleanupConfig` do daemon para os campos do formulário (texto) e dos
--- campos de volta para ela. Puro: não toca no `ctx` nem na API.
+-- domain/runtime_cleanup.luau — a configuração da limpeza automática do
+-- Docker: da `RuntimeCleanupConfig` do daemon para os campos do formulário
+-- (texto) e dos campos de volta para ela. Puro: não toca em store nem na API.
 
 local Helpers = require("../support/helpers")
 local HourMinute = require("../support/hour_minute")

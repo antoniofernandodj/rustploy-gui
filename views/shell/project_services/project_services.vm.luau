@@ -43,9 +43,12 @@ function H.open_services_reorder_window(): ()
         resizable = false,
         data = {
             ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token or "",
+            ["store.credential.api_token"] = Screens.credential.api_token
+                or "",
             ["store.services_reorder_window.reorder_project_id"] = project_id,
-            ["store.services_reorder_window.reorder_items"] = json.encode(items),
+            ["store.services_reorder_window.reorder_items"] = json.encode(
+                items
+            ),
         },
     }
 end
@@ -122,7 +125,8 @@ function H.open_new_service_window(start: string?): ()
 end
 
 local Environments = require("../../scripts/handlers/projects/environments")
-local ProjectDatabases = require("../../scripts/handlers/projects/project_databases")
+local ProjectDatabases =
+    require("../../scripts/handlers/projects/project_databases")
 
 -- Abas (TabButton dispara `project_tab("services")`).
 function H.project_tab(tab_name: string): ()
@@ -135,7 +139,13 @@ function H.project_tab(tab_name: string): ()
 end
 
 return {
-    store = { Screens.job_env_panel_shared, Screens.project_jobs_shared, Screens.project_secrets_shared, Screens.project_services, Screens.selection_project },
+    store = {
+        Screens.job_env_panel_shared,
+        Screens.project_jobs_shared,
+        Screens.project_secrets_shared,
+        Screens.project_services,
+        Screens.selection_project,
+    },
     state = {},
     commands = {
         nav_projects = function(_vm)

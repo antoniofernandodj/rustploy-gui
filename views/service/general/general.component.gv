@@ -7,16 +7,36 @@ component {
   }
 
   resources {
-    link(rel = import, href = "../../components/loading_row/loading_row.component.gv", as = LoadingRow)
-    link(rel = import, href = "../../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(
+      rel = import,
+      href = "../../components/loading_row/loading_row.component.gv",
+      as = LoadingRow,
+    )
+    link(
+      rel = import,
+      href = "../../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
     link(
       rel = import,
       href = "../general_compose/general_compose.component.gv",
       as = GeneralCompose
     )
-    link(rel = import, href = "../general_git/general_git.component.gv", as = GeneralGit)
-    link(rel = import, href = "../general_zip/general_zip.component.gv", as = GeneralZip)
-    link(rel = import, href = "../general_gitea/general_gitea.component.gv", as = GeneralGitea)
+    link(
+      rel = import,
+      href = "../general_git/general_git.component.gv",
+      as = GeneralGit,
+    )
+    link(
+      rel = import,
+      href = "../general_zip/general_zip.component.gv",
+      as = GeneralZip,
+    )
+    link(
+      rel = import,
+      href = "../general_gitea/general_gitea.component.gv",
+      as = GeneralGitea,
+    )
     link(
       rel = import,
       href = "../general_registry/general_registry.component.gv",

@@ -1,7 +1,6 @@
 --!strict
 local H = {}
 
-
 local Mod = require("../../scripts/handlers/services/service_description")
 
 function H.change(value: string): ()

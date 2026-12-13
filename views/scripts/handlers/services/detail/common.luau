@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/common.luau — o que mais de um módulo do detalhe usa.
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/common.luau — o que mais de um módulo do detalhe
+-- usa. Parte de handlers/services/services.luau (a fachada); as funções ficam
+-- em `M` (detail/hub.luau), a tabela única que os consumidores e os testes
+-- enxergam.
 
 -- Separa `host/repo:tag` em (repo, tag). O host (primeiro segmento com `.` ou
 -- `:`, ou `localhost`) é descartado: o select só conhece o nome do

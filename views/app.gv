@@ -1,4 +1,5 @@
-// Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as telas, uma por arquivo *.screen.gv.
+// Raiz do app: a janela (tamanho, decorações), tema, fontes, bandeja e as
+// telas, uma por arquivo *.screen.gv.
 app(
   id = rustploy,
   single_instance = true,

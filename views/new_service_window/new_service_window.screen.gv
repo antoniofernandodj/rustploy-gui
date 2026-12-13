@@ -1,9 +1,13 @@
 // Janela do wizard "Novo serviço": motor Glacier próprio, aberto por
-// open_window (handlers/services/wizard.luau → open_new_service_window), que semeia a
-// conexão + o projeto-alvo via open_window({ data = ...
+// open_window (handlers/services/wizard.luau → open_new_service_window), que
+// semeia a conexão + o projeto-alvo via open_window({ data = ...
 screen(:title = t("new_service_window.new_service_rustploy")) {
   resources {
-    link(rel = import, href = "../new_service/new_service.component.gv", as = NewServiceWizard)
+    link(
+      rel = import,
+      href = "../new_service/new_service.component.gv",
+      as = NewServiceWizard,
+    )
 
     // Componentes que o corpo do wizard usa (o shell.component.gv os
     // importava; num motor isolado precisamos reimportá-los).

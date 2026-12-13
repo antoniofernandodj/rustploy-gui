@@ -1,5 +1,6 @@
 --!strict
--- jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um job.
+-- jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um
+-- job.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
@@ -11,7 +12,8 @@ function H.pre_deploy_check_delete(job_id: string): ()
         not confirm {
             title = i18n.tr("Remover o check da fila?"),
             message = i18n.tr(
-                "O job deixa de rodar antes de cada deploy deste serviço. O job em si não é apagado."
+                "O job deixa de rodar antes de cada deploy deste serviço. O "
+                    .. "job em si não é apagado."
             ),
             confirm_label = i18n.tr("Remover"),
             destructive = true,
@@ -58,7 +60,8 @@ return {
             H.pre_deploy_check_reorder()
         end,
         new_job = function(_vm)
-            require("../../scripts/handlers/jobs/jobs").open_new_job_for_service()
+            local Jobs = require("../../scripts/handlers/jobs/jobs")
+            Jobs.open_new_job_for_service()
         end,
         open_job = function(_vm, job_id: string)
             require("../../scripts/handlers/jobs/job_screen").open(job_id)

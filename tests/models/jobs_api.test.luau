@@ -1,5 +1,6 @@
 --!nonstrict
--- O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na API, sem ctx.
+-- O Model de jobs (views/scripts/domain/jobs_api.luau): o comando certo na
+-- API, sem store.
 
 local Api = require("domain/jobs_api")
 
@@ -28,7 +29,11 @@ end
 
 function test_set_enabled_reenvia_o_job_com_enabled_trocado()
     local api = fake()
-    Api.set_enabled(api, { id = "j", name = "n", compose = "c", enabled = true }, false)
+    Api.set_enabled(
+        api,
+        { id = "j", name = "n", compose = "c", enabled = true },
+        false
+    )
     local update = api.sent[1].JobUpdate
     assert_eq(update.id, "j")
     assert_eq(update.compose, "c")

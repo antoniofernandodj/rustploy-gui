@@ -1,6 +1,6 @@
 --!strict
--- presentation/util.luau — busca, codificação de array e mapas de estado (paleta =
--- view.rs). Usado pelos demais submódulos format/*.luau.
+-- presentation/util.luau — busca, codificação de array e mapas de estado
+-- (paleta = view.rs). Usado pelos demais submódulos format/*.luau.
 
 local Types = require("types")
 type ServicePair = Types.ServicePair

@@ -12,7 +12,8 @@ local format = require("../../scripts/presentation/format")
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        -- "" na primeira passada: o campo de store que a alimenta ainda não
+        -- chegou.
         return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
@@ -29,7 +30,8 @@ local function primary_route(spec: any): any
     return nil
 end
 
--- Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave vale).
+-- Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave
+-- vale).
 local function merged_env(spec: any): { any }
     local project_env = {}
     for _, project in ipairs(State.snap and State.snap.projects or {}) do
@@ -144,7 +146,9 @@ return {
         end,
         tls = function(vm)
             local route = primary_route(spec_of(vm))
-            return if route and route.tls == true then "enabled" else "disabled"
+            return if route and route.tls == true
+                then "enabled"
+                else "disabled"
         end,
         external_url = function(vm)
             return external_url(vm)
@@ -169,7 +173,8 @@ return {
         end,
     },
     commands = {
-        -- Botões "Copiar": o valor chega pronto (o que a tela mostra, inteiro).
+        -- Botões "Copiar": o valor chega pronto (o que a tela mostra,
+        -- inteiro).
         copy_value = function(_vm, value: any)
             copy(tostring(value or ""))
             toast {

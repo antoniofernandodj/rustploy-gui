@@ -3,13 +3,10 @@
 -- open_window com `data`). Aqui entra o que cada init semeia e o que cada ação
 -- faz SEM conexão — o caminho de rede (`fetch`) suspende e não é exercitado.
 
--- campos que a sessão guarda fora do `ctx` (`State.session`)
+-- campos que a sessão guarda fora dos stores (`State.session`)
 local component = require("stores_de_tela").wrap(component)
 local function sessao(tela, campo)
-    tela:eval(
-        `ctx.lido_da_sessao = tostring(require("infra/state").session.{campo})`
-    )
-    return tela:get("lido_da_sessao")
+    return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
 local function janela(caminho, ctx_inicial)
@@ -32,15 +29,20 @@ local PLANO = {
 }
 
 local function exportar(plano)
-    return component("views/service_export_window/service_export_window.screen.gv", {
-        export_plan = json.encode(plano or PLANO),
-        export_service_id = "svc-1",
-    })
+    return component(
+        "views/service_export_window/service_export_window.screen.gv",
+        {
+            export_plan = json.encode(plano or PLANO),
+            export_service_id = "svc-1",
+        }
+    )
 end
 
 local function linhas(tela)
     local por_chave = {}
-    for _, linha in json.decode(tostring(tela:vm("ExportBody"):get("export_vars")) or "[]") do
+    for _, linha in
+        json.decode(tostring(tela:vm("ExportBody"):get("export_vars")) or "[]")
+    do
         por_chave[linha.key] = linha
     end
     return por_chave
@@ -51,7 +53,10 @@ function test_janela_exportar_servico__o_init_resume_o_plano()
     local tela = exportar()
     assert_eq(tostring(tela:vm("ExportBody"):get("export_service")), "api")
     assert_eq(tostring(tela:vm("ExportBody"):get("export_project")), "loja")
-    assert_eq(tostring(tela:vm("ExportBody"):get("export_service_vars")), "A, S 🔒")
+    assert_eq(
+        tostring(tela:vm("ExportBody"):get("export_service_vars")),
+        "A, S 🔒"
+    )
     assert_eq(tostring(tela:vm("ExportBody"):get("export_service_count")), "2")
     assert_eq(tostring(tela:vm("ExportBody"):get("export_has_vars")), "true")
     assert_eq(tela:get("export_error"), "")
@@ -121,10 +126,19 @@ function test_janela_exportar_servico__plano_vazio_ou_ilegivel_nao_quebra_sem()
             tostring(tela:vm("ExportBody"):get("export_service_vars")),
             "(this service has no variables of its own)"
         )
-        assert_eq(tostring(tela:vm("ExportBody"):get("export_service_count")), "0")
-        assert_eq(tostring(tela:vm("ExportBody"):get("export_has_vars")), "false")
+        assert_eq(
+            tostring(tela:vm("ExportBody"):get("export_service_count")),
+            "0"
+        )
+        assert_eq(
+            tostring(tela:vm("ExportBody"):get("export_has_vars")),
+            "false"
+        )
         assert_eq(tostring(tela:vm("ExportBody"):get("export_vars")), "[]")
-        assert_eq(tostring(tela:vm("ExportBody"):get("export_picked_count")), "0")
+        assert_eq(
+            tostring(tela:vm("ExportBody"):get("export_picked_count")),
+            "0"
+        )
     end
 end
 
@@ -160,8 +174,10 @@ end
 
 --- o histórico semeado vira texto, uma linha por evento, terminado em \\n
 function test_janela_logs__o_historico_semeado_vira_texto_uma_linha_por()
-    local tela =
-        janela("views/log_window/log_window.screen.gv", { log_window_seed = semente(3) })
+    local tela = janela(
+        "views/log_window/log_window.screen.gv",
+        { log_window_seed = semente(3) }
+    )
     assert_eq(tela:get("log_window_count"), "3")
     local texto = tela:get("log_window_logs_text") or ""
     assert_match(texto, "^%d%d:%d%d:%d%d linha 1\n")
@@ -191,10 +207,8 @@ end
 
 --- o título padrão é Logs, e o que o pai mandou vale
 function test_janela_logs__o_titulo_padrao_e_logs_e_o_que_o_pai_mandou_vale()
-    assert_eq(
-        janela("views/log_window/log_window.screen.gv"):get("log_window_title"),
-        "Logs"
-    )
+    local tela = janela("views/log_window/log_window.screen.gv")
+    assert_eq(tela:get("log_window_title"), "Logs")
     local com_titulo = janela(
         "views/log_window/log_window.screen.gv",
         { log_window_title = "api · build" }
@@ -237,16 +251,19 @@ end
 
 --- o init abre no formulário com escopo de leitura
 function test_janela_novo_token_do_registry__o_init_abre_no_formulario_com()
-    local tela = janela("views/new_registry_token_window/new_registry_token_window.screen.gv")
+    local tela = janela(
+        "views/new_registry_token_window/new_registry_token_window.screen.gv"
+    )
     assert_eq(tela:get("new_registry_token_step"), "form")
 end
 
 --- os escopos oferecidos são pull e push
 function test_janela_novo_token_do_registry__os_escopos_oferecidos_sao_pull_e()
     local escopos = json.decode(
-        janela("views/new_registry_token_window/new_registry_token_window.screen.gv"):get(
-            "new_registry_token_scopes"
-        ) or "[]"
+        janela(
+            "views/new_registry_token_window/"
+                .. "new_registry_token_window.screen.gv"
+        ):get("new_registry_token_scopes") or "[]"
     )
     assert_eq(#escopos, 2)
     assert_eq(escopos[1].id, "pull")
@@ -256,14 +273,16 @@ end
 --- o host do registry vem do pai, com um padrão local
 function test_janela_novo_token_do_registry__o_host_do_registry_vem_do_pai()
     assert_eq(
-        janela("views/new_registry_token_window/new_registry_token_window.screen.gv"):get(
-            "registry_host"
-        ),
+        janela(
+            "views/new_registry_token_window/"
+                .. "new_registry_token_window.screen.gv"
+        ):get("registry_host"),
         "127.0.0.1:5100"
     )
     assert_eq(
         janela(
-            "views/new_registry_token_window/new_registry_token_window.screen.gv",
+            "views/new_registry_token_window/"
+                .. "new_registry_token_window.screen.gv",
             { registry_host = "r.exemplo.com" }
         ):get("registry_host"),
         "r.exemplo.com"
@@ -272,7 +291,9 @@ end
 
 --- criar sem conexão e a falha de validação
 function test_janela_novo_token_do_registry__criar_sem_conexao_e_a_falha_de()
-    local tela = janela("views/new_registry_token_window/new_registry_token_window.screen.gv")
+    local tela = janela(
+        "views/new_registry_token_window/new_registry_token_window.screen.gv"
+    )
     local form = tela:vm("RegistryTokenSteps")
     assert_eq(form:get("access_scope"), "pull")
     form:call("submit")
@@ -289,11 +310,15 @@ end
 -- ── Novo serviço ────────────────────────────────────────────────────────────
 
 local function wizard(ctx_inicial)
-    local base = { new_service_project_name = "loja", new_service_templates = "[]" }
+    local base =
+        { new_service_project_name = "loja", new_service_templates = "[]" }
     for k, v in ctx_inicial or {} do
         base[k] = v
     end
-    return janela("views/new_service_window/new_service_window.screen.gv", base)
+    return janela(
+        "views/new_service_window/new_service_window.screen.gv",
+        base
+    )
 end
 
 --- abre escolhendo o tipo, com o formulário zerado
@@ -321,12 +346,25 @@ function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado()
     assert_eq(importar:get("import_error"), "")
 end
 
---- a busca de templates refiltra a lista visível (store da janela) a partir do catálogo semeado
+--- a busca de templates refiltra a lista visível (store da janela) a partir do
+--- catálogo semeado
 function test_janela_novo_servico__a_busca_refiltra_os_templates()
     local tela = wizard({
         new_service_templates = json.encode({
-            { id = "forgejo", name = "Forgejo", description = "git", logo = "", logo_kind = "svg" },
-            { id = "wordpress", name = "WordPress", description = "cms", logo = "", logo_kind = "img" },
+            {
+                id = "forgejo",
+                name = "Forgejo",
+                description = "git",
+                logo = "",
+                logo_kind = "svg",
+            },
+            {
+                id = "wordpress",
+                name = "WordPress",
+                description = "cms",
+                logo = "",
+                logo_kind = "img",
+            },
         }),
     })
     tela:set("new_service_step", "pick_template")
@@ -345,23 +383,29 @@ function test_janela_novo_servico__catalogo_ilegivel_nao_derruba_a_janela()
     assert_eq(tela:get("new_service_step"), "pick_type")
 end
 
-
 -- ── Reordenar serviços ──────────────────────────────────────────────────────
 
 local function reordenar()
-    return component("views/services_reorder_window/services_reorder_window.screen.gv", {
-        reorder_project_id = "prj-1",
-        reorder_items = json.encode({
-            { id = "a", name = "alfa" },
-            { id = "b", name = "beta" },
-            { id = "c", name = "gama" },
-        }),
-    })
+    return component(
+        "views/services_reorder_window/services_reorder_window.screen.gv",
+        {
+            reorder_project_id = "prj-1",
+            reorder_items = json.encode({
+                { id = "a", name = "alfa" },
+                { id = "b", name = "beta" },
+                { id = "c", name = "gama" },
+            }),
+        }
+    )
 end
 
 local function ordem(tela)
     local nomes = {}
-    for _, linha in json.decode(tostring(tela:vm("ReorderBody"):get("reorder_rows")) or "[]") do
+    for _, linha in
+        json.decode(
+            tostring(tela:vm("ReorderBody"):get("reorder_rows")) or "[]"
+        )
+    do
         table.insert(nomes, linha.name)
     end
     return table.concat(nomes, ",")
@@ -371,7 +415,8 @@ end
 function test_janela_reordenar_servicos__o_init_mostra_a_ordem_recebida()
     local tela = reordenar()
     assert_eq(ordem(tela), "alfa,beta,gama")
-    local linhas_json = json.decode(tostring(tela:vm("ReorderBody"):get("reorder_rows")))
+    local linhas_json =
+        json.decode(tostring(tela:vm("ReorderBody"):get("reorder_rows")))
     assert_eq(linhas_json[3].index, "3")
     assert_eq(tela:vm("ReorderBody"):get("reorder_error"), "")
 end
@@ -379,7 +424,8 @@ end
 --- arrastar reescreve a ordem das linhas; o que o arraste não cita vai ao fim
 function test_janela_reordenar_servicos__arrastar_reescreve_a_ordem()
     local tela = reordenar()
-    tela:vm("ReorderBody"):call("services_reorder_drag", json.encode({ "c", "a", "b" }))
+    tela:vm("ReorderBody")
+        :call("services_reorder_drag", json.encode({ "c", "a", "b" }))
     assert_eq(ordem(tela), "gama,alfa,beta")
     tela:vm("ReorderBody"):call("services_reorder_drag", json.encode({ "b" }))
     assert_eq(ordem(tela), "beta,gama,alfa")

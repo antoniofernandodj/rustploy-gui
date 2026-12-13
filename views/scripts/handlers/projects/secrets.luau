@@ -1,7 +1,8 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/projects/secrets.luau — aba "Secrets" do projeto: criar/sobrescrever e
--- apagar valores cifrados, e o atalho "usar secret" da aba Variáveis.
+-- handlers/projects/secrets.luau — aba "Secrets" do projeto:
+-- criar/sobrescrever e apagar valores cifrados, e o atalho "usar secret" da
+-- aba Variáveis.
 --
 -- A UI é write-only DE PROPÓSITO: o daemon só devolve os NOMES (SecretList →
 -- Response::SecretNames), nunca o blob cifrado, então não há o que exibir nem
@@ -21,7 +22,8 @@ local MoveTarget = require("./move_target")
 -- SecretSet cria ou substitui — o daemon não distingue os dois casos.
 local function known_names(): { [string]: boolean }
     local names_set = {}
-    local json_decode_ok, rows = Helpers.decode_list(Screens.add_env_form_shared.project_secrets)
+    local json_decode_ok, rows =
+        Helpers.decode_list(Screens.add_env_form_shared.project_secrets)
     if json_decode_ok and type(rows) == "table" then
         for _, row in ipairs(rows) do
             names_set[tostring(row.name)] = true
@@ -50,7 +52,9 @@ function M.add_secret(name: string, value: string): boolean
     if replacing then
         message = i18n.tr('Secret "')
             .. name
-            .. i18n.tr('" substituído — o novo valor vale no próximo deploy')
+            .. i18n.tr(
+                '" substituído — o novo valor vale no próximo deploy'
+            )
     end
     toast { message = message, kind = "success" }
     Stream.refresh_now()

@@ -1,4 +1,5 @@
-// O que vai no arquivo de recuperação junto com a chave (parte do que o Git Sync usa).
+// O que vai no arquivo de recuperação junto com a chave (parte do que o Git
+// Sync usa).
 component {
   props {
     prop(name = saved_remote, type = string)

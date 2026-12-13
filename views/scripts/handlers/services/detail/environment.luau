@@ -1,8 +1,9 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/services/detail/environment.luau — variáveis de ambiente e segredos.
--- Parte de handlers/services/services.luau (a fachada); as funções ficam em `M`
--- (detail/hub.luau), a tabela única que os consumidores e os testes enxergam.
+-- handlers/services/detail/environment.luau — variáveis de ambiente e
+-- segredos. Parte de handlers/services/services.luau (a fachada); as funções
+-- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
+-- testes enxergam.
 
 local Screens = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")

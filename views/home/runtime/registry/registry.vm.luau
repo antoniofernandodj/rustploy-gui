@@ -1,9 +1,13 @@
 --!strict
--- registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas sob demanda, não vêm no snapshot),
--- remove tag/repositório, executa o GC e revoga tokens de acesso (Basic auth; a lista é de presentation/registry_view). A conversa com o daemon está em
+-- registry.vm.luau — Runtime > Registry: navega repositório → tags (buscadas
+-- sob demanda, não vêm no snapshot), remove tag/repositório, executa o GC e
+-- revoga tokens de acesso (Basic auth; a lista é de
+-- presentation/registry_view). A conversa com o daemon está em
 -- domain/registry_api; o refresh do snapshot vem de handlers/shell/stream.
 
 local Screens = require("../../../scripts/infra/screen_stores")
+local Credential = Screens.credential
+local RegistryStore = Screens.registry
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -20,8 +24,17 @@ local function format(): any
     return require("../../../scripts/presentation/format")
 end
 
-local function confirm_removal(title: string, message: string, label: string): boolean
-    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+local function confirm_removal(
+    title: string,
+    message: string,
+    label: string
+): boolean
+    return confirm {
+        title = title,
+        message = message,
+        confirm_label = label,
+        destructive = true,
+    }
 end
 
 local function open_repo(vm: any, name: string)
@@ -51,7 +64,11 @@ local function close_repo(vm: any)
 end
 
 return {
-    store = { Screens.executando_shared, Screens.registry, Screens.table_sort },
+    store = {
+        Screens.executando_shared,
+        Screens.registry,
+        Screens.table_sort,
+    },
     state = {
         selected_repo = "",
         tags = json.array({}),
@@ -71,9 +88,12 @@ return {
                 not confirm_removal(
                     i18n.tr("Remover tag?"),
                     i18n.tr(
-                        "A tag será removida. Se outra tag apontar pro mesmo manifest "
-                            .. "(mesma imagem), ela também é removida — o delete é por "
-                            .. "digest, não por tag. O disco é liberado pelo botão "
+                        "A tag será removida. Se outra tag apontar pro mesmo "
+                            .. "manifest "
+                            .. "(mesma imagem), ela também é removida — o "
+                            .. "delete é por "
+                            .. "digest, não por tag. O disco é liberado pelo "
+                            .. "botão "
                             .. '"Executar GC". Ação irreversível.'
                     ),
                     i18n.tr("Remover")
@@ -87,7 +107,8 @@ return {
                 return
             end
             vm.message = i18n.tr("removendo tag…")
-            local ok, response = registry_api().tag_delete(client, repo, tag_name)
+            local ok, response =
+                registry_api().tag_delete(client, repo, tag_name)
             if ok then
                 vm.message = i18n.tr("removida")
                 open_repo(vm, repo)
@@ -101,8 +122,10 @@ return {
                 not confirm_removal(
                     i18n.tr("Remover repositório?"),
                     i18n.tr(
-                        "Todas as tags e manifests do repositório serão removidos. O "
-                            .. 'disco é liberado pelo botão "Executar GC". Ação '
+                        "Todas as tags e manifests do repositório serão "
+                            .. "removidos. O "
+                            .. 'disco é liberado pelo botão "Executar GC". '
+                            .. "Ação "
                             .. "irreversível."
                     ),
                     i18n.tr("Remover")
@@ -126,28 +149,42 @@ return {
                 vm.message = i18n.tr("erro: ") .. tostring(response)
             end
         end,
-        -- Libera do disco o que nenhuma tag alcança (manifests pendurados, blobs órfãos, uploads abandonados);
-        -- imagens com tag nunca são afetadas. Também roda sozinho 1x/dia no daemon.
+        -- Libera do disco o que nenhuma tag alcança (manifests pendurados,
+        -- blobs órfãos, uploads abandonados); imagens com tag nunca são
+        -- afetadas. Também roda sozinho 1x/dia no daemon.
         registry_gc = function(vm)
             local message = i18n.tr(
-                "Remove do disco blobs e manifests que nenhuma tag referencia (sobras "
-                    .. "de remoções e de tags republicadas) e uploads abandonados há "
+                "Remove do disco blobs e manifests que nenhuma tag referencia "
+                    .. "(sobras "
+                    .. "de remoções e de tags republicadas) e uploads "
+                    .. "abandonados há "
                     .. "mais de 24h. Imagens com tag não são afetadas."
             )
-            -- Com a retenção ligada o GC manual também a aplica: a confirmação tem de dizer.
-            if Screens.registry.registry_retention_saved_enabled == true then
+            -- Com a retenção ligada o GC manual também a aplica: a confirmação
+            -- tem de dizer.
+            if RegistryStore.registry_retention_saved_enabled == true then
                 message = message
                     .. " "
                     .. string.format(
                         i18n.tr(
-                            "A retenção de tags está ligada: as tags além das %s mais "
+                            "A retenção de tags está ligada: as tags além das "
+                                .. "%s mais "
                                 .. "recentes de cada repositório também serão "
                                 .. "apagadas (menos as que um serviço usa)."
                         ),
-                        tostring(Screens.registry.registry_retention_saved_keep_last or "10")
+                        tostring(
+                            RegistryStore.registry_retention_saved_keep_last
+                                or "10"
+                        )
                     )
             end
-            if not confirm_removal(i18n.tr("Executar GC?"), message, i18n.tr("Executar")) then
+            if
+                not confirm_removal(
+                    i18n.tr("Executar GC?"),
+                    message,
+                    i18n.tr("Executar")
+                )
+            then
                 return
             end
             local client = api()
@@ -160,15 +197,19 @@ return {
                 vm.message = string.format(
                     i18n.tr("GC: %d arquivo(s) removido(s) · %s liberados"),
                     response.RegistryGcResult.blobs_removed or 0,
-                    format().format_bytes(response.RegistryGcResult.bytes_freed or 0)
+                    format().format_bytes(
+                        response.RegistryGcResult.bytes_freed or 0
+                    )
                 )
                 stream().refresh_now()
             else
                 vm.message = i18n.tr("erro: ") .. tostring(response)
             end
         end,
-        -- Abre a janela separada de criação (o segredo só aparece lá, uma vez).
+        -- Abre a janela separada de criação (o segredo só aparece lá, uma
+        -- vez).
         registry_open_token_window = function(_vm)
+            local host = RegistryStore.registry_host
             open_window {
                 component = "new_registry_token",
                 size = "480 420",
@@ -176,9 +217,10 @@ return {
                 resizable = false,
                 data = {
                     ["store.api.api_url"] = Screens.api.api_url or "",
-                    ["store.credential.api_token"] = Screens.credential.api_token or "",
-                    ["store.registry.registry_host"] = if Screens.registry.registry_host ~= ""
-                        then Screens.registry.registry_host
+                    ["store.credential.api_token"] = Credential.api_token
+                        or "",
+                    ["store.registry.registry_host"] = if host ~= ""
+                        then host
                         else "127.0.0.1:5100",
                 },
             }
@@ -188,7 +230,8 @@ return {
                 not confirm_removal(
                     i18n.tr("Revogar token?"),
                     i18n.tr(
-                        "Qualquer `docker login`/push/pull usando esse token deixa de "
+                        "Qualquer `docker login`/push/pull usando esse token "
+                            .. "deixa de "
                             .. "funcionar imediatamente. Ação irreversível."
                     ),
                     i18n.tr("Revogar")
@@ -204,7 +247,9 @@ return {
             local ok, response = registry_api().token_revoke(client, name)
             if ok then
                 vm.message = i18n.tr("token revogado")
-                require("../../../scripts/presentation/registry_view").refresh_tokens()
+                local RegistryView =
+                    require("../../../scripts/presentation/registry_view")
+                RegistryView.refresh_tokens()
             else
                 vm.message = i18n.tr("erro: ") .. tostring(response)
             end

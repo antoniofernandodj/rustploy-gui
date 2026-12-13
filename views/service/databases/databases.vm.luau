@@ -14,7 +14,8 @@ local State = require("../../scripts/infra/state")
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function H.shared_database_row(shared_database_id: string): any
-    local _, list = Helpers.decode_list(Screens.databases.service_shared_databases)
+    local _, list =
+        Helpers.decode_list(Screens.databases.service_shared_databases)
     for _, row in ipairs(list) do
         if row.id == shared_database_id then
             return row
@@ -42,7 +43,9 @@ function H.shared_database_show(shared_database_id: string): ()
     local row = H.shared_database_row(shared_database_id)
     if row then
         Screens.databases.shared_database_url = row.url
-        Screens.databases.shared_database_url_short = row.name .. " → " .. row.env_var
+        Screens.databases.shared_database_url_short = row.name
+            .. " → "
+            .. row.env_var
     end
 end
 
@@ -75,7 +78,11 @@ function H.shared_database_delete(shared_database_id: string): ()
 end
 
 return {
-    store = { Screens.connection_shared, Screens.databases, Screens.selection_service },
+    store = {
+        Screens.connection_shared,
+        Screens.databases,
+        Screens.selection_service,
+    },
     state = { edit_session = 0 },
     commands = {
         copy_value = function(_vm, value: any)

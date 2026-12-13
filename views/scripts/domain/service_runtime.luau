@@ -1,7 +1,8 @@
 --!strict
--- domain/service_runtime.luau — o que a aba Avançado edita no serviço: réplicas,
--- comando de execução, autostart e auto-deploy pelo registry. Do spec para os
--- campos do formulário e de volta. Puro: não toca no `ctx` nem na API.
+-- domain/service_runtime.luau — o que a aba Avançado edita no serviço:
+-- réplicas, comando de execução, autostart e auto-deploy pelo registry. Do
+-- spec para os campos do formulário e de volta. Puro: não toca em store nem na
+-- API.
 
 local Helpers = require("../support/helpers")
 

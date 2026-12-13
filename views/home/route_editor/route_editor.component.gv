@@ -4,7 +4,11 @@ component {
   viewmodel(src = "route_editor.vm.luau")
 
   resources {
-    link(rel = import, href = "../route_rule/route_rule.component.gv", as = RouteRule)
+    link(
+      rel = import,
+      href = "../route_rule/route_rule.component.gv",
+      as = RouteRule,
+    )
   }
 
   props {

@@ -2,8 +2,16 @@
 // home.component.gv.
 component {
   resources {
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
-    link(rel = import, href = "../../components/job_card/job_card.component.gv", as = JobCard)
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
+    link(
+      rel = import,
+      href = "../../components/job_card/job_card.component.gv",
+      as = JobCard,
+    )
 
     component(name = SemJobs) {
       text(t("common.no_jobs_registered_yet"), class = u-muted)

@@ -1,5 +1,6 @@
 --!strict
--- support/hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa válida.
+-- support/hour_minute.luau — "HH:MM" ↔ hora e minuto, saturando na faixa
+-- válida.
 
 local M = {}
 

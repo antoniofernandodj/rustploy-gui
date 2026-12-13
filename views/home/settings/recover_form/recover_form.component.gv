@@ -1,4 +1,5 @@
-// Dados para recuperar o servidor. A chave e o token somem ao enviar, dê certo ou não.
+// Dados para recuperar o servidor. A chave e o token somem ao enviar, dê certo
+// ou não.
 component {
   viewmodel(src = "recover_form.vm.luau")
 
@@ -20,7 +21,10 @@ component {
     text("@server_message", if = @server_message != "", class = u-muted)
     text("@message", if = @message != "", class = u-muted)
 
-    field(:label = t("settings_recover.repository"), label_class = u-label-cap) {
+    field(
+      :label = t("settings_recover.repository"),
+      label_class = u-label-cap,
+    ) {
       input(
         placeholder = "https://github.com/org/rustploy-estado.git",
         class = [field__input, u-mono],

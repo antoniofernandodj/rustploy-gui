@@ -1,6 +1,7 @@
 --!strict
--- access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar um banco/bucket e revogar o acesso de um
--- projeto. A conversa com o daemon está em domain/infra_store.
+-- access.vm.luau — acessos do item da Infra aberto: tirá-lo da Infra, apagar
+-- um banco/bucket e revogar o acesso de um projeto. A conversa com o daemon
+-- está em domain/infra_store.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local function store(): any
@@ -11,8 +12,17 @@ local function api(): any
     return require("../../scripts/infra/state").api
 end
 
-local function confirmed(title: string, message: string, label: string): boolean
-    return confirm { title = title, message = message, confirm_label = label, destructive = true }
+local function confirmed(
+    title: string,
+    message: string,
+    label: string
+): boolean
+    return confirm {
+        title = title,
+        message = message,
+        confirm_label = label,
+        destructive = true,
+    }
 end
 
 local function report(ok: boolean, response: any, success_message: string)
@@ -36,7 +46,10 @@ return {
             if
                 not confirmed(
                     string.format(i18n.tr("Tirar %s da Infra?"), item.name),
-                    i18n.tr("Ele volta a ser um serviço do projeto. Dados e acessos não mudam."),
+                    i18n.tr(
+                        "Ele volta a ser um serviço do projeto. Dados e "
+                            .. "acessos não mudam."
+                    ),
                     i18n.tr("Tirar da Infra")
                 )
             then
@@ -54,13 +67,26 @@ return {
                 return
             end
             local message = if item.resource_kind == "Bucket"
-                then i18n.tr("O projeto deixa de receber a variável. O bucket e os arquivos continuam no armazenamento.")
+                then i18n.tr(
+                    "O projeto deixa de receber a variável. O bucket e os "
+                        .. "arquivos continuam no armazenamento."
+                )
                 else i18n.tr("Os dados dele são apagados, sem volta.")
-            if not confirmed(string.format(i18n.tr("Apagar %s?"), resource.name), message, i18n.tr("Apagar")) then
+            if
+                not confirmed(
+                    string.format(i18n.tr("Apagar %s?"), resource.name),
+                    message,
+                    i18n.tr("Apagar")
+                )
+            then
                 return
             end
             local ok, response = store().remove(api(), resource_id)
-            report(ok, response, string.format(i18n.tr("%s removido"), resource.name))
+            report(
+                ok,
+                response,
+                string.format(i18n.tr("%s removido"), resource.name)
+            )
         end,
         -- `access` = "<serviço>|<projeto>".
         infra_revoke = function(_vm, access: string)
@@ -70,8 +96,13 @@ return {
             end
             if
                 not confirmed(
-                    string.format(i18n.tr("Revogar o acesso de %s?"), store().project_name(project_id)),
-                    i18n.tr("Os serviços do projeto deixam de alcançar este item."),
+                    string.format(
+                        i18n.tr("Revogar o acesso de %s?"),
+                        store().project_name(project_id)
+                    ),
+                    i18n.tr(
+                        "Os serviços do projeto deixam de alcançar este item."
+                    ),
                     i18n.tr("Revogar")
                 )
             then

@@ -14,7 +14,8 @@ return {
         copy_value = function(_vm, value: any)
             copy().copy_value(value)
         end,
-        -- O token inteiro não vai para a tela (ela mostra o resumo): vem da sessão.
+        -- O token inteiro não vai para a tela (ela mostra o resumo): vem da
+        -- sessão.
         copy_access_key = function(_vm)
             copy().copy_value(State.session.server_access_key)
         end,

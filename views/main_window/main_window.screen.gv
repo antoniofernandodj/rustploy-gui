@@ -1,4 +1,5 @@
-// Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script scripts/app.luau.
+// Janela principal: titlebar própria, bordas de resize e o login ou o shell,
+// com o script scripts/app.luau.
 screen(title = Rustploy) {
   resources {
     link(rel = import, href = "body/body.component.gv", as = MainBody)

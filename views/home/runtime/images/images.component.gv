@@ -31,15 +31,24 @@ component {
   column(class = [panel, panel--fill]) {
     row(class = env__toolbar) {
       text(
-        t("runtime_images.image_s", runtime_images_count = runtime_images_count),
+        t(
+          "runtime_images.image_s",
+          runtime_images_count = runtime_images_count
+        ),
         class = [u-muted, u-fill]
       )
 
       // O filtro mora em format.runtime_images (a tableview desenha toda linha
       // que recebe): o toggle grava a chave e remonta a lista.
-      FilterFlag(flag = "runtime_images_only_used", :caption = t("common.in_use_only"))
+      FilterFlag(
+        flag = "runtime_images_only_used",
+        :caption = t("common.in_use_only"),
+      )
 
-      PruneBar(kind = "images", :caption = t("runtime_images.a_clean_everything_not_just"))
+      PruneBar(
+        kind = "images",
+        :caption = t("runtime_images.a_clean_everything_not_just"),
+      )
     }
 
     text(

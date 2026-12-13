@@ -17,8 +17,10 @@ export type StreamHandle = {
     send: (self: StreamHandle, text: string) -> any,
 }
 
--- O `ctx` é declarado em `ctx.d.luau`, gerado por `glacier check --tipos` com o
--- tipo de cada chave (não declare outro aqui: dois `declare ctx` são erro).
+-- O contexto do motor é declarado em `ctx.d.luau`, gerado por
+-- `glacier check --tipos` (não declare outro aqui: dois `declare` do mesmo
+-- global são erro). O app não o usa: o estado mora em `app_store` e no
+-- `state` dos ViewModels (`glacier check --sem-ctx` confere).
 
 -- Valor do on_change/on_toggle/ação-com-sufixo (nil quando a ação não traz
 -- valor).
@@ -44,7 +46,12 @@ declare function viewport(): Viewport
 -- path, filename?, content_type? } } }). `phase` é "upload" (corpo do pedido)
 -- ou "download" (corpo da resposta); `total` é o tamanho do corpo enviado / o
 -- Content-Length da resposta (nil se não houver).
-export type FetchProgress = { phase: string, done: number, total: number?, fraction: number? }
+export type FetchProgress = {
+    phase: string,
+    done: number,
+    total: number?,
+    fraction: number?,
+}
 
 declare function fetch(url: string, opts: any?): FetchResult
 
@@ -64,7 +71,11 @@ declare function clear_cookies(host: string?): ()
 -- retorno vem sempre vazio — o conteúdo foi para `path`, não para a resposta.
 -- É o caminho certo para cachear uma imagem remota e exibi-la com
 -- `<image source="{path}">`.
-declare function download_file(url: string, path: string, opts: any?): FetchResult
+declare function download_file(
+    url: string,
+    path: string,
+    opts: any?
+): FetchResult
 
 -- ── http: cliente HTTP reutilizável sobre `fetch` ─────────────────────────
 -- `http(base_url?, opts?)` devolve um objeto com base_url / headers / query /
@@ -105,7 +116,8 @@ export type HttpOptions = {
     query: { [string]: any }?,
     timeout: number?, -- ms, por requisição
     retries: number?, -- tentativas EXTRAS em falha de rede / 429 / 5xx
-    retry_on: ((res: HttpResponse) -> boolean)?, -- sobrescreve o critério padrão
+    -- sobrescreve o critério padrão
+    retry_on: ((res: HttpResponse) -> boolean)?,
     cookies: boolean?, -- false = este cliente ignora o jar de cookies
 }
 
@@ -116,13 +128,24 @@ export type HttpRequestSpec = {
     headers: { [string]: any }?,
     query: { [string]: any }?,
     body: any,
-    body_file: string?, -- caminho: o corpo é o conteúdo cru do arquivo (sem base64)
+    -- caminho: o corpo é o conteúdo cru do arquivo (sem base64)
+    body_file: string?,
     timeout: number?,
     cookies: boolean?, -- false = esta chamada ignora o jar
     signal: AbortController?, -- cancela a chamada (e ela não é repetida)
     on_progress: ((p: FetchProgress) -> ())?, -- envio/recebimento (~20x/s)
     -- multipart/form-data; o Content-Type (com o boundary) é do motor
-    multipart: { fields: { [string]: any }?, files: { { name: string, path: string, filename: string?, content_type: string? } }? }?,
+    multipart: {
+        fields: { [string]: any }?,
+        files: {
+            {
+                name: string,
+                path: string,
+                filename: string?,
+                content_type: string?,
+            }
+        }?,
+    }?,
 }
 
 export type HttpClient = {
@@ -141,25 +164,74 @@ export type HttpClient = {
     set_query: (self: HttpClient, k: string, v: any) -> HttpClient,
     set_timeout: (self: HttpClient, ms: number?) -> HttpClient,
     set_retries: (self: HttpClient, n: number) -> HttpClient,
-    set_retry_on: (self: HttpClient, fn: (res: HttpResponse) -> boolean) -> HttpClient,
+    set_retry_on: (
+        self: HttpClient,
+        fn: (res: HttpResponse) -> boolean
+    ) -> HttpClient,
 
-    on_request: (self: HttpClient, fn: (req: HttpRequest) -> HttpRequest?) -> HttpClient,
-    on_response: (self: HttpClient, fn: (res: HttpResponse) -> HttpResponse?) -> HttpClient,
+    on_request: (
+        self: HttpClient,
+        fn: (req: HttpRequest) -> HttpRequest?
+    ) -> HttpClient,
+    on_response: (
+        self: HttpClient,
+        fn: (res: HttpResponse) -> HttpResponse?
+    ) -> HttpClient,
     on_error: (self: HttpClient, fn: (err: HttpError) -> ()) -> HttpClient,
 
-    extend: (self: HttpClient, base_path: string?, opts: HttpOptions?) -> HttpClient,
+    extend: (
+        self: HttpClient,
+        base_path: string?,
+        opts: HttpOptions?
+    ) -> HttpClient,
 
     request: (self: HttpClient, spec: HttpRequestSpec) -> HttpResponse,
-    get: (self: HttpClient, path: string, spec: HttpRequestSpec?) -> HttpResponse,
-    delete: (self: HttpClient, path: string, spec: HttpRequestSpec?) -> HttpResponse,
-    head: (self: HttpClient, path: string, spec: HttpRequestSpec?) -> HttpResponse,
-    options: (self: HttpClient, path: string, spec: HttpRequestSpec?) -> HttpResponse,
+    get: (
+        self: HttpClient,
+        path: string,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    delete: (
+        self: HttpClient,
+        path: string,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    head: (
+        self: HttpClient,
+        path: string,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    options: (
+        self: HttpClient,
+        path: string,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
     -- O método HTTP QUERY (RFC 10008): seguro e idempotente, com a consulta no
     -- corpo.
-    query: (self: HttpClient, path: string, body: any, spec: HttpRequestSpec?) -> HttpResponse,
-    post: (self: HttpClient, path: string, body: any?, spec: HttpRequestSpec?) -> HttpResponse,
-    put: (self: HttpClient, path: string, body: any?, spec: HttpRequestSpec?) -> HttpResponse,
-    patch: (self: HttpClient, path: string, body: any?, spec: HttpRequestSpec?) -> HttpResponse,
+    query: (
+        self: HttpClient,
+        path: string,
+        body: any,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    post: (
+        self: HttpClient,
+        path: string,
+        body: any?,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    put: (
+        self: HttpClient,
+        path: string,
+        body: any?,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
+    patch: (
+        self: HttpClient,
+        path: string,
+        body: any?,
+        spec: HttpRequestSpec?
+    ) -> HttpResponse,
 }
 
 declare function http(base_url: string?, opts: HttpOptions?): HttpClient
@@ -191,7 +263,10 @@ declare base64: {
 -- sobrescrever (se `filename` existe, grava `nome-1.ext`…); no Unix o arquivo
 -- nasce 0600 (glacier-ui 0.160+). Devolve `true, caminho` ou `false, mensagem`
 -- (ex.: sem pasta Downloads — caia no `save_file`).
-declare function save_download(filename: string, contents: string): (boolean, string)
+declare function save_download(
+    filename: string,
+    contents: string
+): (boolean, string)
 declare function append_file(
     path: string,
     contents: string
@@ -269,13 +344,13 @@ declare json: {
 }
 
 -- Persistência local em JSON, análoga ao `localStorage` do browser: sobrevive
--- a um restart do processo (ao contrário do `ctx`, que é só memória). `set`
--- grava qualquer valor JSON-serializável (string, número, booleano, tabela);
--- `get` devolve o valor guardado ou nil; `remove` apaga a chave. No rustploy
--- grava em `~/.local/share/rustploy/.glacier-storage/app.json` (raiz definida
--- no Rust via `GlacierDaemon::storage_dir`, glacier-ui 0.45+).
--- i18n (glacier-ui 0.147+): a locale ativa é a chave `__locale`; `set_locale`
--- a espalha para todas as janelas. Ver locales/ e handlers/language.luau.
+-- a um restart do processo (ao contrário dos stores, que são só memória).
+-- `set` grava qualquer valor JSON-serializável (string, número, booleano,
+-- tabela); `get` devolve o valor guardado ou nil; `remove` apaga a chave. No
+-- rustploy grava em `~/.local/share/rustploy/.glacier-storage/app.json` (raiz
+-- definida no Rust via `GlacierDaemon::storage_dir`, glacier-ui 0.45+). i18n
+-- (glacier-ui 0.147+): a locale ativa é a chave `__locale`; `set_locale` a
+-- espalha para todas as janelas. Ver locales/ e handlers/language.luau.
 declare i18n: {
     locale: () -> string,
     set_locale: (requested: string) -> string?,
@@ -384,5 +459,11 @@ declare app_update: {
     last_result: () -> (boolean?, string?),
 }?
 
--- Estado do app com nome e padrão declarados; campo fora dos padrões é erro (glacier-ui 0.182.8).
+-- Estado do app com nome e padrão declarados; campo fora dos padrões é erro
+-- (glacier-ui 0.182.8).
 declare function app_store<T>(name: string, defaults: T): any
+
+-- Fim de sessão: apaga todo o estado do app (stores, estado dos ViewModels)
+-- e faz cada ViewModel rodar o `init` de novo na próxima montagem
+-- (glacier-ui 0.183.0).
+declare function app_reset(): ()

@@ -1,9 +1,10 @@
 --!strict
--- project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o formulário
--- de "usar um banco compartilhado", a edição de um database e a URL mostrada.
--- As listas (databases e servidores) são do snapshot e chegam por prop; quem
--- recarrega a lista é handlers/projects/project_databases.luau. O database é do PROJETO
--- (a env var é do projeto), por isso mora aqui e não no serviço.
+-- project_databases.vm.luau — aba "Bancos compartilhados" do projeto: o
+-- formulário de "usar um banco compartilhado", a edição de um database e a URL
+-- mostrada. As listas (databases e servidores) são do snapshot e chegam por
+-- prop; quem recarrega a lista é handlers/projects/project_databases.luau. O
+-- database é do PROJETO (a env var é do projeto), por isso mora aqui e não no
+-- serviço.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local ManagedDatabase = require("../../scripts/domain/managed_database")
@@ -179,7 +180,8 @@ return {
                 not confirm {
                     title = i18n.tr("Remover database?"),
                     message = i18n.tr(
-                        "O database e o usuário são apagados do servidor, com todos os "
+                        "O database e o usuário são apagados do servidor, com "
+                            .. "todos os "
                             .. "dados. Ação irreversível."
                     ),
                     confirm_label = i18n.tr("Remover"),

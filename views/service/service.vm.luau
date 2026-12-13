@@ -19,13 +19,15 @@ local Healthcheck = require("../scripts/domain/healthcheck")
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        -- "" na primeira passada: o campo de store que a alimenta ainda não
+        -- chegou.
         return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end
 
-local ExecutionLogs = require("../scripts/handlers/services/detail/execution_logs")
+local ExecutionLogs =
+    require("../scripts/handlers/services/detail/execution_logs")
 
 local function nav(): any
     return require("../scripts/handlers/shell/nav")
@@ -43,7 +45,8 @@ function H.service_lifecycle(command: any, message: string): ()
     Screens.advanced_shared_2.service_action_message = message
     local rpc_ok, rpc_response = api:rpc_checked(command)
     if not rpc_ok then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ") .. rpc_response
+        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
+            .. rpc_response
     end
     Mod.fetch_service_detail(service_id)
 end
@@ -97,7 +100,9 @@ function H.service_warm(): ()
         return
     end
     local service_warm_ok, service_warm_response = api:rpc_checked {
-        ServiceWarm = { service_id = Screens.selection_service.selected_service },
+        ServiceWarm = {
+            service_id = Screens.selection_service.selected_service,
+        },
     }
     if not service_warm_ok then
         toast { message = tostring(service_warm_response), kind = "error" }
@@ -117,7 +122,16 @@ function H.service_warm(): ()
 end
 
 return {
-    store = { Screens.advanced_shared_2, Screens.job_env_panel_shared, Screens.service, Screens.service_shared, Screens.service_shared_2, Screens.credential, Screens.selection_service, Screens.navigation },
+    store = {
+        Screens.advanced_shared_2,
+        Screens.job_env_panel_shared,
+        Screens.service,
+        Screens.service_shared,
+        Screens.service_shared_2,
+        Screens.credential,
+        Screens.selection_service,
+        Screens.navigation,
+    },
     state = {},
     computed = {
         domains = function(vm)
@@ -131,7 +145,10 @@ return {
             return if spec.domain and spec.domain ~= "" then 1 else 0
         end,
         tcp_ports = function(vm)
-            return format.tcp_ports_json(spec_of(vm), tostring(vm.props.api_url or ""))
+            return format.tcp_ports_json(
+                spec_of(vm),
+                tostring(vm.props.api_url or "")
+            )
         end,
         tcp_ports_count = function(vm)
             return #format.tcp_routes(spec_of(vm))
@@ -153,7 +170,9 @@ return {
         end,
         open_logs_window = function(_vm)
             ExecutionLogs.open_live({
-                service_id = tostring(Screens.selection_service.selected_service or ""),
+                service_id = tostring(
+                    Screens.selection_service.selected_service or ""
+                ),
                 service_name = tostring(Screens.service.service_name),
                 api_url = tostring(Screens.api.api_url or ""),
                 api_token = tostring(Screens.credential.api_token or ""),

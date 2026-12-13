@@ -1,4 +1,5 @@
-// Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o serviço.
+// Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o
+// serviço.
 component {
   props {
     prop(name = session)

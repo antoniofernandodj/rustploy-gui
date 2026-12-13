@@ -1,7 +1,7 @@
 --!strict
 -- domain/managed_database.luau — os databases gerenciados que um projeto usa:
--- monta os comandos de criar e atualizar e fala com a API. Não toca no `ctx` nem
--- abre toast. Limite/timeout vazio = sem limite (a chave some do JSON e o
+-- monta os comandos de criar e atualizar e fala com a API. Não toca em store
+-- nem abre toast. Limite/timeout vazio = sem limite (a chave some do JSON e o
 -- daemon lê None).
 
 local Helpers = require("../support/helpers")

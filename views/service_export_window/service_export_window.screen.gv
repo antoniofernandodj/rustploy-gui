@@ -2,9 +2,17 @@
 // partir do app principal (handlers/services/bundle.luau).
 screen(:title = t("service_export_window.export_service_rustploy")) {
   resources {
-    link(rel = import, href = export_body/export_body.component.gv, as = ExportBody)
+    link(
+      rel = import,
+      href = export_body/export_body.component.gv,
+      as = ExportBody,
+    )
     style {
-      .dialog__check { background: var(--surface); padding: 5 10; border_radius: 4; }
+      .dialog__check {
+        background: var(--surface);
+        padding: 5 10;
+        border_radius: 4;
+      }
       .dialog__yaml  {
         width: fill;
         height: 150;

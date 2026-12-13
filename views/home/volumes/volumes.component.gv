@@ -1,13 +1,25 @@
-// Tela Volumes (handlers/services/volumes.luau): os volumes que guardam dados, com
-// quem monta cada um (serviço e caminho; emprestado = externo num Compose),
-// dono, órfão e backup. Adotar num serviço Application e remover.
+// Tela Volumes (handlers/services/volumes.luau): os volumes que guardam dados,
+// com quem monta cada um (serviço e caminho; emprestado = externo num
+// Compose), dono, órfão e backup. Adotar num serviço Application e remover.
 component {
   viewmodel(src = "volumes.vm.luau")
 
   resources {
-    link(rel = import, href = "../../components/filter_flag/filter_flag.component.gv", as = FilterFlag)
-    link(rel = import, href = "../adopt_volume/adopt_volume.component.gv", as = AdoptVolumeForm)
-    link(rel = import, href = "../../components/stat_card/stat_card.component.gv", as = StatCard)
+    link(
+      rel = import,
+      href = "../../components/filter_flag/filter_flag.component.gv",
+      as = FilterFlag,
+    )
+    link(
+      rel = import,
+      href = "../adopt_volume/adopt_volume.component.gv",
+      as = AdoptVolumeForm,
+    )
+    link(
+      rel = import,
+      href = "../../components/stat_card/stat_card.component.gv",
+      as = StatCard,
+    )
     component(name = SemVolumesNaTela) {
       text(t("volumes.no_volumes"), class = u-muted)
     }
@@ -26,8 +38,14 @@ component {
     }
 
     row(class = env__toolbar) {
-      FilterFlag(flag = "volumes_only_orphans", :caption = t("volumes.orphans_only"))
-      FilterFlag(flag = "volumes_show_anonymous", :caption = t("volumes.show_anonymous"))
+      FilterFlag(
+        flag = "volumes_only_orphans",
+        :caption = t("volumes.orphans_only"),
+      )
+      FilterFlag(
+        flag = "volumes_show_anonymous",
+        :caption = t("volumes.show_anonymous"),
+      )
       column(class = u-fill)
       button(
         t("volumes.refresh"),

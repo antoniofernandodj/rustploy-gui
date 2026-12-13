@@ -1,11 +1,15 @@
 --!strict
--- new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e formulário.
+-- new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e
+-- formulário.
 
 local Screens = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function connection(_vm: any): { api_url: string, api_token: string }
-    return { api_url = Screens.api.api_url or "", api_token = Screens.credential.api_token or "" }
+    return {
+        api_url = Screens.api.api_url or "",
+        api_token = Screens.credential.api_token or "",
+    }
 end
 
 -- Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
@@ -23,7 +27,8 @@ end
 local Api = require("../../scripts/infra/net/api")
 local Draft = require("../../scripts/domain/job_draft_env")
 
--- Os secrets que uma variável do rascunho pode usar, na ordem em que o daemon procura: serviço gatilho, projeto.
+-- Os secrets que uma variável do rascunho pode usar, na ordem em que o daemon
+-- procura: serviço gatilho, projeto.
 function H.draft_env_secret_options(
     connection: { api_url: string, api_token: string },
     project_id: string,
@@ -38,13 +43,23 @@ function H.draft_env_secret_options(
             return
         end
         local ok, response = api:rpc {
-            SecretList = { project_id = project_id, service_id = scope_service_id },
+            SecretList = {
+                project_id = project_id,
+                service_id = scope_service_id,
+            },
         }
-        if ok and type(response) == "table" and type(response.SecretNames) == "table" then
+        if
+            ok
+            and type(response) == "table"
+            and type(response.SecretNames) == "table"
+        then
             for _, name in ipairs(response.SecretNames) do
                 if not seen[name] then
                     seen[name] = true
-                    table.insert(options, { name = name, label = name .. suffix })
+                    table.insert(
+                        options,
+                        { name = name, label = name .. suffix }
+                    )
                 end
             end
         end
@@ -53,10 +68,12 @@ function H.draft_env_secret_options(
         add(service_id, i18n.tr(" (serviço)"))
     end
     add(nil, i18n.tr(" (projeto)"))
-    Screens.new_job_env_add.new_job_env_secret_options = json.encode(json.array(options))
+    Screens.new_job_env_add.new_job_env_secret_options =
+        json.encode(json.array(options))
 end
 
--- Zera o rascunho das variáveis e busca os secrets que o serviço escolhido empresta.
+-- Zera o rascunho das variáveis e busca os secrets que o serviço escolhido
+-- empresta.
 function H.draft_env_start(
     connection: { api_url: string, api_token: string },
     project_id: string,
@@ -67,8 +84,8 @@ function H.draft_env_start(
 end
 
 return {
-    -- `new_job_window`: catálogos e preset semeados pelo pai; `api`/`credential`
-    -- chegam ao JobForm do último passo.
+    -- `new_job_window`: catálogos e preset semeados pelo pai;
+    -- `api`/`credential` chegam ao JobForm do último passo.
     store = { Screens.new_job_window, Screens.api, Screens.credential },
     state = {
         step = "pick_project",
@@ -97,7 +114,9 @@ return {
         pick_project = function(vm, project_id: string)
             vm.project_id = project_id
             local name = ""
-            for _, project in ipairs(decode(Screens.new_job_window.new_job_projects)) do
+            for _, project in
+                ipairs(decode(Screens.new_job_window.new_job_projects))
+            do
                 if project.id == project_id then
                     name = project.name
                 end
@@ -105,12 +124,15 @@ return {
             vm.project_name = name
 
             local filtered = {}
-            for _, service in ipairs(decode(Screens.new_job_window.new_job_services)) do
+            for _, service in
+                ipairs(decode(Screens.new_job_window.new_job_services))
+            do
                 if service.project_id == project_id then
                     table.insert(filtered, service)
                 end
             end
-            -- `json.array`: um projeto sem serviços sairia `{}` (objeto), e o each do passo seguinte espera array.
+            -- `json.array`: um projeto sem serviços sairia `{}` (objeto), e o
+            -- each do passo seguinte espera array.
             vm.services = json.encode(json.array(filtered))
             vm.step = "pick_service"
         end,
