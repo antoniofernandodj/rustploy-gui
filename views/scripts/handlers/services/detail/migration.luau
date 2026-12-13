@@ -53,8 +53,8 @@ function M.load_migration_state(
     Screens.migrar.migration_has = false
     Screens.migrar.migration_can_finish = false
     if not can_migrate or not api then
-        if ctx.tab == "migrar" then
-            ctx.tab = "general"
+        if Screens.navigation.tab == "migrar" then
+            Screens.navigation.tab = "general"
         end
         return
     end

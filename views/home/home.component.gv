@@ -1,6 +1,11 @@
 // Telas globais da sidebar, cada uma numa seção por valor de view: Monitoring,
 // Ingress, Deploy Engine, Runtime (e Registry), Settings, Jobs e Suporte.
 component {
+  viewmodel {
+    local Screens = require("../scripts/infra/screen_stores")
+    return { store = Screens.navigation }
+  }
+
   resources {
     link(rel = import, href = "running/running.component.gv", as = HomeRunning)
     link(

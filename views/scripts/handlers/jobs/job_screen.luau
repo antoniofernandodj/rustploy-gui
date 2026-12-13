@@ -54,7 +54,7 @@ local function show(job_id: string, tab_name: string): ()
     end
     History.push()
     -- De onde se veio decide o destaque da barra lateral.
-    local from = ctx.view or ""
+    local from = Screens.navigation.view or ""
     if from == "project_services" then
         Screens.shell.job_section = "projects"
     elseif from == "service" then
@@ -81,7 +81,7 @@ local function show(job_id: string, tab_name: string): ()
     typed_description = job.description or ""
     Screens.job.job_runs = json.array({})
     Stream.refresh_jobs_summary_local()
-    ctx.view = "job"
+    Screens.navigation.view = "job"
     -- Formulário novo a cada abertura (reset_on do job_form).
     Screens.job.job_form_session = (tonumber(Screens.job.job_form_session) or 0) + 1
     Core.load()
@@ -97,7 +97,7 @@ end
 function M.back(): ()
     Core.reset_forms()
     if not History.back() then
-        ctx.view = "schedules"
+        Screens.navigation.view = "schedules"
     end
 end
 
@@ -107,7 +107,7 @@ History.register("job", function(snapshot: any): ()
         show(job_id, tostring(snapshot.job_tab or "general"))
         Screens.shell.job_section = snapshot.job_section
     else
-        ctx.view = "schedules"
+        Screens.navigation.view = "schedules"
     end
 end)
 

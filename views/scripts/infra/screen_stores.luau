@@ -269,6 +269,8 @@ M.language = app_store("language", {
 })
 
 M.login = app_store("login", {
+    -- O token que o login mostra ao abrir: o do servidor usado por último.
+    access_key = "",
     -- Falha ao conectar (resolver o token ou falar com o daemon).
     error = "",
     status_line = "",
@@ -294,6 +296,15 @@ M.new_project_fields = app_store("new_project_fields", {
     new_project_busy = false,
     new_project_error = "",
     new_project_message = "",
+})
+
+-- Onde a janela principal está: login ou shell, a visão da sidebar e a aba do
+-- serviço aberto. O retrato do "voltar" (handlers/shell/history.luau) guarda `view`
+-- e `tab`.
+M.navigation = app_store("navigation", {
+    screen = "login",
+    view = "deployments",
+    tab = "general",
 })
 
 M.new_service = app_store("new_service", {

@@ -32,7 +32,7 @@ local function rebuild_lists(): ()
         format.deployments(snap.deployments, term, State.last_pairs)
     Screens.projects.project_rows =
         format.project_rows(snap.projects, State.last_pairs, term)
-    if ctx.view == "infra" or ctx.view == "service" then
+    if Screens.navigation.view == "infra" or Screens.navigation.view == "service" then
         Infra.publish()
     end
     local running, running_count = format.running(
@@ -831,7 +831,7 @@ function M.open_stream(): ()
                 Screens.login.status_line = i18n.tr("conexão encerrada")
             end
             State.session.connected = false
-            ctx.screen = "login"
+            Screens.navigation.screen = "login"
         end,
     })
 end

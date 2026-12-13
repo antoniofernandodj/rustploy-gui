@@ -276,7 +276,7 @@ function M.delete(job_id: string): ()
     local job_delete_ok, job_delete_response = JobsApi.delete(api, job_id)
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
-        if ctx.view == "job" and Screens.selection_job.selected_job == job_id then
+        if Screens.navigation.view == "job" and Screens.selection_job.selected_job == job_id then
             JobScreen.back()
         end
     else

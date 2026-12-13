@@ -24,12 +24,6 @@ local M = {}
 -- ── init: semeia o contexto para a UI pintar antes de qualquer dado ─────────
 function init(): ()
     Language.restore()
-    if not ctx.screen or ctx.screen == "" then
-        ctx.screen = "login"
-    end
-    if not ctx.view or ctx.view == "" then
-        ctx.view = "deployments"
-    end
     if Screens.login.status_line == "" then
         Screens.login.status_line = i18n.tr("pronto para conectar")
     end
@@ -38,6 +32,8 @@ function init(): ()
     -- O widget e o retrato do "voltar" (history.luau) leem a chave crua: o padrão
     -- do store tem de estar gravado.
     Screens.shell.menu = Screens.shell.menu
+    Screens.navigation.view = Screens.navigation.view
+    Screens.navigation.tab = Screens.navigation.tab
     Screens.general.provider_tab = Screens.general.provider_tab
     Screens.runtime_shared.runtime_tab = Screens.runtime_shared.runtime_tab
     Screens.ingress.ingress_tab = Screens.ingress.ingress_tab
@@ -87,8 +83,8 @@ function init(): ()
     -- Token de conexão do servidor mais usado por último (topo da lista): o
     -- login nasce pronto para conectar de novo sem escolher nada. Um valor já
     -- no contexto (teste, ou um login anterior) não é pisado.
-    if not ctx.access_key or ctx.access_key == "" then
-        ctx.access_key = SavedServers.latest_key()
+    if Screens.login.access_key == "" then
+        Screens.login.access_key = SavedServers.latest_key()
     end
 end
 
@@ -260,11 +256,7 @@ local function connect(access_key: string): string?
     History.clear()
     State.session.connected = true
     Screens.login.status_line = i18n.tr("conectado")
-    ctx.screen = "shell"
-    if not ctx.view or ctx.view == "" then
-        ctx.view = "deployments"
-        Screens.service_shared.service_is_infra = false
-    end
+    Screens.navigation.screen = "shell"
 
     load_settings()
     Stream.open_stream()
@@ -322,7 +314,7 @@ function disconnect(): ()
 
     init()
     State.session.connected = false
-    ctx.screen = "login"
+    Screens.navigation.screen = "login"
     Screens.login.status_line = i18n.tr("desconectado")
 end
 

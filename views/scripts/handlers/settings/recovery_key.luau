@@ -94,7 +94,7 @@ end
 
 --- Abre a aba (usada pelos avisos de "sem chave" em Backups e Sincronização).
 function M.recovery_key_open(): ()
-    ctx.view = "settings"
+    Screens.navigation.view = "settings"
     Screens.settings.settings_tab = "recoverykey"
     M.load()
 end

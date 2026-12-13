@@ -65,7 +65,7 @@ function H.migration_discard(): ()
         }
         return
     end
-    ctx.view = "projects"
+    Screens.navigation.view = "projects"
     Screens.selection_service.selected_service = ""
     toast { message = i18n.tr("Banco antigo descartado"), kind = "success" }
 end

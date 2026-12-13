@@ -29,3 +29,11 @@ require("handlers/jobs/jobs")
 require("handlers/jobs/job_screen")
 require("handlers/services/bundle")
 
+
+-- Ganchos que o motor chama pelo nome global (não por comando de ViewModel).
+-- `on_back`: Backspace, Alt+← e o botão "voltar" do mouse, com a pilha de telas
+-- do motor vazia (sempre, aqui). Era global em nav.luau até virar `M.on_back`, e
+-- o voltar parou em silêncio: o teste de nav.test chama por aqui.
+function on_back(): ()
+    require("handlers/shell/nav").on_back()
+end

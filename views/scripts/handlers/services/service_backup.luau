@@ -152,7 +152,7 @@ function M.load(fill: boolean?): ()
         return
     end
     M.apply(response.ServiceBackups, fill == true)
-    if Screens.dados.data_backup_running == true and ctx.tab == "dados" then
+    if Screens.dados.data_backup_running == true and Screens.navigation.tab == "dados" then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             if (Screens.selection_service.selected_service or "") == service_id then

@@ -237,3 +237,17 @@ function test_project_env__acoes_da_aba_existem_no_vm()
     vm:call("project_env_reorder")
     assert_eq(#tela:toasts(), 0)
 end
+
+--- a aba Jobs do serviço se refaz com a fila de pré-deploy ainda no padrão do
+--- store (uma tabela, não JSON): o apply_snapshot chama isto a cada snapshot, e
+--- um json.decode da tabela abortava o snapshot inteiro ("Loading data…" para sempre)
+function test_service_jobs__fila_no_padrao_do_store_nao_aborta()
+    local tela = component("views/app.gv", { access_key = "x" })
+    tela:call("init")
+    tela:eval([[
+        require("infra/state").snap = { jobs = {} }
+        require("handlers/services/service_jobs").update()
+        ctx.contou = tostring(require("infra/screen_stores").service.service_jobs_count)
+    ]])
+    assert_eq(tela:get("contou"), "0")
+end

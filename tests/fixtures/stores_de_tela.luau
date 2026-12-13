@@ -5,6 +5,10 @@
 
 -- campo = { chave no contexto, padrão como o `get` o devolveria }
 local CAMPOS = {
+    screen = { "store.navigation.screen", "login" },
+    view = { "store.navigation.view", "deployments" },
+    tab = { "store.navigation.tab", "general" },
+    access_key = { "store.login.access_key", "" },
     deployments_sort = { "store.table_sort.deployments_sort", "" },
     monitoring_sort = { "store.table_sort.monitoring_sort", "" },
     runtime_containers_sort = { "store.table_sort.runtime_containers_sort", "" },

@@ -57,7 +57,7 @@ end
 -- Valida a chave nova antes de gravar: nome inválido avisa e aborta; chave que
 -- já existe pede confirmação (gravar substitui o valor e manda a var pro fim).
 -- `true` = pode seguir.
-function M.confirm_env_key(key: string, existing_json: string?): boolean
+function M.confirm_env_key(key: string, existing_json: any): boolean
     if not M.valid_env_key(key) then
         toast {
             message = i18n.tr('Nome inválido: "')
@@ -69,9 +69,9 @@ function M.confirm_env_key(key: string, existing_json: string?): boolean
         }
         return false
     end
-    -- `existing_json` é a lista que a tela já exibe
-    -- (ctx.service_env/project_env).
-    local decode_ok, existing = pcall(json.decode, existing_json or "[]")
+    -- `existing_json` é a lista que a tela já exibe (o campo do store: o JSON, ou a
+    -- tabela do padrão enquanto ninguém o gravou).
+    local decode_ok, existing = M.decode_list(existing_json)
     for _, env_var in
         ipairs(decode_ok and type(existing) == "table" and existing or {})
     do

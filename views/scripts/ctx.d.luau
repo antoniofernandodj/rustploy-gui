@@ -10,9 +10,6 @@ declare ctx: {
     log_window_has_more: boolean,
     log_window_more_before: string,
     log_window_past: boolean,
-    screen: string,
-    tab: string,
-    view: string,
     -- props declaradas (`props { prop(type = …) }`)
     accent: boolean,
     api_token: string,
@@ -58,4 +55,4 @@ declare ctx: {
     [string]: any,
 }
 
--- 46 chave(s) em 43 vista(s) pelo scanner da árvore.
+-- 43 chave(s) em 40 vista(s) pelo scanner da árvore.

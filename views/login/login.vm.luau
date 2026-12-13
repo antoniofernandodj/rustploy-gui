@@ -37,8 +37,8 @@ return {
         token_error = "",
     },
     init = function(vm)
-        -- `token_hint` é o último servidor usado (o app o semeia no boot).
-        vm.token = tostring(vm.props.token_hint or "")
+        -- O último servidor usado (o app o semeia no boot).
+        vm.token = tostring(Screens.login.access_key)
         refresh(vm)
     end,
     commands = {

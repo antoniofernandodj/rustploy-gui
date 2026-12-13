@@ -4,6 +4,7 @@
 
 local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
+local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 
 local M = {}
@@ -14,11 +15,11 @@ function M.update(): ()
     local snap = State.snap
     local service_id = Screens.selection_service.selected_service or ""
     local queued: { [string]: boolean } = {}
-    local queue = Screens.jobs.pre_deploy_checks
-    if queue and queue ~= "" then
-        for _, check in ipairs(json.decode(queue)) do
-            queued[check.id] = true
-        end
+    -- O campo de store vem como a tabela do padrão até alguém gravá-lo: decode_list
+    -- aceita os dois (json.decode de uma tabela aborta o apply_snapshot inteiro).
+    local _, queue = Helpers.decode_list(Screens.jobs.pre_deploy_checks)
+    for _, check in ipairs(queue) do
+        queued[check.id] = true
     end
     local linked = {}
     for _, job in ipairs((snap and snap.jobs) or {}) do

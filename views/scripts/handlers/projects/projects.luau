@@ -23,7 +23,7 @@ function M.open_project(project_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     Screens.selection_project.selected_project_id = project_id
-    ctx.view = "project_services"
+    Screens.navigation.view = "project_services"
     Screens.project_services.project_tab = tab_name or "services"
     State.session.project_edit_pending = false
     Screens.project_services.project_action_message = ""
@@ -76,7 +76,7 @@ function on_broadcast(event: string, payload: any): ()
             kind = "success",
         }
         -- Item criado pela tela Infra: a lista dela vem de `InfraList`.
-        if ctx.view == "infra" then
+        if Screens.navigation.view == "infra" then
             Infra.load()
         end
         Stream.refresh_now()
@@ -175,7 +175,7 @@ function M.delete_project(project_id: string): ()
     if project_delete_ok then
         History.drop("selected_project_id", project_id)
         Screens.selection_project.selected_project_id = ""
-        ctx.view = "projects"
+        Screens.navigation.view = "projects"
         toast {
             message = tostring(i18n.tr("Projeto removido")),
             kind = "success",

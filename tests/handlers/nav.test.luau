@@ -110,3 +110,42 @@ function test_abas_e_campos__cada_aba_grava_a_sua_chave()
     assert_eq(tela:get("provider_tab"), "github")
 end
 
+
+-- Abre pelo caminho do clique, sem conexão (os fetch voltam cedo sem `State.api`).
+local function abre(tela, codigo)
+    tela:eval(codigo)
+end
+
+-- Pelo gancho global, como o motor chama (Backspace, Alt+←, botão do mouse).
+local function volta(tela)
+    tela:call("on_back")
+end
+
+--- voltar reabre o projeto de onde se saiu, na mesma aba
+function test_voltar__reabre_o_projeto_na_mesma_aba()
+    local tela = nova()
+    tela:set("screen", "shell")
+    abre(tela, [[ require("handlers/projects/projects").open_project("prj_1", "secrets") ]])
+    assert_eq(tela:get("view"), "project_services")
+    sidebar(tela, "nav_ingress")
+    assert_eq(tela:get("view"), "ingress")
+    volta(tela)
+    assert_eq(tela:get("view"), "project_services")
+    assert_eq(tela:get("selected_project_id"), "prj_1")
+    assert_eq(tela:get("project_tab"), "secrets")
+end
+
+--- voltar reabre o serviço de onde se saiu, na mesma aba
+function test_voltar__reabre_o_servico_na_mesma_aba()
+    local tela = nova()
+    tela:set("screen", "shell")
+    abre(tela, [[ require("handlers/services/services").open_service("svc_1", "domains") ]])
+    assert_eq(tela:get("view"), "service")
+    assert_eq(tela:get("tab"), "domains")
+    sidebar(tela, "nav_runtime")
+    assert_eq(tela:get("selected_service"), "")
+    volta(tela)
+    assert_eq(tela:get("view"), "service")
+    assert_eq(tela:get("selected_service"), "svc_1")
+    assert_eq(tela:get("tab"), "domains")
+end

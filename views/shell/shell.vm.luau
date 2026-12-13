@@ -103,7 +103,7 @@ function H.nav_support(): ()
 end
 
 return {
-    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2, Screens.projects_shared, Screens.api, Screens.state_git_alert },
+    store = { Screens.service_shared, Screens.shell, Screens.updates_shared_2, Screens.projects_shared, Screens.api, Screens.state_git_alert, Screens.navigation },
     state = {},
     commands = {
         nav_deployments = function(_vm)

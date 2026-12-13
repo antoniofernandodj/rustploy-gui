@@ -27,8 +27,8 @@ function M.open_service(service_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
     Screens.selection_service.selected_service = service_id
-    ctx.view = "service"
-    ctx.tab = tab_name or "general"
+    Screens.navigation.view = "service"
+    Screens.navigation.tab = tab_name or "general"
     Screens.service.service_error = ""
     Screens.advanced_shared_2.service_action_message = ""
     Screens.service.service_action_color = "#8B949E"
@@ -53,11 +53,11 @@ History.register("service", function(snap)
     -- mostrá-lo, já na aba certa, e atualiza por baixo.
     if State.loaded_service_id == service_id then
         Screens.selection_service.selected_service = service_id
-        ctx.tab = snap.tab
+        Screens.navigation.tab = snap.tab
         Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
         -- a tela do job zera o serviço escolhido: a lista volta antes de aparecer
         ServiceJobs.update()
-        ctx.view = "service"
+        Screens.navigation.view = "service"
         M.fetch_service_detail(service_id)
         return
     end

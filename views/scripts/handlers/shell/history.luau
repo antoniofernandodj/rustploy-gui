@@ -2,14 +2,14 @@
 -- handlers/shell/history.luau — a pilha do "voltar" (Backspace, Alt+← e o botão
 -- "voltar" do mouse; o motor chama `on_back()`, em nav.luau).
 --
--- O app tem UMA tela: a visão, o serviço, o projeto e as abas são chaves do
--- `ctx`, e a pilha de telas do motor fica sempre vazia. Quem sabe o caminho
+-- O app tem UMA tela: a visão, o serviço, o projeto e as abas são campos de
+-- store, e a pilha de telas do motor fica sempre vazia. Quem sabe o caminho
 -- percorrido é este módulo: cada troca de visão empilha um retrato dessas
 -- chaves ANTES de mudá-las, e voltar desempilha e restaura.
 --
 -- Telas com dados buscados (o detalhe de um serviço, a lista de um projeto)
--- não se restauram só pelas chaves — o `ctx` ainda guarda o detalhe do ÚLTIMO
--- serviço aberto. Quem as abre registra um `register(view, restaurar)` que as
+-- não se restauram só pelas chaves — os stores ainda guardam o detalhe do
+-- ÚLTIMO serviço aberto. Quem as abre registra um `register(view, restaurar)` que as
 -- reabre pelo mesmo caminho do clique; durante o voltar `replaying` impede que
 -- essa reabertura empilhe de novo.
 
@@ -20,10 +20,10 @@ local History = {}
 type Snapshot = { [string]: string }
 
 local KEYS: { { string } } = {
-    { "view", "view" },
+    { "view", "store.navigation.view" },
     { "selected_service", "store.selection_service.selected_service" },
     { "selected_project_id", "store.selection_project.selected_project_id" },
-    { "tab", "tab" },
+    { "tab", "store.navigation.tab" },
     { "project_tab", "store.project_services.project_tab" },
     { "runtime_tab", "store.runtime_shared.runtime_tab" },
     { "deploy_engine_tab", "store.deploy_engine.deploy_engine_tab" },

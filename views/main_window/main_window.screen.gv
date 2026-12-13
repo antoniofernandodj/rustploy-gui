@@ -1,8 +1,7 @@
 // Janela principal: titlebar própria, bordas de resize e o login ou o shell, com o script scripts/app.luau.
 screen(title = Rustploy) {
   resources {
-    link(rel = import, href = "../login/login.component.gv", as = Login)
-    link(rel = import, href = "../shell/shell.component.gv", as = Shell)
+    link(rel = import, href = "body/body.component.gv", as = MainBody)
 
     script(src = "../scripts/app.luau")
 
@@ -89,11 +88,7 @@ screen(title = Rustploy) {
           )
         }
 
-        if @screen == "login" {
-          Login(token_hint = @access_key)
-        } else {
-          Shell
-        }
+        MainBody
       }
 
       column(class = resize__edge-v, on_press = window.resize("e"))

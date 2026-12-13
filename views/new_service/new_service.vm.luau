@@ -54,8 +54,9 @@ end
 
 -- Banco escolhido: pré-preenche o formulário (senhas geradas no cliente).
 function H.new_service_database(database_kind: string): ()
-    local json_decode_ok, database_options =
-        Helpers.decode_list(ctx.new_service_databases)
+    local json_decode_ok, database_options = Helpers.decode_list(
+        ctx.new_service_databases
+    )
     if not json_decode_ok or type(database_options) ~= "table" then
         return
     end

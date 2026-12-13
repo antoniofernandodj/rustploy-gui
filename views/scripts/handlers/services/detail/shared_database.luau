@@ -27,8 +27,8 @@ function M.load_shared_state(spec: any, service_id: string): ()
     -- tela do projeto (handlers/projects/project_databases.luau).
     Screens.service.service_databases_tab = shared and true or false
     if not shared or not api then
-        if ctx.tab == "databases" and not shared then
-            ctx.tab = "general"
+        if Screens.navigation.tab == "databases" and not shared then
+            Screens.navigation.tab = "general"
         end
         return
     end

@@ -10,10 +10,10 @@ local Infra = require("../../presentation/infra_view")
 local M = {}
 
 function M.goto_view(view: string): ()
-    if (ctx.view or "") ~= view or (Screens.selection_service.selected_service or "") ~= "" then
+    if (Screens.navigation.view or "") ~= view or (Screens.selection_service.selected_service or "") ~= "" then
         History.push()
     end
-    ctx.view = view
+    Screens.navigation.view = view
     Screens.selection_service.selected_service = ""
 end
 
@@ -46,7 +46,7 @@ end
 
 -- Abas do service detail e do healthcheck kind.
 function tab(tab_name: string): ()
-    ctx.tab = tab_name
+    Screens.navigation.tab = tab_name
     if tab_name == "dados" then
         Services.data_load()
     end

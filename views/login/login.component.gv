@@ -4,10 +4,6 @@
 component {
   viewmodel(src = "login.vm.luau")
 
-  props {
-    prop(name = token_hint, default = "")
-  }
-
   resources {
     link(
       rel = import,

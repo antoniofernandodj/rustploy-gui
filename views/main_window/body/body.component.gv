@@ -1,0 +1,23 @@
+// O corpo da janela principal: o login ou o shell, pela tela atual do store
+// `navigation`. Fica num componente porque a `screen` não leva ViewModel.
+// "shell" na condição: antes de o store chegar a tela vale "", e o que aparece
+// é o login (o padrão), não o shell.
+component {
+  viewmodel {
+    local Screens = require("../../scripts/infra/screen_stores")
+    return { store = { Screens.navigation, Screens.login } }
+  }
+
+  resources {
+    link(rel = import, href = "../../login/login.component.gv", as = Login)
+    link(rel = import, href = "../../shell/shell.component.gv", as = Shell)
+  }
+
+  column(width = fill, height = fill) {
+    if @screen == "shell" {
+      Shell
+    } else {
+      Login
+    }
+  }
+}
