@@ -30,10 +30,8 @@ local function rebuild_lists(): ()
     local term = State.search_term
     Screens.deployments_2.deployments =
         format.deployments(snap.deployments, term, State.last_pairs)
-    ctx.projects = format.projects(snap.projects, State.last_pairs, term)
     Screens.projects.project_rows =
         format.project_rows(snap.projects, State.last_pairs, term)
-    ctx.services = format.services(State.last_pairs, State.metrics_by_id, term)
     if ctx.view == "infra" or ctx.view == "service" then
         Infra.publish()
     end
@@ -47,7 +45,7 @@ local function rebuild_lists(): ()
     Screens.running.running_count = running_count
     -- As listas do Runtime (containers, imagens, volumes, redes) são do ViewModel de cada aba:
     -- elas se refazem a partir do snapshot quando esta revisão muda.
-    ctx.snap_rev = (tonumber(ctx.snap_rev) or 0) + 1
+    Screens.runtime_shared.snap_rev += 1
     Screens.registry.registry_repos = format.registry_repos(snap.registry_repos, term)
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
     Screens.general.registry_picker_repos = format.registry_repos(snap.registry_repos, nil)
@@ -80,7 +78,7 @@ local function update_open_project(): ()
             table.insert(project_pairs, last_pair)
         end
     end
-    ctx.project_name = found_project.name
+    State.session.project_name = found_project.name
     State.session.project_description = found_project.description or ""
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects/projects.luau → project_title_change).
@@ -321,7 +319,7 @@ local function apply_snapshot(
         last_pair.warm = warm_by_id[last_pair.svc.id]
         last_pair.pending_deploy = pending_by_id[last_pair.svc.id] == true
     end
-    Screens.service.service_pending_deploy_visible = pending_by_id[ctx.service_id] == true
+    Screens.service.service_pending_deploy_visible = pending_by_id[State.loaded_service_id] == true
             and true
         or false
     Screens.publish_state_git(format.state_git_context(snapshot.state_git, snapshot.infra_audit))
@@ -336,7 +334,7 @@ local function apply_snapshot(
         State.session.state_git_form_loaded = true
     end
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.
-    local open_warm = warm_by_id[ctx.service_id]
+    local open_warm = warm_by_id[State.loaded_service_id]
     local open_warm_label, open_warm_color =
         format.service_warm_status(open_warm)
     Screens.service.service_warm_visible = open_warm ~= nil and true or false
@@ -359,7 +357,7 @@ local function apply_snapshot(
         end
     end
     Screens.projects_shared.projects_count = listed_projects
-    ctx.services_count = #State.last_pairs
+    Screens.projects.services_count = #State.last_pairs
     Screens.images_shared.runtime_images_count = #(snapshot.runtime_images or {})
     Screens.runtime_shared.runtime_volumes_count = #(snapshot.runtime_volumes or {})
     Screens.networks_shared.runtime_networks_count = #(snapshot.runtime_networks or {})
@@ -371,14 +369,14 @@ local function apply_snapshot(
     local registry_status = snapshot.registry_status
     if registry_status then
         Screens.registry.registry_status_enabled = registry_status.enabled == true
-        ctx.registry_host = (
+        Screens.registry.registry_host = (
             registry_status.domain and registry_status.domain ~= ""
         )
                 and registry_status.domain
             or ("127.0.0.1:" .. tostring(registry_status.port))
         State.session.registry_loopback = "127.0.0.1:" .. tostring(registry_status.port)
         Screens.registry.registry_status_label = registry_status.enabled
-                and (i18n.tr("ativo em ") .. ctx.registry_host)
+                and (i18n.tr("ativo em ") .. Screens.registry.registry_host)
             or "desabilitado"
         Screens.registry.registry_storage_human =
             format.format_bytes(registry_status.storage_bytes or 0)

@@ -66,7 +66,8 @@ end
 -- Linhas da lista da Manutenção: um cabeçalho por projeto (`kind = "project"`)
 -- e, embaixo, cada serviço e job dele (`kind = "item"`), na ordem do daemon.
 -- `pending`: id → escolha ainda não salva, que vence a do daemon. Devolve a
--- tabela (o handler liga cada checkbox a uma chave do ctx antes de codificar).
+-- tabela (o handler liga cada checkbox ao caminho do próprio `checked` antes de
+-- codificar).
 function M.warm_target_rows(
     targets: { any }?,
     pending: { [string]: boolean }?

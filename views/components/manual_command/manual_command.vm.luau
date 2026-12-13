@@ -10,8 +10,8 @@ return {
         vm.command_text = vm.props.value
     end,
     commands = {
-        copy_ctx = function(_vm, arg: any)
-            copy().copy_ctx(arg)
+        copy_value = function(_vm, value: any)
+            copy().copy_value(value)
         end,
     },
 }

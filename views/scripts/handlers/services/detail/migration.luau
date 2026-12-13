@@ -58,14 +58,6 @@ function M.load_migration_state(
         end
         return
     end
-    for _, key in ipairs({
-        "store.migrar.migration_status",
-        "migration_message",
-    }) do
-        if ctx[key] == nil then
-            ctx[key] = ""
-        end
-    end
     Screens.service.migration_default_database = default_source_database(spec, project_env)
     local managed_database_list_all_ok, managed_database_list_all_response =
         api:rpc("ManagedDatabaseListAll")

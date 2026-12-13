@@ -57,7 +57,7 @@ component {
       )
 
       TabButton(
-        :label = t("ingress.tab_custom", custom_routes_count = custom_routes_count),
+        :label = t("ingress.tab_custom", custom_routes_count = @custom_routes_count),
         current = @ingress_tab,
         target = custom,
         action = ingress_tab("custom"),
@@ -75,7 +75,7 @@ component {
   ) {
     row(class = env__head) {
       text(
-        t("ingress.custom_routes", custom_routes_count = custom_routes_count),
+        t("ingress.custom_routes", custom_routes_count = @custom_routes_count),
         class = [u-label-cap, u-fill],
       )
       button(

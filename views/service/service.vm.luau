@@ -15,11 +15,12 @@ end
 local format = require("../scripts/presentation/format")
 local Healthcheck = require("../scripts/domain/healthcheck")
 
--- O spec chega como prop (JSON no `ctx`).
+-- O spec chega como prop (JSON, do store `shell`).
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        return json.decode(raw) or {}
+        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end
@@ -150,10 +151,10 @@ return {
         open_export_window = function(_vm)
             bundle().open_export_window()
         end,
-        open_logs_window = function(vm)
+        open_logs_window = function(_vm)
             ExecutionLogs.open_live({
                 service_id = tostring(Screens.selection_service.selected_service or ""),
-                service_name = tostring(vm.ctx.service_name or ""),
+                service_name = tostring(Screens.service.service_name),
                 api_url = tostring(Screens.api.api_url or ""),
                 api_token = tostring(Screens.credential.api_token or ""),
             })

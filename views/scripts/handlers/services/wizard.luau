@@ -54,7 +54,7 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             ["store.credential.api_token"] = Screens.credential.api_token or "",
             selected_project_id = project_id,
             ["store.selection_project.selected_project_id"] = project_id,
-            project_name = ctx.project_name or "",
+            project_name = State.session.project_name,
             new_service_start = start,
             infra_mode = infra,
             new_service_databases = databases_json,
@@ -110,11 +110,14 @@ function M.create(form: { [string]: any }): ()
     if step == "template_form" then
         local json_decode_ok, vars =
             Helpers.decode_list(Screens.template_form.new_service_template_vars)
+        local typed_ok, typed = Helpers.decode_list(
+            Screens.template_form.new_service_template_values
+        )
         if json_decode_ok and type(vars) == "table" then
             for _, variable in ipairs(vars) do
                 table.insert(
                     tvals,
-                    ctx["new_service_template_value_" .. variable.idx] or ""
+                    typed_ok and typed[tostring(variable.idx)] or ""
                 )
             end
         end

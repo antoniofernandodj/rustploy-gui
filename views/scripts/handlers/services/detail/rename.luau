@@ -21,7 +21,7 @@ end
 -- dentro do projeto é checada no daemon (a mensagem volta no toast).
 function M.save_service_name(): ()
     local name = Helpers.trim(Screens.service.edit_service_name)
-    if name == "" or name == ctx.service_name then
+    if name == "" or name == Screens.service.service_name then
         return
     end
     with_spec(function(spec)

@@ -179,7 +179,9 @@ return {
                     ["store.api.api_url"] = Screens.api.api_url or "",
                     api_token = Screens.credential.api_token or "",
                     ["store.credential.api_token"] = Screens.credential.api_token or "",
-                    registry_host = ctx.registry_host or "127.0.0.1:5100",
+                    registry_host = if Screens.registry.registry_host ~= ""
+                        then Screens.registry.registry_host
+                        else "127.0.0.1:5100",
                 },
             }
         end,

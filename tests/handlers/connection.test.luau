@@ -61,8 +61,6 @@ function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler()
     for _, chave in
         {
             "deployments",
-            "projects",
-            "services",
             "running",
             "project_services",
         }
@@ -204,7 +202,7 @@ function test_disconnect__nao_enumera_chaves_o_init_semeia_os_defaults_de()
     tela:call("disconnect")
     assert_eq(tela:get("view"), "deployments")
     assert_nil(tela:get("chave_de_uma_tela_nova"))
-    assert_eq(tela:get("projects"), "[]")
+    assert_eq(tela:get("deployments"), "[]")
     assert_eq(tela:get("projects_count"), "…")
 end
 

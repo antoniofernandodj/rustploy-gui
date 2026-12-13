@@ -14,12 +14,10 @@ local State = require("../../scripts/infra/state")
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function H.shared_database_row(shared_database_id: string): any
-    for _, key in ipairs({ "store.databases.service_shared_databases" }) do
-        local _, list = Helpers.decode_list(ctx[key])
-        for _, row in ipairs(list) do
-            if row.id == shared_database_id then
-                return row
-            end
+    local _, list = Helpers.decode_list(Screens.databases.service_shared_databases)
+    for _, row in ipairs(list) do
+        if row.id == shared_database_id then
+            return row
         end
     end
     return nil
@@ -80,8 +78,8 @@ return {
     store = { Screens.connection_shared, Screens.databases, Screens.selection_service },
     state = { edit_session = 0 },
     commands = {
-        copy_ctx = function(_vm, arg: any)
-            copy().copy_ctx(arg)
+        copy_value = function(_vm, value: any)
+            copy().copy_value(value)
         end,
         shared_database_edit = function(vm, arg: any)
             H.shared_database_edit(vm, arg)

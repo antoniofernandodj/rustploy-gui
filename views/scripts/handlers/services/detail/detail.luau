@@ -156,8 +156,7 @@ function M.fetch_service_detail(service_id: string): ()
 
     Screens.general.service_loading = false
     Screens.service.service_error = ""
-    ctx.service_id = service_record.id
-    ctx.service_name = spec.name
+    Screens.service.service_name = spec.name
     -- Aba General → "Nome do serviço": campo do form de rename + o aviso do
     -- que o rename muda (ou não) para este tipo de serviço.
     if Common.title_timers.save == nil then
@@ -183,7 +182,6 @@ function M.fetch_service_detail(service_id: string): ()
     Screens.advanced_shared.service_source_kind = source_kind
     State.session.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
-    ctx.service_port = tostring(spec.port)
     M.load_shared_state(spec, service_id)
     M.load_migration_state(spec, service_id, project_env)
     -- Via EnvRows: a lista ganha os campos editáveis de cada linha sem apagar
@@ -293,7 +291,7 @@ function M.fetch_service_detail(service_id: string): ()
     }
     Screens.service.service_general_session = (tonumber(Screens.service.service_general_session) or 0)
         + 1
-    ctx.provider_tab = provider_tab
+    Screens.general.provider_tab = provider_tab
     M.registry_picker_load(current_image)
 
     -- Jobs do projeto (aba Advanced → fila de pré-deploy check). Ver

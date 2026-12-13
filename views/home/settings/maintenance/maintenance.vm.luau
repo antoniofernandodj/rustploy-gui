@@ -148,8 +148,9 @@ return {
     end,
 
     commands = {
-        warm_target_toggle = function(_vm, arg: any)
-            H.warm_target_toggle(arg)
+        -- O motor passa o id do `.gv` e, depois, o valor do clique.
+        warm_target_toggle = function(_vm, id: any, value: any)
+            H.warm_target_toggle(id, value)
         end,
         save = function(vm)
             vm.message = i18n.tr("salvando…")

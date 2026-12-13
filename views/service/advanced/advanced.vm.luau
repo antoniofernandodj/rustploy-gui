@@ -62,7 +62,8 @@ local ServiceRuntime = require("../../scripts/domain/service_runtime")
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        return json.decode(raw) or {}
+        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end

@@ -142,7 +142,7 @@ function test_env_rows__secret_sumido_fica_na_lista()
     local tela = nova()
     publica(tela, '"OUTRO"')
     tela:eval([[
-        local opcoes = json.decode(ctx.project_env_secret_options)
+        local opcoes = json.decode(require("infra/screen_stores").env_secret_options.project_env_secret_options)
         ctx.n_opcoes = tostring(#opcoes)
         ctx.ultima = opcoes[#opcoes].name
     ]])
@@ -270,7 +270,7 @@ function test_env_rows__job_lista_secrets_do_job_servico_e_projeto()
     job(tela)
     tela:eval([[
         local nomes = {}
-        for _, opcao in ipairs(json.decode(ctx.job_env_secret_options)) do
+        for _, opcao in ipairs(json.decode(require("infra/screen_stores").env_secret_options.job_env_secret_options)) do
             table.insert(nomes, opcao.name)
         end
         ctx.nomes = table.concat(nomes, ",")

@@ -6,7 +6,7 @@ local H = {}
 
 
 function H.deploy_engine_tab(tab_name: string): ()
-    ctx.deploy_engine_tab = tab_name
+    Screens.deploy_engine.deploy_engine_tab = tab_name
 end
 
 return {

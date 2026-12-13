@@ -26,10 +26,10 @@ local function language_apply(locale: string): ()
         Screens.login.status_line = i18n.tr("pronto para conectar")
     end
     local is_portuguese = string.sub(active_locale, 1, 2) == "pt"
-    ctx.language_english_class = if is_portuguese
+    Screens.language.language_english_class = if is_portuguese
         then CLASS_UNSELECTED
         else CLASS_SELECTED
-    ctx.language_portuguese_class = if is_portuguese
+    Screens.language.language_portuguese_class = if is_portuguese
         then CLASS_SELECTED
         else CLASS_UNSELECTED
 end

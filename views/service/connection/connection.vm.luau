@@ -8,11 +8,12 @@ local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
 
--- O spec chega como prop (JSON no `ctx`).
+-- O spec chega como prop (JSON, do store `shell`).
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        return json.decode(raw) or {}
+        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end

@@ -33,16 +33,18 @@ function init(): ()
     if Screens.login.status_line == "" then
         Screens.login.status_line = i18n.tr("pronto para conectar")
     end
-    ctx.error = ctx.error or ""
     -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
     -- topbar alterna via `drawer::toggle:menu`.
-    -- Aba da tela Ingress (domains | ports | custom); sem ela a tela abriria
-    -- sem nenhuma tabela.
-    -- O widget lê a chave crua: o padrão do store tem de estar gravado.
+    -- O widget e o retrato do "voltar" (history.luau) leem a chave crua: o padrão
+    -- do store tem de estar gravado.
     Screens.shell.menu = Screens.shell.menu
-    if (ctx.ingress_tab or "") == "" then
-        ctx.ingress_tab = "domains"
-    end
+    Screens.general.provider_tab = Screens.general.provider_tab
+    Screens.runtime_shared.runtime_tab = Screens.runtime_shared.runtime_tab
+    Screens.ingress.ingress_tab = Screens.ingress.ingress_tab
+    Screens.deploy_engine.deploy_engine_tab = Screens.deploy_engine.deploy_engine_tab
+    Screens.project_services.project_tab = Screens.project_services.project_tab
+    -- O spec do serviço vai por prop às abas, que o decodificam: tem de nascer "{}".
+    Screens.shell.service_spec = Screens.shell.service_spec
     -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
     -- estado ser determinístico e o `do_import` nunca ler `nil`.
     -- Coleção fixa do <radiogroup> de dia da semana (aba Manutenção). Semeada
@@ -55,7 +57,6 @@ function init(): ()
     -- handlers/settings/state_git.luau.
     -- Aba Dados → Backup no S3: a lista nasce vazia (o markup nunca lê `nil`);
     -- handlers/services/service_backup.luau.
-    ctx.service_spec = ctx.service_spec or "{}"
     -- Aba "Bancos compartilhados" do projeto (handlers/projects/project_databases.luau).
     require("../projects/project_databases").seed()
     Screens.selection_project.selected_project_id = Screens.selection_project.selected_project_id or ""
@@ -83,33 +84,6 @@ function init(): ()
         .. "| sudo sh"
     -- Editor de rota própria (tela Ingress) nasce fechado.
     -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
-    -- Listas vazias (não nil): declaram que a chave existe, e `tela:missing()`
-    -- acusa a que o markup lê e ninguém semeou.
-    for _, key in ipairs {
-        "projects",
-        "services",
-        "custom_routes",
-    } do
-        if not ctx[key] or ctx[key] == "" then
-            ctx[key] = json.array({})
-        end
-    end
-    -- Contadores nascem "…", não "0": antes do primeiro snapshot não sabemos
-    -- quantos são, e "0" AFIRMA vazio — a UI piscava "Projects (0)" →
-    -- "Projects (2)", e mensagens como "Nenhum job cadastrado ainda" apareciam
-    -- durante o carregamento. O snapshot troca todos por número
-    -- (apply_snapshot em handlers/shell/stream.luau, junto de `data_loading =
-    -- "false"`). Os `== 0` dos templates continuam valendo: com "…" não
-    -- casam, então o estado vazio só pinta quando o dado realmente chegou e é
-    -- zero.
-    for _, key in ipairs {
-        "services_count",
-        "custom_routes_count",
-    } do
-        if not ctx[key] or ctx[key] == "" then
-            ctx[key] = "…"
-        end
-    end
     -- Token de conexão do servidor mais usado por último (topo da lista): o
     -- login nasce pronto para conectar de novo sem escolher nada. Um valor já
     -- no contexto (teste, ou um login anterior) não é pisado.
@@ -154,7 +128,7 @@ local function load_settings(): ()
         else ""
     -- O comando que liga o Claude Code ao MCP deste servidor, pronto para
     -- colar num terminal: o token já resolvido, sem `curl /api/login` no meio.
-    ctx.server_mcp_command = "claude mcp add --transport http --scope user "
+    Screens.web.server_mcp_command = "claude mcp add --transport http --scope user "
         .. "rustploy "
         .. api.base_url
         .. "/mcp"
@@ -165,7 +139,7 @@ local function load_settings(): ()
         )
     -- Codex lê MCP HTTP do ~/.codex/config.toml: o cabeçalho vai num bloco
     -- TOML.
-    ctx.server_mcp_command_codex = '[mcp_servers.rustploy]\nurl = "'
+    Screens.web.server_mcp_command_codex = '[mcp_servers.rustploy]\nurl = "'
         .. api.base_url
         .. '/mcp"'
         .. (
@@ -175,7 +149,7 @@ local function load_settings(): ()
                     .. '" }'
                 else ""
         )
-    ctx.server_mcp_command_gemini = "gemini mcp add --transport http --scope "
+    Screens.web.server_mcp_command_gemini = "gemini mcp add --transport http --scope "
         .. "user "
         .. (if api.token
             then '--header "Authorization: Bearer ' .. api.token .. '" '
@@ -238,21 +212,21 @@ end
 -- suspende a corrotina.
 -- Devolve a mensagem de erro do CAMPO do token (que o ViewModel do login mostra
 -- sob o campo) quando o token não decodifica; nil quando seguiu adiante (a
--- falha de rede vai para `ctx.error`).
+-- falha de rede vai para o `error` do store do login).
 local function connect(access_key: string): string?
     local decoded_key, key_error = AccessKey.decode(access_key)
     if not decoded_key then
         return key_error or i18n.tr("token de conexão inválido")
     end
     Screens.login.status_line = i18n.tr("conectando…")
-    ctx.error = ""
+    Screens.login.error = ""
 
     local resolved_base, resolve_error = resolve_base(decoded_key.address)
     local base = if resolved_base
         then Helpers.normalize_url(resolved_base)
         else nil
     if not base then
-        ctx.error = resolve_error
+        Screens.login.error = resolve_error
             or (
                 i18n.tr("endereço inválido no token de conexão: ")
                 .. decoded_key.address
@@ -273,7 +247,7 @@ local function connect(access_key: string): string?
     local daemon_status_ok, daemon_status_response = client:rpc("DaemonStatus")
     if not daemon_status_ok then
         State.api = nil
-        ctx.error = daemon_status_response
+        Screens.login.error = daemon_status_response
         Screens.login.status_line = i18n.tr("falha na conexão")
         State.session.connected = false
         return nil
@@ -331,6 +305,7 @@ function disconnect(): ()
     State.search_term = ""
     State.restart_notice = ""
     State.session = State.new_session()
+    State.loaded_service_id = ""
     State.deploy_track =
         { service_id = "", deployment_id = "", running = false, name = "" }
 

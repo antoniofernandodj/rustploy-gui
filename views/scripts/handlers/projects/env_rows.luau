@@ -4,7 +4,7 @@
 -- serviço (service/environment.component.gv) e no painel das envs de um job
 -- (components/job_env_panel.component.gv, que também roda dentro da janela
 -- Novo/Editar job — por isso este módulo só depende de State, que é uma tabela
--- pura). A webui tem o mesmo desenho em webui/env_rows.js.
+-- pura, e dos stores). A webui tem o mesmo desenho em webui/env_rows.js.
 --
 -- A chave e o valor são campos sem borda: clicar já edita. Nada grava sozinho:
 -- digitar só muda o RASCUNHO, que é o estado do ViewModel da linha
@@ -18,6 +18,7 @@
 -- crua do escopo e a lista de secrets, e tem as contas puras (o que mudou, a
 -- confirmação) que o ViewModel da linha usa.
 
+local Screens = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Util = require("../../presentation/util")
@@ -31,18 +32,19 @@ export type Draft = {
     secret: string,
 }
 
--- Chave do ctx que o ForEach de cada escopo lê, e a da lista de secrets do
--- select.
-local LIST_KEY: { [string]: string } = {
-    project = "store.project_env.project_env",
-    service = "store.environment.service_env",
-    job = "store.job_env_panel.job_env",
-}
-local OPTIONS_KEY: { [string]: string } = {
-    project = "project_env_secret_options",
-    service = "service_env_secret_options",
-    job = "job_env_secret_options",
-}
+-- A lista que o ForEach de cada escopo lê, e a de secrets do select.
+local function publish_lists(scope: string, rows: string, options: string): ()
+    if scope == "project" then
+        Screens.project_env.project_env = rows
+        Screens.env_secret_options.project_env_secret_options = options
+    elseif scope == "service" then
+        Screens.environment.service_env = rows
+        Screens.env_secret_options.service_env_secret_options = options
+    elseif scope == "job" then
+        Screens.job_env_panel.job_env = rows
+        Screens.env_secret_options.job_env_secret_options = options
+    end
+end
 
 function M.is_secret_row(row: any): boolean
     return row.kind == "secret"
@@ -106,8 +108,7 @@ function M.publish(scope: string, rows_json: string?): ()
             })
         end
     end
-    ctx[OPTIONS_KEY[scope]] = Util.encode_array(all_options)
-    ctx[LIST_KEY[scope]] = Util.encode_array(rows)
+    publish_lists(scope, Util.encode_array(rows), Util.encode_array(all_options))
 end
 
 -- Os secrets que uma variável do escopo pode usar ({name, label}); republica a

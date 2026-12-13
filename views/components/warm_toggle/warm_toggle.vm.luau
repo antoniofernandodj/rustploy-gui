@@ -11,7 +11,7 @@ function H.set_service_warm(value: boolean): ()
         Mod.warm_targets_publish()
         return
     end
-    local service_id = ctx.service_id or ""
+    local service_id = State.loaded_service_id
     if service_id == "" then
         return
     end

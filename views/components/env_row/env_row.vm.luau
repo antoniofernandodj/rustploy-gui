@@ -216,6 +216,7 @@ function H.confirm_save(
 end
 
 return {
+    store = Screens.env_secret_options,
     state = {
         key = "",
         value = "",

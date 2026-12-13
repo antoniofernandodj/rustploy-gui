@@ -60,7 +60,7 @@ end
 -- ── Lista "aquecer depois da limpeza" (Command::WarmAfterCleanupTargets) ──
 -- O daemon decide o padrão de cada item; aqui só exibe e manda a escolha.
 
--- Republica no ctx tudo que lê `State.warm_targets`: a lista da Manutenção e o
+-- Republica nos stores tudo que lê `State.warm_targets`: a lista da Manutenção e o
 -- toggle da aba Advanced do serviço aberto.
 function M.warm_targets_publish(): ()
     local response = State.warm_targets
@@ -69,20 +69,21 @@ function M.warm_targets_publish(): ()
         targets,
         State.warm_targets_pending
     )
-    -- O checkbox lê uma chave do ctx: uma por item (o padrão `bind_` de
-    -- handlers/projects/env_rows.luau).
+    -- O checkbox lê o caminho do próprio campo `checked` dentro da lista do
+    -- store (o motor desce no JSON; índice a partir de 0). Clicar não grava ali:
+    -- o `on_toggle` guarda a escolha pendente e republica a lista.
     for position, row in ipairs(rows) do
         if row.kind == "item" then
-            local key = "warm_target_" .. tostring(position) .. "_checked"
-            ctx[key] = row.checked
-            row.bind_checked = key
+            row.bind_checked = "store.maintenance.warm_targets."
+                .. tostring(position - 1)
+                .. ".checked"
         end
     end
     Screens.maintenance.warm_targets = format.encode_array(rows)
     Screens.maintenance.warm_targets_empty = (#targets == 0) and true or false
     local choice = format.runtime_cleanup_service_warm_choice(
         response,
-        ctx.service_id or ""
+        State.loaded_service_id
     )
     Screens.advanced.service_warm_choice_present = choice.present
     Screens.advanced.service_warm_after_cleanup = choice.checked

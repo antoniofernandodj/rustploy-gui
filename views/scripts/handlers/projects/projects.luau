@@ -24,7 +24,7 @@ function M.open_project(project_id: string, tab_name: string?): ()
     State.revealed_secrets = {}
     Screens.selection_project.selected_project_id = project_id
     ctx.view = "project_services"
-    ctx.project_tab = tab_name or "services"
+    Screens.project_services.project_tab = tab_name or "services"
     State.session.project_edit_pending = false
     Screens.project_services.project_action_message = ""
     Screens.project_env.project_env_text_open = false
@@ -111,17 +111,18 @@ end
 
 -- NOTA: create_project (formulário inline, removido da UI em favor da janela
 -- acima) é mantido por ser reutilizável — um fluxo de criação embutido poderia
--- voltar a chamá-lo. Hoje não há call-site na UI.
-function M.create_project(): ()
+-- voltar a chamá-lo. Hoje não há call-site na UI. Devolve se criou, para quem
+-- chama limpar o próprio formulário.
+function M.create_project(raw_name: string, raw_description: string): boolean
     local api = State.api
     if not api then
-        return
+        return false
     end
-    local name = Helpers.trim(ctx.new_project_inline_name)
+    local name = Helpers.trim(raw_name)
     if name == "" then
-        return
+        return false
     end
-    local description = Helpers.trim(ctx.new_project_inline_description)
+    local description = Helpers.trim(raw_description)
     local create_command = {
         ProjectCreate = {
             name = name,
@@ -130,8 +131,6 @@ function M.create_project(): ()
     }
     local rpc_ok, rpc_response = api:rpc_checked(create_command)
     if rpc_ok then
-        ctx.new_project_inline_name = ""
-        ctx.new_project_inline_description = ""
         toast {
             message = tostring(
                 i18n.tr('Projeto "') .. name .. i18n.tr('" criado')
@@ -145,6 +144,7 @@ function M.create_project(): ()
             kind = "error",
         }
     end
+    return rpc_ok
 end
 
 function M.delete_project(project_id: string): ()
@@ -173,7 +173,7 @@ function M.delete_project(project_id: string): ()
     local project_delete_ok, project_delete_response =
         api:rpc_checked { ProjectDelete = { id = project_id } }
     if project_delete_ok then
-        History.drop("store.selection_project.selected_project_id", project_id)
+        History.drop("selected_project_id", project_id)
         Screens.selection_project.selected_project_id = ""
         ctx.view = "projects"
         toast {
@@ -219,7 +219,7 @@ local function project_edit_save(): ()
         or not api
         or name == ""
         or (
-            name == (ctx.project_name or "")
+            name == State.session.project_name
             and description == (State.session.project_description or "")
         )
     then
@@ -243,7 +243,7 @@ local function project_edit_save(): ()
         Screens.project_services.edit_project_name = name
         Screens.project_services.edit_project_description = description
         Screens.project_services.project_action_message = ""
-        ctx.project_name = name
+        State.session.project_name = name
         State.session.project_description = description
         if project_toast_timer then
             project_toast_timer:cancel()

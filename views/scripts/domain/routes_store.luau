@@ -1,7 +1,7 @@
 --!strict
 -- domain/routes_store.luau — o Model das rotas próprias (tela Ingress): as rotas do último RouteList, as linhas de
--- caminho do editor aberto e a conversa com a API. Sem toast nem diálogo; só `publish_rules` escreve no ctx que lhe
--- passam. Quem usa: ingress.vm, route_editor.vm e route_rule.vm (o estado é compartilhado entre os três).
+-- caminho do editor aberto e a conversa com a API. Sem toast nem diálogo; só `publish_list` e `publish_rules` escrevem,
+-- no store que lhe passam. Quem usa: ingress.vm, route_editor.vm e route_rule.vm (o estado é compartilhado entre os três).
 
 local M = {}
 
@@ -86,7 +86,7 @@ function M.load(api: any, snap: any): { any }
     return rows
 end
 
--- Busca as rotas e publica a lista (e a contagem) no ctx que lhe passam.
+-- Busca as rotas e publica a lista (e a contagem) no store que lhe passam.
 function M.publish_list(target: any, api: any, snap: any): ()
     local rows = M.load(api, snap)
     target.custom_routes = json.array(rows)
@@ -97,7 +97,7 @@ function M.route(route_id: string): any?
     return routes_by_id[route_id]
 end
 
--- Publica as linhas de caminho no ctx. Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada
+-- Publica as linhas de caminho no store que lhe passam. Só em abrir, adicionar, remover e trocar de projeto: durante a digitação cada
 -- linha guarda o próprio rascunho.
 function M.publish_rules(target: any): ()
     local rows = {}

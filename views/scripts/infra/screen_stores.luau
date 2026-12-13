@@ -142,6 +142,14 @@ M.edit_shared_database = app_store("edit_shared_database", {
     shared_database_edit_name = "",
 })
 
+-- Os secrets que o "usar secret" de uma variável oferece, por escopo
+-- (handlers/projects/env_rows.luau).
+M.env_secret_options = app_store("env_secret_options", {
+    project_env_secret_options = json.array({}),
+    service_env_secret_options = json.array({}),
+    job_env_secret_options = json.array({}),
+})
+
 M.environment = app_store("environment", {
     service_env = json.array({}),
     env_text_open = false,
@@ -172,6 +180,8 @@ M.fila = app_store("fila", {
 })
 
 M.general = app_store("general", {
+    -- Sub-aba do provedor da fonte (git | zip | registry | gitea); o detalhe a acerta.
+    provider_tab = "git",
     compose_volume_options = "",
     registry_picker_repos = "",
     registry_picker_tags = "",
@@ -204,6 +214,10 @@ M.infra_grant = app_store("infra_grant", {
 })
 
 M.ingress = app_store("ingress", {
+    ingress_tab = "domains",
+    -- Rotas próprias (domain/routes_store.luau::publish_list).
+    custom_routes = json.array({}),
+    custom_routes_count = "…",
     host_ports = json.array({}),
     host_ports_count = "…",
     ingress = json.array({}),
@@ -248,7 +262,15 @@ M.jobs = app_store("jobs", {
     service_jobs_linked_count = 0,
 })
 
+-- Qual dos dois botões de idioma está marcado (handlers/settings/language.luau).
+M.language = app_store("language", {
+    language_english_class = "",
+    language_portuguese_class = "",
+})
+
 M.login = app_store("login", {
+    -- Falha ao conectar (resolver o token ou falar com o daemon).
+    error = "",
     status_line = "",
 })
 
@@ -320,6 +342,7 @@ M.project_secrets_shared = app_store("project_secrets_shared", {
 })
 
 M.project_services = app_store("project_services", {
+    project_tab = "services",
     project_databases = json.array({}),
     project_services = json.array({}),
     edit_project_description = "",
@@ -333,6 +356,8 @@ M.project_services = app_store("project_services", {
 })
 
 M.projects = app_store("projects", {
+    -- Quantos serviços há no snapshot; "…" até o primeiro chegar (0 afirmaria vazio).
+    services_count = "…",
     project_rows = json.array({}),
 })
 
@@ -353,6 +378,8 @@ M.recoverykey = app_store("recoverykey", {
 })
 
 M.registry = app_store("registry", {
+    -- Endereço do registry embutido, do snapshot (handlers/shell/stream.luau).
+    registry_host = "",
     registry_repos = "",
     registry_tokens = "",
     registry_repos_count = "",
@@ -373,6 +400,9 @@ M.registry_token_steps = app_store("registry_token_steps", {
 })
 
 M.route_editor = app_store("route_editor", {
+    -- Linhas de caminho do editor (domain/routes_store.luau::publish_rules).
+    route_form_rules = json.array({}),
+    route_rules_stamp = 0,
     route_project_options = "",
     route_editor_error = "",
     route_editor_title = "",
@@ -384,6 +414,7 @@ M.schedules = app_store("schedules", {
 })
 
 M.service = app_store("service", {
+    service_name = "",
     edit_service_name = "",
     migration_default_database = "",
     service_action_color = "",
@@ -414,12 +445,16 @@ M.service_shared = app_store("service_shared", {
 })
 
 M.settings = app_store("settings", {
+    -- Avança quando a recuperação termina: a aba Recover se refaz.
+    recover_rev = 0,
     settings_tab = "",
     gitea_count = "",
     runtime_cleanup_form = "",
 })
 
 M.shell = app_store("shell", {
+    -- O spec do serviço aberto (handlers/services/detail/links.luau); chega às abas por prop.
+    service_spec = "{}",
     job_section = "",
     menu = true,
     connected_server = "",
@@ -427,6 +462,8 @@ M.shell = app_store("shell", {
 })
 
 M.template_form = app_store("template_form", {
+    -- O que se digitou em cada variável do template: JSON { idx: valor }.
+    new_service_template_values = "{}",
     new_service_template_name = "",
     new_service_template_vars = json.array({}),
 })
@@ -465,6 +502,9 @@ M.volumes = app_store("volumes", {
 })
 
 M.web = app_store("web", {
+    server_mcp_command = "",
+    server_mcp_command_codex = "",
+    server_mcp_command_gemini = "",
     server_access_key_short = "",
     server_settings_email = "",
     server_settings_registry_domain = "",
@@ -475,6 +515,7 @@ M.containers_shared_2 = app_store("containers_shared_2", {
 })
 
 M.deploy_engine = app_store("deploy_engine", {
+    deploy_engine_tab = "fila",
     deploy_engine_failed_24h = "…",
     deploy_engine_success_24h = "…",
     deploy_engine_total_24h = "…",
@@ -547,6 +588,9 @@ M.running = app_store("running", {
 })
 
 M.runtime_shared = app_store("runtime_shared", {
+    runtime_tab = "containers",
+    -- Avança a cada snapshot: as abas do Runtime refazem as listas quando muda.
+    snap_rev = 0,
     runtime_volumes_count = "…",
 })
 

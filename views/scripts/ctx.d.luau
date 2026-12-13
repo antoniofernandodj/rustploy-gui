@@ -7,18 +7,10 @@
 -- deixa passar o que o scanner não conheceu — tirá-la é o contrato fechado.
 declare ctx: {
     -- gravadas por script (`ctx.chave = …`)
-    deploy_engine_tab: string,
-    error: string,
-    ingress_tab: string,
     log_window_has_more: boolean,
     log_window_more_before: string,
     log_window_past: boolean,
-    new_project_inline_description: string,
-    new_project_inline_name: string,
     screen: string,
-    server_mcp_command: string,
-    server_mcp_command_codex: string,
-    server_mcp_command_gemini: string,
     tab: string,
     view: string,
     -- props declaradas (`props { prop(type = …) }`)
@@ -60,15 +52,10 @@ declare ctx: {
     service_id: string,
     service_name: string,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
-    custom_routes_count: any,
     infra_mode: any,
-    job_env_secret_options: any,
     log_window_logs_text: any,
-    project_env_secret_options: any,
-    runtime_tab: any,
-    service_env_secret_options: any,
     t: any,
     [string]: any,
 }
 
--- 59 chave(s) em 51 vista(s) pelo scanner da árvore.
+-- 46 chave(s) em 43 vista(s) pelo scanner da árvore.

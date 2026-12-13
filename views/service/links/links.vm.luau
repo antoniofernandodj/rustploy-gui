@@ -7,11 +7,12 @@ local Helpers = require("../../scripts/support/helpers")
 local format = require("../../scripts/presentation/format")
 local State = require("../../scripts/infra/state")
 
--- O spec chega como prop (JSON no `ctx`): decodifica uma vez por cálculo.
+-- O spec chega como prop (JSON, do store `shell`): decodifica uma vez por cálculo.
 local function spec_of(vm: any): any
     local raw = vm.props.spec
     if type(raw) == "string" then
-        return json.decode(raw) or {}
+        -- "" na primeira passada: o campo de store que a alimenta ainda não chegou.
+        return if raw == "" then {} else json.decode(raw) or {}
     end
     return raw or {}
 end

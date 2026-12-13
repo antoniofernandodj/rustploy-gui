@@ -126,9 +126,9 @@ end
 local Environments = require("../../scripts/handlers/projects/environments")
 local ProjectDatabases = require("../../scripts/handlers/projects/project_databases")
 
--- Abas (TabButton dispara `project_tab:services`, `runtime_tab:images`, …).
+-- Abas (TabButton dispara `project_tab("services")`).
 function H.project_tab(tab_name: string): ()
-    ctx.project_tab = tab_name
+    Screens.project_services.project_tab = tab_name
     if tab_name == "environments" then
         Environments.load()
     elseif tab_name == "databases" then

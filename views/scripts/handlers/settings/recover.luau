@@ -75,7 +75,7 @@ function M.apply(info: any): ()
         message = info.message or "",
         services = rows,
     }
-    ctx.recover_rev = (tonumber(ctx.recover_rev) or 0) + 1
+    Screens.settings.recover_rev += 1
 end
 
 --- Lê em que ponto a recuperação está e, enquanto roda, repolla.

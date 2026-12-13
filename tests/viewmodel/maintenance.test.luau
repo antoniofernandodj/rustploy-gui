@@ -128,3 +128,54 @@ function test_marcar_pelos_widgets()
     tela:input(campo(tela, "checkbox", "images"), "true", "bool")
     assert_eq(aba(tela):get("images"), true)
 end
+
+-- Publica a lista "aquecer depois da limpeza" (o que warm_targets_load faz) e
+-- devolve os checkboxes dela, na ordem.
+local function lista_de_aquecer(tela)
+    tela:eval([[
+        local State = require("infra/state")
+        State.warm_targets_pending = {}
+        State.warm_targets = { targets = {
+            { id = "svc_a", kind = "Service", project_id = "p1", project_name = "Loja",
+              name = "a", warm = false, default_warm = false, pre_deploy = false },
+            { id = "svc_b", kind = "Service", project_id = "p1", project_name = "Loja",
+              name = "b", warm = true, default_warm = true, pre_deploy = false },
+        } }
+        require("handlers/settings/settings").warm_targets_publish()
+    ]])
+    tela:render()
+    local caixas = {}
+    for _, node in tela:find_all({ kind = "checkbox" }) do
+        if string.find(node.attrs.checked_var or "", "^store%.maintenance%.warm_targets%.") then
+            table.insert(caixas, node)
+        end
+    end
+    return caixas
+end
+
+--- cada checkbox lê o `checked` da própria linha na lista do store, sem chave
+--- solta no contexto (linha 1 é o cabeçalho do projeto; o índice começa em 0)
+function test_aquecer_cada_caixa_le_a_propria_linha()
+    local tela = tela_manutencao()
+    local caixas = lista_de_aquecer(tela)
+    assert_eq(#caixas, 2)
+    assert_eq(caixas[1].attrs.checked_var, "store.maintenance.warm_targets.1.checked")
+    assert_eq(caixas[2].attrs.checked_var, "store.maintenance.warm_targets.2.checked")
+    assert_nil(tela:get("warm_target_2_checked"))
+end
+
+--- marcar um item guarda a escolha pendente como verdadeira (o motor chama o
+--- comando com o id do `.gv` e, depois, o valor do clique)
+function test_aquecer_marcar_guarda_a_escolha()
+    local tela = tela_manutencao()
+    lista_de_aquecer(tela)
+    aba(tela):call("warm_target_toggle", "svc_a", true)
+    tela:eval([[
+        local State = require("infra/state")
+        local linhas = json.decode(require("infra/screen_stores").maintenance.warm_targets)
+        ctx.pendente = tostring(State.warm_targets_pending.svc_a)
+        ctx.marcada = tostring(linhas[2].checked)
+    ]])
+    assert_eq(tela:get("pendente"), "true")
+    assert_eq(tela:get("marcada"), "true")
+end

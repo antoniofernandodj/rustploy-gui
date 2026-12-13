@@ -18,7 +18,7 @@ end
 local function load_routes()
     local api = state().api
     if api then
-        store().publish_list(ctx, api, state().snap)
+        store().publish_list(Screens.ingress, api, state().snap)
     end
 end
 
@@ -29,7 +29,7 @@ local function open_editor(vm: any, route: any?)
     local form = store().open_form(snap, route)
     Screens.route_editor.route_editor_title = if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
     Screens.route_rule.route_service_options = json.array(store().service_options(snap, form.owner_project or ""))
-    store().publish_rules(ctx)
+    store().publish_rules(Screens.route_editor)
     State.session.route_editor_seed = json.encode(form)
     vm.editor_session += 1
     Screens.ingress.route_editor_open = true
@@ -38,7 +38,7 @@ end
 
 -- Abas da tela Ingress: domains, ports, custom.
 function H.ingress_tab(tab_name: string): ()
-    ctx.ingress_tab = tab_name
+    Screens.ingress.ingress_tab = tab_name
 end
 
 return {

@@ -50,7 +50,7 @@ return {
         end,
         remove = function(vm)
             if store().rule_remove(vm.row_number) then
-                store().publish_rules(ctx)
+                store().publish_rules(Screens.route_editor)
             end
         end,
     },

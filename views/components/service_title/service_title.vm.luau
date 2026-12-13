@@ -36,7 +36,7 @@ function H.service_title_change(value: string): ()
         if
             Screens.selection_service.selected_service ~= service_id
             or name == ""
-            or name == ctx.service_name
+            or name == Screens.service.service_name
         then
             if name == "" then
                 Revision.bump()

@@ -155,9 +155,7 @@ function H.new_service_pick_template(template_id: string): ()
             State.session.new_service_name = template.slug or ""
             Screens.template_form.new_service_template_vars = template.vars or json.array({})
 
-            for _, variable in ipairs(template.vars or {}) do
-                ctx["new_service_template_value_" .. variable.idx] = ""
-            end
+            Screens.template_form.new_service_template_values = "{}"
             template_session += 1
             Screens.new_service.new_service_template_session = template_session
             Screens.new_service.new_service_step = "template_form"

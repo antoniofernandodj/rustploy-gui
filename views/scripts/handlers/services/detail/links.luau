@@ -22,7 +22,7 @@ function M.refresh_links(spec: any, _service_id: string): ()
         end
     end
     LinkForm.remember(spec, format.typed_env_origins(spec, project_env))
-    ctx.service_spec = spec
+    Screens.shell.service_spec = spec
 end
 
 -- Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o

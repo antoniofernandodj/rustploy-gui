@@ -54,9 +54,6 @@ end
 
 function H.nav_deploy_engine(): ()
     Mod.goto_view("deploy_engine")
-    if (ctx.deploy_engine_tab or "") == "" then
-        ctx.deploy_engine_tab = "fila"
-    end
 end
 
 function H.nav_running(): ()
@@ -73,9 +70,6 @@ end
 
 function H.nav_ingress(): ()
     Mod.goto_view("ingress")
-    if (ctx.ingress_tab or "") == "" then
-        ctx.ingress_tab = "domains"
-    end
 end
 
 function H.nav_volumes(): ()
@@ -132,7 +126,7 @@ return {
             -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
             local state = require("../scripts/infra/state")
             if state.api then
-                require("../scripts/domain/routes_store").publish_list(ctx, state.api, state.snap)
+                require("../scripts/domain/routes_store").publish_list(Screens.ingress, state.api, state.snap)
             end
         end,
         nav_volumes = function(_vm)

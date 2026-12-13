@@ -15,21 +15,23 @@
 
 local History = {}
 
+-- O retrato usa o nome curto (`snap.selected_service`), que é o que os
+-- restauradores leem; cada nome aponta para a chave do contexto onde mora.
 type Snapshot = { [string]: string }
 
-local KEYS = {
-    "view",
-    "store.selection_service.selected_service",
-    "store.selection_project.selected_project_id",
-    "tab",
-    "project_tab",
-    "runtime_tab",
-    "deploy_engine_tab",
-    "ingress_tab",
-    "store.selection_job.selected_job",
-    "store.job.job_tab",
-    "store.shell.job_section",
-    "store.settings.settings_tab",
+local KEYS: { { string } } = {
+    { "view", "view" },
+    { "selected_service", "store.selection_service.selected_service" },
+    { "selected_project_id", "store.selection_project.selected_project_id" },
+    { "tab", "tab" },
+    { "project_tab", "store.project_services.project_tab" },
+    { "runtime_tab", "store.runtime_shared.runtime_tab" },
+    { "deploy_engine_tab", "store.deploy_engine.deploy_engine_tab" },
+    { "ingress_tab", "store.ingress.ingress_tab" },
+    { "selected_job", "store.selection_job.selected_job" },
+    { "job_tab", "store.job.job_tab" },
+    { "job_section", "store.shell.job_section" },
+    { "settings_tab", "store.settings.settings_tab" },
 }
 local MAX_DEPTH = 50
 
@@ -40,15 +42,15 @@ local replaying = false
 local function snapshot(): Snapshot
     local snap: Snapshot = {}
     local data = ctx :: { [string]: any }
-    for _, key in ipairs(KEYS) do
-        snap[key] = tostring(data[key] or "")
+    for _, entry in ipairs(KEYS) do
+        snap[entry[1]] = tostring(data[entry[2]] or "")
     end
     return snap
 end
 
 local function same(a: Snapshot, b: Snapshot): boolean
-    for _, key in ipairs(KEYS) do
-        if a[key] ~= b[key] then
+    for _, entry in ipairs(KEYS) do
+        if a[entry[1]] ~= b[entry[1]] then
             return false
         end
     end
@@ -92,8 +94,8 @@ function History.back(): boolean
             restore(snap)
         else
             local data = ctx :: { [string]: any }
-            for _, key in ipairs(KEYS) do
-                data[key] = snap[key]
+            for _, entry in ipairs(KEYS) do
+                data[entry[2]] = snap[entry[1]]
             end
         end
     end)
@@ -104,10 +106,11 @@ function History.back(): boolean
     return true
 end
 
---- Esquece os retratos que apontam para `id` em `key` (o item foi removido).
-function History.drop(key: string, id: string): ()
+--- Esquece os retratos que apontam para `id` em `name` (o item foi removido;
+--- `name` é o nome curto do retrato, como `selected_service`).
+function History.drop(name: string, id: string): ()
     for i = #stack, 1, -1 do
-        if stack[i][key] == id then
+        if stack[i][name] == id then
             table.remove(stack, i)
         end
     end

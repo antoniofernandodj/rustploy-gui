@@ -15,11 +15,6 @@ local M = require("hub")
 -- usa fica na tela do projeto (docs/plano-banco-compartilhado-na-tela-do-projeto.md).
 function M.load_shared_state(spec: any, service_id: string): ()
     local api = State.api
-    for _, key in ipairs({ "store.databases.shared_database_url", "store.databases.shared_database_url_short" }) do
-        if ctx[key] == nil then
-            ctx[key] = ""
-        end
-    end
     M.shared_database_edit_reset()
     local kind = spec.product and string.lower(spec.product) or ""
     local can_share = SHAREABLE[kind] == true and spec.source.Compose ~= nil

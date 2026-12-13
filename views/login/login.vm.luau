@@ -28,7 +28,7 @@ local function refresh(vm: any): ()
 end
 
 return {
-    store = { Screens.login, Screens.updates_shared },
+    store = { Screens.login, Screens.updates_shared, Screens.language },
     state = {
         token = "",
         server_choice = "",

@@ -1,5 +1,5 @@
-// Uma variável de template. O valor vai para o ctx, de onde o `create` do
-// assistente o lê na ordem declarada.
+// Uma variável de template. O valor vai para o store do formulário, de onde o
+// `create` do assistente o lê na ordem declarada.
 component {
   viewmodel(src = "template_var.vm.luau")
 

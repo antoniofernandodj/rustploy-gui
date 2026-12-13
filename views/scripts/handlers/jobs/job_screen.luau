@@ -102,7 +102,7 @@ function M.back(): ()
 end
 
 History.register("job", function(snapshot: any): ()
-    local job_id = Screens.selection_job.selected_job or ""
+    local job_id = tostring(snapshot.selected_job or "")
     if job_id ~= "" and State.jobs_by_id[job_id] then
         show(job_id, tostring(snapshot.job_tab or "general"))
         Screens.shell.job_section = snapshot.job_section

@@ -228,6 +228,28 @@ function test_janela_novo_servico_passos()
     end
 end
 
+--- o que se digita numa variável do template chega ao WizardCreate, na ordem
+--- declarada (o valor mora no store do formulário, não numa chave por variável)
+function test_janela_novo_servico_valor_da_variavel_chega_ao_create()
+    local tela = wizard({ new_service_step = "template_form" })
+    rende(tela)
+    tela:vm("TemplateVar"):call("type_value", "loja.com")
+    tela:eval([[
+        local State = require("infra/state")
+        local Screens = require("infra/screen_stores")
+        Screens.selection_project.selected_project_id = "p1"
+        State.session.new_service_template_id = "forgejo"
+        State.api = {
+            rpc_checked = function(_, command)
+                ctx.valores = json.encode(command.WizardCreate.template_values)
+                return false, "fora do teste"
+            end,
+        }
+        require("handlers/services/wizard").create({ name = "git" })
+    ]])
+    assert_eq(tela:get("valores"), '["loja.com"]')
+end
+
 --- passo Importar, na tela do relatório (todas as listas e ramos preenchidos)
 function test_janela_novo_servico_relatorio_de_importacao()
     local tela = wizard({

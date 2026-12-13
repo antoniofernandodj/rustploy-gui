@@ -180,7 +180,7 @@ function H.save_general(form: any): ()
         }
         if spec.source.Compose then
             -- inalterado
-        elseif ctx.provider_tab == "registry" then
+        elseif Screens.general.provider_tab == "registry" then
             local image = Mod.registry_image(form.image_repo, form.image_tag)
             if image ~= "" then
                 spec.source = { Registry = { image = image } }
@@ -305,7 +305,7 @@ end
 
 
 function H.select_provider_tab(tab_name: string): ()
-    ctx.provider_tab = tab_name
+    Screens.general.provider_tab = tab_name
 end
 
 return {

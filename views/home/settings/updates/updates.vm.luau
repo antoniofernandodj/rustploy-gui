@@ -128,8 +128,8 @@ return {
     store = { Screens.updates, Screens.updates_shared, Screens.updates_shared_2 },
     state = {},
     commands = {
-        copy_ctx = function(_vm, arg: any)
-            copy().copy_ctx(arg)
+        copy_value = function(_vm, value: any)
+            copy().copy_value(value)
         end,
         update_check_now = function(_vm)
             H.update_check_now()

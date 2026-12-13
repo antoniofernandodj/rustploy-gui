@@ -146,9 +146,10 @@ function test_shell_cada_visao__ingress()
         app("ingress"),
         MOTOR,
         SESSAO,
-        -- abre na aba Domínios; a tabela de portas (host_ports_sort) só é
-        -- lida na aba Portas TCP
-        { "ingress_sort" }
+        -- a aba vem do store (`ingress_tab`), que é computed: `missing()` não
+        -- roda computed, então não entra em aba nenhuma e não chega às
+        -- tabelas (ingress_sort, host_ports_sort)
+        {}
     )
 end
 

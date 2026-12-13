@@ -23,7 +23,7 @@ component {
               button(
                 t("common.copy"),
                 class = [btn, btn--ghost, btn--sm],
-                on_click = copy_ctx("store.settings_shared.server_settings_public_base")
+                on_click = copy_value(@server_settings_public_base)
               )
             }
           }
@@ -41,7 +41,7 @@ component {
               button(
                 t("common.copy"),
                 class = [btn, btn--ghost, btn--sm],
-                on_click = copy_ctx("server_access_key")
+                on_click = copy_access_key()
               )
             }
           }
@@ -79,7 +79,7 @@ component {
               button(
                 t("common.copy"),
                 class = [btn, btn--ghost, btn--sm],
-                on_click = copy_ctx("server_mcp_command")
+                on_click = copy_value(@server_mcp_command)
               )
             }
           }
@@ -99,7 +99,7 @@ component {
               button(
                 t("common.copy"),
                 class = [btn, btn--ghost, btn--sm],
-                on_click = copy_ctx("server_mcp_command_codex")
+                on_click = copy_value(@server_mcp_command_codex)
               )
             }
           }
@@ -119,7 +119,7 @@ component {
               button(
                 t("common.copy"),
                 class = [btn, btn--ghost, btn--sm],
-                on_click = copy_ctx("server_mcp_command_gemini")
+                on_click = copy_value(@server_mcp_command_gemini)
               )
             }
           }

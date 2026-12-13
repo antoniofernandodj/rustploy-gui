@@ -7,7 +7,7 @@ return {
     state = {},
     commands = {
         runtime_tab = function(_vm, tab_name: string)
-            ctx.runtime_tab = tab_name
+            Screens.runtime_shared.runtime_tab = tab_name
             if tab_name == "registry" then
                 require("../../scripts/presentation/registry_view").refresh_tokens()
             end

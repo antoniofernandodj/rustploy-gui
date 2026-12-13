@@ -45,18 +45,18 @@ return {
             local snap = require("../../scripts/infra/state").snap
             Screens.route_rule.route_service_options = json.array(store().service_options(snap, project_id or ""))
             store().reset_rule_services()
-            store().publish_rules(ctx)
+            store().publish_rules(Screens.route_editor)
         end,
         forward = function(vm)
             vm.editor_mode = "forward"
-            store().publish_rules(ctx)
+            store().publish_rules(Screens.route_editor)
         end,
         redirect = function(vm)
             vm.editor_mode = "redirect"
         end,
         add_rule = function(_vm)
             store().rule_add()
-            store().publish_rules(ctx)
+            store().publish_rules(Screens.route_editor)
         end,
         close = function(_vm)
             Screens.ingress.route_editor_open = false
@@ -72,7 +72,7 @@ return {
             if ok then
                 toast { message = string.format(i18n.tr("rota %s salva"), route.domain), kind = "success" }
                 Screens.ingress.route_editor_open = false
-                store().publish_list(ctx, api, state.snap)
+                store().publish_list(Screens.ingress, api, state.snap)
             else
                 Screens.route_editor.route_editor_error = tostring(response)
             end

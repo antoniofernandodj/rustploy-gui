@@ -7,7 +7,7 @@ local ENV_MODULES: { [string]: string } = {
 }
 
 return {
-    store = Screens.add_env_form_shared,
+    store = { Screens.add_env_form_shared, Screens.env_secret_options },
     state = {
         env_key = "",
         env_value = "",
