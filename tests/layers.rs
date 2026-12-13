@@ -55,7 +55,9 @@ fn module_file(base: &Path, request: &str) -> Option<PathBuf> {
     let target = normalize(&base.join(request));
     let plain = target.with_extension("luau");
     let init = target.join("init.luau");
-    [plain, init].into_iter().find(|candidate| candidate.is_file())
+    [plain, init]
+        .into_iter()
+        .find(|candidate| candidate.is_file())
 }
 
 /// Como o motor acha o arquivo de um `require`.
@@ -104,7 +106,11 @@ fn layers_only_depend_downwards() {
     cd_gui_root();
     let mut files = Vec::new();
     luau_files(Path::new(SCRIPTS), &mut files);
-    assert!(files.len() > 60, "o teste não achou os scripts: {}", files.len());
+    assert!(
+        files.len() > 60,
+        "o teste não achou os scripts: {}",
+        files.len()
+    );
 
     let mut wrong = Vec::new();
     for file in &files {
@@ -140,7 +146,10 @@ fn module_paths_kept_as_text_resolve() {
     let mut files = Vec::new();
     luau_files(Path::new("views"), &mut files);
     let mut wrong = Vec::new();
-    for file in files.iter().filter(|f| f.to_string_lossy().ends_with(".vm.luau")) {
+    for file in files
+        .iter()
+        .filter(|f| f.to_string_lossy().ends_with(".vm.luau"))
+    {
         let source = fs::read_to_string(file).expect("ler");
         for (index, line) in source.lines().enumerate() {
             if line.trim_start().starts_with("--") || line.contains("require(\"") {
@@ -165,5 +174,9 @@ fn module_paths_kept_as_text_resolve() {
             }
         }
     }
-    assert!(wrong.is_empty(), "caminhos de módulo quebrados:\n{}", wrong.join("\n"));
+    assert!(
+        wrong.is_empty(),
+        "caminhos de módulo quebrados:\n{}",
+        wrong.join("\n")
+    );
 }
