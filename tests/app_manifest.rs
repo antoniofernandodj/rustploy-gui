@@ -99,7 +99,7 @@ fn explorer_list_with_every_menu_builds_iced_elements() {
         .iter()
         .map(|kind| {
             format!(
-                r#"{{"id":"x/{kind}","kind":"{kind}","name":"{kind}","icon":"📄","type":"t","status":"s","tone":"ok","detail":"d","caption":"c"}}"#
+                r#"{{"id":"x/{kind}","kind":"{kind}","name":"{kind}","icon":"assets/icons/ex-file.svg","hue":"muted","type":"t","status":"s","tone":"ok","detail":"d","caption":"c"}}"#
             )
         })
         .collect::<Vec<_>>()

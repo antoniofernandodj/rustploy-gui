@@ -24,11 +24,11 @@ return {
         menu = function(_vm: ShellExplorerVm, action: string, path: string)
             explorer().menu(action, path)
         end,
-        open_selected = function(_vm: ShellExplorerVm)
-            explorer().open_selected()
-        end,
         tile = function(_vm: ShellExplorerVm, path: string)
             explorer().tile(path)
+        end,
+        toggle = function(_vm: ShellExplorerVm, path: string)
+            explorer().toggle(path)
         end,
         up = function(_vm: ShellExplorerVm)
             explorer().up()

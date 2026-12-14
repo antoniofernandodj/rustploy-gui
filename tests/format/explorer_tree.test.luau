@@ -151,11 +151,25 @@ function test_explorador__ambiente_sem_origem()
     assert_true(achou)
 end
 
---- o formato do treeview: {id, label, items}, e ids sem separadores
-function test_explorador__itens_do_treeview()
-    local raizes = Tree.build(entrada())
-    local itens = Tree.tree_items(raizes)
-    assert_eq(itens[2].id, "p:p_loja")
-    assert_not_nil(itens[2].items)
+--- a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a
+--- linha divisória antes da Infra e das pastas do sistema
+function test_explorador__arvore_achatada()
+    local raizes, indice = Tree.build(entrada())
+    local fechada = Tree.flat(raizes, {}, "")
+    assert_eq(fechada[1].name, "blog")
+    assert_eq(fechada[2].id, "p:p_loja")
+    assert_eq(fechada[2].chevron, "assets/icons/ex-chevron-right.svg")
+    assert_eq(fechada[3].id, "infra")
+    assert_true(fechada[3].sep)
+    assert_true(fechada[4].sep)
+    assert_false(fechada[5].sep)
+    local aberta =
+        Tree.flat(raizes, { ["p:p_loja"] = true }, "p:p_loja/s:s_api")
+    assert_eq(aberta[2].svg, "assets/icons/ex-folder-open.svg")
+    assert_eq(aberta[3].id, "p:p_loja/s:s_api")
+    assert_eq(aberta[3].depth, 1)
+    assert_true(aberta[3].selected)
+    assert_eq(aberta[3].tone, "ok")
+    assert_not_nil(indice["p:p_loja/s:s_api"])
     assert_eq(Tree.ancestors("a/b/c")[2], "a/b")
 end

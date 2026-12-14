@@ -2122,7 +2122,6 @@ export type ShellDestroyEnvironmentVm = {
 -- shell/explorer/explorer.vm.luau
 export type ShellExplorerVm = {
     explorer_can_logs: boolean,
-    explorer_can_open: boolean,
     explorer_can_up: boolean,
     explorer_crumb: string,
     explorer_crumb_item: string,
@@ -2130,8 +2129,8 @@ export type ShellExplorerVm = {
     explorer_deploy_label: string,
     explorer_hint: string,
     explorer_mode: string,
+    explorer_nodes: string,
     explorer_open: string,
-    explorer_open_label: string,
     explorer_row: string,
     explorer_rows: string,
     explorer_selected: string,
@@ -2140,11 +2139,14 @@ export type ShellExplorerVm = {
     explorer_status_tone: string,
     explorer_summary: string,
     explorer_title: string,
-    explorer_tree: string,
     props: {
         kind: string,
         id: string,
         fill: boolean,
+        mode: string,
+        current: string,
+        icon: string,
+        label: string,
     },
     reset: (self: ShellExplorerVm, ...string) -> (),
     valid: (self: ShellExplorerVm, ...string) -> boolean,

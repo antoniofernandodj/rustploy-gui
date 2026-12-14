@@ -122,13 +122,32 @@ end
 function test_explorador_renderiza()
     local tela = app("explorer")
     seta(tela, {
-        ["store.explorer.explorer_tree"] = {
+        ["store.explorer.explorer_nodes"] = {
             {
                 id = "p:loja",
-                label = "📁 loja",
-                items = {
-                    { id = "s:api", label = "📄 api  🟢" },
-                },
+                kind = "project",
+                name = "loja",
+                svg = "assets/icons/ex-folder-open.svg",
+                hue = "accent",
+                tone = "none",
+                depth = 0,
+                chevron = "assets/icons/ex-chevron-down.svg",
+                selected = true,
+                strong = true,
+                sep = false,
+            },
+            {
+                id = "p:loja/s:api",
+                kind = "service",
+                name = "api",
+                svg = "assets/icons/ex-file.svg",
+                hue = "muted",
+                tone = "ok",
+                depth = 1,
+                chevron = "",
+                selected = false,
+                strong = false,
+                sep = false,
             },
         },
         ["store.explorer.explorer_open"] = "p:loja",
@@ -140,7 +159,8 @@ function test_explorador_renderiza()
                 id = "p:loja/s:api",
                 kind = "service",
                 name = "api",
-                icon = "📄",
+                icon = "assets/icons/ex-file.svg",
+                hue = "muted",
                 type = "serviço",
                 status = "Running",
                 tone = "ok",
@@ -155,13 +175,11 @@ function test_explorador_renderiza()
         ["store.explorer.explorer_can_logs"] = true,
         ["store.explorer.explorer_deploy_action"] = "deploy",
         ["store.explorer.explorer_deploy_label"] = "Fazer deploy",
-        ["store.explorer.explorer_can_open"] = true,
-        ["store.explorer.explorer_open_label"] = "Abrir projeto",
     })
     rende(tela)
     assert_has_text(tela, "loja")
     assert_has_text(tela, "api · serviço · Running")
-    assert_has_button(tela, "Abrir projeto")
+    assert_has_text(tela, "Fazer deploy")
     -- e a mesma pasta em detalhes
     seta(tela, { ["store.explorer.explorer_mode"] = "details" })
     rende(tela)
@@ -182,7 +200,8 @@ function test_explorador_menu_de_botao_direito()
                     id = "p:loja/x",
                     kind = tipo,
                     name = "x",
-                    icon = "📄",
+                    icon = "assets/icons/ex-file.svg",
+                    hue = "muted",
                     type = "",
                     status = "",
                     tone = "none",

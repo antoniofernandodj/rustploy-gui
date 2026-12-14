@@ -192,7 +192,8 @@ M.fila = app_store("fila", {
 -- formato do `treeview`, o caminho escolhido, os caminhos abertos e a lista da
 -- pasta mostrada à direita.
 M.explorer = app_store("explorer", {
-    explorer_tree = json.array({}),
+    -- A árvore desenhada: os nós visíveis, achatados (Tree.flat).
+    explorer_nodes = json.array({}),
     explorer_selected = "",
     explorer_open = "",
     explorer_sizes = "300 fill",
@@ -201,8 +202,6 @@ M.explorer = app_store("explorer", {
     explorer_crumb = "",
     explorer_title = "",
     explorer_hint = "",
-    explorer_can_open = false,
-    explorer_open_label = "",
     -- A vista da lista: icons | large | details.
     explorer_mode = "icons",
     explorer_summary = "",

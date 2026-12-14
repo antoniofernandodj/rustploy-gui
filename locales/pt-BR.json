@@ -1659,9 +1659,6 @@
   "service_jobs.empty_queue": "Nenhum job roda antes do deploy.",
   "shell.explorer": "Explorador",
   "explorer.title": "Explorador",
-  "explorer.type": "TIPO",
-  "explorer.detail": "DETALHE",
-  "explorer.open_row": "Abrir",
   "pausado": "pausado",
   "ambiente": "ambiente",
   "%d serviço(s)": "%d serviço(s)",
@@ -1698,5 +1695,9 @@
   "explorer.view_large": "Grandes",
   "explorer.view_details": "Detalhes",
   "explorer.shortcuts": "Clique de novo: abrir · Botão direito: ações",
-  "Projeto de origem": "Projeto de origem"
+  "Projeto de origem": "Projeto de origem",
+  "explorer.col_name": "Nome",
+  "explorer.col_type": "Tipo",
+  "explorer.col_state": "Estado",
+  "explorer.col_detail": "Detalhe"
 }

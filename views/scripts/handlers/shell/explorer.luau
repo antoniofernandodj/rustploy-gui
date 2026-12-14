@@ -41,27 +41,7 @@ local function save_open(paths: { [string]: boolean }): ()
     Stores.explorer.set { explorer_open = table.concat(list, ",") }
 end
 
--- O que o botão "Abrir" diz para cada tipo de nó.
-local function open_label(node: Tree.Node?): string
-    if not node then
-        return ""
-    end
-    local kind = node.kind
-    if kind == "project" or kind == "environment" then
-        return i18n.tr("Abrir projeto")
-    elseif
-        kind == "service"
-        or kind == "infra_item"
-        or kind == "infra_link"
-    then
-        return i18n.tr("Abrir serviço")
-    elseif kind == "job" then
-        return i18n.tr("Abrir job")
-    end
-    return i18n.tr("Abrir tela")
-end
-
--- O alvo do "Abrir": a linha escolhida na lista, senão a própria pasta.
+-- O item escolhido: a linha escolhida na lista, senão a própria pasta.
 local function target(): Tree.Node?
     local row = Stores.explorer.explorer_row or ""
     if row ~= "" and index[row] then
@@ -161,14 +141,17 @@ local function publish_panel(): ()
     }
     local chosen = target()
     Stores.explorer.set {
-        explorer_can_open = chosen ~= nil,
-        explorer_open_label = open_label(chosen),
         explorer_status = status_line(chosen),
         -- O item escolhido dentro da pasta, depois do caminho: `loja › worker`.
         explorer_crumb_item = if chosen and row ~= "" then chosen.name else "",
         explorer_status_tone = if chosen then Tree.tone(chosen) else "none",
     }
     Stores.explorer.set(bar_actions(chosen))
+    -- A árvore da esquerda: acende o item escolhido na lista, senão a pasta.
+    local lit = if row ~= "" then row else selected
+    Stores.explorer.set {
+        explorer_nodes = json.array(Tree.flat(roots, open_set(), lit)),
+    }
 end
 
 --- Refaz a árvore a partir do último snapshot e do último InfraList.
@@ -181,7 +164,6 @@ function M.publish(): ()
         infra = InfraStore.items(),
     }
     Stores.explorer.set {
-        explorer_tree = json.array(Tree.tree_items(roots)),
         -- O default do store não chega ao `splitter` sem um `set`: sem a
         -- chave, os dois painéis repartem a largura ao meio. Regravar o valor
         -- atual mantém a largura que a pessoa arrastou.
@@ -222,6 +204,17 @@ function M.select(path: string): ()
     save_open(opened)
     local row = if node.is_folder or node.kind == "system" then "" else path
     Stores.explorer.set { explorer_selected = path, explorer_row = row }
+    publish_panel()
+end
+
+--- A seta de um nó da árvore: abre ou fecha a pasta, sem escolhê-la.
+function M.toggle(path: string): ()
+    if not index[path] then
+        return
+    end
+    local opened = open_set()
+    opened[path] = if opened[path] then nil else true
+    save_open(opened)
     publish_panel()
 end
 
@@ -375,14 +368,6 @@ function M.bar(action: string): ()
     local chosen = target()
     if chosen then
         M.menu(action, chosen.path)
-    end
-end
-
---- O botão "Abrir" do topo da lista.
-function M.open_selected(): ()
-    local chosen = target()
-    if chosen then
-        M.open(chosen.path)
     end
 end
 

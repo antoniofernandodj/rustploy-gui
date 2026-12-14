@@ -152,219 +152,222 @@ component {
   }
 
   row(class = screen) {
-    // ── Sidebar (gaveta) ─────────────────────────────────────────────────
-    drawer(
-      ::value = @menu,
-      open = @menu,
-      size = 264,
-      padding = "28 20",
-      spacing = 6,
-      panel_class = sidebar,
-    ) {
-      column(class = brand) {
-        text(t("common.rustploy"), class = brand__name)
-        text(t("shell.production_cluster"), class = brand__sub)
-      }
+    // O Explorador ocupa a janela inteira: a árvore dele já é a navegação, e
+    // as pastas do sistema levam às outras telas (que voltam a ter a sidebar).
+    if @view == "explorer" {
+      ExplorerView
+    } else {
+      // ── Sidebar (gaveta) ─────────────────────────────────────────────────
+      drawer(
+        ::value = @menu,
+        open = @menu,
+        size = 264,
+        padding = "28 20",
+        spacing = 6,
+        panel_class = sidebar,
+      ) {
+        column(class = brand) {
+          text(t("common.rustploy"), class = brand__name)
+          text(t("shell.production_cluster"), class = brand__sub)
+        }
 
-      NavItem(
-        :label = t("shell.explorer"),
-        icon = "▦",
-        target = explorer,
-        action = nav_explorer(),
-      )
-
-      text(t("shell.deployment_ops"), class = sidebar__section)
-
-      NavItem(
-        :label = t("common.running"),
-        icon = "●",
-        target = running,
-        action = nav_running(),
-      )
-
-      NavItem(
-        :label = t("common.deployments"),
-        icon = "▶",
-        target = deployments,
-        action = nav_deployments(),
-      )
-
-      NavItem(
-        :label = t("common.deploy_engine"),
-        icon = "⚡",
-        target = deploy_engine,
-        action = nav_deploy_engine(),
-      )
-
-      NavItem(
-        :label = t("common.monitoring"),
-        icon = "◔",
-        target = monitoring,
-        action = nav_monitoring(),
-      )
-
-      NavItem(
-        :label = t("common.jobs"),
-        icon = "◫",
-        target = schedules,
-        action = nav_schedules(),
-        :extra = @view == "job" && @job_section == "schedules",
-      )
-
-      NavItem(
-        :label = t("common.ingress"),
-        icon = "↦",
-        target = ingress,
-        action = nav_ingress(),
-      )
-
-      NavItem(
-        :label = t("common.runtime"),
-        icon = "◉",
-        target = runtime,
-        action = nav_runtime()
-      )
-
-      NavItem(
-        :label = t("shell.volumes"),
-        icon = "▤",
-        target = volumes,
-        action = nav_volumes(),
-      )
-      text(t("shell.management"), class = sidebar__section)
-
-      // Um item de infra usa a tela de serviço: aí quem fica destacado é
-      // "Infra".
-      if @service_is_infra {
         NavItem(
-          :label = t("shell.projects", projects_count = @projects_count),
-          icon = "◧",
-          target = "projects project_services",
-          action = nav_projects(),
-          :extra = @view == "job" && @job_section == "projects",
+          :label = t("shell.explorer"),
+          icon = "▦",
+          target = explorer,
+          action = nav_explorer(),
+        )
+
+        text(t("shell.deployment_ops"), class = sidebar__section)
+
+        NavItem(
+          :label = t("common.running"),
+          icon = "●",
+          target = running,
+          action = nav_running(),
         )
 
         NavItem(
-          label = "Infra",
-          icon = "◈",
-          target = "infra service",
-          action = nav_infra(),
-          :extra = @view == "job" && @job_section == "infra",
-        )
-      } else {
-        NavItem(
-          :label = t("shell.projects", projects_count = @projects_count),
-          icon = "◧",
-          target = "projects project_services service",
-          action = nav_projects(),
-          :extra = @view == "job" && @job_section == "projects",
+          :label = t("common.deployments"),
+          icon = "▶",
+          target = deployments,
+          action = nav_deployments(),
         )
 
         NavItem(
-          label = "Infra",
-          icon = "◈",
-          target = "infra",
-          action = nav_infra(),
-          :extra = @view == "job" && @job_section == "infra",
-        )
-      }
-
-      column(class = sidebar__spacer)
-      hr
-
-      NavItem(
-        :label = t("common.settings"),
-        icon = "⌥",
-        target = settings,
-        action = nav_settings(),
-        badge = @update_is_available,
-      )
-
-      NavItem(
-        :label = t("common.support"),
-        icon = "◊",
-        target = support,
-        action = nav_support(),
-      )
-    }
-
-    // ── Main column ────────────────────────────────────────────────────
-    column(class = shell__main) {
-      // Top bar
-      row(class = topbar) {
-        button(
-          "☰",
-          class = topbar__menu,
-          on_click = app:drawer::toggle:store.shell.menu,
-          :tooltip = t("shell.show_hide_the_menu")
+          :label = t("common.deploy_engine"),
+          icon = "⚡",
+          target = deploy_engine,
+          action = nav_deploy_engine(),
         )
 
-        TopSearch
-
-        text(
-          t(
-            "shell.daemon_v",
-            connected_server = @connected_server,
-            daemon_version = @daemon_version
-          ),
-          class = [u-muted, topbar__status],
+        NavItem(
+          :label = t("common.monitoring"),
+          icon = "◔",
+          target = monitoring,
+          action = nav_monitoring(),
         )
 
-        flow(class = topbar__actions) {
-          button(
-            t("shell.stop_all"),
-            class = [btn, btn--danger],
-            on_click = stop_all()
+        NavItem(
+          :label = t("common.jobs"),
+          icon = "◫",
+          target = schedules,
+          action = nav_schedules(),
+          :extra = @view == "job" && @job_section == "schedules",
+        )
+
+        NavItem(
+          :label = t("common.ingress"),
+          icon = "↦",
+          target = ingress,
+          action = nav_ingress(),
+        )
+
+        NavItem(
+          :label = t("common.runtime"),
+          icon = "◉",
+          target = runtime,
+          action = nav_runtime()
+        )
+
+        NavItem(
+          :label = t("shell.volumes"),
+          icon = "▤",
+          target = volumes,
+          action = nav_volumes(),
+        )
+        text(t("shell.management"), class = sidebar__section)
+
+        // Um item de infra usa a tela de serviço: aí quem fica destacado é
+        // "Infra".
+        if @service_is_infra {
+          NavItem(
+            :label = t("shell.projects", projects_count = @projects_count),
+            icon = "◧",
+            target = "projects project_services",
+            action = nav_projects(),
+            :extra = @view == "job" && @job_section == "projects",
           )
-          button(
-            t("shell.disconnect"),
-            class = [btn, btn--ghost],
-            on_click = disconnect()
+
+          NavItem(
+            label = "Infra",
+            icon = "◈",
+            target = "infra service",
+            action = nav_infra(),
+            :extra = @view == "job" && @job_section == "infra",
+          )
+        } else {
+          NavItem(
+            :label = t("shell.projects", projects_count = @projects_count),
+            icon = "◧",
+            target = "projects project_services service",
+            action = nav_projects(),
+            :extra = @view == "job" && @job_section == "projects",
+          )
+
+          NavItem(
+            label = "Infra",
+            icon = "◈",
+            target = "infra",
+            action = nav_infra(),
+            :extra = @view == "job" && @job_section == "infra",
           )
         }
+
+        column(class = sidebar__spacer)
+        hr
+
+        NavItem(
+          :label = t("common.settings"),
+          icon = "⌥",
+          target = settings,
+          action = nav_settings(),
+          badge = @update_is_available,
+        )
+
+        NavItem(
+          :label = t("common.support"),
+          icon = "◊",
+          target = support,
+          action = nav_support(),
+        )
       }
 
-      hr
-
-      // Aviso da sincronização do estado com o git: pausada (histórico
-      // divergiu), commit do repositório recusado ou commits suspensos por
-      // valor em claro (presentation/state_git.luau).
-      if @state_git_alert_message != "" {
-        alert(
-          description = @state_git_alert_message,
-          variant = warning
-        ) {
+      // ── Main column ────────────────────────────────────────────────────
+      column(class = shell__main) {
+        // Top bar
+        row(class = topbar) {
           button(
-            t("common.open"),
-            class = [btn, btn--ghost, btn--xs],
-            on_click = state_git_open()
+            "☰",
+            class = topbar__menu,
+            on_click = app:drawer::toggle:store.shell.menu,
+            :tooltip = t("shell.show_hide_the_menu")
           )
-        }
-      }
 
-      // Content
-      match @view {
-        "deployments" {
-          DeploymentsView
+          TopSearch
+
+          text(
+            t(
+              "shell.daemon_v",
+              connected_server = @connected_server,
+              daemon_version = @daemon_version
+            ),
+            class = [u-muted, topbar__status],
+          )
+
+          flow(class = topbar__actions) {
+            button(
+              t("shell.stop_all"),
+              class = [btn, btn--danger],
+              on_click = stop_all()
+            )
+            button(
+              t("shell.disconnect"),
+              class = [btn, btn--ghost],
+              on_click = disconnect()
+            )
+          }
         }
-        "projects" {
-          ProjectsView
+
+        hr
+
+        // Aviso da sincronização do estado com o git: pausada (histórico
+        // divergiu), commit do repositório recusado ou commits suspensos por
+        // valor em claro (presentation/state_git.luau).
+        if @state_git_alert_message != "" {
+          alert(
+            description = @state_git_alert_message,
+            variant = warning
+          ) {
+            button(
+              t("common.open"),
+              class = [btn, btn--ghost, btn--xs],
+              on_click = state_git_open()
+            )
+          }
         }
-        "project_services" {
-          ProjectServicesView
-        }
-        "job" {
-          JobView
-        }
-        "explorer" {
-          ExplorerView
-        }
-        "service" {
-          // ── Service detail / demais views ────────────────────────────
-          ServiceDetail(spec = @service_spec, api_url = @api_url)
-        }
-        else {
-          HomeViews
+
+        // Content
+        match @view {
+          "deployments" {
+            DeploymentsView
+          }
+          "projects" {
+            ProjectsView
+          }
+          "project_services" {
+            ProjectServicesView
+          }
+          "job" {
+            JobView
+          }
+          "service" {
+            // ── Service detail / demais views ────────────────────────────
+            ServiceDetail(spec = @service_spec, api_url = @api_url)
+          }
+          else {
+            HomeViews
+          }
         }
       }
     }

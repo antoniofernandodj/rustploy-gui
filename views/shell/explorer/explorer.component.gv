@@ -1,50 +1,101 @@
-// O Explorador (view = explorer; docs/plano-explorador.md): a árvore de
-// projetos, ambientes, serviços, jobs, Infra e telas do sistema à esquerda, e
-// a pasta escolhida à direita, em ícones ou em detalhes. O desenho segue o
-// design "Rustploy Explorer" (painéis em tons de ardósia, bordas de 1 px,
-// cantos de 4 px, azul na seleção). Um clique escolhe, o segundo clique no
-// mesmo ícone abre; o botão direito traz o menu do tipo do item (etapa 2).
-// Importado por shell.component.gv.
+// O Explorador (view = explorer; docs/plano-explorador.md): ocupa a janela
+// inteira, sem a sidebar e a barra do shell. À esquerda a árvore de projetos,
+// ambientes, serviços, jobs, Infra e telas do sistema; à direita a pasta
+// escolhida, em ícones ou em detalhes. O desenho segue o design "Rustploy
+// Explorer": painéis em tons de ardósia, bordas de 1 px, cantos de 4 px, azul
+// na seleção, ícones monocromáticos (assets/icons/ex-*.svg). Um clique
+// escolhe, o segundo clique no mesmo item abre; o botão direito traz o menu do
+// tipo do item, na árvore e na lista. Importado por shell.component.gv.
 component {
   viewmodel(src = "explorer.vm.luau")
 
   resources {
     style {
-      .explorer { width: fill; height: fill; }
+      .explorer        { width: fill; height: fill; background: #0D1117; }
       .explorer__split { width: fill; height: fill; }
       .explorer__line  { width: fill; height: 1; background: #30363D; }
 
-      /* ── painel da árvore (surface-container-low) ── */
-      .explorer__side {
-        height: fill;
-        background: var(--raised);
-      }
+      /* Ícones: o svg pinta na cor da classe. */
+      .explorer-icon          { width: 16; height: 16; color: #8B949E; }
+      .explorer-icon--accent  { color: #58A6FF; }
+      .explorer-icon--green   { color: #3FB950; }
+      .explorer-icon--muted   { color: #8B949E; }
+      .explorer-icon--on      { color: #58A6FF; }
+
+      /* Pontos de estado. */
+      .explorer-dot--ok    { color: #3FB950; }
+      .explorer-dot--bad   { color: #F85149; }
+      .explorer-dot--warn  { color: #D29922; }
+      .explorer-dot--info  { color: #58A6FF; }
+      .explorer-dot--muted { color: #6E7681; }
+
+      /* ── painel da árvore ───────────────────────────────────────────── */
+      .explorer__side  { height: fill; background: #161B22; }
       .explorer__brand {
         width: fill;
-        padding: 12 16;
+        height: 52;
+        padding: 0 16;
         spacing: 8;
         align_y: center;
       }
-      .explorer__brand-icon { size: 18; color: var(--accent); }
-      .explorer__brand-name { size: 15; bold: true; color: var(--text); }
+      .explorer__brand-icon { width: 20; height: 20; color: #58A6FF; }
+      .explorer__brand-name { size: 15; bold: true; color: #E6EDF3; }
       .explorer__chip {
         padding: 2 8;
         border_radius: 2;
-        background: var(--border);
-        size: 12;
-        color: var(--muted);
+        background: #21262D;
+        size: 11;
+        color: #8B949E;
         font: JetBrains Mono;
       }
-      .explorer__tree { width: fill; height: fill; padding: 8; }
-
-      /* ── painel da pasta (surface-container-lowest) ── */
-      .explorer__main {
-        height: fill;
-        background: var(--surface);
+      .explorer__nodes { width: fill; padding: 8 8; spacing: 2; }
+      .explorer__sep   {
+        width: fill;
+        height: 1;
+        background: #30363D;
       }
+      .explorer-node-wrap { width: fill; spacing: 6; }
+      .explorer-node { width: fill; height: 32; align_y: center; spacing: 0; }
+      .explorer-node--d1 { padding: 0 0 0 16; }
+      .explorer-node--d2 { padding: 0 0 0 32; }
+      .explorer-node--d3 { padding: 0 0 0 48; }
+      .explorer-node--d4 { padding: 0 0 0 64; }
+      .explorer-node--d5 { padding: 0 0 0 80; }
+      .explorer-node--d6 { padding: 0 0 0 96; }
+      .explorer-node__chev {
+        width: 20;
+        height: 32;
+        padding: 0;
+        align_x: center;
+        align_y: center;
+        background: #161B22;
+        border_radius: 4;
+      }
+      .explorer-node__chev:hover { background: #1C2128; }
+      .explorer-node__chev-icon  { width: 14; height: 14; color: #8B949E; }
+      .explorer-node__gap  { width: 20; height: 32; }
+      .explorer-node__label {
+        width: fill;
+        height: 32;
+        padding: 0 8;
+        border_radius: 4;
+        background: #161B22;
+        transition: all 100ms ease-out;
+      }
+      .explorer-node__label:hover  { background: #1C2128; }
+      .explorer-node__label--on    { background: #18283E; }
+      .explorer-node__label--on:hover { background: #18283E; }
+      .explorer-node__row  { width: fill; height: fill; spacing: 8; align_y: center; }
+      .explorer-node__name { size: 13; color: #E6EDF3; }
+      .explorer-node__name--strong { bold: true; }
+      .explorer-node__dot  { size: 9; }
+
+      /* ── painel da pasta ────────────────────────────────────────────── */
+      .explorer__main { height: fill; background: #0D1117; }
       .explorer__bar {
         width: fill;
-        padding: 12 20;
+        height: 56;
+        padding: 0 20;
         spacing: 8;
         align_y: center;
       }
@@ -52,103 +103,88 @@ component {
         width: 32;
         height: 32;
         padding: 0;
-        align_x: center;
-        align_y: center;
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--surface);
-        color: var(--muted);
-        size: 16;
+        background: #0D1117;
       }
-      .explorer__icon-btn:hover { background: #1C2128; color: var(--text); }
+      .explorer__icon-btn:hover { background: #1C2128; }
       .explorer__crumb {
-        padding: 4 12;
+        height: 32;
+        padding: 0 12;
         spacing: 6;
         align_y: center;
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--raised);
+        background: #161B22;
       }
-      .explorer__crumb-icon { size: 14; color: var(--accent); }
-      .explorer__crumb-text { size: 13; bold: true; color: var(--text); }
-      .explorer__crumb-sep  { size: 14; color: var(--muted); }
+      .explorer__crumb-text { size: 13; bold: true; color: #E6EDF3; }
+      .explorer__crumb-item { size: 12; color: #8B949E; font: JetBrains Mono; }
       .explorer__btn {
-        padding: 7 12;
+        height: 32;
+        padding: 0 12;
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--surface);
-        size: 13;
-        bold: true;
+        background: #0D1117;
+        transition: all 100ms ease-out;
       }
       .explorer__btn:hover { background: #1C2128; }
       .explorer__btn--primary {
-        border_width: 0;
-        background: var(--blue);
-        color: #FFFFFF;
+        border_color: #1F6FEB;
+        background: #1F6FEB;
       }
-      .explorer__btn--primary:hover { background: var(--accent); color: #0D1117; }
+      .explorer__btn--primary:hover { background: #388BFD; }
+      .explorer__btn-row  { height: fill; spacing: 8; align_y: center; }
+      .explorer__btn-text { size: 13; bold: true; color: #E6EDF3; }
+      .explorer__btn-text--on { color: #FFFFFF; }
+      .explorer__btn-icon--on { color: #FFFFFF; }
 
-      .explorer__body {
-        width: fill;
-        height: fill;
-        padding: 20;
-        spacing: 16;
-      }
-      .explorer__head  { width: fill; spacing: 12; align_y: center; }
-      .explorer__title { size: 22; bold: true; color: var(--text); }
-      .explorer__summary { size: 13; color: var(--muted); }
-      .explorer__mono {
-        size: 12;
-        color: var(--muted);
-        font: JetBrains Mono;
-      }
+      .explorer__body { width: fill; height: fill; padding: 20; spacing: 16; }
+      .explorer__head { width: fill; spacing: 12; align_y: center; }
+      .explorer__title   { size: 22; bold: true; color: #E6EDF3; }
+      .explorer__summary { size: 13; color: #8B949E; }
+      .explorer__mono    { size: 12; color: #8B949E; font: JetBrains Mono; }
+      .explorer__hint    { size: 13; color: #8B949E; }
       .explorer__modes {
         padding: 2;
         spacing: 2;
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--raised);
+        background: #161B22;
       }
       .explorer__mode {
-        padding: 4 8;
+        height: 26;
+        padding: 0 8;
         border_radius: 2;
         border_width: 1;
-        border_color: var(--raised);
-        background: var(--raised);
-        size: 12;
-        color: var(--muted);
+        border_color: #161B22;
+        background: #161B22;
       }
-      .explorer__mode:hover { color: var(--text); }
-      .explorer__mode--on {
-        background: var(--surface);
-        border_color: #30363D;
-        color: var(--accent);
-      }
+      .explorer__mode--on { background: #0D1117; border_color: #30363D; }
+      .explorer__mode-row  { height: fill; spacing: 6; align_y: center; }
+      .explorer__mode-text { size: 12; color: #8B949E; }
+      .explorer__mode-text--on { color: #58A6FF; }
 
-      /* ── vista de ícones ── */
+      /* ── vista de ícones ────────────────────────────────────────────── */
       .explorer__grid { width: fill; }
       .explorer-tile {
-        width: 168;
+        width: 156;
         padding: 12;
         border_radius: 4;
         border_width: 1;
-        border_color: var(--surface);
-        background: var(--surface);
-        cursor: pointer;
+        border_color: #0D1117;
+        background: #0D1117;
+        transition: all 100ms ease-out;
       }
-      .explorer-tile:hover { background: #1C2128; }
-      .explorer-tile--large { width: 220; padding: 16; }
-      .explorer-tile--on {
-        background: #18283E;
-        border_color: var(--accent);
-      }
-      .explorer-tile--on:hover { background: #18283E; }
+      .explorer-tile:hover { background: #1C2128; border_color: #1C2128; }
+      .explorer-tile--large { width: 208; padding: 16; }
+      .explorer-tile--on,
+      .explorer-tile--on:hover { background: #18283E; border_color: #58A6FF; }
       .explorer-tile__body { width: fill; spacing: 8; align_x: center; }
-      .explorer-tile__icon {
+      .explorer-tile__box {
         width: 48;
         height: 48;
         align_x: center;
@@ -156,47 +192,47 @@ component {
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--raised);
+        background: #161B22;
       }
-      .explorer-tile--large .explorer-tile__icon { width: 72; height: 72; }
-      .explorer-tile__glyph { size: 24; }
-      .explorer-tile--large .explorer-tile__glyph { size: 36; }
-      .explorer-tile__name {
-        size: 13;
-        bold: true;
-        color: var(--text);
-        align_x: center;
-      }
-
-      /* O tom do estado: o ponto pinta, e a legenda fica vermelha numa
-       falha (os modificadores vêm do `tone` da linha). */
-      .explorer-tone { spacing: 5; align_y: center; }
-      .explorer-tone__dot  { size: 9; color: var(--surface); }
-      .explorer-tone__text {
-        size: 12;
-        color: var(--muted);
+      .explorer-tile--large .explorer-tile__box { width: 72; height: 72; }
+      .explorer-tile__icon { width: 26; height: 26; }
+      .explorer-tile--large .explorer-tile__icon { width: 38; height: 38; }
+      .explorer-tile__name { size: 13; bold: true; color: #E6EDF3; }
+      .explorer-tile__meta { spacing: 6; align_y: center; }
+      .explorer-tile__dot  { size: 8; }
+      .explorer-tile__caption {
+        size: 11;
+        color: #8B949E;
         font: JetBrains Mono;
       }
-      .explorer-tone--ok > .explorer-tone__dot    { color: var(--ok); }
-      .explorer-tone--bad > .explorer-tone__dot   { color: var(--error); }
-      .explorer-tone--bad > .explorer-tone__text  { color: var(--error); }
-      .explorer-tone--warn > .explorer-tone__dot  { color: var(--warn); }
-      .explorer-tone--info > .explorer-tone__dot  { color: var(--accent); }
-      .explorer-tone--muted > .explorer-tone__dot { color: var(--faint); }
+      .explorer-tile__caption--bad { color: #F85149; }
 
-      /* ── vista de detalhes ── */
+      /* ── vista de detalhes ──────────────────────────────────────────── */
       .explorer__table {
         width: fill;
         height: fill;
         border_radius: 4;
         border_width: 1;
         border_color: #30363D;
-        background: var(--surface);
+        background: #0D1117;
+      }
+      .explorer__thead {
+        width: fill;
+        padding: 10 16;
+        background: #161B22;
+        spacing: 0;
+      }
+      .explorer__thead-cell { size: 12; color: #8B949E; }
+      .explorer__trow {
+        width: fill;
+        padding: 9 16;
+        spacing: 0;
+        align_y: center;
+        border_color: #30363D;
       }
       .explorer__name { spacing: 8; align_y: center; }
-      .explorer__name-icon { size: 16; }
-      .explorer__name-text { size: 14; color: var(--text); }
-      .explorer__cell { size: 13; color: var(--muted); }
+      .explorer__name-text { size: 14; color: #E6EDF3; }
+      .explorer__cell { size: 13; color: #8B949E; }
       .explorer__cell--mono { size: 12; font: JetBrains Mono; }
       .explorer-badge {
         padding: 2 8;
@@ -204,34 +240,35 @@ component {
         align_y: center;
         border_radius: 4;
       }
-      .explorer-badge__dot  { size: 9; }
+      .explorer-badge__dot  { size: 8; }
       .explorer-badge__text { size: 12; }
       .explorer-badge--ok    { background: #132E1E; }
-      .explorer-badge--ok > text    { color: var(--ok); }
-      .explorer-badge--bad   { background: var(--danger); }
+      .explorer-badge--ok > text    { color: #3FB950; }
+      .explorer-badge--bad   { background: #DA3633; }
       .explorer-badge--bad > text   { color: #FFFFFF; }
       .explorer-badge--warn  { background: #2D220B; }
       .explorer-badge--warn > text  { color: #E3B341; }
       .explorer-badge--info  { background: #18283E; }
-      .explorer-badge--info > text  { color: var(--accent); }
-      .explorer-badge--muted { background: var(--border); }
-      .explorer-badge--muted > text { color: var(--muted); }
-      .explorer-badge--none > text  { color: var(--muted); }
+      .explorer-badge--info > text  { color: #58A6FF; }
+      .explorer-badge--muted { background: #21262D; }
+      .explorer-badge--muted > text { color: #8B949E; }
+      .explorer-badge--none > text  { color: #8B949E; }
       .explorer__col-name   { width: fill; }
-      .explorer__col-type   { width: 110; }
-      .explorer__col-state  { width: 120; }
-      .explorer__col-detail { width: 150; }
-      .explorer__col-act    { width: 64; }
+      .explorer__col-type   { width: 120; }
+      .explorer__col-state  { width: 130; }
+      .explorer__col-detail { width: 170; }
 
-      /* ── barra de status (surface-container-low) ── */
+      /* ── barra de status ────────────────────────────────────────────── */
       .explorer__status {
         width: fill;
-        padding: 8 20;
+        height: 34;
+        padding: 0 20;
         spacing: 8;
         align_y: center;
-        background: var(--raised);
+        background: #161B22;
       }
-      .explorer__status-text { size: 13; color: var(--text); }
+      .explorer__status-dot  { size: 9; color: #161B22; }
+      .explorer__status-text { size: 13; color: #E6EDF3; }
     }
 
     // O menu de botão direito de um item: o conteúdo escrito entre as tags
@@ -361,36 +398,104 @@ component {
         }
       }
     }
+
+    // Um botão da troca de vista (Ícones / Grandes / Detalhes).
+    component(name = ModeButton) {
+      props {
+        prop(name = mode, type = string)
+        prop(name = current, type = string)
+        prop(name = icon, type = string)
+        prop(name = label, type = string)
+      }
+
+      button(
+        class = explorer__mode,
+        :class.explorer__mode--on = @mode == @current,
+        on_click = set_mode(@mode),
+      ) {
+        row(class = explorer__mode-row) {
+          svg(
+            class = explorer-icon,
+            :class.explorer-icon--on = @mode == @current,
+            src = @icon,
+          )
+          text(
+            "@label",
+            class = explorer__mode-text,
+            :class.explorer__mode-text--on = @mode == @current,
+          )
+        }
+      }
+    }
   }
 
   column(class = explorer) {
     splitter(
       ::sizes = @explorer_sizes,
-      handle = 2,
+      handle = 1,
       class = explorer__split,
     ) {
-      // A árvore: o título do app e as pastas.
+      // ── A árvore ─────────────────────────────────────────────────────
       column(class = explorer__side) {
         row(class = explorer__brand) {
-          text("◆", class = explorer__brand-icon)
+          svg(class = explorer__brand-icon, src = "assets/icons/ex-box.svg")
           text("Rustploy", class = [explorer__brand-name, u-fill])
           text(t("explorer.title"), class = explorer__chip)
         }
         container(class = explorer__line)
-        column(class = explorer__tree) {
-          treeview(
-            ::items = @explorer_tree,
-            ::value = @explorer_selected,
-            ::open = @explorer_open,
-            on_select = select(),
-            indent = 16,
-            height = fill,
-          )
+
+        scrollable(width = fill, height = fill) {
+          column(class = explorer__nodes) {
+            each @explorer_nodes as n {
+              column(class = explorer-node-wrap) {
+                container(class = explorer__sep, if = @n.sep)
+                row(class = "explorer-node explorer-node--d@n.depth") {
+                  button(
+                    class = explorer-node__chev,
+                    if = @n.chevron != "",
+                    on_click = toggle(@n.id),
+                  ) {
+                    svg(class = explorer-node__chev-icon, src = @n.chevron)
+                  }
+                  container(
+                    class = explorer-node__gap,
+                    if = @n.chevron == "",
+                  )
+                  ExplorerMenu(kind = @n.kind, id = @n.id) {
+                    button(
+                      class = explorer-node__label,
+                      :class.explorer-node__label--on = @n.selected,
+                      on_click = select(@n.id),
+                    ) {
+                      row(class = explorer-node__row) {
+                        svg(
+                          class = "explorer-icon explorer-icon--@n.hue",
+                          :class.explorer-icon--on = @n.selected,
+                          src = @n.svg,
+                        )
+                        text(
+                          "@n.name",
+                          class = [explorer-node__name, u-fill],
+                          :class.explorer-node__name--strong = @n.strong
+                          || @n.selected,
+                        )
+                        text(
+                          "●",
+                          if = @n.tone != "none",
+                          class = "explorer-node__dot explorer-dot--@n.tone",
+                        )
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
 
+      // ── A pasta ──────────────────────────────────────────────────────
       column(class = explorer__main) {
-        // O caminho e as ações do item escolhido.
         row(class = explorer__bar) {
           button(
             class = explorer__icon-btn,
@@ -399,11 +504,14 @@ component {
             on_click = up(),
           ) {
             container(class = u-center-fill) {
-              text("↑")
+              svg(class = explorer-icon, src = "assets/icons/ex-up.svg")
             }
           }
           row(class = explorer__crumb) {
-            text("📁", class = explorer__crumb-icon)
+            svg(
+              class = [explorer-icon, explorer-icon--accent],
+              src = "assets/icons/ex-folder.svg",
+            )
             text(
               "@explorer_crumb",
               if = @explorer_crumb != "",
@@ -414,36 +522,44 @@ component {
               if = @explorer_crumb == "",
               class = explorer__crumb-text,
             )
-            text(
-              "›",
+            svg(
               if = @explorer_crumb_item != "",
-              class = explorer__crumb-sep,
+              class = explorer-icon,
+              src = "assets/icons/ex-chevron-right.svg",
             )
             text(
               "@explorer_crumb_item",
               if = @explorer_crumb_item != "",
-              class = explorer__mono,
+              class = explorer__crumb-item,
             )
           }
           container(class = u-fill)
           button(
-            "@explorer_open_label",
-            if = @explorer_can_open,
-            class = explorer__btn,
-            on_click = open_selected(),
-          )
-          button(
-            "▤  {t('explorer.menu_logs')}",
             if = @explorer_can_logs,
             class = explorer__btn,
             on_click = bar("logs"),
-          )
+          ) {
+            row(class = explorer__btn-row) {
+              svg(class = explorer-icon, src = "assets/icons/terminal.svg")
+              text(t("explorer.menu_logs"), class = explorer__btn-text)
+            }
+          }
           button(
-            "🚀  @explorer_deploy_label",
             if = @explorer_deploy_action != "",
             class = [explorer__btn, explorer__btn--primary],
             on_click = bar(@explorer_deploy_action),
-          )
+          ) {
+            row(class = explorer__btn-row) {
+              svg(
+                class = [explorer-icon, explorer__btn-icon--on],
+                src = "assets/icons/rocket.svg",
+              )
+              text(
+                "@explorer_deploy_label",
+                class = [explorer__btn-text, explorer__btn-text--on],
+              )
+            }
+          }
         }
         container(class = explorer__line)
 
@@ -453,23 +569,23 @@ component {
             text("@explorer_summary", class = [explorer__summary, u-fill])
             text(t("explorer.right_click"), class = explorer__mono)
             row(class = explorer__modes) {
-              button(
-                "▦  {t('explorer.view_icons')}",
-                class = explorer__mode,
-                :class.explorer__mode--on = @explorer_mode == "icons",
-                on_click = set_mode("icons"),
+              ModeButton(
+                mode = "icons",
+                current = @explorer_mode,
+                icon = "assets/icons/ex-grid.svg",
+                :label = t("explorer.view_icons"),
               )
-              button(
-                "⊞  {t('explorer.view_large')}",
-                class = explorer__mode,
-                :class.explorer__mode--on = @explorer_mode == "large",
-                on_click = set_mode("large"),
+              ModeButton(
+                mode = "large",
+                current = @explorer_mode,
+                icon = "assets/icons/ex-square.svg",
+                :label = t("explorer.view_large"),
               )
-              button(
-                "☰  {t('explorer.view_details')}",
-                class = explorer__mode,
-                :class.explorer__mode--on = @explorer_mode == "details",
-                on_click = set_mode("details"),
+              ModeButton(
+                mode = "details",
+                current = @explorer_mode,
+                icon = "assets/icons/ex-list.svg",
+                :label = t("explorer.view_details"),
               )
             }
           }
@@ -477,7 +593,7 @@ component {
           text(
             "@explorer_hint",
             if = @explorer_hint != "",
-            class = u-muted,
+            class = explorer__hint,
           )
 
           match @explorer_mode {
@@ -486,21 +602,24 @@ component {
                 tableview(
                   ::items = @explorer_rows,
                   ::value = @explorer_row,
-                  on_select = select_row(),
+                  on_select = tile(),
                   var = r,
                   row_key = id,
-                  header_class = "table__head table__head-cell",
-                  row_class = "table__row table__cell table__row--divided",
+                  header_class = "explorer__thead explorer__thead-cell",
+                  row_class = "explorer__trow explorer__cell table__row--divided",
                   class = u-fill-all,
                 ) {
                   tablecolumn(
                     key = name,
-                    :label = t("common.name"),
+                    :label = t("explorer.col_name"),
                     class = explorer__col-name
                   ) {
                     ExplorerMenu(kind = @r.kind, id = @r.id) {
                       row(class = [explorer__name, u-fill]) {
-                        text("@r.icon", class = explorer__name-icon)
+                        svg(
+                          class = "explorer-icon explorer-icon--@r.hue",
+                          src = @r.icon,
+                        )
                         text("@r.name", class = explorer__name-text)
                       }
                     }
@@ -508,34 +627,39 @@ component {
 
                   tablecolumn(
                     key = type,
-                    :label = t("explorer.type"),
+                    :label = t("explorer.col_type"),
                     class = explorer__col-type
                   ) {
                     ExplorerMenu(kind = @r.kind, id = @r.id) {
-                      text("@r.type", class = explorer__cell)
+                      text("@r.type", class = [explorer__cell, u-fill])
                     }
                   }
 
                   tablecolumn(
                     key = status,
-                    :label = t("common.state"),
+                    :label = t("explorer.col_state"),
                     class = explorer__col-state
                   ) {
                     ExplorerMenu(kind = @r.kind, id = @r.id) {
-                      row(class = "explorer-badge explorer-badge--@r.tone") {
-                        text(
-                          "●",
-                          if = @r.tone != "none",
-                          class = explorer-badge__dot,
-                        )
-                        text("@r.status", class = explorer-badge__text)
+                      row(class = u-fill) {
+                        row(
+                          if = @r.status != "",
+                          class = "explorer-badge explorer-badge--@r.tone",
+                        ) {
+                          text(
+                            "●",
+                            if = @r.tone != "none",
+                            class = explorer-badge__dot,
+                          )
+                          text("@r.status", class = explorer-badge__text)
+                        }
                       }
                     }
                   }
 
                   tablecolumn(
                     key = detail,
-                    :label = t("explorer.detail"),
+                    :label = t("explorer.col_detail"),
                     class = explorer__col-detail
                   ) {
                     ExplorerMenu(kind = @r.kind, id = @r.id) {
@@ -544,14 +668,6 @@ component {
                         class = [explorer__cell, explorer__cell--mono, u-fill],
                       )
                     }
-                  }
-
-                  tablecolumn(class = explorer__col-act) {
-                    button(
-                      t("explorer.open_row"),
-                      class = [btn, btn--ghost, btn--xs],
-                      on_click = enter_row(@r.id),
-                    )
                   }
                 }
               }
@@ -568,17 +684,24 @@ component {
                         on_click = tile(@r.id),
                       ) {
                         column(class = explorer-tile__body) {
-                          container(class = explorer-tile__icon) {
-                            text("@r.icon", class = explorer-tile__glyph)
+                          container(class = explorer-tile__box) {
+                            svg(
+                              class = "explorer-tile__icon explorer-icon--@r.hue",
+                              :class.explorer-icon--on = @r.id == @explorer_row,
+                              src = @r.icon,
+                            )
                           }
                           text("@r.name", class = explorer-tile__name)
-                          row(class = "explorer-tone explorer-tone--@r.tone") {
+                          row(class = explorer-tile__meta) {
                             text(
                               "●",
                               if = @r.tone != "none",
-                              class = explorer-tone__dot,
+                              class = "explorer-tile__dot explorer-dot--@r.tone",
                             )
-                            text("@r.caption", class = explorer-tone__text)
+                            text(
+                              "@r.caption",
+                              class = "explorer-tile__caption explorer-tile__caption--@r.tone",
+                            )
                           }
                         }
                       }
@@ -590,12 +713,12 @@ component {
           }
         }
 
-        // O item escolhido e como mexer nele.
         container(class = explorer__line)
         row(class = explorer__status) {
-          row(class = "explorer-tone explorer-tone--@explorer_status_tone") {
-            text("●", class = explorer-tone__dot)
-          }
+          text(
+            "●",
+            class = "explorer__status-dot explorer-dot--@explorer_status_tone",
+          )
           text("@explorer_status", class = [explorer__status-text, u-fill])
           text(t("explorer.shortcuts"), class = explorer__mono)
         }

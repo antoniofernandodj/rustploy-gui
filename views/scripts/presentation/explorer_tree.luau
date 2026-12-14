@@ -474,23 +474,6 @@ function M.build(input: Input): ({ Node }, Index)
     return roots, index
 end
 
---- A árvore no formato do `treeview`: `{id, label, items}` aninhado.
-function M.tree_items(roots: { Node }): { any }
-    local function convert(list: { Node }): { any }
-        local out = {}
-        for _, item in ipairs(list) do
-            local entry: { [string]: any } =
-                { id = item.id, label = item.label }
-            if #item.children > 0 then
-                entry.items = convert(item.children)
-            end
-            table.insert(out, entry)
-        end
-        return out
-    end
-    return convert(roots)
-end
-
 --- A pasta que a lista da direita mostra para o nó escolhido: ele mesmo se é
 --- pasta, senão a pasta onde ele está.
 function M.folder_of(index: Index, path: string): Node?
@@ -510,6 +493,55 @@ function M.tone(item: Node): string
     return if DOTS[item.status_kind] then item.status_kind else "none"
 end
 
+-- Os ícones monocromáticos (assets/icons/ex-*.svg), pelo glifo do rótulo da
+-- árvore; as pastas do sistema têm um por tela.
+local SVG_OF_ICON: { [string]: string } = {
+    ["📁"] = "folder",
+    ["📄"] = "file",
+    ["🛢"] = "database",
+    ["🪣"] = "archive",
+    ["⏱"] = "clock",
+    ["↗"] = "link",
+    ["🗄"] = "server",
+}
+
+local SVG_OF_VIEW: { [string]: string } = {
+    deploy_engine = "layers",
+    running = "activity",
+    deployments = "box",
+    monitoring = "activity",
+    schedules = "clock",
+    volumes = "hard-drive",
+    runtime = "cpu",
+    ingress = "globe",
+    settings = "box",
+}
+
+local function svg_name(item: Node, opened: boolean?): string
+    local name = if item.kind == "system"
+        then SVG_OF_VIEW[item.ref] or "layers"
+        else SVG_OF_ICON[item.icon] or "file"
+    if name == "folder" and opened then
+        name = "folder-open"
+    end
+    return "assets/icons/ex-" .. name .. ".svg"
+end
+
+-- A cor do ícone: azul no projeto, verde no que vem da Infra, cinza no resto.
+local function hue(item: Node): string
+    local kind = item.kind
+    if kind == "project" then
+        return "accent"
+    elseif
+        kind == "infra_root"
+        or kind == "infra_item"
+        or kind == "infra_link"
+    then
+        return "green"
+    end
+    return "muted"
+end
+
 -- A legenda curta sob o nome, na vista de ícones: `serviço · rodando`.
 local function caption(item: Node): string
     local extra = if item.status_label ~= ""
@@ -524,6 +556,54 @@ local function caption(item: Node): string
     return item.type_label .. " · " .. extra
 end
 
+--- A árvore como a tela a desenha: só os nós visíveis (os pais abertos), na
+--- ordem, cada um com a profundidade, a seta de abrir e se é o escolhido. A
+--- Infra e as pastas do sistema abrem um grupo novo (`sep`), com a linha
+--- divisória antes.
+function M.flat(
+    roots: { Node },
+    opened: { [string]: boolean },
+    selected: string
+): { any }
+    local out = {}
+    local function walk(list: { Node }, depth: number): ()
+        for position, item in ipairs(list) do
+            local has_children = #item.children > 0
+            local is_open = has_children and opened[item.path] == true
+            local sep = depth == 0
+                and position > 1
+                and (
+                    item.kind == "infra_root"
+                    or (
+                        item.kind == "system"
+                        and list[position - 1].kind ~= "system"
+                    )
+                )
+            table.insert(out, {
+                id = item.path,
+                kind = item.kind,
+                name = item.name,
+                svg = svg_name(item, is_open),
+                hue = hue(item),
+                tone = M.tone(item),
+                depth = math.min(depth, 6),
+                chevron = if not has_children
+                    then ""
+                    elseif is_open then "assets/icons/ex-chevron-down.svg"
+                    else "assets/icons/ex-chevron-right.svg",
+                selected = item.path == selected,
+                strong = depth == 0 and item.is_folder,
+                sep = sep,
+            })
+            if is_open then
+                walk(item.children, depth + 1)
+            end
+        end
+    end
+    walk(roots, 0)
+    return out
+end
+
 --- As linhas de uma lista de nós (a pasta aberta, ou as raízes).
 function M.rows_of(list: { Node }): { any }
     local out = {}
@@ -533,7 +613,8 @@ function M.rows_of(list: { Node }): { any }
             -- O tipo escolhe o menu de botão direito da linha.
             kind = child.kind,
             name = child.name,
-            icon = child.icon,
+            icon = svg_name(child),
+            hue = hue(child),
             type = child.type_label,
             status = child.status_label,
             tone = M.tone(child),
