@@ -318,7 +318,10 @@ component {
       // divergiu), commit do repositório recusado ou commits suspensos por
       // valor em claro (presentation/state_git.luau).
       if @state_git_alert_message != "" {
-        alert(description = @state_git_alert_message, variant = warning) {
+        alert(
+          description = @state_git_alert_message,
+          variant = warning
+        ) {
           button(
             t("common.open"),
             class = [btn, btn--ghost, btn--xs],
