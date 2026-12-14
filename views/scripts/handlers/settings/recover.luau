@@ -75,7 +75,7 @@ function M.apply(info: any): ()
         message = info.message or "",
         services = rows,
     }
-    Stores.settings.recover_rev += 1
+    Stores.settings.set { recover_rev = Stores.settings.recover_rev + 1 }
 end
 
 --- Lê em que ponto a recuperação está e, enquanto roda, repolla.

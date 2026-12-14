@@ -258,3 +258,33 @@ function test_service_jobs__fila_no_padrao_do_store_nao_aborta()
     ]])
     assert_eq(contou, "0")
 end
+
+--- cada snapshot sobe a revisão das listas do Runtime: a gravação no store é
+--- por `set` (um `Stores.x.campo += 1` é erro no glacier-ui 0.184 e abortava o
+--- snapshot inteiro, achado no smoke da v0.1.138)
+function test_stream__rebuild_lists_sobe_a_revisao_do_runtime()
+    local tela = component("views/app.gv", { access_key = "x" })
+    tela:call("init")
+    local revisoes = tela:eval([[
+        require("infra/state").snap = { jobs = {} }
+        local Stores = require("infra/screen_stores")
+        local antes = Stores.runtime_shared.snap_rev
+        require("handlers/shell/stream").rebuild_lists()
+        return tostring(antes) .. "->" .. tostring(Stores.runtime_shared.snap_rev)
+    ]])
+    assert_eq(revisoes, "0->1")
+end
+
+--- o andamento da recuperação sobe a revisão que faz a aba reler (mesma
+--- armadilha do `+=` num campo de store)
+function test_recover__apply_sobe_a_revisao()
+    local tela = component("views/app.gv", { access_key = "x" })
+    tela:call("init")
+    local revisoes = tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local antes = Stores.settings.recover_rev
+        require("handlers/settings/recover").apply({ phase = "idle" })
+        return tostring(antes) .. "->" .. tostring(Stores.settings.recover_rev)
+    ]])
+    assert_eq(revisoes, "0->1")
+end

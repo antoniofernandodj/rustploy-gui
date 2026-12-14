@@ -58,7 +58,9 @@ local function rebuild_lists(): ()
     -- As listas do Runtime (containers, imagens, volumes, redes) são do
     -- ViewModel de cada aba: elas se refazem a partir do snapshot quando esta
     -- revisão muda.
-    Stores.runtime_shared.snap_rev += 1
+    Stores.runtime_shared.set {
+        snap_rev = Stores.runtime_shared.snap_rev + 1,
+    }
     RegistryStore.set(
         "registry_repos",
         format.registry_repos(snap.registry_repos, term)
