@@ -82,7 +82,10 @@ end
 
 -- Serviço já ligado a um provedor Git: pré-carrega os repositórios e as
 -- branches do repositório ligado.
-function H.gitea_preload(vm: ServiceGeneralVm, seed: any): ()
+function H.gitea_preload(
+    vm: ServiceGeneralVm,
+    seed: { account: string?, repo_url: string? }
+): ()
     local api = State.api
     local provider_id = seed.account or ""
     if not api or provider_id == "" then
@@ -135,7 +138,7 @@ function H.save_general(form: ServiceGeneralVm): ()
             spec.port = math.floor(port)
         end
         local function non_empty_or_default(
-            raw_value: any,
+            raw_value: string?,
             fallback: string
         ): string
             local trimmed = Helpers.trim(raw_value)
@@ -145,7 +148,7 @@ function H.save_general(form: ServiceGeneralVm): ()
                 return trimmed
             end
         end
-        local function non_empty_or_nil(raw_value: any): string?
+        local function non_empty_or_nil(raw_value: string?): string?
             local trimmed = Helpers.trim(raw_value)
             if trimmed == "" then
                 return nil
@@ -197,7 +200,7 @@ end
 
 -- Cancela o envio do zip em andamento (botão "Cancelar" da aba Zip). O
 -- controlador só existe enquanto `archive_upload` roda.
-local archive_upload_abort: any = nil
+local archive_upload_abort: AbortController? = nil
 
 function H.archive_upload_cancel(): ()
     if archive_upload_abort then
@@ -231,7 +234,7 @@ function H.upload_zip(vm: ServiceGeneralVm, archive_path: string): ()
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
             signal = archive_upload_abort,
-            on_progress = function(progress: any): ()
+            on_progress = function(progress: FetchProgress): ()
                 local percent = (progress.fraction or 0) * 100
                 vm.archive_upload_percent = percent
                 Stores.advanced_shared_2.set {

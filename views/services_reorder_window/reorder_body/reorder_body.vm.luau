@@ -18,8 +18,11 @@ local function client(): Api.Client?
 end
 
 -- A lista exibida, numerada pela posição.
-local function numbered(items: { any }): any
-    local rows = json.array {}
+-- Um serviço da lista; `index` é a posição exibida.
+type Item = { id: string, name: string, index: string? }
+
+local function numbered(items: { Item }): { Item }
+    local rows: { Item } = json.array {}
     for position, item in ipairs(items) do
         table.insert(
             rows,
@@ -29,7 +32,7 @@ local function numbered(items: { any }): any
     return rows
 end
 
-local function current(vm: ServicesReorderWindowReorderBodyVm): { any }
+local function current(vm: ServicesReorderWindowReorderBodyVm): { Item }
     local _, rows = Helpers.decode_list(vm.reorder_rows)
     return rows or {}
 end
@@ -54,7 +57,7 @@ return {
                 return
             end
             local items = current(vm)
-            local by_id: { [string]: any } = {}
+            local by_id: { [string]: Item } = {}
             for _, item in ipairs(items) do
                 by_id[item.id] = item
             end

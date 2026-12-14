@@ -25,6 +25,16 @@ local Util = require("../../presentation/util")
 
 local M = {}
 
+-- Uma linha gravada como a lista publicada a traz (presentation/env: chave,
+-- valor em claro ou o nome do secret). Tudo opcional: antes de o store chegar
+-- a prop é "" e vira tabela vazia.
+export type Row = {
+    key: string?,
+    value: string?,
+    kind: string?,
+    secret_name: string?,
+}
+
 export type Draft = {
     key: string,
     value: string,
@@ -46,12 +56,12 @@ local function publish_lists(scope: string, rows: string, options: string): ()
     end
 end
 
-function M.is_secret_row(row: any): boolean
+function M.is_secret_row(row: Row): boolean
     return row.kind == "secret"
 end
 
 -- O que está gravado, na forma do rascunho (o formulário da linha).
-function M.saved_state(row: any): Draft
+function M.saved_state(row: Row): Draft
     local is_secret = M.is_secret_row(row)
     return {
         key = tostring(row.key),

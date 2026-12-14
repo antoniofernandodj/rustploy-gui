@@ -1,4 +1,5 @@
 --!strict
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -59,24 +60,33 @@ local Stream = require("../../scripts/handlers/shell/stream")
 
 -- "Salvar" da aba Geral. As variáveis e o liga/desliga vão como estão no
 -- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
-function H.save(config: any): ()
+-- O que a aba Geral grava (o resto do `JobUpdate` vem do daemon).
+export type JobConfig = {
+    compose: string,
+    git_source: Protocol.JobGitSource?,
+    main_service: string,
+    recurrence: Protocol.Recurrence?,
+}
+
+function H.save(config: JobConfig): ()
     local api = State.api
     local job_id = Stores.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     if not api or not job then
         return
     end
-    local list_ok, list_response =
-        api:rpc { JobList = { project_id = job.project_id } }
-    local current = job
-    if list_ok and list_response.Jobs then
-        for _, item in ipairs(list_response.Jobs) do
+    local list_response =
+        api:fetch { JobList = { project_id = job.project_id } }
+    local current: Protocol.Job = job
+    local jobs = list_response and list_response.Jobs
+    if jobs then
+        for _, item in ipairs(jobs) do
             if item.id == job_id then
                 current = item
             end
         end
     end
-    local ok, response = api:rpc_checked {
+    local _, problem = api:fetch {
         JobUpdate = {
             id = job_id,
             name = current.name,
@@ -89,11 +99,11 @@ function H.save(config: any): ()
             recurrence = config.recurrence,
         },
     }
-    if ok then
+    if problem == nil then
         toast { message = tostring(i18n.tr("Job salvo")), kind = "success" }
         Stream.refresh_now()
     else
-        toast { message = tostring(response), kind = "error" }
+        toast { message = problem, kind = "error" }
     end
 end
 
@@ -102,9 +112,9 @@ local HourMinute = require("../../scripts/support/hour_minute")
 
 -- Fonte Git gravada no job aberto: a credencial dela continua se o repositório
 -- não mudar.
-local saved_git: any = nil
+local saved_git: Protocol.JobGitSource? = nil
 
-function H.as_list(value: any): any
+function H.as_list(value: unknown): { unknown }
     local ok, list = Helpers.decode_list(value)
     return json.array(ok and list or {})
 end
@@ -112,7 +122,7 @@ end
 -- Recorrência (Option<Recurrence>, externally-tagged) → (kind, hours, hour,
 -- minute, weekday), pro formulário. Inverso do bloco em o envio.
 function H.unpack_recurrence(
-    recurrence: any
+    recurrence: Protocol.Recurrence?
 ): (string, string, string, string, string)
     if recurrence == nil then
         return "manual", "6", "3", "0", "0"
@@ -139,7 +149,7 @@ end
 
 -- Preenche o formulário com um job existente. Para um job de Git, busca conta,
 -- repositórios e branches (só a partir de uma ação, nunca no `init`).
-function H.load(form: ComponentsJobFormVm, job: any): ()
+function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
     saved_git = nil
     if not job then
         return
@@ -291,7 +301,7 @@ function H.repo_picked(form: ComponentsJobFormVm, full_name: string): ()
 end
 
 -- O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
-function H.collect(form: ComponentsJobFormVm): any
+function H.collect(form: ComponentsJobFormVm): JobConfig?
     local main_service = Helpers.trim(form.main_service)
     if main_service == "" then
         form.failure = i18n.tr(
@@ -301,7 +311,7 @@ function H.collect(form: ComponentsJobFormVm): any
     end
 
     local compose = ""
-    local git_source: any = nil
+    local git_source: Protocol.JobGitSource? = nil
     if form.source_kind == "git" then
         local branch = Helpers.trim(form.git_branch)
         if form.git_repo == "" or branch == "" then
@@ -352,7 +362,7 @@ function H.collect(form: ComponentsJobFormVm): any
     -- O caminho de volta do <timeedit>: a chave única "HH:MM" vira os dois
     -- campos que Recurrence::Daily/Weekly declaram no daemon.
     local hour, minute = HourMinute.hour_minute_split(form.time)
-    local recurrence: any = nil
+    local recurrence: Protocol.Recurrence? = nil
     if form.schedule_kind == "interval" then
         recurrence = { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
     elseif form.schedule_kind == "daily" then
@@ -372,10 +382,9 @@ function H.collect(form: ComponentsJobFormVm): any
         }
     end
 
-    local source: any = git_source
-    if source and saved_git and saved_git.url == source.url then
-        source.username = saved_git.username
-        source.credentials = saved_git.credentials
+    if git_source and saved_git and saved_git.url == git_source.url then
+        git_source.username = saved_git.username
+        git_source.credentials = saved_git.credentials
     end
 
     return {

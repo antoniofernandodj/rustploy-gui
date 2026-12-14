@@ -17,13 +17,23 @@ local function reload()
     require("../../scripts/handlers/projects/project_databases").load()
 end
 
-local function rows(vm: ShellProjectDatabasesVm): { any }
+-- Uma linha da lista (montada por handlers/projects/project_databases).
+type Row = {
+    id: string,
+    name: string,
+    env_var: string,
+    url: string,
+    limit: string,
+    timeout: string,
+}
+
+local function rows(vm: ShellProjectDatabasesVm): { Row }
     -- `type = list`: chega tabela, ou "" antes de o store ter o valor.
-    local list = vm.props.databases
-    return if type(list) == "table" then list else {}
+    local list: unknown = vm.props.databases
+    return if type(list) == "table" then list :: { Row } else {}
 end
 
-local function row_by_id(vm: ShellProjectDatabasesVm, id: string): any
+local function row_by_id(vm: ShellProjectDatabasesVm, id: string): Row?
     for _, row in ipairs(rows(vm)) do
         if row.id == id then
             return row
@@ -32,13 +42,26 @@ local function row_by_id(vm: ShellProjectDatabasesVm, id: string): any
     return nil
 end
 
-local function form(vm: ShellProjectDatabasesVm, prefix: string): any
+-- O formulário de criar (`new`) ou de editar (`edit`).
+local function form(
+    vm: ShellProjectDatabasesVm,
+    which: "new" | "edit"
+): ManagedDatabase.Form
+    if which == "edit" then
+        return {
+            env = vm.edit_env,
+            limit = vm.edit_limit,
+            timeout = vm.edit_timeout,
+            overwrite = vm.edit_overwrite,
+            skip_env = vm.edit_skip_env,
+        }
+    end
     return {
-        env = vm[prefix .. "env"],
-        limit = vm[prefix .. "limit"],
-        timeout = vm[prefix .. "timeout"],
-        overwrite = vm[prefix .. "overwrite"],
-        skip_env = vm[prefix .. "skip_env"],
+        env = vm.env,
+        limit = vm.limit,
+        timeout = vm.timeout,
+        overwrite = vm.overwrite,
+        skip_env = vm.skip_env,
     }
 end
 
@@ -115,7 +138,7 @@ return {
                 return
             end
             local problem =
-                ManagedDatabase.update(client, vm.edit_id, form(vm, "edit_"))
+                ManagedDatabase.update(client, vm.edit_id, form(vm, "edit"))
             if problem ~= nil then
                 toast { message = problem, kind = "error" }
                 return
@@ -156,7 +179,7 @@ return {
                 vm.server,
                 vm.props.project_id,
                 vm.name,
-                form(vm, "")
+                form(vm, "new")
             )
             if problem ~= nil then
                 toast { message = problem, kind = "error" }

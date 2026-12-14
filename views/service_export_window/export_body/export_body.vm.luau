@@ -5,26 +5,41 @@
 -- (store `service_export_window`) é o JSON do ServiceExportPlan, semeado pelo
 -- app no open_window.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local ServiceExportWindow = Stores.service_export_window
 
-local function decoded(raw: any): any
-    if type(raw) == "table" then
-        return raw
+-- O `ServiceExportPlan` guardado no store (em JSON). Antes de o daemon
+-- responder é "{}": as listas faltam e viram vazias abaixo.
+type Plan = {
+    project_env: { Protocol.PlanVar }?,
+    service_env: { Protocol.PlanVar }?,
+    project_name: string?,
+    service_name: string?,
+    blocked: string?,
+}
+
+local function decoded(raw: unknown): Plan
+    local value: unknown = raw
+    if type(raw) == "string" then
+        local ok, parsed = pcall(json.decode, raw)
+        value = if ok then parsed else nil
     end
-    local ok, value = pcall(json.decode, raw or "{}")
-    return (ok and type(value) == "table") and value or {}
+    return if type(value) == "table" then value :: Plan else {}
 end
 
-local function project_env(vm: ServiceExportWindowExportBodyVm): { any }
+local function project_env(
+    vm: ServiceExportWindowExportBodyVm
+): { Protocol.PlanVar }
     return decoded(ServiceExportWindow.export_plan).project_env or {}
 end
 
 local function service_names(vm: ServiceExportWindowExportBodyVm): { string }
     local names = {}
-    for _, env_var in
-        ipairs(decoded(ServiceExportWindow.export_plan).service_env or {})
-    do
+    local service_env: { Protocol.PlanVar } = decoded(
+        ServiceExportWindow.export_plan
+    ).service_env or {}
+    for _, env_var in ipairs(service_env) do
         table.insert(
             names,
             env_var.key .. (env_var.is_secret and " 🔒" or "")
@@ -35,7 +50,7 @@ end
 
 local function pick(
     vm: ServiceExportWindowExportBodyVm,
-    rule: (env_var: any) -> boolean
+    rule: (env_var: Protocol.PlanVar) -> boolean
 ): ()
     local picked: { [string]: boolean } = {}
     for _, env_var in ipairs(project_env(vm)) do
@@ -46,7 +61,7 @@ local function pick(
     vm.picked = picked
 end
 
-local function suggested(env_var: any): boolean
+local function suggested(env_var: Protocol.PlanVar): boolean
     return env_var.suggested == true
 end
 

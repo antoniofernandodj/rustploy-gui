@@ -192,8 +192,8 @@ function M:upload_archive(
     filename: string,
     path: string,
     opts: {
-        on_progress: ((progress: any) -> ())?,
-        signal: any?,
+        on_progress: ((progress: FetchProgress) -> ())?,
+        signal: AbortController?,
     }?
 ): (boolean, any)
     local http_response =

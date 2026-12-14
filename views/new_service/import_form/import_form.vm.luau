@@ -1,4 +1,5 @@
 --!strict
+local Protocol = require("../../scripts/types/protocol")
 local Api = require("../../scripts/infra/net/api")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
@@ -8,9 +9,9 @@ local Helpers = require("../../scripts/support/helpers")
 
 -- Escolhas e valores digitados sobrevivem às re-análises (o relatório muda,
 -- as decisões do usuário não).
-local choices: { [string]: string } = {}
+local choices: { [string]: Protocol.ProjectEnvChoice } = {}
 
-local status: { any } = {}
+local status: { Protocol.ProjectEnvStatus } = {}
 
 local service_values: { [string]: string } = {}
 
@@ -19,7 +20,7 @@ local project_values: { [string]: string } = {}
 local secret_vals: { [string]: string } = {}
 
 -- Git providers deste servidor (carregados sob demanda)
-local providers: { any }? = nil
+local providers: { { id: string, label: string } }? = nil
 
 local STATE_LABEL: { [string]: string } = {
     New = "nova",
@@ -33,7 +34,10 @@ local CHOICE_LABEL: { [string]: string } = {
     Ignore = "não trazer",
 }
 
-function H.choice_label(status_entry: any, choice: string): string
+function H.choice_label(
+    status_entry: Protocol.ProjectEnvStatus,
+    choice: string
+): string
     if choice == "Keep" then
         return status_entry.state == "New" and i18n.tr("criar no projeto")
             or i18n.tr("manter a do projeto")
@@ -41,7 +45,9 @@ function H.choice_label(status_entry: any, choice: string): string
     return i18n.tr(CHOICE_LABEL[choice] or choice)
 end
 
-function H.options_for(status_entry: any): { string }
+function H.options_for(
+    status_entry: Protocol.ProjectEnvStatus
+): { Protocol.ProjectEnvChoice }
     if status_entry.state == "Conflict" then
         return { "Keep", "Overwrite", "ServiceOnly", "Ignore" }
     end
@@ -63,7 +69,7 @@ function H.parse_key_value_lines(
 end
 
 function H.key_value_text(
-    keys: { any },
+    keys: { string },
     values_by_key: { [string]: string }
 ): string
     local out = {}
@@ -91,16 +97,16 @@ end
 function H.build_import_request(
     form: NewServiceImportFormVm,
     dry_run: boolean
-): any
+): Protocol.ServiceImportReq
     H.parse_key_value_lines(form.service_values_text, service_values)
     H.parse_key_value_lines(form.project_values_text, project_values)
     H.parse_key_value_lines(form.secret_values_text, secret_vals)
 
     local name = Helpers.trim(form.service_title)
     local provider = form.import_provider_id or ""
-    local project_env: { [string]: string } = {}
-    for key, choice in pairs(choices) do
-        project_env[key] = choice
+    local project_env: { [string]: Protocol.ProjectEnvChoice } = {}
+    for key in pairs(choices) do
+        project_env[key] = choices[key]
     end
 
     -- Mapas vazios ficam de fora: o daemon tem `serde(default)` e o `{}` Lua
@@ -152,7 +158,10 @@ function H.render_providers(form: NewServiceImportFormVm): ()
     form.import_providers = json.array(rows)
 end
 
-function H.show_report(form: NewServiceImportFormVm, report: any): ()
+function H.show_report(
+    form: NewServiceImportFormVm,
+    report: Protocol.ServiceImportReport
+): ()
     form.import_report = true
     form.import_conflict = report.name_conflict and true or false
     if Helpers.trim(form.service_title) == "" then
@@ -298,7 +307,7 @@ end
 -- Passa para a próxima escolha da variável do projeto (ciclo). Sobrescrever
 -- mexe no projeto e vale para os outros serviços dele: pede confirmação.
 function H.choose(form: NewServiceImportFormVm, key: string): ()
-    local matched_status: any = nil
+    local matched_status: Protocol.ProjectEnvStatus? = nil
     for _, status_entry in ipairs(status) do
         if status_entry.key == key then
             matched_status = status_entry
@@ -308,7 +317,8 @@ function H.choose(form: NewServiceImportFormVm, key: string): ()
         return
     end
 
-    local options = H.options_for(matched_status)
+    local options: { Protocol.ProjectEnvChoice } =
+        H.options_for(matched_status)
     local current_choice = choices[key] or matched_status.choice
     local current_index = 1
     for index, option in ipairs(options) do
@@ -317,7 +327,8 @@ function H.choose(form: NewServiceImportFormVm, key: string): ()
         end
     end
 
-    local next_choice = options[(current_index % #options) + 1]
+    local next_choice: Protocol.ProjectEnvChoice =
+        options[(current_index % #options) + 1]
     if next_choice == "Overwrite" then
         local confirmed = confirm {
             title = i18n.tr("Sobrescrever no projeto?"),

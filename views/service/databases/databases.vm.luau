@@ -13,7 +13,17 @@ local Helpers = require("../../scripts/support/helpers")
 local State = require("../../scripts/infra/state")
 
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
-function H.shared_database_row(shared_database_id: string): any
+-- Uma linha das listas da aba (presentation/service_detail).
+type Row = {
+    id: string,
+    name: string,
+    env_var: string,
+    url: string,
+    limit: string,
+    timeout: string,
+}
+
+function H.shared_database_row(shared_database_id: string): Row?
     local _, list =
         Helpers.decode_list(Stores.databases.service_shared_databases)
     for _, row in ipairs(list) do

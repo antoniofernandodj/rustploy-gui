@@ -15,7 +15,10 @@ end
 
 -- Pede o pacote ao daemon com as escolhas da tela. `(yaml, nome_de_arquivo)`
 -- ou `nil` (com `export_error` preenchido).
-function H.generate(include_values: boolean, props: any): (string?, string?)
+-- As props do componente que a geração lê.
+type Props = { rows: unknown, service_id: string }
+
+function H.generate(include_values: boolean, props: Props): (string?, string?)
     local api = H.client()
     if not api then
         Stores.export_actions.set {
@@ -65,7 +68,7 @@ function H.generate(include_values: boolean, props: any): (string?, string?)
         service_export_response.ServiceBundleYaml.filename
 end
 
-function H.save(include_values: boolean, props: any): ()
+function H.save(include_values: boolean, props: Props): ()
     local yaml, filename = H.generate(include_values, props)
     if not yaml then
         return

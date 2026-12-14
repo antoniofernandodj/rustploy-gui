@@ -15,16 +15,17 @@ local function connection(
     }
 end
 
+-- Um projeto ou serviço das listas do wizard (serviço traz `project_id`).
+type Choice = { id: string, name: string, project_id: string? }
+
 -- Uma lista do store (o JSON semeado, ou a tabela do padrão), já decodificada.
-local function decode(list: any): { any }
-    if type(list) == "table" then
-        return list
+local function decode(list: unknown): { Choice }
+    local value: unknown = list
+    if type(list) == "string" then
+        local ok, decoded = pcall(json.decode, list)
+        value = if ok then decoded else nil
     end
-    if type(list) ~= "string" or list == "" then
-        return {}
-    end
-    local ok, decoded = pcall(json.decode, list)
-    return if ok and type(decoded) == "table" then decoded else {}
+    return if type(value) == "table" then value :: { Choice } else {}
 end
 
 local Api = require("../../scripts/infra/net/api")

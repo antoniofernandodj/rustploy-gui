@@ -6,19 +6,24 @@
 -- cada segundo não apaga o que se digita. As contas puras vêm de
 -- handlers/projects/env_rows.luau; quem grava é o módulo do escopo.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local EnvRows = require("../../scripts/handlers/projects/env_rows")
 
 local H = {}
 
-local function decode(value: any): any
+local function decode(value: unknown): EnvRows.Row
+    local decoded: unknown = value
     if type(value) == "string" then
-        return if value == "" then {} else json.decode(value)
+        decoded = if value == "" then nil else json.decode(value)
     end
-    return value or {}
+    if type(decoded) == "table" then
+        return decoded :: EnvRows.Row
+    end
+    return {}
 end
 
-local function form(vm: ComponentsEnvRowVm): any
+local function form(vm: ComponentsEnvRowVm): EnvRows.Draft
     return {
         key = vm.key,
         value = vm.value,
@@ -28,7 +33,9 @@ local function form(vm: ComponentsEnvRowVm): any
 end
 
 -- O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
-local function changes(vm: ComponentsEnvRowVm): (string?, any?)
+local function changes(
+    vm: ComponentsEnvRowVm
+): (string?, Protocol.EnvVarValue?)
     return H.changes(decode(vm.props.row), form(vm))
 end
 
@@ -37,7 +44,7 @@ local function write(
     scope: string,
     key: string,
     rename_to: string?,
-    new_value: any?
+    new_value: Protocol.EnvVarValue?
 ): boolean
     if scope == "job" then
         return require("../../scripts/handlers/jobs/job_env_core").row_apply(
@@ -66,7 +73,7 @@ function H.row_apply(
     scope: string,
     key: string,
     rename_to: string?,
-    new_value: any?
+    new_value: Protocol.EnvVarValue?
 ): boolean
     local api = State.api
     local is_service = scope == "service"
@@ -127,13 +134,16 @@ local Helpers = require("../../scripts/support/helpers")
 
 -- O que mudou em relação ao gravado: a chave nova (ou nil) e o EnvVarValue
 -- novo (ou nil).
-function H.changes(row: any, state: EnvRows.Draft): (string?, any?)
+function H.changes(
+    row: EnvRows.Row,
+    state: EnvRows.Draft
+): (string?, Protocol.EnvVarValue?)
     local key = Helpers.trim(state.key)
     local rename_to: string? = nil
     if key ~= row.key then
         rename_to = key
     end
-    local new_value: any = nil
+    local new_value: Protocol.EnvVarValue? = nil
     if state.use_secret then
         if not Mod.is_secret_row(row) or state.secret ~= row.secret_name then
             new_value = { Secret = state.secret }
@@ -151,9 +161,9 @@ end
 -- ("Vale no próximo deploy.").
 function H.confirm_save(
     key: string,
-    row: any,
+    row: EnvRows.Row,
     rename_to: string?,
-    new_value: any?,
+    new_value: Protocol.EnvVarValue?,
     footer: string
 ): boolean
     if rename_to ~= nil and not Helpers.valid_env_key(rename_to) then
@@ -241,20 +251,19 @@ return {
 
         save = function(vm: ComponentsEnvRowVm)
             local row = decode(vm.props.row)
+            local key = row.key
             local rename_to, new_value = changes(vm)
-            if rename_to == nil and new_value == nil then
+            if key == nil or (rename_to == nil and new_value == nil) then
                 return
             end
             local footer = if vm.props.scope == "job"
                 then i18n.tr("Vale na próxima execução.")
                 else i18n.tr("Vale no próximo deploy.")
-            if
-                not H.confirm_save(row.key, row, rename_to, new_value, footer)
-            then
+            if not H.confirm_save(key, row, rename_to, new_value, footer) then
                 return
             end
             -- Numa recusa o rascunho fica: o que foi digitado não se perde.
-            if write(vm.props.scope, row.key, rename_to, new_value) then
+            if write(vm.props.scope, key, rename_to, new_value) then
                 load(vm)
             end
         end,

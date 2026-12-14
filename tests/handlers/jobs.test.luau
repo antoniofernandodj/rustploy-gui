@@ -157,7 +157,8 @@ function test_job_config_save__grava_com_job_update()
     local tela, vm =
         com_job({ main_service = "job", compose = "services: {}" })
     vm:call("save")
-    assert_eq(enviados(tela), "JobUpdate")
+    -- relê o job (variáveis e liga/desliga como estão no daemon) e grava
+    assert_eq(enviados(tela), "JobList,JobUpdate")
 end
 
 function test_job_config_save__sem_main_service_nao_grava()

@@ -17,12 +17,16 @@ local function services()
 end
 
 -- A linha de uma lista que chegou por prop, achada por um campo.
-local function find_row(list: any, field: string, value: string): any
+local function find_row(
+    list: unknown,
+    field: string,
+    value: string
+): { [string]: unknown }?
     -- `type = list`: chega tabela, ou "" antes de o store ter o valor.
     if type(list) ~= "table" then
         return nil
     end
-    for _, row in ipairs(list) do
+    for _, row in ipairs(list :: { { [string]: unknown } }) do
         if tostring(row[field]) == value then
             return row
         end
@@ -238,8 +242,9 @@ return {
         pick_port = function(vm: ServiceDomainsVm, port: string)
             vm.tcp_container_port = Helpers.trim(port)
             local row = find_row(vm.props.suggestions, "port", port)
-            if row and row.label and row.label ~= "" then
-                vm.tcp_label = row.label
+            local label = row and row.label
+            if type(label) == "string" and label ~= "" then
+                vm.tcp_label = label
             end
         end,
     },

@@ -4,13 +4,14 @@
 -- fica vazio e, vazio, mantém a que já está lá). A webui faz o mesmo em
 -- `webui/`.
 
+local Protocol = require("../../../scripts/types/protocol")
 local BackupDestination = require("../../../scripts/domain/backup_destination")
 
 local function api()
     return require("../../../scripts/infra/state").api
 end
 
-local function form(vm: HomeSettingsBackupsVm): any
+local function form(vm: HomeSettingsBackupsVm): BackupDestination.Form
     return {
         endpoint = vm.endpoint,
         region = vm.region,
@@ -23,7 +24,10 @@ local function form(vm: HomeSettingsBackupsVm): any
 end
 
 -- Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
-local function apply_view(vm: HomeSettingsBackupsVm, view: any)
+local function apply_view(
+    vm: HomeSettingsBackupsVm,
+    view: Protocol.BackupDestinationView
+)
     vm.configured = view.configured == true
     vm.secret_set = view.secret_set == true
     vm.recovery_missing = view.recovery_configured ~= true
