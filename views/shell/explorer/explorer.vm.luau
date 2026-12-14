@@ -21,6 +21,9 @@ return {
         enter_row = function(_vm: ShellExplorerVm, path: string)
             explorer().enter_row(path)
         end,
+        menu = function(_vm: ShellExplorerVm, action: string, path: string)
+            explorer().menu(action, path)
+        end,
         open_selected = function(_vm: ShellExplorerVm)
             explorer().open_selected()
         end,

@@ -88,6 +88,27 @@ fn sidebar_drawer_reveal_follows_the_menu_key() {
     }
 }
 
+/// A lista do Explorador com uma linha de cada tipo: cada célula leva o menu de botão direito do tipo
+/// da linha (`contextmenu` dentro de `match`, num componente local), e o iced tem de construir todos.
+#[test]
+fn explorer_list_with_every_menu_builds_iced_elements() {
+    let mut m = boot();
+    m.define_data("store.navigation.screen", "shell");
+    m.define_data("store.navigation.view", "explorer");
+    let rows = ["project", "environment", "service", "infra_item", "infra_link", "job", "system"]
+        .iter()
+        .map(|kind| {
+            format!(
+                r#"{{"id":"x/{kind}","kind":"{kind}","name":"{kind}","type":"t","status":"s","detail":"d"}}"#
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    m.define_data("store.explorer.explorer_rows", &format!("[{rows}]"));
+    m.reevaluate_all().expect("eval explorer");
+    assert!(m.render("app").is_ok(), "render explorer com menus");
+}
+
 /// Cada visão do shell e cada janela auxiliar constrói os widgets do iced. O
 /// `glacier test` avalia o markup mas não desenha, então um widget que o iced
 /// recusa na construção só apareceria no `make run`.

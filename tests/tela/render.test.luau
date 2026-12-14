@@ -152,6 +152,43 @@ function test_explorador_renderiza()
     assert_has_button(tela, "Abrir projeto")
 end
 
+--- o botão direito numa linha da lista traz o menu do tipo dela: cada uma
+--- das quatro células de texto leva o menu (o botão direito vale na linha
+--- inteira). A árvore de teste não expõe rótulo nem ação de um item de menu;
+--- o que cada ação faz está em tests/handlers/explorer.test.luau.
+function test_explorador_menu_de_botao_direito()
+    local function itens_de_menu(tipo)
+        local tela = app("explorer")
+        seta(tela, {
+            ["store.explorer.explorer_rows"] = {
+                {
+                    id = "p:loja/x",
+                    kind = tipo,
+                    name = "x",
+                    type = "",
+                    status = "",
+                    detail = "",
+                },
+            },
+        })
+        rende(tela)
+        assert_eq(#tela:find_all({ kind = "ContextMenu" }), 4)
+        return #tela:find_all({ kind = "MenuItem" }) / 4
+    end
+    -- abrir, deploy, reiniciar, parar, logs, exportar, remover
+    assert_eq(itens_de_menu("service"), 7)
+    assert_eq(itens_de_menu("infra_item"), 7)
+    -- abrir, novo serviço, deploy de tudo, excluir
+    assert_eq(itens_de_menu("project"), 4)
+    assert_eq(itens_de_menu("environment"), 4)
+    -- abrir original, acessos, logs
+    assert_eq(itens_de_menu("infra_link"), 3)
+    -- abrir, rodar agora, ativar/pausar, excluir
+    assert_eq(itens_de_menu("job"), 4)
+    -- pasta do sistema: só abrir
+    assert_eq(itens_de_menu("system"), 1)
+end
+
 -- ── janelas auxiliares ──────────────────────────────────────────────────────
 
 local function janela(caminho, dados)

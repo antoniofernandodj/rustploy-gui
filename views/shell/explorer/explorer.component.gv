@@ -1,7 +1,8 @@
 // O Explorador (view = explorer; docs/plano-explorador.md, etapa 1): a árvore
 // de projetos, ambientes, serviços, jobs, Infra e telas do sistema à
-// esquerda, e a lista da pasta escolhida à direita. Só navega: "Abrir" leva à
-// tela que já existe para o item. Importado por shell.component.gv.
+// esquerda, e a lista da pasta escolhida à direita. "Abrir" leva à tela que já
+// existe para o item; o botão direito numa linha da lista abre o menu do tipo
+// dela (etapa 2). Importado por shell.component.gv.
 component {
   viewmodel(src = "explorer.vm.luau")
 
@@ -23,6 +24,131 @@ component {
       .explorer__col-state  { width: 150; }
       .explorer__col-detail { width: 200; }
       .explorer__col-act    { width: 90; }
+    }
+
+    // A célula da lista com o menu de botão direito da linha: o tipo do item
+    // escolhe o menu, e cada entrada chama `menu(ação, caminho)` no
+    // ViewModel desta tela. Toda coluna usa a mesma célula, para o botão
+    // direito valer na linha inteira.
+    component(name = ExplorerCell) {
+      props {
+        prop(name = content, type = string, default = "")
+        prop(name = kind, type = string, default = "")
+        prop(name = id, type = string, default = "")
+      }
+
+      column(width = fill) {
+        match @kind {
+          "project", "environment" {
+            contextmenu {
+              text(content = @content, width = fill)
+              menuitem(
+                label = "{t('explorer.menu_open')}",
+                on_click = menu("open", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_new_service')}",
+                on_click = menu("new_service", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_deploy_all')}",
+                on_click = menu("deploy_all", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_delete_project')}",
+                on_click = menu("delete_project", @id)
+              )
+            }
+          }
+          "service", "infra_item" {
+            contextmenu {
+              text(content = @content, width = fill)
+              menuitem(
+                label = "{t('explorer.menu_open')}",
+                on_click = menu("open", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_deploy')}",
+                on_click = menu("deploy", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_reload')}",
+                on_click = menu("reload", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_stop')}",
+                on_click = menu("stop", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_logs')}",
+                on_click = menu("logs", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_export')}",
+                on_click = menu("export", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_delete_service')}",
+                on_click = menu("delete_service", @id)
+              )
+            }
+          }
+          "infra_link" {
+            contextmenu {
+              text(content = @content, width = fill)
+              menuitem(
+                label = "{t('explorer.menu_open_original')}",
+                on_click = menu("open", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_access')}",
+                on_click = menu("access", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_logs')}",
+                on_click = menu("logs", @id)
+              )
+            }
+          }
+          "job" {
+            contextmenu {
+              text(content = @content, width = fill)
+              menuitem(
+                label = "{t('explorer.menu_open')}",
+                on_click = menu("open", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_run_now')}",
+                on_click = menu("run_now", @id)
+              )
+              menuitem(
+                label = "{t('explorer.menu_toggle_job')}",
+                on_click = menu("toggle_job", @id)
+              )
+              menuseparator
+              menuitem(
+                label = "{t('explorer.menu_delete_job')}",
+                on_click = menu("delete_job", @id)
+              )
+            }
+          }
+          else {
+            contextmenu {
+              text(content = @content, width = fill)
+              menuitem(
+                label = "{t('explorer.menu_open')}",
+                on_click = menu("open", @id)
+              )
+            }
+          }
+        }
+      }
     }
   }
 
@@ -82,25 +208,33 @@ component {
               key = name,
               :label = t("common.name"),
               class = explorer__col-name
-            )
+            ) {
+              ExplorerCell(content = @r.name, kind = @r.kind, id = @r.id)
+            }
 
             tablecolumn(
               key = type,
               :label = t("explorer.type"),
               class = explorer__col-type
-            )
+            ) {
+              ExplorerCell(content = @r.type, kind = @r.kind, id = @r.id)
+            }
 
             tablecolumn(
               key = status,
               :label = t("common.state"),
               class = explorer__col-state
-            )
+            ) {
+              ExplorerCell(content = @r.status, kind = @r.kind, id = @r.id)
+            }
 
             tablecolumn(
               key = detail,
               :label = t("explorer.detail"),
               class = explorer__col-detail
-            )
+            ) {
+              ExplorerCell(content = @r.detail, kind = @r.kind, id = @r.id)
+            }
 
             tablecolumn(class = explorer__col-act) {
               button(

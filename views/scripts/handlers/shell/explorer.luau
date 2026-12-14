@@ -198,6 +198,78 @@ function M.open(path: string): ()
     end
 end
 
+-- Recarregar um serviço sem abrir a tela dele (o "Reiniciar" do menu).
+local function reload_service(service_id: string): ()
+    local api = State.api
+    if not api then
+        return
+    end
+    local ok, response =
+        api:rpc_checked { ServiceReload = { service_id = service_id } }
+    if ok then
+        toast { message = tostring(i18n.tr("recarregando…")), kind = "info" }
+    else
+        toast { message = tostring(response), kind = "error" }
+    end
+    require("stream").refresh_now()
+end
+
+local function open_logs(node: Tree.Node): ()
+    require("../services/detail/execution_logs").open_live {
+        service_id = node.ref,
+        service_name = node.name,
+        api_url = tostring(Stores.api.api_url or ""),
+        api_token = tostring(Stores.credential.api_token or ""),
+    }
+end
+
+-- O projeto de uma pasta de projeto ou de ambiente, com o nome que o wizard
+-- de serviço mostra no título.
+local function new_service_in(node: Tree.Node): ()
+    State.session.project_name = node.name
+    require("../services/wizard").open_wizard(node.ref, "", false)
+end
+
+--- Um item do menu de botão direito da lista: `action` é o que fazer e `path`
+--- a linha onde se clicou. Cada ação chama o mesmo handler do botão
+--- equivalente nas telas de projeto, serviço e job.
+function M.menu(action: string, path: string): ()
+    local node = index[path]
+    if not node then
+        return
+    end
+    local ref = node.ref
+    if action == "open" then
+        M.enter_row(path)
+    elseif action == "new_service" then
+        new_service_in(node)
+    elseif action == "deploy_all" then
+        require("../projects/projects").deploy_all(ref)
+    elseif action == "delete_project" then
+        require("../projects/projects").delete_project(ref)
+    elseif action == "deploy" then
+        require("../services/services").start_deploy(ref)
+    elseif action == "reload" then
+        reload_service(ref)
+    elseif action == "stop" then
+        require("../projects/projects").service_stop_id(ref)
+    elseif action == "logs" then
+        open_logs(node)
+    elseif action == "export" then
+        require("../services/bundle").open_export_window(ref)
+    elseif action == "delete_service" then
+        require("../projects/projects").stop_delete_service(ref)
+    elseif action == "access" then
+        require("../services/detail/detail").open_service(ref, "access")
+    elseif action == "run_now" then
+        require("../jobs/jobs").run_now(ref)
+    elseif action == "toggle_job" then
+        require("../jobs/jobs").toggle(ref)
+    elseif action == "delete_job" then
+        require("../jobs/jobs").delete(ref)
+    end
+end
+
 --- O botão "Abrir" do topo da lista.
 function M.open_selected(): ()
     local chosen = target()

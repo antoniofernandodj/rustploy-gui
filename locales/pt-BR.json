@@ -1677,5 +1677,20 @@
   "Abrir tela": "Abrir tela",
   "Escolha uma pasta na árvore para ver o que tem dentro.": "Escolha uma pasta na árvore para ver o que tem dentro.",
   "Esta pasta abre uma tela do Rustploy.": "Esta pasta abre uma tela do Rustploy.",
-  "Pasta vazia.": "Pasta vazia."
+  "Pasta vazia.": "Pasta vazia.",
+  "explorer.menu_open": "Abrir",
+  "explorer.menu_new_service": "Novo serviço…",
+  "explorer.menu_deploy_all": "Fazer deploy de tudo",
+  "explorer.menu_delete_project": "Excluir projeto",
+  "explorer.menu_deploy": "Fazer deploy",
+  "explorer.menu_reload": "Reiniciar",
+  "explorer.menu_stop": "Parar",
+  "explorer.menu_logs": "Ver logs",
+  "explorer.menu_export": "Exportar…",
+  "explorer.menu_delete_service": "Parar e remover…",
+  "explorer.menu_open_original": "Abrir original",
+  "explorer.menu_access": "Acessos",
+  "explorer.menu_run_now": "Rodar agora",
+  "explorer.menu_toggle_job": "Ativar / pausar",
+  "explorer.menu_delete_job": "Excluir job"
 }

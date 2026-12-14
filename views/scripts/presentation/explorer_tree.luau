@@ -514,6 +514,8 @@ function M.rows(folder_node: Node?): { any }
         local dot = DOTS[child.status_kind]
         table.insert(out, {
             id = child.path,
+            -- O tipo escolhe o menu de botão direito da linha.
+            kind = child.kind,
             name = child.label,
             type = child.type_label,
             status = if child.status_label ~= ""

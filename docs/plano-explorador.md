@@ -1,8 +1,10 @@
 # Plano: o Explorador (Rustploy como sistema de arquivos)
 
 **Status:** etapa 1 (navegar) implementada: `views/shell/explorer/`,
-`presentation/explorer_tree.luau`, `handlers/shell/explorer.luau`. As etapas 2 a 5
-são proposta.
+`presentation/explorer_tree.luau`, `handlers/shell/explorer.luau`. Etapa 2
+implementada **na lista da direita** (menu de botão direito por linha, sem mudar o
+motor); o botão direito na árvore ainda depende do motor (5.1, item 1). As etapas
+3 a 5 são proposta.
 **Ideia em uma frase:** operar o Rustploy como se opera o Explorador de Arquivos do
 Windows ou o Finder. Projetos viram pastas, serviços e jobs viram arquivos, e o que se
 faz com cada um fica no botão direito.

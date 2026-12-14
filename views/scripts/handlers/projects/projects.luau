@@ -473,6 +473,166 @@ function M.service_stop_id(service_id: string): ()
     Stream.refresh_now()
 end
 
+-- "Parar e remover" do cartão do serviço e do menu do Explorador: confirma
+-- (avisando os jobs que caem junto), para, pergunta pelos volumes e remove.
+function M.stop_delete_service(service_id: string): ()
+    -- Jobs gatilhados por este serviço são removidos em cascata
+    -- pelo daemon — avisa quais no confirm (jobs_by_id vem do snapshot).
+    local deployment_names = {}
+    for _, job in State.jobs_by_id do
+        if job.trigger_service_id == service_id then
+            table.insert(deployment_names, tostring(job.name))
+        end
+    end
+    local message = i18n.tr("O serviço será parado e removido.")
+    if #deployment_names > 0 then
+        table.sort(deployment_names)
+        message = message
+            .. i18n.tr(
+                "Os jobs que dependem dele também serão "
+                    .. "removidos, com histórico: "
+            )
+            .. table.concat(deployment_names, ", ")
+            .. "."
+    end
+    message = message .. i18n.tr(" Essa ação não pode ser desfeita.")
+    local confirmed = confirm {
+        title = i18n.tr("Parar e remover serviço?"),
+        message = message,
+        confirm_label = i18n.tr("Remover"),
+        destructive = true,
+    }
+
+    if not confirmed then
+        return
+    end
+
+    local api = State.api
+    if not api then
+        return
+    end
+    Stores.project_services.set {
+        project_action_message = i18n.tr("removendo…"),
+    }
+    local service_stop_ok, service_stop_response =
+        api:rpc_checked { ServiceStop = { service_id = service_id } }
+    if not service_stop_ok then
+        Stores.project_services.set {
+            project_action_message = i18n.tr("erro ao parar: ")
+                .. service_stop_response,
+        }
+        toast { message = tostring(service_stop_response), kind = "error" }
+        return
+    end
+    -- Segunda pergunta: os volumes (os dados) vão junto? Não = ficam no
+    -- servidor e aparecem como órfãos em Runtime → Volumes.
+    local delete_volumes = confirm {
+        title = i18n.tr(
+            "Apagar também os volumes deste serviço (os dados)?"
+        ),
+        message = i18n.tr(
+            "Apagar = os dados são apagados, sem volta. Manter = os volumes "
+                .. "ficam no servidor e aparecem como órfãos na tela Runtime "
+                .. "→ "
+                .. "Volumes."
+        ),
+        confirm_label = i18n.tr("Apagar os dados"),
+        cancel_label = i18n.tr("Manter os volumes"),
+        destructive = true,
+    }
+    -- Terceira pergunta, só se a stack usa volumes emprestados (externos):
+    -- eles já existiam antes dela e nunca saem sem uma escolha própria.
+    local delete_external = false
+    local borrowed = require("../services/volumes").borrowed_by(service_id)
+    if #borrowed > 0 then
+        delete_external = confirm {
+            title = i18n.tr("Apagar também os volumes emprestados?"),
+            message = string.format(
+                i18n.tr(
+                    "Este serviço usa volumes que já existiam antes dele "
+                        .. "(external): %s. "
+                        .. "Apagar = esses dados somem também. Manter = eles "
+                        .. "ficam no servidor."
+                ),
+                table.concat(borrowed, ", ")
+            ),
+            confirm_label = i18n.tr("Apagar os emprestados"),
+            cancel_label = i18n.tr("Manter os emprestados"),
+            destructive = true,
+        }
+    end
+    local service_delete_ok, service_delete_response = api:rpc_checked {
+        ServiceDelete = {
+            id = service_id,
+            delete_volumes = delete_volumes == true,
+            delete_external_volumes = delete_external == true,
+        },
+    }
+    Stores.project_services.set(
+        "project_action_message",
+        service_delete_ok and i18n.tr("serviço parado e removido")
+            or (i18n.tr("erro ao remover: ") .. service_delete_response)
+    )
+    if service_delete_ok then
+        History.drop("selected_service", service_id)
+        toast {
+            message = tostring(i18n.tr("Serviço removido")),
+            kind = "success",
+        }
+    else
+        toast { message = tostring(service_delete_response), kind = "error" }
+    end
+    Stream.refresh_now()
+end
+
+-- "Deploy" do projeto (cabeçalho do projeto e menu do Explorador): mostra a
+-- ordem de tudo e pede aceitar/rejeitar.
+function M.deploy_all(project_id: string): ()
+    local api = State.api
+    if not api or project_id == "" then
+        return
+    end
+    local plan_ok, plan_response = api:rpc_checked {
+        ProjectDeployPlan = {
+            project_id = project_id,
+            skip_running = false,
+        },
+    }
+    if not plan_ok or not plan_response.DeployBatch then
+        toast {
+            message = tostring(
+                plan_ok and i18n.tr("resposta inesperada do daemon")
+                    or plan_response
+            ),
+            kind = "error",
+        }
+        return
+    end
+    if #plan_response.DeployBatch == 0 then
+        toast {
+            message = tostring(i18n.tr("Nada para deployar")),
+            kind = "info",
+        }
+        return
+    end
+    local accepted = confirm {
+        title = i18n.tr("Deploy do projeto"),
+        message = i18n.tr("Ordem em que entram na fila:") .. "\n" .. require(
+            "../services/services"
+        ).plan_order_text(plan_response.DeployBatch),
+        confirm_label = i18n.tr("Aceitar"),
+        cancel_label = i18n.tr("Rejeitar"),
+    }
+    if accepted then
+        require("../services/services").run_batch {
+            ProjectDeploy = {
+                project_id = project_id,
+                skip_running = false,
+            },
+        }
+    end
+end
+
 -- ── Stop All (topbar) ────────────────────────────────────────────────────
 
 -- Para os outros handlers abrirem um projeto pelo mesmo caminho do clique

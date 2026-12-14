@@ -26,6 +26,7 @@ declare ctx: {
     container_id_full: string,
     container_name: string,
     container_name_full: string,
+    content: string,
     count: number,
     cpu: string,
     current: string,
@@ -149,7 +150,7 @@ declare ctx: {
     t: any,
 }
 
--- 137 chave(s) em 136 vista(s) pelo scanner da árvore.
+-- 138 chave(s) em 137 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -2131,7 +2132,11 @@ export type ShellExplorerVm = {
     explorer_sizes: string,
     explorer_title: string,
     explorer_tree: string,
-    props: {},
+    props: {
+        content: string,
+        kind: string,
+        id: string,
+    },
     reset: (self: ShellExplorerVm, ...string) -> (),
     valid: (self: ShellExplorerVm, ...string) -> boolean,
 }

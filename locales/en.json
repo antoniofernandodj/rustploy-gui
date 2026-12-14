@@ -1664,5 +1664,20 @@
   "Abrir tela": "Open screen",
   "Escolha uma pasta na árvore para ver o que tem dentro.": "Choose a folder in the tree to see what is inside.",
   "Esta pasta abre uma tela do Rustploy.": "This folder opens a Rustploy screen.",
-  "Pasta vazia.": "Empty folder."
+  "Pasta vazia.": "Empty folder.",
+  "explorer.menu_open": "Open",
+  "explorer.menu_new_service": "New service…",
+  "explorer.menu_deploy_all": "Deploy everything",
+  "explorer.menu_delete_project": "Delete project",
+  "explorer.menu_deploy": "Deploy",
+  "explorer.menu_reload": "Restart",
+  "explorer.menu_stop": "Stop",
+  "explorer.menu_logs": "View logs",
+  "explorer.menu_export": "Export…",
+  "explorer.menu_delete_service": "Stop and remove…",
+  "explorer.menu_open_original": "Open original",
+  "explorer.menu_access": "Access",
+  "explorer.menu_run_now": "Run now",
+  "explorer.menu_toggle_job": "Enable / pause",
+  "explorer.menu_delete_job": "Delete job"
 }
