@@ -21,8 +21,6 @@ screen(:title = t("new_service_window.new_service_rustploy")) {
       href = "../components/template_row/template_row.component.gv",
       as = TemplateRow
     )
-
-    script(src = "../scripts/new_service_window.luau")
   }
 
   column(class = dialog__screen) {

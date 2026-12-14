@@ -4,8 +4,7 @@
 -- janela principal (sem State/Stream/History), para rodar tanto na tela
 -- `job_env` do app quanto dentro da janela "Novo/Editar job" (que é um motor
 -- Luau isolado). Quem usa chama `setup` com a conexão e o job, e põe nos
--- botões as funções globais finas que chamam estas (handlers/job_env.luau e
--- new_job_window.luau).
+-- comandos dos ViewModels as chamadas finas para estas.
 --
 -- Escopo de job = `job_id` nos comandos de secret/env (SecretSet, SecretMove,
 -- EnvKeyRename…). As envs viajam no próprio `Job`; adicionar/remover/colar o

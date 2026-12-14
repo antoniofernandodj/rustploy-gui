@@ -9,8 +9,6 @@ screen(:title = t("new_job_window.new_job_rustploy")) {
       href = "new_job_wizard/new_job_wizard.component.gv",
       as = NewJobWizard
     )
-
-    script(src = "../scripts/new_job_window.luau")
   }
 
   column(class = dialog__screen) {

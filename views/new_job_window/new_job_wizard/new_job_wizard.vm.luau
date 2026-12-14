@@ -3,6 +3,7 @@
 -- formulário.
 
 local Stores = require("../../scripts/infra/screen_stores")
+local Format = require("../../scripts/presentation/format")
 local H = {}
 
 local function connection(_vm: any): { api_url: string, api_token: string }
@@ -97,8 +98,21 @@ return {
         services = "[]",
     },
 
-    -- Aberta pela aba Jobs de um serviço: projeto e serviço gatilho já vêm.
     init = function(vm)
+        -- Variáveis do job novo (domain/job_draft_env.luau): publicadas já
+        -- aqui para o markup nunca ler chave inexistente.
+        Stores.new_job_env_add.set {
+            new_job_env_secret_options = json.array({}),
+        }
+        Stores.job_form.set {
+            new_job_env_rows = json.array({}),
+            new_job_env_count = 0,
+            new_job_env_stamp = 0,
+        }
+        Stores.job_form_shared.set("weekdays", Format.weekdays())
+
+        -- Aberta pela aba Jobs de um serviço: projeto, serviço gatilho e os
+        -- secrets dele já vêm.
         local preset = Stores.new_job_window
         -- O `each` do primeiro passo lê o campo pela chave crua: grava-o.
         preset.set("new_job_projects", preset.new_job_projects)
@@ -108,6 +122,10 @@ return {
             vm.service_id = preset.new_job_preset_service_id
             vm.service_name = preset.new_job_preset_service_name
             vm.step = "form"
+            Stores.new_job_env_add.set(
+                "new_job_env_secret_options",
+                preset.new_job_preset_secret_options
+            )
         end
     end,
 

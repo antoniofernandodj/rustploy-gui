@@ -19,8 +19,6 @@ screen(:title = t("new_registry_token_window.new_token_rustploy")) {
         spacing: 8;
       }
     }
-
-    script(src = "../scripts/new_registry_token_window.luau")
   }
 
   column(class = dialog__screen) {

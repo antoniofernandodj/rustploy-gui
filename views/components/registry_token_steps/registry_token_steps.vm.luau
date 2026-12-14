@@ -92,6 +92,20 @@ end
 
 return {
     store = Stores.registry_token_steps,
+    -- A janela abre com a conexão e o host do registry semeados pelo pai
+    -- (open_window({ data })); sem o host, vale o registry local.
+    init = function(_vm)
+        if Stores.registry.registry_host == "" then
+            Stores.registry.set { registry_host = "127.0.0.1:5100" }
+        end
+        -- O passo, o erro e a mensagem começam no padrão do store.
+        Stores.registry_token_steps.set {
+            new_registry_token_scopes = {
+                { id = "pull", label = i18n.tr("Somente leitura (pull)") },
+                { id = "push", label = i18n.tr("Leitura e escrita (push)") },
+            },
+        }
+    end,
     state = {
         token_title = "",
         access_scope = "pull",

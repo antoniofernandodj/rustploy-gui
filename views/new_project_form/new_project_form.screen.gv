@@ -14,8 +14,6 @@ screen(:title = t("new_project_form.new_project_rustploy")) {
       .dialog__head  { width: fill; spacing: 5; }
       .dialog__title { size: 20; bold: true; color: var(--text); }
     }
-
-    script(src = "../scripts/new_project_window.luau")
   }
 
   column(class = dialog__screen) {

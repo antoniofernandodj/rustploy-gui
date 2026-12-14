@@ -10,6 +10,10 @@ end
 
 return {
     store = Stores.log_window,
+    -- Monta o texto com o histórico semeado e liga o SSE ao vivo.
+    init = function(_vm)
+        log_window().start()
+    end,
     commands = {
         load_older = function(_vm)
             log_window().load_older()

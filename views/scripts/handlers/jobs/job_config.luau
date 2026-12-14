@@ -4,20 +4,24 @@
 -- service, recorrência). `form` é o `vm` de components/job_form.component.gv,
 -- que declara os campos usados aqui.
 
+local Stores = require("../../infra/screen_stores")
+local State = require("../../infra/state")
+local Api = require("../../infra/net/api")
+
 local M = {}
 
-local function no_api(): any
-    return nil
-end
-
-local get_api: () -> any = no_api
-
+-- O cliente da API: o do app principal (`State.api`, montado ao conectar) ou,
+-- numa janela isolada (o "Novo job"), um novo a partir da conexão que o pai
+-- semeou no store `api`/`credential`.
 function M.client(): any
-    return get_api()
-end
-
-function M.setup(provider: () -> any): ()
-    get_api = provider
+    if State.api then
+        return State.api
+    end
+    local url = Stores.api.api_url or ""
+    if url == "" then
+        return nil
+    end
+    return Api.new(url, Stores.credential.api_token)
 end
 
 -- ── Fonte do compose: Compose (colado) x Git (picker conta→repo→branch) ──

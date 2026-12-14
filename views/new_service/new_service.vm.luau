@@ -8,6 +8,7 @@ local H = {}
 
 local State = require("../scripts/infra/state")
 local Helpers = require("../scripts/support/helpers")
+local Api = require("../scripts/infra/net/api")
 
 -- "Cancelar": fecha a janela do wizard.
 function H.new_service_cancel(): ()
@@ -195,9 +196,47 @@ function H.new_service_pick_template(template_id: string): ()
     end
 end
 
+-- A janela abre com a conexão (store `api`/`credential`), o projeto-alvo e o
+-- catálogo (store `new_service_window`) semeados por open_window({ data }):
+-- a janela principal já buscou o catálogo, porque um `fetch` no init não
+-- chega ao executor.
+local function start(): ()
+    -- O cliente da API (usado por new_service_create, uma ação despachada).
+    local url = Stores.api.api_url or ""
+    if url ~= "" then
+        State.api = Api.new(url, Stores.credential.api_token)
+    end
+
+    -- Os templates semeados, decodificados: a escolha de um template e a busca
+    -- leem State.new_service_templates_all.
+    local catalog = Stores.new_service_window
+    local ok, all = Helpers.decode_list(catalog.new_service_templates)
+    State.new_service_templates_all = if ok and type(all) == "table"
+        then all
+        else {}
+
+    State.session.new_service_name = ""
+    NewService.set {
+        new_service_message = "",
+        new_service_busy = false,
+    }
+    Stores.app_form_shared.set { error_new_service_name = "" }
+    -- As listas que o markup percorre com `each` leem a chave crua: grava-as
+    -- (sem semente do pai, valem os padrões do store).
+    catalog.set("new_service_templates", catalog.new_service_templates)
+    catalog.set("new_service_databases", catalog.new_service_databases)
+    catalog.set("new_service_brokers", catalog.new_service_brokers)
+    catalog.set("new_service_storages", catalog.new_service_storages)
+    -- O passo "Importar" (import_form.vm.luau) guarda o próprio estado: nasce
+    -- zerado com o ViewModel dele.
+end
+
 return {
     store = { Stores.new_service, Stores.new_service_window },
     state = {},
+    init = function(_vm)
+        start()
+    end,
     commands = {
         new_service_cancel = function(_vm)
             H.new_service_cancel()

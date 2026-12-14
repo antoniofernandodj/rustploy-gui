@@ -21,7 +21,6 @@ local CAMPOS = {
         "",
     },
     infra_mode = { "store.new_service_window.infra_mode", "false" },
-    new_service_start = { "store.new_service_window.new_service_start", "" },
     new_service_databases = {
         "store.new_service_window.new_service_databases",
         "[]",
@@ -436,7 +435,7 @@ local CAMPOS = {
     },
     new_registry_token_step = {
         "store.registry_token_steps.new_registry_token_step",
-        "",
+        "form",
     },
     new_service_busy = { "store.new_service.new_service_busy", "false" },
     new_service_database_has_dbname = {
@@ -477,7 +476,7 @@ local CAMPOS = {
     },
     new_service_image = { "store.database_form.new_service_image", "" },
     new_service_message = { "store.new_service.new_service_message", "" },
-    new_service_step = { "store.new_service.new_service_step", "" },
+    new_service_step = { "store.new_service.new_service_step", "pick_type" },
     new_service_template_name = {
         "store.template_form.new_service_template_name",
         "",

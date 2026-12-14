@@ -887,13 +887,15 @@ declarações globais do `app` (`app.gv`), que cada janela carrega. Todas são *
 **O que elas têm em comum.** O app principal as abre com `open_window` e **semeia** a conexão
 (`api_url`/`api_token`) e o que já tem à mão via `open_window({ data = … })`. Nada é buscado ali
 dentro: um `fetch` rodado no `init()` é descartado pelo motor (só ações despachadas chegam ao
-executor), a mesma razão de `new_service_window.luau`. A `screen` é só conteúdo — o tamanho vai
-no `open_window{ size = … }`.
+executor). Nenhuma delas tem script: a `screen` só importa o corpo, e o que a janela prepara ao
+abrir está no `init` do ViewModel desse corpo. A `screen` é só conteúdo — o tamanho vai no
+`open_window{ size = … }`.
 
 - **Logs (`log_window.screen.gv`).** Janela de **logs ao vivo** (runtime ou build), aberta por
   `handlers/services.luau` (`open_logs_window`/`open_build_logs_window`). É genérica: o script
   decide o tipo pelos dados semeados — `api_url`/`api_token`, `log_window_title`, `log_window_stream_url`
-  (endpoint SSE dedicado) e `log_window_seed` (histórico inicial); ver `scripts/log_window.luau`. O motivo
+  (endpoint SSE dedicado) e `log_window_seed` (histórico inicial); ver o `init` de
+  `log_window/log_body/log_body.vm.luau` e `scripts/handlers/windows/log_window.luau`. O motivo
   da janela está em [6.1](#61-regras-que-valem-para-todos-os-templates). Não tem `title` no
   cabeçalho de propósito: o título é dinâmico ("Logs — nginx", "Build — abc123", "Job — …") e
   quem o sabe é quem a abre, no `open_window{ title = … }`; o tamanho (900×560) vai no
@@ -921,7 +923,8 @@ no `open_window{ size = … }`.
   - *Recorrência diária:* os pares HORA/MINUTO de texto livre viraram um `<timeedit>` só (chave
     `new_job_time`, `"HH:MM"`) — a mesma troca e o mesmo motivo da limpeza automática (ver 6.4).
 - **Novo projeto (`new_project_form.screen.gv`).** Aberta por `handlers/projects.luau`
-  (`open_new_project_window`). Ao concluir, o script (`scripts/new_project_window.luau`) emite
+  (`open_new_project_window`). Ao concluir, o ViewModel do formulário
+  (`components/new_project_fields/new_project_fields.vm.luau`) emite
   `broadcast("project_created")` e chama `close_window()`. A validação é declarada no `<form>` (ver
   6.1).
 - **Novo token do registry (`new_registry_token_window.screen.gv`).** Aberta por

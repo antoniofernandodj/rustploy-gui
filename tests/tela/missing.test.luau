@@ -186,9 +186,11 @@ function test_shell_cada_visao__support()
     confere(app("support"), MOTOR, SESSAO)
 end
 
+-- A janela não tem script: o que ela prepara ao abrir é o `init` do
+-- ViewModel do corpo, que roda quando a tela é desenhada.
 local function janela(caminho, ctx_inicial)
     local tela = component(caminho, ctx_inicial)
-    tela:call("init")
+    tela:render()
     return tela
 end
 

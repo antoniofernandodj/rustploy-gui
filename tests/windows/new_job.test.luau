@@ -1,5 +1,5 @@
 --!nonstrict
--- Janela "Novo job" (scripts/new_job_window.luau): passos do assistente e a
+-- Janela "Novo job" (new_job_window.screen.gv): passos do assistente e a
 -- validação do formulário. Os testes de `new_job_create` só chegam
 -- até onde a validação recusa — passar dela dispararia o RPC (rede).
 
@@ -33,7 +33,7 @@ end
 
 local function nova(ctx_inicial)
     local tela = component(CAMINHO, ctx_inicial)
-    tela:call("init")
+    tela:render()
     return tela
 end
 
@@ -74,6 +74,20 @@ end
 --- sem catálogo os projetos nascem []
 function test_novo_job_init__sem_catalogo_os_projetos_nascem()
     assert_eq(nova():get("new_job_projects"), "[]")
+end
+
+--- o formulário acha o cliente da API pela conexão que o pai semeou (a
+--- janela é um motor à parte, sem o `State.api` do app principal)
+function test_novo_job_init__o_cliente_da_api_vem_da_conexao_semeada()
+    local cliente = [[
+        local cliente = require("handlers/jobs/job_config").client()
+        return if cliente then "com" else "sem"
+    ]]
+    assert_eq(nova():eval(cliente), "sem")
+    assert_eq(
+        nova({ api_url = "http://127.0.0.1:1", api_token = "t" }):eval(cliente),
+        "com"
+    )
 end
 
 --- os dias da semana vêm do formatador

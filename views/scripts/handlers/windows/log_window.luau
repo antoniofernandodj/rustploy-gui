@@ -3,10 +3,10 @@
 -- handlers/windows/log_window.luau — a JANELA de logs (runtime, build ou job)
 -- de um serviço/deployment, um motor Glacier próprio e ISOLADO do app
 -- principal (aberto via open_window por execution_logs, jobs e
--- deployments.vm). O script da tela (scripts/log_window.luau) chama `start` no
--- init; o ViewModel do corpo (log_window/log_body) chama `load_older` e
--- `copy_all`. Genérico: a mesma janela serve os tipos, parametrizada pelo
--- store `log_window` (quem abre semeia `store.log_window.<campo>` no `data`):
+-- deployments.vm). O ViewModel do corpo (log_window/log_body) chama `start`
+-- no init, e `load_older` e `copy_all` pelos comandos. Genérico: a mesma
+-- janela serve os tipos, parametrizada pelo store `log_window` (quem abre
+-- semeia `store.log_window.<campo>` no `data`):
 --   api_url / api_token   — conexão com o daemon
 --   log_window_title      — título (ex.: "Logs · api" / "Build logs ·
 --                           dep_01KX…")

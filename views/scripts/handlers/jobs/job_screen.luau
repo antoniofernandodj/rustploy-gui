@@ -16,15 +16,10 @@ local History = require("../shell/history")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Core = require("./job_env_core")
-local JobConfig = require("./job_config")
 
 local SAVE_DELAY_MS = 500
 local name_timer: any = nil
 local description_timer: any = nil
-
-JobConfig.setup(function(): any
-    return State.api
-end)
 
 function M.load_runs(job_id: string): ()
     local api = State.api

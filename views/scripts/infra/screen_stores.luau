@@ -352,7 +352,7 @@ M.new_job_window = app_store("new_job_window", {
 
 -- Janela "Novo serviço" (motor próprio): o que a janela principal semeia ao
 -- abri-la (`store.new_service_window.<campo>` no `data`) — o projeto-alvo, o
--- modo infra, o passo inicial e o catálogo já buscado. `new_service_templates`
+-- modo infra e o catálogo já buscado. `new_service_templates`
 -- é a lista VISÍVEL (a busca a refiltra); a lista inteira fica em
 -- `State.new_service_templates_all`.
 M.new_service_window = app_store("new_service_window", {
@@ -360,9 +360,6 @@ M.new_service_window = app_store("new_service_window", {
     -- Serviço de infra (sem projeto): esconde os tipos que só valem num
     -- projeto.
     infra_mode = false,
-    -- "import" abre direto no passo de importar; o resto começa escolhendo o
-    -- tipo.
-    new_service_start = "",
     new_service_databases = json.array({}),
     new_service_brokers = json.array({}),
     new_service_storages = json.array({}),
@@ -389,7 +386,9 @@ M.new_service = app_store("new_service", {
     new_service_database_user = "",
     new_service_form_session = "",
     new_service_message = "",
-    new_service_step = "",
+    -- O passo do wizard. Quem abre a janela para importar semeia
+    -- "import_form"; o resto começa escolhendo o tipo.
+    new_service_step = "pick_type",
     new_service_template_session = "",
 })
 
@@ -484,7 +483,8 @@ M.registry_token_steps = app_store("registry_token_steps", {
     new_registry_token_busy = false,
     new_registry_token_error = "",
     new_registry_token_message = "",
-    new_registry_token_step = "",
+    -- "form" até o token ser criado; "reveal" mostra o segredo.
+    new_registry_token_step = "form",
 })
 
 M.route_editor = app_store("route_editor", {

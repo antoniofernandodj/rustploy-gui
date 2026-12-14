@@ -1,14 +1,11 @@
 --!strict
 --!nolint FunctionUnused
--- app.luau — ponto de entrada do `<script>` de app.gv. Não define nenhuma
--- lógica própria: apenas carrega (via `require`) cada pacote de
--- `handlers/`, para que suas funções globais (referenciadas por
--- on_click/on_change/on_submit nos templates, e pelos callbacks nomeados do
--- sse()) fiquem registradas antes de qualquer ação disparar. Cada handler
--- cuida de UM domínio da UI; o estado mutável compartilhado vive em
--- `state.luau`; utilitários puros em `helpers.luau`/`format.luau` (fachada do
--- pacote `format/`). Ver `state.luau` para a convenção de `require` entre
--- pacotes (nomes nu = irmão no mesmo diretório; `../` = pacote pai).
+-- app.luau — o script da janela principal (main_window.screen.gv), o único
+-- script de tela do app: as janelas auxiliares não têm, o init delas é do
+-- ViewModel do corpo. Carrega cada pacote de `handlers/` (que registram os
+-- ganchos que o motor chama pelo nome, como `on_broadcast`, e os callbacks
+-- do sse()) e define `on_back`. Não tem lógica de tela: ela mora nos
+-- ViewModels e nos módulos que eles chamam.
 
 require("handlers/shell/connection")
 require("handlers/shell/stream")

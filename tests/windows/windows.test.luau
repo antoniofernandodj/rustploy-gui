@@ -1,7 +1,8 @@
 --!nonstrict
--- Scripts das janelas auxiliares (cada uma é um motor isolado, aberto por
--- open_window com `data`). Aqui entra o que cada init semeia e o que cada ação
--- faz SEM conexão — o caminho de rede (`fetch`) suspende e não é exercitado.
+-- Janelas auxiliares (cada uma é um motor isolado, aberto por open_window
+-- com `data`). Aqui entra o que o init de cada ViewModel semeia e o que cada
+-- ação faz SEM conexão — o caminho de rede (`fetch`) suspende e não é
+-- exercitado.
 
 -- campos que a sessão guarda fora dos stores (`State.session`)
 local component = require("stores_de_tela").wrap(component)
@@ -9,9 +10,11 @@ local function sessao(tela, campo)
     return tela:eval(`return tostring(require("infra/state").session.{campo})`)
 end
 
+-- A janela não tem script: o que ela prepara ao abrir é o `init` do
+-- ViewModel do corpo, que roda quando a tela é desenhada.
 local function janela(caminho, ctx_inicial)
     local tela = component(caminho, ctx_inicial)
-    tela:call("init")
+    tela:render()
     return tela
 end
 
@@ -344,17 +347,43 @@ function test_janela_novo_servico__abre_escolhendo_o_tipo_com_o_formulario()
     assert_eq(tela:get("new_service_busy"), "false")
 end
 
---- pedida para importar, abre direto no passo de importação
+--- pedida para importar, abre direto no passo de importação: quem decide o
+--- passo é quem abre a janela, e o init do wizard não o sobrescreve
 function test_janela_novo_servico__pedida_para_importar_abre_direto_no_passo()
+    local app = component("views/app.gv", { access_key = "x" })
+    local passo = function(start)
+        local codigo = string.gsub(
+            [[
+            local State = require("infra/state")
+            State.api = {
+                rpc = function()
+                    return false, "sem rede"
+                end,
+            }
+            local aberta = nil
+            open_window = function(pedido)
+                aberta = pedido.data["store.new_service.new_service_step"]
+            end
+            local wizard = require("handlers/services/wizard")
+            wizard.open_wizard("p1", "START", false)
+            return tostring(aberta)
+        ]],
+            "START",
+            start
+        )
+        return app:eval(codigo)
+    end
+    assert_eq(passo("import"), "import_form")
+    assert_eq(passo(""), "pick_type")
     assert_eq(
-        wizard({ new_service_start = "import" }):get("new_service_step"),
+        wizard({ new_service_step = "import_form" }):get("new_service_step"),
         "import_form"
     )
 end
 
 --- o passo de importação nasce zerado
 function test_janela_novo_servico__o_passo_de_importacao_nasce_zerado()
-    local tela = wizard({ new_service_start = "import" })
+    local tela = wizard({ new_service_step = "import_form" })
     tela:render()
     local importar = tela:vm("ImportForm")
     assert_eq(importar:get("import_report"), false)

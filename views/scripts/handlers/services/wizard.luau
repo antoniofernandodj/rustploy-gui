@@ -54,7 +54,9 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             ["store.credential.api_token"] = Stores.credential.api_token or "",
             ["store.selection_project.selected_project_id"] = project_id,
             [window .. "new_service_project_name"] = project_name,
-            [window .. "new_service_start"] = start,
+            ["store.new_service.new_service_step"] = if start == "import"
+                then "import_form"
+                else "pick_type",
             [window .. "infra_mode"] = infra,
             [window .. "new_service_databases"] = databases_json,
             [window .. "new_service_brokers"] = brokers,

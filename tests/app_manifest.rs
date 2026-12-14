@@ -28,7 +28,7 @@ fn cd_ws_root() {
     std::env::set_current_dir(ws_root).expect("cd workspace root");
 }
 
-/// A janela "Novo projeto" (`new_project_form.screen.gv` + `new_project_window.luau`) é um motor à parte, aberto por `open_window`.
+/// A janela "Novo projeto" (`new_project_form.screen.gv`, sem script: o init é do ViewModel) é um motor à parte, aberto por `open_window`.
 #[test]
 fn new_project_form_window_renders() {
     cd_ws_root();

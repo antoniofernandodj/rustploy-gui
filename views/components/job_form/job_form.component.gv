@@ -62,7 +62,7 @@ component {
 
         field(:label = t("new_job_window.env_section")) {
           // Na criação as variáveis já entram aqui, numa lista local que
-          // vai no próprio JobCreate (new_job_window.luau → draft_env).
+          // vai no próprio JobCreate (domain/job_draft_env.luau).
           // Os secrets DO job só existem depois de criado.
           text(t("new_job_window.env_hint_create"), class = u-muted)
 

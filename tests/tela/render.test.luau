@@ -140,7 +140,6 @@ function test_janela_novo_job_passos_e_recorrencias()
             { id = "svc_1", name = "web", project_id = "prj_1" },
         },
     })
-    tela:call("init")
     rende(tela)
     local assistente = tela:vm("NewJobWizard")
 
