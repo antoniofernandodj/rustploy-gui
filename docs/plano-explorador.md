@@ -156,7 +156,59 @@ Para começar, nada. Depois, ajudariam:
 - **Mover serviço entre projetos.** Não achei comando para isso
   (`move_target` é sobre variáveis, não serviços).
 
-## 6. Etapas
+## 6. A pipeline que já existe: jobs de pré-deploy
+
+O Rustploy já tem uma pipeline simples, só não com esse nome:
+
+- **Fila de pré-deploy do serviço** (`ServiceSpec.pre_deploy_job_ids`, configurada
+  na aba Advanced): jobs que rodam em ordem antes do deploy. Durante essa fase o
+  deploy fica no estado `PreDeployCheck`.
+- **O deploy em etapas** (`DeployState`): checks de pré-deploy, clonar,
+  gerar imagem, healthcheck, troca do container, no ar.
+- **Ordem entre serviços** (`ServiceSpec.depends_on`, `DeployWithDependencies`).
+
+Juntando:
+
+```
+push → [testes] → [migração do banco] → build → healthcheck → no ar
+        job 1       job 2                (o deploy do serviço)
+```
+
+### 6.1 A confirmar no daemon
+
+O código do daemon não está neste repositório.
+
+1. **Um job que falha bloqueia o deploy?** O nome "check" e o estado
+   `PreDeployCheck` indicam que sim, mas a regra não foi vista.
+2. **Que commit o job testa?** O job tem repositório e branch próprios
+   (`Job.git_source`). Se ele clona o HEAD da branch, pode testar um commit
+   diferente do que está sendo publicado (dois pushes seguidos: o deploy é do commit
+   A, o teste roda no B). Numa pipeline, o teste roda no mesmo commit que sobe.
+3. **O "serviço gatilho" (`Job.trigger_service_id`) não dispara o job:** pelo texto
+   da tela, ele só empresta variáveis e segredos do serviço. Então não há etapa
+   depois do deploy.
+
+### 6.2 O que falta para ser uma pipeline completa
+
+| Falta | Exemplo prático |
+|---|---|
+| Rodar o job no mesmo commit do deploy | o problema do item 2 acima |
+| Etapas depois do deploy | testar `/health` em produção; reverter sozinho se falhar |
+| Re-rodar só a etapa que falhou | a migração falhou, você corrige o banco e roda só ela, sem rodar os testes de novo |
+| Etapas em paralelo | lint e testes ao mesmo tempo (menos importante) |
+| Passar arquivos de uma etapa para outra | o build gera um arquivo e o passo seguinte usa (hoje, só por volume compartilhado, se der) |
+
+### 6.3 Como aparece no Explorador
+
+- **Na árvore:** o serviço vira uma pastinha, com os jobs de pré-deploy dentro, na
+  ordem em que rodam.
+- **Propriedades do serviço → aba "Etapas do deploy":** a fila desenhada em
+  sequência, com arrastar para reordenar, no lugar da lista da aba Advanced.
+- **Deploy em andamento:** cada etapa com o estado dela (✓ ✗ girando); clicar abre
+  o log daquela etapa; botão direito numa etapa que falhou oferece "Ver log" e
+  "Rodar de novo".
+
+## 7. Etapas
 
 1. **Navegar.** Árvore e lista, só leitura, com duplo clique abrindo as telas atuais.
    Não precisa mudar o motor, se der para viver sem duplo clique por enquanto
@@ -164,6 +216,8 @@ Para começar, nada. Depois, ajudariam:
 2. **Botão direito.** Exige o item 1 de 5.1.
 3. **Propriedades em janela.**
 4. **Seleção múltipla, arrastar, lixeira, duplicar.** Exige 5.1 (itens 2 a 4) e 5.3.
+5. **Pipeline visível.** A aba "Etapas do deploy" e o andamento por etapa (6.3) só
+   dependem da GUI; o que está em 6.2 depende das respostas de 6.1 e do daemon.
 
 As telas atuais continuam funcionando até o Explorador cobrir tudo o que elas fazem;
 a gaveta lateral sai só no fim da etapa 3.
