@@ -4,6 +4,8 @@
 -- nem abre toast. Limite/timeout vazio = sem limite (a chave some do JSON e o
 -- daemon lê None).
 
+local Protocol = require("../types/protocol")
+local Api = require("../infra/net/api")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -16,7 +18,16 @@ export type Form = {
     skip_env: boolean,
 }
 
-local function options(form: Form): { [string]: any }
+-- Os campos comuns a criar e atualizar.
+type Options = {
+    env_var: string,
+    overwrite_env: boolean,
+    skip_env: boolean,
+    connection_limit: number?,
+    statement_timeout_ms: number?,
+}
+
+local function options(form: Form): Options
     return {
         env_var = Helpers.trim(form.env),
         overwrite_env = Helpers.is_true(form.overwrite),
@@ -27,7 +38,7 @@ local function options(form: Form): { [string]: any }
 end
 
 -- Devolve o erro (ou nil se deu certo).
-local function send(api: any, command: any): string?
+local function send(api: Api.Client, command: Protocol.Command): string?
     local ok, response = api:rpc_checked(command)
     if ok then
         return nil
@@ -36,26 +47,40 @@ local function send(api: any, command: any): string?
 end
 
 function M.create(
-    api: any,
+    api: Api.Client,
     server_id: string,
     project_id: string,
     name: string,
     form: Form
 ): string?
-    local command = options(form)
-    command.server_service_id = server_id
-    command.project_id = project_id
-    command.name = Helpers.trim(name)
+    local shared = options(form)
+    local command: Protocol.ManagedDatabaseCreateReq = {
+        server_service_id = server_id,
+        project_id = project_id,
+        name = Helpers.trim(name),
+        env_var = shared.env_var,
+        overwrite_env = shared.overwrite_env,
+        skip_env = shared.skip_env,
+        connection_limit = shared.connection_limit,
+        statement_timeout_ms = shared.statement_timeout_ms,
+    }
     return send(api, { ManagedDatabaseCreate = command })
 end
 
-function M.update(api: any, id: string, form: Form): string?
-    local command = options(form)
-    command.id = id
+function M.update(api: Api.Client, id: string, form: Form): string?
+    local shared = options(form)
+    local command: Protocol.ManagedDatabaseUpdateReq = {
+        id = id,
+        env_var = shared.env_var,
+        overwrite_env = shared.overwrite_env,
+        skip_env = shared.skip_env,
+        connection_limit = shared.connection_limit,
+        statement_timeout_ms = shared.statement_timeout_ms,
+    }
     return send(api, { ManagedDatabaseUpdate = command })
 end
 
-function M.delete(api: any, id: string): string?
+function M.delete(api: Api.Client, id: string): string?
     return send(api, { ManagedDatabaseDelete = { id = id } })
 end
 

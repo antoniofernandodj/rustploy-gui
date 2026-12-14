@@ -1,9 +1,10 @@
 --!strict
 -- gitsync.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Protocol = require("../../../scripts/types/protocol")
 local Stores = require("../../../scripts/infra/screen_stores")
 local StateGitStore = Stores.state_git
-local function recovery_key(): any
+local function recovery_key()
     return require("../../../scripts/handlers/settings/recovery_key")
 end
 
@@ -34,7 +35,10 @@ function H.state_git_resume(): ()
     Mod.finish(ok, response, i18n.tr("sincronização retomada"))
 end
 
-function H.resolve(choice: string, question: string): ()
+function H.resolve(
+    choice: Protocol.StateGitResolveChoice,
+    question: string
+): ()
     local api = State.api
     if not api then
         return
@@ -144,7 +148,7 @@ function H.state_git_block_again(index: string): ()
     H.set_allowed(index, false)
 end
 
-function H.infra_download(vm: any): ()
+function H.infra_download(vm: HomeSettingsGitsyncVm): ()
     local api = State.api
     if not api then
         return
@@ -200,28 +204,37 @@ return {
     store = Stores.state_git,
     state = { download_message = "" },
     commands = {
-        recovery_key_open = function(_vm)
+        recovery_key_open = function(_vm: HomeSettingsGitsyncVm)
             recovery_key().recovery_key_open()
         end,
-        infra_download = function(vm)
+        infra_download = function(vm: HomeSettingsGitsyncVm)
             H.infra_download(vm)
         end,
-        state_git_resume = function(_vm)
+        state_git_resume = function(_vm: HomeSettingsGitsyncVm)
             H.state_git_resume()
         end,
-        state_git_resolve_remote = function(_vm)
+        state_git_resolve_remote = function(_vm: HomeSettingsGitsyncVm)
             H.state_git_resolve_remote()
         end,
-        state_git_resolve_local = function(_vm)
+        state_git_resolve_local = function(_vm: HomeSettingsGitsyncVm)
             H.state_git_resolve_local()
         end,
-        state_git_dismiss_removal = function(_vm, arg: any)
+        state_git_dismiss_removal = function(
+            _vm: HomeSettingsGitsyncVm,
+            arg: string
+        )
             H.state_git_dismiss_removal(arg)
         end,
-        state_git_allow_finding = function(_vm, arg: any)
+        state_git_allow_finding = function(
+            _vm: HomeSettingsGitsyncVm,
+            arg: string
+        )
             H.state_git_allow_finding(arg)
         end,
-        state_git_block_again = function(_vm, arg: any)
+        state_git_block_again = function(
+            _vm: HomeSettingsGitsyncVm,
+            arg: string
+        )
             H.state_git_block_again(arg)
         end,
     },

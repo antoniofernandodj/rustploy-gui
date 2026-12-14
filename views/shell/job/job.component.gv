@@ -158,7 +158,7 @@ component {
               rp-badge(color = @run.status_kind, label = @run.status_label)
               text("@run.started_at → @run.finished_at", class = u-fill)
               text(
-                t("job_screen.exit_code", code = run.exit_code),
+                t("job_screen.exit_code", code = @run.exit_code),
                 class = u-muted,
               )
               button(

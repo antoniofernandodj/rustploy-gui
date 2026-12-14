@@ -21,7 +21,7 @@ component {
       text(
         t(
           "deploy_engine_fila.queued",
-          deploy_engine_queued_count = deploy_engine_queued_count
+          deploy_engine_queued_count = @deploy_engine_queued_count
         ),
         class = section__title
       )

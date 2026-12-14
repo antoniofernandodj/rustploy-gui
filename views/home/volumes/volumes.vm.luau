@@ -1,20 +1,24 @@
 --!strict
 -- volumes.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local SnapshotTypes = require("../../scripts/types/snapshot")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function volumes(): any
+local function volumes()
     return require("../../scripts/handlers/services/volumes")
 end
 
 local Mod = require("../../scripts/handlers/services/volumes")
 local State = require("../../scripts/infra/state")
 
-function H.application_service_options(): { any }
-    local options = {}
+function H.application_service_options(): { { id: string, label: string } }
+    local options: { { id: string, label: string } } = {}
     local snap = State.snap
-    for _, pair in ipairs((snap and snap.services) or {}) do
+    local services: { SnapshotTypes.SnapshotService } = (
+        snap and snap.services
+    ) or {}
+    for _, pair in ipairs(services) do
         local service = pair.service
         if service.spec.source.Compose == nil then
             table.insert(options, {
@@ -26,7 +30,7 @@ function H.application_service_options(): { any }
             })
         end
     end
-    table.sort(options, function(left: any, right: any)
+    table.sort(options, function(left, right)
         return left.label < right.label
     end)
     return options
@@ -36,7 +40,7 @@ function H.volumes_refresh(): ()
     Mod.load()
 end
 
-function H.volumes_adopt(vm: any, volume_name: string): ()
+function H.volumes_adopt(vm: HomeVolumesVm, volume_name: string): ()
     Stores.volumes.set { volumes_adopt_open = true }
     State.session.volumes_adopt_name = volume_name
     Stores.adopt_volume.set {
@@ -57,13 +61,13 @@ return {
     store = Stores.volumes,
     state = { adopt_session = 0 },
     commands = {
-        volumes_refresh = function(_vm)
+        volumes_refresh = function(_vm: HomeVolumesVm)
             H.volumes_refresh()
         end,
-        volumes_adopt = function(vm, arg: any)
+        volumes_adopt = function(vm: HomeVolumesVm, arg: string)
             H.volumes_adopt(vm, arg)
         end,
-        volumes_remove = function(_vm, arg: any)
+        volumes_remove = function(_vm: HomeVolumesVm, arg: string)
             volumes().volumes_remove(arg)
         end,
     },

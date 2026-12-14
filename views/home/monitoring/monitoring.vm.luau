@@ -4,9 +4,9 @@
 local Stores = require("../../scripts/infra/screen_stores")
 
 return {
-    store = {
+    store = Stores.of(
         Stores.executando_shared,
         Stores.monitoring,
-        Stores.table_sort,
-    },
+        Stores.table_sort
+    ),
 }

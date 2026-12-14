@@ -3,7 +3,7 @@ component {
   viewmodel(src = "environment.vm.luau")
 
   props {
-    prop(name = spec, default = "{}")
+    prop(name = spec, type = object, default = "{}")
   }
 
   resources {
@@ -44,7 +44,7 @@ component {
   column(class = env) {
     row(class = env__head) {
       text(
-        t("environment.variable_s", env_count = env_count),
+        t("environment.variable_s", env_count = @env_count),
         class = [u-muted, u-fill]
       )
       button(
@@ -186,7 +186,7 @@ component {
         text(
           t(
             "environment.service_secrets",
-            service_secrets_count = service_secrets_count
+            service_secrets_count = @service_secrets_count
           ),
           class = u-label-cap,
         )

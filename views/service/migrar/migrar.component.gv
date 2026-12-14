@@ -76,7 +76,7 @@ component {
 
       if @migration_has {
         text(
-          t("migrar.progress", migration_status = migration_status),
+          t("migrar.progress", migration_status = @migration_status),
           class = u-label-cap
         )
 

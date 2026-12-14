@@ -5,9 +5,9 @@ component {
   viewmodel(src = "project_description.vm.luau")
 
   props {
-    prop(name = owner, default = "")
-    prop(name = server, default = "")
-    prop(name = revision, default = "")
+    prop(name = owner, type = string, default = "")
+    prop(name = server, type = string, default = "")
+    prop(name = revision, type = string, default = "")
   }
 
   textarea(

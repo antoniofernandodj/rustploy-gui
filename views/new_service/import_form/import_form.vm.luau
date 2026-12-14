@@ -1,4 +1,5 @@
 --!strict
+local Api = require("../../scripts/infra/net/api")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -87,7 +88,10 @@ function H.nonempty(values: { [string]: string }): { [string]: string }?
     return has_any and out or nil
 end
 
-function H.build_import_request(form: any, dry_run: boolean): any
+function H.build_import_request(
+    form: NewServiceImportFormVm,
+    dry_run: boolean
+): any
     H.parse_key_value_lines(form.service_values_text, service_values)
     H.parse_key_value_lines(form.project_values_text, project_values)
     H.parse_key_value_lines(form.secret_values_text, secret_vals)
@@ -116,7 +120,7 @@ function H.build_import_request(form: any, dry_run: boolean): any
     }
 end
 
-function H.load_providers(api: any): ()
+function H.load_providers(api: Api.Client): ()
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     local provider_options = json.array {}
@@ -136,7 +140,7 @@ function H.load_providers(api: any): ()
     providers = provider_options
 end
 
-function H.render_providers(form: any): ()
+function H.render_providers(form: NewServiceImportFormVm): ()
     local rows = json.array {}
     for _, provider in ipairs(providers or {}) do
         table.insert(rows, {
@@ -148,7 +152,7 @@ function H.render_providers(form: any): ()
     form.import_providers = json.array(rows)
 end
 
-function H.show_report(form: any, report: any): ()
+function H.show_report(form: NewServiceImportFormVm, report: any): ()
     form.import_report = true
     form.import_conflict = report.name_conflict and true or false
     if Helpers.trim(form.service_title) == "" then
@@ -207,7 +211,7 @@ function H.show_report(form: any, report: any): ()
 end
 
 -- Pré-visualização (nada é gravado). Devolve se o relatório chegou.
-function H.analyze_core(form: any): boolean
+function H.analyze_core(form: NewServiceImportFormVm): boolean
     local api = State.api
     if not api then
         return false
@@ -245,12 +249,12 @@ function H.analyze_core(form: any): boolean
     return true
 end
 
-function H.analyze(form: any): ()
+function H.analyze(form: NewServiceImportFormVm): ()
     H.analyze_core(form)
 end
 
 -- "Escolher arquivo…": lê o .yml e já analisa.
-function H.pick_file(form: any): ()
+function H.pick_file(form: NewServiceImportFormVm): ()
     local path = open_file {
         title = i18n.tr("Importar serviço (.yml)"),
         filters = { { name = "YAML", extensions = { "yml", "yaml" } } },
@@ -273,7 +277,7 @@ function H.pick_file(form: any): ()
 end
 
 -- "Trocar pacote": volta ao início, sem lixo do pacote anterior.
-function H.clear(form: any): ()
+function H.clear(form: NewServiceImportFormVm): ()
     choices = {}
     status = {}
     service_values = {}
@@ -293,7 +297,7 @@ end
 
 -- Passa para a próxima escolha da variável do projeto (ciclo). Sobrescrever
 -- mexe no projeto e vale para os outros serviços dele: pede confirmação.
-function H.choose(form: any, key: string): ()
+function H.choose(form: NewServiceImportFormVm, key: string): ()
     local matched_status: any = nil
     for _, status_entry in ipairs(status) do
         if status_entry.key == key then
@@ -335,14 +339,14 @@ function H.choose(form: any, key: string): ()
     H.analyze_core(form)
 end
 
-function H.use_provider(form: any, provider_id: string): ()
+function H.use_provider(form: NewServiceImportFormVm, provider_id: string): ()
     form.import_provider_id = (form.import_provider_id == provider_id) and ""
         or provider_id
     H.analyze_core(form)
 end
 
 -- Analisa de novo com o que foi digitado e só cria se estiver limpo.
-function H.create(form: any): ()
+function H.create(form: NewServiceImportFormVm): ()
     local api = State.api
     if not api then
         return
@@ -416,22 +420,25 @@ return {
         deploy_after = false,
     },
     commands = {
-        analyze = function(vm)
+        analyze = function(vm: NewServiceImportFormVm)
             H.analyze(vm)
         end,
-        pick_file = function(vm)
+        pick_file = function(vm: NewServiceImportFormVm)
             H.pick_file(vm)
         end,
-        clear = function(vm)
+        clear = function(vm: NewServiceImportFormVm)
             H.clear(vm)
         end,
-        create = function(vm)
+        create = function(vm: NewServiceImportFormVm)
             H.create(vm)
         end,
-        choose = function(vm, key: string)
+        choose = function(vm: NewServiceImportFormVm, key: string)
             H.choose(vm, key)
         end,
-        use_provider = function(vm, provider_id: string)
+        use_provider = function(
+            vm: NewServiceImportFormVm,
+            provider_id: string
+        )
             H.use_provider(vm, provider_id)
         end,
     },

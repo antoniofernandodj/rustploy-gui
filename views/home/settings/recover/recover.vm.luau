@@ -78,7 +78,7 @@ return {
     },
     -- `rev` avança quando o handler recebe do daemon um estado novo.
     reset_on = { "rev" },
-    init = function(vm)
+    init = function(vm: HomeSettingsRecoverVm)
         local current = Mod.current
         vm.phase = current.phase
         vm.projects = current.projects
@@ -88,10 +88,10 @@ return {
         vm.services_count = #current.services
     end,
     commands = {
-        recover_run = function(_vm)
+        recover_run = function(_vm: HomeSettingsRecoverVm)
             H.recover_run()
         end,
-        recover_cancel = function(_vm)
+        recover_cancel = function(_vm: HomeSettingsRecoverVm)
             H.recover_cancel()
         end,
     },

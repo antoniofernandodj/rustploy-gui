@@ -5,6 +5,7 @@
 -- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
 -- testes enxergam.
 
+local Protocol = require("../../../types/protocol")
 local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
@@ -34,7 +35,10 @@ function M.publish_volumes(service_record: any): ()
     }
     local options = {}
     local snap = State.snap
-    for _, volume in ipairs((snap and snap.runtime_volumes) or {}) do
+    local volumes: { Protocol.RuntimeVolumeInfo } = (
+        snap and snap.runtime_volumes
+    ) or {}
+    for _, volume in ipairs(volumes) do
         -- Sem dono, e não anônimo (nome de 64 hex: o motor criou para um
         -- VOLUME da imagem; não há o que adotar).
         local anonymous = #volume.name == 64

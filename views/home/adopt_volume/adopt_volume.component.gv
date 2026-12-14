@@ -1,7 +1,7 @@
 // Adotar um volume sem dono: o serviço (Application) e o caminho no container.
 component {
   props {
-    prop(name = session)
+    prop(name = session, type = number)
   }
 
   viewmodel(src = "adopt_volume.vm.luau")

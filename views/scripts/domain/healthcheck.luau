@@ -3,6 +3,7 @@
 -- campos do formulário (texto) e dos campos de volta para o spec. Puro: não
 -- toca no store nem na API.
 
+local Protocol = require("../types/protocol")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -18,7 +19,7 @@ export type Form = {
 }
 
 -- Os campos do formulário a partir do `spec.healthcheck`.
-function M.form(healthcheck: any): Form
+function M.form(healthcheck: Protocol.Healthcheck): Form
     local kind, path, status = "tcp", "", ""
     if type(healthcheck.kind) == "table" and healthcheck.kind.Http then
         kind = "http"
@@ -41,8 +42,8 @@ function M.form(healthcheck: any): Form
 end
 
 -- Grava os campos no `spec.healthcheck`; um número ilegível mantém o gravado.
-function M.apply(spec: any, form: Form): ()
-    local kind: any
+function M.apply(spec: Protocol.ServiceSpec, form: Form): ()
+    local kind: Protocol.HealthcheckKind
     if form.kind == "none" then
         kind = "None"
     elseif form.kind == "http" then

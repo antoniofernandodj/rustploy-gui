@@ -2,8 +2,8 @@
 // mesma cor.
 component {
   props {
-    prop(name = kind)
-    prop(name = label)
+    prop(name = kind, type = string)
+    prop(name = label, type = string)
   }
 
   resources {

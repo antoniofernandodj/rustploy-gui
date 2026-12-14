@@ -1,7 +1,7 @@
 // Edição de um database compartilhado: variável, limites e como entregar.
 component {
   props {
-    prop(name = session)
+    prop(name = session, type = number)
     prop(name = saved_env, type = string)
     prop(name = saved_limit, type = string)
     prop(name = saved_timeout, type = string)
@@ -11,7 +11,7 @@ component {
 
   column(width = fill, spacing = 8) {
     text(
-      t("databases.edit_title", name = shared_database_edit_name),
+      t("databases.edit_title", name = @shared_database_edit_name),
       class = u-label-cap
     )
 

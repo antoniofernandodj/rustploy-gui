@@ -10,14 +10,14 @@ return {
     },
     reset_on = { "saved_enabled", "saved_keep_last" },
 
-    init = function(vm)
+    init = function(vm: HomeRuntimeRetentionFormVm)
         vm.enabled = vm.props.saved_enabled == true
         local saved = tostring(vm.props.saved_keep_last or "")
         vm.keep_last = if saved == "" then "10" else saved
     end,
 
     commands = {
-        save = function(vm)
+        save = function(vm: HomeRuntimeRetentionFormVm)
             local api = require("../../../scripts/infra/state").api
             if not api then
                 return
@@ -38,15 +38,15 @@ return {
                 }
                 return
             end
-            local ok, response = require(
+            local response, problem = require(
                 "../../../scripts/domain/registry_api"
             ).retention_set(api, vm.enabled :: boolean, keep_last)
-            if ok then
+            if response then
                 toast { message = i18n.tr("retenção salva"), kind = "success" }
                 require("../../../scripts/handlers/shell/stream").refresh_now()
             else
                 toast {
-                    message = i18n.tr("erro: ") .. tostring(response),
+                    message = i18n.tr("erro: ") .. tostring(problem),
                     kind = "error",
                 }
             end

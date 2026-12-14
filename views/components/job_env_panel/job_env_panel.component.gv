@@ -39,7 +39,7 @@ component {
   column(class = env) {
     row(class = env__head) {
       text(
-        t("job_env.variable_s", job_env_count = job_env_count),
+        t("job_env.variable_s", job_env_count = @job_env_count),
         class = [u-muted, u-fill]
       )
 
@@ -173,7 +173,7 @@ component {
         hr
 
         text(
-          t("job_env.job_secrets", job_secrets_count = job_secrets_count),
+          t("job_env.job_secrets", job_secrets_count = @job_secrets_count),
           class = u-label-cap,
         )
 

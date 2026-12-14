@@ -1,9 +1,9 @@
 // Git: contas conectadas + formulário de conexão
 component {
   props {
-    prop(name = providers)
-    prop(name = providers_count)
-    prop(name = public_base, default = "")
+    prop(name = providers, type = list)
+    prop(name = providers_count, type = number)
+    prop(name = public_base, type = string, default = "")
   }
 
   resources {

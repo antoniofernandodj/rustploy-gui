@@ -1,6 +1,8 @@
 --!strict
 -- connection.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local SnapshotTypes = require("../../scripts/types/snapshot")
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -9,18 +11,14 @@ local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
 
 -- O spec chega como prop (JSON, do store `shell`).
-local function spec_of(vm: any): any
-    local raw = vm.props.spec
-    if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não
-        -- chegou.
-        return if raw == "" then {} else json.decode(raw) or {}
-    end
-    return raw or {}
+local function spec_of(vm: ServiceConnectionVm): Protocol.ServiceSpec
+    return require("../../scripts/domain/service_spec").from_prop(
+        vm.props.spec
+    )
 end
 
 -- Rota primária: a primeira de `domains`, senão o `domain` legado.
-local function primary_route(spec: any): any
+local function primary_route(spec: Protocol.ServiceSpec): Protocol.DomainRoute?
     if spec.domains and #spec.domains > 0 then
         return spec.domains[1]
     end
@@ -32,14 +30,18 @@ end
 
 -- Env do projeto + do serviço (o serviço primeiro: o primeiro match por chave
 -- vale).
-local function merged_env(spec: any): { any }
-    local project_env = {}
-    for _, project in ipairs(State.snap and State.snap.projects or {}) do
+local function merged_env(spec: Protocol.ServiceSpec): { Protocol.EnvVar }
+    local project_env: { Protocol.EnvVar } = {}
+    local snap = State.snap
+    local projects: { SnapshotTypes.SnapshotProject } = (
+        snap and snap.projects
+    ) or {}
+    for _, project in ipairs(projects) do
         if project.id == spec.project_id then
             project_env = project.env_vars or {}
         end
     end
-    local merged = {}
+    local merged: { Protocol.EnvVar } = {}
     for _, env_var in ipairs(spec.env_vars or {}) do
         table.insert(merged, env_var)
     end
@@ -49,7 +51,7 @@ local function merged_env(spec: any): { any }
     return merged
 end
 
-local function external_url(vm: any): string
+local function external_url(vm: ServiceConnectionVm): string
     local spec = spec_of(vm)
     local route = primary_route(spec)
     return format.external_url(
@@ -63,9 +65,15 @@ local function external_url(vm: any): string
 end
 
 -- Containers reais em execução: o snapshot anexa a lista a cada serviço.
-local function running_containers(vm: any): { any }
+local function running_containers(
+    vm: ServiceConnectionVm
+): { Protocol.ManagedContainer }
     local service_id = tostring(vm.props.service_id or "")
-    for _, service in ipairs(State.snap and State.snap.services or {}) do
+    local snap = State.snap
+    local services: { SnapshotTypes.SnapshotService } = (
+        snap and snap.services
+    ) or {}
+    for _, service in ipairs(services) do
         if service.service and service.service.id == service_id then
             return service.service.containers or {}
         end
@@ -75,7 +83,7 @@ end
 
 -- A URL interna vem pronta do daemon (host real, usuário/senha/database); sem
 -- resposta, o fallback calculado do spec.
-local function load_internal_url(vm: any): ()
+local function load_internal_url(vm: ServiceConnectionVm): ()
     local spec = spec_of(vm)
     local service_id = tostring(vm.props.service_id or "")
     local api = State.api
@@ -104,7 +112,7 @@ local function load_internal_url(vm: any): ()
 end
 
 function H.shared_enable(): ()
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         spec.shared = {}
     end)
 end
@@ -123,69 +131,69 @@ function H.shared_disable(): ()
         }
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         spec.shared = nil
     end)
 end
 
 return {
-    store = { Stores.connection, Stores.connection_shared },
+    store = Stores.of(Stores.connection, Stores.connection_shared),
     state = { internal_url = "" },
     reset_on = { "spec", "service_id" },
-    init = function(vm)
+    init = function(vm: ServiceConnectionVm)
         load_internal_url(vm)
     end,
     computed = {
-        host_port = function(vm)
+        host_port = function(vm: ServiceConnectionVm)
             local port = spec_of(vm).host_port
             return if port then tostring(port) else "—"
         end,
-        domain = function(vm)
+        domain = function(vm: ServiceConnectionVm)
             local route = primary_route(spec_of(vm))
             return if route then route.domain else "—"
         end,
-        tls = function(vm)
+        tls = function(vm: ServiceConnectionVm)
             local route = primary_route(spec_of(vm))
             return if route and route.tls == true
                 then "enabled"
                 else "disabled"
         end,
-        external_url = function(vm)
+        external_url = function(vm: ServiceConnectionVm)
             return external_url(vm)
         end,
-        external_url_short = function(vm)
+        external_url_short = function(vm: ServiceConnectionVm)
             return format.ellipsis(external_url(vm), 20)
         end,
-        internal_url_short = function(vm)
+        internal_url_short = function(vm: ServiceConnectionVm)
             return format.ellipsis(vm.internal_url, 20)
         end,
-        database_kind = function(vm)
+        database_kind = function(vm: ServiceConnectionVm)
             return spec_of(vm).product or "—"
         end,
-        container_port = function(vm)
+        container_port = function(vm: ServiceConnectionVm)
             return tostring(spec_of(vm).port)
         end,
-        containers = function(vm)
+        containers = function(vm: ServiceConnectionVm)
             return format.containers(running_containers(vm))
         end,
-        containers_count = function(vm)
+        containers_count = function(vm: ServiceConnectionVm)
             return #running_containers(vm)
         end,
     },
     commands = {
         -- Botões "Copiar": o valor chega pronto (o que a tela mostra,
         -- inteiro).
-        copy_value = function(_vm, value: any)
+        copy_value = function(_vm: ServiceConnectionVm, value: string)
             copy(tostring(value or ""))
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),
                 kind = "success",
             }
         end,
-        shared_enable = function(_vm)
+        shared_enable = function(_vm: ServiceConnectionVm)
             H.shared_enable()
         end,
-        shared_disable = function(_vm)
+        shared_disable = function(_vm: ServiceConnectionVm)
             H.shared_disable()
         end,
     },

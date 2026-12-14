@@ -12,6 +12,8 @@
 -- relido (`JobList`). Toda operação que muda ou expõe uma env pede confirmação
 -- (reordenar não).
 
+local Protocol = require("../../types/protocol")
+local Api = require("../../infra/net/api")
 local Stores = require("../../infra/screen_stores")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -22,7 +24,7 @@ local Revision = require("../../infra/revision")
 
 local Core = {}
 
-local api: any = nil
+local api: Api.Client? = nil
 local project_id = ""
 local job_id = ""
 local raw: any = nil
@@ -30,7 +32,7 @@ local revealed: { [string]: string } = {}
 local after_change: (() -> ())? = nil
 
 function Core.setup(opts: {
-    api: any,
+    api: Api.Client?,
     project_id: string,
     job_id: string,
     after_change: (() -> ())?,
@@ -77,6 +79,9 @@ end
 -- Os nomes dos secrets de um escopo (do projeto, ou do serviço com
 -- `service_id`).
 local function secret_names(service_id: string?): { string }
+    if not api then
+        return {}
+    end
     local ok, response = api:rpc {
         SecretList = { project_id = project_id, service_id = service_id },
     }
@@ -454,7 +459,11 @@ end
 
 -- ── Movimentos (SecretMove) ─────────────────────────────────────────────────
 
-local function job_move(op: string, name: string, done_message: string): ()
+local function job_move(
+    op: Protocol.SecretMoveOp,
+    name: string,
+    done_message: string
+): ()
     if not api or job_id == "" or name == "" then
         return
     end

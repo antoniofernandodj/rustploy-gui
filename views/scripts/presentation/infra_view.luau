@@ -6,6 +6,7 @@
 -- republica; o snapshot chama `publish` a cada atualização e a tela de serviço
 -- chama `load` ao abrir um item.
 
+local SnapshotTypes = require("../types/snapshot")
 local Stores = require("../infra/screen_stores")
 local State = require("../infra/state")
 local format = require("./format")
@@ -133,7 +134,10 @@ function M.publish(): ()
 
     local candidates = {}
     local snap = State.snap
-    for _, pair in ipairs((snap and snap.services) or {}) do
+    local services: { SnapshotTypes.SnapshotService } = (
+        snap and snap.services
+    ) or {}
+    for _, pair in ipairs(services) do
         local spec = pair.service.spec
         if
             spec.source.Compose

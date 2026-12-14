@@ -2,11 +2,11 @@
 return {
     state = { shown = "" },
     reset_on = { "url" },
-    init = function(vm)
+    init = function(vm: ComponentsWebhookUrlVm)
         vm.shown = vm.props.url
     end,
     commands = {
-        copy_url = function(vm)
+        copy_url = function(vm: ComponentsWebhookUrlVm)
             copy(vm.shown)
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),

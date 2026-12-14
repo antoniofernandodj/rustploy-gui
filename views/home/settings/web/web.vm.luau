@@ -3,20 +3,20 @@
 
 local Stores = require("../../../scripts/infra/screen_stores")
 local State = require("../../../scripts/infra/state")
-local function copy(): any
+local function copy()
     return require("../../../scripts/handlers/services/detail/copy")
 end
 
 return {
-    store = { Stores.web, Stores.settings_shared },
+    store = Stores.of(Stores.web, Stores.settings_shared),
     state = {},
     commands = {
-        copy_value = function(_vm, value: any)
+        copy_value = function(_vm: HomeSettingsWebVm, value: string)
             copy().copy_value(value)
         end,
         -- O token inteiro não vai para a tela (ela mostra o resumo): vem da
         -- sessão.
-        copy_access_key = function(_vm)
+        copy_access_key = function(_vm: HomeSettingsWebVm)
             copy().copy_value(State.session.server_access_key)
         end,
     },

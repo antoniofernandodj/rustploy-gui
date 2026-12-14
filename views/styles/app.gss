@@ -153,7 +153,7 @@
 /* .nav-item--text { width: fill; color: var(--surface); padding: 11 14; } */
 
 /* ── Tabs ─────────────────────────────────────────────────────────────── */
-.tabs               { width: fill; spacing: 4; }
+/* sem uso desde 2026-12-14 (glacier check): .tabs               { width: fill; spacing: 4; } */
 .tabs__tab {
   background: var(--surface);
   padding: 7 14;
@@ -190,7 +190,9 @@
 .btn--wide     { padding: 8 18; }
 .btn--sm       { padding: 6 11; border_radius: 4; size: 12 }
 .btn--xs       { padding: 4 10; border_radius: 4; size: 12 }
-/* `.btn-secondary` nunca teve regra (botão sem estilo); fica como marcador. */
+/* `.btn-secondary` nunca teve estilo próprio (o botão fica com a cara padrão);
+   a regra só diz que a classe existe de propósito. */
+.btn-secondary { transition: all 150ms ease-out; }
 /* Ação em andamento (o `busy_buttons` do motor desabilita o botão da ação
    suspensa): o botão apaga na hora. */
 /* Hover/pressionado com `transition` (glacier-ui 0.145, medido numa janela
@@ -245,7 +247,7 @@
   padding: 18;
   spacing: 10;
 }
-.panel-pad {
+/* sem uso desde 2026-12-14 (glacier check): .panel-pad {
   width: fill;
   background: var(--surface);
   border_radius: 6;
@@ -253,7 +255,7 @@
   border_color: var(--border);
   padding: 18;
   spacing: 8;
-}
+} */
 
 /* ── Typography / cabeçalho de página ─────────────────────────────────── */
 .page-head           { width: fill; align_y: start; }
@@ -267,7 +269,7 @@
   size: 30;
   bold: true;
   color: var(--text);
-  background: var(--bg);
+  background: transparent;
   border_width: 0;
   padding: 0 6;
 }
@@ -280,7 +282,7 @@
   height: 66;
   size: 13;
   color: var(--muted);
-  background: var(--bg);
+  background: transparent;
   border_width: 0;
   border_radius: 4;
   padding: 2 6;
@@ -381,7 +383,7 @@
    fica encostado no topo de um card de várias centenas de pixels. É uma ROW
    de propósito — `align-y` centraliza no eixo cruzado, e numa column esse
    eixo é o horizontal, então lá a regra não teria efeito nenhum. */
-.empty-state__wrap { width: fill; height: fill; align_y: center; }
+/* sem uso desde 2026-12-14 (glacier check): .empty-state__wrap { width: fill; height: fill; align_y: center; } */
 /* Aviso de fila pausada: faixa com a cor de alerta, não um texto cinza que
    se confunde com o estado vazio logo abaixo. */
 
@@ -408,7 +410,7 @@
 /* Título da seção + o parágrafo que a explica: juntos, e o resto do painel
    (os grupos, a 20) bem separado deles. */
 .form-panel__head    { width: fill; spacing: 6; }
-.form-panel__title   { size: 12; bold: true; color: var(--text-2); }
+/* sem uso desde 2026-12-14 (glacier check): .form-panel__title   { size: 12; bold: true; color: var(--text-2); } */
 .form-panel__actions { width: fill; spacing: 8; align_y: center; }
 /* Um trecho condicional do painel (só aparece num estado): o mesmo espaço
    entre grupos do painel em volta. */
@@ -419,6 +421,8 @@
    botão do lado — a mesma cara em todo lugar que tem "Copiar". */
 .copy-row        { width: fill; spacing: 8; align_y: center; }
 .copy-row__value {
+  /* glacier: fundo-proposital — a caixa fica dentro de cartão `surface`: o
+     fundo da janela é o que a recorta. */
   width: fill;
   padding: 8 12;
   background: var(--bg);
@@ -448,7 +452,7 @@
 .form-panel--tight { spacing: 6; }
 /* Uma linha da lista + a linha extra de baixo (ex.: o valor revelado de um
    secret). */
-.kv-list__block { width: fill; height: shrink; }
+/* sem uso desde 2026-12-14 (glacier check): .kv-list__block { width: fill; height: shrink; } */
 /* Pilha de painéis dentro de um scrollable (que só aceita um filho). */
 .form-stack { width: fill; height: shrink; spacing: 14; }
 
@@ -647,18 +651,18 @@
 /* Webhook (aba Deployments): a URL ocupa a linha inteira — é longa demais para
    dividir espaço com os botões, que ficam na linha de baixo. */
 .webhook          { width: fill; spacing: 10; }
-.webhook__url {
+/* sem uso desde 2026-12-14 (glacier check): .webhook__url {
   width: fill;
   size: 13;
   color: var(--text-2);
   font: JetBrains Mono;
-}
+} */
 .webhook__actions { spacing: 8; align_y: center; }
 .healthcheck__grid  { width: fill; spacing: 14; }
 .healthcheck__field { width: fill; spacing: 6; }
 
 /* ── Forms ────────────────────────────────────────────────────────────── */
-.field          { width: fill; spacing: 6; }
+/* sem uso desde 2026-12-14 (glacier check): .field          { width: fill; spacing: 6; } */
 .field__label   { size: 11; bold: true; color: var(--muted); }
 .field__input   { width: fill; padding: 10 12; size: 14; }
 

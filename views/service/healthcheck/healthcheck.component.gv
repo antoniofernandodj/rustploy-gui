@@ -2,7 +2,7 @@
 component {
   props {
     prop(name = service_id, type = string)
-    prop(name = saved)
+    prop(name = saved, type = object)
   }
 
   resources {

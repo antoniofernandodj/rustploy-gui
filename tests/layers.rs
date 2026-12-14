@@ -1,8 +1,11 @@
 //! A arquitetura em camadas de `views/scripts/`: cada camada só requer as de baixo.
 //!
 //! ```text
-//! support  <  infra  <  domain  <  presentation  <  handlers  <  entrada (app.luau, *_window.luau)
+//! types  <  support  <  infra  <  domain  <  presentation  <  handlers  <  entrada (app.luau, *_window.luau)
 //! ```
+//!
+//! `types` é só declaração de tipo (o `protocol.luau` gerado do daemon e o `snapshot.luau`): não
+//! tem código e não requer nada de fora dela, então qualquer camada pode usá-la.
 //!
 //! Uma dependência que sobe (o domínio chamando um handler, a infra chamando a apresentação) é o
 //! que transforma a pasta numa bola de lã: ciclos, módulos que só rodam num contexto, testes que
@@ -17,7 +20,14 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 const SCRIPTS: &str = "views/scripts";
-const LAYERS: [&str; 5] = ["support", "infra", "domain", "presentation", "handlers"];
+const LAYERS: [&str; 6] = [
+    "types",
+    "support",
+    "infra",
+    "domain",
+    "presentation",
+    "handlers",
+];
 
 fn cd_gui_root() {
     std::env::set_current_dir(env!("CARGO_MANIFEST_DIR")).expect("cd");
@@ -134,7 +144,7 @@ fn layers_only_depend_downwards() {
     }
     assert!(
         wrong.is_empty(),
-        "dependências que quebram as camadas (support < infra < domain < presentation < handlers):\n{}",
+        "dependências que quebram as camadas (types < support < infra < domain < presentation < handlers):\n{}",
         wrong.join("\n")
     );
 }

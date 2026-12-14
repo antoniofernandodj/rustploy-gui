@@ -4,11 +4,11 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function secrets(): any
+local function secrets()
     return require("../../scripts/handlers/projects/secrets")
 end
 
-local function environment(): any
+local function environment()
     return require("../../scripts/handlers/services/detail/environment")
 end
 
@@ -121,31 +121,37 @@ function H.secret_hide(name: string): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.add_env_form_shared,
         Stores.job_env_panel_shared,
         Stores.project_env_shared,
         Stores.project_secrets_shared,
-        Stores.selection_project,
-    },
+        Stores.selection_project
+    ),
     state = {},
     commands = {
-        secret_copy = function(_vm, arg: any)
+        secret_copy = function(_vm: ShellProjectSecretsVm, arg: string)
             environment().secret_copy(arg)
         end,
-        secret_delete = function(_vm, arg: any)
+        secret_delete = function(_vm: ShellProjectSecretsVm, arg: string)
             H.secret_delete(arg)
         end,
-        project_secret_to_env = function(_vm, arg: any)
+        project_secret_to_env = function(
+            _vm: ShellProjectSecretsVm,
+            arg: string
+        )
             secrets().project_secret_to_env(arg)
         end,
-        project_secret_to_service = function(_vm, arg: any)
+        project_secret_to_service = function(
+            _vm: ShellProjectSecretsVm,
+            arg: string
+        )
             H.project_secret_to_service(arg)
         end,
-        secret_reveal = function(_vm, arg: any)
+        secret_reveal = function(_vm: ShellProjectSecretsVm, arg: string)
             H.secret_reveal(arg)
         end,
-        secret_hide = function(_vm, arg: any)
+        secret_hide = function(_vm: ShellProjectSecretsVm, arg: string)
             H.secret_hide(arg)
         end,
     },

@@ -2,9 +2,9 @@
 // um botão de ação à direita.
 component(scope = parent) {
   props {
-    prop(name = title)
-    prop(name = subtitle)
-    prop(name = button_label)
+    prop(name = title, type = string)
+    prop(name = subtitle, type = string)
+    prop(name = button_label, type = string)
     prop(name = action, type = action)
   }
 

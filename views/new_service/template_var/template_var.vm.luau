@@ -13,13 +13,13 @@ end
 return {
     state = { var_key = "", typed = "" },
     reset_on = { "stamp" },
-    init = function(vm)
+    init = function(vm: NewServiceTemplateVarVm)
         -- No estado, e não em `vm.props`: ver home/route_rule.component.gv.
         vm.var_key = tostring(vm.props.var_number)
         vm.typed = tostring(typed_values()[vm.var_key] or "")
     end,
     commands = {
-        type_value = function(vm, value: string)
+        type_value = function(vm: NewServiceTemplateVarVm, value: string)
             vm.typed = value
             local values = typed_values()
             values[vm.var_key] = value

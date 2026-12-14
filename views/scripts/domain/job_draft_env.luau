@@ -2,6 +2,7 @@
 -- As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e
 -- vão no próprio JobCreate (`env_vars`). Nada é gravado até "Criar job".
 
+local Protocol = require("../types/protocol")
 local Stores = require("../infra/screen_stores")
 local Helpers = require("../support/helpers")
 
@@ -100,7 +101,7 @@ function M.set_value(position: number, value: string): ()
 end
 
 --- Como o JobCreate quer; chave vazia sai.
-function M.vars(): any
+function M.vars(): { Protocol.EnvVar }
     local vars = json.array({})
     for _, env_var in ipairs(draft) do
         local key = Helpers.trim(env_var.key)

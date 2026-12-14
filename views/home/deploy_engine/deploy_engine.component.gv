@@ -76,7 +76,7 @@ component {
       TabButton(
         :label = t(
           "deploy_engine.queue",
-          deploy_engine_queued_count = deploy_engine_queued_count
+          deploy_engine_queued_count = @deploy_engine_queued_count
         ),
         current = @deploy_engine_tab,
         target = fila,
@@ -86,7 +86,7 @@ component {
       TabButton(
         :label = t(
           "deploy_engine.running",
-          deploy_engine_active_count = deploy_engine_active_count
+          deploy_engine_active_count = @deploy_engine_active_count
         ),
         current = @deploy_engine_tab,
         target = executando,
@@ -96,7 +96,7 @@ component {
       TabButton(
         :label = t(
           "deploy_engine.history_24h",
-          deploy_engine_recent_count = deploy_engine_recent_count
+          deploy_engine_recent_count = @deploy_engine_recent_count
         ),
         current = @deploy_engine_tab,
         target = historico,

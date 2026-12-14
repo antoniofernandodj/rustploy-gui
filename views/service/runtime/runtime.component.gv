@@ -12,14 +12,14 @@ component {
 
   props {
     prop(name = service_id, type = string)
-    prop(name = saved)
-    prop(name = source_kind, default = "")
-    prop(name = run_args, default = "")
-    prop(name = warm_present, default = false)
-    prop(name = warm_checked, default = false)
-    prop(name = warm_locked, default = true)
-    prop(name = warm_locked_reason, default = "")
-    prop(name = action_message, default = "")
+    prop(name = saved, type = object)
+    prop(name = source_kind, type = string, default = "")
+    prop(name = run_args, type = string, default = "")
+    prop(name = warm_present, type = bool, default = false)
+    prop(name = warm_checked, type = bool, default = false)
+    prop(name = warm_locked, type = bool, default = true)
+    prop(name = warm_locked_reason, type = string, default = "")
+    prop(name = action_message, type = string, default = "")
   }
 
   viewmodel(src = "runtime.vm.luau")

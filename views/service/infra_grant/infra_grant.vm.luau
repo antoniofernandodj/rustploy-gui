@@ -8,7 +8,7 @@ return {
     state = { project = "", name = "" },
     reset_on = { "service_id" },
     commands = {
-        grant = function(vm)
+        grant = function(vm: ServiceInfraGrantVm)
             local state = require("../../scripts/infra/state")
             local store = require("../../scripts/domain/infra_store")
             local item = store.item_by_id(
@@ -29,8 +29,8 @@ return {
                 }
                 return
             end
-            local ok, response = store.grant(state.api, item, project_id, name)
-            if ok then
+            local problem = store.grant(state.api, item, project_id, name)
+            if problem == nil then
                 toast {
                     message = i18n.tr(
                         "acesso criado; vale no próximo deploy do projeto"
@@ -40,7 +40,7 @@ return {
                 require("../../scripts/presentation/infra_view").load()
                 vm:reset("name")
             else
-                toast { message = tostring(response), kind = "error" }
+                toast { message = problem, kind = "error" }
             end
         end,
     },

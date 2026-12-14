@@ -1,10 +1,11 @@
 --!strict
 -- project_env.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function secrets(): any
+local function secrets()
     return require("../../scripts/handlers/projects/secrets")
 end
 
@@ -61,10 +62,10 @@ end
 -- Reordena vars/comments a partir de uma ordem de keys (vars + linhas
 -- `__c<idx>`): cada comentário reancora na primeira var real que o segue.
 function H.reorder_project_env(
-    vars: { any },
-    comments: { any },
-    keys: { any }
-): ({ any }, { any })
+    vars: { Protocol.EnvVar },
+    comments: { Protocol.EnvComment },
+    keys: { string }
+): ({ Protocol.EnvVar }, { Protocol.EnvComment })
     local var_keys = {}
     local by_key = {}
     for _, variable in ipairs(vars) do
@@ -127,22 +128,24 @@ function H.project_env_delete(key: string): ()
     if not confirmed then
         return
     end
-    Projects.with_project_env(function(project_env_record: any): ()
-        local kept = json.array {}
-        for _, env_var in ipairs(project_env_record.env_vars) do
-            if env_var.key ~= key then
-                table.insert(kept, env_var)
+    Projects.with_project_env(
+        function(project_env_record: Projects.ProjectEnvRecord): ()
+            local kept = json.array {}
+            for _, env_var in ipairs(project_env_record.env_vars) do
+                if env_var.key ~= key then
+                    table.insert(kept, env_var)
+                end
             end
-        end
-        project_env_record.env_vars = kept
-        local new_env_comments = json.array {}
-        for _, env_comment in ipairs(project_env_record.env_comments) do
-            if env_comment.before_key ~= key then
-                table.insert(new_env_comments, env_comment)
+            project_env_record.env_vars = kept
+            local new_env_comments = json.array {}
+            for _, env_comment in ipairs(project_env_record.env_comments) do
+                if env_comment.before_key ~= key then
+                    table.insert(new_env_comments, env_comment)
+                end
             end
+            project_env_record.env_comments = new_env_comments
         end
-        project_env_record.env_comments = new_env_comments
-    end)
+    )
 end
 
 function H.project_env_reorder(reorder_json: string?): ()
@@ -153,15 +156,17 @@ function H.project_env_reorder(reorder_json: string?): ()
     if not json_decode_ok or type(keys) ~= "table" then
         return
     end
-    Projects.with_project_env(function(project_env_record: any): ()
-        local reordered_vars, reordered_comments = H.reorder_project_env(
-            project_env_record.env_vars,
-            project_env_record.env_comments,
-            keys
-        )
-        project_env_record.env_vars = reordered_vars
-        project_env_record.env_comments = reordered_comments
-    end)
+    Projects.with_project_env(
+        function(project_env_record: Projects.ProjectEnvRecord): ()
+            local reordered_vars, reordered_comments = H.reorder_project_env(
+                project_env_record.env_vars,
+                project_env_record.env_comments,
+                keys
+            )
+            project_env_record.env_vars = reordered_vars
+            project_env_record.env_comments = reordered_comments
+        end
+    )
 end
 
 function H.project_env_text_toggle(): ()
@@ -181,33 +186,33 @@ function H.project_env_export(): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.job_env_panel_shared,
         Stores.project_env,
         Stores.project_env_shared,
-        Stores.selection_project,
-    },
+        Stores.selection_project
+    ),
     state = {},
     commands = {
-        project_env_delete = function(_vm, arg: any)
+        project_env_delete = function(_vm: ShellProjectEnvVm, arg: string)
             H.project_env_delete(arg)
         end,
-        project_env_reorder = function(_vm)
+        project_env_reorder = function(_vm: ShellProjectEnvVm)
             H.project_env_reorder()
         end,
-        project_env_text_toggle = function(_vm)
+        project_env_text_toggle = function(_vm: ShellProjectEnvVm)
             H.project_env_text_toggle()
         end,
-        project_env_export = function(_vm)
+        project_env_export = function(_vm: ShellProjectEnvVm)
             H.project_env_export()
         end,
-        project_env_to_secret = function(_vm, arg: any)
+        project_env_to_secret = function(_vm: ShellProjectEnvVm, arg: string)
             H.project_env_to_secret(arg)
         end,
-        project_secret_to_env = function(_vm, arg: any)
+        project_secret_to_env = function(_vm: ShellProjectEnvVm, arg: string)
             secrets().project_secret_to_env(arg)
         end,
-        project_env_to_service = function(_vm, arg: any)
+        project_env_to_service = function(_vm: ShellProjectEnvVm, arg: string)
             H.project_env_to_service(arg)
         end,
     },

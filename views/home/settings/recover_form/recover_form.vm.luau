@@ -8,7 +8,7 @@ local RecoveryKit = require("../../../scripts/domain/recovery_kit")
 
 --- "Carregar arquivo de recuperação": lê o `.rpkit` gerado junto com a chave
 --- e preenche repositório, branch, token e chave.
-function H.load_kit(vm: any): RecoveryKit.Kit?
+function H.load_kit(vm: HomeSettingsRecoverFormVm): RecoveryKit.Kit?
     local path = open_file {
         title = i18n.tr("Arquivo de recuperação"),
         filters = {
@@ -43,7 +43,15 @@ end
 
 --- Passo 1: traz a infra do git, recifra os segredos e lista o que foi achado.
 --- Não toca em dado.
-function H.start(form: any): boolean
+-- O que o comando junta do `vm` para gravar.
+type Form = {
+    remote: string,
+    branch: string,
+    token: string,
+    key: string,
+}
+
+function H.start(form: Form): boolean
     local api = State.api
     if not api then
         return false
@@ -74,7 +82,7 @@ end
 return {
     state = { remote = "", token = "", branch = "", key = "", message = "" },
     commands = {
-        load_kit = function(vm)
+        load_kit = function(vm: HomeSettingsRecoverFormVm)
             local kit = H.load_kit(vm)
             if kit == nil then
                 return
@@ -84,7 +92,7 @@ return {
             vm.token = kit.infra_token
             vm.key = kit.private_key
         end,
-        start = function(vm)
+        start = function(vm: HomeSettingsRecoverFormVm)
             local sent = H.start {
                 remote = vm.remote,
                 token = vm.token,

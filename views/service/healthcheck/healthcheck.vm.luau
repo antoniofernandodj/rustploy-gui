@@ -4,22 +4,19 @@
 -- domain/healthcheck); trocar de serviço ou mudar o gravado volta o formulário
 -- a ele.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local Healthcheck = require("../../scripts/domain/healthcheck")
 
-local function services(): any
+local function services()
     return require("../../scripts/handlers/services/services")
 end
 
-local FIELDS =
-    { "kind", "path", "status", "interval", "timeout", "retries", "start" }
-
-local function saved(vm: any): any
-    local value = vm.props.saved
-    if type(value) == "string" then
-        return if value == "" then {} else json.decode(value)
-    end
-    return value or {}
+-- `type = object`: chega o `Healthcheck.form(…)` que a tela do serviço grava,
+-- ou "" antes de o store ter o valor.
+local function saved(vm: ServiceHealthcheckVm): Healthcheck.Form?
+    local value: unknown = vm.props.saved
+    return if type(value) == "table" then value :: Healthcheck.Form else nil
 end
 
 return {
@@ -36,25 +33,37 @@ return {
     },
     reset_on = { "service_id", "saved" },
 
-    init = function(vm)
+    init = function(vm: ServiceHealthcheckVm)
         vm.kinds = json.array({
             { id = "none", label = "None" },
             { id = "tcp", label = "Tcp" },
             { id = "http", label = "Http" },
             { id = "docker", label = "Docker" },
         })
-        for name, value in saved(vm) do
-            vm[name] = value
+        local form = saved(vm)
+        if form then
+            vm.kind = form.kind
+            vm.path = form.path
+            vm.status = form.status
+            vm.interval = form.interval
+            vm.timeout = form.timeout
+            vm.retries = form.retries
+            vm.start = form.start
         end
     end,
 
     commands = {
-        save = function(vm)
-            local form: any = {}
-            for _, name in FIELDS do
-                form[name] = vm[name]
-            end
-            services().save_spec(function(spec: any)
+        save = function(vm: ServiceHealthcheckVm)
+            local form: Healthcheck.Form = {
+                kind = vm.kind,
+                path = vm.path,
+                status = vm.status,
+                interval = vm.interval,
+                timeout = vm.timeout,
+                retries = vm.retries,
+                start = vm.start,
+            }
+            services().save_spec(function(spec: Protocol.ServiceSpec)
                 Healthcheck.apply(spec, form)
             end)
         end,

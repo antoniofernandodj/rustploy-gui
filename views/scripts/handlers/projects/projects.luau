@@ -4,6 +4,7 @@
 -- projeto, variáveis de ambiente de projeto, ações de serviço a partir do card
 -- do grid (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
+local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
 local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
@@ -295,18 +296,27 @@ end
 -- key). O `mutate` recebe uma tabela `pe = { env_vars, env_comments }` e a
 -- altera in place; enviamos as duas listas no ProjectEnvSet.
 
-function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
+-- O env de um projeto, como o `ProjectEnvSet` grava.
+export type ProjectEnvRecord = {
+    env_vars: { Protocol.EnvVar },
+    env_comments: { Protocol.EnvComment },
+}
+
+function M.with_project_env(
+    mutate: (project_env_record: ProjectEnvRecord) -> ()
+): ()
     local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
         return
     end
-    local project_list_ok, project_list_response = api:rpc("ProjectList")
-    if not project_list_ok or not project_list_response.Projects then
+    local project_list_response = api:fetch("ProjectList")
+    local projects = project_list_response and project_list_response.Projects
+    if not projects then
         return
     end
-    local found_project
-    for _, project in ipairs(project_list_response.Projects) do
+    local found_project: Protocol.Project? = nil
+    for _, project in ipairs(projects) do
         if project.id == project_id then
             found_project = project
             break
@@ -315,7 +325,7 @@ function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
     if found_project == nil then
         return
     end
-    local project_env_record = {
+    local project_env_record: ProjectEnvRecord = {
         env_vars = found_project.env_vars or json.array {},
         env_comments = found_project.env_comments or json.array {},
     }

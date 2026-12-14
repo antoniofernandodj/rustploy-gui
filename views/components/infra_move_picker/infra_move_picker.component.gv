@@ -3,7 +3,7 @@ component {
   viewmodel(src = "infra_move_picker.vm.luau")
 
   props {
-    prop(name = session, default = "")
+    prop(name = session, type = string, default = "")
   }
 
   select(

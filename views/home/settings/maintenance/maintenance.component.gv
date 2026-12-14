@@ -3,7 +3,7 @@
 // manuais da aba Runtime, disparadas por agendamento em vez de clique.
 component {
   props {
-    prop(name = saved)
+    prop(name = saved, type = object)
   }
 
   viewmodel(src = "maintenance.vm.luau")
@@ -78,7 +78,7 @@ component {
           label_class = u-label-cap,
           :description = t(
             "settings_maintenance.next_scheduled_run",
-            runtime_cleanup_next_run_label = runtime_cleanup_next_run_label
+            runtime_cleanup_next_run_label = @runtime_cleanup_next_run_label
           ),
         ) {
           timeedit(::value = @time)
@@ -87,7 +87,7 @@ component {
         text(
           t(
             "settings_maintenance.next_scheduled_run",
-            runtime_cleanup_next_run_label = runtime_cleanup_next_run_label
+            runtime_cleanup_next_run_label = @runtime_cleanup_next_run_label
           ),
           if = @kind == "interval",
           class = u-muted,

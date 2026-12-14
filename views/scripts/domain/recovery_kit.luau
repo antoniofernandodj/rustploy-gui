@@ -139,7 +139,8 @@ function M.decode(bytes: string): (Kit?, string?)
         end
         local field = TAG_FIELDS[tag]
         if field ~= nil then -- etiqueta desconhecida: campo de versão futura
-            (kit :: any)[field] = text
+            -- todo campo do `Kit` é texto; a etiqueta diz qual
+            (kit :: { [string]: string })[field] = text
             if field == "infra_remote" then
                 seen_remote = true
             end

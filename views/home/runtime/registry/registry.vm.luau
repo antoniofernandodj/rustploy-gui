@@ -8,19 +8,19 @@
 local Stores = require("../../../scripts/infra/screen_stores")
 local Credential = Stores.credential
 local RegistryStore = Stores.registry
-local function api(): any
+local function api()
     return require("../../../scripts/infra/state").api
 end
 
-local function registry_api(): any
+local function registry_api()
     return require("../../../scripts/domain/registry_api")
 end
 
-local function stream(): any
+local function stream()
     return require("../../../scripts/handlers/shell/stream")
 end
 
-local function format(): any
+local function format()
     return require("../../../scripts/presentation/format")
 end
 
@@ -37,38 +37,38 @@ local function confirm_removal(
     }
 end
 
-local function open_repo(vm: any, name: string)
+local function open_repo(vm: HomeRuntimeRegistryVm, name: string)
     local client = api()
     if not client then
         return
     end
     vm.selected_repo = name
     vm.tags_loading = true
-    local ok, response = registry_api().tag_list(client, name)
-    if ok and response.RegistryTags then
+    local response, problem = registry_api().tag_list(client, name)
+    if response and response.RegistryTags then
         vm.tags = format().registry_tags(response.RegistryTags)
         vm.tags_count = #response.RegistryTags
         vm.message = ""
     else
         vm.tags = json.array({})
         vm.tags_count = 0
-        vm.message = i18n.tr("erro: ") .. tostring(response)
+        vm.message = i18n.tr("erro: ") .. tostring(problem)
     end
     vm.tags_loading = false
 end
 
-local function close_repo(vm: any)
+local function close_repo(vm: HomeRuntimeRegistryVm)
     vm.selected_repo = ""
     vm.tags = json.array({})
     vm.tags_count = 0
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.executando_shared,
         Stores.registry,
-        Stores.table_sort,
-    },
+        Stores.table_sort
+    ),
     state = {
         selected_repo = "",
         tags = json.array({}),
@@ -77,13 +77,16 @@ return {
         message = "",
     },
     commands = {
-        registry_open_repo = function(vm, name: string)
+        registry_open_repo = function(vm: HomeRuntimeRegistryVm, name: string)
             open_repo(vm, name)
         end,
-        registry_close_repo = function(vm)
+        registry_close_repo = function(vm: HomeRuntimeRegistryVm)
             close_repo(vm)
         end,
-        registry_remove_tag = function(vm, tag_name: string)
+        registry_remove_tag = function(
+            vm: HomeRuntimeRegistryVm,
+            tag_name: string
+        )
             if
                 not confirm_removal(
                     i18n.tr("Remover tag?"),
@@ -107,17 +110,20 @@ return {
                 return
             end
             vm.message = i18n.tr("removendo tag…")
-            local ok, response =
+            local response, problem =
                 registry_api().tag_delete(client, repo, tag_name)
-            if ok then
+            if response then
                 vm.message = i18n.tr("removida")
                 open_repo(vm, repo)
                 stream().refresh_now()
             else
-                vm.message = i18n.tr("erro: ") .. tostring(response)
+                vm.message = i18n.tr("erro: ") .. tostring(problem)
             end
         end,
-        registry_remove_repo = function(vm, name: string)
+        registry_remove_repo = function(
+            vm: HomeRuntimeRegistryVm,
+            name: string
+        )
             if
                 not confirm_removal(
                     i18n.tr("Remover repositório?"),
@@ -138,21 +144,21 @@ return {
                 return
             end
             vm.message = i18n.tr("removendo repositório…")
-            local ok, response = registry_api().repo_delete(client, name)
-            if ok then
+            local response, problem = registry_api().repo_delete(client, name)
+            if response then
                 vm.message = i18n.tr("removido")
                 if vm.selected_repo == name then
                     close_repo(vm)
                 end
                 stream().refresh_now()
             else
-                vm.message = i18n.tr("erro: ") .. tostring(response)
+                vm.message = i18n.tr("erro: ") .. tostring(problem)
             end
         end,
         -- Libera do disco o que nenhuma tag alcança (manifests pendurados,
         -- blobs órfãos, uploads abandonados); imagens com tag nunca são
         -- afetadas. Também roda sozinho 1x/dia no daemon.
-        registry_gc = function(vm)
+        registry_gc = function(vm: HomeRuntimeRegistryVm)
             local message = i18n.tr(
                 "Remove do disco blobs e manifests que nenhuma tag referencia "
                     .. "(sobras "
@@ -192,8 +198,8 @@ return {
                 return
             end
             vm.message = i18n.tr("executando GC…")
-            local ok, response = registry_api().gc(client)
-            if ok and response.RegistryGcResult then
+            local response, problem = registry_api().gc(client)
+            if response and response.RegistryGcResult then
                 vm.message = string.format(
                     i18n.tr("GC: %d arquivo(s) removido(s) · %s liberados"),
                     response.RegistryGcResult.blobs_removed or 0,
@@ -203,12 +209,12 @@ return {
                 )
                 stream().refresh_now()
             else
-                vm.message = i18n.tr("erro: ") .. tostring(response)
+                vm.message = i18n.tr("erro: ") .. tostring(problem)
             end
         end,
         -- Abre a janela separada de criação (o segredo só aparece lá, uma
         -- vez).
-        registry_open_token_window = function(_vm)
+        registry_open_token_window = function(_vm: HomeRuntimeRegistryVm)
             local host = RegistryStore.registry_host
             open_window {
                 component = "new_registry_token",
@@ -225,7 +231,10 @@ return {
                 },
             }
         end,
-        registry_remove_token = function(vm, name: string)
+        registry_remove_token = function(
+            vm: HomeRuntimeRegistryVm,
+            name: string
+        )
             if
                 not confirm_removal(
                     i18n.tr("Revogar token?"),
@@ -244,14 +253,14 @@ return {
                 return
             end
             vm.message = i18n.tr("revogando token…")
-            local ok, response = registry_api().token_revoke(client, name)
-            if ok then
+            local response, problem = registry_api().token_revoke(client, name)
+            if response then
                 vm.message = i18n.tr("token revogado")
                 local RegistryView =
                     require("../../../scripts/presentation/registry_view")
                 RegistryView.refresh_tokens()
             else
-                vm.message = i18n.tr("erro: ") .. tostring(response)
+                vm.message = i18n.tr("erro: ") .. tostring(problem)
             end
         end,
     },

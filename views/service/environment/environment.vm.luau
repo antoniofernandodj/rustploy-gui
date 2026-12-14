@@ -1,10 +1,11 @@
 --!strict
 -- environment.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function environment(): any
+local function environment()
     return require("../../scripts/handlers/services/detail/environment")
 end
 
@@ -17,10 +18,10 @@ local format = require("../../scripts/presentation/format")
 -- Aplica uma ordem de keys (vars + linhas `__c<idx>`) a vars/comments: vars
 -- reordenadas; cada comentário reancora na primeira var real que o segue.
 function H.reorder_env(
-    vars: { any },
-    comments: { any },
-    keys: { any }
-): ({ any }, { any })
+    vars: { Protocol.EnvVar },
+    comments: { Protocol.EnvComment },
+    keys: { string }
+): ({ Protocol.EnvVar }, { Protocol.EnvComment })
     local var_keys = {}
     local by_key = {}
     for _, variable in ipairs(vars) do
@@ -198,7 +199,11 @@ end
 
 -- Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é
 -- o aviso de sucesso.
-function H.service_move(op: string, name: string, done_message: string): ()
+function H.service_move(
+    op: Protocol.SecretMoveOp,
+    name: string,
+    done_message: string
+): ()
     local service_id = Stores.selection_service.selected_service or ""
     local project_id = Stores.service.service_project_id or ""
     local api = State.api
@@ -302,7 +307,7 @@ function H.env_delete(key: string): ()
     if not confirmed then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local kept = json.array {}
         for _, env_var in ipairs(spec.env_vars or {}) do
             if env_var.key ~= key then
@@ -345,7 +350,7 @@ function H.env_reorder(reorder_json: string?): ()
     if not json_decode_ok or type(keys) ~= "table" then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local reordered_vars, reordered_comments =
             H.reorder_env(spec.env_vars or {}, spec.env_comments or {}, keys)
         spec.env_vars = reordered_vars
@@ -353,28 +358,24 @@ function H.env_reorder(reorder_json: string?): ()
     end)
 end
 
-local function spec_of(vm: any): any
-    local raw = vm.props.spec
-    if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não
-        -- chegou.
-        return if raw == "" then {} else json.decode(raw) or {}
-    end
-    return raw or {}
+local function spec_of(vm: ServiceEnvironmentVm): Protocol.ServiceSpec
+    return require("../../scripts/domain/service_spec").from_prop(
+        vm.props.spec
+    )
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.environment,
         Stores.job_env_panel_shared,
-        Stores.selection_service,
-    },
+        Stores.selection_service
+    ),
     state = {},
     computed = {
-        env_count = function(vm)
+        env_count = function(vm: ServiceEnvironmentVm)
             return #(spec_of(vm).env_vars or {})
         end,
-        env_text = function(vm)
+        env_text = function(vm: ServiceEnvironmentVm)
             local spec = spec_of(vm)
             return format.env_dotenv_with_comments(
                 spec.env_vars,
@@ -383,40 +384,52 @@ return {
         end,
     },
     commands = {
-        service_secret_delete = function(_vm, arg: any)
+        service_secret_delete = function(
+            _vm: ServiceEnvironmentVm,
+            arg: string
+        )
             H.service_secret_delete(arg)
         end,
-        env_to_secret = function(_vm, arg: any)
+        env_to_secret = function(_vm: ServiceEnvironmentVm, arg: string)
             H.env_to_secret(arg)
         end,
-        service_secret_reveal = function(_vm, arg: any)
+        service_secret_reveal = function(
+            _vm: ServiceEnvironmentVm,
+            arg: string
+        )
             H.service_secret_reveal(arg)
         end,
-        service_secret_hide = function(_vm, arg: any)
+        service_secret_hide = function(_vm: ServiceEnvironmentVm, arg: string)
             H.service_secret_hide(arg)
         end,
-        secret_copy = function(_vm, arg: any)
+        secret_copy = function(_vm: ServiceEnvironmentVm, arg: string)
             environment().secret_copy(arg)
         end,
-        service_secret_to_env = function(_vm, arg: any)
+        service_secret_to_env = function(
+            _vm: ServiceEnvironmentVm,
+            arg: string
+        )
             H.service_secret_to_env(arg)
         end,
-        service_secret_to_project = function(_vm, arg: any)
+        service_secret_to_project = function(
+            _vm: ServiceEnvironmentVm,
+            arg: string
+        )
             H.service_secret_to_project(arg)
         end,
-        env_to_project = function(_vm, arg: any)
+        env_to_project = function(_vm: ServiceEnvironmentVm, arg: string)
             H.env_to_project(arg)
         end,
-        env_delete = function(_vm, arg: any)
+        env_delete = function(_vm: ServiceEnvironmentVm, arg: string)
             H.env_delete(arg)
         end,
-        env_export = function(_vm)
+        env_export = function(_vm: ServiceEnvironmentVm)
             H.env_export()
         end,
-        env_text_toggle = function(_vm)
+        env_text_toggle = function(_vm: ServiceEnvironmentVm)
             H.env_text_toggle()
         end,
-        env_reorder = function(_vm)
+        env_reorder = function(_vm: ServiceEnvironmentVm)
             H.env_reorder()
         end,
     },

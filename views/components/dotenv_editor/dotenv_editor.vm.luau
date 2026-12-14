@@ -1,36 +1,19 @@
 --!strict
-local H = {}
-
-function H.owner_of(scope: string): any
-    if scope == "project" then
-        return require("../projects/projects")
-    elseif scope == "service" then
-        return require("../services/services")
-    end
-    return require("./job_env_core")
-end
-
-function H.import(scope: string, text: string): ()
-    H.owner_of(scope).import_text(text)
-end
-
-function H.cancel(scope: string): ()
-    H.owner_of(scope).cancel_text()
-end
+local EnvOwner = require("../../scripts/handlers/env_owner")
 
 return {
     state = { typed = "" },
     reset_on = { "owner", "server", "revision" },
-    init = function(vm)
+    init = function(vm: ComponentsDotenvEditorVm)
         vm.typed = vm.props.server
     end,
     commands = {
-        save = function(vm)
-            H.import(vm.props.scope, vm.typed)
+        save = function(vm: ComponentsDotenvEditorVm)
+            EnvOwner.import_text(vm.props.scope, vm.typed)
         end,
-        cancel = function(vm)
+        cancel = function(vm: ComponentsDotenvEditorVm)
             vm.typed = vm.props.server
-            H.cancel(vm.props.scope)
+            EnvOwner.cancel_text(vm.props.scope)
         end,
     },
 }

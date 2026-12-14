@@ -6,8 +6,22 @@ local Mod = require("../../scripts/handlers/services/services")
 local State = require("../../scripts/infra/state")
 local Helpers = require("../../scripts/support/helpers")
 
-function H.create_shared_database(form: any): boolean
+-- O que o comando junta do `vm` para gravar.
+type Form = {
+    name: string,
+    project: string,
+    env_var: string,
+    limit: string,
+    timeout: string,
+    overwrite: boolean,
+    skip_env: boolean,
+}
+
+function H.create_shared_database(form: Form): boolean
     local api = State.api
+    if not api then
+        return false
+    end
     local name = Helpers.trim(form.name)
     if name == "" or form.project == "" then
         toast {
@@ -52,7 +66,7 @@ function H.create_shared_database(form: any): boolean
 end
 
 return {
-    store = { Stores.advanced_shared_2, Stores.new_shared_database },
+    store = Stores.of(Stores.advanced_shared_2, Stores.new_shared_database),
     state = {
         name = "",
         project = "",
@@ -65,7 +79,7 @@ return {
     reset_on = { "service_id" },
 
     commands = {
-        create = function(vm)
+        create = function(vm: ServiceNewSharedDatabaseVm)
             local created = H.create_shared_database {
                 name = vm.name,
                 project = vm.project,

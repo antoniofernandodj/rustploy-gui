@@ -225,7 +225,7 @@ component {
       // "Infra".
       if @service_is_infra {
         NavItem(
-          :label = t("shell.projects", projects_count = projects_count),
+          :label = t("shell.projects", projects_count = @projects_count),
           icon = "◧",
           target = "projects project_services",
           action = nav_projects(),
@@ -241,7 +241,7 @@ component {
         )
       } else {
         NavItem(
-          :label = t("shell.projects", projects_count = projects_count),
+          :label = t("shell.projects", projects_count = @projects_count),
           icon = "◧",
           target = "projects project_services service",
           action = nav_projects(),
@@ -292,8 +292,8 @@ component {
         text(
           t(
             "shell.daemon_v",
-            connected_server = connected_server,
-            daemon_version = daemon_version
+            connected_server = @connected_server,
+            daemon_version = @daemon_version
           ),
           class = [u-muted, topbar__status],
         )

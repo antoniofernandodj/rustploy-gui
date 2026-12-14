@@ -21,11 +21,12 @@ function H.migration_rollback(): ()
         confirm_label = i18n.tr("Reverter"),
         destructive = true,
     }
-    if not confirmed then
+    local api = State.api
+    if not confirmed or not api then
         return
     end
     local migration_rollback_ok, migration_rollback_response =
-        State.api:rpc_checked {
+        api:rpc_checked {
             MigrationRollback = {
                 id = State.session.migration_id,
             },
@@ -49,15 +50,15 @@ function H.migration_discard(): ()
         confirm_label = i18n.tr("Descartar"),
         destructive = true,
     }
-    if not confirmed then
+    local api = State.api
+    if not confirmed or not api then
         return
     end
-    local migration_discard_ok, migration_discard_response =
-        State.api:rpc_checked {
-            MigrationDiscard = {
-                id = State.session.migration_id,
-            },
-        }
+    local migration_discard_ok, migration_discard_response = api:rpc_checked {
+        MigrationDiscard = {
+            id = State.session.migration_id,
+        },
+    }
     if not migration_discard_ok then
         toast {
             message = tostring(migration_discard_response),
@@ -79,21 +80,21 @@ return {
     },
     reset_on = { "service_id", "default_database" },
 
-    init = function(vm)
+    init = function(vm: ServiceMigrarVm)
         vm.database = vm.props.default_database or ""
     end,
 
     commands = {
-        migration_refresh = function(_vm)
+        migration_refresh = function(_vm: ServiceMigrarVm)
             H.migration_refresh()
         end,
-        migration_rollback = function(_vm)
+        migration_rollback = function(_vm: ServiceMigrarVm)
             H.migration_rollback()
         end,
-        migration_discard = function(_vm)
+        migration_discard = function(_vm: ServiceMigrarVm)
             H.migration_discard()
         end,
-        start = function(vm)
+        start = function(vm: ServiceMigrarVm)
             if not Migration.complete(vm.database, vm.destination) then
                 toast {
                     message = i18n.tr(
@@ -114,11 +115,12 @@ return {
                 ),
                 confirm_label = i18n.tr("Migrar"),
             }
-            if not confirmed then
+            local api = require("../../scripts/infra/state").api
+            if not confirmed or not api then
                 return
             end
             local failure = Migration.start(
-                require("../../scripts/infra/state").api,
+                api,
                 vm.props.service_id,
                 vm.database,
                 vm.destination,

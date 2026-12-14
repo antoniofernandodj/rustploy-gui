@@ -12,6 +12,7 @@
 -- A lista em si não é buscada aqui: vem no snapshot (`projects[].secrets`),
 -- montada por handlers/shell/stream.luau no store `project_secrets`.
 
+local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
@@ -66,7 +67,7 @@ end
 -- da aba (scripts/move_target.luau); os outros movimentos não precisam dele.
 
 function M.project_move(
-    op: string,
+    op: Protocol.SecretMoveOp,
     name: string,
     service_id: string?,
     done_message: string

@@ -34,11 +34,11 @@ end
 
 return {
     state = { term = "" },
-    init = function(vm)
+    init = function(vm: ComponentsTemplateSearchVm)
         vm.term = H.search_term()
     end,
     commands = {
-        type_term = function(vm, value: string)
+        type_term = function(vm: ComponentsTemplateSearchVm, value: string)
             vm.term = value
             H.search(value)
         end,

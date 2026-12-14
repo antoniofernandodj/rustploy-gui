@@ -1,14 +1,15 @@
 --!strict
 -- service.vm.luau — os botões da tela; a lógica está nos handlers.
 
+local Protocol = require("../scripts/types/protocol")
 local Stores = require("../scripts/infra/screen_stores")
 local H = {}
 
-local function projects(): any
+local function projects()
     return require("../scripts/handlers/projects/projects")
 end
 
-local function bundle(): any
+local function bundle()
     return require("../scripts/handlers/services/bundle")
 end
 
@@ -16,27 +17,21 @@ local format = require("../scripts/presentation/format")
 local Healthcheck = require("../scripts/domain/healthcheck")
 
 -- O spec chega como prop (JSON, do store `shell`).
-local function spec_of(vm: any): any
-    local raw = vm.props.spec
-    if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não
-        -- chegou.
-        return if raw == "" then {} else json.decode(raw) or {}
-    end
-    return raw or {}
+local function spec_of(vm: ServiceVm): Protocol.ServiceSpec
+    return require("../scripts/domain/service_spec").from_prop(vm.props.spec)
 end
 
 local ExecutionLogs =
     require("../scripts/handlers/services/detail/execution_logs")
 
-local function nav(): any
+local function nav()
     return require("../scripts/handlers/shell/nav")
 end
 
 local Mod = require("../scripts/handlers/services/services")
 local State = require("../scripts/infra/state")
 
-function H.service_lifecycle(command: any, message: string): ()
+function H.service_lifecycle(command: Protocol.Command, message: string): ()
     local service_id = Stores.selection_service.selected_service
     local api = State.api
     if not api or service_id == "" then
@@ -123,7 +118,7 @@ function H.service_warm(): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.advanced_shared_2,
         Stores.job_env_panel_shared,
         Stores.service,
@@ -131,30 +126,30 @@ return {
         Stores.service_shared_2,
         Stores.credential,
         Stores.selection_service,
-        Stores.navigation,
-    },
+        Stores.navigation
+    ),
     state = {},
     computed = {
-        domains = function(vm)
+        domains = function(vm: ServiceVm)
             return format.domains_json(spec_of(vm))
         end,
-        domains_count = function(vm)
+        domains_count = function(vm: ServiceVm)
             local spec = spec_of(vm)
             if spec.domains and #spec.domains > 0 then
                 return #spec.domains
             end
             return if spec.domain and spec.domain ~= "" then 1 else 0
         end,
-        tcp_ports = function(vm)
+        tcp_ports = function(vm: ServiceVm)
             return format.tcp_ports_json(
                 spec_of(vm),
                 tostring(vm.props.api_url or "")
             )
         end,
-        tcp_ports_count = function(vm)
+        tcp_ports_count = function(vm: ServiceVm)
             return #format.tcp_routes(spec_of(vm))
         end,
-        healthcheck_form = function(vm)
+        healthcheck_form = function(vm: ServiceVm)
             local healthcheck = spec_of(vm).healthcheck
             if not healthcheck then
                 return "{}"
@@ -163,16 +158,16 @@ return {
         end,
     },
     commands = {
-        tab = function(_vm, tab_name: string)
+        tab = function(_vm: ServiceVm, tab_name: string)
             nav().tab(tab_name)
         end,
-        nav_infra = function(_vm)
+        nav_infra = function(_vm: ServiceVm)
             nav().nav_infra()
         end,
-        open_export_window = function(_vm)
+        open_export_window = function(_vm: ServiceVm)
             bundle().open_export_window()
         end,
-        open_logs_window = function(_vm)
+        open_logs_window = function(_vm: ServiceVm)
             ExecutionLogs.open_live({
                 service_id = tostring(
                     Stores.selection_service.selected_service or ""
@@ -182,22 +177,22 @@ return {
                 api_token = tostring(Stores.credential.api_token or ""),
             })
         end,
-        service_deploy = function(_vm)
+        service_deploy = function(_vm: ServiceVm)
             H.service_deploy()
         end,
-        service_rebuild = function(_vm)
+        service_rebuild = function(_vm: ServiceVm)
             H.service_rebuild()
         end,
-        service_reload = function(_vm)
+        service_reload = function(_vm: ServiceVm)
             H.service_reload()
         end,
-        service_stop = function(_vm)
+        service_stop = function(_vm: ServiceVm)
             H.service_stop()
         end,
-        service_warm = function(_vm)
+        service_warm = function(_vm: ServiceVm)
             H.service_warm()
         end,
-        open_project = function(_vm, arg: any)
+        open_project = function(_vm: ServiceVm, arg: string)
             projects().open_project(arg)
         end,
     },

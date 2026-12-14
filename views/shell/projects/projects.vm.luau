@@ -24,14 +24,14 @@ function H.open_new_project_window(): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.executando_shared,
         Stores.projects,
-        Stores.projects_shared,
-    },
+        Stores.projects_shared
+    ),
     state = {},
     commands = {
-        open_new_project_window = function(_vm)
+        open_new_project_window = function(_vm: ShellProjectsVm)
             H.open_new_project_window()
         end,
     },

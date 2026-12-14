@@ -1,8 +1,8 @@
 // Tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…).
 component {
   props {
-    prop(name = label)
-    prop(name = value)
+    prop(name = label, type = string)
+    prop(name = value, type = string)
     prop(name = accent, type = bool, default = false)
   }
 

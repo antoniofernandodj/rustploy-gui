@@ -1,4 +1,5 @@
 --!strict
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -42,7 +43,7 @@ function H.service_title_change(value: string): ()
             end
             return
         end
-        Mod.with_spec(function(spec: any): ()
+        Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
             spec.name = name
         end, true)
         if Common.title_timers.toast then
@@ -62,11 +63,11 @@ end
 return {
     state = { typed = "" },
     reset_on = { "owner", "server", "revision" },
-    init = function(vm)
+    init = function(vm: ComponentsServiceTitleVm)
         vm.typed = vm.props.server
     end,
     commands = {
-        change = function(vm, value: string)
+        change = function(vm: ComponentsServiceTitleVm, value: string)
             vm.typed = value
             H.title_change(value)
         end,

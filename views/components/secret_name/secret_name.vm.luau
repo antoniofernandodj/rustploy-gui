@@ -75,13 +75,13 @@ end
 return {
     state = { typed = "", saved_name = "", owner_scope = "" },
     reset_on = { "secret", "revision" },
-    init = function(vm)
+    init = function(vm: ComponentsSecretNameVm)
         vm.saved_name = vm.props.secret
         vm.owner_scope = vm.props.scope
         vm.typed = Rows.draft(vm.props.scope, vm.props.secret)
     end,
     commands = {
-        change = function(vm, value: string)
+        change = function(vm: ComponentsSecretNameVm, value: string)
             vm.typed = value
             if vm.owner_scope == "project" then
                 H.secret_name_change(vm.saved_name, value)

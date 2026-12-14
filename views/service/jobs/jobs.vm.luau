@@ -2,6 +2,7 @@
 -- jobs.vm.luau — a aba Jobs do serviço: "Novo job" já com o serviço e abrir um
 -- job.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -21,10 +22,10 @@ function H.pre_deploy_check_delete(job_id: string): ()
     then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         Mod.materialize_pre_deploy(spec)
         local kept = json.array {}
-        for _, queued_job_id in ipairs(spec.pre_deploy_job_ids) do
+        for _, queued_job_id in ipairs(spec.pre_deploy_job_ids or {}) do
             if queued_job_id ~= job_id then
                 table.insert(kept, queued_job_id)
             end
@@ -43,27 +44,27 @@ function H.pre_deploy_check_reorder(reorder_json: string?): ()
     if not json_decode_ok or type(job_ids) ~= "table" then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         Mod.materialize_pre_deploy(spec)
         spec.pre_deploy_job_ids = json.array(job_ids)
     end)
 end
 
 return {
-    store = { Stores.jobs, Stores.selection_service },
+    store = Stores.of(Stores.jobs, Stores.selection_service),
     state = {},
     commands = {
-        pre_deploy_check_delete = function(_vm, arg: any)
+        pre_deploy_check_delete = function(_vm: ServiceJobsVm, arg: string)
             H.pre_deploy_check_delete(arg)
         end,
-        pre_deploy_check_reorder = function(_vm)
+        pre_deploy_check_reorder = function(_vm: ServiceJobsVm)
             H.pre_deploy_check_reorder()
         end,
-        new_job = function(_vm)
+        new_job = function(_vm: ServiceJobsVm)
             local Jobs = require("../../scripts/handlers/jobs/jobs")
             Jobs.open_new_job_for_service()
         end,
-        open_job = function(_vm, job_id: string)
+        open_job = function(_vm: ServiceJobsVm, job_id: string)
             require("../../scripts/handlers/jobs/job_screen").open(job_id)
         end,
     },

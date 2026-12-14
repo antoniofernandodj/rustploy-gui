@@ -4,11 +4,11 @@
 -- está em domain/infra_store.
 
 local Stores = require("../../scripts/infra/screen_stores")
-local function store(): any
+local function store()
     return require("../../scripts/domain/infra_store")
 end
 
-local function api(): any
+local function api()
     return require("../../scripts/infra/state").api
 end
 
@@ -25,22 +25,24 @@ local function confirmed(
     }
 end
 
-local function report(ok: boolean, response: any, success_message: string)
-    if ok then
+-- `problem` é o erro da ação (nil = deu certo).
+local function report(problem: string?, success_message: string)
+    if problem == nil then
         toast { message = success_message, kind = "success" }
         require("../../scripts/presentation/infra_view").load()
     else
-        toast { message = tostring(response), kind = "error" }
+        toast { message = problem, kind = "error" }
     end
 end
 
 return {
-    store = { Stores.access, Stores.selection_service },
+    store = Stores.of(Stores.access, Stores.selection_service),
     state = {},
     commands = {
-        infra_release = function(_vm, service_id: string)
+        infra_release = function(_vm: ServiceAccessVm, service_id: string)
             local item = store().item_by_id(service_id)
-            if not api() or not item then
+            local client = api()
+            if not client or not item then
                 return
             end
             if
@@ -55,11 +57,14 @@ return {
             then
                 return
             end
-            local ok, response = store().release(api(), service_id)
-            report(ok, response, i18n.tr("item devolvido ao projeto"))
+            report(
+                store().release(client, service_id),
+                i18n.tr("item devolvido ao projeto")
+            )
         end,
-        infra_remove = function(_vm, resource_id: string)
-            if not api() then
+        infra_remove = function(_vm: ServiceAccessVm, resource_id: string)
+            local client = api()
+            if not client then
                 return
             end
             local item, resource = store().find_resource(resource_id)
@@ -81,17 +86,16 @@ return {
             then
                 return
             end
-            local ok, response = store().remove(api(), resource_id)
             report(
-                ok,
-                response,
+                store().remove(client, resource_id),
                 string.format(i18n.tr("%s removido"), resource.name)
             )
         end,
         -- `access` = "<serviço>|<projeto>".
-        infra_revoke = function(_vm, access: string)
+        infra_revoke = function(_vm: ServiceAccessVm, access: string)
             local service_id, project_id = access:match("^([^|]+)|(.+)$")
-            if not api() or not service_id or not project_id then
+            local client = api()
+            if not client or not service_id or not project_id then
                 return
             end
             if
@@ -108,8 +112,10 @@ return {
             then
                 return
             end
-            local ok, response = store().revoke(api(), service_id, project_id)
-            report(ok, response, i18n.tr("acesso revogado"))
+            report(
+                store().revoke(client, service_id, project_id),
+                i18n.tr("acesso revogado")
+            )
         end,
     },
 }

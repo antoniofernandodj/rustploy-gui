@@ -12,7 +12,7 @@ component {
   scrollable(class = dialog__body, direction = vertical) {
     column(class = form-panel) {
       text(
-        t("service_export_window.export", export_service = export_service),
+        t("service_export_window.export", export_service = @export_service),
         class = u-label-cap
       )
 
@@ -27,7 +27,7 @@ component {
         text(
           t(
             "service_export_window.service_variables_all_of_them",
-            export_service_count = export_service_count
+            export_service_count = @export_service_count
           ),
           class = u-label-cap
         )
@@ -38,7 +38,7 @@ component {
         text(
           t(
             "service_export_window.project_variables_tick_the_ones",
-            export_project = export_project
+            export_project = @export_project
           ),
           class = u-label-cap
         )
@@ -68,7 +68,7 @@ component {
             text(
               t(
                 "service_export_window.ticked",
-                export_picked_count = export_picked_count
+                export_picked_count = @export_picked_count
               ),
               class = u-muted
             )

@@ -12,7 +12,7 @@ component {
   }
 
   props {
-    prop(name = session, default = "")
+    prop(name = session, type = number, default = 0)
   }
 
   column(class = route-editor) {

@@ -6,6 +6,7 @@
 -- (views/service/logs/logs.vm.luau), que passa o serviço e a conexão por
 -- parâmetro.
 
+local Protocol = require("../../../types/protocol")
 local State = require("../../../infra/state")
 local format = require("../../../presentation/format")
 
@@ -25,23 +26,19 @@ end
 
 -- Lê `LogsExecutions` e separa a execução "atual" (a que a janela ao vivo
 -- mostra) das passadas. Devolve as passadas e os ids de container da exibida.
-function M.list(service_id: string): ({ any }, { string })
-    local past: { any } = {}
+function M.list(service_id: string): ({ Protocol.LogExecution }, { string })
+    local past: { Protocol.LogExecution } = {}
     local shown_container_ids: { string } = {}
     local api = State.api
     if service_id == "" or not api then
         return past, shown_container_ids
     end
-    local list_ok, list_response = api:rpc {
+    local list_response = api:fetch {
         LogsExecutions = { service_id = service_id },
     }
-    if
-        list_ok
-        and type(list_response) == "table"
-        and list_response.LogsExecutions
-    then
-        local executions = list_response.LogsExecutions :: { any }
-        local shown: any = nil
+    local executions = list_response and list_response.LogsExecutions
+    if executions then
+        local shown: Protocol.LogExecution? = nil
         for _, execution in ipairs(executions) do
             if execution.current then
                 shown = execution

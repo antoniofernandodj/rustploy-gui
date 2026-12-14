@@ -20,6 +20,7 @@
 -- }.
 
 local Legacy = require("legacy")
+local Protocol = require("../../types/protocol")
 local M = {}
 M.__index = M
 
@@ -112,7 +113,7 @@ end
 
 --- Executa um Command. Retorna (true, response_table) em sucesso HTTP, ou
 --- (false, mensagem) em falha de transporte / corpo inválido.
-function M:rpc(command: any): (boolean, any)
+function M:rpc(command: Protocol.Command): (boolean, any)
     -- `json.encode` aqui (e não o corpo-tabela do `http()`): um Command
     -- unitário é a STRING "DaemonStatus", que o cliente mandaria sem aspas.
     local http_response = self.client:post(
@@ -141,7 +142,7 @@ function M:rpc(command: any): (boolean, any)
 end
 
 --- Como `rpc`, mas trata `Response::Err { code, message }` como falha.
-function M:rpc_checked(command: any): (boolean, any)
+function M:rpc_checked(command: Protocol.Command): (boolean, any)
     local rpc_ok, rpc_response = self:rpc(command)
 
     if not rpc_ok then
@@ -156,6 +157,29 @@ function M:rpc_checked(command: any): (boolean, any)
     end
 
     return true, rpc_response
+end
+
+--- Executa um Command e entrega a resposta TIPADA: `(resposta, nil)` ou
+--- `(nil, mensagem)` (falha de transporte ou `Response::Err`). A resposta vem
+--- como `Protocol.ResponseFields` — cada variante da `Response` um campo
+--- opcional (`response.Projects`, `response.Service`…) — e a variante sem
+--- dados (a string "Ok") vira `{ Ok = true }`. É a forma nova: o `rpc` e o
+--- `rpc_checked` devolvem `any` e ficam para o código que ainda não migrou.
+function M:fetch(
+    command: Protocol.Command
+): (Protocol.ResponseFields?, string?)
+    local ok, response = self:rpc_checked(command)
+    if not ok then
+        return nil, tostring(response)
+    end
+    if type(response) == "string" then
+        local fields: { [string]: boolean } = { [response] = true }
+        return (fields :: unknown) :: Protocol.ResponseFields, nil
+    end
+    if type(response) ~= "table" then
+        return nil, i18n.tr("resposta inválida do daemon")
+    end
+    return (response :: unknown) :: Protocol.ResponseFields, nil
 end
 
 --- Envia um zip como corpo CRU (`body_file`: o motor lê o arquivo ao enviar —

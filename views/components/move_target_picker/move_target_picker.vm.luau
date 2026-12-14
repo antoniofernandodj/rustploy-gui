@@ -6,11 +6,11 @@ return {
     store = Stores.move_target_picker,
     state = { chosen = "" },
     reset_on = { "owner" },
-    init = function(vm)
+    init = function(vm: ComponentsMoveTargetPickerVm)
         vm.chosen = Target.get()
     end,
     commands = {
-        pick = function(vm, service_id: any)
+        pick = function(vm: ComponentsMoveTargetPickerVm, service_id: string?)
             vm.chosen = tostring(service_id or "")
             Target.set(vm.chosen)
         end,

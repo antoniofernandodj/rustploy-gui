@@ -1,47 +1,67 @@
 --!strict
 -- domain/registry_api.luau — a conversa com a API do registry embutido:
--- devolve (ok, resposta), sem store, toast nem diálogo.
+-- devolve (resposta, nil) ou (nil, erro), sem store, toast nem diálogo. A
+-- resposta é a `Protocol.ResponseFields` do `api:fetch`.
 
+local Api = require("../infra/net/api")
+local Protocol = require("../types/protocol")
 local M = {}
 
-function M.tag_list(api: any, repo: string): (boolean, any)
-    return api:rpc_checked { RegistryTagList = { repo = repo } }
+function M.tag_list(
+    api: Api.Client,
+    repo: string
+): (Protocol.ResponseFields?, string?)
+    return api:fetch { RegistryTagList = { repo = repo } }
 end
 
-function M.tag_delete(api: any, repo: string, tag: string): (boolean, any)
-    return api:rpc_checked { RegistryTagDelete = { repo = repo, tag = tag } }
+function M.tag_delete(
+    api: Api.Client,
+    repo: string,
+    tag: string
+): (Protocol.ResponseFields?, string?)
+    return api:fetch { RegistryTagDelete = { repo = repo, tag = tag } }
 end
 
-function M.repo_delete(api: any, repo: string): (boolean, any)
-    return api:rpc_checked { RegistryRepoDelete = { repo = repo } }
+function M.repo_delete(
+    api: Api.Client,
+    repo: string
+): (Protocol.ResponseFields?, string?)
+    return api:fetch { RegistryRepoDelete = { repo = repo } }
 end
 
-function M.gc(api: any): (boolean, any)
-    return api:rpc_checked("RegistryGc")
+function M.gc(api: Api.Client): (Protocol.ResponseFields?, string?)
+    return api:fetch("RegistryGc")
 end
 
 function M.retention_set(
-    api: any,
+    api: Api.Client,
     enabled: boolean,
     keep_last: number
-): (boolean, any)
-    return api:rpc_checked {
+): (Protocol.ResponseFields?, string?)
+    return api:fetch {
         RegistryRetentionSet = {
             config = { enabled = enabled, keep_last = keep_last },
         },
     }
 end
 
-function M.token_list(api: any): (boolean, any)
-    return api:rpc("RegistryTokenList")
+function M.token_list(api: Api.Client): (Protocol.ResponseFields?, string?)
+    return api:fetch("RegistryTokenList")
 end
 
-function M.token_revoke(api: any, name: string): (boolean, any)
-    return api:rpc_checked { RegistryTokenRevoke = { name = name } }
+function M.token_revoke(
+    api: Api.Client,
+    name: string
+): (Protocol.ResponseFields?, string?)
+    return api:fetch { RegistryTokenRevoke = { name = name } }
 end
 
-function M.token_create(api: any, name: string, scope: string): (boolean, any)
-    return api:rpc_checked {
+function M.token_create(
+    api: Api.Client,
+    name: string,
+    scope: string
+): (Protocol.ResponseFields?, string?)
+    return api:fetch {
         RegistryTokenCreate = { name = name, scope = scope },
     }
 end

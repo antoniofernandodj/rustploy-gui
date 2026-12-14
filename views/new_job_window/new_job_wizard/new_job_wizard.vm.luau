@@ -6,7 +6,9 @@ local Stores = require("../../scripts/infra/screen_stores")
 local Format = require("../../scripts/presentation/format")
 local H = {}
 
-local function connection(_vm: any): { api_url: string, api_token: string }
+local function connection(
+    _vm: NewJobWindowNewJobWizardVm
+): { api_url: string, api_token: string }
     return {
         api_url = Stores.api.api_url or "",
         api_token = Stores.credential.api_token or "",
@@ -88,7 +90,7 @@ end
 return {
     -- `new_job_window`: catálogos e preset semeados pelo pai;
     -- `api`/`credential` chegam ao JobForm do último passo.
-    store = { Stores.new_job_window, Stores.api, Stores.credential },
+    store = Stores.of(Stores.new_job_window, Stores.api, Stores.credential),
     state = {
         step = "pick_project",
         project_id = "",
@@ -98,7 +100,7 @@ return {
         services = "[]",
     },
 
-    init = function(vm)
+    init = function(vm: NewJobWindowNewJobWizardVm)
         -- Variáveis do job novo (domain/job_draft_env.luau): publicadas já
         -- aqui para o markup nunca ler chave inexistente.
         Stores.new_job_env_add.set {
@@ -130,7 +132,10 @@ return {
     end,
 
     commands = {
-        pick_project = function(vm, project_id: string)
+        pick_project = function(
+            vm: NewJobWindowNewJobWizardVm,
+            project_id: string
+        )
             vm.project_id = project_id
             local name = ""
             for _, project in
@@ -156,7 +161,10 @@ return {
             vm.step = "pick_service"
         end,
 
-        pick_service = function(vm, service_id: string)
+        pick_service = function(
+            vm: NewJobWindowNewJobWizardVm,
+            service_id: string
+        )
             vm.service_id = service_id
             local name = ""
             for _, service in ipairs(decode(vm.services)) do
@@ -170,14 +178,14 @@ return {
         end,
 
         -- Job 100% autônomo: sem serviço gatilho, só as env vars do projeto.
-        pick_no_service = function(vm)
+        pick_no_service = function(vm: NewJobWindowNewJobWizardVm)
             vm.service_id = ""
             vm.service_name = i18n.tr("nenhum (autônomo)")
             vm.step = "form"
             H.draft_env_start(connection(vm), vm.project_id, "")
         end,
 
-        back = function(vm)
+        back = function(vm: NewJobWindowNewJobWizardVm)
             if vm.step == "form" then
                 vm.step = "pick_service"
             elseif vm.step == "pick_service" then

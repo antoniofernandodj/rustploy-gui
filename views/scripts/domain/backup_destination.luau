@@ -4,6 +4,8 @@
 -- em store nem abre toast. A chave secreta NUNCA volta do daemon: `secret_set`
 -- só diz se existe uma gravada, e a chave em branco significa "manter".
 
+local Protocol = require("../types/protocol")
+local Api = require("../infra/net/api")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -19,7 +21,7 @@ export type Form = {
 }
 
 -- O formato do `BackupDestination` do protocolo.
-function M.draft(form: Form): { [string]: any }
+function M.draft(form: Form): Protocol.BackupDestination
     return {
         endpoint = Helpers.trim(form.endpoint),
         region = Helpers.trim(form.region),
@@ -32,7 +34,7 @@ function M.draft(form: Form): { [string]: any }
 end
 
 -- O destino gravado (sem a chave secreta) ou o erro.
-function M.get(api: any): (any?, string?)
+function M.get(api: Api.Client): (Protocol.BackupDestinationView?, string?)
     local ok, response = api:rpc_checked("BackupDestinationGet")
     if ok and response.BackupDestination ~= nil then
         return response.BackupDestination, nil
@@ -40,7 +42,10 @@ function M.get(api: any): (any?, string?)
     return nil, tostring(response)
 end
 
-function M.set(api: any, form: Form): (any?, string?)
+function M.set(
+    api: Api.Client,
+    form: Form
+): (Protocol.BackupDestinationView?, string?)
     local ok, response = api:rpc_checked {
         BackupDestinationSet = { destination = M.draft(form) },
     }
@@ -51,7 +56,7 @@ function M.set(api: any, form: Form): (any?, string?)
 end
 
 -- Grava, lê e apaga um objeto pequeno no S3, com o que está na tela.
-function M.test(api: any, form: Form): string?
+function M.test(api: Api.Client, form: Form): string?
     local ok, response = api:rpc_checked {
         BackupDestinationTest = { destination = M.draft(form) },
     }
@@ -61,7 +66,7 @@ function M.test(api: any, form: Form): string?
     return tostring(response)
 end
 
-function M.clear(api: any): string?
+function M.clear(api: Api.Client): string?
     local ok, response = api:rpc_checked("BackupDestinationClear")
     if ok then
         return nil

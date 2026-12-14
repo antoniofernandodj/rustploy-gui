@@ -4,6 +4,7 @@
 -- spec para os campos do formulário e de volta. Puro: não toca em store nem na
 -- API.
 
+local Protocol = require("../types/protocol")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -15,7 +16,7 @@ export type Form = {
     registry_auto_deploy: boolean,
 }
 
-function M.form(spec: any): Form
+function M.form(spec: Protocol.ServiceSpec): Form
     return {
         replicas = tostring(spec.replicas),
         run_command = spec.run_command or "",
@@ -24,7 +25,7 @@ function M.form(spec: any): Form
     }
 end
 
-function M.apply(spec: any, form: Form): ()
+function M.apply(spec: Protocol.ServiceSpec, form: Form): ()
     local replicas = tonumber(Helpers.trim(form.replicas)) or 1
     if replicas < 1 then
         replicas = 1

@@ -2,7 +2,7 @@
 // os dados.
 component {
   props {
-    prop(name = session)
+    prop(name = session, type = string)
     prop(name = name_hint, type = string)
   }
 

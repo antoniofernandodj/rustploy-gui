@@ -4,22 +4,19 @@
 -- (prop `saved`, em texto, vinda do domain/service_runtime); trocar de serviço
 -- ou mudar o gravado volta o formulário a ele.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local ServiceRuntime = require("../../scripts/domain/service_runtime")
 
-local function services(): any
+local function services()
     return require("../../scripts/handlers/services/services")
 end
 
-local FIELDS =
-    { "replicas", "run_command", "autostart", "registry_auto_deploy" }
-
-local function saved(vm: any): any
-    local value = vm.props.saved
-    if type(value) == "string" then
-        return if value == "" then {} else json.decode(value)
-    end
-    return value or {}
+-- `type = object`: chega o `ServiceRuntime.form(spec)` que a tela do serviço
+-- grava, ou "" antes de o store ter o valor.
+local function saved(vm: ServiceRuntimeVm): ServiceRuntime.Form?
+    local value: unknown = vm.props.saved
+    return if type(value) == "table" then value :: ServiceRuntime.Form else nil
 end
 
 return {
@@ -32,19 +29,25 @@ return {
     },
     reset_on = { "service_id", "saved" },
 
-    init = function(vm)
-        for name, value in saved(vm) do
-            vm[name] = value
+    init = function(vm: ServiceRuntimeVm)
+        local form = saved(vm)
+        if form then
+            vm.replicas = form.replicas
+            vm.run_command = form.run_command
+            vm.autostart = form.autostart
+            vm.registry_auto_deploy = form.registry_auto_deploy
         end
     end,
 
     commands = {
-        save = function(vm)
-            local form: any = {}
-            for _, name in FIELDS do
-                form[name] = vm[name]
-            end
-            services().save_spec(function(spec: any)
+        save = function(vm: ServiceRuntimeVm)
+            local form: ServiceRuntime.Form = {
+                replicas = vm.replicas,
+                run_command = vm.run_command,
+                autostart = vm.autostart,
+                registry_auto_deploy = vm.registry_auto_deploy,
+            }
+            services().save_spec(function(spec: Protocol.ServiceSpec)
                 ServiceRuntime.apply(spec, form)
             end)
         end,

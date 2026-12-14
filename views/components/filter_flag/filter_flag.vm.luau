@@ -5,11 +5,11 @@ local Volumes = require("../../scripts/handlers/services/volumes")
 
 return {
     state = { flag_on = false },
-    init = function(vm)
+    init = function(vm: ComponentsFilterFlagVm)
         vm.flag_on = Filters.on(vm.props.flag)
     end,
     commands = {
-        flip = function(vm, checked: any)
+        flip = function(vm: ComponentsFilterFlagVm, checked: boolean | string)
             local value = checked == true or checked == "true"
             vm.flag_on = value
             Filters.set(vm.props.flag, value)

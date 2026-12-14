@@ -4,8 +4,8 @@ component {
   viewmodel(src = "prune_bar.vm.luau")
 
   props {
-    prop(name = kind, default = "")
-    prop(name = caption, default = "")
+    prop(name = kind, type = string, default = "")
+    prop(name = caption, type = string, default = "")
   }
 
   row(class = prune-bar) {

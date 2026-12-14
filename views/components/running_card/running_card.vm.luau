@@ -3,11 +3,11 @@
 
 local H = {}
 
-local function projects(): any
+local function projects()
     return require("../../scripts/handlers/projects/projects")
 end
 
-local function detail(): any
+local function detail()
     return require("../../scripts/handlers/services/detail/detail")
 end
 
@@ -39,19 +39,22 @@ end
 return {
     state = {},
     commands = {
-        open_service = function(_vm, arg: any)
+        open_service = function(_vm: ComponentsRunningCardVm, arg: string)
             detail().open_service(arg)
         end,
-        running_deploy = function(_vm, arg: any)
+        running_deploy = function(_vm: ComponentsRunningCardVm, arg: string)
             H.running_deploy(arg)
         end,
-        copy_webhook = function(_vm, arg: any)
+        copy_webhook = function(_vm: ComponentsRunningCardVm, arg: string)
             H.copy_webhook(arg)
         end,
-        running_toggle_reveal = function(_vm, arg: any)
+        running_toggle_reveal = function(
+            _vm: ComponentsRunningCardVm,
+            arg: string
+        )
             H.running_toggle_reveal(arg)
         end,
-        service_stop_id = function(_vm, arg: any)
+        service_stop_id = function(_vm: ComponentsRunningCardVm, arg: string)
             projects().service_stop_id(arg)
         end,
     },

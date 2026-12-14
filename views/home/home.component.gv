@@ -42,19 +42,19 @@ component {
         text_align: end;
         spacing: 8;
       }
-      .table__col-act-4 {
+      /* sem uso desde 2026-12-14 (glacier check): .table__col-act-4 {
         width: 170;
         align_x: end;
         text_align: end;
         spacing: 8;
-      }
+      } */
       /* Mesma linha de job acima, +1 controle (editar). */
-      .table__col-act-5 {
+      /* sem uso desde 2026-12-14 (glacier check): .table__col-act-5 {
         width: 210;
         align_x: end;
         text_align: end;
         spacing: 8;
-      }
+      } */
     }
   }
 

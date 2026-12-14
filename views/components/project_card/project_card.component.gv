@@ -8,17 +8,17 @@ component {
   viewmodel(src = "project_card.vm.luau")
 
   props {
-    prop(name = id)
-    prop(name = name)
-    prop(name = service_count)
-    prop(name = running_count)
-    prop(name = description)
-    prop(name = description_short, default = "")
+    prop(name = id, type = string)
+    prop(name = name, type = string)
+    prop(name = service_count, type = string)
+    prop(name = running_count, type = string)
+    prop(name = description, type = string)
+    prop(name = description_short, type = string, default = "")
     prop(name = description_truncated, type = bool, default = false)
-    prop(name = description_popover_key, default = "")
+    prop(name = description_popover_key, type = string, default = "")
     prop(name = can_delete, type = bool)
     prop(name = filler, type = bool)
-    prop(name = environment_label, default = "")
+    prop(name = environment_label, type = string, default = "")
   }
 
   if @filler {
@@ -37,8 +37,8 @@ component {
       text(
         t(
           "project_card.service_s_running",
-          service_count = service_count,
-          running_count = running_count
+          service_count = @service_count,
+          running_count = @running_count
         ),
         class = u-muted,
         size = 11,

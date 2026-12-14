@@ -1,4 +1,5 @@
 --!strict
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -13,7 +14,7 @@ function H.add_consumer(picked: string): ()
     if consumer_id == "" or self_id == "" then
         return
     end
-    Mod.with_other_spec(consumer_id, function(spec: any): ()
+    Mod.with_other_spec(consumer_id, function(spec: Protocol.ServiceSpec): ()
         local kept = json.array {}
         for _, link in ipairs(spec.links or {}) do
             if link.service_id ~= self_id then
@@ -32,7 +33,7 @@ function H.add_dependency(picked: string): ()
     if dependency_id == "" then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local kept = json.array {}
         local already = false
         for _, existing_id in ipairs(spec.depends_on or {}) do
@@ -56,17 +57,19 @@ function H.add_pre_deploy_check(picked: string): ()
     if job_id == "" then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         Mod.materialize_pre_deploy(spec)
+        local queued = spec.pre_deploy_job_ids or json.array {}
         local already = false
-        for _, queued_job_id in ipairs(spec.pre_deploy_job_ids) do
+        for _, queued_job_id in ipairs(queued) do
             if queued_job_id == job_id then
                 already = true
                 break
             end
         end
         if not already then
-            table.insert(spec.pre_deploy_job_ids, job_id)
+            table.insert(queued, job_id)
+            spec.pre_deploy_job_ids = queued
         end
     end)
 end
@@ -85,22 +88,25 @@ end
 return {
     -- `options` é `state` porque o select não enxerga lista ligada a uma prop:
     -- o `init` a copia de `choices`, e roda de novo quando `choices` muda.
-    state = { picked = "", options = "[]" },
+    state = { picked = "", options = json.array({}) },
     -- a contagem muda quando o item entra: o campo volta ao vazio
     reset_on = { "service_id", "count", "choices" },
-    init = function(vm)
-        vm.options = vm.props.choices or "[]"
+    init = function(vm: ServicePickAndAddVm)
+        -- `type = list`: chega tabela, ou "" antes de o store ter o valor.
+        local choices = vm.props.choices
+        vm.options =
+            json.array(if type(choices) == "table" then choices else {})
     end,
     -- um comando por caso: prop literal (`kind = consumer`) não chega em
     -- vm.props
     commands = {
-        submit_dependency = function(vm)
+        submit_dependency = function(vm: ServicePickAndAddVm)
             H.add_picked("dependency", vm.picked)
         end,
-        submit_consumer = function(vm)
+        submit_consumer = function(vm: ServicePickAndAddVm)
             H.add_picked("consumer", vm.picked)
         end,
-        submit_pre_deploy = function(vm)
+        submit_pre_deploy = function(vm: ServicePickAndAddVm)
             H.add_picked("pre_deploy", vm.picked)
         end,
     },

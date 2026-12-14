@@ -10,6 +10,8 @@ local function nova()
         State.enviados = {}
         State.jobs_by_id = { job_1 = { id = "job_1", name = "bucket" } }
         State.api = {
+            -- o `fetch` de verdade: ele chama o `rpc_checked` deste falso
+            fetch = require("infra/net/api").fetch,
             rpc_checked = function(_self, comando)
                 table.insert(State.enviados, (next(comando)))
                 return true, {}

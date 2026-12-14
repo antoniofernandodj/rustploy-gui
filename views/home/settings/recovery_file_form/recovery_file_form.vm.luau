@@ -29,7 +29,14 @@ end
 
 --- Gera a chave e já baixa o arquivo de recuperação em Downloads. Havendo
 --- chave, pede confirmação (a antiga deixa de cifrar).
-function H.generate(form: any): ()
+-- O que o comando junta do `vm` para gravar.
+type Form = {
+    remote: string,
+    branch: string,
+    provider_id: string,
+}
+
+function H.generate(form: Form): ()
     Mod.set_defaults()
     local api = State.api
     if not api then
@@ -93,16 +100,16 @@ function H.generate(form: any): ()
 end
 
 return {
-    store = { Stores.recovery_file_form, Stores.gitsync_form_shared },
+    store = Stores.of(Stores.recovery_file_form, Stores.gitsync_form_shared),
     state = { remote = "", branch = "", provider_id = "" },
     reset_on = { "saved_remote", "saved_branch", "saved_provider_id" },
-    init = function(vm)
+    init = function(vm: HomeSettingsRecoveryFileFormVm)
         vm.remote = tostring(vm.props.saved_remote or "")
         vm.branch = tostring(vm.props.saved_branch or "")
         vm.provider_id = tostring(vm.props.saved_provider_id or "")
     end,
     commands = {
-        generate = function(vm)
+        generate = function(vm: HomeSettingsRecoveryFileFormVm)
             H.generate {
                 remote = vm.remote,
                 branch = vm.branch,

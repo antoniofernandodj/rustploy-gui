@@ -1,9 +1,5 @@
 --!strict
-local SECRET_MODULES: { [string]: string } = {
-    project = "../../scripts/handlers/projects/secrets",
-    service = "../../scripts/handlers/services/services",
-    job = "../../scripts/handlers/jobs/job_env_core",
-}
+local EnvOwner = require("../../scripts/handlers/env_owner")
 
 return {
     state = {
@@ -14,7 +10,7 @@ return {
     },
     reset_on = { "owner" },
     commands = {
-        submit = function(vm)
+        submit = function(vm: ComponentsAddSecretFormVm)
             local name = (string.gsub(vm.secret_name, "^%s*(.-)%s*$", "%1"))
             vm.name_failure = if name == ""
                 then i18n.tr("informe um nome")
@@ -29,8 +25,7 @@ return {
                 }
                 return
             end
-            local owner = require(SECRET_MODULES[vm.props.scope])
-            if owner.add_secret(name, vm.secret_value) then
+            if EnvOwner.add_secret(vm.props.scope, name, vm.secret_value) then
                 vm.secret_name = ""
                 vm.secret_value = ""
             end

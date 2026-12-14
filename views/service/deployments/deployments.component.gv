@@ -110,7 +110,7 @@ component {
       text(
         t(
           "deployments.deployments",
-          service_deployments_count = service_deployments_count
+          service_deployments_count = @service_deployments_count
         ),
         class = u-muted
       )

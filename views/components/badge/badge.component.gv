@@ -4,8 +4,8 @@ component {
   // Contrato do componente: o que era o comentário "
   // verificado. Prop passada e não declarada vira erro citando estas.
   props {
-    prop(name = color)
-    prop(name = label)
+    prop(name = color, type = string)
+    prop(name = label, type = string)
   }
 
   row(class = badge) {

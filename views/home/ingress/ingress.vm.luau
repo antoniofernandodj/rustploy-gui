@@ -3,15 +3,16 @@
 -- editor, apagar). O estado das rotas e das linhas de caminho está em
 -- domain/routes_store; o editor em route_editor.vm.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
-local function store(): any
+local function store()
     return require("../../scripts/domain/routes_store")
 end
 
-local function state(): any
+local function state()
     return require("../../scripts/infra/state")
 end
 
@@ -23,7 +24,7 @@ local function load_routes()
     end
 end
 
-local function open_editor(vm: any, route: any?)
+local function open_editor(vm: HomeIngressVm, route: Protocol.Route?)
     local snap = state().snap
     Stores.route_editor.set {
         route_project_options = json.array(store().project_options(snap)),
@@ -51,22 +52,26 @@ function H.ingress_tab(tab_name: string): ()
 end
 
 return {
-    store = { Stores.executando_shared, Stores.ingress, Stores.table_sort },
+    store = Stores.of(
+        Stores.executando_shared,
+        Stores.ingress,
+        Stores.table_sort
+    ),
     state = { editor_session = 0 },
     commands = {
-        ingress_tab = function(_vm, arg: any)
+        ingress_tab = function(_vm: HomeIngressVm, arg: string)
             H.ingress_tab(arg)
         end,
-        route_new = function(vm)
+        route_new = function(vm: HomeIngressVm)
             open_editor(vm, nil)
         end,
-        route_edit = function(vm, route_id: string)
+        route_edit = function(vm: HomeIngressVm, route_id: string)
             local route = store().route(route_id)
             if route then
                 open_editor(vm, route)
             end
         end,
-        route_delete = function(_vm, route_id: string)
+        route_delete = function(_vm: HomeIngressVm, route_id: string)
             local route = store().route(route_id)
             if not route then
                 return
@@ -91,8 +96,8 @@ return {
             if not api then
                 return
             end
-            local ok, response = store().delete(api, route_id)
-            if ok then
+            local problem = store().delete(api, route_id)
+            if problem == nil then
                 toast {
                     message = string.format(
                         i18n.tr("rota %s apagada"),
@@ -102,7 +107,7 @@ return {
                 }
                 load_routes()
             else
-                toast { message = tostring(response), kind = "error" }
+                toast { message = problem, kind = "error" }
             end
         end,
     },

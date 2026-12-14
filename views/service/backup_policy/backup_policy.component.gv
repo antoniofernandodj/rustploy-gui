@@ -2,14 +2,14 @@
 // serviço.
 component {
   props {
-    prop(name = session)
-    prop(name = saved_enabled)
+    prop(name = session, type = string)
+    prop(name = saved_enabled, type = bool)
     prop(name = saved_kind, type = string)
     prop(name = saved_hours, type = string)
     prop(name = saved_time, type = string)
     prop(name = saved_weekday, type = string)
     prop(name = saved_keep, type = string)
-    prop(name = saved_stop)
+    prop(name = saved_stop, type = bool)
   }
 
   viewmodel(src = "backup_policy.vm.luau")
@@ -99,7 +99,7 @@ component {
       )
 
       text(
-        t("dados.s3_policy_next", data_backup_next = data_backup_next),
+        t("dados.s3_policy_next", data_backup_next = @data_backup_next),
         if = @data_backup_next != "",
         class = u-muted,
       )

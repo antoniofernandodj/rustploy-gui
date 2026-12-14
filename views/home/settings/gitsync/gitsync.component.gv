@@ -177,7 +177,7 @@ component {
           text(
             t(
               "settings_gitsync.plaintext_title",
-              count = state_git_audit_count
+              count = @state_git_audit_count
             ),
             class = u-label-cap
           )

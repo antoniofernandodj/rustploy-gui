@@ -59,14 +59,14 @@ component {
   scroll(class = tabs__scroll, direction = horizontal) {
     row(class = tabs__main) {
       TabButton(
-        :label = t("ingress.tab_domains", ingress_count = ingress_count),
+        :label = t("ingress.tab_domains", ingress_count = @ingress_count),
         current = @ingress_tab,
         target = domains,
         action = ingress_tab("domains"),
       )
 
       TabButton(
-        :label = t("ingress.tab_ports", host_ports_count = host_ports_count),
+        :label = t("ingress.tab_ports", host_ports_count = @host_ports_count),
         current = @ingress_tab,
         target = ports,
         action = ingress_tab("ports"),

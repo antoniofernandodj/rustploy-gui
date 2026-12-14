@@ -5,7 +5,7 @@
 component {
   viewmodel {
     local Stores = require("../../scripts/infra/screen_stores")
-    return { store = { Stores.navigation, Stores.login } }
+    return { store = Stores.of(Stores.navigation, Stores.login) }
   }
 
   resources {

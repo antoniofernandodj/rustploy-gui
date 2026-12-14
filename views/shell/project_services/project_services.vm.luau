@@ -4,11 +4,11 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function projects(): any
+local function projects()
     return require("../../scripts/handlers/projects/projects")
 end
 
-local function nav(): any
+local function nav()
     return require("../../scripts/handlers/shell/nav")
 end
 
@@ -138,31 +138,31 @@ function H.project_tab(tab_name: string): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.job_env_panel_shared,
         Stores.project_jobs_shared,
         Stores.project_secrets_shared,
         Stores.project_services,
-        Stores.selection_project,
-    },
+        Stores.selection_project
+    ),
     state = {},
     commands = {
-        nav_projects = function(_vm)
+        nav_projects = function(_vm: ShellProjectServicesVm)
             nav().nav_projects()
         end,
-        project_tab = function(_vm, arg: any)
+        project_tab = function(_vm: ShellProjectServicesVm, arg: string)
             H.project_tab(arg)
         end,
-        project_deploy = function(_vm)
+        project_deploy = function(_vm: ShellProjectServicesVm)
             H.project_deploy()
         end,
-        open_new_service_window = function(_vm)
+        open_new_service_window = function(_vm: ShellProjectServicesVm)
             H.open_new_service_window()
         end,
-        open_services_reorder_window = function(_vm)
+        open_services_reorder_window = function(_vm: ShellProjectServicesVm)
             H.open_services_reorder_window()
         end,
-        delete_project = function(_vm, arg: any)
+        delete_project = function(_vm: ShellProjectServicesVm, arg: string)
             projects().delete_project(arg)
         end,
     },

@@ -8,7 +8,7 @@ local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 local Draft = require("../../scripts/domain/job_draft_env")
 
-function H.create(form: any): ()
+function H.create(form: ComponentsJobFormVm): ()
     local url = form.props.api_url or ""
     if url == "" then
         form.failure = i18n.tr("sem conexão — reabra a janela pelo app")
@@ -139,7 +139,7 @@ end
 
 -- Preenche o formulário com um job existente. Para um job de Git, busca conta,
 -- repositórios e branches (só a partir de uma ação, nunca no `init`).
-function H.load(form: any, job: any): ()
+function H.load(form: ComponentsJobFormVm, job: any): ()
     saved_git = nil
     if not job then
         return
@@ -197,7 +197,7 @@ function H.load(form: any, job: any): ()
     end
 end
 
-function H.source_picked(form: any, kind: string): ()
+function H.source_picked(form: ComponentsJobFormVm, kind: string): ()
     form.source_kind = kind
     if kind == "git" and Helpers.list_is_empty(form.git_providers) then
         local api = Mod.client()
@@ -222,7 +222,7 @@ function H.source_picked(form: any, kind: string): ()
     end
 end
 
-function H.provider_picked(form: any, provider_id: string): ()
+function H.provider_picked(form: ComponentsJobFormVm, provider_id: string): ()
     form.git_provider_id = provider_id or ""
     form.git_repo = ""
     form.git_repos = json.array({})
@@ -247,7 +247,7 @@ function H.provider_picked(form: any, provider_id: string): ()
     end
 end
 
-function H.repo_picked(form: any, full_name: string): ()
+function H.repo_picked(form: ComponentsJobFormVm, full_name: string): ()
     if not full_name then
         return
     end
@@ -291,7 +291,7 @@ function H.repo_picked(form: any, full_name: string): ()
 end
 
 -- O que o formulário diz, validado; `nil` deixa o motivo em `form.failure`.
-function H.collect(form: any): any
+function H.collect(form: ComponentsJobFormVm): any
     local main_service = Helpers.trim(form.main_service)
     if main_service == "" then
         form.failure = i18n.tr(
@@ -387,7 +387,7 @@ function H.collect(form: any): any
 end
 
 return {
-    store = { Stores.job_form, Stores.job_form_shared },
+    store = Stores.of(Stores.job_form, Stores.job_form_shared),
     state = {
         new_name = "",
         summary = "",
@@ -412,7 +412,7 @@ return {
         busy_save = false,
     },
     reset_on = { "session" },
-    init = function(vm)
+    init = function(vm: ComponentsJobFormVm)
         Stores.job_form_shared.set("weekdays", format.weekdays())
         if vm.props.mode == "edit" then
             local State = require("../../scripts/infra/state")
@@ -420,27 +420,27 @@ return {
         end
     end,
     commands = {
-        pick_source = function(vm, kind: string)
+        pick_source = function(vm: ComponentsJobFormVm, kind: string)
             H.source_picked(vm, kind)
         end,
-        pick_provider = function(vm, provider_id: string)
+        pick_provider = function(vm: ComponentsJobFormVm, provider_id: string)
             H.provider_picked(vm, provider_id)
         end,
-        pick_repo = function(vm, full_name: string)
+        pick_repo = function(vm: ComponentsJobFormVm, full_name: string)
             H.repo_picked(vm, full_name)
         end,
-        pick_kind = function(vm, kind: string)
+        pick_kind = function(vm: ComponentsJobFormVm, kind: string)
             vm.schedule_kind = kind
         end,
-        delete_env = function(_vm, index: string)
+        delete_env = function(_vm: ComponentsJobFormVm, index: string)
             require("../../scripts/domain/job_draft_env").delete(
                 tonumber(index) or 0
             )
         end,
-        create = function(vm)
+        create = function(vm: ComponentsJobFormVm)
             H.create(vm)
         end,
-        save = function(vm)
+        save = function(vm: ComponentsJobFormVm)
             local config = H.collect(vm)
             if config then
                 H.save(config)

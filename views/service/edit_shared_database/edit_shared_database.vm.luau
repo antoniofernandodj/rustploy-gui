@@ -12,7 +12,16 @@ end
 
 -- Grava: env var (renomeia sem perder o valor) e limites. Limite vazio = sem
 -- limite (a chave some do JSON e o daemon lê None).
-function H.update_shared_database(form: any): ()
+-- O que o comando junta do `vm` para gravar.
+type Form = {
+    env_var: string,
+    limit: string,
+    timeout: string,
+    overwrite: boolean,
+    skip_env: boolean,
+}
+
+function H.update_shared_database(form: Form): ()
     local api = State.api
     if not api or Stores.databases.shared_database_edit_id == "" then
         return
@@ -47,17 +56,19 @@ return {
     },
     reset_on = { "session" },
 
-    init = function(vm)
+    init = function(vm: ServiceEditSharedDatabaseVm)
         vm.env_var = tostring(vm.props.saved_env or "")
         vm.limit = tostring(vm.props.saved_limit or "")
         vm.timeout = tostring(vm.props.saved_timeout or "")
     end,
 
     commands = {
-        shared_database_edit_cancel = function(_vm)
+        shared_database_edit_cancel = function(
+            _vm: ServiceEditSharedDatabaseVm
+        )
             H.shared_database_edit_cancel()
         end,
-        save = function(vm)
+        save = function(vm: ServiceEditSharedDatabaseVm)
             H.update_shared_database {
                 env_var = vm.env_var,
                 limit = tostring(vm.limit),

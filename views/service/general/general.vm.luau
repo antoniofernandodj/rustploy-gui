@@ -1,4 +1,5 @@
 --!strict
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -7,7 +8,7 @@ local State = require("../../scripts/infra/state")
 local format = require("../../scripts/presentation/format")
 local Helpers = require("../../scripts/support/helpers")
 
-function H.gitea_account_picked(vm: any, provider_id: string): ()
+function H.gitea_account_picked(vm: ServiceGeneralVm, provider_id: string): ()
     vm.gitea_repos = json.array({})
     vm.gitea_branches = json.array({})
     local api = State.api
@@ -30,7 +31,7 @@ end
 
 -- Devolve a URL de clone e a branch padrão do repositório escolhido.
 function H.gitea_repo_picked(
-    vm: any,
+    vm: ServiceGeneralVm,
     provider_id: string,
     full_name: string
 ): (string?, string?)
@@ -81,7 +82,7 @@ end
 
 -- Serviço já ligado a um provedor Git: pré-carrega os repositórios e as
 -- branches do repositório ligado.
-function H.gitea_preload(vm: any, seed: any): ()
+function H.gitea_preload(vm: ServiceGeneralVm, seed: any): ()
     local api = State.api
     local provider_id = seed.account or ""
     if not api or provider_id == "" then
@@ -122,13 +123,13 @@ function H.registry_tag_picked(repo: string, tag: string): ()
     Stores.general.set("registry_picker_image", Mod.registry_image(repo, tag))
 end
 
-function H.save_general(form: any): ()
+function H.save_general(form: ServiceGeneralVm): ()
     -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
     -- cima da origem dele.
     if form.loaded_id ~= Stores.selection_service.selected_service then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local port = tonumber(Helpers.trim(form.service_port))
         if port then
             spec.port = math.floor(port)
@@ -204,7 +205,7 @@ function H.archive_upload_cancel(): ()
     end
 end
 
-function H.upload_zip(vm: any, archive_path: string): ()
+function H.upload_zip(vm: ServiceGeneralVm, archive_path: string): ()
     local api = State.api
     local service_id = Stores.selection_service.selected_service or ""
     local path = Helpers.trim(archive_path)
@@ -267,7 +268,7 @@ function H.save_compose(loaded_id: string, content: string): ()
     if loaded_id ~= Stores.selection_service.selected_service then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         if spec.source.Compose then
             spec.source = { Compose = { content = content } }
         end
@@ -325,12 +326,12 @@ function H.select_provider_tab(tab_name: string): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.advanced_shared,
         Stores.advanced_shared_2,
         Stores.general,
-        Stores.gitsync_form_shared,
-    },
+        Stores.gitsync_form_shared
+    ),
     state = {
         loaded_id = "",
         compose_text = "",
@@ -359,7 +360,7 @@ return {
         archive_upload_percent = 0,
     },
     reset_on = { "session" },
-    init = function(vm)
+    init = function(vm: ServiceGeneralVm)
         if (State.session.service_general_seed or "") == "" then
             return
         end
@@ -385,25 +386,25 @@ return {
         H.gitea_preload(vm, seed)
     end,
     commands = {
-        select_provider_tab = function(_vm, arg: any)
+        select_provider_tab = function(_vm: ServiceGeneralVm, arg: string)
             H.select_provider_tab(arg)
         end,
-        compose_volume_pick = function(_vm)
+        compose_volume_pick = function(_vm: ServiceGeneralVm)
             H.compose_volume_pick()
         end,
-        compose_volume_cancel = function(_vm)
+        compose_volume_cancel = function(_vm: ServiceGeneralVm)
             H.compose_volume_cancel()
         end,
-        archive_upload_cancel = function(_vm)
+        archive_upload_cancel = function(_vm: ServiceGeneralVm)
             H.archive_upload_cancel()
         end,
-        save_compose = function(vm)
+        save_compose = function(vm: ServiceGeneralVm)
             H.save_compose(vm.loaded_id, vm.compose_text)
         end,
-        revert_compose = function(vm)
+        revert_compose = function(vm: ServiceGeneralVm)
             vm.compose_text = State.session.service_compose_original or ""
         end,
-        insert_volume = function(vm)
+        insert_volume = function(vm: ServiceGeneralVm)
             local changed =
                 H.insert_into_compose(vm.compose_text, vm.volume_choice)
             vm.compose_text = changed or vm.compose_text
@@ -411,31 +412,31 @@ return {
                 vm.volume_choice = ""
             end
         end,
-        pick_account = function(vm, provider_id: string)
+        pick_account = function(vm: ServiceGeneralVm, provider_id: string)
             vm.git_account = provider_id
             vm.account_repo = ""
             H.gitea_account_picked(vm, provider_id)
         end,
-        pick_image_repo = function(vm, repo: string)
+        pick_image_repo = function(vm: ServiceGeneralVm, repo: string)
             vm.image_repo = repo
             vm.image_tag = ""
             H.registry_repo_picked(repo)
         end,
-        pick_image_tag = function(vm, tag: string)
+        pick_image_tag = function(vm: ServiceGeneralVm, tag: string)
             vm.image_tag = tag
             H.registry_tag_picked(vm.image_repo, tag)
         end,
-        pick_repo = function(vm, full_name: string)
+        pick_repo = function(vm: ServiceGeneralVm, full_name: string)
             vm.account_repo = full_name
             local url, branch =
                 H.gitea_repo_picked(vm, vm.git_account, full_name)
             vm.repo_url = url or vm.repo_url
             vm.git_branch = branch or vm.git_branch
         end,
-        save = function(vm)
+        save = function(vm: ServiceGeneralVm)
             H.save_general(vm)
         end,
-        upload_zip = function(vm)
+        upload_zip = function(vm: ServiceGeneralVm)
             H.upload_zip(vm, vm.archive_path)
         end,
     },

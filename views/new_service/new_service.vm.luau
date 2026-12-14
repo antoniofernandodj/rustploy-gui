@@ -232,31 +232,31 @@ local function start(): ()
 end
 
 return {
-    store = { Stores.new_service, Stores.new_service_window },
+    store = Stores.of(Stores.new_service, Stores.new_service_window),
     state = {},
-    init = function(_vm)
+    init = function(_vm: NewServiceVm)
         start()
     end,
     commands = {
-        new_service_cancel = function(_vm)
+        new_service_cancel = function(_vm: NewServiceVm)
             H.new_service_cancel()
         end,
-        new_service_back = function(_vm)
+        new_service_back = function(_vm: NewServiceVm)
             H.new_service_back()
         end,
-        new_service_kind = function(_vm, arg: any)
+        new_service_kind = function(_vm: NewServiceVm, arg: string)
             H.new_service_kind(arg)
         end,
-        new_service_database = function(_vm, arg: any)
+        new_service_database = function(_vm: NewServiceVm, arg: string)
             H.new_service_database(arg)
         end,
-        new_service_storage = function(_vm, arg: any)
+        new_service_storage = function(_vm: NewServiceVm, arg: string)
             H.new_service_storage(arg)
         end,
-        new_service_broker = function(_vm, arg: any)
+        new_service_broker = function(_vm: NewServiceVm, arg: string)
             H.new_service_broker(arg)
         end,
-        new_service_pick_template = function(_vm, arg: any)
+        new_service_pick_template = function(_vm: NewServiceVm, arg: string)
             H.new_service_pick_template(arg)
         end,
     },

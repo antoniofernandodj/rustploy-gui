@@ -11,14 +11,14 @@ function H.settings_tab_pick(id: string): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.settings,
         Stores.gitsync_form_shared,
-        Stores.settings_shared,
-    },
+        Stores.settings_shared
+    ),
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
     state = { tabs = json.array({}) },
-    init = function(vm)
+    init = function(vm: HomeSettingsVm)
         vm.tabs = json.array({
             { id = "web", label = "Web Server" },
             { id = "git", label = "Git" },
@@ -32,7 +32,7 @@ return {
         })
     end,
     commands = {
-        settings_tab_pick = function(_vm, arg: any)
+        settings_tab_pick = function(_vm: HomeSettingsVm, arg: string)
             H.settings_tab_pick(arg)
         end,
     },

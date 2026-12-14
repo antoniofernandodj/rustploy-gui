@@ -2,12 +2,13 @@
 -- volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é
 -- do prune_bar).
 
+local Protocol = require("../../../scripts/types/protocol")
 local Stores = require("../../../scripts/infra/screen_stores")
-local function api(): any
+local function api()
     return require("../../../scripts/infra/state").api
 end
 
-local function runtime_api(): any
+local function runtime_api()
     return require("../../../scripts/domain/runtime_api")
 end
 
@@ -27,13 +28,13 @@ end
 -- Remoção individual: refresca na hora para a linha sumir sem esperar o
 -- snapshot de 2s. O Docker recusa o que está em uso (sem force); o erro volta
 -- em runtime_message.
-local function removed(ok: boolean, response: any)
-    if ok then
+local function removed(response: Protocol.ResponseFields?, problem: string?)
+    if response then
         Stores.containers_shared.set { runtime_message = i18n.tr("removido") }
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
         Stores.containers_shared.set {
-            runtime_message = i18n.tr("erro: ") .. tostring(response),
+            runtime_message = i18n.tr("erro: ") .. tostring(problem),
         }
     end
 end
@@ -58,19 +59,22 @@ local function rows(): string
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.containers_shared,
         Stores.executando_shared,
         Stores.runtime_shared,
-        Stores.table_sort,
-    },
+        Stores.table_sort
+    ),
     state = { runtime_volumes = "[]" },
     reset_on = { "rev" },
-    init = function(vm)
+    init = function(vm: HomeRuntimeVolumesVm)
         vm.runtime_volumes = rows()
     end,
     commands = {
-        runtime_remove_volume = function(_vm, name: string)
+        runtime_remove_volume = function(
+            _vm: HomeRuntimeVolumesVm,
+            name: string
+        )
             if
                 not confirmed(
                     i18n.tr("Remover volume?"),
@@ -83,13 +87,14 @@ return {
             then
                 return
             end
-            if not api() then
+            local client = api()
+            if not client then
                 return
             end
             Stores.containers_shared.set {
                 runtime_message = i18n.tr("removendo volume…"),
             }
-            removed(runtime_api().remove_volume(api(), name))
+            removed(runtime_api().remove_volume(client, name))
         end,
     },
 }

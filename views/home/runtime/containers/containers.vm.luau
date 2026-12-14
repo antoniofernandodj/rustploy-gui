@@ -4,12 +4,13 @@
 -- resultado aparece em `Stores.containers_shared.runtime_message`
 -- (compartilhado pelas abas do Runtime).
 
+local Protocol = require("../../../scripts/types/protocol")
 local Stores = require("../../../scripts/infra/screen_stores")
-local function api(): any
+local function api()
     return require("../../../scripts/infra/state").api
 end
 
-local function runtime_api(): any
+local function runtime_api()
     return require("../../../scripts/domain/runtime_api")
 end
 
@@ -29,19 +30,19 @@ end
 -- Remoção individual: refresca na hora para a linha sumir sem esperar o
 -- snapshot de 2s. O Docker recusa o que está em uso (sem force); o erro volta
 -- em runtime_message.
-local function removed(ok: boolean, response: any)
-    if ok then
+local function removed(response: Protocol.ResponseFields?, problem: string?)
+    if response then
         Stores.containers_shared.set { runtime_message = i18n.tr("removido") }
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
         Stores.containers_shared.set {
-            runtime_message = i18n.tr("erro: ") .. tostring(response),
+            runtime_message = i18n.tr("erro: ") .. tostring(problem),
         }
     end
 end
 
-local function pruned(ok: boolean, response: any)
-    if ok and response.PruneResult then
+local function pruned(response: Protocol.ResponseFields?, problem: string?)
+    if response and response.PruneResult then
         Stores.containers_shared.set {
             runtime_message = string.format(
                 i18n.tr("removidos: %d · %s liberados"),
@@ -51,13 +52,13 @@ local function pruned(ok: boolean, response: any)
                 )
             ),
         }
-    elseif ok then
+    elseif response then
         Stores.containers_shared.set {
             runtime_message = i18n.tr("limpeza concluída"),
         }
     else
         Stores.containers_shared.set {
-            runtime_message = i18n.tr("erro: ") .. tostring(response),
+            runtime_message = i18n.tr("erro: ") .. tostring(problem),
         }
     end
 end
@@ -79,19 +80,19 @@ local function rows(): string
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.containers_shared,
         Stores.executando_shared,
         Stores.containers_shared_2,
-        Stores.table_sort,
-    },
+        Stores.table_sort
+    ),
     state = { runtime_containers = "[]" },
     reset_on = { "rev" },
-    init = function(vm)
+    init = function(vm: HomeRuntimeContainersVm)
         vm.runtime_containers = rows()
     end,
     commands = {
-        runtime_prune_containers = function(_vm)
+        runtime_prune_containers = function(_vm: HomeRuntimeContainersVm)
             if
                 not confirmed(
                     i18n.tr("Limpar containers parados?"),
@@ -104,15 +105,19 @@ return {
             then
                 return
             end
-            if not api() then
+            local client = api()
+            if not client then
                 return
             end
             Stores.containers_shared.set {
                 runtime_message = i18n.tr("removendo containers parados…"),
             }
-            pruned(runtime_api().prune_containers(api()))
+            pruned(runtime_api().prune_containers(client))
         end,
-        runtime_remove_container = function(_vm, container_id: string)
+        runtime_remove_container = function(
+            _vm: HomeRuntimeContainersVm,
+            container_id: string
+        )
             if
                 not confirmed(
                     i18n.tr("Remover container?"),
@@ -125,16 +130,20 @@ return {
             then
                 return
             end
-            if not api() then
+            local client = api()
+            if not client then
                 return
             end
             Stores.containers_shared.set {
                 runtime_message = i18n.tr("removendo container…"),
             }
-            removed(runtime_api().remove_container(api(), container_id))
+            removed(runtime_api().remove_container(client, container_id))
         end,
         -- Depois de parar, o botão Remover fica disponível.
-        runtime_stop_container = function(_vm, container_id: string)
+        runtime_stop_container = function(
+            _vm: HomeRuntimeContainersVm,
+            container_id: string
+        )
             if
                 not confirmed(
                     i18n.tr("Parar container?"),
@@ -148,22 +157,23 @@ return {
             then
                 return
             end
-            if not api() then
+            local client = api()
+            if not client then
                 return
             end
             Stores.containers_shared.set {
                 runtime_message = i18n.tr("parando container…"),
             }
-            local ok, response =
-                runtime_api().stop_container(api(), container_id)
-            if ok then
+            local response, problem =
+                runtime_api().stop_container(client, container_id)
+            if response then
                 Stores.containers_shared.set {
                     runtime_message = i18n.tr("parado"),
                 }
                 require("../../../scripts/handlers/shell/stream").refresh_now()
             else
                 Stores.containers_shared.set {
-                    runtime_message = i18n.tr("erro: ") .. tostring(response),
+                    runtime_message = i18n.tr("erro: ") .. tostring(problem),
                 }
             end
         end,

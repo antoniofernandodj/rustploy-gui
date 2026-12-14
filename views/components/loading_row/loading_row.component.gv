@@ -1,7 +1,7 @@
 // Linha "Carregando dados…" com spinner.
 component {
   props {
-    prop(name = note, default = "")
+    prop(name = note, type = string, default = "")
   }
 
   resources {

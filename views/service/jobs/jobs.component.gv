@@ -36,7 +36,7 @@ component {
         text(
           t(
             "advanced.pre_deploy_queue",
-            pre_deploy_checks_count = pre_deploy_checks_count
+            pre_deploy_checks_count = @pre_deploy_checks_count
           ),
           class = u-label-cap,
         )

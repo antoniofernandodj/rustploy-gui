@@ -6,6 +6,7 @@
 -- demais handlers (login, busca, abrir projeto, mutações que refletem na
 -- hora).
 
+local SnapshotTypes = require("../../types/snapshot")
 local Stores = require("../../infra/screen_stores")
 local ProjectServices = Stores.project_services
 local UpdatesShared2 = Stores.updates_shared_2
@@ -377,7 +378,7 @@ end
 -- `changed`: as seções que um `snapshot_patch` trouxe (nil = snapshot
 -- inteiro).
 local function apply_snapshot(
-    snapshot: any,
+    snapshot: SnapshotTypes.Snapshot,
     changed: { [string]: boolean }?
 ): ()
     State.snap = snapshot

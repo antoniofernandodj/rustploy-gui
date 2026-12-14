@@ -17,7 +17,7 @@ return {
     reset_on = { "service_id" },
 
     commands = {
-        attach = function(vm)
+        attach = function(vm: ServiceVolumeAttachVm)
             local api = require("../../scripts/infra/state").api
             if not api then
                 return

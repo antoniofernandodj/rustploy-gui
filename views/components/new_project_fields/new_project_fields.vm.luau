@@ -58,10 +58,10 @@ return {
     commands = {
         -- "Cancelar": fecha ESTA janela (close_window fecha a janela dona
         -- deste motor, sem depender de qual janela está em foco).
-        cancel = function(_vm)
+        cancel = function(_vm: ComponentsNewProjectFieldsVm)
             close_window()
         end,
-        submit = function(vm)
+        submit = function(vm: ComponentsNewProjectFieldsVm)
             local title = vm.project_title :: string
             if title:match("^%s*$") then
                 vm.title_failure = i18n.tr("informe um nome")

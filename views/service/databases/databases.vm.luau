@@ -4,7 +4,7 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function copy(): any
+local function copy()
     return require("../../scripts/handlers/services/detail/copy")
 end
 
@@ -25,7 +25,10 @@ function H.shared_database_row(shared_database_id: string): any
 end
 
 -- Abre o formulário de edição com os valores atuais (nas duas pontas).
-function H.shared_database_edit(vm: any, shared_database_id: string): ()
+function H.shared_database_edit(
+    vm: ServiceDatabasesVm,
+    shared_database_id: string
+): ()
     local row = H.shared_database_row(shared_database_id)
     if not row then
         return
@@ -61,11 +64,12 @@ function H.shared_database_delete(shared_database_id: string): ()
         confirm_label = i18n.tr("Remover"),
         destructive = true,
     }
-    if not confirmed then
+    local api = State.api
+    if not confirmed or not api then
         return
     end
     local managed_database_delete_ok, managed_database_delete_response =
-        State.api:rpc_checked {
+        api:rpc_checked {
             ManagedDatabaseDelete = { id = shared_database_id },
         }
     if managed_database_delete_ok then
@@ -80,23 +84,26 @@ function H.shared_database_delete(shared_database_id: string): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.connection_shared,
         Stores.databases,
-        Stores.selection_service,
-    },
+        Stores.selection_service
+    ),
     state = { edit_session = 0 },
     commands = {
-        copy_value = function(_vm, value: any)
+        copy_value = function(_vm: ServiceDatabasesVm, value: string)
             copy().copy_value(value)
         end,
-        shared_database_edit = function(vm, arg: any)
+        shared_database_edit = function(vm: ServiceDatabasesVm, arg: string)
             H.shared_database_edit(vm, arg)
         end,
-        shared_database_show = function(_vm, arg: any)
+        shared_database_show = function(_vm: ServiceDatabasesVm, arg: string)
             H.shared_database_show(arg)
         end,
-        shared_database_delete = function(_vm, arg: any)
+        shared_database_delete = function(
+            _vm: ServiceDatabasesVm,
+            arg: string
+        )
             H.shared_database_delete(arg)
         end,
     },

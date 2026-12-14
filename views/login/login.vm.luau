@@ -4,11 +4,11 @@ local Connection = require("../scripts/handlers/shell/connection")
 local AccessKey = require("../scripts/domain/access_key")
 local SavedServers = require("../scripts/domain/saved_servers")
 
-local function language(): any
+local function language()
     return require("../scripts/handlers/settings/language")
 end
 
-local function settings(): any
+local function settings()
     return require("../scripts/handlers/settings/settings")
 end
 
@@ -21,14 +21,14 @@ local function target_of(token: string): string
 end
 
 -- Tudo o que o campo mostra deriva do token digitado e da lista salva.
-local function refresh(vm: any): ()
+local function refresh(vm: LoginVm): ()
     vm.saved_servers = SavedServers.options_json()
     vm.server_choice = SavedServers.choice_for(vm.token)
     vm.target = target_of(vm.token)
 end
 
 return {
-    store = { Stores.login, Stores.updates_shared, Stores.language },
+    store = Stores.of(Stores.login, Stores.updates_shared, Stores.language),
     state = {
         token = "",
         server_choice = "",
@@ -36,33 +36,33 @@ return {
         target = "",
         token_error = "",
     },
-    init = function(vm)
+    init = function(vm: LoginVm)
         -- O último servidor usado (o app o semeia no boot).
         vm.token = tostring(Stores.login.access_key)
         refresh(vm)
     end,
     commands = {
-        language_select_english = function(_vm)
+        language_select_english = function(_vm: LoginVm)
             language().language_select_english()
         end,
-        language_select_portuguese = function(_vm)
+        language_select_portuguese = function(_vm: LoginVm)
             language().language_select_portuguese()
         end,
-        update_app_cancel = function(_vm)
+        update_app_cancel = function(_vm: LoginVm)
             settings().update_app_cancel()
         end,
-        update_app_apply = function(_vm)
+        update_app_apply = function(_vm: LoginVm)
             settings().update_app_apply()
         end,
         -- Campo do token (cada tecla/colagem) e o `<select>` de servidores
         -- salvos, cujo valor é o próprio token.
-        type_token = function(vm, value: string)
+        type_token = function(vm: LoginVm, value: string)
             vm.token = value
             vm.token_error = ""
             refresh(vm)
         end,
         -- Remove da lista o servidor do token atual e limpa o campo.
-        forget = function(vm)
+        forget = function(vm: LoginVm)
             local confirmed = confirm {
                 title = i18n.tr("Esquecer este servidor?"),
                 message = i18n.tr(
@@ -81,7 +81,7 @@ return {
             vm.token_error = ""
             refresh(vm)
         end,
-        submit = function(vm)
+        submit = function(vm: LoginVm)
             vm.token_error = Connection.connect_with(vm.token) or ""
         end,
     },

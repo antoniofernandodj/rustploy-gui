@@ -83,25 +83,37 @@ return {
     store = Stores.project_environments,
     state = {},
     commands = {
-        environment_open = function(_vm, arg: any)
+        environment_open = function(
+            _vm: ShellProjectEnvironmentsVm,
+            arg: string
+        )
             H.environment_open(arg)
         end,
-        environment_open_origin = function(_vm)
+        environment_open_origin = function(_vm: ShellProjectEnvironmentsVm)
             H.environment_open_origin()
         end,
-        environment_refresh = function(_vm)
+        environment_refresh = function(_vm: ShellProjectEnvironmentsVm)
             H.environment_refresh()
         end,
-        environment_promote_to_origin = function(_vm, arg: any)
+        environment_promote_to_origin = function(
+            _vm: ShellProjectEnvironmentsVm,
+            arg: string
+        )
             H.environment_promote_to_origin(arg)
         end,
-        environment_bring_from_origin = function(_vm, arg: any)
+        environment_bring_from_origin = function(
+            _vm: ShellProjectEnvironmentsVm,
+            arg: string
+        )
             H.environment_bring_from_origin(arg)
         end,
-        environment_destroy_here = function(_vm)
+        environment_destroy_here = function(_vm: ShellProjectEnvironmentsVm)
             H.environment_destroy_here()
         end,
-        environment_destroy_ask = function(_vm, arg: any)
+        environment_destroy_ask = function(
+            _vm: ShellProjectEnvironmentsVm,
+            arg: string
+        )
             H.environment_destroy_ask(arg)
         end,
     },

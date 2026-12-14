@@ -2,7 +2,7 @@
 // recorrência). Usa o ViewModel de quem o usa (job_form.component.gv).
 component(scope = parent) {
   props {
-    prop(name = part)
+    prop(name = part, type = string)
   }
 
   resources {

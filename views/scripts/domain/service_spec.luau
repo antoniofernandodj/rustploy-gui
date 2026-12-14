@@ -4,6 +4,8 @@
 -- TCP. Não escreve em store, não abre toast nem diálogo: devolve o resultado e
 -- quem chama (handler ou comando de ViewModel) decide o que mostrar.
 
+local Protocol = require("../types/protocol")
+local Api = require("../infra/net/api")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -14,9 +16,9 @@ local M = {}
 -- omite um campo que o serviço tem gravado.
 -- Devolve `ok`, a mensagem de erro e se a falha foi ao carregar o spec.
 function M.update(
-    api: any,
+    api: Api.Client,
     service_id: string,
-    mutate: (spec: any) -> ()
+    mutate: (spec: Protocol.ServiceSpec) -> ()
 ): (boolean, string?, boolean)
     local get_ok, get_response = api:rpc { ServiceGet = { id = service_id } }
     if not get_ok or not get_response.Service then
@@ -36,22 +38,39 @@ function M.update(
     return true, nil, false
 end
 
+-- O `spec` que chega numa prop `type = object` de ViewModel. Na primeira
+-- passada a prop ainda é "" (o campo de store que a alimenta não chegou) e
+-- vira uma tabela vazia: cada campo lido dá nil, e as telas já tratam isso.
+-- É a única mentira de tipo aceita aqui, e dura só até o store chegar.
+function M.from_prop(raw: unknown): Protocol.ServiceSpec
+    if type(raw) == "table" then
+        return raw :: Protocol.ServiceSpec
+    end
+    return ({} :: unknown) :: Protocol.ServiceSpec
+end
+
 -- ── Domínios ────────────────────────────────────────────────────────────────
 
--- Move o domínio legado (domain/tls_enabled) para a lista `domains`.
-function M.materialize_domains(spec: any): ()
-    if not spec.domains or #spec.domains == 0 then
-        local routes = json.array {}
-        if spec.domain and spec.domain ~= "" then
-            table.insert(
-                routes,
-                { domain = spec.domain, tls = spec.tls_enabled == true }
-            )
-        end
-        spec.domains = routes
+-- Move o domínio legado (domain/tls_enabled) para a lista `domains`, que
+-- devolve.
+function M.materialize_domains(
+    spec: Protocol.ServiceSpec
+): { Protocol.DomainRoute }
+    local current = spec.domains
+    local routes: { Protocol.DomainRoute } = if current
+            and #current > 0
+        then current
+        else json.array {}
+    if #routes == 0 and spec.domain and spec.domain ~= "" then
+        table.insert(
+            routes,
+            { domain = spec.domain, tls = spec.tls_enabled == true }
+        )
     end
+    spec.domains = routes
     spec.domain = nil
     spec.tls_enabled = false
+    return routes
 end
 
 -- A rota digitada no formulário. Porta vazia (ou que não é número) = a porta
@@ -60,7 +79,7 @@ function M.domain_route(
     domain_text: string,
     port_text: string,
     tls: boolean
-): (any, string?)
+): (Protocol.DomainRoute?, string?)
     local domain = Helpers.trim(domain_text)
     if domain == "" then
         return nil, i18n.tr("domínio vazio")
@@ -74,21 +93,23 @@ function M.domain_route(
 end
 
 -- Acrescenta a rota; o mesmo domínio edita a que existe.
-function M.put_domain(spec: any, route: any): ()
-    M.materialize_domains(spec)
-    for index, existing in ipairs(spec.domains) do
+function M.put_domain(
+    spec: Protocol.ServiceSpec,
+    route: Protocol.DomainRoute
+): ()
+    local routes = M.materialize_domains(spec)
+    for index, existing in ipairs(routes) do
         if existing.domain == route.domain then
-            spec.domains[index] = route
+            routes[index] = route
             return
         end
     end
-    table.insert(spec.domains, route)
+    table.insert(routes, route)
 end
 
-function M.remove_domain(spec: any, domain: string): ()
-    M.materialize_domains(spec)
+function M.remove_domain(spec: Protocol.ServiceSpec, domain: string): ()
     local kept = json.array {}
-    for _, route in ipairs(spec.domains) do
+    for _, route in ipairs(M.materialize_domains(spec)) do
         if route.domain ~= domain then
             table.insert(kept, route)
         end
@@ -107,14 +128,19 @@ end
 -- mandar `null` (um `nil` some do JSON). Ele é só espelho: o daemon o
 -- recalcula a partir da lista e, se a lista chegar vazia com o espelho antigo,
 -- entende que a última porta foi removida (`clear_stale_mirror` no daemon).
-function M.materialize_tcp_ports(spec: any): ()
-    if not spec.tcp_ports or #spec.tcp_ports == 0 then
-        local routes = json.array {}
-        if spec.host_port ~= nil then
-            table.insert(routes, { host_port = spec.host_port })
-        end
-        spec.tcp_ports = routes
+function M.materialize_tcp_ports(
+    spec: Protocol.ServiceSpec
+): { Protocol.TcpPortRoute }
+    local current = spec.tcp_ports
+    local routes: { Protocol.TcpPortRoute } = if current
+            and #current > 0
+        then current
+        else json.array {}
+    if #routes == 0 and spec.host_port ~= nil then
+        table.insert(routes, { host_port = spec.host_port })
     end
+    spec.tcp_ports = routes
+    return routes
 end
 
 -- Porta válida (1..65535) ou nil.
@@ -152,13 +178,14 @@ function M.tcp_route(
     container_text: string,
     label_text: string,
     tls: boolean
-): (any, string?)
+): (Protocol.TcpPortRoute?, string?)
     local problem = M.host_port_problem(host_text)
         or M.container_port_problem(container_text)
     if problem then
         return nil, problem
     end
-    local route: any = { host_port = M.parse_port(host_text) or 0, tls = tls }
+    local route: Protocol.TcpPortRoute =
+        { host_port = M.parse_port(host_text) or 0, tls = tls }
     route.container_port = M.parse_port(container_text)
     local label = Helpers.trim(label_text)
     if label ~= "" then
@@ -168,34 +195,35 @@ function M.tcp_route(
 end
 
 -- Acrescenta a porta; a mesma porta do host (manual) edita a que existe.
-function M.put_tcp_port(spec: any, route: any): ()
-    M.materialize_tcp_ports(spec)
-    for index, existing in ipairs(spec.tcp_ports) do
+function M.put_tcp_port(
+    spec: Protocol.ServiceSpec,
+    route: Protocol.TcpPortRoute
+): ()
+    local routes = M.materialize_tcp_ports(spec)
+    for index, existing in ipairs(routes) do
         if route.host_port ~= 0 and existing.host_port == route.host_port then
-            spec.tcp_ports[index] = route
+            routes[index] = route
             return
         end
     end
-    table.insert(spec.tcp_ports, route)
+    table.insert(routes, route)
 end
 
 function M.set_tcp_port_tls(
-    spec: any,
+    spec: Protocol.ServiceSpec,
     host_port: number?,
     enabled: boolean
 ): ()
-    M.materialize_tcp_ports(spec)
-    for _, route in ipairs(spec.tcp_ports) do
+    for _, route in ipairs(M.materialize_tcp_ports(spec)) do
         if route.host_port == host_port then
             route.tls = enabled
         end
     end
 end
 
-function M.remove_tcp_port(spec: any, host_port: number?): ()
-    M.materialize_tcp_ports(spec)
+function M.remove_tcp_port(spec: Protocol.ServiceSpec, host_port: number?): ()
     local kept = json.array {}
-    for _, route in ipairs(spec.tcp_ports) do
+    for _, route in ipairs(M.materialize_tcp_ports(spec)) do
         if route.host_port ~= host_port then
             table.insert(kept, route)
         end

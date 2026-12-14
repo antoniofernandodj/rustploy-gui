@@ -8,7 +8,15 @@ local H = {}
 
 -- Liga/desliga/configura. O daemon RECUSA ligar com valor em claro no estado
 -- (a lista da auditoria, mais abaixo, diz quais).
-function H.save(form: any): ()
+-- O que o comando junta do `vm` para gravar.
+type Form = {
+    mode: string,
+    remote: string,
+    branch: string,
+    provider_id: string,
+}
+
+function H.save(form: Form): ()
     local api = State.api
     if not api then
         return
@@ -86,7 +94,7 @@ function H.state_git_sync_now(): ()
 end
 
 return {
-    store = { Stores.gitsync_form_shared, Stores.state_git },
+    store = Stores.of(Stores.gitsync_form_shared, Stores.state_git),
     state = {
         mode = "off",
         remote = "",
@@ -100,7 +108,7 @@ return {
         "saved_branch",
         "saved_provider_id",
     },
-    init = function(vm)
+    init = function(vm: HomeSettingsGitsyncFormVm)
         vm.modes = json.array({
             { id = "off", label = i18n.tr("Desligado") },
             { id = "commit", label = i18n.tr("Só commit (local)") },
@@ -112,13 +120,13 @@ return {
         vm.provider_id = tostring(vm.props.saved_provider_id or "")
     end,
     commands = {
-        state_git_clear = function(_vm)
+        state_git_clear = function(_vm: HomeSettingsGitsyncFormVm)
             H.state_git_clear()
         end,
-        state_git_sync_now = function(_vm)
+        state_git_sync_now = function(_vm: HomeSettingsGitsyncFormVm)
             H.state_git_sync_now()
         end,
-        save = function(vm)
+        save = function(vm: HomeSettingsGitsyncFormVm)
             H.save {
                 mode = vm.mode,
                 remote = vm.remote,

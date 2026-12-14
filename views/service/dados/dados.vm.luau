@@ -4,7 +4,7 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function mounted_volumes(): any
+local function mounted_volumes()
     return require("../../scripts/handlers/services/detail/mounted_volumes")
 end
 
@@ -179,31 +179,31 @@ function H.data_confirm(): ()
 end
 
 return {
-    store = { Stores.dados, Stores.selection_service },
+    store = Stores.of(Stores.dados, Stores.selection_service),
     state = {},
     commands = {
-        data_pick_file = function(_vm)
+        data_pick_file = function(_vm: ServiceDadosVm)
             H.data_pick_file()
         end,
-        data_preview = function(_vm)
+        data_preview = function(_vm: ServiceDadosVm)
             H.data_preview()
         end,
-        data_confirm = function(_vm)
+        data_confirm = function(_vm: ServiceDadosVm)
             H.data_confirm()
         end,
-        service_volume_detach = function(_vm, arg: any)
+        service_volume_detach = function(_vm: ServiceDadosVm, arg: string)
             mounted_volumes().service_volume_detach(arg)
         end,
-        service_backup_refresh = function(_vm)
+        service_backup_refresh = function(_vm: ServiceDadosVm)
             H.service_backup_refresh()
         end,
-        service_backup_now = function(_vm)
+        service_backup_now = function(_vm: ServiceDadosVm)
             H.service_backup_now()
         end,
-        service_backup_restore = function(_vm, arg: any)
+        service_backup_restore = function(_vm: ServiceDadosVm, arg: string)
             H.service_backup_restore(arg)
         end,
-        service_backup_delete = function(_vm, arg: any)
+        service_backup_delete = function(_vm: ServiceDadosVm, arg: string)
             H.service_backup_delete(arg)
         end,
     },

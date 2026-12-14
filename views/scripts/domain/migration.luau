@@ -2,6 +2,7 @@
 -- domain/migration.luau — iniciar a migração de um banco para um servidor
 -- compartilhado. Não toca em store nem abre toast.
 
+local Api = require("../infra/net/api")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -12,7 +13,7 @@ end
 
 -- Devolve o erro (ou nil se a migração começou).
 function M.start(
-    api: any,
+    api: Api.Client,
     service_id: string,
     database: string,
     destination: string,

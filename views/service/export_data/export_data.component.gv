@@ -1,8 +1,8 @@
 // Exportar os dados do serviço, cifrados ou não.
 component {
   props {
-    prop(name = session)
-    prop(name = encrypt_default)
+    prop(name = session, type = string)
+    prop(name = encrypt_default, type = bool)
   }
 
   viewmodel(src = "export_data.vm.luau")

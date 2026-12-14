@@ -3,8 +3,8 @@ component {
   viewmodel(src = "filter_flag.vm.luau")
 
   props {
-    prop(name = flag, default = "")
-    prop(name = caption, default = "")
+    prop(name = flag, type = string, default = "")
+    prop(name = caption, type = string, default = "")
   }
 
   checkbox(::checked = @flag_on, on_toggle = flip(), label = @caption)

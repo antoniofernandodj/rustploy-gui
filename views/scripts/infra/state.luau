@@ -19,7 +19,9 @@
 -- Ver `docs/luau-modularizacao-pacotes.md` (raiz do repo rustploy) para a
 -- investigação completa que motivou essa convenção.
 
+local Protocol = require("../types/protocol")
 local Api = require("./net/api")
+local SnapshotTypes = require("../types/snapshot")
 
 -- `name` é capturado ao armar o deploy (start_deploy) só para a notificação do
 -- SO no desfecho: o evento DeployStateChanged identifica o serviço por
@@ -114,10 +116,10 @@ export type State = {
     saved_daemon_settings: { email: string, registry_domain: string }?,
     api: Api.Client?, -- cliente Api conectado
     state_conn: any, -- handle do stream SSE
-    snap: any, -- último snapshot decodificado (para refiltrar)
+    snap: SnapshotTypes.Snapshot?, -- último snapshot decodificado (para refiltrar)
     last_pairs: { any }, -- serviços normalizados { svc, proj } do snapshot
     -- service_id → ContainerMetricsPoint (bus)
-    metrics_by_id: { [string]: any },
+    metrics_by_id: { [string]: Protocol.ContainerMetricsPoint },
     search_term: string, -- termo de busca corrente (minúsculas)
     -- Logs (runtime/build) NÃO vivem mais aqui: cada tipo roda numa janela
     -- isolada (log_window.luau) com seu próprio ring e SSE dedicada, para não
@@ -141,10 +143,10 @@ export type State = {
     env_rows_raw: { [string]: string },
     env_secret_options: { [string]: { any } },
     -- service_id → ServiceWarmStatus (snapshot)
-    service_warm_by_id: { [string]: any },
+    service_warm_by_id: { [string]: Protocol.ServiceWarmStatus },
     -- job_id → Job cru (do snapshot) — job_toggle precisa do
     -- compose/name/main_service completos pra reenviar o JobUpdate.
-    jobs_by_id: { [string]: any },
+    jobs_by_id: { [string]: Protocol.Job },
     loaded_service_id: string,
     -- Job cru da tela "Variáveis e secrets do job" (handlers/job_env.luau),
     -- relido do daemon a cada mudança: o JobUpdate das envs precisa dos demais
@@ -158,10 +160,10 @@ export type State = {
     -- preserva o horário real entre saves do formulário de Manutenção, pra um
     -- agendamento IntervalHours não reiniciar a contagem a cada "Save" — ver
     -- handlers/settings/settings.luau.
-    runtime_cleanup_last_run_at_raw: any,
+    runtime_cleanup_last_run_at_raw: string?,
     -- `WarmAfterCleanupTargets` cru (lista "aquecer depois da limpeza") e as
     -- escolhas marcadas na Manutenção e ainda não salvas (id → aquecer?).
-    warm_targets: any,
+    warm_targets: Protocol.WarmAfterCleanupTargets?,
     warm_targets_pending: { [string]: boolean },
     -- `checked_at` do último UpdateInfo mostrado na aba Atualizações: o
     -- snapshot só reescreve a aba quando há consulta nova (ver

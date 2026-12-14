@@ -27,7 +27,7 @@ component {
         text(
           t(
             "databases.databases",
-            service_shared_databases_count = service_shared_databases_count
+            service_shared_databases_count = @service_shared_databases_count
           ),
           class = u-label-cap
         )

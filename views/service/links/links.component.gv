@@ -10,14 +10,14 @@ component {
   }
 
   props {
-    prop(name = session)
-    prop(name = spec, default = "{}")
-    prop(name = service_id, default = "")
+    prop(name = session, type = object)
+    prop(name = spec, type = object, default = "{}")
+    prop(name = service_id, type = string, default = "")
   }
 
   column(class = form-panel) {
     text(
-      t("advanced.links", links_count = links_count),
+      t("advanced.links", links_count = @links_count),
       class = u-label-cap,
     )
 
@@ -54,7 +54,7 @@ component {
     // Cancelar.
     row(class = env__add, if = @editing != "") {
       text(
-        t("advanced.link_editing", name = editing_title),
+        t("advanced.link_editing", name = @editing_title),
         class = u-label-cap,
       )
 

@@ -4,7 +4,7 @@
 -- (domain/routes_store); aqui só o estado dos campos.
 
 local Stores = require("../../scripts/infra/screen_stores")
-local function store(): any
+local function store()
     return require("../../scripts/domain/routes_store")
 end
 
@@ -20,7 +20,7 @@ return {
     reset_on = { "stamp" },
     -- Os valores vêm do Model, não de props: na tela, o reinício por `stamp`
     -- chegou a ler as props antigas e apagar o que fora digitado.
-    init = function(vm)
+    init = function(vm: HomeRouteRuleVm)
         -- Guardado no estado: num componente dentro de `each`, os comandos
         -- recebem `vm.props` vazio no primeiro uso (a init enxerga).
         vm.row_number = tostring(vm.props.rule_number)
@@ -33,23 +33,23 @@ return {
         end
     end,
     commands = {
-        type_path = function(vm, value: string)
+        type_path = function(vm: HomeRouteRuleVm, value: string)
             vm.rule_path = value
             store().set_rule(vm.row_number, "path_prefix", value)
         end,
-        pick_service = function(vm, value: string)
+        pick_service = function(vm: HomeRouteRuleVm, value: string)
             vm.rule_service = value
             store().set_rule(vm.row_number, "service_id", value)
         end,
-        type_port = function(vm, value: string)
+        type_port = function(vm: HomeRouteRuleVm, value: string)
             vm.rule_port = value
             store().set_rule(vm.row_number, "port", value)
         end,
-        toggle_strip = function(vm, checked)
+        toggle_strip = function(vm: HomeRouteRuleVm, checked)
             vm.rule_strip = tostring(checked) == "true"
             store().set_rule(vm.row_number, "strip_prefix", vm.rule_strip)
         end,
-        remove = function(vm)
+        remove = function(vm: HomeRouteRuleVm)
             if store().rule_remove(vm.row_number) then
                 store().publish_rules(Stores.route_editor)
             end

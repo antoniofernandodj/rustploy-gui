@@ -4,19 +4,22 @@
 
 local Stores = require("../../../scripts/infra/screen_stores")
 local State = require("../../../scripts/infra/state")
-local function stream(): any
+local function stream()
     return require("../../../scripts/handlers/shell/stream")
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.executando,
         Stores.executando_shared,
-        Stores.deploy_engine_shared_3,
-    },
+        Stores.deploy_engine_shared_3
+    ),
     state = {},
     commands = {
-        queue_cancel = function(_vm, deployment_id: any)
+        queue_cancel = function(
+            _vm: HomeDeployEngineExecutandoVm,
+            deployment_id: string
+        )
             if
                 not confirm {
                     title = i18n.tr("Cancelar este deploy?"),
@@ -34,20 +37,23 @@ return {
             if not api or not deployment_id or deployment_id == "" then
                 return
             end
-            local ok, response = require(
+            local response, problem = require(
                 "../../../scripts/domain/deploy_queue_api"
             ).cancel(api, deployment_id)
-            if ok then
+            if response then
                 toast {
                     message = i18n.tr("Deploy cancelado"),
                     kind = "success",
                 }
             else
-                toast { message = tostring(response), kind = "error" }
+                toast { message = tostring(problem), kind = "error" }
             end
             stream().refresh_now()
         end,
-        deploy_engine_open_detail = function(_vm, service_id: any)
+        deploy_engine_open_detail = function(
+            _vm: HomeDeployEngineExecutandoVm,
+            service_id: string
+        )
             local snap = require("../../../scripts/infra/state").snap
             State.session.deploy_engine_detail_id = service_id
             Stores.executando.set { deploy_engine_detail_open = true }
@@ -55,7 +61,9 @@ return {
                 snap and snap.engine and snap.engine.active
             )
         end,
-        deploy_engine_close_detail = function(_vm)
+        deploy_engine_close_detail = function(
+            _vm: HomeDeployEngineExecutandoVm
+        )
             State.session.deploy_engine_detail_id = ""
             Stores.executando.set { deploy_engine_detail_open = false }
         end,

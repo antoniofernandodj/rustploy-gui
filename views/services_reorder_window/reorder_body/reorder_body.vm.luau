@@ -29,7 +29,7 @@ local function numbered(items: { any }): any
     return rows
 end
 
-local function current(vm: any): { any }
+local function current(vm: ServicesReorderWindowReorderBodyVm): { any }
     local _, rows = Helpers.decode_list(vm.reorder_rows)
     return rows or {}
 end
@@ -37,7 +37,7 @@ end
 return {
     store = Stores.services_reorder_window,
     state = { reorder_rows = json.array({}), reorder_error = "" },
-    init = function(vm)
+    init = function(vm: ServicesReorderWindowReorderBodyVm)
         local ok, items =
             Helpers.decode_list(Stores.services_reorder_window.reorder_items)
         vm.reorder_rows = numbered((ok and items) or {})
@@ -45,7 +45,10 @@ return {
     commands = {
         -- Arraste: um JSON array de ids na nova ordem (o `key` do laço é
         -- `id`).
-        services_reorder_drag = function(vm, reorder_json: string?)
+        services_reorder_drag = function(
+            vm: ServicesReorderWindowReorderBodyVm,
+            reorder_json: string?
+        )
             local decode_ok, ids = pcall(json.decode, reorder_json or "")
             if not decode_ok or type(ids) ~= "table" then
                 return
@@ -70,7 +73,9 @@ return {
             end
             vm.reorder_rows = numbered(reordered)
         end,
-        services_reorder_apply = function(vm)
+        services_reorder_apply = function(
+            vm: ServicesReorderWindowReorderBodyVm
+        )
             local api = client()
             if not api then
                 vm.reorder_error =
@@ -96,7 +101,7 @@ return {
             broadcast("services_reordered", { project_id = project_id })
             close_window()
         end,
-        cancel = function(_vm)
+        cancel = function(_vm: ServicesReorderWindowReorderBodyVm)
             close_window()
         end,
     },

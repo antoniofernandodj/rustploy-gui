@@ -29,7 +29,7 @@ component {
     if @import_report {
       row(class = env__add) {
         text(
-          t("new_service.package", import_file = import_file),
+          t("new_service.package", import_file = @import_file),
           class = u-muted
         )
         button(
@@ -111,7 +111,7 @@ component {
         text(
           t(
             "new_service.git_provider_does_not_exist",
-            import_missing_provider = import_missing_provider
+            import_missing_provider = @import_missing_provider
           ),
           class = u-label-cap
         )

@@ -4,15 +4,15 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function projects(): any
+local function projects()
     return require("../../scripts/handlers/projects/projects")
 end
 
-local function bundle(): any
+local function bundle()
     return require("../../scripts/handlers/services/bundle")
 end
 
-local function detail(): any
+local function detail()
     return require("../../scripts/handlers/services/detail/detail")
 end
 
@@ -152,25 +152,40 @@ end
 return {
     state = {},
     commands = {
-        open_export_window = function(_vm, arg: any)
+        open_export_window = function(
+            _vm: ComponentsServiceCardVm,
+            arg: string
+        )
             bundle().open_export_window(arg)
         end,
-        copy_container_name = function(_vm, arg: any)
+        copy_container_name = function(
+            _vm: ComponentsServiceCardVm,
+            arg: string
+        )
             H.copy_container_name(arg)
         end,
-        copy_container_id = function(_vm, arg: any)
+        copy_container_id = function(
+            _vm: ComponentsServiceCardVm,
+            arg: string
+        )
             H.copy_container_id(arg)
         end,
-        open_service = function(_vm, arg: any)
+        open_service = function(_vm: ComponentsServiceCardVm, arg: string)
             detail().open_service(arg)
         end,
-        service_card_deploy = function(_vm, arg: any)
+        service_card_deploy = function(
+            _vm: ComponentsServiceCardVm,
+            arg: string
+        )
             H.service_card_deploy(arg)
         end,
-        service_stop_id = function(_vm, arg: any)
+        service_stop_id = function(_vm: ComponentsServiceCardVm, arg: string)
             projects().service_stop_id(arg)
         end,
-        stop_delete_service = function(_vm, arg: any)
+        stop_delete_service = function(
+            _vm: ComponentsServiceCardVm,
+            arg: string
+        )
             H.stop_delete_service(arg)
         end,
     },

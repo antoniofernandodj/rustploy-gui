@@ -3,11 +3,14 @@
 -- API, sem store.
 
 local Api = require("domain/jobs_api")
+local Client = require("infra/net/api")
 
 local function fake(responses)
     local sent = {}
     return {
         sent = sent,
+        -- o `fetch` de verdade: ele chama o `rpc_checked` deste falso
+        fetch = Client.fetch,
         rpc_checked = function(_, command)
             table.insert(sent, command)
             return true, responses or {}
@@ -42,9 +45,9 @@ end
 
 function test_warm_devolve_se_ja_estava_quente_e_force_so_quando_pedido()
     local api = fake({ JobWarmRequested = { already_warm = true } })
-    local ok, already = Api.warm(api, "j")
-    assert_eq(ok, true)
+    local already, problem = Api.warm(api, "j")
     assert_eq(already, true)
+    assert_nil(problem)
     assert_eq(api.sent[1].JobWarm.force, nil)
     Api.warm(api, "j", true)
     assert_eq(api.sent[2].JobWarm.force, true)

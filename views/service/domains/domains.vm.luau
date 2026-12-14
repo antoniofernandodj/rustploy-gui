@@ -3,6 +3,7 @@
 -- formulários (domínio e porta TCP) e os comandos da aba. O que fala com a API
 -- e transforma o spec mora em domain/service_spec.luau.
 
+local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -11,16 +12,17 @@ local ServiceSpec = require("../../scripts/domain/service_spec")
 
 -- Os handlers do serviço (salvar com toast e refazer o detalhe), pedidos só
 -- dentro dos comandos: o topo de um ViewModel é puro.
-local function services(): any
+local function services()
     return require("../../scripts/handlers/services/services")
 end
 
 -- A linha de uma lista que chegou por prop, achada por um campo.
 local function find_row(list: any, field: string, value: string): any
-    if type(list) == "string" then
-        list = if list == "" then {} else json.decode(list)
+    -- `type = list`: chega tabela, ou "" antes de o store ter o valor.
+    if type(list) ~= "table" then
+        return nil
     end
-    for _, row in ipairs(list or {}) do
+    for _, row in ipairs(list) do
         if tostring(row[field]) == value then
             return row
         end
@@ -78,14 +80,14 @@ return {
     reset_on = { "service_id" },
 
     validate = {
-        domain = function(vm)
+        domain = function(vm: ServiceDomainsVm)
             local _, problem = ServiceSpec.domain_route(vm.domain, "", false)
             return problem
         end,
-        tcp_host_port = function(vm)
+        tcp_host_port = function(vm: ServiceDomainsVm)
             return ServiceSpec.host_port_problem(vm.tcp_host_port)
         end,
-        tcp_container_port = function(vm)
+        tcp_container_port = function(vm: ServiceDomainsVm)
             return ServiceSpec.container_port_problem(vm.tcp_container_port)
         end,
     },
@@ -93,19 +95,24 @@ return {
     commands = {
         add_domain = {
             validate = { "domain" },
-            run = function(vm)
+            run = function(vm: ServiceDomainsVm)
                 local route =
                     ServiceSpec.domain_route(vm.domain, vm.port, vm.tls)
-                local saved = services().save_spec(function(spec: any)
-                    ServiceSpec.put_domain(spec, route)
-                end)
+                if not route then
+                    return
+                end
+                local saved = services().save_spec(
+                    function(spec: Protocol.ServiceSpec)
+                        ServiceSpec.put_domain(spec, route)
+                    end
+                )
                 if saved then
                     vm:reset("domain", "port", "tls")
                 end
             end,
         },
 
-        remove_domain = function(_vm, domain: string)
+        remove_domain = function(_vm: ServiceDomainsVm, domain: string)
             if
                 not confirm {
                     title = string.format(
@@ -121,23 +128,28 @@ return {
             then
                 return
             end
-            services().save_spec(function(spec: any)
+            services().save_spec(function(spec: Protocol.ServiceSpec)
                 ServiceSpec.remove_domain(spec, domain)
             end)
         end,
 
         add_tcp_port = {
             validate = { "tcp_host_port", "tcp_container_port" },
-            run = function(vm)
+            run = function(vm: ServiceDomainsVm)
                 local route = ServiceSpec.tcp_route(
                     vm.tcp_host_port,
                     vm.tcp_container_port,
                     vm.tcp_label,
                     vm.tcp_tls
                 )
-                local saved = services().save_spec(function(spec: any)
-                    ServiceSpec.put_tcp_port(spec, route)
-                end)
+                if not route then
+                    return
+                end
+                local saved = services().save_spec(
+                    function(spec: Protocol.ServiceSpec)
+                        ServiceSpec.put_tcp_port(spec, route)
+                    end
+                )
                 if saved then
                     vm:reset(
                         "tcp_host_port",
@@ -152,7 +164,7 @@ return {
         -- Liga/desliga o HTTPS de uma porta
         -- (docs/plano-porta-tcp-com-https.md). Pede confirmação: quem usa a
         -- porta no outro modo deixa de conseguir conectar.
-        toggle_tcp_tls = function(vm, host_port: string)
+        toggle_tcp_tls = function(vm: ServiceDomainsVm, host_port: string)
             local row = find_row(vm.props.tcp_ports, "host_port", host_port)
             local enabling = not (row ~= nil and row.tls == true)
             local title = enabling
@@ -186,7 +198,7 @@ return {
             then
                 return
             end
-            services().save_spec(function(spec: any)
+            services().save_spec(function(spec: Protocol.ServiceSpec)
                 ServiceSpec.set_tcp_port_tls(
                     spec,
                     tonumber(host_port),
@@ -195,7 +207,7 @@ return {
             end)
         end,
 
-        remove_tcp_port = function(_vm, host_port: string)
+        remove_tcp_port = function(_vm: ServiceDomainsVm, host_port: string)
             if
                 not confirm {
                     title = string.format(
@@ -212,18 +224,18 @@ return {
             then
                 return
             end
-            services().save_spec(function(spec: any)
+            services().save_spec(function(spec: Protocol.ServiceSpec)
                 ServiceSpec.remove_tcp_port(spec, tonumber(host_port))
             end)
         end,
 
-        suggest_ports = function(_vm)
+        suggest_ports = function(_vm: ServiceDomainsVm)
             H.suggest_ports()
         end,
 
         -- Clicar numa sugestão preenche a porta do container (e o rótulo, se a
         -- porta tem nome).
-        pick_port = function(vm, port: string)
+        pick_port = function(vm: ServiceDomainsVm, port: string)
             vm.tcp_container_port = Helpers.trim(port)
             local row = find_row(vm.props.suggestions, "port", port)
             if row and row.label and row.label ~= "" then

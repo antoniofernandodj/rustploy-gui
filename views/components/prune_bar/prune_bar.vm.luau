@@ -7,7 +7,7 @@ local Stores = require("../../scripts/infra/screen_stores")
 return {
     state = { all_unused = false },
     commands = {
-        clean = function(vm)
+        clean = function(vm: ComponentsPruneBarVm)
             local is_images = vm.props.kind == "images"
             local all = vm.all_unused == true
             if
@@ -47,13 +47,13 @@ return {
                     runtime_message = i18n.tr("removendo volumes sem uso…"),
                 }
             end
-            local ok, response
+            local response, problem
             if is_images then
-                ok, response = runtime_api.prune_images(api, all)
+                response, problem = runtime_api.prune_images(api, all)
             else
-                ok, response = runtime_api.prune_volumes(api, all)
+                response, problem = runtime_api.prune_volumes(api, all)
             end
-            if ok and response.PruneResult then
+            if response and response.PruneResult then
                 Stores.containers_shared.set {
                     runtime_message = string.format(
                         i18n.tr("removidos: %d · %s liberados"),
@@ -63,13 +63,13 @@ return {
                         )
                     ),
                 }
-            elseif ok then
+            elseif response then
                 Stores.containers_shared.set {
                     runtime_message = i18n.tr("limpeza concluída"),
                 }
             else
                 Stores.containers_shared.set {
-                    runtime_message = i18n.tr("erro: ") .. tostring(response),
+                    runtime_message = i18n.tr("erro: ") .. tostring(problem),
                 }
             end
         end,

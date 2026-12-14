@@ -3,6 +3,7 @@
 -- Docker: da `RuntimeCleanupConfig` do daemon para os campos do formulário
 -- (texto) e dos campos de volta para ela. Puro: não toca em store nem na API.
 
+local Protocol = require("../types/protocol")
 local Helpers = require("../support/helpers")
 local HourMinute = require("../support/hour_minute")
 
@@ -30,7 +31,7 @@ export type Form = {
 -- minute, weekday). A config sempre tem uma, mesmo com o interruptor geral
 -- desligado.
 local function unpack_recurrence(
-    recurrence: any
+    recurrence: Protocol.Recurrence?
 ): (string, string, string, string, string)
     if recurrence ~= nil and recurrence.IntervalHours ~= nil then
         return "interval", tostring(recurrence.IntervalHours), "3", "0", "0"
@@ -52,7 +53,7 @@ local function unpack_recurrence(
     return "daily", "6", "3", "0", "0"
 end
 
-function M.form(config: any): Form
+function M.form(config: Protocol.RuntimeCleanupConfig): Form
     local kind, hours, hour, minute, weekday =
         unpack_recurrence(config.recurrence)
     return {
@@ -80,7 +81,7 @@ function M.form(config: any): Form
     }
 end
 
-local function recurrence(form: Form): any
+local function recurrence(form: Form): Protocol.Recurrence
     if form.kind == "interval" then
         return { IntervalHours = math.max(1, tonumber(form.hours) or 1) }
     end
@@ -109,7 +110,10 @@ end
 
 -- A `RuntimeCleanupConfig` do protocolo. `last_run_at` volta como veio: um
 -- agendamento por intervalo não reinicia a contagem a cada "Salvar".
-function M.config(form: Form, last_run_at: any): any
+function M.config(
+    form: Form,
+    last_run_at: string?
+): Protocol.RuntimeCleanupConfig
     return {
         enabled = Helpers.is_true(form.enabled),
         recurrence = recurrence(form),

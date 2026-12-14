@@ -7,7 +7,7 @@ local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
-local function store(): any
+local function store()
     return require("../../scripts/domain/infra_store")
 end
 
@@ -23,24 +23,24 @@ return {
     store = Stores.infra,
     state = {},
     commands = {
-        open_infra_wizard_window = function(_vm)
+        open_infra_wizard_window = function(_vm: HomeInfraVm)
             H.open_infra_wizard_window()
         end,
-        infra_refresh = function(_vm)
+        infra_refresh = function(_vm: HomeInfraVm)
             require("../../scripts/presentation/infra_view").load()
         end,
-        infra_plan_cancel = function(_vm)
+        infra_plan_cancel = function(_vm: HomeInfraVm)
             Stores.infra.set { infra_plan_open = false }
         end,
-        infra_adopt = function(_vm)
+        infra_adopt = function(_vm: HomeInfraVm)
             local api = require("../../scripts/infra/state").api
             if not api then
                 return
             end
-            local ok, response =
+            local problem =
                 store().adopt(api, State.session.infra_plan_service)
-            if not ok then
-                toast { message = tostring(response), kind = "error" }
+            if problem then
+                toast { message = problem, kind = "error" }
                 return
             end
             Stores.infra.set { infra_plan_open = false }

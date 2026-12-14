@@ -12,7 +12,7 @@ component {
   }
 
   props {
-    prop(name = session, default = "")
+    prop(name = session, type = string, default = "")
   }
 
   scrollable(direction = vertical, class = u-fill-all) {
@@ -25,7 +25,7 @@ component {
         text(
           t(
             "new_service.configure",
-            new_service_template_name = new_service_template_name
+            new_service_template_name = @new_service_template_name
           ),
           class = u-label-cap
         )
@@ -53,7 +53,7 @@ component {
           button(
             t(
               "new_service.create_2",
-              new_service_template_name = new_service_template_name
+              new_service_template_name = @new_service_template_name
             ),
             class = [btn, btn--primary],
             type = submit

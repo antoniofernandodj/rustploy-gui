@@ -2,6 +2,7 @@
 -- domain/service_volume.luau — montar um volume num serviço: valida o que se
 -- digitou e fala com a API. Não toca em store nem abre toast.
 
+local Api = require("../infra/net/api")
 local Helpers = require("../support/helpers")
 
 local M = {}
@@ -31,7 +32,7 @@ end
 
 -- Devolve o erro (ou nil se montou).
 function M.attach(
-    api: any,
+    api: Api.Client,
     service_id: string,
     source: string,
     target: string,

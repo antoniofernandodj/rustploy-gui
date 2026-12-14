@@ -6,41 +6,35 @@
 -- handlers/settings/settings.luau, que também guarda a lista "aquecer depois
 -- da limpeza" e o último resultado.
 
+local Protocol = require("../../../scripts/types/protocol")
 local Stores = require("../../../scripts/infra/screen_stores")
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
-local FIELDS = {
-    "enabled",
-    "kind",
-    "hours",
-    "time",
-    "weekday",
-    "containers",
-    "images",
-    "images_all",
-    "images_older_than_hours",
-    "volumes",
-    "volumes_all",
-    "networks",
-    "build_cache",
-    "build_cache_older_than_hours",
-    "warm_after",
-}
-
-local function saved(vm: any): any
-    local value = vm.props.saved
-    if type(value) == "string" then
-        return if value == "" then {} else json.decode(value)
-    end
-    return value or {}
+-- `type = object`: chega o `RuntimeCleanup.form(config)` gravado, ou "" antes
+-- de o store ter o valor.
+local function saved(vm: HomeSettingsMaintenanceVm): RuntimeCleanup.Form?
+    local value: unknown = vm.props.saved
+    return if type(value) == "table" then value :: RuntimeCleanup.Form else nil
 end
 
-local function form(vm: any): any
-    local current: any = {}
-    for _, name in FIELDS do
-        current[name] = vm[name]
-    end
-    return current
+local function form(vm: HomeSettingsMaintenanceVm): RuntimeCleanup.Form
+    return {
+        enabled = vm.enabled,
+        kind = vm.kind,
+        hours = vm.hours,
+        time = vm.time,
+        weekday = vm.weekday,
+        containers = vm.containers,
+        images = vm.images,
+        images_all = vm.images_all,
+        images_older_than_hours = vm.images_older_than_hours,
+        volumes = vm.volumes,
+        volumes_all = vm.volumes_all,
+        networks = vm.networks,
+        build_cache = vm.build_cache,
+        build_cache_older_than_hours = vm.build_cache_older_than_hours,
+        warm_after = vm.warm_after,
+    }
 end
 
 local Mod = require("../../../scripts/handlers/settings/settings")
@@ -51,7 +45,7 @@ local format = require("../../../scripts/presentation/format")
 local H = {}
 
 -- Checkbox de um item na Manutenção: fica pendente até o "Salvar".
-function H.warm_target_toggle(id: string, value: any): ()
+function H.warm_target_toggle(id: string, value: boolean | string): ()
     State.warm_targets_pending[id] = Helpers.is_true(value)
     Mod.warm_targets_publish()
 end
@@ -59,7 +53,7 @@ end
 -- Grava a config (já no formato do protocolo, vinda do ViewModel). As escolhas
 -- da lista "aquecer depois da limpeza" têm comando próprio: manda só as que
 -- mudaram. Devolve o erro (ou nil se gravou); o toast já foi mostrado.
-function H.runtime_cleanup_save(config: any): string?
+function H.runtime_cleanup_save(config: Protocol.RuntimeCleanupConfig): string?
     local api = State.api
     if not api then
         return "sem conexão"
@@ -118,7 +112,7 @@ function H.runtime_cleanup_run_now(): string?
 end
 
 return {
-    store = { Stores.maintenance, Stores.job_form_shared },
+    store = Stores.of(Stores.maintenance, Stores.job_form_shared),
     state = {
         kinds = json.array({}),
         enabled = false,
@@ -140,23 +134,43 @@ return {
     },
     reset_on = { "saved" },
 
-    init = function(vm)
+    init = function(vm: HomeSettingsMaintenanceVm)
         vm.kinds = json.array({
             { id = "interval", label = i18n.tr("A cada N horas") },
             { id = "daily", label = i18n.tr("Todo dia") },
             { id = "weekly", label = i18n.tr("Toda semana") },
         })
-        for name, value in saved(vm) do
-            vm[name] = value
+        local stored = saved(vm)
+        if stored then
+            vm.enabled = stored.enabled
+            vm.kind = stored.kind
+            vm.hours = stored.hours
+            vm.time = stored.time
+            vm.weekday = stored.weekday
+            vm.containers = stored.containers
+            vm.images = stored.images
+            vm.images_all = stored.images_all
+            vm.images_older_than_hours = stored.images_older_than_hours
+            vm.volumes = stored.volumes
+            vm.volumes_all = stored.volumes_all
+            vm.networks = stored.networks
+            vm.build_cache = stored.build_cache
+            vm.build_cache_older_than_hours =
+                stored.build_cache_older_than_hours
+            vm.warm_after = stored.warm_after
         end
     end,
 
     commands = {
         -- O motor passa o id do `.gv` e, depois, o valor do clique.
-        warm_target_toggle = function(_vm, id: any, value: any)
+        warm_target_toggle = function(
+            _vm: HomeSettingsMaintenanceVm,
+            id: string,
+            value: boolean | string
+        )
             H.warm_target_toggle(id, value)
         end,
-        save = function(vm)
+        save = function(vm: HomeSettingsMaintenanceVm)
             vm.message = i18n.tr("salvando…")
             local problem =
                 H.runtime_cleanup_save(RuntimeCleanup.config(form(vm), nil))
@@ -165,7 +179,7 @@ return {
                 else i18n.tr("erro: ") .. problem
         end,
 
-        run_now = function(vm)
+        run_now = function(vm: HomeSettingsMaintenanceVm)
             if not RuntimeCleanup.any_selected(form(vm)) then
                 vm.message = i18n.tr("marque pelo menos um recurso")
                 return

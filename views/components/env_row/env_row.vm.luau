@@ -18,7 +18,7 @@ local function decode(value: any): any
     return value or {}
 end
 
-local function form(vm: any): any
+local function form(vm: ComponentsEnvRowVm): any
     return {
         key = vm.key,
         value = vm.value,
@@ -28,7 +28,7 @@ local function form(vm: any): any
 end
 
 -- O que mudou em relação ao gravado: a chave nova (ou nil) e o valor novo.
-local function changes(vm: any): (string?, any?)
+local function changes(vm: ComponentsEnvRowVm): (string?, any?)
     return H.changes(decode(vm.props.row), form(vm))
 end
 
@@ -49,7 +49,7 @@ local function write(
     return H.row_apply(scope, key, rename_to, new_value)
 end
 
-local function load(vm: any)
+local function load(vm: ComponentsEnvRowVm)
     local saved = EnvRows.saved_state(decode(vm.props.row))
     vm.key = saved.key
     vm.value = saved.value
@@ -223,23 +223,23 @@ return {
     },
     reset_on = { "row" },
 
-    init = function(vm)
+    init = function(vm: ComponentsEnvRowVm)
         load(vm)
     end,
 
     computed = {
-        dirty = function(vm)
+        dirty = function(vm: ComponentsEnvRowVm)
             local rename_to, new_value = changes(vm)
             return rename_to ~= nil or new_value ~= nil
         end,
     },
 
     commands = {
-        undo = function(vm)
+        undo = function(vm: ComponentsEnvRowVm)
             load(vm)
         end,
 
-        save = function(vm)
+        save = function(vm: ComponentsEnvRowVm)
             local row = decode(vm.props.row)
             local rename_to, new_value = changes(vm)
             if rename_to == nil and new_value == nil then

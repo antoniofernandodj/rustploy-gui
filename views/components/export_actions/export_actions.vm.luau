@@ -96,16 +96,16 @@ return {
     store = Stores.export_actions,
     state = { include_values = true, yaml_preview = "" },
     commands = {
-        save = function(vm)
+        save = function(vm: ComponentsExportActionsVm)
             H.save(vm.include_values, vm.props)
         end,
-        show = function(vm)
+        show = function(vm: ComponentsExportActionsVm)
             local yaml = H.generate(vm.include_values, vm.props)
             if yaml then
                 vm.yaml_preview = yaml
             end
         end,
-        copy_text = function(vm)
+        copy_text = function(vm: ComponentsExportActionsVm)
             copy(vm.yaml_preview)
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),

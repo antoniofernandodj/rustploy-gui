@@ -4,9 +4,9 @@
 local Stores = require("../../../scripts/infra/screen_stores")
 
 return {
-    store = {
+    store = Stores.of(
         Stores.deploy_engine_shared_2,
         Stores.historico,
-        Stores.table_sort,
-    },
+        Stores.table_sort
+    ),
 }

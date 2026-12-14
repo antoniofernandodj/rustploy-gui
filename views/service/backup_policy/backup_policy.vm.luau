@@ -29,7 +29,7 @@ function H.save_policy(values: any): ()
 end
 
 return {
-    store = { Stores.backup_policy, Stores.job_form_shared },
+    store = Stores.of(Stores.backup_policy, Stores.job_form_shared),
     state = {
         kinds = json.array({}),
         enabled = false,
@@ -42,23 +42,23 @@ return {
     },
     reset_on = { "session" },
 
-    init = function(vm)
+    init = function(vm: ServiceBackupPolicyVm)
         vm.kinds = json.array({
             { id = "interval", label = i18n.tr("A cada N horas") },
             { id = "daily", label = i18n.tr("Todo dia") },
             { id = "weekly", label = i18n.tr("Toda semana") },
         })
-        vm.enabled = tostring(vm.props.saved_enabled) == "true"
+        vm.enabled = vm.props.saved_enabled == true
         vm.kind = tostring(vm.props.saved_kind or "daily")
         vm.hours = tostring(vm.props.saved_hours or "6")
         vm.time = tostring(vm.props.saved_time or "03:00")
         vm.weekday = tostring(vm.props.saved_weekday or "0")
         vm.keep = tostring(vm.props.saved_keep or "7")
-        vm.stop = tostring(vm.props.saved_stop) ~= "false"
+        vm.stop = vm.props.saved_stop ~= false
     end,
 
     commands = {
-        save = function(vm)
+        save = function(vm: ServiceBackupPolicyVm)
             H.save_policy {
                 enabled = vm.enabled,
                 kind = vm.kind,

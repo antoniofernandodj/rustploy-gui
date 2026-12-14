@@ -51,16 +51,16 @@ function H.recovery_key_dismiss(): ()
 end
 
 return {
-    store = { Stores.recoverykey, Stores.state_git },
+    store = Stores.of(Stores.recoverykey, Stores.state_git),
     state = {},
     commands = {
-        recovery_key_save_again = function(_vm)
+        recovery_key_save_again = function(_vm: HomeSettingsRecoverykeyVm)
             H.recovery_key_save_again()
         end,
-        recovery_key_copy = function(_vm)
+        recovery_key_copy = function(_vm: HomeSettingsRecoverykeyVm)
             H.recovery_key_copy()
         end,
-        recovery_key_dismiss = function(_vm)
+        recovery_key_dismiss = function(_vm: HomeSettingsRecoverykeyVm)
             H.recovery_key_dismiss()
         end,
     },

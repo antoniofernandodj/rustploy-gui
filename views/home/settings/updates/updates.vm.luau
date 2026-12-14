@@ -2,11 +2,11 @@
 -- updates.vm.luau — os botões da tela; a lógica está nos handlers.
 
 local Stores = require("../../../scripts/infra/screen_stores")
-local function settings(): any
+local function settings()
     return require("../../../scripts/handlers/settings/settings")
 end
 
-local function copy(): any
+local function copy()
     return require("../../../scripts/handlers/services/detail/copy")
 end
 
@@ -133,29 +133,29 @@ function H.update_rollback(): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.updates,
         Stores.updates_shared,
-        Stores.updates_shared_2,
-    },
+        Stores.updates_shared_2
+    ),
     state = {},
     commands = {
-        copy_value = function(_vm, value: any)
+        copy_value = function(_vm: HomeSettingsUpdatesVm, value: string)
             copy().copy_value(value)
         end,
-        update_check_now = function(_vm)
+        update_check_now = function(_vm: HomeSettingsUpdatesVm)
             H.update_check_now()
         end,
-        update_app_cancel = function(_vm)
+        update_app_cancel = function(_vm: HomeSettingsUpdatesVm)
             settings().update_app_cancel()
         end,
-        update_app_apply = function(_vm)
+        update_app_apply = function(_vm: HomeSettingsUpdatesVm)
             settings().update_app_apply()
         end,
-        update_apply = function(_vm)
+        update_apply = function(_vm: HomeSettingsUpdatesVm)
             H.update_apply()
         end,
-        update_rollback = function(_vm)
+        update_rollback = function(_vm: HomeSettingsUpdatesVm)
             H.update_rollback()
         end,
     },

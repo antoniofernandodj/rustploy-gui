@@ -327,10 +327,9 @@ function M.rebuild(job_id: string): ()
     if not confirmed then
         return
     end
-    local job_rebuild_ok, job_rebuild_response =
-        JobsApi.warm(api, job_id, true)
-    if not job_rebuild_ok then
-        toast { message = tostring(job_rebuild_response), kind = "error" }
+    local already_warm, problem = JobsApi.warm(api, job_id, true)
+    if already_warm == nil then
+        toast { message = tostring(problem), kind = "error" }
         return
     end
     toast {
@@ -349,12 +348,12 @@ function M.warm(job_id: string): ()
     if not api then
         return
     end
-    local job_warm_ok, job_warm_response = JobsApi.warm(api, job_id)
-    if not job_warm_ok then
-        toast { message = tostring(job_warm_response), kind = "error" }
+    local already_warm, problem = JobsApi.warm(api, job_id)
+    if already_warm == nil then
+        toast { message = tostring(problem), kind = "error" }
         return
     end
-    if job_warm_response then
+    if already_warm then
         toast {
             message = tostring(i18n.tr("Job já está aquecido")),
             kind = "success",

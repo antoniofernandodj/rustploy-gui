@@ -10,22 +10,24 @@ return {
     state = { choice = "" },
     reset_on = { "session" },
     commands = {
-        pick = function(vm, service_id: any)
+        pick = function(vm: ComponentsInfraMovePickerVm, service_id: string?)
             vm.choice = tostring(service_id or "")
             local api = require("../../scripts/infra/state").api
             if not api or vm.choice == "" then
                 return
             end
-            local ok, response =
+            local plan, problem =
                 require("../../scripts/domain/infra_store").plan(
                     api,
                     vm.choice
                 )
-            if not ok or not response.InfraAdoptPlan then
-                toast { message = tostring(response), kind = "error" }
+            if not plan then
+                toast {
+                    message = problem or i18n.tr("resposta inesperada"),
+                    kind = "error",
+                }
                 return
             end
-            local plan = response.InfraAdoptPlan
             State.session.infra_plan_service = vm.choice
             Stores.infra.set {
                 infra_plan_changes = table.concat(plan.changes, "\n"),

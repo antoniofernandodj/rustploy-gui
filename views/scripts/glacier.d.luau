@@ -463,7 +463,15 @@ declare app_update: {
 -- (glacier-ui 0.182.8). Lê-se por `Store.campo`; grava-se só por
 -- `Store.set { campo = v }`, `Store.set("campo", v)` (nil = padrão),
 -- `Store.reset()` ou `Store.reset("campo")` (0.184). `Store.campo = v` é erro.
-declare function app_store<T>(name: string, defaults: T): any
+-- O tipo é o dos padrões, mais `set`/`reset`: o luau-lsp confere a leitura
+-- (`Stores.login.busy` é boolean) e acusa campo que não existe. Uma lista de
+-- stores de tipos diferentes (`store = { A, B }`) não tipa como tabela
+-- literal: use `Stores.of(A, B)`.
+export type Store<T> = T & {
+    set: <U>(fields: U, value: unknown?) -> (),
+    reset: (field: string?) -> (),
+}
+declare function app_store<T>(name: string, defaults: T): Store<T>
 
 -- Fim de sessão: apaga todo o estado do app (stores, estado dos ViewModels)
 -- e faz cada ViewModel rodar o `init` de novo na próxima montagem

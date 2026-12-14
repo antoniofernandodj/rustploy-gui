@@ -1,6 +1,7 @@
 --!strict
 local H = {}
 
+local Protocol = require("../../scripts/types/protocol")
 local Links = require("../../scripts/handlers/services/link_form")
 
 local Helpers = require("../../scripts/support/helpers")
@@ -9,17 +10,13 @@ local State = require("../../scripts/infra/state")
 
 -- O spec chega como prop (JSON, do store `shell`): decodifica uma vez por
 -- cálculo.
-local function spec_of(vm: any): any
-    local raw = vm.props.spec
-    if type(raw) == "string" then
-        -- "" na primeira passada: o campo de store que a alimenta ainda não
-        -- chegou.
-        return if raw == "" then {} else json.decode(raw) or {}
-    end
-    return raw or {}
+local function spec_of(vm: ServiceLinksVm): Protocol.ServiceSpec
+    return require("../../scripts/domain/service_spec").from_prop(
+        vm.props.spec
+    )
 end
 
-local function origins_of(spec: any): { [string]: string }
+local function origins_of(spec: Protocol.ServiceSpec): { [string]: string }
     local project_env = {}
     for _, project in ipairs(State.snap and State.snap.projects or {}) do
         if project.id == spec.project_id then
@@ -30,13 +27,13 @@ local function origins_of(spec: any): { [string]: string }
 end
 
 -- O vínculo que o formulário descreve; `nil` sem serviço escolhido.
-function H.build(form: any): any
+function H.build(form: ServiceLinksVm): Protocol.ServiceLink?
     local target_id = Helpers.trim(form.target_id)
     if target_id == "" then
         return nil
     end
     local kind: string = form.target_kind
-    local link: any = { service_id = target_id }
+    local link: Protocol.ServiceLink = { service_id = target_id }
     local prefix = string.upper(Helpers.trim(form.env_prefix))
     if prefix ~= "" then
         link.env_prefix = prefix
@@ -53,7 +50,7 @@ function H.build(form: any): any
     end
     -- Só os nomes mexidos (em branco + entregar = o padrão, fica fora), e só
     -- os sufixos que este tipo de serviço entrega.
-    local env_names = {}
+    local env_names: { [string]: string } = {}
     for _, suffix in ipairs(format.link_suffixes(kind, kind ~= "")) do
         local key = string.lower(suffix)
         local typed = string.upper(Helpers.trim(form["name_" .. key]))
@@ -74,11 +71,11 @@ local Mod = require("../../scripts/handlers/services/services")
 -- "Este serviço usa ...": acrescenta (ou substitui) o vínculo montado pelo
 -- formulário. O daemon valida (outro projeto só banco compartilhado, trava,
 -- ciclo) e concede o acesso entre projetos.
-function H.add_link(link: any): ()
+function H.add_link(link: Protocol.ServiceLink?): ()
     if not link then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local kept = json.array {}
         for _, existing in ipairs(spec.links or {}) do
             table.insert(kept, existing)
@@ -114,7 +111,7 @@ function H.link_delete(target_id: string): ()
     then
         return
     end
-    Mod.with_spec(function(spec: any): ()
+    Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
         local kept = json.array {}
         for _, link in ipairs(spec.links or {}) do
             if link.service_id ~= target_id then
@@ -149,7 +146,7 @@ return {
     reset_on = { "session" },
     -- As opções do select são `state` (um derivado não se liga a `::options`):
     -- o `init` roda de novo a cada `session`, isto é, a cada spec novo.
-    init = function(vm)
+    init = function(vm: ServiceLinksVm)
         vm.link_options = format.link_options(
             spec_of(vm),
             tostring(vm.props.service_id or ""),
@@ -157,58 +154,58 @@ return {
         )
     end,
     computed = {
-        links = function(vm)
+        links = function(vm: ServiceLinksVm)
             local spec = spec_of(vm)
             return format.link_rows(spec, State.last_pairs, origins_of(spec))
         end,
-        links_count = function(vm)
+        links_count = function(vm: ServiceLinksVm)
             return #(spec_of(vm).links or {})
         end,
-        hint_host = function(vm)
+        hint_host = function(vm: ServiceLinksVm)
             return Links.hint(vm, "HOST")
         end,
-        warn_host = function(vm)
+        warn_host = function(vm: ServiceLinksVm)
             return Links.warning(vm, "HOST")
         end,
-        hint_port = function(vm)
+        hint_port = function(vm: ServiceLinksVm)
             return Links.hint(vm, "PORT")
         end,
-        warn_port = function(vm)
+        warn_port = function(vm: ServiceLinksVm)
             return Links.warning(vm, "PORT")
         end,
-        hint_url = function(vm)
+        hint_url = function(vm: ServiceLinksVm)
             return Links.hint(vm, "URL")
         end,
-        warn_url = function(vm)
+        warn_url = function(vm: ServiceLinksVm)
             return Links.warning(vm, "URL")
         end,
-        hint_bucket = function(vm)
+        hint_bucket = function(vm: ServiceLinksVm)
             return Links.hint(vm, "BUCKET")
         end,
-        warn_bucket = function(vm)
+        warn_bucket = function(vm: ServiceLinksVm)
             return Links.warning(vm, "BUCKET")
         end,
-        hint_database = function(vm)
+        hint_database = function(vm: ServiceLinksVm)
             return Links.hint(vm, "DATABASE")
         end,
-        warn_database = function(vm)
+        warn_database = function(vm: ServiceLinksVm)
             return Links.warning(vm, "DATABASE")
         end,
     },
     commands = {
-        link_delete = function(_vm, arg: any)
+        link_delete = function(_vm: ServiceLinksVm, arg: string)
             H.link_delete(arg)
         end,
-        pick_target = function(vm, target_id: string)
+        pick_target = function(vm: ServiceLinksVm, target_id: string)
             Links.pick(vm, target_id)
         end,
-        edit = function(vm, target_id: string)
+        edit = function(vm: ServiceLinksVm, target_id: string)
             Links.edit(vm, target_id)
         end,
-        cancel = function(vm)
+        cancel = function(vm: ServiceLinksVm)
             vm:reset()
         end,
-        add = function(vm)
+        add = function(vm: ServiceLinksVm)
             H.add_link(H.build(vm))
         end,
     },

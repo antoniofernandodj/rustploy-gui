@@ -1,7 +1,7 @@
 // Novo banco, broker ou storage do tipo escolhido no passo anterior.
 component {
   props {
-    prop(name = session)
+    prop(name = session, type = string)
     prop(name = default_db_name, type = string)
     prop(name = default_user, type = string)
   }
@@ -13,7 +13,7 @@ component {
       text(
         t(
           "new_service.new",
-          new_service_database_label = new_service_database_label
+          new_service_database_label = @new_service_database_label
         ),
         class = u-label-cap
       )
@@ -113,7 +113,7 @@ component {
         button(
           t(
             "new_service.create",
-            new_service_database_label = new_service_database_label
+            new_service_database_label = @new_service_database_label
           ),
           class = [btn, btn--primary],
           on_click = create()

@@ -31,7 +31,7 @@ end
 return {
     state = { name = "" },
     commands = {
-        create = function(vm)
+        create = function(vm: ShellNewEnvironmentVm)
             if H.create(vm.name) then
                 vm:reset("name")
             end

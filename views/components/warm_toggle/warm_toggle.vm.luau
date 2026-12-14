@@ -28,11 +28,11 @@ end
 return {
     state = { switched = false },
     reset_on = { "owner", "server" },
-    init = function(vm)
-        vm.switched = tostring(vm.props.server) == "true"
+    init = function(vm: ComponentsWarmToggleVm)
+        vm.switched = vm.props.server == true
     end,
     commands = {
-        flip = function(vm, checked: any)
+        flip = function(vm: ComponentsWarmToggleVm, checked: boolean | string)
             H.set_service_warm(checked == true or checked == "true")
         end,
     },

@@ -135,7 +135,7 @@ component {
         TabButton(
           :label = t(
             "project_services.variables",
-            project_env_count = project_env_count
+            project_env_count = @project_env_count
           ),
           current = @project_tab,
           target = env,
@@ -145,7 +145,7 @@ component {
         TabButton(
           :label = t(
             "project_services.secrets",
-            project_secrets_count = project_secrets_count
+            project_secrets_count = @project_secrets_count
           ),
           current = @project_tab,
           target = secrets,
@@ -155,7 +155,7 @@ component {
         TabButton(
           :label = t(
             "project_services.jobs",
-            project_jobs_count = project_jobs_count
+            project_jobs_count = @project_jobs_count
           ),
           current = @project_tab,
           target = jobs,
@@ -172,7 +172,7 @@ component {
         TabButton(
           :label = t(
             "project_services.databases",
-            project_databases_count = project_databases_count
+            project_databases_count = @project_databases_count
           ),
           current = @project_tab,
           target = databases,

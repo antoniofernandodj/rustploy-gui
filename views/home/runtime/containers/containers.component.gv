@@ -4,7 +4,7 @@ component {
   viewmodel(src = "containers.vm.luau")
 
   props {
-    prop(name = rev, default = 0)
+    prop(name = rev, type = number, default = 0)
   }
 
   resources {
@@ -23,7 +23,7 @@ component {
       text(
         t(
           "runtime_containers.container_s",
-          runtime_containers_count = runtime_containers_count
+          runtime_containers_count = @runtime_containers_count
         ),
         class = [u-muted, u-fill],
       )

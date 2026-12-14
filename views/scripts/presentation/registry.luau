@@ -2,6 +2,7 @@
 -- presentation/registry.luau — formata repositórios/tags do registry OCI
 -- embutido pra exibição na sub-aba Runtime > Registry.
 
+local Protocol = require("../types/protocol")
 local Time = require("time")
 local Util = require("util")
 
@@ -28,8 +29,17 @@ end
 
 -- Tags de UM repositório (sem filtro de busca — lista pequena, buscada sob
 -- demanda ao abrir o repositório, não vem no snapshot periódico).
-function M.tags(tags: { any }?): string
-    local rows = {}
+export type RegistryTagRow = {
+    tag: string,
+    digest: string,
+    digest_full: string,
+    media_type: string,
+    size: string,
+    updated: string,
+}
+
+function M.tags(tags: { Protocol.RegistryTagInfo }?): { RegistryTagRow }
+    local rows: { RegistryTagRow } = {}
     for _, tag in ipairs(tags or {}) do
         table.insert(rows, {
             tag = tag.tag,
@@ -40,7 +50,7 @@ function M.tags(tags: { any }?): string
             updated = Time.date_day_month_hour_minute(tag.updated_at),
         })
     end
-    return Util.encode_array(rows)
+    return json.array(rows)
 end
 
 -- Tokens de acesso (Basic auth) — sem filtro de busca (lista tipicamente

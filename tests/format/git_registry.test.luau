@@ -47,13 +47,13 @@ end
 --- listas vazias viram [] e não {}
 function test_listas_vazias_viram_e_nao()
     assert_eq(Git.git_providers(nil), "[]")
-    assert_eq(Git.git_repos({}), "[]")
-    assert_eq(Git.git_branches(nil), "[]")
+    assert_eq(json.encode(Git.git_repos({})), "[]")
+    assert_eq(json.encode(Git.git_branches(nil)), "[]")
 end
 
 --- repositórios marcam private/public e branches só carregam o nome
 function test_repositorios_marcam_private_public_e_branches_so_carregam_o()
-    local repos = json.decode(Git.git_repos({
+    local repos = Git.git_repos({
         {
             full_name = "a/b",
             clone_url = "u",
@@ -61,11 +61,10 @@ function test_repositorios_marcam_private_public_e_branches_so_carregam_o()
             private = true,
         },
         { full_name = "a/c", clone_url = "v", default_branch = "dev" },
-    }))
+    })
     assert_eq(repos[1].private, "private")
     assert_eq(repos[2].private, "public")
-    local branches =
-        json.decode(Git.git_branches({ { name = "main", extra = 1 } }))
+    local branches = Git.git_branches({ { name = "main", extra = 1 } })
     assert_eq(branches[1].name, "main")
     assert_nil(branches[1].extra)
 end
@@ -98,7 +97,7 @@ end
 
 --- tags encurtam o digest para 12 e guardam o completo
 function test_format_registry__tags_encurtam_o_digest_para_12_e_guardam_o()
-    local rows = json.decode(Registry.tags({
+    local rows = Registry.tags({
         {
             tag = "v1",
             digest = "sha256:0123456789abcdef",
@@ -106,7 +105,7 @@ function test_format_registry__tags_encurtam_o_digest_para_12_e_guardam_o()
             size_bytes = 2048,
             updated_at = "2026-03-01T10:00:00Z",
         },
-    }))
+    })
     assert_eq(rows[1].digest, "sha256:01234")
     assert_eq(rows[1].digest_full, "sha256:0123456789abcdef")
     assert_eq(rows[1].size, "2 KB")

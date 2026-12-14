@@ -55,8 +55,17 @@ function M.git_providers(providers: { any }?): string
     return Util.encode_array(rows)
 end
 
-function M.git_repos(repositories: { any }?): string
-    local rows = {}
+export type GitRepoRow = {
+    full_name: string,
+    clone_url: string,
+    default_branch: string,
+    private: string,
+}
+
+export type GitBranchRow = { name: string }
+
+function M.git_repos(repositories: { any }?): { GitRepoRow }
+    local rows: { GitRepoRow } = {}
     for _, repository in ipairs(repositories or {}) do
         table.insert(rows, {
             full_name = repository.full_name,
@@ -65,15 +74,15 @@ function M.git_repos(repositories: { any }?): string
             private = repository.private and "private" or "public",
         })
     end
-    return Util.encode_array(rows)
+    return json.array(rows)
 end
 
-function M.git_branches(branches: { any }?): string
-    local rows = {}
+function M.git_branches(branches: { any }?): { GitBranchRow }
+    local rows: { GitBranchRow } = {}
     for _, branch in ipairs(branches or {}) do
         table.insert(rows, { name = branch.name })
     end
-    return Util.encode_array(rows)
+    return json.array(rows)
 end
 
 return M

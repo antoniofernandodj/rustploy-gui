@@ -142,7 +142,7 @@ component {
           text(
             t(
               "login.app_update_available",
-              version = update_app_latest_version
+              version = @update_app_latest_version
             ),
             class = u-label-cap,
           )

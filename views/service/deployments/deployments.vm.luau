@@ -4,7 +4,7 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local function releases(): any
+local function releases()
     return require("../../scripts/handlers/services/detail/releases")
 end
 
@@ -139,22 +139,22 @@ return {
     store = Stores.deployments,
     state = {},
     commands = {
-        deployment_logs = function(_vm, arg: any)
+        deployment_logs = function(_vm: ServiceDeploymentsVm, arg: string)
             H.deployment_logs(arg)
         end,
-        delete_deployment = function(_vm, arg: any)
+        delete_deployment = function(_vm: ServiceDeploymentsVm, arg: string)
             H.delete_deployment(arg)
         end,
-        release_compare = function(_vm, arg: any)
+        release_compare = function(_vm: ServiceDeploymentsVm, arg: string)
             releases().release_compare(arg)
         end,
-        release_diff_close = function(_vm)
+        release_diff_close = function(_vm: ServiceDeploymentsVm)
             releases().release_diff_close()
         end,
-        release_rollback = function(_vm, arg: any)
+        release_rollback = function(_vm: ServiceDeploymentsVm, arg: string)
             releases().release_rollback(arg)
         end,
-        regenerate_webhook = function(_vm)
+        regenerate_webhook = function(_vm: ServiceDeploymentsVm)
             H.regenerate_webhook()
         end,
     },

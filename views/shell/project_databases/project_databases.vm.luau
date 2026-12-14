@@ -9,7 +9,7 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local ManagedDatabase = require("../../scripts/domain/managed_database")
 
-local function api(): any
+local function api()
     return require("../../scripts/infra/state").api
 end
 
@@ -17,15 +17,13 @@ local function reload()
     require("../../scripts/handlers/projects/project_databases").load()
 end
 
-local function rows(vm: any): { any }
+local function rows(vm: ShellProjectDatabasesVm): { any }
+    -- `type = list`: chega tabela, ou "" antes de o store ter o valor.
     local list = vm.props.databases
-    if type(list) == "string" then
-        list = if list == "" then {} else json.decode(list)
-    end
-    return list or {}
+    return if type(list) == "table" then list else {}
 end
 
-local function row_by_id(vm: any, id: string): any
+local function row_by_id(vm: ShellProjectDatabasesVm, id: string): any
     for _, row in ipairs(rows(vm)) do
         if row.id == id then
             return row
@@ -34,7 +32,7 @@ local function row_by_id(vm: any, id: string): any
     return nil
 end
 
-local function form(vm: any, prefix: string): any
+local function form(vm: ShellProjectDatabasesVm, prefix: string): any
     return {
         env = vm[prefix .. "env"],
         limit = vm[prefix .. "limit"],
@@ -70,7 +68,7 @@ return {
     reset_on = { "project_id" },
 
     commands = {
-        show = function(vm, id: string)
+        show = function(vm: ShellProjectDatabasesVm, id: string)
             local row = row_by_id(vm, id)
             if row then
                 vm.url = row.url
@@ -78,7 +76,7 @@ return {
             end
         end,
 
-        copy_url = function(vm)
+        copy_url = function(vm: ShellProjectDatabasesVm)
             copy(vm.url)
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),
@@ -86,7 +84,7 @@ return {
             }
         end,
 
-        edit = function(vm, id: string)
+        edit = function(vm: ShellProjectDatabasesVm, id: string)
             local row = row_by_id(vm, id)
             if not row then
                 return
@@ -99,7 +97,7 @@ return {
             vm.edit_timeout = row.timeout or ""
         end,
 
-        cancel_edit = function(vm)
+        cancel_edit = function(vm: ShellProjectDatabasesVm)
             vm:reset(
                 "edit_id",
                 "edit_name",
@@ -111,12 +109,13 @@ return {
             )
         end,
 
-        save_edit = function(vm)
-            if not api() or vm.edit_id == "" then
+        save_edit = function(vm: ShellProjectDatabasesVm)
+            local client = api()
+            if not client or vm.edit_id == "" then
                 return
             end
             local problem =
-                ManagedDatabase.update(api(), vm.edit_id, form(vm, "edit_"))
+                ManagedDatabase.update(client, vm.edit_id, form(vm, "edit_"))
             if problem ~= nil then
                 toast { message = problem, kind = "error" }
                 return
@@ -137,9 +136,10 @@ return {
             reload()
         end,
 
-        use = function(vm)
+        use = function(vm: ShellProjectDatabasesVm)
+            local client = api()
             if
-                not api()
+                not client
                 or vm.name:gsub("%s", "") == ""
                 or vm.server == ""
             then
@@ -152,7 +152,7 @@ return {
                 return
             end
             local problem = ManagedDatabase.create(
-                api(),
+                client,
                 vm.server,
                 vm.props.project_id,
                 vm.name,
@@ -175,7 +175,11 @@ return {
             reload()
         end,
 
-        delete = function(vm, id: string)
+        delete = function(vm: ShellProjectDatabasesVm, id: string)
+            local client = api()
+            if not client then
+                return
+            end
             if
                 not confirm {
                     title = i18n.tr("Remover database?"),
@@ -190,7 +194,7 @@ return {
             then
                 return
             end
-            local problem = ManagedDatabase.delete(api(), id)
+            local problem = ManagedDatabase.delete(client, id)
             if problem ~= nil then
                 toast { message = problem, kind = "error" }
                 return

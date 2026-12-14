@@ -23,6 +23,8 @@ local function nova()
             },
         }
         State.api = {
+            -- o `fetch` de verdade: ele chama o `rpc_checked` deste falso
+            fetch = require("infra/net/api").fetch,
             rpc_checked = function(_, command)
                 table.insert(State.enviados, (next(command)))
                 return true, { JobWarmRequested = { already_warm = false } }

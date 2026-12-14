@@ -6,11 +6,11 @@
 
 local BackupDestination = require("../../../scripts/domain/backup_destination")
 
-local function api(): any
+local function api()
     return require("../../../scripts/infra/state").api
 end
 
-local function form(vm: any): any
+local function form(vm: HomeSettingsBackupsVm): any
     return {
         endpoint = vm.endpoint,
         region = vm.region,
@@ -23,7 +23,7 @@ local function form(vm: any): any
 end
 
 -- Espalha o que o daemon devolveu (sem a chave secreta) no formulário.
-local function apply_view(vm: any, view: any)
+local function apply_view(vm: HomeSettingsBackupsVm, view: any)
     vm.configured = view.configured == true
     vm.secret_set = view.secret_set == true
     vm.recovery_missing = view.recovery_configured ~= true
@@ -38,12 +38,12 @@ local function apply_view(vm: any, view: any)
     end
 end
 
-local function failed(vm: any, problem: string)
+local function failed(vm: HomeSettingsBackupsVm, problem: string)
     vm.message = i18n.tr("erro: ") .. problem
     toast { message = problem, kind = "error" }
 end
 
-local function recovery_key(): any
+local function recovery_key()
     return require("../../../scripts/handlers/settings/recovery_key")
 end
 
@@ -62,26 +62,28 @@ return {
         message = "",
     },
 
-    init = function(vm)
-        if not api() then
+    init = function(vm: HomeSettingsBackupsVm)
+        local client = api()
+        if not client then
             return
         end
-        local view = BackupDestination.get(api())
+        local view = BackupDestination.get(client)
         if view ~= nil then
             apply_view(vm, view)
         end
     end,
 
     commands = {
-        recovery_key_open = function(_vm)
+        recovery_key_open = function(_vm: HomeSettingsBackupsVm)
             recovery_key().recovery_key_open()
         end,
-        save = function(vm)
-            if not api() then
+        save = function(vm: HomeSettingsBackupsVm)
+            local client = api()
+            if not client then
                 return
             end
             vm.message = i18n.tr("salvando…")
-            local view, problem = BackupDestination.set(api(), form(vm))
+            local view, problem = BackupDestination.set(client, form(vm))
             if view == nil then
                 failed(vm, problem or "")
                 return
@@ -94,12 +96,13 @@ return {
             }
         end,
 
-        test_connection = function(vm)
-            if not api() then
+        test_connection = function(vm: HomeSettingsBackupsVm)
+            local client = api()
+            if not client then
                 return
             end
             vm.message = i18n.tr("testando a conexão…")
-            local problem = BackupDestination.test(api(), form(vm))
+            local problem = BackupDestination.test(client, form(vm))
             if problem ~= nil then
                 failed(vm, problem)
                 return
@@ -111,8 +114,9 @@ return {
             }
         end,
 
-        clear = function(vm)
-            if not api() then
+        clear = function(vm: HomeSettingsBackupsVm)
+            local client = api()
+            if not client then
                 return
             end
             if
@@ -130,7 +134,7 @@ return {
             then
                 return
             end
-            local problem = BackupDestination.clear(api())
+            local problem = BackupDestination.clear(client)
             if problem ~= nil then
                 failed(vm, problem)
                 return

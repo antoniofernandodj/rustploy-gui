@@ -37,9 +37,9 @@ component {
       text(
         t(
           "runtime_registry.registry_repository_ies",
-          registry_status_label = registry_status_label,
-          registry_repos_count = registry_repos_count,
-          registry_storage_human = registry_storage_human
+          registry_status_label = @registry_status_label,
+          registry_repos_count = @registry_repos_count,
+          registry_storage_human = @registry_storage_human
         ),
         class = [u-muted, u-fill],
       )
@@ -147,7 +147,7 @@ component {
       text(
         t(
           "runtime_registry.access_tokens",
-          registry_tokens_count = registry_tokens_count
+          registry_tokens_count = @registry_tokens_count
         ),
         class = u-label-cap,
       )
@@ -237,8 +237,8 @@ component {
         text(
           t(
             "runtime_registry.tag_s",
-            registry_selected_repo = selected_repo,
-            registry_tags_count = tags_count
+            registry_selected_repo = @selected_repo,
+            registry_tags_count = @tags_count
           ),
           class = [u-muted, u-fill],
         )

@@ -3,13 +3,13 @@
 component {
   props {
     prop(name = service_id, type = string)
-    prop(name = domains)
-    prop(name = domains_count)
-    prop(name = tcp_ports)
-    prop(name = tcp_ports_count)
-    prop(name = suggestions)
-    prop(name = suggestions_count)
-    prop(name = action_message, default = "")
+    prop(name = domains, type = list)
+    prop(name = domains_count, type = number)
+    prop(name = tcp_ports, type = list)
+    prop(name = tcp_ports_count, type = number)
+    prop(name = suggestions, type = list)
+    prop(name = suggestions_count, type = number)
+    prop(name = action_message, type = string, default = "")
   }
 
   resources {
@@ -33,7 +33,7 @@ component {
     column(class = service__main) {
       column(class = form-panel) {
         text(
-          t("domains.domains", service_domains_count = domains_count),
+          t("domains.domains", service_domains_count = @domains_count),
           class = u-label-cap
         )
 
@@ -103,7 +103,7 @@ component {
         // cada uma liga uma porta do host a uma porta do container. Host vazio
         // = Automática; container vazio = a porta padrão do serviço.
         text(
-          t("domains.tcp_ports", service_tcp_ports_count = tcp_ports_count),
+          t("domains.tcp_ports", service_tcp_ports_count = @tcp_ports_count),
           class = u-label-cap
         )
 

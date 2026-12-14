@@ -660,7 +660,7 @@ end
 -- já vem montado (a lista só mostra).
 function M.log_execution_rows(
     executions: { any }?,
-    selected: { [string]: boolean }?
+    selected: { [string]: boolean? }?
 ): { any }
     local rows: { any } = {}
     for _, execution in ipairs(executions or {}) do

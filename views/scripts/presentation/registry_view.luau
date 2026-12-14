@@ -18,8 +18,8 @@ function M.refresh_tokens(): ()
     if not api then
         return
     end
-    local ok, response = registry_api.token_list(api)
-    if ok and response.RegistryTokens then
+    local response = registry_api.token_list(api)
+    if response and response.RegistryTokens then
         Stores.registry.set(
             "registry_tokens",
             format.registry_tokens(response.RegistryTokens)

@@ -4,7 +4,7 @@
 local Stores = require("../scripts/infra/screen_stores")
 local H = {}
 
-local function nav(): any
+local function nav()
     return require("../scripts/handlers/shell/nav")
 end
 
@@ -103,33 +103,33 @@ function H.nav_support(): ()
 end
 
 return {
-    store = {
+    store = Stores.of(
         Stores.service_shared,
         Stores.shell,
         Stores.updates_shared_2,
         Stores.projects_shared,
         Stores.api,
         Stores.state_git_alert,
-        Stores.navigation,
-    },
+        Stores.navigation
+    ),
     state = {},
     commands = {
-        nav_deployments = function(_vm)
+        nav_deployments = function(_vm: ShellVm)
             H.nav_deployments()
         end,
-        nav_deploy_engine = function(_vm)
+        nav_deploy_engine = function(_vm: ShellVm)
             H.nav_deploy_engine()
         end,
-        nav_running = function(_vm)
+        nav_running = function(_vm: ShellVm)
             H.nav_running()
         end,
-        nav_monitoring = function(_vm)
+        nav_monitoring = function(_vm: ShellVm)
             H.nav_monitoring()
         end,
-        nav_schedules = function(_vm)
+        nav_schedules = function(_vm: ShellVm)
             H.nav_schedules()
         end,
-        nav_ingress = function(_vm)
+        nav_ingress = function(_vm: ShellVm)
             H.nav_ingress()
             -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
             local state = require("../scripts/infra/state")
@@ -141,31 +141,31 @@ return {
                 )
             end
         end,
-        nav_volumes = function(_vm)
+        nav_volumes = function(_vm: ShellVm)
             H.nav_volumes()
         end,
-        nav_infra = function(_vm)
+        nav_infra = function(_vm: ShellVm)
             nav().nav_infra()
         end,
-        nav_runtime = function(_vm)
+        nav_runtime = function(_vm: ShellVm)
             H.nav_runtime()
         end,
-        nav_projects = function(_vm)
+        nav_projects = function(_vm: ShellVm)
             nav().nav_projects()
         end,
-        nav_settings = function(_vm)
+        nav_settings = function(_vm: ShellVm)
             H.nav_settings()
         end,
-        state_git_open = function(_vm)
+        state_git_open = function(_vm: ShellVm)
             H.state_git_open()
         end,
-        nav_support = function(_vm)
+        nav_support = function(_vm: ShellVm)
             H.nav_support()
         end,
-        stop_all = function(_vm)
+        stop_all = function(_vm: ShellVm)
             H.stop_all()
         end,
-        disconnect = function(_vm)
+        disconnect = function(_vm: ShellVm)
             require("../scripts/handlers/shell/connection").disconnect()
         end,
     },

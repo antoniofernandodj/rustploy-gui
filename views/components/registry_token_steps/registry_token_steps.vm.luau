@@ -8,7 +8,11 @@ local function trim(text: string): string
     return require("../../scripts/support/helpers").trim(text)
 end
 
-local function create(vm: any, title: string, access_scope: string)
+local function create(
+    vm: ComponentsRegistryTokenStepsVm,
+    title: string,
+    access_scope: string
+)
     local url = Stores.api.api_url or ""
     if url == "" then
         Stores.registry_token_steps.set {
@@ -29,26 +33,24 @@ local function create(vm: any, title: string, access_scope: string)
         new_registry_token_busy = true,
     }
 
-    local ok, response =
+    local response, problem =
         require("../../scripts/domain/registry_api").token_create(
             api,
             name,
             access_scope
         )
     Stores.registry_token_steps.set { new_registry_token_busy = false }
-    if not ok then
+    if not response then
         Stores.registry_token_steps.set {
             new_registry_token_message = "",
-            new_registry_token_error = "erro: " .. tostring(response),
+            new_registry_token_error = "erro: " .. tostring(problem),
         }
         return
     end
 
-    local created = (
-        type(response) == "table" and response.RegistryTokenCreated
-    ) or {}
-    local secret = created.secret or ""
-    local token_name = created.name or name
+    local created = response.RegistryTokenCreated
+    local secret = if created then created.secret else ""
+    local token_name = if created then created.name else name
     local login_line = string.format(
         "docker login %s -u %s -p %s",
         Stores.registry.registry_host,
@@ -94,7 +96,7 @@ return {
     store = Stores.registry_token_steps,
     -- A janela abre com a conexão e o host do registry semeados pelo pai
     -- (open_window({ data })); sem o host, vale o registry local.
-    init = function(_vm)
+    init = function(_vm: ComponentsRegistryTokenStepsVm)
         if Stores.registry.registry_host == "" then
             Stores.registry.set { registry_host = "127.0.0.1:5100" }
         end
@@ -113,7 +115,7 @@ return {
         login_line = "",
     },
     commands = {
-        submit = function(vm)
+        submit = function(vm: ComponentsRegistryTokenStepsVm)
             local title = vm.token_title :: string
             if title:match("^%s*$") then
                 vm.title_failure = i18n.tr("informe um nome")
@@ -122,7 +124,7 @@ return {
             vm.title_failure = ""
             create(vm, title, vm.access_scope :: string)
         end,
-        copy_login = function(vm)
+        copy_login = function(vm: ComponentsRegistryTokenStepsVm)
             copy(vm.login_line)
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),

@@ -6,11 +6,11 @@
 local Helpers = require("../../../scripts/support/helpers")
 local GitProvider = require("../../../scripts/domain/git_provider")
 
-local function settings(): any
+local function settings()
     return require("../../../scripts/handlers/settings/settings")
 end
 
-local function api(): any
+local function api()
     return require("../../../scripts/infra/state").api
 end
 
@@ -23,7 +23,7 @@ local H = {}
 -- snapshot. Sem a conta o próximo deploy deles falha no clone. O daemon também
 -- recusa a remoção (`InUse`) sem `force`.
 function H.git_provider_users(provider_id: string): { string }
-    local snap: any = State.snap
+    local snap = State.snap
     local project_names: { [string]: string } = {}
     for _, project in ipairs((snap and snap.projects) or {}) do
         project_names[project.id] = project.name
@@ -117,7 +117,7 @@ return {
         oauth_url = "",
         modes = json.array({}),
     },
-    init = function(vm)
+    init = function(vm: HomeSettingsGitVm)
         vm.modes = json.array({
             { id = "oauth", label = "OAuth2" },
             { id = "pat", label = "Token (PAT)" },
@@ -125,21 +125,21 @@ return {
     end,
 
     computed = {
-        is_github = function(vm)
+        is_github = function(vm: HomeSettingsGitVm)
             return vm.kind == "github"
         end,
         -- A redirect URI tem path por provedor (/oauth/gitea/callback ×
         -- /oauth/github/callback) e usa a base pública do daemon.
-        redirect = function(vm)
+        redirect = function(vm: HomeSettingsGitVm)
             return Helpers.oauth_redirect_uri(vm.props.public_base, vm.kind)
         end,
     },
 
     commands = {
-        git_provider_delete = function(_vm, arg: any)
+        git_provider_delete = function(_vm: HomeSettingsGitVm, arg: string)
             H.git_provider_delete(arg)
         end,
-        pick_kind = function(vm, kind: string)
+        pick_kind = function(vm: HomeSettingsGitVm, kind: string)
             vm.kind = if kind == "github" then "github" else "gitea"
             -- GitHub conecta ao github.com por padrão; o nome nasce "GitHub".
             if
@@ -151,7 +151,7 @@ return {
             end
         end,
 
-        connect = function(vm)
+        connect = function(vm: HomeSettingsGitVm)
             local client = api()
             if not client then
                 return
@@ -181,13 +181,13 @@ return {
             end
         end,
 
-        refresh = function(_vm)
+        refresh = function(_vm: HomeSettingsGitVm)
             if api() then
                 settings().git_provider_refresh_list()
             end
         end,
 
-        copy_redirect = function(vm)
+        copy_redirect = function(vm: HomeSettingsGitVm)
             copy(vm.redirect)
             toast {
                 message = i18n.tr("Copiado para a área de transferência"),

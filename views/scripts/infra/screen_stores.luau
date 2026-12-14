@@ -776,4 +776,10 @@ function M.publish_state_git(values: { [string]: any }): ()
     end
 end
 
+-- A lista de stores de um ViewModel: `store = Stores.of(Stores.a, Stores.b)`.
+-- Uma tabela literal com stores de tipos diferentes não tipa no luau-lsp.
+function M.of(...: unknown): { unknown }
+    return { ... }
+end
+
 return table.freeze(M)

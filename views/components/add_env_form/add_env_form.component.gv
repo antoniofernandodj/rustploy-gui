@@ -4,8 +4,8 @@ component {
   viewmodel(src = "add_env_form.vm.luau")
 
   props {
-    prop(name = scope, default = "project")
-    prop(name = owner, default = "")
+    prop(name = scope, type = string, default = "project")
+    prop(name = owner, type = string, default = "")
   }
 
   form(

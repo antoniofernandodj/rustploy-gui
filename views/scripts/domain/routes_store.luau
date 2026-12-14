@@ -5,12 +5,44 @@
 -- `publish_rules` escrevem, no store que lhe passam. Quem usa: ingress.vm,
 -- route_editor.vm e route_rule.vm (o estado é compartilhado entre os três).
 
+local Api = require("../infra/net/api")
+local Protocol = require("../types/protocol")
+local SnapshotTypes = require("../types/snapshot")
 local M = {}
 
+type Snapshot = SnapshotTypes.Snapshot
+
+-- Uma linha de caminho do editor, como o formulário a guarda (porta em texto).
+export type RuleRow = {
+    path_prefix: string,
+    service_id: string,
+    port: string,
+    strip_prefix: boolean,
+}
+
+export type Option = { id: string, name: string }
+
+-- O formulário do editor de rota (os campos do VM `route_editor`).
+export type Form = {
+    route_id: string,
+    owner_project: string,
+    domain_name: string,
+    use_tls: boolean,
+    editor_mode: string,
+    redirect_to: string,
+    permanent: boolean,
+    auth_on: boolean,
+    auth_user: string,
+    auth_password: string,
+}
+
+-- Um store do app onde se publica (só o `set` importa aqui).
+type Target = { set: <U>(fields: U, value: unknown?) -> () }
+
 -- As rotas do último RouteList, por id (o editor parte delas).
-local routes_by_id: { [string]: any } = {}
+local routes_by_id: { [string]: Protocol.Route } = {}
 -- As linhas de caminho do editor aberto.
-local rule_rows: { any } = {}
+local rule_rows: { RuleRow } = {}
 -- Semeia as linhas quando a lista muda (o `disconnect` zera o estado do app
 -- com `app_reset()`, e um número repetido não semearia).
 local rules_stamp = 0
@@ -19,7 +51,7 @@ local function trim(text: string?): string
     return ((text or ""):match("^%s*(.-)%s*$")) :: string
 end
 
-local function blank_rule(path_prefix: string): any
+local function blank_rule(path_prefix: string): RuleRow
     return {
         path_prefix = path_prefix,
         service_id = "",
@@ -28,8 +60,12 @@ local function blank_rule(path_prefix: string): any
     }
 end
 
-local function service_name(snap: any, service_id: string): string
-    for _, pair in ipairs((snap and snap.services) or {}) do
+local function services_of(snap: Snapshot?): { SnapshotTypes.SnapshotService }
+    return (snap and snap.services) or {}
+end
+
+local function service_name(snap: Snapshot?, service_id: string): string
+    for _, pair in ipairs(services_of(snap)) do
         if pair.service.id == service_id then
             return pair.service.spec.name
         end
@@ -37,17 +73,20 @@ local function service_name(snap: any, service_id: string): string
     return service_id
 end
 
-function M.project_options(snap: any): { any }
+function M.project_options(snap: Snapshot?): { Option }
     local options = {}
-    for _, project in ipairs((snap and snap.projects) or {}) do
+    local projects: { SnapshotTypes.SnapshotProject } = (
+        snap and snap.projects
+    ) or {}
+    for _, project in ipairs(projects) do
         table.insert(options, { id = project.id, name = project.name })
     end
     return options
 end
 
-function M.service_options(snap: any, project_id: string): { any }
+function M.service_options(snap: Snapshot?, project_id: string): { Option }
     local options = {}
-    for _, pair in ipairs((snap and snap.services) or {}) do
+    for _, pair in ipairs(services_of(snap)) do
         if pair.service.spec.project_id == project_id then
             table.insert(
                 options,
@@ -58,7 +97,7 @@ function M.service_options(snap: any, project_id: string): { any }
     return options
 end
 
-local function target_label(snap: any, route: any): string
+local function target_label(snap: Snapshot?, route: Protocol.Route): string
     if route.action.Redirect then
         local redirect = route.action.Redirect
         return "↪ "
@@ -66,9 +105,10 @@ local function target_label(snap: any, route: any): string
             .. (redirect.permanent and " (301)" or " (302)")
     end
     local parts = {}
-    for _, rule in
-        ipairs((route.action.Forward and route.action.Forward.rules) or {})
-    do
+    local forward_rules: { Protocol.PathRule } = (
+        route.action.Forward and route.action.Forward.rules
+    ) or {}
+    for _, rule in ipairs(forward_rules) do
         local part = rule.path_prefix
             .. " → "
             .. service_name(snap, rule.service_id)
@@ -84,13 +124,13 @@ local function target_label(snap: any, route: any): string
 end
 
 -- Busca as rotas, guarda por id e devolve as linhas da tabela.
-function M.load(api: any, snap: any): { any }
-    local ok, response = api:rpc("RouteList")
+function M.load(api: Api.Client, snap: Snapshot?): { { [string]: string } }
+    local response = api:fetch("RouteList")
     local rows = {}
     routes_by_id = {}
-    if ok and response.Routes then
+    if response and response.Routes then
         for _, route in ipairs(response.Routes) do
-            routes_by_id[route.id] = route
+            routes_by_id[route.id or ""] = route
             table.insert(rows, {
                 id = route.id,
                 domain = route.domain,
@@ -104,7 +144,7 @@ function M.load(api: any, snap: any): { any }
 end
 
 -- Busca as rotas e publica a lista (e a contagem) no store que lhe passam.
-function M.publish_list(target: any, api: any, snap: any): ()
+function M.publish_list(target: Target, api: Api.Client, snap: Snapshot?): ()
     local rows = M.load(api, snap)
     target.set {
         custom_routes = json.array(rows),
@@ -112,14 +152,14 @@ function M.publish_list(target: any, api: any, snap: any): ()
     }
 end
 
-function M.route(route_id: string): any?
+function M.route(route_id: string): Protocol.Route?
     return routes_by_id[route_id]
 end
 
 -- Publica as linhas de caminho no store que lhe passam. Só em abrir,
 -- adicionar, remover e trocar de projeto: durante a digitação cada linha
 -- guarda o próprio rascunho.
-function M.publish_rules(target: any): ()
+function M.publish_rules(target: Target): ()
     local rows = {}
     for index, rule in ipairs(rule_rows) do
         table.insert(rows, {
@@ -140,38 +180,39 @@ end
 
 -- O formulário do editor (nova rota ou a partir de `route`) e as linhas de
 -- caminho correspondentes.
-function M.open_form(snap: any, route: any?): any
-    local form: any = {}
+function M.open_form(snap: Snapshot?, route: Protocol.Route?): Form
+    local form: Form = {
+        route_id = "",
+        owner_project = "",
+        domain_name = "",
+        use_tls = true,
+        editor_mode = "forward",
+        redirect_to = "",
+        permanent = true,
+        auth_on = false,
+        auth_user = "",
+        auth_password = "",
+    }
     if route == nil then
         local options = M.project_options(snap)
-        form.route_id = ""
         form.owner_project = options[1] and options[1].id or ""
-        form.domain_name = ""
-        form.use_tls = true
-        form.editor_mode = "forward"
-        form.redirect_to = ""
-        form.permanent = true
-        form.auth_on = false
-        form.auth_user = ""
         rule_rows = { blank_rule("/") }
     else
-        form.route_id = route.id
+        local redirect = route.action.Redirect
+        form.route_id = route.id or ""
         form.owner_project = route.project_id
         form.domain_name = route.domain
         form.use_tls = route.tls == true
-        form.editor_mode = route.action.Redirect and "redirect" or "forward"
-        form.redirect_to = route.action.Redirect and route.action.Redirect.to
-            or ""
-        form.permanent = (
-            route.action.Redirect == nil
-            or route.action.Redirect.permanent == true
-        )
+        form.editor_mode = if redirect then "redirect" else "forward"
+        form.redirect_to = if redirect then redirect.to else ""
+        form.permanent = redirect == nil or redirect.permanent == true
         form.auth_on = route.basic_auth ~= nil
-        form.auth_user = route.basic_auth and route.basic_auth.user or ""
+        form.auth_user = if route.basic_auth then route.basic_auth.user else ""
         rule_rows = {}
-        for _, rule in
-            ipairs((route.action.Forward and route.action.Forward.rules) or {})
-        do
+        local forward_rules: { Protocol.PathRule } = (
+            route.action.Forward and route.action.Forward.rules
+        ) or {}
+        for _, rule in ipairs(forward_rules) do
             table.insert(rule_rows, {
                 path_prefix = rule.path_prefix,
                 service_id = rule.service_id,
@@ -207,33 +248,44 @@ function M.rule_remove(index_text: string): boolean
     return false
 end
 
-function M.rule_at(index_text: any): any
+function M.rule_at(index_text: string): RuleRow?
     return rule_rows[tonumber(index_text) or 0]
 end
 
-function M.set_rule(index_text: string, field_name: string, value: any): ()
+function M.set_rule(
+    index_text: string,
+    field_name: string,
+    value: string | boolean
+): ()
     local rule = rule_rows[tonumber(index_text) or 0]
-    if rule then
-        rule[field_name] = value
+    if rule == nil then
+        return
+    end
+    if field_name == "strip_prefix" then
+        rule.strip_prefix = value == true
+    elseif type(value) == "string" then
+        if field_name == "path_prefix" then
+            rule.path_prefix = value
+        elseif field_name == "service_id" then
+            rule.service_id = value
+        elseif field_name == "port" then
+            rule.port = value
+        end
     end
 end
 
-local function is_true(value: any): boolean
-    return value == true or value == "true"
-end
-
 -- Monta a rota a gravar a partir do formulário (o estado do VM do editor).
-function M.build_route(form: any): any
-    local action: any
+function M.build_route(form: Form): Protocol.Route
+    local action: Protocol.RouteAction
     if form.editor_mode == "redirect" then
         action = {
             Redirect = {
                 to = trim(form.redirect_to),
-                permanent = is_true(form.permanent),
+                permanent = form.permanent == true,
             },
         }
     else
-        local rules = {}
+        local rules: { Protocol.PathRule } = {}
         for _, rule in ipairs(rule_rows) do
             table.insert(rules, {
                 path_prefix = trim(rule.path_prefix),
@@ -244,14 +296,14 @@ function M.build_route(form: any): any
         end
         action = { Forward = { rules = json.array(rules) } }
     end
-    local route: any = {
-        id = form.route_id or "",
-        project_id = form.owner_project or "",
+    local route: Protocol.Route = {
+        id = form.route_id,
+        project_id = form.owner_project,
         domain = trim(form.domain_name),
-        tls = is_true(form.use_tls),
+        tls = form.use_tls == true,
         action = action,
     }
-    if is_true(form.auth_on) then
+    if form.auth_on == true then
         local password = form.auth_password or ""
         -- Senha vazia numa edição = manter a gravada (o campo `password` some
         -- do JSON, que o daemon lê como `None`).
@@ -263,12 +315,16 @@ function M.build_route(form: any): any
     return route
 end
 
-function M.save(api: any, route: any): (boolean, any)
-    return api:rpc_checked { RouteSave = { route = route } }
+-- Devolve o erro (ou nil se gravou).
+function M.save(api: Api.Client, route: Protocol.Route): string?
+    local _, problem = api:fetch { RouteSave = { route = route } }
+    return problem
 end
 
-function M.delete(api: any, route_id: string): (boolean, any)
-    return api:rpc_checked { RouteDelete = { route_id = route_id } }
+-- Devolve o erro (ou nil se apagou).
+function M.delete(api: Api.Client, route_id: string): string?
+    local _, problem = api:fetch { RouteDelete = { route_id = route_id } }
+    return problem
 end
 
 return M

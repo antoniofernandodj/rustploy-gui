@@ -10,11 +10,11 @@ end
 return {
     state = { typed = "" },
     reset_on = { "owner", "server", "revision" },
-    init = function(vm)
+    init = function(vm: ComponentsJobTitleVm)
         vm.typed = vm.props.server
     end,
     commands = {
-        change = function(vm, value: string)
+        change = function(vm: ComponentsJobTitleVm, value: string)
             vm.typed = value
             H.name_change(value)
         end,

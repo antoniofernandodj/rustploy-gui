@@ -16,11 +16,11 @@ local function decoded(raw: any): any
     return (ok and type(value) == "table") and value or {}
 end
 
-local function project_env(vm: any): { any }
+local function project_env(vm: ServiceExportWindowExportBodyVm): { any }
     return decoded(ServiceExportWindow.export_plan).project_env or {}
 end
 
-local function service_names(vm: any): { string }
+local function service_names(vm: ServiceExportWindowExportBodyVm): { string }
     local names = {}
     for _, env_var in
         ipairs(decoded(ServiceExportWindow.export_plan).service_env or {})
@@ -33,7 +33,10 @@ local function service_names(vm: any): { string }
     return names
 end
 
-local function pick(vm: any, rule: (env_var: any) -> boolean): ()
+local function pick(
+    vm: ServiceExportWindowExportBodyVm,
+    rule: (env_var: any) -> boolean
+): ()
     local picked: { [string]: boolean } = {}
     for _, env_var in ipairs(project_env(vm)) do
         if rule(env_var) then
@@ -50,31 +53,31 @@ end
 return {
     store = Stores.service_export_window,
     state = { picked = {} },
-    init = function(vm)
+    init = function(vm: ServiceExportWindowExportBodyVm)
         pick(vm, suggested)
     end,
     computed = {
-        export_service = function(vm)
+        export_service = function(vm: ServiceExportWindowExportBodyVm)
             return decoded(ServiceExportWindow.export_plan).service_name or ""
         end,
-        export_project = function(vm)
+        export_project = function(vm: ServiceExportWindowExportBodyVm)
             return decoded(ServiceExportWindow.export_plan).project_name or ""
         end,
-        export_blocked = function(vm)
+        export_blocked = function(vm: ServiceExportWindowExportBodyVm)
             return decoded(ServiceExportWindow.export_plan).blocked or ""
         end,
-        export_service_vars = function(vm)
+        export_service_vars = function(vm: ServiceExportWindowExportBodyVm)
             local names = service_names(vm)
             return #names > 0 and table.concat(names, ", ")
                 or i18n.tr("(este serviço não tem variáveis próprias)")
         end,
-        export_service_count = function(vm)
+        export_service_count = function(vm: ServiceExportWindowExportBodyVm)
             return #service_names(vm)
         end,
-        export_has_vars = function(vm)
+        export_has_vars = function(vm: ServiceExportWindowExportBodyVm)
             return #project_env(vm) > 0
         end,
-        export_picked_count = function(vm)
+        export_picked_count = function(vm: ServiceExportWindowExportBodyVm)
             local count = 0
             for _, env_var in ipairs(project_env(vm)) do
                 if vm.picked[env_var.key] then
@@ -84,7 +87,7 @@ return {
             return count
         end,
         -- ☑/☐ por variável do projeto.
-        export_vars = function(vm)
+        export_vars = function(vm: ServiceExportWindowExportBodyVm)
             local rows = json.array {}
             for _, env_var in ipairs(project_env(vm)) do
                 local tags = {}
@@ -104,20 +107,23 @@ return {
         end,
     },
     commands = {
-        export_toggle = function(vm, key: string)
+        export_toggle = function(
+            vm: ServiceExportWindowExportBodyVm,
+            key: string
+        )
             local picked = table.clone(vm.picked)
             picked[key] = if picked[key] then nil else true
             vm.picked = picked
         end,
-        export_suggested = function(vm)
+        export_suggested = function(vm: ServiceExportWindowExportBodyVm)
             pick(vm, suggested)
         end,
-        export_all = function(vm)
+        export_all = function(vm: ServiceExportWindowExportBodyVm)
             pick(vm, function(_): boolean
                 return true
             end)
         end,
-        export_none = function(vm)
+        export_none = function(vm: ServiceExportWindowExportBodyVm)
             pick(vm, function(_): boolean
                 return false
             end)

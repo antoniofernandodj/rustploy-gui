@@ -62,7 +62,7 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             [window .. "new_service_brokers"] = brokers,
             [window .. "new_service_storages"] = storages,
             [window .. "new_service_templates"] = templates,
-        },
+        } :: { [string]: unknown },
     }
 end
 

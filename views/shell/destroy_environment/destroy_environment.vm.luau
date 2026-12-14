@@ -65,10 +65,10 @@ return {
     },
     reset_on = { "session" },
     commands = {
-        environment_destroy_cancel = function(_vm)
+        environment_destroy_cancel = function(_vm: ShellDestroyEnvironmentVm)
             H.environment_destroy_cancel()
         end,
-        confirm_destroy = function(vm)
+        confirm_destroy = function(vm: ShellDestroyEnvironmentVm)
             H.destroy(vm.typed, vm.delete_volumes)
         end,
     },

@@ -4,6 +4,7 @@
 -- da API). `require("types")` (de dentro de format/) + `type X = Types.X` para
 -- importar cada tipo.
 
+local Protocol = require("../types/protocol")
 export type EnvValue = {
     Secret: string?,
     Plain: string?,
@@ -61,12 +62,8 @@ export type Service = {
     containers: { ManagedContainer }?,
 }
 
-export type MetricEntry = {
-    cpu_percent: number?,
-    mem_used_bytes: number?,
-    net_rx_bytes: number?,
-    net_tx_bytes: number?,
-}
+-- O último ponto de métricas de cada serviço (o bus manda `ContainerMetricsPoint`).
+export type MetricEntry = Protocol.ContainerMetricsPoint
 
 export type ServicePair = {
     svc: Service,

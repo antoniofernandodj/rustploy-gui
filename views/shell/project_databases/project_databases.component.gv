@@ -5,9 +5,9 @@
 component {
   props {
     prop(name = project_id, type = string)
-    prop(name = databases)
-    prop(name = databases_count)
-    prop(name = servers_count)
+    prop(name = databases, type = list)
+    prop(name = databases_count, type = number)
+    prop(name = servers_count, type = number)
   }
 
   viewmodel(src = "project_databases.vm.luau")

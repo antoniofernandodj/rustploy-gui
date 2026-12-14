@@ -50,10 +50,10 @@ return {
     state = { service = "", target = "" },
     reset_on = { "session" },
     commands = {
-        volumes_adopt_cancel = function(_vm)
+        volumes_adopt_cancel = function(_vm: HomeAdoptVolumeVm)
             H.volumes_adopt_cancel()
         end,
-        mount = function(vm)
+        mount = function(vm: HomeAdoptVolumeVm)
             H.adopt(vm.service, vm.target)
         end,
     },

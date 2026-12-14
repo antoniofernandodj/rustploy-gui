@@ -1,0 +1,2 @@
+# Gerado do daemon (make luau-types); o teste luau_types_are_fresh compara byte a byte.
+views/scripts/types/protocol.luau

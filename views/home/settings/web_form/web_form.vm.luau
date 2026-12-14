@@ -9,7 +9,7 @@ local H = {}
 -- o ACME ou tira a rota do registry): limpar um valor gravado pede
 -- confirmação, e sem a leitura inicial nada é enviado.
 function H.save(
-    vm: any,
+    vm: HomeSettingsWebFormVm,
     typed_email: string,
     typed_registry_domain: string
 ): ()
@@ -75,12 +75,12 @@ end
 return {
     state = { email = "", registry_domain = "", message = "" },
     reset_on = { "saved_email", "saved_registry_domain" },
-    init = function(vm)
+    init = function(vm: HomeSettingsWebFormVm)
         vm.email = tostring(vm.props.saved_email or "")
         vm.registry_domain = tostring(vm.props.saved_registry_domain or "")
     end,
     commands = {
-        save = function(vm)
+        save = function(vm: HomeSettingsWebFormVm)
             H.save(vm, vm.email, vm.registry_domain)
         end,
     },

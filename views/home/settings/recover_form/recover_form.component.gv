@@ -4,7 +4,7 @@ component {
   viewmodel(src = "recover_form.vm.luau")
 
   props {
-    prop(name = server_message, default = "")
+    prop(name = server_message, type = string, default = "")
   }
 
   column(class = form-panel__body) {
