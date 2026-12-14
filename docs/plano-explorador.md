@@ -12,29 +12,44 @@ faz com cada um fica no botão direito.
 Uma árvore à esquerda e o conteúdo da pasta escolhida à direita.
 
 ```
-┌─────────────────────────┬──────────────────────────────────────────────────┐
-│ 📁 loja                 │  loja › produção                                 │
-│   📁 produção           │                                                  │
-│      📄 api        🟢   │  Nome        Tipo     Estado     Último deploy   │
-│      📄 worker     🔴   │  api         serviço  🟢 rodando  há 2 h          │
-│      🛢 postgres   🟢   │  worker      serviço  🔴 falhou   há 10 min       │
-│      ⏱ limpeza    🕒   │  postgres    banco    🟢 rodando  há 3 dias       │
-│   📁 staging            │  limpeza     job      🕒 às 03:00                 │
-│ 📁 blog                 │                                                  │
-│ ─────────────           │                                                  │
-│ ⚙ Fila de deploy (2)    │                                                  │
-│ ⚙ Agendados             │                                                  │
-│ ⚙ Volumes               │                                                  │
-│ ⚙ Registry              │                                                  │
-│ ⚙ Configurações         │                                                  │
-└─────────────────────────┴──────────────────────────────────────────────────┘
+┌──────────────────────────┬─────────────────────────────────────────────────────┐
+│ 📁 loja                  │  loja › produção                                    │
+│   📁 produção            │                                                     │
+│      📄 api         🟢   │  Nome           Tipo     Estado      Último deploy  │
+│      📄 worker      🔴   │  api            serviço  🟢 rodando  há 2 h          │
+│      ↗ pg-principal 🟢   │  worker         serviço  🔴 falhou   há 10 min       │
+│      ⏱ limpeza     🕒   │  ↗ pg-principal banco    🟢 rodando  (da Infra)      │
+│   📁 staging             │  limpeza        job      🕒 às 03:00                 │
+│ 📁 blog                  │                                                     │
+│ ──────────────           │                                                     │
+│ 🗄 Infra                 │                                                     │
+│   📁 Bancos              │                                                     │
+│      🛢 pg-principal 🟢  │                                                     │
+│   📁 Brokers e cache     │                                                     │
+│   📁 Armazenamento       │                                                     │
+│ ⚙ Fila de deploy (2)     │                                                     │
+│ ⚙ Agendados              │                                                     │
+│ ⚙ Volumes                │                                                     │
+│ ⚙ Registry               │                                                     │
+│ ⚙ Configurações          │                                                     │
+└──────────────────────────┴─────────────────────────────────────────────────────┘
 ```
 
 - **Projeto = pasta.** Cada ambiente (produção, staging) é uma subpasta dentro dele.
 - **Serviço, banco e job = arquivo.** O ícone muda sozinho com o estado (rodando,
   falhou, em deploy), a partir dos eventos que o app já recebe do daemon
   (`ServiceStatusChanged`, `DeployStateChanged`, `JobRunStateChanged`).
-- **As telas que não são de um projeto** (fila de deploy, agendados, volumes,
+- **Infra é um projeto especial, a primeira pasta especial da árvore.** Ela guarda
+  os bancos, brokers e armazenamentos que o servidor oferece aos projetos (hoje o
+  item "Infra" da gaveta, `views/home/infra/`). Fica separada dos projetos comuns,
+  como "Este Computador" fica separado das pastas no Windows, e já vem dividida nas
+  três categorias da tela atual: Bancos, Brokers e cache, Armazenamento. No daemon
+  ela já é um projeto marcado com `Project.infra_host`; a árvore só o tira da lista
+  comum e o desenha com ícone e lugar próprios (ver seção 2.1).
+- **Dentro de um projeto, um item da Infra aparece como atalho** (↗): `pg-principal`
+  acima é o banco da Infra ao qual `loja` tem acesso. Ele não "mora" em `loja`;
+  clicar leva ao original, dentro de Infra.
+- **As outras telas que não são de um projeto** (fila de deploy, agendados, volumes,
   registry, runtime, ingress, configurações) ficam no fim da árvore como pastas
   especiais, como "Lixeira" e "Este Computador" no Windows. Elas já existem em
   `views/home/`; só mudam de lugar.
@@ -84,6 +99,37 @@ componentes em `views/service/` (`general`, `environment`, `domains`,
 `volume_attach`, `backup_policy`, `healthcheck`, `access`…). Elas só deixam de ser
 uma tela e passam a abrir numa janela própria (`open_window`).
 
+### 2.1 A pasta especial Infra
+
+Como a Lixeira do Windows, ela tem regras próprias: não dá para renomear, excluir
+nem criar ambiente nela, e os menus são outros.
+
+**Pasta Infra (ou uma das categorias)**
+- Novo banco / broker / armazenamento… (`InfraCreate`, o wizard de serviço em modo
+  infra que já existe)
+- Mover um serviço para a Infra… (`InfraAdopt`, com o "o que muda / o que fica
+  igual" de hoje)
+- Auditoria (`InfraAudit`) / Baixar (`InfraDownload`)
+
+**Item da Infra (ex.: `pg-principal`)**
+- Os mesmos itens de um serviço (deploy, reiniciar, logs, backup, Propriedades)
+- Acessos ▸ submenu com os projetos que usam o item (`SharedAccessList`):
+  - `loja` ▸ Abrir projeto · Revogar acesso (`SharedAccessRevoke`)
+  - Dar acesso a um projeto… (`SharedAccessGrant`)
+- Bancos, vhosts ou buckets dentro dele (`ManagedDatabaseList`)
+- Tirar da Infra (`InfraRelease`)
+
+**Atalho da Infra dentro de um projeto (↗)**
+- Abrir original (vai para o item dentro de Infra)
+- Variáveis que este projeto recebe (`InfraProjectEnv`)
+- Revogar acesso deste projeto (`SharedAccessRevoke`)
+
+**Arrastar, como no Explorador:**
+- arrastar um item da Infra para um projeto = **Dar acesso** (confirma mostrando a
+  variável que os serviços vão receber no próximo deploy);
+- arrastar um serviço de um projeto para a pasta Infra = **Mover para a Infra**
+  (abre o mesmo "o que muda / o que fica igual" de `InfraAdopt`).
+
 ## 3. Atalhos que todo mundo já conhece
 
 | Ação | Faz |
@@ -98,10 +144,10 @@ uma tela e passam a abrir numa janela própria (`open_window`).
 
 ## 4. Onde a analogia não encaixa
 
-- **Coisas que pertencem a mais de um lugar:** um banco compartilhado entre projetos
-  (`SharedAccessGrant`), um volume ligado a vários serviços. Elas aparecem como
-  **atalho** (o ícone com setinha do Windows) dentro de cada projeto que as usa, e
-  clicar leva ao original.
+- **Coisas que pertencem a mais de um lugar:** um item da Infra usado por vários
+  projetos (`SharedAccessGrant`), um volume ligado a vários serviços. O original fica
+  num lugar só (a pasta Infra, a pasta Volumes) e aparece como **atalho** (↗, o ícone
+  com setinha do Windows) dentro de cada projeto que o usa; clicar leva ao original.
 - **Botão direito é invisível para quem não sabe que ele existe.** A ação principal
   (Deploy) continua como botão visível no topo da lista. O menu é para o resto.
 - **No daemon, um ambiente é um projeto** que aponta para o original
@@ -133,7 +179,11 @@ Falta:
    esquerda e a lista à direita. Vira a tela inicial no lugar da gaveta lateral.
 2. **Módulo que monta a árvore** (`views/scripts/presentation/explorer_tree.luau`)
    a partir de `ProjectList`, `ServiceList` e `JobList`, agrupando os ambientes pelo
-   `origin_project_id`. Fica num store, e os eventos do daemon só atualizam o ícone
+   `origin_project_id`. O projeto com `infra_host` sai da lista comum e vira a pasta
+   especial Infra, montada a partir de `InfraList` (categoria e acessos por
+   projeto); os acessos (`InfraItem.project_ids`) geram os atalhos dentro de cada
+   projeto. O `domain/infra_store.luau` atual já separa esse projeto e pode ser a
+   fonte. Fica num store, e os eventos do daemon só atualizam o ícone
    do nó afetado.
 3. **Um módulo de menu por tipo** (`views/scripts/presentation/menus/`: `project`,
    `environment`, `service`, `job`) que devolve a lista de itens. Cada item chama
