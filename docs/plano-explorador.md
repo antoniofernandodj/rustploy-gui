@@ -113,6 +113,7 @@ nem criar ambiente nela, e os menus são outros.
 
 **Item da Infra (ex.: `pg-principal`)**
 - Os mesmos itens de um serviço (deploy, reiniciar, logs, backup, Propriedades)
+- Copiar (Ctrl+C), para depois "Colar atalho" num projeto
 - Acessos ▸ submenu com os projetos que usam o item (`SharedAccessList`):
   - `loja` ▸ Abrir projeto · Revogar acesso (`SharedAccessRevoke`)
   - Dar acesso a um projeto… (`SharedAccessGrant`)
@@ -124,11 +125,44 @@ nem criar ambiente nela, e os menus são outros.
 - Variáveis que este projeto recebe (`InfraProjectEnv`)
 - Revogar acesso deste projeto (`SharedAccessRevoke`)
 
-**Arrastar, como no Explorador:**
-- arrastar um item da Infra para um projeto = **Dar acesso** (confirma mostrando a
-  variável que os serviços vão receber no próximo deploy);
-- arrastar um serviço de um projeto para a pasta Infra = **Mover para a Infra**
-  (abre o mesmo "o que muda / o que fica igual" de `InfraAdopt`).
+**Dar acesso: três caminhos para a mesma ação** (`SharedAccessGrant`). Todos
+terminam na mesma confirmação, que mostra a variável que os serviços do projeto vão
+receber no próximo deploy.
+
+1. **Botão direito no item da Infra → "Dar acesso a um projeto…"**: abre a lista de
+   projetos; escolhe e confirma. É o caminho principal e não depende de nada novo no
+   motor além do botão direito.
+2. **Copiar e "Colar atalho"**, como no Windows: Ctrl+C em `pg-principal`, depois
+   botão direito em `loja` → **Colar atalho** (ou Ctrl+V com `loja` selecionado). O
+   atalho ↗ aparece dentro de `loja`. Funciona só com teclado e não exige que origem
+   e destino estejam visíveis ao mesmo tempo. A área de transferência aqui é interna
+   do app (guarda qual item foi copiado), não a do sistema.
+3. **Arrastar**, como um extra para quem usa mouse. Só existe no Explorador, porque
+   é a única tela em que a Infra e os projetos aparecem juntos: a árvore da esquerda
+   mostra os dois. Dá para arrastar de um nó da árvore para outro, ou de um item da
+   lista da direita (com a pasta Infra aberta) até um projeto na árvore:
+
+   ```
+   │ 📁 loja        ◀───────┐   solta aqui
+   │   📁 produção          │
+   │ 📁 blog                │
+   │ ──────────────         │
+   │ 🗄 Infra               │
+   │   📁 Bancos            │
+   │      🛢 pg-principal ──┘   pega aqui
+   ```
+
+   Para funcionar com muitos projetos, a árvore **rola sozinha** quando o arraste
+   chega perto da borda de cima ou de baixo, e uma pasta fechada **se abre** se o
+   mouse parar sobre ela por um instante (como no Windows), para dar para soltar
+   em `loja › staging`.
+
+Arrastar nunca é o único caminho para nenhuma ação: tudo o que se faz arrastando
+também está no botão direito.
+
+**Mover para a Infra**, no sentido contrário: botão direito no serviço → "Mover para
+a Infra…", ou arrastar o serviço até a pasta Infra na árvore. Os dois abrem o mesmo
+"o que muda / o que fica igual" de `InfraAdopt`.
 
 ## 3. Atalhos que todo mundo já conhece
 
@@ -140,7 +174,8 @@ nem criar ambiente nela, e os menus são outros.
 | Delete | excluir, com confirmação |
 | Backspace | sobe uma pasta (o `on_back` já existe) |
 | Ctrl+clique em vários | menu com "Fazer deploy dos 3" (`DeployBatch`) |
-| Arrastar `api` de staging para produção | pergunta "Promover api para produção?" e mostra o que muda |
+| Ctrl+C num item da Infra, Ctrl+V num projeto | Colar atalho = dar acesso (seção 2.1) |
+| Arrastar `api` de staging para produção (na árvore) | pergunta "Promover api para produção?" e mostra o que muda; o mesmo está no botão direito, "Promover para…" |
 
 ## 4. Onde a analogia não encaixa
 
@@ -170,8 +205,11 @@ Falta:
    **seleção múltipla** e teclas (F2, Delete, Enter, Alt+Enter) no `treeview`.
 3. **Botão direito por linha** na tabela da direita (`tableview`). A verificar se
    já existe.
-4. **Arrastar um nó para outro** (`on_drop(origem, destino)`). Pode ficar para a
-   etapa 4.
+4. **Arrastar um nó para outro** (`on_drop(origem, destino)`), dentro do `treeview`
+   e da linha da `tableview` até um nó do `treeview`. Junto, duas coisas sem as quais
+   arrastar não serve com muitos itens: **rolagem automática** perto das bordas
+   durante o arraste e **abrir a pasta** quando o mouse para sobre ela. Pode ficar
+   para a etapa 4: tudo o que se faz arrastando também está no botão direito.
 
 ### 5.2 rustploy-gui (este repositório)
 
