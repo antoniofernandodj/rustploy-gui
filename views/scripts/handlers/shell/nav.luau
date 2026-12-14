@@ -30,6 +30,41 @@ function M.nav_projects(): ()
     Stores.selection_project.set { selected_project_id = "" }
 end
 
+-- Abre uma visão global com o que ela precisa carregar ao entrar: o mesmo
+-- caminho da sidebar e das pastas do sistema do Explorador.
+function M.open_view(view: string): ()
+    if view == "infra" then
+        M.nav_infra()
+        return
+    elseif view == "projects" then
+        M.nav_projects()
+        return
+    end
+    M.goto_view(view)
+    if view == "volumes" then
+        require("../services/volumes").load()
+    elseif view == "settings" then
+        Stores.settings.set { settings_tab = "web" }
+        -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista
+        -- já carregada.
+        require("../settings/settings").git_provider_refresh_list()
+        require("../settings/recover").load()
+        require("../settings/recovery_key").load()
+    elseif view == "ingress" then
+        -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
+        local State = require("../../infra/state")
+        if State.api then
+            require("../../domain/routes_store").publish_list(
+                Stores.ingress,
+                State.api,
+                State.snap
+            )
+        end
+    elseif view == "explorer" then
+        require("explorer").enter()
+    end
+end
+
 -- Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor
 -- chama `on_back` quando a pilha de telas dele está vazia, que é sempre o caso
 -- aqui).

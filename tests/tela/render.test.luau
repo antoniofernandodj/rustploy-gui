@@ -112,9 +112,44 @@ function test_visoes_do_shell()
         { "settings" },
         { "schedules" },
         { "support" },
+        { "explorer" },
     }, function(visao)
         rende(app(visao))
     end)
+end
+
+--- o Explorador mostra a árvore e a lista da pasta escolhida
+function test_explorador_renderiza()
+    local tela = app("explorer")
+    seta(tela, {
+        ["store.explorer.explorer_tree"] = {
+            {
+                id = "p:loja",
+                label = "📁 loja",
+                items = {
+                    { id = "s:api", label = "📄 api  🟢" },
+                },
+            },
+        },
+        ["store.explorer.explorer_open"] = "p:loja",
+        ["store.explorer.explorer_selected"] = "p:loja",
+        ["store.explorer.explorer_title"] = "loja",
+        ["store.explorer.explorer_crumb"] = "loja",
+        ["store.explorer.explorer_rows"] = {
+            {
+                id = "p:loja/s:api",
+                name = "📄 api  🟢",
+                type = "serviço",
+                status = "🟢 Running",
+                detail = "",
+            },
+        },
+        ["store.explorer.explorer_can_open"] = true,
+        ["store.explorer.explorer_open_label"] = "Abrir projeto",
+    })
+    rende(tela)
+    assert_has_text(tela, "loja")
+    assert_has_button(tela, "Abrir projeto")
 end
 
 -- ── janelas auxiliares ──────────────────────────────────────────────────────

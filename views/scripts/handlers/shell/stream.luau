@@ -547,6 +547,9 @@ local function apply_snapshot(
 
     rebuild_lists()
     update_open_project()
+    if Stores.navigation.view == "explorer" then
+        require("explorer").publish()
+    end
     Stores.executando_shared.set { data_loading = false }
 end
 

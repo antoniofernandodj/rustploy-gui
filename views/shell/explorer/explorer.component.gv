@@ -1,0 +1,117 @@
+// O Explorador (view = explorer; docs/plano-explorador.md, etapa 1): a árvore
+// de projetos, ambientes, serviços, jobs, Infra e telas do sistema à
+// esquerda, e a lista da pasta escolhida à direita. Só navega: "Abrir" leva à
+// tela que já existe para o item. Importado por shell.component.gv.
+component {
+  viewmodel(src = "explorer.vm.luau")
+
+  resources {
+    style {
+      .explorer        { width: fill; height: fill; spacing: 14; }
+      .explorer__tree  { width: fill; height: fill; padding: 8; }
+      .explorer__list  {
+        width: fill;
+        height: fill;
+        spacing: 10;
+        padding: "4 0 0 14";
+      }
+      .explorer__bar   { width: fill; spacing: 10; align_y: center; }
+      .explorer__crumb { width: fill; size: 13; color: var(--muted); }
+      .explorer__title { size: 20; bold: true; color: var(--text); }
+      .explorer__col-name   { width: fill; }
+      .explorer__col-type   { width: 130; }
+      .explorer__col-state  { width: 150; }
+      .explorer__col-detail { width: 200; }
+      .explorer__col-act    { width: 90; }
+    }
+  }
+
+  column(class = content) {
+    row(class = page-head) {
+      column(class = page-head__titles) {
+        text(t("explorer.title"), class = page-head__title)
+        text(t("explorer.subtitle"), class = page-head__subtitle)
+      }
+    }
+
+    splitter(::sizes = @explorer_sizes, class = explorer) {
+      column(class = [panel, panel--fill, explorer__tree]) {
+        treeview(
+          ::items = @explorer_tree,
+          ::value = @explorer_selected,
+          ::open = @explorer_open,
+          on_select = select(),
+          indent = 16,
+          height = fill,
+        )
+      }
+
+      column(class = explorer__list) {
+        row(class = explorer__bar) {
+          column(class = u-fill) {
+            text("@explorer_crumb", class = explorer__crumb)
+            text("@explorer_title", class = explorer__title)
+          }
+
+          button(
+            "@explorer_open_label",
+            if = @explorer_can_open,
+            class = [btn, btn--primary],
+            on_click = open_selected(),
+          )
+        }
+
+        text(
+          "@explorer_hint",
+          if = @explorer_hint != "",
+          class = u-muted,
+        )
+
+        column(class = [panel, panel--fill]) {
+          tableview(
+            ::items = @explorer_rows,
+            ::value = @explorer_row,
+            on_select = select_row(),
+            var = r,
+            row_key = id,
+            header_class = "table__head table__head-cell",
+            row_class = "table__row table__cell table__row--divided",
+            class = u-fill-all,
+          ) {
+            tablecolumn(
+              key = name,
+              :label = t("common.name"),
+              class = explorer__col-name
+            )
+
+            tablecolumn(
+              key = type,
+              :label = t("explorer.type"),
+              class = explorer__col-type
+            )
+
+            tablecolumn(
+              key = status,
+              :label = t("common.state"),
+              class = explorer__col-state
+            )
+
+            tablecolumn(
+              key = detail,
+              :label = t("explorer.detail"),
+              class = explorer__col-detail
+            )
+
+            tablecolumn(class = explorer__col-act) {
+              button(
+                t("explorer.open_row"),
+                class = [btn, btn--ghost, btn--xs],
+                on_click = enter_row(@r.id),
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -35,6 +35,11 @@ component {
     link(rel = import, href = "job/job.component.gv", as = JobView)
     link(
       rel = import,
+      href = "explorer/explorer.component.gv",
+      as = ExplorerView,
+    )
+    link(
+      rel = import,
       href = "../components/project_card/project_card.component.gv",
       as = ProjectCard
     )
@@ -160,6 +165,13 @@ component {
         text(t("common.rustploy"), class = brand__name)
         text(t("shell.production_cluster"), class = brand__sub)
       }
+
+      NavItem(
+        :label = t("shell.explorer"),
+        icon = "▦",
+        target = explorer,
+        action = nav_explorer(),
+      )
 
       text(t("shell.deployment_ops"), class = sidebar__section)
 
@@ -343,6 +355,9 @@ component {
         }
         "job" {
           JobView
+        }
+        "explorer" {
+          ExplorerView
         }
         "service" {
           // ── Service detail / demais views ────────────────────────────

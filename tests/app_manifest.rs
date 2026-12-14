@@ -106,6 +106,7 @@ fn every_screen_builds_iced_elements() {
         "settings",
         "schedules",
         "support",
+        "explorer",
     ] {
         m.define_data("store.navigation.screen", "shell");
         m.define_data("store.navigation.view", view);

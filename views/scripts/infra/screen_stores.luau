@@ -188,6 +188,23 @@ M.fila = app_store("fila", {
     deploy_engine_queued = json.array({}),
 })
 
+-- O Explorador (shell/explorer, handlers/shell/explorer.luau): a árvore no
+-- formato do `treeview`, o caminho escolhido, os caminhos abertos e a lista da
+-- pasta mostrada à direita.
+M.explorer = app_store("explorer", {
+    explorer_tree = json.array({}),
+    explorer_selected = "",
+    explorer_open = "",
+    explorer_sizes = "300 fill",
+    explorer_rows = json.array({}),
+    explorer_row = "",
+    explorer_crumb = "",
+    explorer_title = "",
+    explorer_hint = "",
+    explorer_can_open = false,
+    explorer_open_label = "",
+})
+
 M.general = app_store("general", {
     -- Sub-aba do provedor da fonte (git | zip | registry | gitea); o detalhe a
     -- acerta.
