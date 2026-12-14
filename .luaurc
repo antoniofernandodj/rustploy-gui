@@ -1,6 +1,7 @@
 {
     "languageMode": "strict",
     "globals": [
+        "viewmodel_test",
         "value",
         "fetch",
         "clear_cookies",

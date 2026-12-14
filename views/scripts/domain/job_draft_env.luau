@@ -107,8 +107,9 @@ function M.vars(): any
         if key ~= "" then
             table.insert(vars, {
                 key = key,
-                value = env_var.secret ~= nil and { Secret = env_var.secret }
-                    or { Plain = env_var.value },
+                value = env_var.secret ~= nil and {
+                    Secret = env_var.secret
+                } or { Plain = env_var.value },
             })
         end
     end
