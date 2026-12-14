@@ -203,6 +203,17 @@ M.explorer = app_store("explorer", {
     explorer_hint = "",
     explorer_can_open = false,
     explorer_open_label = "",
+    -- A vista da lista: icons | large | details.
+    explorer_mode = "icons",
+    explorer_summary = "",
+    explorer_crumb_item = "",
+    explorer_can_up = false,
+    -- O rodapé: o item escolhido e o tom do ponto (ok/bad/warn/info/muted).
+    explorer_status = "",
+    explorer_status_tone = "none",
+    explorer_can_logs = false,
+    explorer_deploy_action = "",
+    explorer_deploy_label = "",
 })
 
 M.general = app_store("general", {

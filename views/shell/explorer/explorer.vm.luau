@@ -27,5 +27,17 @@ return {
         open_selected = function(_vm: ShellExplorerVm)
             explorer().open_selected()
         end,
+        tile = function(_vm: ShellExplorerVm, path: string)
+            explorer().tile(path)
+        end,
+        up = function(_vm: ShellExplorerVm)
+            explorer().up()
+        end,
+        set_mode = function(_vm: ShellExplorerVm, mode: string)
+            explorer().set_mode(mode)
+        end,
+        bar = function(_vm: ShellExplorerVm, action: string)
+            explorer().bar(action)
+        end,
     },
 }

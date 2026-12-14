@@ -36,6 +36,8 @@ export type Node = {
     -- sistema, a visão do shell que ela abre.
     ref: string,
     name: string,
+    -- O glifo do item: vai na frente do rótulo da árvore e no ícone da lista.
+    icon: string,
     label: string,
     type_label: string,
     status_label: string,
@@ -124,6 +126,7 @@ local function node(
         kind = kind,
         ref = ref,
         name = name,
+        icon = "",
         label = name,
         type_label = "",
         status_label = "",
@@ -141,6 +144,7 @@ end
 
 local function folder(child: Node, icon: string): Node
     child.is_folder = true
+    child.icon = icon
     child.label = icon .. " " .. child.name
     return child
 end
@@ -149,6 +153,7 @@ end
 -- `treeview` desenha (ele só mostra o rótulo).
 local function file(child: Node, icon: string): Node
     local dot = DOTS[child.status_kind]
+    child.icon = icon
     child.label = icon
         .. " "
         .. child.name
@@ -323,13 +328,7 @@ function M.build(input: Input): ({ Node }, Index)
             child.status_kind = Util.status_kind(item.status)
             child.status_label = (Util.status_label_color(item.status))
             child.detail = i18n.tr("da Infra")
-            child.label = "↗ "
-                .. item.name
-                .. (
-                    if DOTS[child.status_kind]
-                        then "  " .. DOTS[child.status_kind]
-                        else ""
-                )
+            file(child, "↗")
         end
         local project_jobs = jobs_of[project_id] or {}
         table.sort(project_jobs, function(left, right)
@@ -458,6 +457,7 @@ function M.build(input: Input): ({ Node }, Index)
             system.view,
             i18n.t(system.label)
         )
+        child.icon = "⚙"
         child.label = "⚙ " .. child.name
         child.type_label = i18n.tr("pasta do sistema")
         table.insert(roots, child)
@@ -504,27 +504,52 @@ function M.folder_of(index: Index, path: string): Node?
     return index[chosen.parent]
 end
 
---- As linhas da lista da direita: os filhos da pasta, na ordem da árvore.
-function M.rows(folder_node: Node?): { any }
-    local out = {}
-    if not folder_node then
-        return out
+-- O tom do estado, que pinta o ponto e o selo: um dos modificadores
+-- `--ok/--bad/--warn/--info/--muted` do markup, ou `none` sem estado.
+function M.tone(item: Node): string
+    return if DOTS[item.status_kind] then item.status_kind else "none"
+end
+
+-- A legenda curta sob o nome, na vista de ícones: `serviço · rodando`.
+local function caption(item: Node): string
+    local extra = if item.status_label ~= ""
+        then item.status_label
+        else item.detail
+    if item.type_label == "" then
+        return extra
     end
-    for _, child in ipairs(folder_node.children) do
-        local dot = DOTS[child.status_kind]
+    if extra == "" then
+        return item.type_label
+    end
+    return item.type_label .. " · " .. extra
+end
+
+--- As linhas de uma lista de nós (a pasta aberta, ou as raízes).
+function M.rows_of(list: { Node }): { any }
+    local out = {}
+    for _, child in ipairs(list) do
         table.insert(out, {
             id = child.path,
             -- O tipo escolhe o menu de botão direito da linha.
             kind = child.kind,
-            name = child.label,
+            name = child.name,
+            icon = child.icon,
             type = child.type_label,
-            status = if child.status_label ~= ""
-                then (if dot then dot .. " " else "") .. child.status_label
-                else "",
+            status = child.status_label,
+            tone = M.tone(child),
             detail = child.detail,
+            caption = caption(child),
         })
     end
     return out
+end
+
+--- As linhas da lista da direita: os filhos da pasta, na ordem da árvore.
+function M.rows(folder_node: Node?): { any }
+    if not folder_node then
+        return {}
+    end
+    return M.rows_of(folder_node.children)
 end
 
 --- O caminho legível no topo: `loja › homologação › api`.

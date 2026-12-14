@@ -1659,7 +1659,6 @@
   "service_jobs.empty_queue": "Nenhum job roda antes do deploy.",
   "shell.explorer": "Explorador",
   "explorer.title": "Explorador",
-  "explorer.subtitle": "Projetos como pastas; serviços e jobs como arquivos. Escolha uma pasta à esquerda; Abrir leva à tela do item.",
   "explorer.type": "TIPO",
   "explorer.detail": "DETALHE",
   "explorer.open_row": "Abrir",
@@ -1692,5 +1691,12 @@
   "explorer.menu_access": "Acessos",
   "explorer.menu_run_now": "Rodar agora",
   "explorer.menu_toggle_job": "Ativar / pausar",
-  "explorer.menu_delete_job": "Excluir job"
+  "explorer.menu_delete_job": "Excluir job",
+  "explorer.up": "Subir uma pasta",
+  "explorer.right_click": "Botão direito para ações",
+  "explorer.view_icons": "Ícones",
+  "explorer.view_large": "Grandes",
+  "explorer.view_details": "Detalhes",
+  "explorer.shortcuts": "Clique de novo: abrir · Botão direito: ações",
+  "Projeto de origem": "Projeto de origem"
 }

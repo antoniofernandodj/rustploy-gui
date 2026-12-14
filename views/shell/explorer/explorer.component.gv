@@ -1,47 +1,258 @@
-// O Explorador (view = explorer; docs/plano-explorador.md, etapa 1): a árvore
-// de projetos, ambientes, serviços, jobs, Infra e telas do sistema à
-// esquerda, e a lista da pasta escolhida à direita. "Abrir" leva à tela que já
-// existe para o item; o botão direito numa linha da lista abre o menu do tipo
-// dela (etapa 2). Importado por shell.component.gv.
+// O Explorador (view = explorer; docs/plano-explorador.md): a árvore de
+// projetos, ambientes, serviços, jobs, Infra e telas do sistema à esquerda, e
+// a pasta escolhida à direita, em ícones ou em detalhes. O desenho segue o
+// design "Rustploy Explorer" (painéis em tons de ardósia, bordas de 1 px,
+// cantos de 4 px, azul na seleção). Um clique escolhe, o segundo clique no
+// mesmo ícone abre; o botão direito traz o menu do tipo do item (etapa 2).
+// Importado por shell.component.gv.
 component {
   viewmodel(src = "explorer.vm.luau")
 
   resources {
     style {
-      .explorer        { width: fill; height: fill; spacing: 14; }
-      .explorer__tree  { width: fill; height: fill; padding: 8; }
-      .explorer__list  {
+      .explorer { width: fill; height: fill; }
+      .explorer__split { width: fill; height: fill; }
+      .explorer__line  { width: fill; height: 1; background: #30363D; }
+
+      /* ── painel da árvore (surface-container-low) ── */
+      .explorer__side {
+        height: fill;
+        background: var(--raised);
+      }
+      .explorer__brand {
+        width: fill;
+        padding: 12 16;
+        spacing: 8;
+        align_y: center;
+      }
+      .explorer__brand-icon { size: 18; color: var(--accent); }
+      .explorer__brand-name { size: 15; bold: true; color: var(--text); }
+      .explorer__chip {
+        padding: 2 8;
+        border_radius: 2;
+        background: var(--border);
+        size: 12;
+        color: var(--muted);
+        font: JetBrains Mono;
+      }
+      .explorer__tree { width: fill; height: fill; padding: 8; }
+
+      /* ── painel da pasta (surface-container-lowest) ── */
+      .explorer__main {
+        height: fill;
+        background: var(--surface);
+      }
+      .explorer__bar {
+        width: fill;
+        padding: 12 20;
+        spacing: 8;
+        align_y: center;
+      }
+      .explorer__icon-btn {
+        width: 32;
+        height: 32;
+        padding: 0;
+        align_x: center;
+        align_y: center;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--surface);
+        color: var(--muted);
+        size: 16;
+      }
+      .explorer__icon-btn:hover { background: #1C2128; color: var(--text); }
+      .explorer__crumb {
+        padding: 4 12;
+        spacing: 6;
+        align_y: center;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--raised);
+      }
+      .explorer__crumb-icon { size: 14; color: var(--accent); }
+      .explorer__crumb-text { size: 13; bold: true; color: var(--text); }
+      .explorer__crumb-sep  { size: 14; color: var(--muted); }
+      .explorer__btn {
+        padding: 7 12;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--surface);
+        size: 13;
+        bold: true;
+      }
+      .explorer__btn:hover { background: #1C2128; }
+      .explorer__btn--primary {
+        border_width: 0;
+        background: var(--blue);
+        color: #FFFFFF;
+      }
+      .explorer__btn--primary:hover { background: var(--accent); color: #0D1117; }
+
+      .explorer__body {
         width: fill;
         height: fill;
-        spacing: 10;
-        padding: "4 0 0 14";
+        padding: 20;
+        spacing: 16;
       }
-      .explorer__bar   { width: fill; spacing: 10; align_y: center; }
-      .explorer__crumb { width: fill; size: 13; color: var(--muted); }
-      .explorer__title { size: 20; bold: true; color: var(--text); }
+      .explorer__head  { width: fill; spacing: 12; align_y: center; }
+      .explorer__title { size: 22; bold: true; color: var(--text); }
+      .explorer__summary { size: 13; color: var(--muted); }
+      .explorer__mono {
+        size: 12;
+        color: var(--muted);
+        font: JetBrains Mono;
+      }
+      .explorer__modes {
+        padding: 2;
+        spacing: 2;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--raised);
+      }
+      .explorer__mode {
+        padding: 4 8;
+        border_radius: 2;
+        border_width: 1;
+        border_color: var(--raised);
+        background: var(--raised);
+        size: 12;
+        color: var(--muted);
+      }
+      .explorer__mode:hover { color: var(--text); }
+      .explorer__mode--on {
+        background: var(--surface);
+        border_color: #30363D;
+        color: var(--accent);
+      }
+
+      /* ── vista de ícones ── */
+      .explorer__grid { width: fill; }
+      .explorer-tile {
+        width: 168;
+        padding: 12;
+        border_radius: 4;
+        border_width: 1;
+        border_color: var(--surface);
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .explorer-tile:hover { background: #1C2128; }
+      .explorer-tile--large { width: 220; padding: 16; }
+      .explorer-tile--on {
+        background: #18283E;
+        border_color: var(--accent);
+      }
+      .explorer-tile--on:hover { background: #18283E; }
+      .explorer-tile__body { width: fill; spacing: 8; align_x: center; }
+      .explorer-tile__icon {
+        width: 48;
+        height: 48;
+        align_x: center;
+        align_y: center;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--raised);
+      }
+      .explorer-tile--large .explorer-tile__icon { width: 72; height: 72; }
+      .explorer-tile__glyph { size: 24; }
+      .explorer-tile--large .explorer-tile__glyph { size: 36; }
+      .explorer-tile__name {
+        size: 13;
+        bold: true;
+        color: var(--text);
+        align_x: center;
+      }
+
+      /* O tom do estado: o ponto pinta, e a legenda fica vermelha numa
+       falha (os modificadores vêm do `tone` da linha). */
+      .explorer-tone { spacing: 5; align_y: center; }
+      .explorer-tone__dot  { size: 9; color: var(--surface); }
+      .explorer-tone__text {
+        size: 12;
+        color: var(--muted);
+        font: JetBrains Mono;
+      }
+      .explorer-tone--ok > .explorer-tone__dot    { color: var(--ok); }
+      .explorer-tone--bad > .explorer-tone__dot   { color: var(--error); }
+      .explorer-tone--bad > .explorer-tone__text  { color: var(--error); }
+      .explorer-tone--warn > .explorer-tone__dot  { color: var(--warn); }
+      .explorer-tone--info > .explorer-tone__dot  { color: var(--accent); }
+      .explorer-tone--muted > .explorer-tone__dot { color: var(--faint); }
+
+      /* ── vista de detalhes ── */
+      .explorer__table {
+        width: fill;
+        height: fill;
+        border_radius: 4;
+        border_width: 1;
+        border_color: #30363D;
+        background: var(--surface);
+      }
+      .explorer__name { spacing: 8; align_y: center; }
+      .explorer__name-icon { size: 16; }
+      .explorer__name-text { size: 14; color: var(--text); }
+      .explorer__cell { size: 13; color: var(--muted); }
+      .explorer__cell--mono { size: 12; font: JetBrains Mono; }
+      .explorer-badge {
+        padding: 2 8;
+        spacing: 5;
+        align_y: center;
+        border_radius: 4;
+      }
+      .explorer-badge__dot  { size: 9; }
+      .explorer-badge__text { size: 12; }
+      .explorer-badge--ok    { background: #132E1E; }
+      .explorer-badge--ok > text    { color: var(--ok); }
+      .explorer-badge--bad   { background: var(--danger); }
+      .explorer-badge--bad > text   { color: #FFFFFF; }
+      .explorer-badge--warn  { background: #2D220B; }
+      .explorer-badge--warn > text  { color: #E3B341; }
+      .explorer-badge--info  { background: #18283E; }
+      .explorer-badge--info > text  { color: var(--accent); }
+      .explorer-badge--muted { background: var(--border); }
+      .explorer-badge--muted > text { color: var(--muted); }
+      .explorer-badge--none > text  { color: var(--muted); }
       .explorer__col-name   { width: fill; }
-      .explorer__col-type   { width: 130; }
-      .explorer__col-state  { width: 150; }
-      .explorer__col-detail { width: 200; }
-      .explorer__col-act    { width: 90; }
+      .explorer__col-type   { width: 110; }
+      .explorer__col-state  { width: 120; }
+      .explorer__col-detail { width: 150; }
+      .explorer__col-act    { width: 64; }
+
+      /* ── barra de status (surface-container-low) ── */
+      .explorer__status {
+        width: fill;
+        padding: 8 20;
+        spacing: 8;
+        align_y: center;
+        background: var(--raised);
+      }
+      .explorer__status-text { size: 13; color: var(--text); }
     }
 
-    // A célula da lista com o menu de botão direito da linha: o tipo do item
-    // escolhe o menu, e cada entrada chama `menu(ação, caminho)` no
-    // ViewModel desta tela. Toda coluna usa a mesma célula, para o botão
-    // direito valer na linha inteira.
-    component(name = ExplorerCell) {
+    // O menu de botão direito de um item: o conteúdo escrito entre as tags
+    // (a célula da tabela ou o ícone da grade) é o que fica na tela, e o tipo
+    // do item escolhe o menu. Cada entrada chama `menu(ação, caminho)` no
+    // ViewModel desta tela. Toda coluna da tabela usa o mesmo menu, para o
+    // botão direito valer na linha inteira.
+    component(name = ExplorerMenu) {
       props {
-        prop(name = content, type = string, default = "")
         prop(name = kind, type = string, default = "")
         prop(name = id, type = string, default = "")
+        // Na tabela a célula ocupa a coluna inteira (o botão direito vale na
+        // linha toda); na grade o menu fica do tamanho do ícone.
+        prop(name = fill, type = bool, default = true)
       }
 
-      column(width = fill) {
+      column(:class.u-fill = @fill) {
         match @kind {
           "project", "environment" {
             contextmenu {
-              text(content = @content, width = fill)
+              slot
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
@@ -64,7 +275,7 @@ component {
           }
           "service", "infra_item" {
             contextmenu {
-              text(content = @content, width = fill)
+              slot
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
@@ -100,7 +311,7 @@ component {
           }
           "infra_link" {
             contextmenu {
-              text(content = @content, width = fill)
+              slot
               menuitem(
                 label = "{t('explorer.menu_open_original')}",
                 on_click = menu("open", @id)
@@ -117,7 +328,7 @@ component {
           }
           "job" {
             contextmenu {
-              text(content = @content, width = fill)
+              slot
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
@@ -140,7 +351,7 @@ component {
           }
           else {
             contextmenu {
-              text(content = @content, width = fill)
+              slot
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
@@ -152,98 +363,241 @@ component {
     }
   }
 
-  column(class = content) {
-    row(class = page-head) {
-      column(class = page-head__titles) {
-        text(t("explorer.title"), class = page-head__title)
-        text(t("explorer.subtitle"), class = page-head__subtitle)
+  column(class = explorer) {
+    splitter(
+      ::sizes = @explorer_sizes,
+      handle = 2,
+      class = explorer__split,
+    ) {
+      // A árvore: o título do app e as pastas.
+      column(class = explorer__side) {
+        row(class = explorer__brand) {
+          text("◆", class = explorer__brand-icon)
+          text("Rustploy", class = [explorer__brand-name, u-fill])
+          text(t("explorer.title"), class = explorer__chip)
+        }
+        container(class = explorer__line)
+        column(class = explorer__tree) {
+          treeview(
+            ::items = @explorer_tree,
+            ::value = @explorer_selected,
+            ::open = @explorer_open,
+            on_select = select(),
+            indent = 16,
+            height = fill,
+          )
+        }
       }
-    }
 
-    splitter(::sizes = @explorer_sizes, class = explorer) {
-      column(class = [panel, panel--fill, explorer__tree]) {
-        treeview(
-          ::items = @explorer_tree,
-          ::value = @explorer_selected,
-          ::open = @explorer_open,
-          on_select = select(),
-          indent = 16,
-          height = fill,
-        )
-      }
-
-      column(class = explorer__list) {
+      column(class = explorer__main) {
+        // O caminho e as ações do item escolhido.
         row(class = explorer__bar) {
-          column(class = u-fill) {
-            text("@explorer_crumb", class = explorer__crumb)
-            text("@explorer_title", class = explorer__title)
+          button(
+            class = explorer__icon-btn,
+            :disabled = !@explorer_can_up,
+            :tooltip = t("explorer.up"),
+            on_click = up(),
+          ) {
+            container(class = u-center-fill) {
+              text("↑")
+            }
           }
-
+          row(class = explorer__crumb) {
+            text("📁", class = explorer__crumb-icon)
+            text(
+              "@explorer_crumb",
+              if = @explorer_crumb != "",
+              class = explorer__crumb-text,
+            )
+            text(
+              "Rustploy",
+              if = @explorer_crumb == "",
+              class = explorer__crumb-text,
+            )
+            text(
+              "›",
+              if = @explorer_crumb_item != "",
+              class = explorer__crumb-sep,
+            )
+            text(
+              "@explorer_crumb_item",
+              if = @explorer_crumb_item != "",
+              class = explorer__mono,
+            )
+          }
+          container(class = u-fill)
           button(
             "@explorer_open_label",
             if = @explorer_can_open,
-            class = [btn, btn--primary],
+            class = explorer__btn,
             on_click = open_selected(),
           )
+          button(
+            "▤  {t('explorer.menu_logs')}",
+            if = @explorer_can_logs,
+            class = explorer__btn,
+            on_click = bar("logs"),
+          )
+          button(
+            "🚀  @explorer_deploy_label",
+            if = @explorer_deploy_action != "",
+            class = [explorer__btn, explorer__btn--primary],
+            on_click = bar(@explorer_deploy_action),
+          )
         }
+        container(class = explorer__line)
 
-        text(
-          "@explorer_hint",
-          if = @explorer_hint != "",
-          class = u-muted,
-        )
-
-        column(class = [panel, panel--fill]) {
-          tableview(
-            ::items = @explorer_rows,
-            ::value = @explorer_row,
-            on_select = select_row(),
-            var = r,
-            row_key = id,
-            header_class = "table__head table__head-cell",
-            row_class = "table__row table__cell table__row--divided",
-            class = u-fill-all,
-          ) {
-            tablecolumn(
-              key = name,
-              :label = t("common.name"),
-              class = explorer__col-name
-            ) {
-              ExplorerCell(content = @r.name, kind = @r.kind, id = @r.id)
-            }
-
-            tablecolumn(
-              key = type,
-              :label = t("explorer.type"),
-              class = explorer__col-type
-            ) {
-              ExplorerCell(content = @r.type, kind = @r.kind, id = @r.id)
-            }
-
-            tablecolumn(
-              key = status,
-              :label = t("common.state"),
-              class = explorer__col-state
-            ) {
-              ExplorerCell(content = @r.status, kind = @r.kind, id = @r.id)
-            }
-
-            tablecolumn(
-              key = detail,
-              :label = t("explorer.detail"),
-              class = explorer__col-detail
-            ) {
-              ExplorerCell(content = @r.detail, kind = @r.kind, id = @r.id)
-            }
-
-            tablecolumn(class = explorer__col-act) {
+        column(class = explorer__body) {
+          row(class = explorer__head) {
+            text("@explorer_title", class = explorer__title)
+            text("@explorer_summary", class = [explorer__summary, u-fill])
+            text(t("explorer.right_click"), class = explorer__mono)
+            row(class = explorer__modes) {
               button(
-                t("explorer.open_row"),
-                class = [btn, btn--ghost, btn--xs],
-                on_click = enter_row(@r.id),
+                "▦  {t('explorer.view_icons')}",
+                class = explorer__mode,
+                :class.explorer__mode--on = @explorer_mode == "icons",
+                on_click = set_mode("icons"),
+              )
+              button(
+                "⊞  {t('explorer.view_large')}",
+                class = explorer__mode,
+                :class.explorer__mode--on = @explorer_mode == "large",
+                on_click = set_mode("large"),
+              )
+              button(
+                "☰  {t('explorer.view_details')}",
+                class = explorer__mode,
+                :class.explorer__mode--on = @explorer_mode == "details",
+                on_click = set_mode("details"),
               )
             }
           }
+
+          text(
+            "@explorer_hint",
+            if = @explorer_hint != "",
+            class = u-muted,
+          )
+
+          match @explorer_mode {
+            "details" {
+              column(class = explorer__table) {
+                tableview(
+                  ::items = @explorer_rows,
+                  ::value = @explorer_row,
+                  on_select = select_row(),
+                  var = r,
+                  row_key = id,
+                  header_class = "table__head table__head-cell",
+                  row_class = "table__row table__cell table__row--divided",
+                  class = u-fill-all,
+                ) {
+                  tablecolumn(
+                    key = name,
+                    :label = t("common.name"),
+                    class = explorer__col-name
+                  ) {
+                    ExplorerMenu(kind = @r.kind, id = @r.id) {
+                      row(class = [explorer__name, u-fill]) {
+                        text("@r.icon", class = explorer__name-icon)
+                        text("@r.name", class = explorer__name-text)
+                      }
+                    }
+                  }
+
+                  tablecolumn(
+                    key = type,
+                    :label = t("explorer.type"),
+                    class = explorer__col-type
+                  ) {
+                    ExplorerMenu(kind = @r.kind, id = @r.id) {
+                      text("@r.type", class = explorer__cell)
+                    }
+                  }
+
+                  tablecolumn(
+                    key = status,
+                    :label = t("common.state"),
+                    class = explorer__col-state
+                  ) {
+                    ExplorerMenu(kind = @r.kind, id = @r.id) {
+                      row(class = "explorer-badge explorer-badge--@r.tone") {
+                        text(
+                          "●",
+                          if = @r.tone != "none",
+                          class = explorer-badge__dot,
+                        )
+                        text("@r.status", class = explorer-badge__text)
+                      }
+                    }
+                  }
+
+                  tablecolumn(
+                    key = detail,
+                    :label = t("explorer.detail"),
+                    class = explorer__col-detail
+                  ) {
+                    ExplorerMenu(kind = @r.kind, id = @r.id) {
+                      text(
+                        "@r.detail",
+                        class = [explorer__cell, explorer__cell--mono, u-fill],
+                      )
+                    }
+                  }
+
+                  tablecolumn(class = explorer__col-act) {
+                    button(
+                      t("explorer.open_row"),
+                      class = [btn, btn--ghost, btn--xs],
+                      on_click = enter_row(@r.id),
+                    )
+                  }
+                }
+              }
+            }
+            else {
+              scrollable(width = fill, height = fill) {
+                flow(spacing = 12, row_spacing = 12, class = explorer__grid) {
+                  each @explorer_rows as r {
+                    ExplorerMenu(kind = @r.kind, id = @r.id, fill = false) {
+                      button(
+                        class = explorer-tile,
+                        :class.explorer-tile--large = @explorer_mode == "large",
+                        :class.explorer-tile--on = @r.id == @explorer_row,
+                        on_click = tile(@r.id),
+                      ) {
+                        column(class = explorer-tile__body) {
+                          container(class = explorer-tile__icon) {
+                            text("@r.icon", class = explorer-tile__glyph)
+                          }
+                          text("@r.name", class = explorer-tile__name)
+                          row(class = "explorer-tone explorer-tone--@r.tone") {
+                            text(
+                              "●",
+                              if = @r.tone != "none",
+                              class = explorer-tone__dot,
+                            )
+                            text("@r.caption", class = explorer-tone__text)
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // O item escolhido e como mexer nele.
+        container(class = explorer__line)
+        row(class = explorer__status) {
+          row(class = "explorer-tone explorer-tone--@explorer_status_tone") {
+            text("●", class = explorer-tone__dot)
+          }
+          text("@explorer_status", class = [explorer__status-text, u-fill])
+          text(t("explorer.shortcuts"), class = explorer__mono)
         }
       }
     }

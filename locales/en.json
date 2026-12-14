@@ -1646,7 +1646,6 @@
   "service_jobs.empty_queue": "No job runs before the deploy.",
   "shell.explorer": "Explorer",
   "explorer.title": "Explorer",
-  "explorer.subtitle": "Projects as folders; services and jobs as files. Choose a folder on the left; Open takes you to the item's screen.",
   "explorer.type": "TYPE",
   "explorer.detail": "DETAIL",
   "explorer.open_row": "Open",
@@ -1679,5 +1678,12 @@
   "explorer.menu_access": "Access",
   "explorer.menu_run_now": "Run now",
   "explorer.menu_toggle_job": "Enable / pause",
-  "explorer.menu_delete_job": "Delete job"
+  "explorer.menu_delete_job": "Delete job",
+  "explorer.up": "Up one folder",
+  "explorer.right_click": "Right-click for actions",
+  "explorer.view_icons": "Icons",
+  "explorer.view_large": "Large",
+  "explorer.view_details": "Details",
+  "explorer.shortcuts": "Click again: open · Right-click: actions",
+  "Projeto de origem": "Origin project"
 }

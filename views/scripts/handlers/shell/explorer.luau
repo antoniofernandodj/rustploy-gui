@@ -70,46 +70,105 @@ local function target(): Tree.Node?
     return index[Stores.explorer.explorer_selected or ""]
 end
 
+-- O que a pasta é, no subtítulo: "Projeto de origem · 6 item(ns)".
+local function summary(shown: Tree.Node?, count: number): string
+    local items = string.format(i18n.tr("%d item(ns)"), count)
+    if not shown then
+        return items
+    end
+    local what = if shown.kind == "project"
+        then i18n.tr("Projeto de origem")
+        else shown.type_label
+    if what == "" then
+        return items
+    end
+    return string.upper(string.sub(what, 1, 1))
+        .. string.sub(what, 2)
+        .. " · "
+        .. items
+end
+
+-- A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`.
+local function status_line(chosen: Tree.Node?): string
+    if not chosen then
+        return ""
+    end
+    local parts = { chosen.name }
+    if chosen.type_label ~= "" then
+        table.insert(parts, chosen.type_label)
+    end
+    local extra = if chosen.status_label ~= ""
+        then chosen.status_label
+        else chosen.detail
+    if extra ~= "" then
+        table.insert(parts, extra)
+    end
+    return table.concat(parts, " · ")
+end
+
+-- As duas ações da barra do topo para o item escolhido: ver logs (serviços e
+-- itens da Infra) e fazer deploy (o serviço, ou o projeto inteiro).
+local function bar_actions(chosen: Tree.Node?): { [string]: any }
+    local kind = if chosen then chosen.kind else ""
+    local is_service = kind == "service"
+        or kind == "infra_item"
+        or kind == "infra_link"
+    local deploy = ""
+    local deploy_label = ""
+    if kind == "service" or kind == "infra_item" then
+        deploy = "deploy"
+        deploy_label = i18n.t("explorer.menu_deploy")
+    elseif kind == "project" or kind == "environment" then
+        deploy = "deploy_all"
+        deploy_label = i18n.t("explorer.menu_deploy_all")
+    end
+    return {
+        explorer_can_logs = is_service,
+        explorer_deploy_action = deploy,
+        explorer_deploy_label = deploy_label,
+    }
+end
+
 local function publish_panel(): ()
     local selected = Stores.explorer.explorer_selected or ""
     local shown = Tree.folder_of(index, selected)
-    if not shown then
-        Stores.explorer.set {
-            explorer_rows = json.array({}),
-            explorer_row = "",
-            explorer_crumb = "",
-            explorer_title = "",
-            explorer_hint = i18n.tr(
-                "Escolha uma pasta na árvore para ver o que tem dentro."
-            ),
-            explorer_can_open = false,
-            explorer_open_label = "",
-        }
-        return
-    end
-    local rows = Tree.rows(shown)
+    -- Sem pasta escolhida, a lista mostra a raiz: os projetos, a Infra e as
+    -- pastas do sistema, como o "Este computador" de um explorador.
+    local rows = if shown then Tree.rows(shown) else Tree.rows_of(roots)
     local hint = ""
-    if shown.kind == "system" then
+    if shown and shown.kind == "system" then
         hint = i18n.tr("Esta pasta abre uma tela do Rustploy.")
     elseif #rows == 0 then
-        hint = i18n.tr("Pasta vazia.")
+        hint = if shown
+            then i18n.tr("Pasta vazia.")
+            else i18n.tr(
+                "Escolha uma pasta na árvore para ver o que tem dentro."
+            )
     end
+    local parent = if shown then shown.path else ""
     local row = Stores.explorer.explorer_row or ""
-    if row ~= "" and (not index[row] or index[row].parent ~= shown.path) then
+    if row ~= "" and (not index[row] or index[row].parent ~= parent) then
         row = ""
     end
     Stores.explorer.set {
         explorer_rows = json.array(rows),
         explorer_row = row,
-        explorer_crumb = Tree.crumb(index, shown.path),
-        explorer_title = shown.name,
+        explorer_crumb = if shown then Tree.crumb(index, shown.path) else "",
+        explorer_title = if shown then shown.name else "Rustploy",
+        explorer_summary = summary(shown, #rows),
         explorer_hint = hint,
+        explorer_can_up = shown ~= nil,
     }
     local chosen = target()
     Stores.explorer.set {
         explorer_can_open = chosen ~= nil,
         explorer_open_label = open_label(chosen),
+        explorer_status = status_line(chosen),
+        -- O item escolhido dentro da pasta, depois do caminho: `loja › worker`.
+        explorer_crumb_item = if chosen and row ~= "" then chosen.name else "",
+        explorer_status_tone = if chosen then Tree.tone(chosen) else "none",
     }
+    Stores.explorer.set(bar_actions(chosen))
 end
 
 --- Refaz a árvore a partir do último snapshot e do último InfraList.
@@ -123,6 +182,11 @@ function M.publish(): ()
     }
     Stores.explorer.set {
         explorer_tree = json.array(Tree.tree_items(roots)),
+        -- O default do store não chega ao `splitter` sem um `set`: sem a
+        -- chave, os dois painéis repartem a largura ao meio. Regravar o valor
+        -- atual mantém a largura que a pessoa arrastou.
+        explorer_sizes = Stores.explorer.explorer_sizes or "300 fill",
+        explorer_mode = Stores.explorer.explorer_mode or "icons",
     }
     local selected = Stores.explorer.explorer_selected or ""
     if selected ~= "" and not index[selected] then
@@ -152,6 +216,9 @@ function M.select(path: string): ()
     for _, ancestor in ipairs(Tree.ancestors(path)) do
         opened[ancestor] = true
     end
+    if node.is_folder then
+        opened[path] = true
+    end
     save_open(opened)
     local row = if node.is_folder or node.kind == "system" then "" else path
     Stores.explorer.set { explorer_selected = path, explorer_row = row }
@@ -162,6 +229,38 @@ end
 function M.select_row(path: string): ()
     Stores.explorer.set { explorer_row = path }
     publish_panel()
+end
+
+--- Clique num ícone da vista de ícones: o primeiro escolhe, o segundo no
+--- mesmo ícone abre (o duplo clique de um explorador de arquivos).
+function M.tile(path: string): ()
+    if path ~= "" and Stores.explorer.explorer_row == path then
+        M.enter_row(path)
+        return
+    end
+    M.select_row(path)
+end
+
+--- O botão "subir uma pasta": a pasta de cima, ou a raiz.
+function M.up(): ()
+    local shown =
+        Tree.folder_of(index, Stores.explorer.explorer_selected or "")
+    if not shown then
+        return
+    end
+    if shown.parent ~= "" then
+        M.select(shown.parent)
+        return
+    end
+    Stores.explorer.set { explorer_selected = "", explorer_row = shown.path }
+    publish_panel()
+end
+
+--- A vista da lista: `icons`, `large` ou `details`.
+function M.set_mode(mode: string): ()
+    if mode == "icons" or mode == "large" or mode == "details" then
+        Stores.explorer.set { explorer_mode = mode }
+    end
 end
 
 --- Entra na pasta de uma linha (o "abrir" de uma pasta dentro da lista).
@@ -267,6 +366,15 @@ function M.menu(action: string, path: string): ()
         require("../jobs/jobs").toggle(ref)
     elseif action == "delete_job" then
         require("../jobs/jobs").delete(ref)
+    end
+end
+
+--- Os botões "Ver logs" e "Fazer deploy" da barra do topo: a mesma ação do
+--- menu de botão direito, sobre o item escolhido.
+function M.bar(action: string): ()
+    local chosen = target()
+    if chosen then
+        M.menu(action, chosen.path)
     end
 end
 

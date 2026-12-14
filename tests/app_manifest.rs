@@ -99,14 +99,21 @@ fn explorer_list_with_every_menu_builds_iced_elements() {
         .iter()
         .map(|kind| {
             format!(
-                r#"{{"id":"x/{kind}","kind":"{kind}","name":"{kind}","type":"t","status":"s","detail":"d"}}"#
+                r#"{{"id":"x/{kind}","kind":"{kind}","name":"{kind}","icon":"📄","type":"t","status":"s","tone":"ok","detail":"d","caption":"c"}}"#
             )
         })
         .collect::<Vec<_>>()
         .join(",");
     m.define_data("store.explorer.explorer_rows", &format!("[{rows}]"));
-    m.reevaluate_all().expect("eval explorer");
-    assert!(m.render("app").is_ok(), "render explorer com menus");
+    // Os ícones (o padrão), os ícones grandes e os detalhes.
+    for mode in ["icons", "large", "details"] {
+        m.define_data("store.explorer.explorer_mode", mode);
+        m.reevaluate_all().expect("eval explorer");
+        assert!(
+            m.render("app").is_ok(),
+            "render explorer ({mode}) com menus"
+        );
+    }
 }
 
 /// Cada visão do shell e cada janela auxiliar constrói os widgets do iced. O

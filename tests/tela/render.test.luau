@@ -138,18 +138,34 @@ function test_explorador_renderiza()
         ["store.explorer.explorer_rows"] = {
             {
                 id = "p:loja/s:api",
-                name = "📄 api  🟢",
+                kind = "service",
+                name = "api",
+                icon = "📄",
                 type = "serviço",
-                status = "🟢 Running",
+                status = "Running",
+                tone = "ok",
                 detail = "",
+                caption = "serviço · Running",
             },
         },
+        ["store.explorer.explorer_row"] = "p:loja/s:api",
+        ["store.explorer.explorer_summary"] = "Projeto de origem · 1 item(ns)",
+        ["store.explorer.explorer_status"] = "api · serviço · Running",
+        ["store.explorer.explorer_status_tone"] = "ok",
+        ["store.explorer.explorer_can_logs"] = true,
+        ["store.explorer.explorer_deploy_action"] = "deploy",
+        ["store.explorer.explorer_deploy_label"] = "Fazer deploy",
         ["store.explorer.explorer_can_open"] = true,
         ["store.explorer.explorer_open_label"] = "Abrir projeto",
     })
     rende(tela)
     assert_has_text(tela, "loja")
+    assert_has_text(tela, "api · serviço · Running")
     assert_has_button(tela, "Abrir projeto")
+    -- e a mesma pasta em detalhes
+    seta(tela, { ["store.explorer.explorer_mode"] = "details" })
+    rende(tela)
+    assert_has_text(tela, "Running")
 end
 
 --- o botão direito numa linha da lista traz o menu do tipo dela: cada uma
@@ -157,23 +173,30 @@ end
 --- inteira). A árvore de teste não expõe rótulo nem ação de um item de menu;
 --- o que cada ação faz está em tests/handlers/explorer.test.luau.
 function test_explorador_menu_de_botao_direito()
-    local function itens_de_menu(tipo)
+    local function itens_de_menu(tipo, modo)
         local tela = app("explorer")
         seta(tela, {
+            ["store.explorer.explorer_mode"] = modo or "details",
             ["store.explorer.explorer_rows"] = {
                 {
                     id = "p:loja/x",
                     kind = tipo,
                     name = "x",
+                    icon = "📄",
                     type = "",
                     status = "",
+                    tone = "none",
                     detail = "",
+                    caption = "",
                 },
             },
         })
         rende(tela)
-        assert_eq(#tela:find_all({ kind = "ContextMenu" }), 4)
-        return #tela:find_all({ kind = "MenuItem" }) / 4
+        -- detalhes: um menu em cada uma das quatro células de texto;
+        -- ícones: um menu no ícone.
+        local menus = if modo == "icons" then 1 else 4
+        assert_eq(#tela:find_all({ kind = "ContextMenu" }), menus)
+        return #tela:find_all({ kind = "MenuItem" }) / menus
     end
     -- abrir, deploy, reiniciar, parar, logs, exportar, remover
     assert_eq(itens_de_menu("service"), 7)
@@ -187,6 +210,10 @@ function test_explorador_menu_de_botao_direito()
     assert_eq(itens_de_menu("job"), 4)
     -- pasta do sistema: só abrir
     assert_eq(itens_de_menu("system"), 1)
+    -- a vista de ícones leva os mesmos menus
+    assert_eq(itens_de_menu("service", "icons"), 7)
+    assert_eq(itens_de_menu("job", "icons"), 4)
+    assert_eq(itens_de_menu("project", "icons"), 4)
 end
 
 -- ── janelas auxiliares ──────────────────────────────────────────────────────

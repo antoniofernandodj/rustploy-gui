@@ -133,3 +133,67 @@ function test_menu__caminho_inexistente()
     menu(tela, "stop", "p:p_loja/s:sumiu")
     assert_eq(enviados(tela), "")
 end
+
+local function chama(tela, codigo)
+    tela:eval("local E = require('handlers/shell/explorer') " .. codigo)
+end
+
+-- Um campo do store do Explorador, com o tipo de verdade.
+local function campo(tela, nome)
+    return tela:eval("return require('infra/screen_stores').explorer." .. nome)
+end
+
+--- sem pasta escolhida, a lista mostra a raiz (projetos, Infra, sistema)
+function test_explorador__raiz_na_lista()
+    local tela = nova()
+    assert_eq(campo(tela, "explorer_title"), "Rustploy")
+    assert_eq(campo(tela, "explorer_rows[1].id"), PROJETO)
+    assert_eq(campo(tela, "explorer_rows[1].name"), "loja")
+end
+
+--- o primeiro clique num ícone escolhe; o segundo, numa pasta, entra nela
+function test_explorador__clique_de_novo_abre()
+    local tela = nova()
+    chama(tela, string.format("E.tile(%q)", PROJETO))
+    assert_eq(campo(tela, "explorer_row"), PROJETO)
+    assert_eq(campo(tela, "explorer_selected"), "")
+    chama(tela, string.format("E.tile(%q)", PROJETO))
+    assert_eq(campo(tela, "explorer_selected"), PROJETO)
+    assert_eq(campo(tela, "explorer_summary"), "Origin project · 2 item(s)")
+end
+
+--- subir uma pasta volta à raiz, com a pasta de onde se veio escolhida
+function test_explorador__subir()
+    local tela = nova()
+    chama(tela, string.format("E.select(%q)", SERVICO))
+    assert_true(campo(tela, "explorer_can_up"))
+    chama(tela, "E.up()")
+    assert_eq(campo(tela, "explorer_selected"), "")
+    assert_eq(campo(tela, "explorer_row"), PROJETO)
+    assert_false(campo(tela, "explorer_can_up"))
+end
+
+--- a barra de status e os botões do topo seguem o item escolhido
+function test_explorador__barra_do_item_escolhido()
+    local tela = nova()
+    chama(tela, string.format("E.select(%q)", SERVICO))
+    assert_true(campo(tela, "explorer_can_logs"))
+    assert_eq(campo(tela, "explorer_deploy_action"), "deploy")
+    assert_eq(campo(tela, "explorer_status_tone"), "ok")
+    local status = campo(tela, "explorer_status")
+    assert_eq(string.sub(status, 1, 3), "api")
+    chama(tela, string.format("E.select(%q)", PROJETO))
+    assert_false(campo(tela, "explorer_can_logs"))
+    chama(tela, "E.bar('deploy_all')")
+    assert_eq(enviados(tela), "ProjectDeployPlan")
+end
+
+--- a vista só aceita os três modos
+function test_explorador__modo_da_vista()
+    local tela = nova()
+    assert_eq(campo(tela, "explorer_mode"), "icons")
+    chama(tela, "E.set_mode('details')")
+    assert_eq(campo(tela, "explorer_mode"), "details")
+    chama(tela, "E.set_mode('xyz')")
+    assert_eq(campo(tela, "explorer_mode"), "details")
+end
