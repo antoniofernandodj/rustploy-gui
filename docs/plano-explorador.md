@@ -13,13 +13,15 @@ Uma árvore à esquerda e o conteúdo da pasta escolhida à direita.
 
 ```
 ┌──────────────────────────┬─────────────────────────────────────────────────────┐
-│ 📁 loja                  │  loja › produção                                    │
-│   📁 produção            │                                                     │
-│      📄 api         🟢   │  Nome           Tipo     Estado      Último deploy  │
-│      📄 worker      🔴   │  api            serviço  🟢 rodando  há 2 h          │
-│      ↗ pg-principal 🟢   │  worker         serviço  🔴 falhou   há 10 min       │
-│      ⏱ limpeza     🕒   │  ↗ pg-principal banco    🟢 rodando  (da Infra)      │
-│   📁 staging             │  limpeza        job      🕒 às 03:00                 │
+│ 📁 loja                  │  loja                                               │
+│   📄 api          🟢     │                                                     │
+│   📄 worker       🔴     │  Nome           Tipo     Estado      Último deploy  │
+│   ↗ pg-principal  🟢     │  api            serviço  🟢 rodando  há 2 h          │
+│   ⏱ limpeza      🕒     │  worker         serviço  🔴 falhou   há 10 min       │
+│   📁 homologação         │  ↗ pg-principal banco    🟢 rodando  (da Infra)      │
+│      📄 api       🟢     │  limpeza        job      🕒 às 03:00                 │
+│      📄 worker    🟢     │  homologação    ambiente                            │
+│   📁 preview-pr-91       │  preview-pr-91  ambiente                            │
 │ 📁 blog                  │                                                     │
 │ ──────────────           │                                                     │
 │ 🗄 Infra                 │                                                     │
@@ -35,7 +37,16 @@ Uma árvore à esquerda e o conteúdo da pasta escolhida à direita.
 └──────────────────────────┴─────────────────────────────────────────────────────┘
 ```
 
-- **Projeto = pasta.** Cada ambiente (produção, staging) é uma subpasta dentro dele.
+- **Projeto = pasta, e os serviços dele ficam direto nela.** O projeto é a
+  **origem**: não existe uma subpasta "produção".
+- **Ambiente = subpasta do projeto.** No Rustploy, um ambiente é uma **cópia** do
+  projeto (homologação, preview…) com rede, variáveis e nomes de container próprios,
+  e nome livre. Dentro da subpasta ficam as cópias dos serviços. Promover sempre vai
+  do ambiente para a origem (ou o contrário, "Trazer da origem"), nunca de um
+  ambiente para outro.
+- **Branch não é pasta.** A branch é uma configuração do serviço (repositório e
+  branch de onde ele faz build) e do job (`Job.git_source`); fica nas Propriedades,
+  aba Geral.
 - **Serviço, banco e job = arquivo.** O ícone muda sozinho com o estado (rodando,
   falhou, em deploy), a partir dos eventos que o app já recebe do daemon
   (`ServiceStatusChanged`, `DeployStateChanged`, `JobRunStateChanged`).
@@ -53,7 +64,7 @@ Uma árvore à esquerda e o conteúdo da pasta escolhida à direita.
   registry, runtime, ingress, configurações) ficam no fim da árvore como pastas
   especiais, como "Lixeira" e "Este Computador" no Windows. Elas já existem em
   `views/home/`; só mudam de lugar.
-- **Barra de caminho no topo:** `loja › produção › api`, com cada parte clicável.
+- **Barra de caminho no topo:** `loja › homologação › api`, com cada parte clicável.
 
 ## 2. Os menus de botão direito
 
@@ -70,9 +81,13 @@ parênteses).
 - Propriedades
 
 **Ambiente (subpasta)**
-- Comparar com… (`EnvironmentCompare`)
-- Promover para… (`EnvironmentPromote`)
-- Destruir ambiente (`EnvironmentDestroy`)
+- Comparar com a origem (`EnvironmentCompare`)
+- Abrir a origem (vai para a pasta do projeto)
+- Destruir ambiente (`EnvironmentDestroy`, pedindo o nome e se apaga os volumes)
+
+**Serviço dentro de um ambiente** (além dos itens de serviço abaixo)
+- Promover para a origem (`EnvironmentPromote`, deste serviço para o original)
+- Trazer da origem (`EnvironmentPromote` no sentido contrário)
 
 **Serviço**
 - Fazer deploy (`DeployStart`) / Reiniciar (`ServiceReload`) / Parar (`ServiceStop`)
@@ -144,7 +159,7 @@ receber no próximo deploy.
 
    ```
    │ 📁 loja        ◀───────┐   solta aqui
-   │   📁 produção          │
+   │   📁 homologação       │
    │ 📁 blog                │
    │ ──────────────         │
    │ 🗄 Infra               │
@@ -155,7 +170,7 @@ receber no próximo deploy.
    Para funcionar com muitos projetos, a árvore **rola sozinha** quando o arraste
    chega perto da borda de cima ou de baixo, e uma pasta fechada **se abre** se o
    mouse parar sobre ela por um instante (como no Windows), para dar para soltar
-   em `loja › staging`.
+   em `loja › homologação`.
 
 Arrastar nunca é o único caminho para nenhuma ação: tudo o que se faz arrastando
 também está no botão direito.
@@ -175,7 +190,7 @@ a Infra…", ou arrastar o serviço até a pasta Infra na árvore. Os dois abrem
 | Backspace | sobe uma pasta (o `on_back` já existe) |
 | Ctrl+clique em vários | menu com "Fazer deploy dos 3" (`DeployBatch`) |
 | Ctrl+C num item da Infra, Ctrl+V num projeto | Colar atalho = dar acesso (seção 2.1) |
-| Arrastar `api` de staging para produção (na árvore) | pergunta "Promover api para produção?" e mostra o que muda; o mesmo está no botão direito, "Promover para…" |
+| Arrastar `api` de `homologação` para a pasta `loja` (na árvore) | pergunta "Promover api para a origem?" e mostra o que muda; o mesmo está no botão direito, "Promover para a origem". Soltar em outro ambiente não faz nada |
 
 ## 4. Onde a analogia não encaixa
 
@@ -281,7 +296,7 @@ O código do daemon não está neste repositório.
 | Falta | Exemplo prático |
 |---|---|
 | Rodar o job no mesmo commit do deploy | o problema do item 2 acima |
-| Etapas depois do deploy | testar `/health` em produção; reverter sozinho se falhar |
+| Etapas depois do deploy | testar `/health` no ar; reverter sozinho se falhar |
 | Re-rodar só a etapa que falhou | a migração falhou, você corrige o banco e roda só ela, sem rodar os testes de novo |
 | Etapas em paralelo | lint e testes ao mesmo tempo (menos importante) |
 | Passar arquivos de uma etapa para outra | o build gera um arquivo e o passo seguinte usa (hoje, só por volume compartilhado, se der) |
