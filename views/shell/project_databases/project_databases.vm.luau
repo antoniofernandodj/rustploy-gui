@@ -6,7 +6,7 @@
 -- database é do PROJETO (a env var é do projeto), por isso mora aqui e não no
 -- serviço.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local ManagedDatabase = require("../../scripts/domain/managed_database")
 
 local function api(): any
@@ -45,7 +45,7 @@ local function form(vm: any, prefix: string): any
 end
 
 return {
-    store = Screens.project_databases,
+    store = Stores.project_databases,
     state = {
         -- usar um banco compartilhado
         server = "",

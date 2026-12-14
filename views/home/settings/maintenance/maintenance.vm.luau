@@ -6,7 +6,7 @@
 -- handlers/settings/settings.luau, que também guarda a lista "aquecer depois
 -- da limpeza" e o último resultado.
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
 local FIELDS = {
@@ -84,10 +84,12 @@ function H.runtime_cleanup_save(config: any): string?
     end
     Mod.warm_targets_load()
     Mod.runtime_cleanup_apply_config(response.RuntimeCleanupConfig.config)
-    Screens.maintenance.runtime_cleanup_last_run_text =
+    Stores.maintenance.set(
+        "runtime_cleanup_last_run_text",
         format.runtime_cleanup_last_run_summary(
             response.RuntimeCleanupConfig.last_run
         )
+    )
     toast {
         message = tostring(i18n.tr("Limpeza automática salva")),
         kind = "success",
@@ -97,7 +99,7 @@ end
 
 -- Botão "Executar agora" (a confirmação é do ViewModel): roda os recursos
 -- marcados fora do horário agendado, independente do interruptor geral. Roda
--- em background no daemon — `Screens.maintenance.runtime_cleanup_running`
+-- em background no daemon — `Stores.maintenance.runtime_cleanup_running`
 -- volta a "false" quando `Event::RuntimeCleanupCompleted` chega (stream.luau),
 -- não pela resposta deste RPC. Devolve o erro (ou nil).
 function H.runtime_cleanup_run_now(): string?
@@ -105,10 +107,10 @@ function H.runtime_cleanup_run_now(): string?
     if not api then
         return "sem conexão"
     end
-    Screens.maintenance.runtime_cleanup_running = true
+    Stores.maintenance.set { runtime_cleanup_running = true }
     local ok, response = api:rpc_checked("RuntimeCleanupRunNow")
     if not ok then
-        Screens.maintenance.runtime_cleanup_running = false
+        Stores.maintenance.set { runtime_cleanup_running = false }
         toast { message = tostring(response), kind = "error" }
         return tostring(response)
     end
@@ -116,7 +118,7 @@ function H.runtime_cleanup_run_now(): string?
 end
 
 return {
-    store = { Screens.maintenance, Screens.job_form_shared },
+    store = { Stores.maintenance, Stores.job_form_shared },
     state = {
         kinds = json.array({}),
         enabled = false,

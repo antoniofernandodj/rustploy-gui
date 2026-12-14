@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local Mod = require("../../../scripts/handlers/settings/recovery_key")
 local State = require("../../../scripts/infra/state")
 local Helpers = require("../../../scripts/support/helpers")
@@ -40,7 +40,7 @@ function H.generate(form: any): ()
         toast { message = missing, kind = "error" }
         return
     end
-    local replace = Screens.recoverykey.recovery_key_configured == true
+    local replace = Stores.recoverykey.recovery_key_configured == true
     if replace then
         local confirmed = confirm {
             title = i18n.tr("Trocar a chave de recuperação?"),
@@ -78,22 +78,22 @@ function H.generate(form: any): ()
         return
     end
     local generated = response.RecoveryKeyGenerated
-    Screens.recoverykey.recovery_key_configured = true
-    Screens.recoverykey.recovery_key_public = generated.public_key
-    Screens.recoverykey.recovery_key_generated = true
+    Stores.recoverykey.set { recovery_key_configured = true }
+    Stores.recoverykey.set("recovery_key_public", generated.public_key)
+    Stores.recoverykey.set { recovery_key_generated = true }
     Mod.refresh_flags()
-    Screens.recoverykey.recovery_key_private = generated.private_key
+    Stores.recoverykey.set("recovery_key_private", generated.private_key)
     State.session.recovery_key_filename = generated.suggested_filename
     State.session.recovery_key_contents = generated.file_base64 or ""
-    Screens.recoverykey.recovery_key_warning = generated.warning or ""
+    Stores.recoverykey.set { recovery_key_warning = generated.warning or "" }
     -- o aviso de "sem chave" das abas Backups e Sincronização some sem esperar
     -- a releitura
-    Screens.state_git.state_git_recovery_missing = false
+    Stores.state_git.set { state_git_recovery_missing = false }
     Mod.save_file_now()
 end
 
 return {
-    store = { Screens.recovery_file_form, Screens.gitsync_form_shared },
+    store = { Stores.recovery_file_form, Stores.gitsync_form_shared },
     state = { remote = "", branch = "", provider_id = "" },
     reset_on = { "saved_remote", "saved_branch", "saved_provider_id" },
     init = function(vm)

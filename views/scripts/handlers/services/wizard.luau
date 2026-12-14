@@ -5,7 +5,7 @@
 -- daemon: o cliente só coleta os campos e delega via Command::WizardCatalog
 -- (catálogos) + WizardCreate (montagem+criação).
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 
@@ -50,9 +50,8 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
         decorations = false,
         resizable = false,
         data = {
-            ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token
-                or "",
+            ["store.api.api_url"] = Stores.api.api_url or "",
+            ["store.credential.api_token"] = Stores.credential.api_token or "",
             ["store.selection_project.selected_project_id"] = project_id,
             [window .. "new_service_project_name"] = project_name,
             [window .. "new_service_start"] = start,
@@ -67,13 +66,13 @@ end
 
 --- Cria o serviço com o que o formulário do passo atual tem.
 function M.create(form: { [string]: any }): ()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
-    local infra = Helpers.is_true(Screens.new_service_window.infra_mode)
+    local infra = Helpers.is_true(Stores.new_service_window.infra_mode)
     if (project_id == "" and not infra) or not api then
         return
     end
-    local step = Screens.new_service.new_service_step
+    local step = Stores.new_service.new_service_step
     local kind, selected_template_id
     if step == "app_form" then
         kind, selected_template_id = "application", ""
@@ -88,7 +87,9 @@ function M.create(form: { [string]: any }): ()
         kind, selected_template_id =
             "template", State.session.new_service_template_id or ""
     else
-        Screens.new_service.new_service_message = i18n.tr("passo inválido")
+        Stores.new_service.set {
+            new_service_message = i18n.tr("passo inválido"),
+        }
         return
     end
 
@@ -96,20 +97,20 @@ function M.create(form: { [string]: any }): ()
     local name = Helpers.trim(form.name)
     local app_name = Helpers.trim(form.app_name)
     if step ~= "template_form" and app_name == "" and name == "" then
-        Screens.app_form_shared.error_new_service_name =
-            i18n.tr("informe um nome")
+        Stores.app_form_shared.set {
+            error_new_service_name = i18n.tr("informe um nome"),
+        }
         return
     end
-    Screens.app_form_shared.error_new_service_name = ""
+    Stores.app_form_shared.set { error_new_service_name = "" }
 
     -- Valores das variáveis do template, na ordem declarada.
     local tvals = json.array {}
     if step == "template_form" then
-        local json_decode_ok, vars = Helpers.decode_list(
-            Screens.template_form.new_service_template_vars
-        )
+        local json_decode_ok, vars =
+            Helpers.decode_list(Stores.template_form.new_service_template_vars)
         local typed_ok, typed = Helpers.decode_list(
-            Screens.template_form.new_service_template_values
+            Stores.template_form.new_service_template_values
         )
         if json_decode_ok and type(vars) == "table" then
             for _, variable in ipairs(vars) do
@@ -131,15 +132,17 @@ function M.create(form: { [string]: any }): ()
         user = Helpers.trim(form.user),
         password = Helpers.trim(form.password),
         root_password = Helpers.trim(form.root_password),
-        image = Helpers.trim(Screens.database_form.new_service_image),
+        image = Helpers.trim(Stores.database_form.new_service_image),
         use_replica = (Helpers.is_true(form.use_replica)),
         template_values = tvals,
         -- Porta externa automática + liberação no firewall (daemon aloca da
         -- faixa [external_ports]; sentinela host_port=0 no build_spec).
         expose_external = (Helpers.is_true(form.expose_external)),
     }
-    Screens.new_service.new_service_message = i18n.tr("criando…")
-    Screens.new_service.new_service_busy = true
+    Stores.new_service.set {
+        new_service_message = i18n.tr("criando…"),
+        new_service_busy = true,
+    }
     local wizard_create_ok, wizard_create_response = api:rpc_checked(
         if infra
             then { InfraCreate = create_request } :: any
@@ -153,7 +156,7 @@ function M.create(form: { [string]: any }): ()
             toast { message = tostring(deploy_response), kind = "error" }
         end
     end
-    Screens.new_service.new_service_busy = false
+    Stores.new_service.set { new_service_busy = false }
     if wizard_create_ok and wizard_create_response.Service then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
         -- do projeto aberto) e fecha esta janela do wizard.
@@ -164,9 +167,11 @@ function M.create(form: { [string]: any }): ()
         })
         close_window()
     else
-        Screens.new_service.new_service_message = wizard_create_ok
-                and i18n.tr("resposta inesperada")
-            or ("erro: " .. wizard_create_response)
+        Stores.new_service.set(
+            "new_service_message",
+            wizard_create_ok and i18n.tr("resposta inesperada")
+                or ("erro: " .. wizard_create_response)
+        )
         toast {
             message = tostring(
                 wizard_create_ok and i18n.tr("resposta inesperada do daemon")

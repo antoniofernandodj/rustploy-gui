@@ -5,7 +5,7 @@
 -- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
 -- testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
 
@@ -17,7 +17,7 @@ local service_volume_mounts: { any } = {}
 function M.publish_volumes(service_record: any): ()
     local spec = service_record.spec
     local supported = spec.source.Compose == nil
-    Screens.dados.service_volumes_supported = supported
+    Stores.dados.set("service_volumes_supported", supported)
     service_volume_mounts = spec.volumes or {}
     local rows = {}
     for index, mount in ipairs(service_volume_mounts) do
@@ -28,8 +28,10 @@ function M.publish_volumes(service_record: any): ()
             mode = mount.read_only and i18n.tr("só leitura") or "",
         })
     end
-    Screens.dados.service_volume_rows = json.array(rows)
-    Screens.dados.service_volume_count = #rows
+    Stores.dados.set {
+        service_volume_rows = json.array(rows),
+        service_volume_count = #rows,
+    }
     local options = {}
     local snap = State.snap
     for _, volume in ipairs((snap and snap.runtime_volumes) or {}) do
@@ -57,7 +59,7 @@ function M.publish_volumes(service_record: any): ()
         end
         return left.name < right.name
     end)
-    Screens.volume_attach.service_volume_options = json.array(options)
+    Stores.volume_attach.set { service_volume_options = json.array(options) }
 end
 
 function M.service_volume_detach(index_text: string): ()
@@ -84,7 +86,7 @@ function M.service_volume_detach(index_text: string): ()
     end
     local detach_ok, detach_response = api:rpc_checked {
         ServiceVolumeDetach = {
-            service_id = Screens.selection_service.selected_service,
+            service_id = Stores.selection_service.selected_service,
             container_path = mount.container_path,
         },
     }
@@ -96,7 +98,7 @@ function M.service_volume_detach(index_text: string): ()
     else
         toast { message = tostring(detach_response), kind = "error" }
     end
-    M.fetch_service_detail(Screens.selection_service.selected_service)
+    M.fetch_service_detail(Stores.selection_service.selected_service)
 end
 
 return M

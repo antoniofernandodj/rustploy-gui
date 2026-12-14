@@ -6,7 +6,7 @@
 -- `i18n.set_locale` a espalha para todas as janelas abertas. Inglês é o
 -- padrão.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local STORAGE_KEY = "language"
 local LANGUAGE_ENGLISH = "en"
 local LANGUAGE_PORTUGUESE = "pt-BR"
@@ -20,19 +20,21 @@ local function language_apply(locale: string): ()
     -- A linha de status da tela de login é um texto gravado em estado (não se
     -- reavalia sozinha): se ela ainda mostra o "pronto para conectar" da
     -- subida, reescreve no idioma novo.
-    local status_was_ready = Screens.login.status_line
+    local status_was_ready = Stores.login.status_line
         == i18n.tr("pronto para conectar")
     local active_locale = i18n.set_locale(locale) or LANGUAGE_ENGLISH
     if status_was_ready then
-        Screens.login.status_line = i18n.tr("pronto para conectar")
+        Stores.login.set { status_line = i18n.tr("pronto para conectar") }
     end
     local is_portuguese = string.sub(active_locale, 1, 2) == "pt"
-    Screens.language.language_english_class = if is_portuguese
-        then CLASS_UNSELECTED
-        else CLASS_SELECTED
-    Screens.language.language_portuguese_class = if is_portuguese
-        then CLASS_SELECTED
-        else CLASS_UNSELECTED
+    Stores.language.set(
+        "language_english_class",
+        if is_portuguese then CLASS_UNSELECTED else CLASS_SELECTED
+    )
+    Stores.language.set(
+        "language_portuguese_class",
+        if is_portuguese then CLASS_SELECTED else CLASS_UNSELECTED
+    )
 end
 
 -- Chamado uma vez na subida da janela principal.

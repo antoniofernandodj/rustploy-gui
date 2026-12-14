@@ -460,7 +460,9 @@ declare app_update: {
 }?
 
 -- Estado do app com nome e padrão declarados; campo fora dos padrões é erro
--- (glacier-ui 0.182.8).
+-- (glacier-ui 0.182.8). Lê-se por `Store.campo`; grava-se só por
+-- `Store.set { campo = v }`, `Store.set("campo", v)` (nil = padrão),
+-- `Store.reset()` ou `Store.reset("campo")` (0.184). `Store.campo = v` é erro.
 declare function app_store<T>(name: string, defaults: T): any
 
 -- Fim de sessão: apaga todo o estado do app (stores, estado dos ViewModels)

@@ -1,7 +1,7 @@
 --!strict
 -- project_secrets.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function secrets(): any
@@ -17,7 +17,7 @@ local State = require("../../scripts/infra/state")
 local Stream = require("../../scripts/handlers/shell/stream")
 
 function H.secret_delete(name: string): ()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     if project_id == "" or name == "" then
         return
     end
@@ -80,7 +80,7 @@ function H.project_secret_to_service(name: string): ()
 end
 
 function H.secret_reveal(name: string): ()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or name == "" or not api then
         return
@@ -122,11 +122,11 @@ end
 
 return {
     store = {
-        Screens.add_env_form_shared,
-        Screens.job_env_panel_shared,
-        Screens.project_env_shared,
-        Screens.project_secrets_shared,
-        Screens.selection_project,
+        Stores.add_env_form_shared,
+        Stores.job_env_panel_shared,
+        Stores.project_env_shared,
+        Stores.project_secrets_shared,
+        Stores.selection_project,
     },
     state = {},
     commands = {

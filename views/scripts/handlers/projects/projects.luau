@@ -4,7 +4,7 @@
 -- projeto, variáveis de ambiente de projeto, ações de serviço a partir do card
 -- do grid (parar/remover), e o "Stop All" de todo o cluster (topbar).
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
 local Infra = require("../../presentation/infra_view")
@@ -22,13 +22,13 @@ local M = {}
 function M.open_project(project_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
-    Screens.selection_project.selected_project_id = project_id
-    Screens.navigation.view = "project_services"
-    Screens.project_services.project_tab = tab_name or "services"
+    Stores.selection_project.set("selected_project_id", project_id)
+    Stores.navigation.set { view = "project_services" }
+    Stores.project_services.set { project_tab = tab_name or "services" }
     State.session.project_edit_pending = false
-    Screens.project_services.project_action_message = ""
-    Screens.project_env.project_env_text_open = false
-    Screens.project_services.project_loading = true
+    Stores.project_services.set { project_action_message = "" }
+    Stores.project_env.set { project_env_text_open = false }
+    Stores.project_services.set { project_loading = true }
     Stream.update_open_project()
     ProjectDatabases.load()
 end
@@ -76,7 +76,7 @@ function on_broadcast(event: string, payload: any): ()
             kind = "success",
         }
         -- Item criado pela tela Infra: a lista dela vem de `InfraList`.
-        if Screens.navigation.view == "infra" then
+        if Stores.navigation.view == "infra" then
             Infra.load()
         end
         Stream.refresh_now()
@@ -169,21 +169,25 @@ function M.delete_project(project_id: string): ()
     if not api or project_id == "" then
         return
     end
-    Screens.project_services.project_action_message = i18n.tr("removendo…")
+    Stores.project_services.set {
+        project_action_message = i18n.tr("removendo…"),
+    }
     local project_delete_ok, project_delete_response =
         api:rpc_checked { ProjectDelete = { id = project_id } }
     if project_delete_ok then
         History.drop("selected_project_id", project_id)
-        Screens.selection_project.selected_project_id = ""
-        Screens.navigation.view = "projects"
+        Stores.selection_project.set { selected_project_id = "" }
+        Stores.navigation.set { view = "projects" }
         toast {
             message = tostring(i18n.tr("Projeto removido")),
             kind = "success",
         }
         Stream.refresh_now()
     else
-        Screens.project_services.project_action_message = i18n.tr("erro: ")
-            .. project_delete_response
+        Stores.project_services.set {
+            project_action_message = i18n.tr("erro: ")
+                .. project_delete_response,
+        }
         toast { message = tostring(project_delete_response), kind = "error" }
     end
 end
@@ -206,12 +210,12 @@ local typed_name: string? = nil
 local typed_description: string? = nil
 local function project_edit_save(): ()
     project_save_timer = nil
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     local name =
-        Helpers.trim(typed_name or Screens.project_services.edit_project_name)
+        Helpers.trim(typed_name or Stores.project_services.edit_project_name)
     local description = Helpers.trim(
-        typed_description or Screens.project_services.edit_project_description
+        typed_description or Stores.project_services.edit_project_description
     )
     -- Saiu do projeto no meio do debounce, nome vazio (nunca é gravado; o
     -- campo volta ao nome real no próximo refresh) ou nada mudou: nada a
@@ -242,9 +246,9 @@ local function project_edit_save(): ()
     State.session.project_edit_pending = false
     typed_name, typed_description = nil, nil
     if project_update_ok then
-        Screens.project_services.edit_project_name = name
-        Screens.project_services.edit_project_description = description
-        Screens.project_services.project_action_message = ""
+        Stores.project_services.set("edit_project_name", name)
+        Stores.project_services.set("edit_project_description", description)
+        Stores.project_services.set { project_action_message = "" }
         State.session.project_name = name
         State.session.project_description = description
         if project_toast_timer then
@@ -255,8 +259,10 @@ local function project_edit_save(): ()
             toast { message = i18n.tr("Projeto salvo"), kind = "success" }
         end)
     else
-        Screens.project_services.project_action_message = i18n.tr("erro: ")
-            .. project_update_response
+        Stores.project_services.set {
+            project_action_message = i18n.tr("erro: ")
+                .. project_update_response,
+        }
         toast {
             message = tostring(project_update_response),
             kind = "error",
@@ -290,7 +296,7 @@ end
 -- altera in place; enviamos as duas listas no ProjectEnvSet.
 
 function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
         return
@@ -329,16 +335,17 @@ function M.with_project_env(mutate: (project_env_record: any) -> ()): ()
                 project_env_record.env_comments
             )
         )
-        Screens.project_services.project_env_count =
-            #project_env_record.env_vars
+        Stores.project_services.set {
+            project_env_count = #project_env_record.env_vars,
+        }
         -- Não sobrescrever o textarea enquanto o usuário edita (ver
         -- stream.luau).
-        if not Helpers.is_true(Screens.project_env.project_env_text_open) then
+        if not Helpers.is_true(Stores.project_env.project_env_text_open) then
             local dotenv = format.env_dotenv_with_comments(
                 project_env_record.env_vars,
                 project_env_record.env_comments
             )
-            Screens.project_env.project_env_text = dotenv
+            Stores.project_env.set("project_env_text", dotenv)
         end
         toast { message = tostring("Salvo"), kind = "success" }
     else
@@ -357,7 +364,7 @@ local function add_env(
     --     valor carrega o NOME puro do secret, não o conteúdo;
     --   • `<secret:NOME>`/`secret:NOME` digitado no valor, como no editor
     --     .env.
-    if not Helpers.confirm_env_key(key, Screens.project_env.project_env) then
+    if not Helpers.confirm_env_key(key, Stores.project_env.project_env) then
         return false
     end
     local secret_name: string? = Helpers.parse_secret_ref(raw_value)
@@ -388,7 +395,7 @@ end
 -- ── Editor .env do projeto (mesmo fluxo do serviço) ─────────────────────
 
 local function cancel_env_text(): ()
-    Screens.project_env.project_env_text_open = false
+    Stores.project_env.set { project_env_text_open = false }
 end
 
 local function import_env_text(text: string): ()
@@ -416,7 +423,7 @@ local function import_env_text(text: string): ()
         project_env_record.env_vars = vars
         project_env_record.env_comments = comments
     end)
-    Screens.project_env.project_env_text_open = false
+    Stores.project_env.set { project_env_text_open = false }
 end
 
 -- ── Ações de serviço a partir de um card do grid do projeto ─────────────
@@ -440,12 +447,16 @@ function M.service_stop_id(service_id: string): ()
     if not api then
         return
     end
-    Screens.project_services.project_action_message = i18n.tr("enviando…")
+    Stores.project_services.set {
+        project_action_message = i18n.tr("enviando…"),
+    }
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
-    Screens.project_services.project_action_message = service_stop_ok
-            and i18n.tr("serviço parado")
-        or ("erro: " .. service_stop_response)
+    Stores.project_services.set(
+        "project_action_message",
+        service_stop_ok and i18n.tr("serviço parado")
+            or ("erro: " .. service_stop_response)
+    )
     if not service_stop_ok then
         toast { message = tostring(service_stop_response), kind = "error" }
     end

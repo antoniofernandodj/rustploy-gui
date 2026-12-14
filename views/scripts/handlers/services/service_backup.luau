@@ -8,7 +8,7 @@
 -- faz o mesmo em `webui/screens/service_detail.js` (`loadBackups`…): mude os
 -- dois juntos.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -23,22 +23,24 @@ function M.reset(): ()
         poll_timer:cancel()
         poll_timer = nil
     end
-    Screens.dados.data_backups = json.array {}
-    Screens.dados.data_backups_count = 0
-    Screens.dados.data_backup_blocked = ""
-    Screens.dados.data_backup_list_error = ""
-    Screens.dados.data_backup_run_label = ""
-    Screens.dados.data_backup_checks = ""
-    Screens.dados.data_backup_running = false
-    Screens.dados.data_backup_ready = false
-    Screens.dados.data_backup_enabled = false
-    Screens.dados.data_backup_kind = "daily"
-    Screens.dados.data_backup_hours = "6"
-    Screens.dados.data_backup_time = "03:00"
-    Screens.dados.data_backup_weekday = "0"
-    Screens.dados.data_backup_keep = "7"
-    Screens.dados.data_backup_stop = true
-    Screens.backup_policy.data_backup_next = ""
+    Stores.dados.set {
+        data_backups = json.array {},
+        data_backups_count = 0,
+        data_backup_blocked = "",
+        data_backup_list_error = "",
+        data_backup_run_label = "",
+        data_backup_checks = "",
+        data_backup_running = false,
+        data_backup_ready = false,
+        data_backup_enabled = false,
+        data_backup_kind = "daily",
+        data_backup_hours = "6",
+        data_backup_time = "03:00",
+        data_backup_weekday = "0",
+        data_backup_keep = "7",
+        data_backup_stop = true,
+    }
+    Stores.backup_policy.set { data_backup_next = "" }
 end
 
 --- Uma linha para a última operação: "backup · concluído 11/11 10:00:05 (3
@@ -95,16 +97,17 @@ end
 
 local function fill_form(policy: any): ()
     local form = M.form_from_policy(policy)
-    Screens.dados.data_backup_enabled = Helpers.is_true(form.enabled)
-    Screens.dados.data_backup_keep = form.keep
-    Screens.dados.data_backup_stop = form.stop
-    Screens.dados.data_backup_kind = form.kind
-    Screens.dados.data_backup_hours = form.hours
-    Screens.dados.data_backup_time = form.time
-    Screens.dados.data_backup_weekday = form.weekday
-    Screens.dados.data_backup_session = (
-        tonumber(Screens.dados.data_backup_session) or 0
-    ) + 1
+    Stores.dados.set("data_backup_enabled", Helpers.is_true(form.enabled))
+    Stores.dados.set("data_backup_keep", form.keep)
+    Stores.dados.set("data_backup_stop", form.stop)
+    Stores.dados.set("data_backup_kind", form.kind)
+    Stores.dados.set("data_backup_hours", form.hours)
+    Stores.dados.set("data_backup_time", form.time)
+    Stores.dados.set("data_backup_weekday", form.weekday)
+    Stores.dados.set(
+        "data_backup_session",
+        (tonumber(Stores.dados.data_backup_session) or 0) + 1
+    )
 end
 
 function M.apply(list: any, fill: boolean): ()
@@ -116,22 +119,31 @@ function M.apply(list: any, fill: boolean): ()
             size = format.format_bytes(entry.size_bytes),
         })
     end
-    Screens.dados.data_backups = rows
-    Screens.dados.data_backups_count = #rows
-    Screens.dados.data_backup_blocked = list.blocked or ""
-    Screens.dados.data_backup_list_error = list.list_error or ""
-    Screens.dados.data_backup_run_label = M.run_label(list.last_run)
-    Screens.dados.data_backup_checks =
-        table.concat((list.last_run and list.last_run.checks) or {}, "\n")
-    Screens.dados.data_backup_running = (
-        list.last_run ~= nil and list.last_run.state == "running"
+    Stores.dados.set("data_backups", rows)
+    Stores.dados.set {
+        data_backups_count = #rows,
+        data_backup_blocked = list.blocked or "",
+        data_backup_list_error = list.list_error or "",
+    }
+    Stores.dados.set("data_backup_run_label", M.run_label(list.last_run))
+    Stores.dados.set {
+        data_backup_checks = table.concat(
+            (list.last_run and list.last_run.checks) or {},
+            "\n"
+        ),
+        data_backup_running = (
+            list.last_run ~= nil and list.last_run.state == "running"
+        )
+                and true
+            or false,
+        data_backup_ready = true,
+    }
+    Stores.backup_policy.set(
+        "data_backup_next",
+        if list.next_run_at ~= nil
+            then format.date_time_full(list.next_run_at)
+            else ""
     )
-            and true
-        or false
-    Screens.dados.data_backup_ready = true
-    Screens.backup_policy.data_backup_next = if list.next_run_at ~= nil
-        then format.date_time_full(list.next_run_at)
-        else ""
     if fill then
         fill_form(list.policy)
     end
@@ -145,7 +157,7 @@ function M.load(fill: boolean?): ()
         poll_timer = nil
     end
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -156,13 +168,13 @@ function M.load(fill: boolean?): ()
     end
     M.apply(response.ServiceBackups, fill == true)
     if
-        Screens.dados.data_backup_running == true
-        and Screens.navigation.tab == "dados"
+        Stores.dados.data_backup_running == true
+        and Stores.navigation.tab == "dados"
     then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil
             if
-                (Screens.selection_service.selected_service or "")
+                (Stores.selection_service.selected_service or "")
                 == service_id
             then
                 M.load(false)

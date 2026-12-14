@@ -1,7 +1,7 @@
 --!strict
 -- service.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../scripts/infra/screen_stores")
+local Stores = require("../scripts/infra/screen_stores")
 local H = {}
 
 local function projects(): any
@@ -37,32 +37,33 @@ local Mod = require("../scripts/handlers/services/services")
 local State = require("../scripts/infra/state")
 
 function H.service_lifecycle(command: any, message: string): ()
-    local service_id = Screens.selection_service.selected_service
+    local service_id = Stores.selection_service.selected_service
     local api = State.api
     if not api or service_id == "" then
         return
     end
-    Screens.advanced_shared_2.service_action_message = message
+    Stores.advanced_shared_2.set("service_action_message", message)
     local rpc_ok, rpc_response = api:rpc_checked(command)
     if not rpc_ok then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
-            .. rpc_response
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro: ") .. rpc_response,
+        }
     end
     Mod.fetch_service_detail(service_id)
 end
 
 function H.service_deploy(): ()
-    Mod.start_deploy(Screens.selection_service.selected_service)
+    Mod.start_deploy(Stores.selection_service.selected_service)
 end
 
 function H.service_rebuild(): ()
-    Mod.start_deploy(Screens.selection_service.selected_service)
+    Mod.start_deploy(Stores.selection_service.selected_service)
 end
 
 function H.service_reload(): ()
     H.service_lifecycle({
         ServiceReload = {
-            service_id = Screens.selection_service.selected_service,
+            service_id = Stores.selection_service.selected_service,
         },
     }, i18n.tr("recarregando…"))
 end
@@ -83,7 +84,7 @@ function H.service_stop(): ()
 
     H.service_lifecycle({
         ServiceStop = {
-            service_id = Screens.selection_service.selected_service,
+            service_id = Stores.selection_service.selected_service,
         },
     }, i18n.tr("parando…"))
 end
@@ -101,7 +102,7 @@ function H.service_warm(): ()
     end
     local service_warm_ok, service_warm_response = api:rpc_checked {
         ServiceWarm = {
-            service_id = Screens.selection_service.selected_service,
+            service_id = Stores.selection_service.selected_service,
         },
     }
     if not service_warm_ok then
@@ -123,14 +124,14 @@ end
 
 return {
     store = {
-        Screens.advanced_shared_2,
-        Screens.job_env_panel_shared,
-        Screens.service,
-        Screens.service_shared,
-        Screens.service_shared_2,
-        Screens.credential,
-        Screens.selection_service,
-        Screens.navigation,
+        Stores.advanced_shared_2,
+        Stores.job_env_panel_shared,
+        Stores.service,
+        Stores.service_shared,
+        Stores.service_shared_2,
+        Stores.credential,
+        Stores.selection_service,
+        Stores.navigation,
     },
     state = {},
     computed = {
@@ -174,11 +175,11 @@ return {
         open_logs_window = function(_vm)
             ExecutionLogs.open_live({
                 service_id = tostring(
-                    Screens.selection_service.selected_service or ""
+                    Stores.selection_service.selected_service or ""
                 ),
-                service_name = tostring(Screens.service.service_name),
-                api_url = tostring(Screens.api.api_url or ""),
-                api_token = tostring(Screens.credential.api_token or ""),
+                service_name = tostring(Stores.service.service_name),
+                api_url = tostring(Stores.api.api_url or ""),
+                api_token = tostring(Stores.credential.api_token or ""),
             })
         end,
         service_deploy = function(_vm)

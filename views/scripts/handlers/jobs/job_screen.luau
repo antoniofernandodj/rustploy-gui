@@ -4,7 +4,7 @@
 -- nome e descrição editados no lugar, abas Geral, Variáveis, Execuções e
 -- Avançado. Ver docs/plano-jobs-como-servicos.md (F3 e F4).
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local M = {}
 
 local typed_name = ""
@@ -33,12 +33,14 @@ function M.load_runs(job_id: string): ()
     end
     local ok, response =
         api:rpc { JobRunHistory = { job_id = job_id, limit = 30 } }
-    if Screens.selection_job.selected_job ~= job_id then
+    if Stores.selection_job.selected_job ~= job_id then
         return
     end
-    Screens.job.job_runs = (ok and response.JobRuns)
-            and format.job_runs(response.JobRuns)
-        or json.array({})
+    Stores.job.set {
+        job_runs = (ok and response.JobRuns) and format.job_runs(
+            response.JobRuns
+        ) or json.array({}),
+    }
 end
 
 local function show(job_id: string, tab_name: string): ()
@@ -56,15 +58,16 @@ local function show(job_id: string, tab_name: string): ()
     end
     History.push()
     -- De onde se veio decide o destaque da barra lateral.
-    local from = Screens.navigation.view or ""
+    local from = Stores.navigation.view or ""
     if from == "project_services" then
-        Screens.shell.job_section = "projects"
+        Stores.shell.set { job_section = "projects" }
     elseif from == "service" then
-        Screens.shell.job_section = Screens.service_shared.service_is_infra
-                and "infra"
-            or "projects"
+        Stores.shell.set {
+            job_section = Stores.service_shared.service_is_infra and "infra"
+                or "projects",
+        }
     elseif from ~= "job" then
-        Screens.shell.job_section = "schedules"
+        Stores.shell.set { job_section = "schedules" }
     end
     Core.setup {
         api = State.api,
@@ -75,21 +78,24 @@ local function show(job_id: string, tab_name: string): ()
         end,
     }
     Core.reset_forms()
-    Screens.selection_job.selected_job = job_id
-    Screens.selection_service.selected_service = ""
-    Screens.job.job_tab = tab_name
-    Screens.job.job_name = job.name
+    Stores.selection_job.set("selected_job", job_id)
+    Stores.selection_service.set { selected_service = "" }
+    Stores.job.set("job_tab", tab_name)
+    Stores.job.set("job_name", job.name)
     typed_name = job.name
-    Screens.job.job_name_readonly = false
-    Screens.job.job_description = job.description or ""
+    Stores.job.set {
+        job_name_readonly = false,
+        job_description = job.description or "",
+    }
     typed_description = job.description or ""
-    Screens.job.job_runs = json.array({})
+    Stores.job.set { job_runs = json.array({}) }
     Stream.refresh_jobs_summary_local()
-    Screens.navigation.view = "job"
+    Stores.navigation.set { view = "job" }
     -- Formulário novo a cada abertura (reset_on do job_form).
-    Screens.job.job_form_session = (
-        tonumber(Screens.job.job_form_session) or 0
-    ) + 1
+    Stores.job.set(
+        "job_form_session",
+        (tonumber(Stores.job.job_form_session) or 0) + 1
+    )
     Core.load()
     if tab_name == "runs" then
         M.load_runs(job_id)
@@ -103,7 +109,7 @@ end
 function M.back(): ()
     Core.reset_forms()
     if not History.back() then
-        Screens.navigation.view = "schedules"
+        Stores.navigation.set { view = "schedules" }
     end
 end
 
@@ -111,16 +117,16 @@ History.register("job", function(snapshot: any): ()
     local job_id = tostring(snapshot.selected_job or "")
     if job_id ~= "" and State.jobs_by_id[job_id] then
         show(job_id, tostring(snapshot.job_tab or "general"))
-        Screens.shell.job_section = snapshot.job_section
+        Stores.shell.set("job_section", snapshot.job_section)
     else
-        Screens.navigation.view = "schedules"
+        Stores.navigation.set { view = "schedules" }
     end
 end)
 
 local function write_name(): ()
     name_timer = nil
     local api = State.api
-    local job_id = Screens.selection_job.selected_job or ""
+    local job_id = Stores.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     local name = Helpers.trim(typed_name)
     if not api or not job or name == "" or name == job.name then
@@ -130,7 +136,7 @@ local function write_name(): ()
         api:rpc_checked { JobRename = { job_id = job_id, name = name } }
     if ok then
         job.name = name
-        Screens.job.job_name = name
+        Stores.job.set("job_name", name)
         toast {
             message = tostring(i18n.tr("Nome do job salvo")),
             kind = "success",
@@ -140,8 +146,8 @@ local function write_name(): ()
     end
     -- Daemon anterior ao `JobRename`: o nome volta e fica só leitura.
     if string.find(tostring(response), "unknown variant", 1, true) then
-        Screens.job.job_name = job.name
-        Screens.job.job_name_readonly = true
+        Stores.job.set("job_name", job.name)
+        Stores.job.set { job_name_readonly = true }
         Revision.bump()
     end
     toast { message = tostring(response), kind = "error" }
@@ -150,7 +156,7 @@ end
 local function write_description(): ()
     description_timer = nil
     local api = State.api
-    local job_id = Screens.selection_job.selected_job or ""
+    local job_id = Stores.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     local text = Helpers.trim(typed_description)
     if not api or not job or text == Helpers.trim(job.description or "") then
@@ -161,7 +167,7 @@ local function write_description(): ()
     }
     if ok then
         job.description = text
-        Screens.job.job_description = text
+        Stores.job.set("job_description", text)
         toast {
             message = tostring(i18n.tr("Descrição salva")),
             kind = "success",

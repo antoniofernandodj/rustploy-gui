@@ -3,14 +3,14 @@
 -- projeto, domínio, TLS, caminhos ou redirect e senha. O estado das linhas de
 -- caminho e a conversa com o daemon estão em domain/routes_store.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local function store(): any
     return require("../../scripts/domain/routes_store")
 end
 
 return {
-    store = Screens.route_editor,
+    store = Stores.route_editor,
     state = {
         route_id = "",
         owner_project = "",
@@ -44,24 +44,27 @@ return {
         pick_project = function(vm, project_id: string)
             vm.owner_project = project_id
             local snap = require("../../scripts/infra/state").snap
-            Screens.route_rule.route_service_options =
-                json.array(store().service_options(snap, project_id or ""))
+            Stores.route_rule.set {
+                route_service_options = json.array(
+                    store().service_options(snap, project_id or "")
+                ),
+            }
             store().reset_rule_services()
-            store().publish_rules(Screens.route_editor)
+            store().publish_rules(Stores.route_editor)
         end,
         forward = function(vm)
             vm.editor_mode = "forward"
-            store().publish_rules(Screens.route_editor)
+            store().publish_rules(Stores.route_editor)
         end,
         redirect = function(vm)
             vm.editor_mode = "redirect"
         end,
         add_rule = function(_vm)
             store().rule_add()
-            store().publish_rules(Screens.route_editor)
+            store().publish_rules(Stores.route_editor)
         end,
         close = function(_vm)
-            Screens.ingress.route_editor_open = false
+            Stores.ingress.set { route_editor_open = false }
         end,
         save = function(vm)
             local state = require("../../scripts/infra/state")
@@ -79,10 +82,12 @@ return {
                     ),
                     kind = "success",
                 }
-                Screens.ingress.route_editor_open = false
-                store().publish_list(Screens.ingress, api, state.snap)
+                Stores.ingress.set { route_editor_open = false }
+                store().publish_list(Stores.ingress, api, state.snap)
             else
-                Screens.route_editor.route_editor_error = tostring(response)
+                Stores.route_editor.set {
+                    route_editor_error = tostring(response),
+                }
             end
         end,
     },

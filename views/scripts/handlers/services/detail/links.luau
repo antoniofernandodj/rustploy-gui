@@ -5,7 +5,7 @@
 -- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
 -- os testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local format = require("../../../presentation/format")
@@ -24,7 +24,7 @@ function M.refresh_links(spec: any, _service_id: string): ()
         end
     end
     LinkForm.remember(spec, format.typed_env_origins(spec, project_env))
-    Screens.shell.service_spec = spec
+    Stores.shell.set("service_spec", spec)
 end
 
 -- Grava o spec de OUTRO serviço (o consumidor), do mesmo jeito que o
@@ -55,7 +55,7 @@ function M.with_other_spec(other_id: string, mutate: (spec: any) -> ()): ()
                 pair.svc.spec = spec
             end
         end
-        M.fetch_service_detail(Screens.selection_service.selected_service)
+        M.fetch_service_detail(Stores.selection_service.selected_service)
     else
         toast { message = tostring(update_response), kind = "error" }
     end

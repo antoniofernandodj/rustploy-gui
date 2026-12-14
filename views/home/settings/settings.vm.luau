@@ -1,20 +1,20 @@
 --!strict
 -- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 -- Item do menu vertical de Settings (home/settings.component.gv): abre a
 -- seção.
 function H.settings_tab_pick(id: string): ()
-    Screens.settings.settings_tab = id
+    Stores.settings.set("settings_tab", id)
 end
 
 return {
     store = {
-        Screens.settings,
-        Screens.gitsync_form_shared,
-        Screens.settings_shared,
+        Stores.settings,
+        Stores.gitsync_form_shared,
+        Stores.settings_shared,
     },
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
     state = { tabs = json.array({}) },

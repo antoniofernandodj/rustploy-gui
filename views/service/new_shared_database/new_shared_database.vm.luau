@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -17,7 +17,7 @@ function H.create_shared_database(form: any): boolean
         return false
     end
     local create_request = {
-        server_service_id = Screens.selection_service.selected_service,
+        server_service_id = Stores.selection_service.selected_service,
         project_id = form.project,
         name = name,
         env_var = Helpers.trim(form.env_var),
@@ -26,19 +26,23 @@ function H.create_shared_database(form: any): boolean
         connection_limit = tonumber(Helpers.trim(form.limit)),
         statement_timeout_ms = tonumber(Helpers.trim(form.timeout)),
     }
-    Screens.advanced_shared_2.service_action_message =
-        i18n.tr("criando database…")
+    Stores.advanced_shared_2.set {
+        service_action_message = i18n.tr("criando database…"),
+    }
     local managed_database_create_ok, managed_database_create_response =
         api:rpc_checked { ManagedDatabaseCreate = create_request }
     if managed_database_create_ok then
         toast { message = i18n.tr("Database criado"), kind = "success" }
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("database criado")
-        Mod.fetch_service_detail(Screens.selection_service.selected_service)
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("database criado"),
+        }
+        Mod.fetch_service_detail(Stores.selection_service.selected_service)
         return true
     else
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
-            .. managed_database_create_response
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro: ")
+                .. managed_database_create_response,
+        }
         toast {
             message = tostring(managed_database_create_response),
             kind = "error",
@@ -48,7 +52,7 @@ function H.create_shared_database(form: any): boolean
 end
 
 return {
-    store = { Screens.advanced_shared_2, Screens.new_shared_database },
+    store = { Stores.advanced_shared_2, Stores.new_shared_database },
     state = {
         name = "",
         project = "",

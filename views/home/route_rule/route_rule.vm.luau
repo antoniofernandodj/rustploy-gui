@@ -3,13 +3,13 @@
 -- serviço:porta). O rascunho de cada linha mora no Model
 -- (domain/routes_store); aqui só o estado dos campos.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local function store(): any
     return require("../../scripts/domain/routes_store")
 end
 
 return {
-    store = Screens.route_rule,
+    store = Stores.route_rule,
     state = {
         row_number = "",
         rule_path = "",
@@ -51,7 +51,7 @@ return {
         end,
         remove = function(vm)
             if store().rule_remove(vm.row_number) then
-                store().publish_rules(Screens.route_editor)
+                store().publish_rules(Stores.route_editor)
             end
         end,
     },

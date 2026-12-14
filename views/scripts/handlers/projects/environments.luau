@@ -6,7 +6,7 @@
 -- por serviço, Promover para a origem / Trazer da origem. Ver
 -- docs/arquivo/plano-releases-ambientes-rotas-volumes.md §2.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 
 local M = {}
@@ -22,7 +22,7 @@ function M.open_project_record(): any
         return nil
     end
     for _, project in ipairs(snap.projects or {}) do
-        if project.id == Screens.selection_project.selected_project_id then
+        if project.id == Stores.selection_project.selected_project_id then
             return project
         end
     end
@@ -88,14 +88,15 @@ function M.load(): ()
         return
     end
     if project.environment ~= nil then
-        Screens.project_environments.environment_is_environment = true
+        Stores.project_environments.set { environment_is_environment = true }
         local compare_ok, compare_response = api:rpc {
             EnvironmentCompare = { project_id = project.id },
         }
         if not compare_ok or not compare_response.EnvironmentComparison then
-            Screens.project_environments.environment_compare_title =
-                tostring(compare_response)
-            Screens.project_environments.environment_pairs = json.array({})
+            Stores.project_environments.set {
+                environment_compare_title = tostring(compare_response),
+                environment_pairs = json.array({}),
+            }
             return
         end
         environment_comparison = compare_response.EnvironmentComparison
@@ -104,11 +105,13 @@ function M.load(): ()
             environment_comparison.origin_project_id
         State.session.environment_here_project_id = project.id
         State.session.environment_here_name = project.environment.name
-        Screens.project_environments.environment_compare_title = string.format(
-            i18n.tr("Ambiente %s, comparado com %s"),
-            project.environment.name,
-            environment_comparison.origin_project_name
-        )
+        Stores.project_environments.set {
+            environment_compare_title = string.format(
+                i18n.tr("Ambiente %s, comparado com %s"),
+                project.environment.name,
+                environment_comparison.origin_project_name
+            ),
+        }
         local rows = {}
         for index, pair in ipairs(environment_pairs) do
             local both_released = pair.origin_release_number ~= nil
@@ -138,16 +141,19 @@ function M.load(): ()
                 can_bring = pair.can_bring_from_origin == true,
             })
         end
-        Screens.project_environments.environment_pairs = json.array(rows)
-        Screens.project_environments.environment_project_env_count = #(
-            environment_comparison.project_env_changes or {}
-        )
-        Screens.project_environments.environment_project_env_rows =
-            json.encode(
+        Stores.project_environments.set {
+            environment_pairs = json.array(rows),
+            environment_project_env_count = #(
+                    environment_comparison.project_env_changes or {}
+                ),
+        }
+        Stores.project_environments.set {
+            environment_project_env_rows = json.encode(
                 json.array(
                     change_rows(environment_comparison.project_env_changes)
                 )
-            )
+            ),
+        }
         local only = {}
         if #(environment_comparison.only_in_origin or {}) > 0 then
             table.insert(
@@ -170,10 +176,11 @@ function M.load(): ()
                 )
             )
         end
-        Screens.project_environments.environment_only_label =
-            table.concat(only, " · ")
+        Stores.project_environments.set {
+            environment_only_label = table.concat(only, " · "),
+        }
     else
-        Screens.project_environments.environment_is_environment = false
+        Stores.project_environments.set { environment_is_environment = false }
         local list_ok, list_response = api:rpc {
             EnvironmentList = { project_id = project.id },
         }
@@ -187,8 +194,9 @@ function M.load(): ()
                 })
             end
         end
-        Screens.project_environments.environment_list =
-            json.encode(json.array(rows))
+        Stores.project_environments.set {
+            environment_list = json.encode(json.array(rows)),
+        }
     end
 end
 

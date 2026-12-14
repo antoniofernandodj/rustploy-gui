@@ -6,11 +6,11 @@
 -- demais handlers (login, busca, abrir projeto, mutações que refletem na
 -- hora).
 
-local Screens = require("../../infra/screen_stores")
-local ProjectServices = Screens.project_services
-local UpdatesShared2 = Screens.updates_shared_2
-local Service = Screens.service
-local RegistryStore = Screens.registry
+local Stores = require("../../infra/screen_stores")
+local ProjectServices = Stores.project_services
+local UpdatesShared2 = Stores.updates_shared_2
+local Service = Stores.service
+local RegistryStore = Stores.registry
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
@@ -33,13 +33,17 @@ local function rebuild_lists(): ()
         return
     end
     local term = State.search_term
-    Screens.deployments_2.deployments =
+    Stores.deployments_2.set(
+        "deployments",
         format.deployments(snap.deployments, term, State.last_pairs)
-    Screens.projects.project_rows =
+    )
+    Stores.projects.set(
+        "project_rows",
         format.project_rows(snap.projects, State.last_pairs, term)
+    )
     if
-        Screens.navigation.view == "infra"
-        or Screens.navigation.view == "service"
+        Stores.navigation.view == "infra"
+        or Stores.navigation.view == "service"
     then
         Infra.publish()
     end
@@ -49,17 +53,21 @@ local function rebuild_lists(): ()
         term,
         State.running_revealed
     )
-    Screens.running.running = running
-    Screens.running.running_count = running_count
+    Stores.running.set("running", running)
+    Stores.running.set("running_count", running_count)
     -- As listas do Runtime (containers, imagens, volumes, redes) são do
     -- ViewModel de cada aba: elas se refazem a partir do snapshot quando esta
     -- revisão muda.
-    Screens.runtime_shared.snap_rev += 1
-    RegistryStore.registry_repos =
+    Stores.runtime_shared.snap_rev += 1
+    RegistryStore.set(
+        "registry_repos",
         format.registry_repos(snap.registry_repos, term)
+    )
     -- Lista do select da sub-aba Registry do serviço: sem o filtro de busca.
-    Screens.general.registry_picker_repos =
+    Stores.general.set(
+        "registry_picker_repos",
         format.registry_repos(snap.registry_repos, nil)
+    )
 end
 M.rebuild_lists = rebuild_lists
 
@@ -69,7 +77,7 @@ local function update_open_project(): ()
     if not snap then
         return
     end
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     if project_id == "" then
         return
     end
@@ -94,16 +102,22 @@ local function update_open_project(): ()
     -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
     -- (handlers/projects/projects.luau → project_title_change).
     if State.session.project_edit_pending ~= true then
-        ProjectServices.edit_project_name = found_project.name
-        ProjectServices.edit_project_description = found_project.description
-            or ""
+        ProjectServices.set("edit_project_name", found_project.name)
+        ProjectServices.set {
+            edit_project_description = found_project.description or "",
+        }
     end
-    ProjectServices.project_can_delete = #project_pairs == 0
-    ProjectServices.project_loading = false
-    ProjectServices.project_services = format.service_rows(
-        project_pairs,
-        State.metrics_by_id,
-        State.search_term
+    ProjectServices.set {
+        project_can_delete = #project_pairs == 0,
+        project_loading = false,
+    }
+    ProjectServices.set(
+        "project_services",
+        format.service_rows(
+            project_pairs,
+            State.metrics_by_id,
+            State.search_term
+        )
     )
     -- Destinos dos movimentos "↓ para o serviço" (abas Variáveis e Secrets do
     -- projeto). A primeira opção é o valor nulo (id vazio): selecionada, os
@@ -121,8 +135,9 @@ local function update_open_project(): ()
             target_still_valid = true
         end
     end
-    Screens.move_target_picker.project_service_options =
-        json.array(service_options)
+    Stores.move_target_picker.set {
+        project_service_options = json.array(service_options),
+    }
     if not target_still_valid then
         MoveTarget.set("")
     end
@@ -136,23 +151,25 @@ local function update_open_project(): ()
         "project",
         format.env_json_with_comments(project_env_vars, project_comments)
     )
-    ProjectServices.project_env_count = #project_env_vars
+    ProjectServices.set { project_env_count = #project_env_vars }
     -- O snapshot chega ~1x/s; se reescrevêssemos project_env_text (o value do
     -- textarea) toda vez, o que o usuário digita seria resetado. Só
     -- ressincroniza o editor .env quando ele está fechado.
-    if not Helpers.is_true(Screens.project_env.project_env_text_open) then
+    if not Helpers.is_true(Stores.project_env.project_env_text_open) then
         local project_dotenv =
             format.env_dotenv_with_comments(project_env_vars, project_comments)
-        Screens.project_env.project_env_text = project_dotenv
+        Stores.project_env.set("project_env_text", project_dotenv)
     end
 
     -- Aba "Secrets (N)": só os nomes — `projects[].secrets` vem do snapshot
     -- (ver http_api.rs::snapshot), nunca o valor. A mesma lista alimenta os
     -- chips de "usar secret" da aba Variáveis.
     local secrets = found_project.secrets or {}
-    Screens.add_env_form_shared.project_secrets =
+    Stores.add_env_form_shared.set(
+        "project_secrets",
         format.secret_rows(secrets, "project", State.revealed_secrets)
-    Screens.project_secrets_shared.project_secrets_count = #secrets
+    )
+    Stores.project_secrets_shared.set { project_secrets_count = #secrets }
     -- O "usar secret" de uma variável do projeto só oferece os secrets do
     -- projeto.
     local secret_options = {}
@@ -171,8 +188,11 @@ local function update_open_project(): ()
     end
     local jobs_json, jobs_count =
         format.job_summaries(project_jobs, State.jobs_inflight)
-    Screens.project_jobs.project_jobs_grid = format.job_grid(jobs_json, false)
-    Screens.project_jobs_shared.project_jobs_count = jobs_count
+    Stores.project_jobs.set(
+        "project_jobs_grid",
+        format.job_grid(jobs_json, false)
+    )
+    Stores.project_jobs_shared.set("project_jobs_count", jobs_count)
 end
 
 M.update_open_project = update_open_project
@@ -189,10 +209,12 @@ local function refresh_jobs_summary_local(): ()
     end
     local jobs_summary, jobs_count =
         format.job_summaries(snap.jobs, State.jobs_inflight)
-    Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
-    Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail =
-        format.job_detail(jobs_summary, Screens.selection_job.selected_job)
+    Stores.schedules.set("jobs_grid", format.job_grid(jobs_summary, true))
+    Stores.schedules.set("jobs_count", jobs_count)
+    Stores.job.set(
+        "job_detail",
+        format.job_detail(jobs_summary, Stores.selection_job.selected_job)
+    )
     ServiceJobs.update()
 end
 M.refresh_jobs_summary_local = refresh_jobs_summary_local
@@ -204,16 +226,23 @@ local function refresh_deploy_engine_detail(active: { any }?): ()
     end
     for _, info in ipairs(active or {}) do
         if info.service_id == detail_deployment_id then
-            Screens.executando.deploy_engine_detail_title = info.service_name
-            Screens.executando.deploy_engine_detail_steps =
+            Stores.executando.set(
+                "deploy_engine_detail_title",
+                info.service_name
+            )
+            Stores.executando.set(
+                "deploy_engine_detail_steps",
                 format.deploy_engine_detail_steps(info)
-            Screens.executando.deploy_engine_detail_rows =
+            )
+            Stores.executando.set(
+                "deploy_engine_detail_rows",
                 format.deploy_engine_detail(info)
+            )
             return
         end
     end
     State.session.deploy_engine_detail_id = ""
-    Screens.executando.deploy_engine_detail_open = false
+    Stores.executando.set { deploy_engine_detail_open = false }
 end
 M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 
@@ -224,17 +253,22 @@ M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 -- porque settings já requer este módulo.
 function M.apply_update_info(update_info: any): ()
     State.update_checked_at = update_info.checked_at
-    Screens.updates.update_current_version = update_info.current_version
-    Screens.updates.update_latest_version = update_info.latest_version
-    UpdatesShared2.update_is_available = update_info.is_update_available
-            and true
-        or false
-    Screens.updates.update_release_url = update_info.release_url
-    Screens.updates.update_checked_at_label =
+    Stores.updates.set("update_current_version", update_info.current_version)
+    Stores.updates.set("update_latest_version", update_info.latest_version)
+    UpdatesShared2.set {
+        update_is_available = update_info.is_update_available and true
+            or false,
+    }
+    Stores.updates.set("update_release_url", update_info.release_url)
+    Stores.updates.set(
+        "update_checked_at_label",
         format.date_day_month_hour_minute(update_info.checked_at)
-    Screens.updates.update_message = update_info.is_update_available
-            and (i18n.tr("Há uma versão nova: ") .. update_info.latest_version)
-        or i18n.tr("Você está na versão mais recente.")
+    )
+    Stores.updates.set {
+        update_message = update_info.is_update_available
+                and (i18n.tr("Há uma versão nova: ") .. update_info.latest_version)
+            or i18n.tr("Você está na versão mais recente."),
+    }
 end
 
 -- Status do daemon (versão, uptime, contagem de serviços). Separado porque é a
@@ -242,13 +276,18 @@ end
 -- ela (e o engine) mudou não refaz as listas.
 local function apply_status_section(daemon_status: any): ()
     if daemon_status then
-        Screens.shell.daemon_version = daemon_status.version or ""
-        Screens.service_shared_2.daemon_uptime =
+        Stores.shell.set { daemon_version = daemon_status.version or "" }
+        Stores.service_shared_2.set(
+            "daemon_uptime",
             format.format_uptime(daemon_status.uptime_secs)
-        Screens.service_shared_2.services_label = (
-            tostring(daemon_status.services_running or 0)
-            .. "/"
-            .. tostring(daemon_status.services_total or 0)
+        )
+        Stores.service_shared_2.set(
+            "services_label",
+            (
+                tostring(daemon_status.services_running or 0)
+                .. "/"
+                .. tostring(daemon_status.services_total or 0)
+            )
         )
     end
 end
@@ -257,32 +296,42 @@ end
 -- a todo tick (uptime e `elapsed_secs`).
 local function apply_engine_section(engine: any): ()
     if engine then
-        Screens.deploy_engine_shared_3.deploy_engine_active_count = #(
-            engine.active or {}
-        )
-        Screens.deploy_engine.deploy_engine_success_24h =
-            tostring(engine.successful_24h or 0)
-        Screens.deploy_engine.deploy_engine_failed_24h =
-            tostring(engine.failed_24h or 0)
-        Screens.deploy_engine.deploy_engine_total_24h =
-            tostring(engine.total_24h or 0)
-        Screens.deploy_engine.deploy_engine_uptime =
+        Stores.deploy_engine_shared_3.set {
+            deploy_engine_active_count = #(engine.active or {}),
+        }
+        Stores.deploy_engine.set {
+            deploy_engine_success_24h = tostring(engine.successful_24h or 0),
+            deploy_engine_failed_24h = tostring(engine.failed_24h or 0),
+            deploy_engine_total_24h = tostring(engine.total_24h or 0),
+        }
+        Stores.deploy_engine.set(
+            "deploy_engine_uptime",
             format.format_uptime(engine.uptime_secs)
-        Screens.executando.deploy_engine_active =
+        )
+        Stores.executando.set(
+            "deploy_engine_active",
             format.deploy_engine_active(engine.active, State.last_pairs)
+        )
         M.refresh_deploy_engine_detail(engine.active)
-        Screens.historico.deploy_engine_recent =
+        Stores.historico.set(
+            "deploy_engine_recent",
             format.deploy_engine_recent(engine.recent, State.last_pairs)
-        Screens.deploy_engine_shared_2.deploy_engine_recent_count = #(
-            engine.recent or {}
         )
+        Stores.deploy_engine_shared_2.set {
+            deploy_engine_recent_count = #(engine.recent or {}),
+        }
         -- Fila global (um por vez): itens esperando + estado pausado.
-        Screens.fila.deploy_engine_queued =
+        Stores.fila.set(
+            "deploy_engine_queued",
             format.deploy_engine_queued(engine.queued, State.last_pairs)
-        Screens.deploy_engine_shared.deploy_engine_queued_count = #(
-            engine.queued or {}
         )
-        Screens.fila.deploy_engine_paused = (engine.paused and true or false)
+        Stores.deploy_engine_shared.set {
+            deploy_engine_queued_count = #(engine.queued or {}),
+        }
+        Stores.fila.set(
+            "deploy_engine_paused",
+            (engine.paused and true or false)
+        )
 
         -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
         -- 2s — sem timer no Luau, vem do próprio snapshot; ver o plano de
@@ -290,7 +339,7 @@ local function apply_engine_section(engine: any): ()
         -- (apply_bus_event).
         if
             State.deploy_track.running
-            and Screens.selection_service.selected_service
+            and Stores.selection_service.selected_service
                 == State.deploy_track.service_id
         then
             for _, active_deployment in ipairs(engine.active or {}) do
@@ -298,9 +347,11 @@ local function apply_engine_section(engine: any): ()
                     active_deployment.service_id
                     == State.deploy_track.service_id
                 then
-                    Service.service_deploy_running = true
-                    Service.service_deploy_elapsed =
+                    Service.set { service_deploy_running = true }
+                    Service.set(
+                        "service_deploy_elapsed",
                         format.format_seconds(active_deployment.elapsed_secs)
+                    )
                     break
                 end
             end
@@ -351,9 +402,11 @@ local function apply_snapshot(
         last_pair.pending_deploy = pending_by_id[last_pair.svc.id] == true
     end
     local open_pending = pending_by_id[State.loaded_service_id]
-    Service.service_pending_deploy_visible = open_pending == true and true
-        or false
-    Screens.publish_state_git(
+    Service.set {
+        service_pending_deploy_visible = open_pending == true and true
+            or false,
+    }
+    Stores.publish_state_git(
         format.state_git_context(snapshot.state_git, snapshot.infra_audit)
     )
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
@@ -363,23 +416,27 @@ local function apply_snapshot(
         and State.session.state_git_form_loaded ~= true
     then
         local status = snapshot.state_git
-        Screens.state_git.state_git_form_mode = status.mode or "off"
-        Screens.state_git.state_git_form_remote = status.remote or ""
-        Screens.state_git.state_git_form_branch = status.branch or "main"
-        Screens.state_git.state_git_form_provider_id = status.provider_id or ""
+        Stores.state_git.set {
+            state_git_form_mode = status.mode or "off",
+            state_git_form_remote = status.remote or "",
+            state_git_form_branch = status.branch or "main",
+            state_git_form_provider_id = status.provider_id or "",
+        }
         State.session.state_git_form_loaded = true
     end
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.
     local open_warm = warm_by_id[State.loaded_service_id]
     local open_warm_label, open_warm_color =
         format.service_warm_status(open_warm)
-    Service.service_warm_visible = open_warm ~= nil and true or false
-    Service.service_warm_label = open_warm_label
-    Service.service_warm_color = open_warm_color
-    Service.service_warm_reason = open_warm ~= nil
-            and not open_warm.warming
-            and format.warm_reason(open_warm.reason)
-        or ""
+    Service.set { service_warm_visible = open_warm ~= nil and true or false }
+    Service.set("service_warm_label", open_warm_label)
+    Service.set("service_warm_color", open_warm_color)
+    Service.set {
+        service_warm_reason = open_warm ~= nil
+                and not open_warm.warming
+                and format.warm_reason(open_warm.reason)
+            or "",
+    }
 
     apply_status_section(snapshot.status)
     apply_engine_section(snapshot.engine)
@@ -392,60 +449,71 @@ local function apply_snapshot(
             listed_projects += 1
         end
     end
-    Screens.projects_shared.projects_count = listed_projects
-    Screens.projects.services_count = #State.last_pairs
-    Screens.images_shared.runtime_images_count = #(
-        snapshot.runtime_images or {}
-    )
-    Screens.runtime_shared.runtime_volumes_count = #(
-        snapshot.runtime_volumes or {}
-    )
-    Screens.networks_shared.runtime_networks_count = #(
-        snapshot.runtime_networks or {}
-    )
-    Screens.containers_shared_2.runtime_containers_count = #(
-        snapshot.runtime_containers or {}
-    )
+    Stores.projects_shared.set("projects_count", listed_projects)
+    Stores.projects.set { services_count = #State.last_pairs }
+    Stores.images_shared.set {
+        runtime_images_count = #(snapshot.runtime_images or {}),
+    }
+    Stores.runtime_shared.set {
+        runtime_volumes_count = #(snapshot.runtime_volumes or {}),
+    }
+    Stores.networks_shared.set {
+        runtime_networks_count = #(snapshot.runtime_networks or {}),
+    }
+    Stores.containers_shared_2.set {
+        runtime_containers_count = #(snapshot.runtime_containers or {}),
+    }
 
     -- Registry OCI embutido: status/config vem sempre; tags de um repo
     -- específico são buscadas sob demanda (ver
     -- home/runtime/registry/registry.vm.luau), não fazem parte do snapshot.
     local registry_status = snapshot.registry_status
     if registry_status then
-        RegistryStore.registry_status_enabled = registry_status.enabled == true
-        RegistryStore.registry_host = (
-            registry_status.domain and registry_status.domain ~= ""
+        RegistryStore.set {
+            registry_status_enabled = registry_status.enabled == true,
+        }
+        RegistryStore.set(
+            "registry_host",
+            (registry_status.domain and registry_status.domain ~= "")
+                    and registry_status.domain
+                or ("127.0.0.1:" .. tostring(registry_status.port))
         )
-                and registry_status.domain
-            or ("127.0.0.1:" .. tostring(registry_status.port))
         State.session.registry_loopback = "127.0.0.1:"
             .. tostring(registry_status.port)
-        RegistryStore.registry_status_label = registry_status.enabled
-                and (i18n.tr("ativo em ") .. RegistryStore.registry_host)
-            or "desabilitado"
-        RegistryStore.registry_storage_human =
+        RegistryStore.set {
+            registry_status_label = registry_status.enabled and (i18n.tr(
+                "ativo em "
+            ) .. RegistryStore.registry_host) or "desabilitado",
+        }
+        RegistryStore.set(
+            "registry_storage_human",
             format.format_bytes(registry_status.storage_bytes or 0)
+        )
         -- Retenção de tags: o formulário parte do salvo (retention_form).
         local retention = registry_status.retention
         if retention then
-            RegistryStore.registry_retention_saved_enabled = retention.enabled
-                == true
-            RegistryStore.registry_retention_saved_keep_last =
-                tostring(retention.keep_last or 10)
+            RegistryStore.set {
+                registry_retention_saved_enabled = retention.enabled == true,
+                registry_retention_saved_keep_last = tostring(
+                    retention.keep_last or 10
+                ),
+            }
         end
     end
-    RegistryStore.registry_repos_count = #(snapshot.registry_repos or {})
+    RegistryStore.set { registry_repos_count = #(snapshot.registry_repos or {}) }
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
-    Screens.ingress.ingress = ingress
-    Screens.ingress.ingress_count = ingress_count
+    Stores.ingress.set("ingress", ingress)
+    Stores.ingress.set("ingress_count", ingress_count)
     local host_ports, host_ports_count =
-        format.host_ports(State.last_pairs, Screens.api.api_url)
-    Screens.ingress.host_ports = host_ports
-    Screens.ingress.host_ports_count = host_ports_count
-    Screens.monitoring.monitoring =
+        format.host_ports(State.last_pairs, Stores.api.api_url)
+    Stores.ingress.set("host_ports", host_ports)
+    Stores.ingress.set("host_ports_count", host_ports_count)
+    Stores.monitoring.set(
+        "monitoring",
         format.monitoring(State.last_pairs, State.metrics_by_id)
+    )
 
     -- Jobs one-shot (tela global "Jobs"): guarda o Job cru por id
     -- (job_toggle precisa do compose/name/main_service completos pra
@@ -457,10 +525,12 @@ local function apply_snapshot(
     State.jobs_by_id = jobs_by_id
     local jobs_summary, jobs_count =
         format.job_summaries(snapshot.jobs, State.jobs_inflight)
-    Screens.schedules.jobs_grid = format.job_grid(jobs_summary, true)
-    Screens.schedules.jobs_count = jobs_count
-    Screens.job.job_detail =
-        format.job_detail(jobs_summary, Screens.selection_job.selected_job)
+    Stores.schedules.set("jobs_grid", format.job_grid(jobs_summary, true))
+    Stores.schedules.set("jobs_count", jobs_count)
+    Stores.job.set(
+        "job_detail",
+        format.job_detail(jobs_summary, Stores.selection_job.selected_job)
+    )
     ServiceJobs.update()
 
     -- Só reescreve a aba quando o daemon consultou de novo (checked_at mudou).
@@ -474,7 +544,7 @@ local function apply_snapshot(
 
     rebuild_lists()
     update_open_project()
-    Screens.executando_shared.data_loading = false
+    Stores.executando_shared.set { data_loading = false }
 end
 
 -- Refresh imediato após uma mutação: pega o snapshot completo num único RPC (o
@@ -536,13 +606,17 @@ function M.deployments_clear_finished(): ()
         end
     end
     if #deployment_ids == 0 then
-        Screens.deployments_2.deployments_message = i18n.tr("nada para limpar")
+        Stores.deployments_2.set {
+            deployments_message = i18n.tr("nada para limpar"),
+        }
         return
     end
-    Screens.deployments_2.deployments_message = string.format(
-        i18n.tr("removendo %d deployment(s)…"),
-        #deployment_ids
-    )
+    Stores.deployments_2.set {
+        deployments_message = string.format(
+            i18n.tr("removendo %d deployment(s)…"),
+            #deployment_ids
+        ),
+    }
     local removed = 0
     local failed = 0
     for _, deployment_id in ipairs(deployment_ids) do
@@ -556,14 +630,20 @@ function M.deployments_clear_finished(): ()
         end
     end
     if failed == 0 then
-        Screens.deployments_2.deployments_message =
-            string.format(i18n.tr("%d removido(s)"), removed)
+        Stores.deployments_2.set {
+            deployments_message = string.format(
+                i18n.tr("%d removido(s)"),
+                removed
+            ),
+        }
     else
-        Screens.deployments_2.deployments_message = string.format(
-            i18n.tr("%d removido(s), %d falharam"),
-            removed,
-            failed
-        )
+        Stores.deployments_2.set {
+            deployments_message = string.format(
+                i18n.tr("%d removido(s), %d falharam"),
+                removed,
+                failed
+            ),
+        }
         toast {
             message = tostring(
                 string.format(
@@ -643,12 +723,14 @@ local function apply_bus_event(bus_event: any): ()
         -- este arquivo (`Stream = require("stream")`), e um require cíclico
         -- devolveria um módulo incompleto. Atualiza os 3 campos direto.
         local cleanup_event = bus_event.RuntimeCleanupCompleted
-        Screens.maintenance.runtime_cleanup_running = false
-        Screens.maintenance.runtime_cleanup_last_run_text =
+        Stores.maintenance.set { runtime_cleanup_running = false }
+        Stores.maintenance.set(
+            "runtime_cleanup_last_run_text",
             format.runtime_cleanup_last_run_summary({
                 at = cleanup_event.at,
                 results = cleanup_event.results,
             })
+        )
         State.runtime_cleanup_last_run_at_raw = cleanup_event.at
     elseif bus_event.ContainerMetrics then
         local container_metrics = bus_event.ContainerMetrics
@@ -658,24 +740,36 @@ local function apply_bus_event(bus_event: any): ()
         end
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
-        Screens.monitoring.host_cpu =
-            string.format("%.0f%%", system_metrics.cpu_percent or 0)
-        Screens.monitoring.host_memory = (
-            format.format_bytes(system_metrics.mem_used_bytes)
-            .. " / "
-            .. format.format_bytes(system_metrics.mem_total_bytes)
+        Stores.monitoring.set {
+            host_cpu = string.format(
+                "%.0f%%",
+                system_metrics.cpu_percent or 0
+            ),
+        }
+        Stores.monitoring.set(
+            "host_memory",
+            (
+                format.format_bytes(system_metrics.mem_used_bytes)
+                .. " / "
+                .. format.format_bytes(system_metrics.mem_total_bytes)
+            )
         )
-        Screens.monitoring.host_disk = (
-            format.format_bytes(system_metrics.disk_used_bytes)
-            .. " / "
-            .. format.format_bytes(system_metrics.disk_total_bytes)
+        Stores.monitoring.set(
+            "host_disk",
+            (
+                format.format_bytes(system_metrics.disk_used_bytes)
+                .. " / "
+                .. format.format_bytes(system_metrics.disk_total_bytes)
+            )
         )
-        Screens.monitoring.host_load = string.format(
-            "%.2f %.2f %.2f",
-            system_metrics.load_avg_1 or 0,
-            system_metrics.load_avg_5 or 0,
-            system_metrics.load_avg_15 or 0
-        )
+        Stores.monitoring.set {
+            host_load = string.format(
+                "%.2f %.2f %.2f",
+                system_metrics.load_avg_1 or 0,
+                system_metrics.load_avg_5 or 0,
+                system_metrics.load_avg_15 or 0
+            ),
+        }
     elseif bus_event.DeployStateChanged then
         local deploy_event = bus_event.DeployStateChanged
         -- Só conta o deployment que ESTE cliente disparou e que ainda está em
@@ -757,28 +851,33 @@ local function apply_bus_event(bus_event: any): ()
                 end
                 if
                     deploy_event.service_id
-                    == Screens.selection_service.selected_service
+                    == Stores.selection_service.selected_service
                 then
-                    Service.service_deploy_running = false
+                    Service.set { service_deploy_running = false }
                     local failed_message = if failure_reason ~= ""
                         then i18n.tr("deploy falhou: ") .. failure_reason
                         else "deploy: " .. tostring(deploy_event.state)
-                    Screens.advanced_shared_2.service_action_message = if live
-                        then i18n.tr("deploy concluído")
-                        else failed_message
-                    Service.service_action_color = live and "#3FB950"
-                        or "#F85149"
+                    Stores.advanced_shared_2.set(
+                        "service_action_message",
+                        if live
+                            then i18n.tr("deploy concluído")
+                            else failed_message
+                    )
+                    Service.set {
+                        service_action_color = live and "#3FB950" or "#F85149",
+                    }
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
             elseif
                 deploy_event.service_id
-                == Screens.selection_service.selected_service
+                == Stores.selection_service.selected_service
             then
-                Service.service_deploy_running = true
-                Screens.advanced_shared_2.service_action_message = i18n.tr(
-                    "deploy · "
-                ) .. tostring(deploy_event.state)
-                Service.service_action_color = "#58A6FF"
+                Service.set { service_deploy_running = true }
+                Stores.advanced_shared_2.set {
+                    service_action_message = i18n.tr("deploy · ")
+                        .. tostring(deploy_event.state),
+                }
+                Service.set { service_action_color = "#58A6FF" }
             end
         end
     end
@@ -809,7 +908,7 @@ function M.open_stream(): ()
     -- `patch=1`: depois do primeiro snapshot, o daemon manda só as seções que
     -- mudaram (`snapshot_patch`). Um daemon antigo ignora o parâmetro e segue
     -- mandando o snapshot inteiro — o `snapshot` abaixo continua tratado.
-    local sse_url = Screens.api.api_url .. "/api/events?patch=1&names=runtime"
+    local sse_url = Stores.api.api_url .. "/api/events?patch=1&names=runtime"
 
     State.state_conn = sse(sse_url, {
         -- Cada evento SSE traz um `data:` JSON auto-descritivo com `kind`.
@@ -817,7 +916,7 @@ function M.open_stream(): ()
         -- logs, que saíram daqui — ver apply_bus_event). Os lotes de log vivem
         -- no endpoint dedicado consumido pela janela isolada
         -- (log_window.luau).
-        headers = Api.auth_headers(Screens.credential.api_token),
+        headers = Api.auth_headers(Stores.credential.api_token),
 
         on_message = function(data: string): ()
             local json_decode_ok, decoded = pcall(json.decode, data)
@@ -853,7 +952,9 @@ function M.open_stream(): ()
         end,
 
         on_error = function(error_message: string): ()
-            Screens.login.status_line = "stream: " .. tostring(error_message)
+            Stores.login.set {
+                status_line = "stream: " .. tostring(error_message),
+            }
         end,
 
         on_close = function(): ()
@@ -865,8 +966,10 @@ function M.open_stream(): ()
             local delay = RECONNECT_DELAYS_MS[reconnect_attempts + 1]
             if State.restart_notice == "" and delay ~= nil then
                 reconnect_attempts += 1
-                Screens.login.status_line = `conexão perdida — reconectando `
-                    .. `({reconnect_attempts}/{#RECONNECT_DELAYS_MS})…`
+                Stores.login.set {
+                    status_line = `conexão perdida — reconectando `
+                        .. `({reconnect_attempts}/{#RECONNECT_DELAYS_MS})…`,
+                }
                 after(delay, function(): ()
                     if
                         Helpers.is_true(State.session.connected)
@@ -881,13 +984,13 @@ function M.open_stream(): ()
 
             reconnect_attempts = 0
             if State.restart_notice ~= "" then
-                Screens.login.status_line = State.restart_notice
+                Stores.login.set("status_line", State.restart_notice)
                 State.restart_notice = ""
             else
-                Screens.login.status_line = i18n.tr("conexão encerrada")
+                Stores.login.set { status_line = i18n.tr("conexão encerrada") }
             end
             State.session.connected = false
-            Screens.navigation.screen = "login"
+            Stores.navigation.set { screen = "login" }
         end,
     })
 end

@@ -9,7 +9,7 @@
 -- nunca ficam em outro lugar. O que o daemon devolveu mora em `M.current`; o
 -- store só leva a revisão (`recover_rev`), que faz a aba reler.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local RecoveryKit = require("../../domain/recovery_kit")
 
@@ -75,7 +75,7 @@ function M.apply(info: any): ()
         message = info.message or "",
         services = rows,
     }
-    Screens.settings.recover_rev += 1
+    Stores.settings.recover_rev += 1
 end
 
 --- Lê em que ponto a recuperação está e, enquanto roda, repolla.
@@ -94,7 +94,7 @@ function M.load(): ()
     end
     if
         M.current.phase == "running"
-        and Screens.settings.settings_tab == "recover"
+        and Stores.settings.settings_tab == "recover"
     then
         poll_timer = after(POLL_MS, function(): ()
             poll_timer = nil

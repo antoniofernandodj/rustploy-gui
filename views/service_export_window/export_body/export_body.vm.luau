@@ -5,8 +5,8 @@
 -- (store `service_export_window`) é o JSON do ServiceExportPlan, semeado pelo
 -- app no open_window.
 
-local Screens = require("../../scripts/infra/screen_stores")
-local ServiceExportWindow = Screens.service_export_window
+local Stores = require("../../scripts/infra/screen_stores")
+local ServiceExportWindow = Stores.service_export_window
 
 local function decoded(raw: any): any
     if type(raw) == "table" then
@@ -48,7 +48,7 @@ local function suggested(env_var: any): boolean
 end
 
 return {
-    store = Screens.service_export_window,
+    store = Stores.service_export_window,
     state = { picked = {} },
     init = function(vm)
         pick(vm, suggested)

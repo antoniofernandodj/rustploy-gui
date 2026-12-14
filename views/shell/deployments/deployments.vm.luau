@@ -1,17 +1,17 @@
 --!strict
 -- deployments.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local function stream(): any
     return require("../../scripts/handlers/shell/stream")
 end
 
 return {
     store = {
-        Screens.deployments_2,
-        Screens.executando_shared,
-        Screens.service_shared_2,
-        Screens.table_sort,
+        Stores.deployments_2,
+        Stores.executando_shared,
+        Stores.service_shared_2,
+        Stores.table_sort,
     },
     state = {},
     commands = {

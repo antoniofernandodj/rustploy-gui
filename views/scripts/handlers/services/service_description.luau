@@ -4,7 +4,7 @@
 -- do serviço (service.component.gv): grava só a descrição com
 -- ServiceDescriptionSet. Ver docs/arquivo/plano-descricao-do-servico.md.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 
@@ -32,9 +32,9 @@ function M.load(service_id: string, description: string?): ()
         == service_id
     State.session.service_description_original = text
     if not same_service or description_save_timer == nil then
-        Screens.service.service_description = text
+        Stores.service.set("service_description", text)
         typed = text
-        Screens.service.service_description_message = ""
+        Stores.service.set { service_description_message = "" }
     end
     State.session.service_description_service_id = service_id
 end
@@ -42,7 +42,7 @@ end
 local function service_description_write(): ()
     description_save_timer = nil
     local api = State.api
-    local service_id = Screens.selection_service.selected_service
+    local service_id = Stores.selection_service.selected_service
     if not api or not service_id or service_id == "" then
         return
     end
@@ -65,10 +65,10 @@ local function service_description_write(): ()
     }
     if ok and type(response) == "table" and response.Service then
         local saved = response.Service.spec.description or ""
-        Screens.service.service_description = saved
+        Stores.service.set("service_description", saved)
         typed = saved
         State.session.service_description_original = saved
-        Screens.service.service_description_message = i18n.tr("salvo")
+        Stores.service.set { service_description_message = i18n.tr("salvo") }
         if description_toast_timer then
             description_toast_timer:cancel()
         end
@@ -83,8 +83,10 @@ local function service_description_write(): ()
             end
         )
     else
-        Screens.service.service_description_message = i18n.tr("erro: ")
-            .. tostring(response)
+        Stores.service.set {
+            service_description_message = i18n.tr("erro: ")
+                .. tostring(response),
+        }
         toast { message = tostring(response), kind = "error" }
     end
 end

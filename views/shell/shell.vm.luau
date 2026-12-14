@@ -1,7 +1,7 @@
 --!strict
 -- shell.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../scripts/infra/screen_stores")
+local Stores = require("../scripts/infra/screen_stores")
 local H = {}
 
 local function nav(): any
@@ -29,16 +29,16 @@ function H.stop_all(): ()
     if not api then
         return
     end
-    Screens.login.status_line = i18n.tr("parando todos…")
+    Stores.login.set { status_line = i18n.tr("parando todos…") }
     local stop_all_managed_ok, stop_all_managed_response =
         api:rpc_checked("StopAllManaged")
     if stop_all_managed_ok then
         local stopped_count = stop_all_managed_response.StopAllResult
                 and stop_all_managed_response.StopAllResult.count
             or 0
-        Screens.login.status_line = "parados: " .. tostring(stopped_count)
+        Stores.login.set { status_line = "parados: " .. tostring(stopped_count) }
     else
-        Screens.login.status_line = "erro: " .. stop_all_managed_response
+        Stores.login.set { status_line = "erro: " .. stop_all_managed_response }
     end
 end
 
@@ -83,7 +83,7 @@ end
 
 function H.nav_settings(): ()
     Mod.goto_view("settings")
-    Screens.settings.settings_tab = "web"
+    Stores.settings.set { settings_tab = "web" }
     -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista já
     -- carregada.
     Settings.git_provider_refresh_list()
@@ -94,7 +94,7 @@ end
 -- Botão "Abrir" do aviso do topo da sincronização com o git.
 function H.state_git_open(): ()
     Mod.goto_view("settings")
-    Screens.settings.settings_tab = "gitsync"
+    Stores.settings.set { settings_tab = "gitsync" }
     Settings.git_provider_refresh_list()
 end
 
@@ -104,13 +104,13 @@ end
 
 return {
     store = {
-        Screens.service_shared,
-        Screens.shell,
-        Screens.updates_shared_2,
-        Screens.projects_shared,
-        Screens.api,
-        Screens.state_git_alert,
-        Screens.navigation,
+        Stores.service_shared,
+        Stores.shell,
+        Stores.updates_shared_2,
+        Stores.projects_shared,
+        Stores.api,
+        Stores.state_git_alert,
+        Stores.navigation,
     },
     state = {},
     commands = {
@@ -135,7 +135,7 @@ return {
             local state = require("../scripts/infra/state")
             if state.api then
                 require("../scripts/domain/routes_store").publish_list(
-                    Screens.ingress,
+                    Stores.ingress,
                     state.api,
                     state.snap
                 )

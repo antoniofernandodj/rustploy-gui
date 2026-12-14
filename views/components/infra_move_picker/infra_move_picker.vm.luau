@@ -3,10 +3,10 @@
 -- Infra: mostra o plano (o que muda, o que fica, o que bloqueia) antes de
 -- confirmar na tela Infra.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 return {
-    store = Screens.infra_move_picker,
+    store = Stores.infra_move_picker,
     state = { choice = "" },
     reset_on = { "session" },
     commands = {
@@ -27,12 +27,12 @@ return {
             end
             local plan = response.InfraAdoptPlan
             State.session.infra_plan_service = vm.choice
-            Screens.infra.infra_plan_changes = table.concat(plan.changes, "\n")
-            Screens.infra.infra_plan_unchanged =
-                table.concat(plan.unchanged, "\n")
-            Screens.infra.infra_plan_blockers =
-                table.concat(plan.blockers, "\n")
-            Screens.infra.infra_plan_open = true
+            Stores.infra.set {
+                infra_plan_changes = table.concat(plan.changes, "\n"),
+                infra_plan_unchanged = table.concat(plan.unchanged, "\n"),
+                infra_plan_blockers = table.concat(plan.blockers, "\n"),
+                infra_plan_open = true,
+            }
         end,
     },
 }

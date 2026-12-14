@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 local Mod = require("../../scripts/handlers/services/services")
 
@@ -16,7 +16,7 @@ function H.secret_name_change(name: string, value: string): ()
         name,
         value,
         function(from: string, to: string): boolean
-            local project_id = Screens.selection_project.selected_project_id
+            local project_id = Stores.selection_project.selected_project_id
                 or ""
             local api = State.api
             if project_id == "" or not api then
@@ -48,8 +48,8 @@ function H.service_secret_name_change(name: string, value: string): ()
         name,
         value,
         function(from: string, to: string): boolean
-            local service_id = Screens.selection_service.selected_service or ""
-            local project_id = Screens.service.service_project_id or ""
+            local service_id = Stores.selection_service.selected_service or ""
+            local project_id = Stores.service.service_project_id or ""
             local api = State.api
             if service_id == "" or project_id == "" or not api then
                 return false

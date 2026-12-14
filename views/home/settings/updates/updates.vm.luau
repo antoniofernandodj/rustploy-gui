@@ -1,7 +1,7 @@
 --!strict
 -- updates.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local function settings(): any
     return require("../../../scripts/handlers/settings/settings")
 end
@@ -31,7 +31,7 @@ function H.update_apply(): ()
     local confirmed = confirm {
         title = i18n.tr("Atualizar o daemon?"),
         message = i18n.tr("O daemon baixa a versão ")
-            .. Screens.updates.update_latest_version
+            .. Stores.updates.update_latest_version
             .. i18n.tr(
                 ", confere a assinatura e a instala. Ele reinicia (os "
                     .. "containers dos serviços continuam rodando) e esta "
@@ -44,8 +44,9 @@ function H.update_apply(): ()
     if not confirmed then
         return
     end
-    Screens.updates.update_progress_message =
-        i18n.tr("pedindo a atualização…")
+    Stores.updates.set {
+        update_progress_message = i18n.tr("pedindo a atualização…"),
+    }
     local apply_ok, apply_response =
         api:rpc_checked { ApplyUpdate = { allow_active_deploys = false } }
     if
@@ -62,23 +63,25 @@ function H.update_apply(): ()
             destructive = true,
         }
         if not confirmed_anyway then
-            Screens.updates.update_progress_message = ""
+            Stores.updates.set { update_progress_message = "" }
             return
         end
         apply_ok, apply_response =
             api:rpc_checked { ApplyUpdate = { allow_active_deploys = true } }
     end
     if not apply_ok then
-        Screens.updates.update_progress_message = tostring(apply_response)
+        Stores.updates.set { update_progress_message = tostring(apply_response) }
         toast { message = tostring(apply_response), kind = "error" }
         return
     end
-    Screens.updates.update_progress_message = i18n.tr(
-        "Atualizando… o daemon vai reiniciar e esta janela volta ao login. "
-            .. "Entre de novo em cerca de um minuto."
-    )
+    Stores.updates.set {
+        update_progress_message = i18n.tr(
+            "Atualizando… o daemon vai reiniciar e esta janela volta ao login. "
+                .. "Entre de novo em cerca de um minuto."
+        ),
+    }
     State.restart_notice = i18n.tr("Atualizando o daemon para a ")
-        .. Screens.updates.update_latest_version
+        .. Stores.updates.update_latest_version
         .. i18n.tr(
             ": ele reiniciou e você voltou ao login. Entre de novo em cerca "
                 .. "de um minuto."
@@ -107,17 +110,21 @@ function H.update_rollback(): ()
     if not confirmed then
         return
     end
-    Screens.updates.update_progress_message = i18n.tr("revertendo…")
+    Stores.updates.set { update_progress_message = i18n.tr("revertendo…") }
     local rollback_ok, rollback_response = api:rpc_checked("UpdateRollback")
     if not rollback_ok then
-        Screens.updates.update_progress_message = tostring(rollback_response)
+        Stores.updates.set {
+            update_progress_message = tostring(rollback_response),
+        }
         toast { message = tostring(rollback_response), kind = "error" }
         return
     end
-    Screens.updates.update_progress_message = i18n.tr(
-        "Revertendo… o daemon vai reiniciar e esta janela volta ao login. "
-            .. "Entre de novo em cerca de um minuto."
-    )
+    Stores.updates.set {
+        update_progress_message = i18n.tr(
+            "Revertendo… o daemon vai reiniciar e esta janela volta ao login. "
+                .. "Entre de novo em cerca de um minuto."
+        ),
+    }
     State.restart_notice = i18n.tr(
         "Revertendo o daemon para a versão anterior: ele reiniciou e você "
             .. "voltou ao login. Entre de novo em cerca de um minuto."
@@ -127,9 +134,9 @@ end
 
 return {
     store = {
-        Screens.updates,
-        Screens.updates_shared,
-        Screens.updates_shared_2,
+        Stores.updates,
+        Stores.updates_shared,
+        Stores.updates_shared_2,
     },
     state = {},
     commands = {

@@ -5,7 +5,7 @@
 -- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
 -- testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local Helpers = require("../../../support/helpers")
 local with_spec = require("spec_mutation").with_spec
@@ -31,7 +31,7 @@ function M.add_env(
         end
         secret = name
     end
-    if not Helpers.confirm_env_key(key, Screens.environment.service_env) then
+    if not Helpers.confirm_env_key(key, Stores.environment.service_env) then
         return false
     end
     return with_spec(function(spec: any): ()
@@ -50,8 +50,8 @@ end
 -- Cria (ou sobrescreve) um secret do SERVIÇO aberto. Write-only como o do
 -- projeto: o daemon só devolve os nomes. O novo valor vale no próximo deploy.
 function M.add_secret(name: string, value: string): boolean
-    local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local service_id = Stores.selection_service.selected_service or ""
+    local project_id = Stores.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or not api then
         return false
@@ -117,11 +117,11 @@ function M.import_text(text: string): ()
         spec.env_vars = vars
         spec.env_comments = comments
     end)
-    Screens.environment.env_text_open = false
+    Stores.environment.set { env_text_open = false }
 end
 
 function M.cancel_text(): ()
-    Screens.environment.env_text_open = false
+    Stores.environment.set { env_text_open = false }
 end
 
 return M

@@ -2,7 +2,7 @@
 -- As variáveis do job NOVO: o job ainda não existe, então ficam nesta lista e
 -- vão no próprio JobCreate (`env_vars`). Nada é gravado até "Criar job".
 
-local Screens = require("../infra/screen_stores")
+local Stores = require("../infra/screen_stores")
 local Helpers = require("../support/helpers")
 
 type DraftEnv = { key: string, value: string, secret: string? }
@@ -23,9 +23,11 @@ local function publish(): ()
             is_secret = env_var.secret ~= nil and true or false,
         })
     end
-    Screens.job_form.new_job_env_rows = json.encode(json.array(rows))
-    Screens.job_form.new_job_env_count = #draft
-    Screens.job_form.new_job_env_stamp = stamp
+    Stores.job_form.set {
+        new_job_env_rows = json.encode(json.array(rows)),
+        new_job_env_count = #draft,
+    }
+    Stores.job_form.set("new_job_env_stamp", stamp)
 end
 
 function M.reset(): ()

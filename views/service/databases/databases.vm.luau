@@ -1,7 +1,7 @@
 --!strict
 -- databases.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function copy(): any
@@ -15,7 +15,7 @@ local State = require("../../scripts/infra/state")
 -- A linha (servidor ou consumidor) com esse id, das duas listas da aba.
 function H.shared_database_row(shared_database_id: string): any
     local _, list =
-        Helpers.decode_list(Screens.databases.service_shared_databases)
+        Helpers.decode_list(Stores.databases.service_shared_databases)
     for _, row in ipairs(list) do
         if row.id == shared_database_id then
             return row
@@ -31,21 +31,23 @@ function H.shared_database_edit(vm: any, shared_database_id: string): ()
         return
     end
     Mod.shared_database_edit_reset()
-    Screens.databases.shared_database_edit_id = row.id
+    Stores.databases.set("shared_database_edit_id", row.id)
     vm.edit_session += 1
-    Screens.edit_shared_database.shared_database_edit_name = row.name
-    Screens.databases.shared_database_edit_env = row.env_var or ""
-    Screens.databases.shared_database_edit_limit = row.limit or ""
-    Screens.databases.shared_database_edit_timeout = row.timeout or ""
+    Stores.edit_shared_database.set("shared_database_edit_name", row.name)
+    Stores.databases.set {
+        shared_database_edit_env = row.env_var or "",
+        shared_database_edit_limit = row.limit or "",
+        shared_database_edit_timeout = row.timeout or "",
+    }
 end
 
 function H.shared_database_show(shared_database_id: string): ()
     local row = H.shared_database_row(shared_database_id)
     if row then
-        Screens.databases.shared_database_url = row.url
-        Screens.databases.shared_database_url_short = row.name
-            .. " → "
-            .. row.env_var
+        Stores.databases.set("shared_database_url", row.url)
+        Stores.databases.set {
+            shared_database_url_short = row.name .. " → " .. row.env_var,
+        }
     end
 end
 
@@ -67,8 +69,8 @@ function H.shared_database_delete(shared_database_id: string): ()
             ManagedDatabaseDelete = { id = shared_database_id },
         }
     if managed_database_delete_ok then
-        Screens.databases.shared_database_url = ""
-        Mod.fetch_service_detail(Screens.selection_service.selected_service)
+        Stores.databases.set { shared_database_url = "" }
+        Mod.fetch_service_detail(Stores.selection_service.selected_service)
     else
         toast {
             message = tostring(managed_database_delete_response),
@@ -79,9 +81,9 @@ end
 
 return {
     store = {
-        Screens.connection_shared,
-        Screens.databases,
-        Screens.selection_service,
+        Stores.connection_shared,
+        Stores.databases,
+        Stores.selection_service,
     },
     state = { edit_session = 0 },
     commands = {

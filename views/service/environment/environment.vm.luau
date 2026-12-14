@@ -1,7 +1,7 @@
 --!strict
 -- environment.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function environment(): any
@@ -69,8 +69,8 @@ function H.reorder_env(
 end
 
 function H.service_secret_delete(name: string): ()
-    local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local service_id = Stores.selection_service.selected_service or ""
+    local project_id = Stores.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -121,8 +121,8 @@ function H.env_to_secret(key: string): ()
     if not confirmed then
         return
     end
-    local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local service_id = Stores.selection_service.selected_service or ""
+    local project_id = Stores.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or key == "" or not api then
         return
@@ -150,8 +150,8 @@ end
 -- auditoria: quem, qual, quando; nunca o valor) e o mostra na linha. Só em
 -- memória; 🙈 ou trocar de tela esconde.
 function H.service_secret_reveal(name: string): ()
-    local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local service_id = Stores.selection_service.selected_service or ""
+    local project_id = Stores.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -191,7 +191,7 @@ function H.service_secret_reveal(name: string): ()
 end
 
 function H.service_secret_hide(name: string): ()
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     State.revealed_secrets[service_id .. ":" .. name] = nil
     Mod.fetch_service_detail(service_id)
 end
@@ -199,8 +199,8 @@ end
 -- Move genérico (SecretMove) de uma coisa do SERVIÇO aberto; `done_message` é
 -- o aviso de sucesso.
 function H.service_move(op: string, name: string, done_message: string): ()
-    local service_id = Screens.selection_service.selected_service or ""
-    local project_id = Screens.service.service_project_id or ""
+    local service_id = Stores.selection_service.selected_service or ""
+    local project_id = Stores.service.service_project_id or ""
     local api = State.api
     if service_id == "" or project_id == "" or name == "" or not api then
         return
@@ -324,14 +324,16 @@ function H.env_export(): ()
     Revision.bump()
     -- Abre o editor .env já preenchido (o texto vem do fetch em
     -- service_env_text).
-    Screens.environment.env_text_open = true
+    Stores.environment.set { env_text_open = true }
 end
 
 function H.env_text_toggle(): ()
     Revision.bump()
-    Screens.environment.env_text_open = not (
-        Helpers.is_true(Screens.environment.env_text_open)
-    )
+    Stores.environment.set {
+        env_text_open = not (
+                Helpers.is_true(Stores.environment.env_text_open)
+            ),
+    }
 end
 
 -- Reordena env (arraste): `value` é um JSON array de keys na nova ordem.
@@ -363,9 +365,9 @@ end
 
 return {
     store = {
-        Screens.environment,
-        Screens.job_env_panel_shared,
-        Screens.selection_service,
+        Stores.environment,
+        Stores.job_env_panel_shared,
+        Stores.selection_service,
     },
     state = {},
     computed = {

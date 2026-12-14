@@ -1,12 +1,12 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local State = require("../../scripts/infra/state")
 
 function H.export_data(encrypt: boolean): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -21,16 +21,17 @@ function H.export_data(encrypt: boolean): ()
     if not path then
         return
     end
-    Screens.dados.data_message = i18n.tr("exportando…")
+    Stores.dados.set { data_message = i18n.tr("exportando…") }
     -- Volume comum: para o serviço durante a cópia (o banco ignora, o dump é
     -- no ar).
     local ok, err = api:download_service_data(service_id, true, encrypt, path)
     if ok then
-        Screens.dados.data_message = i18n.tr("pacote de dados salvo em ")
-            .. path
-        toast { message = Screens.dados.data_message, kind = "success" }
+        Stores.dados.set {
+            data_message = i18n.tr("pacote de dados salvo em ") .. path,
+        }
+        toast { message = Stores.dados.data_message, kind = "success" }
     else
-        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(err)
+        Stores.dados.set { data_message = i18n.tr("erro: ") .. tostring(err) }
         toast { message = tostring(err), kind = "error" }
     end
 end

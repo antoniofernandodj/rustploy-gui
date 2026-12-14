@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../scripts/infra/screen_stores")
+local Stores = require("../scripts/infra/screen_stores")
 local Connection = require("../scripts/handlers/shell/connection")
 local AccessKey = require("../scripts/domain/access_key")
 local SavedServers = require("../scripts/domain/saved_servers")
@@ -28,7 +28,7 @@ local function refresh(vm: any): ()
 end
 
 return {
-    store = { Screens.login, Screens.updates_shared, Screens.language },
+    store = { Stores.login, Stores.updates_shared, Stores.language },
     state = {
         token = "",
         server_choice = "",
@@ -38,7 +38,7 @@ return {
     },
     init = function(vm)
         -- O último servidor usado (o app o semeia no boot).
-        vm.token = tostring(Screens.login.access_key)
+        vm.token = tostring(Stores.login.access_key)
         refresh(vm)
     end,
     commands = {

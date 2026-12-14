@@ -1,14 +1,14 @@
 --!nonstrict
 local Dashboard = require("presentation/dashboard")
 local Util = require("presentation/util")
-local Screens = require("infra/screen_stores")
+local Stores = require("infra/screen_stores")
 
 local env = _G :: any
 
--- grid_cols lê `Screens.shell.menu` (a gaveta lateral come largura da
+-- grid_cols lê `Stores.shell.menu` (a gaveta lateral come largura da
 -- grade).
 local function com_menu(aberto)
-    Screens.shell.menu = aberto == true
+    Stores.shell.set { menu = aberto == true }
 end
 
 -- O orçamento da descrição sai da largura da janela; o teste fixa a sua para o

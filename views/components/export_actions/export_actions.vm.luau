@@ -1,16 +1,16 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
 function H.client(): Api.Client?
-    local url = Screens.api.api_url or ""
+    local url = Stores.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, Screens.credential.api_token)
+    return Api.new(url, Stores.credential.api_token)
 end
 
 -- Pede o pacote ao daemon com as escolhas da tela. `(yaml, nome_de_arquivo)`
@@ -18,8 +18,11 @@ end
 function H.generate(include_values: boolean, props: any): (string?, string?)
     local api = H.client()
     if not api then
-        Screens.export_actions.export_error =
-            i18n.tr("sem conexão — reabra a janela pelo app")
+        Stores.export_actions.set {
+            export_error = i18n.tr(
+                "sem conexão — reabra a janela pelo app"
+            ),
+        }
         return nil, nil
     end
 
@@ -34,8 +37,10 @@ function H.generate(include_values: boolean, props: any): (string?, string?)
         end
     end
 
-    Screens.export_actions.export_error = ""
-    Screens.export_actions.export_message = i18n.tr("gerando…")
+    Stores.export_actions.set {
+        export_error = "",
+        export_message = i18n.tr("gerando…"),
+    }
     local service_export_ok, service_export_response = api:rpc_checked {
         ServiceExport = {
             service_id = props.service_id,
@@ -43,15 +48,16 @@ function H.generate(include_values: boolean, props: any): (string?, string?)
             project_env_keys = keys,
         },
     }
-    Screens.export_actions.export_message = ""
+    Stores.export_actions.set { export_message = "" }
 
     if
         not service_export_ok
         or type(service_export_response) ~= "table"
         or not service_export_response.ServiceBundleYaml
     then
-        Screens.export_actions.export_error = "erro: "
-            .. tostring(service_export_response)
+        Stores.export_actions.set {
+            export_error = "erro: " .. tostring(service_export_response),
+        }
         return nil, nil
     end
 
@@ -77,15 +83,17 @@ function H.save(include_values: boolean, props: any): ()
 
     local write_ok, write_error = write_file(path, yaml)
     if not write_ok then
-        Screens.export_actions.export_error = i18n.tr("falha ao gravar: ")
-            .. tostring(write_error)
+        Stores.export_actions.set {
+            export_error = i18n.tr("falha ao gravar: ")
+                .. tostring(write_error),
+        }
         return
     end
-    Screens.export_actions.export_message = i18n.tr("salvo em ") .. path
+    Stores.export_actions.set { export_message = i18n.tr("salvo em ") .. path }
 end
 
 return {
-    store = Screens.export_actions,
+    store = Stores.export_actions,
     state = { include_values = true, yaml_preview = "" },
     commands = {
         save = function(vm)

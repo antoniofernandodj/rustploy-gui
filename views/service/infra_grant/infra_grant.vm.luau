@@ -2,9 +2,9 @@
 -- infra_grant.vm.luau — dar a um projeto acesso ao item da Infra aberto
 -- (instância inteira, ou um banco/bucket com nome).
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 return {
-    store = Screens.infra_grant,
+    store = Stores.infra_grant,
     state = { project = "", name = "" },
     reset_on = { "service_id" },
     commands = {
@@ -12,7 +12,7 @@ return {
             local state = require("../../scripts/infra/state")
             local store = require("../../scripts/domain/infra_store")
             local item = store.item_by_id(
-                tostring(Screens.selection_service.selected_service or "")
+                tostring(Stores.selection_service.selected_service or "")
             )
             local name = (tostring(vm.name or "")):match("^%s*(.-)%s*$") or ""
             local project_id = tostring(vm.project or "")

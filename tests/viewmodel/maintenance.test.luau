@@ -212,8 +212,8 @@ function test_aquecer_marcar_guarda_a_escolha()
     aba(tela):call("warm_target_toggle", "svc_a", true)
     local r = json.decode(tela:eval([[
         local State = require("infra/state")
-        local Screens = require("infra/screen_stores")
-        local linhas = json.decode(Screens.maintenance.warm_targets)
+        local Stores = require("infra/screen_stores")
+        local linhas = json.decode(Stores.maintenance.warm_targets)
         return json.encode({
             pendente = State.warm_targets_pending.svc_a,
             marcada = linhas[2].checked,

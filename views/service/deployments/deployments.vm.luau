@@ -1,7 +1,7 @@
 --!strict
 -- deployments.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function releases(): any
@@ -37,9 +37,8 @@ function H.deployment_logs(deployment_id: string): ()
         title = i18n.tr("Build — ") .. string.sub(deployment_id, 1, 12),
         resizable = true,
         data = {
-            ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token
-                or "",
+            ["store.api.api_url"] = Stores.api.api_url or "",
+            ["store.credential.api_token"] = Stores.credential.api_token or "",
             ["store.log_window.log_window_title"] = i18n.tr("Build logs · ")
                 .. string.sub(deployment_id, 1, 12),
             ["store.log_window.log_window_stream_url"] = "/api/deployments/"
@@ -71,13 +70,15 @@ function H.delete_deployment(deployment_id: string): ()
     end
     local deploy_delete_ok, deploy_delete_response =
         api:rpc_checked { DeployDelete = { deployment_id = deployment_id } }
-    Screens.advanced_shared_2.service_action_message = deploy_delete_ok
-            and i18n.tr("deployment removido")
-        or ("erro: " .. deploy_delete_response)
+    Stores.advanced_shared_2.set(
+        "service_action_message",
+        deploy_delete_ok and i18n.tr("deployment removido")
+            or ("erro: " .. deploy_delete_response)
+    )
     if not deploy_delete_ok then
         toast { message = tostring(deploy_delete_response), kind = "error" }
     end
-    Mod.fetch_service_detail(Screens.selection_service.selected_service)
+    Mod.fetch_service_detail(Stores.selection_service.selected_service)
 end
 
 -- Regenerar invalida o token antigo NA HORA: qualquer webhook já cadastrado no
@@ -99,7 +100,7 @@ function H.regenerate_webhook(): ()
     end
 
     local api = State.api
-    local service_id = Screens.selection_service.selected_service
+    local service_id = Stores.selection_service.selected_service
     if not api or service_id == "" then
         return
     end
@@ -115,8 +116,9 @@ function H.regenerate_webhook(): ()
         and regenerate_webhook_token_response.WebhookUrl
     then
         Mod.set_webhook_url(regenerate_webhook_token_response.WebhookUrl)
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("token do webhook regenerado")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("token do webhook regenerado"),
+        }
         toast {
             message = tostring(i18n.tr("Token do webhook regenerado")),
             kind = "success",
@@ -126,14 +128,15 @@ function H.regenerate_webhook(): ()
                     == "string"
                 and regenerate_webhook_token_response
             or i18n.tr("falha ao regenerar o token")
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
-            .. error_message
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro: ") .. error_message,
+        }
         toast { message = tostring(error_message), kind = "error" }
     end
 end
 
 return {
-    store = Screens.deployments,
+    store = Stores.deployments,
     state = {},
     commands = {
         deployment_logs = function(_vm, arg: any)

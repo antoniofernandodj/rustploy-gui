@@ -13,7 +13,7 @@ local Time = require("time")
 local Jobs = require("jobs")
 local Util = require("util")
 local StateGit = require("state_git")
-local Screens = require("../infra/screen_stores")
+local Stores = require("../infra/screen_stores")
 
 local M = {}
 
@@ -21,7 +21,7 @@ local M = {}
 -- Row↔Column via @media, então o número de colunas tem que ser decidido aqui
 -- (recalculado a cada snapshot, ~2s). O que importa é a largura que SOBRA para
 -- a grade, não a da janela: a sidebar-gaveta (264) come espaço enquanto está
--- aberta (`Screens.shell.menu`, o ☰ da topbar) e o `.content` tem padding
+-- aberta (`Stores.shell.menu`, o ☰ da topbar) e o `.content` tem padding
 -- lateral — contar só a janela dava 3 colunas de ~235px numa janela de 1100px,
 -- e o card era esmagado (o `name:`/`id:` do container quebrava em várias
 -- linhas). Cada card precisa de CARD_MIN px; cabem os que couberem, entre 1 e
@@ -31,7 +31,7 @@ local SIDEBAR = 264
 local CARD_GAP = 16
 local function grid_metrics(): (number, number, number)
     local viewport_width = viewport().width
-    local menu = Screens.shell.menu
+    local menu = Stores.shell.menu
     local sidebar = if menu == true then SIDEBAR else 0
     -- Mesmos breakpoints do app.gss: padding lateral do `.content` e vão entre
     -- cards.

@@ -2,7 +2,7 @@
 -- job.vm.luau — a tela de um job: voltar, trocar de aba e as ações do
 -- cabeçalho.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function jobs(): any
@@ -16,17 +16,17 @@ end
 local Mod = require("../../scripts/handlers/jobs/job_screen")
 
 function H.tab(tab_name: string): ()
-    Screens.job.job_tab = tab_name
+    Stores.job.set("job_tab", tab_name)
     if tab_name == "runs" then
-        Mod.load_runs(Screens.selection_job.selected_job or "")
+        Mod.load_runs(Stores.selection_job.selected_job or "")
     end
 end
 
 return {
     store = {
-        Screens.job,
-        Screens.job_env_panel_shared,
-        Screens.selection_job,
+        Stores.job,
+        Stores.job_env_panel_shared,
+        Stores.selection_job,
     },
     state = {},
     commands = {

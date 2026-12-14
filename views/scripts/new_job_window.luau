@@ -13,17 +13,17 @@
 -- git_providers/git_repos/git_branches, reusados da aba Gitea de serviço — ver
 -- handlers/services/services.luau).
 
-local Screens = require("infra/screen_stores")
+local Stores = require("infra/screen_stores")
 local Api = require("infra/net/api")
 local JobConfig = require("handlers/jobs/job_config")
 local format = require("presentation/format")
 
 local function client(): Api.Client?
-    local url = Screens.api.api_url or ""
+    local url = Stores.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, Screens.credential.api_token)
+    return Api.new(url, Stores.credential.api_token)
 end
 
 JobConfig.setup(function(): any
@@ -35,17 +35,21 @@ function init(): ()
     -- data); o padrão de cada campo cobre o que o pai não mandou.
     -- Variáveis do job novo (scripts/job_draft_env.luau): publicadas já
     -- aqui para o markup nunca ler chave inexistente.
-    Screens.new_job_env_add.new_job_env_secret_options = json.array({})
-    Screens.job_form.new_job_env_rows = json.array({})
-    Screens.job_form.new_job_env_count = 0
-    Screens.job_form.new_job_env_stamp = 0
+    Stores.new_job_env_add.set { new_job_env_secret_options = json.array({}) }
+    Stores.job_form.set {
+        new_job_env_rows = json.array({}),
+        new_job_env_count = 0,
+        new_job_env_stamp = 0,
+    }
 
-    Screens.job_form_shared.weekdays = format.weekdays()
+    Stores.job_form_shared.set("weekdays", format.weekdays())
 
     -- Aberta pela aba Jobs de um serviço: os secrets vêm semeados.
-    local preset = Screens.new_job_window
+    local preset = Stores.new_job_window
     if preset.new_job_preset_service_id ~= "" then
-        Screens.new_job_env_add.new_job_env_secret_options =
+        Stores.new_job_env_add.set(
+            "new_job_env_secret_options",
             preset.new_job_preset_secret_options
+        )
     end
 end

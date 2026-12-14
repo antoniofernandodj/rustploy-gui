@@ -1,7 +1,7 @@
 --!strict
 -- dados.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function mounted_volumes(): any
@@ -17,7 +17,7 @@ end
 
 function H.service_backup_now(): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -36,7 +36,7 @@ end
 
 function H.service_backup_restore(key: string): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" or key == "" then
         return
     end
@@ -71,7 +71,7 @@ end
 
 function H.service_backup_delete(key: string): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" or key == "" then
         return
     end
@@ -109,40 +109,44 @@ function H.data_pick_file(): ()
         return
     end
     State.session.data_file_path = path
-    Screens.dados.data_file_name = path:match("([^/\\]+)$") or path
-    Screens.dados.data_preview_text = ""
-    Screens.dados.data_result_text = ""
-    Screens.dados.data_message = ""
+    Stores.dados.set("data_file_name", path:match("([^/\\]+)$") or path)
+    Stores.dados.set {
+        data_preview_text = "",
+        data_result_text = "",
+        data_message = "",
+    }
 end
 
 --- 1º passo: o daemon confere o pacote e diz o que seria substituído (nada
 --- muda).
 function H.data_preview(): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     local path = State.session.data_file_path or ""
     if not api or service_id == "" then
         return
     end
     if path == "" then
-        Screens.dados.data_message = i18n.tr("escolha um pacote primeiro")
+        Stores.dados.set { data_message = i18n.tr("escolha um pacote primeiro") }
         return
     end
-    Screens.dados.data_message = i18n.tr("conferindo…")
+    Stores.dados.set { data_message = i18n.tr("conferindo…") }
     local ok, report = api:upload_service_data(service_id, path, false)
     if not ok then
-        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(report)
+        Stores.dados.set { data_message = i18n.tr("erro: ") .. tostring(report) }
         toast { message = tostring(report), kind = "error" }
         return
     end
-    Screens.dados.data_message = ""
-    Screens.dados.data_preview_text = table.concat(report.parts or {}, "\n")
+    Stores.dados.set {
+        data_message = "",
+        data_preview_text = table.concat(report.parts or {}, "\n"),
+    }
 end
 
 --- 2º passo: confirmado, envia de novo e aplica.
 function H.data_confirm(): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     local path = State.session.data_file_path or ""
     if not api or service_id == "" or path == "" then
         return
@@ -159,21 +163,23 @@ function H.data_confirm(): ()
     if not confirmed then
         return
     end
-    Screens.dados.data_message = i18n.tr("importando…")
+    Stores.dados.set { data_message = i18n.tr("importando…") }
     local ok, report = api:upload_service_data(service_id, path, true)
     if not ok then
-        Screens.dados.data_message = i18n.tr("erro: ") .. tostring(report)
+        Stores.dados.set { data_message = i18n.tr("erro: ") .. tostring(report) }
         toast { message = tostring(report), kind = "error" }
         return
     end
-    Screens.dados.data_message = ""
-    Screens.dados.data_preview_text = ""
-    Screens.dados.data_result_text = table.concat(report.checks or {}, "\n")
+    Stores.dados.set {
+        data_message = "",
+        data_preview_text = "",
+        data_result_text = table.concat(report.checks or {}, "\n"),
+    }
     toast { message = i18n.tr("dados importados"), kind = "success" }
 end
 
 return {
-    store = { Screens.dados, Screens.selection_service },
+    store = { Stores.dados, Stores.selection_service },
     state = {},
     commands = {
         data_pick_file = function(_vm)

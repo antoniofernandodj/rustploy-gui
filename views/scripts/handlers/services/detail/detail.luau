@@ -5,7 +5,7 @@
 -- ficam em `M` (detail/hub.luau), a tabela única que os consumidores e os
 -- testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local InfraStore = require("../../../domain/infra_store")
@@ -27,20 +27,27 @@ local M = require("hub")
 function M.open_service(service_id: string, tab_name: string?): ()
     History.push()
     State.revealed_secrets = {}
-    Screens.selection_service.selected_service = service_id
-    Screens.navigation.view = "service"
-    Screens.navigation.tab = tab_name or "general"
-    Screens.service.service_error = ""
-    Screens.advanced_shared_2.service_action_message = ""
-    Screens.service.service_action_color = "#8B949E"
+    Stores.selection_service.set("selected_service", service_id)
+    Stores.navigation.set {
+        view = "service",
+        tab = tab_name or "general",
+    }
+    Stores.service.set { service_error = "" }
+    Stores.advanced_shared_2.set { service_action_message = "" }
+    Stores.service.set { service_action_color = "#8B949E" }
     M.data_reset()
     if State.deploy_track.service_id ~= service_id then
-        Screens.service.service_deploy_running = false
-        Screens.service.service_deploy_elapsed = ""
+        Stores.service.set {
+            service_deploy_running = false,
+            service_deploy_elapsed = "",
+        }
     end
-    Screens.general.service_loading = true
-    Screens.deployments.release_diff_open = false
-    Screens.service_shared.service_is_infra = InfraStore.is_infra(service_id)
+    Stores.general.set { service_loading = true }
+    Stores.deployments.set { release_diff_open = false }
+    Stores.service_shared.set(
+        "service_is_infra",
+        InfraStore.is_infra(service_id)
+    )
     Infra.load()
     M.fetch_service_detail(service_id)
 end
@@ -53,14 +60,16 @@ History.register("service", function(snap)
     -- O detalhe ainda é o deste serviço (veio da tela de um job): só volta a
     -- mostrá-lo, já na aba certa, e atualiza por baixo.
     if State.loaded_service_id == service_id then
-        Screens.selection_service.selected_service = service_id
-        Screens.navigation.tab = snap.tab
-        Screens.service_shared.service_is_infra =
+        Stores.selection_service.set("selected_service", service_id)
+        Stores.navigation.set("tab", snap.tab)
+        Stores.service_shared.set(
+            "service_is_infra",
             InfraStore.is_infra(service_id)
+        )
         -- a tela do job zera o serviço escolhido: a lista volta antes de
         -- aparecer
         ServiceJobs.update()
-        Screens.navigation.view = "service"
+        Stores.navigation.set { view = "service" }
         M.fetch_service_detail(service_id)
         return
     end
@@ -77,10 +86,12 @@ function M.fetch_service_detail(service_id: string): ()
     local service_get_ok, service_get_response =
         api:rpc { ServiceGet = { id = service_id } }
     if not service_get_ok or not service_get_response.Service then
-        Screens.general.service_loading = false
-        Screens.service.service_error = service_get_ok
-                and i18n.tr("serviço não encontrado")
-            or service_get_response
+        Stores.general.set { service_loading = false }
+        Stores.service.set(
+            "service_error",
+            service_get_ok and i18n.tr("serviço não encontrado")
+                or service_get_response
+        )
         return
     end
     local service_record = service_get_response.Service
@@ -157,27 +168,27 @@ function M.fetch_service_detail(service_id: string): ()
         compose_content = spec.source.Compose.content or ""
     end
 
-    Screens.general.service_loading = false
-    Screens.service.service_error = ""
-    Screens.service.service_name = spec.name
+    Stores.general.set { service_loading = false }
+    Stores.service.set { service_error = "" }
+    Stores.service.set("service_name", spec.name)
     -- Aba General → "Nome do serviço": campo do form de rename + o aviso do
     -- que o rename muda (ou não) para este tipo de serviço.
     if Common.title_timers.save == nil then
-        Screens.service.edit_service_name = spec.name
+        Stores.service.set("edit_service_name", spec.name)
     end
     -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na
     -- aba General). if source_kind == "Compose" then
-    -- Screens.service.service_rename_note = i18n.tr( -- campo a criar "A stack
+    -- Stores.service.service_rename_note = i18n.tr( -- campo a criar "A stack
     -- e os volumes do Docker não mudam com o nome: os dados " .. "continuam os
-    -- mesmos." ) else Screens.service.service_rename_note = i18n.tr( "O
+    -- mesmos." ) else Stores.service.service_rename_note = i18n.tr( "O
     -- hostname interno (rp_<nome>) só passa a valer no próximo " .. "deploy.
     -- Outros serviços que usam o nome antigo em " .. "variáveis de ambiente
     -- precisam ser atualizados." ) end
-    Screens.service.service_project = project_name
-    Screens.service.service_project_id = spec.project_id
-    Screens.service.service_status_label = status_label
-    Screens.service.service_status_color = status_color
-    Screens.advanced_shared.service_source_kind = source_kind
+    Stores.service.set("service_project", project_name)
+    Stores.service.set("service_project_id", spec.project_id)
+    Stores.service.set("service_status_label", status_label)
+    Stores.service.set("service_status_color", status_color)
+    Stores.advanced_shared.set("service_source_kind", source_kind)
     State.session.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
     M.load_shared_state(spec, service_id)
@@ -201,12 +212,15 @@ function M.fetch_service_detail(service_id: string): ()
     then
         service_secret_names = secret_list_response.SecretNames
     end
-    Screens.environment.service_secrets = format.secret_rows(
-        service_secret_names,
-        service_id,
-        State.revealed_secrets
+    Stores.environment.set(
+        "service_secrets",
+        format.secret_rows(
+            service_secret_names,
+            service_id,
+            State.revealed_secrets
+        )
     )
-    Screens.environment.service_secrets_count = #service_secret_names
+    Stores.environment.set { service_secrets_count = #service_secret_names }
     -- O "usar secret" de uma variável do serviço oferece os secrets dele e os
     -- do projeto — menos os do projeto que um do serviço com o mesmo nome
     -- esconde (no deploy o do serviço vale antes).
@@ -239,15 +253,19 @@ function M.fetch_service_detail(service_id: string): ()
     for _, release in ipairs(releases) do
         service_releases_by_id[release.id] = release
     end
-    Screens.deployments.service_deployments =
+    Stores.deployments.set(
+        "service_deployments",
         format.deployments_detail(deployments, releases)
+    )
     M.publish_volumes(service_record)
-    Screens.deployments.service_deployments_count = #deployments
+    Stores.deployments.set { service_deployments_count = #deployments }
     -- Webhook de deploy (aba Deployments). Só serviços Application (Git ou
     -- Registry) têm token, e ele nasce no PRIMEIRO deploy — antes disso o
     -- daemon devolve WebhookUrl=null e a UI mostra o aviso em vez da URL.
-    Screens.deployments.service_webhook_supported = not spec.source.Compose
-    Screens.deployments.service_webhook_url = ""
+    Stores.deployments.set {
+        service_webhook_supported = not spec.source.Compose,
+        service_webhook_url = "",
+    }
     if not spec.source.Compose then
         local get_webhook_url_ok, get_webhook_url_response =
             api:rpc { GetWebhookUrl = { service_id = service_id } }
@@ -260,8 +278,10 @@ function M.fetch_service_detail(service_id: string): ()
         end
     end
     -- Campos editáveis.
-    Screens.service.service_port_suggestions = "[]"
-    Screens.service.service_port_suggestions_count = 0
+    Stores.service.set {
+        service_port_suggestions = "[]",
+        service_port_suggestions_count = 0,
+    }
     -- Semente do formulário da aba General (reset_on do ViewModel).
     local current_image = spec.source.Registry and spec.source.Registry.image
         or ""
@@ -288,10 +308,11 @@ function M.fetch_service_detail(service_id: string): ()
         image_repo = seed_repo,
         image_tag = seed_tag,
     }
-    Screens.service.service_general_session = (
-        tonumber(Screens.service.service_general_session) or 0
-    ) + 1
-    Screens.general.provider_tab = provider_tab
+    Stores.service.set(
+        "service_general_session",
+        (tonumber(Stores.service.service_general_session) or 0) + 1
+    )
+    Stores.general.set("provider_tab", provider_tab)
     M.registry_picker_load(current_image)
 
     -- Jobs do projeto (aba Advanced → fila de pré-deploy check). Ver
@@ -299,11 +320,15 @@ function M.fetch_service_detail(service_id: string): ()
     local job_list_ok, job_list_response =
         api:rpc { JobList = { project_id = spec.project_id } }
     local project_jobs = job_list_ok and job_list_response.Jobs or nil
-    Screens.jobs.pre_deploy_checks =
+    Stores.jobs.set(
+        "pre_deploy_checks",
         format.pre_deploy_queue(spec, project_jobs)
-    Screens.jobs.pre_deploy_checks_count = #(pre_deploy_checks_ids(spec))
-    Screens.jobs.pre_deploy_available_jobs =
+    )
+    Stores.jobs.set { pre_deploy_checks_count = #(pre_deploy_checks_ids(spec)) }
+    Stores.jobs.set(
+        "pre_deploy_available_jobs",
         format.pre_deploy_available(spec, project_jobs)
+    )
     ServiceJobs.update()
 
     -- Vínculos e "quem usa este serviço" (docs/plano-recursos-e-vinculos.md):
@@ -322,20 +347,26 @@ function M.fetch_service_detail(service_id: string): ()
         State.warm_targets,
         service_id
     )
-    Screens.advanced.service_warm_choice_present = warm_choice.present
-    Screens.advanced.service_warm_after_cleanup = warm_choice.checked
+    Stores.advanced.set("service_warm_choice_present", warm_choice.present)
+    Stores.advanced.set("service_warm_after_cleanup", warm_choice.checked)
     State.session.service_warm_choice_editable = warm_choice.editable
-    Screens.advanced.service_warm_choice_locked = warm_choice.locked
-    Screens.advanced.service_warm_choice_locked_reason =
+    Stores.advanced.set("service_warm_choice_locked", warm_choice.locked)
+    Stores.advanced.set(
+        "service_warm_choice_locked_reason",
         warm_choice.locked_reason
+    )
 
     -- Provedores Gitea conectados (para o picker de conta).
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        Screens.gitsync_form_shared.gitea_providers =
+        Stores.gitsync_form_shared.set(
+            "gitea_providers",
             format.git_providers(git_provider_list_response.GitProviders)
-        Screens.settings.gitea_count = #git_provider_list_response.GitProviders
+        )
+        Stores.settings.set {
+            gitea_count = #git_provider_list_response.GitProviders,
+        }
     end
 end
 

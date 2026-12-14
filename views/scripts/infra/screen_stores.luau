@@ -1,7 +1,16 @@
 --!strict
 -- infra/screen_stores.luau — o estado que stream e handlers gravam e as telas
 -- leem, agrupado por quem lê (`app_store` do glacier-ui). Cada ViewModel
--- declara os seus em `store = ...`; quem grava importa este módulo.
+-- declara os seus em `store = ...`; quem grava importa este módulo como
+-- `Stores` e grava só pelo método:
+--
+--     Stores.login.set { status_line = "…", busy = true }  -- vários campos
+--     Stores.login.set("status_line", talvez_nil)  -- um; nil = padrão
+--     Stores.login.reset()  -- tudo de volta ao padrão
+--
+-- `Stores.x.campo = v` é erro (glacier-ui 0.184). Na forma de tabela um valor
+-- nil some e não grava nada: quando o valor pode ser nil, use set("campo", v).
+-- O módulo volta congelado: `Stores.x = v` trocaria o store sem gravar nada.
 
 local M = {}
 
@@ -763,8 +772,8 @@ function M.publish_state_git(values: { [string]: any }): ()
         local target: any = if key == "state_git_alert_message"
             then M.state_git_alert
             else M.state_git
-        target[key] = value
+        target.set(key, value)
     end
 end
 
-return M
+return table.freeze(M)

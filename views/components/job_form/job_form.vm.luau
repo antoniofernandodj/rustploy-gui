@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local format = require("../../scripts/presentation/format")
@@ -61,7 +61,7 @@ local Stream = require("../../scripts/handlers/shell/stream")
 -- daemon agora, para não desfazer o que a aba Variáveis acabou de gravar.
 function H.save(config: any): ()
     local api = State.api
-    local job_id = Screens.selection_job.selected_job or ""
+    local job_id = Stores.selection_job.selected_job or ""
     local job = State.jobs_by_id[job_id]
     if not api or not job then
         return
@@ -387,7 +387,7 @@ function H.collect(form: any): any
 end
 
 return {
-    store = { Screens.job_form, Screens.job_form_shared },
+    store = { Stores.job_form, Stores.job_form_shared },
     state = {
         new_name = "",
         summary = "",
@@ -413,7 +413,7 @@ return {
     },
     reset_on = { "session" },
     init = function(vm)
-        Screens.job_form_shared.weekdays = format.weekdays()
+        Stores.job_form_shared.set("weekdays", format.weekdays())
         if vm.props.mode == "edit" then
             local State = require("../../scripts/infra/state")
             H.load(vm, State.jobs_by_id[vm.props.job_id])

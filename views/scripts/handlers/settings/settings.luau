@@ -3,9 +3,9 @@
 -- handlers/settings/settings.luau — Settings (Web Server) e Settings → Git
 -- (provedores Gitea: conectar via OAuth/PAT, atualizar lista, remover).
 
-local Screens = require("../../infra/screen_stores")
-local UpdatesShared = Screens.updates_shared
-local Updates = Screens.updates
+local Stores = require("../../infra/screen_stores")
+local UpdatesShared = Stores.updates_shared
+local Updates = Stores.updates
 local State = require("../../infra/state")
 local RuntimeCleanup = require("../../domain/runtime_cleanup")
 local format = require("../../presentation/format")
@@ -23,9 +23,13 @@ function M.git_provider_refresh_list(): ()
     local git_provider_list_ok, git_provider_list_response =
         api:rpc("GitProviderList")
     if git_provider_list_ok and git_provider_list_response.GitProviders then
-        Screens.gitsync_form_shared.gitea_providers =
+        Stores.gitsync_form_shared.set(
+            "gitea_providers",
             format.git_providers(git_provider_list_response.GitProviders)
-        Screens.settings.gitea_count = #git_provider_list_response.GitProviders
+        )
+        Stores.settings.set {
+            gitea_count = #git_provider_list_response.GitProviders,
+        }
     end
 end
 
@@ -52,11 +56,14 @@ M.git_provider_refresh_list = M.git_provider_refresh_list
 -- ViewModel de Manutenção — views/home/settings/maintenance.vm.luau) e o
 -- rótulo da próxima execução.
 function M.runtime_cleanup_apply_config(config: any): ()
-    Screens.settings.runtime_cleanup_form =
-        json.encode(RuntimeCleanup.form(config))
-    Screens.maintenance.runtime_cleanup_next_run_label = config.next_run_at
-            and format.date_day_month_hour_minute(config.next_run_at)
-        or "—"
+    Stores.settings.set {
+        runtime_cleanup_form = json.encode(RuntimeCleanup.form(config)),
+    }
+    Stores.maintenance.set {
+        runtime_cleanup_next_run_label = config.next_run_at
+                and format.date_day_month_hour_minute(config.next_run_at)
+            or "—",
+    }
     State.runtime_cleanup_last_run_at_raw = config.last_run_at
 end
 
@@ -82,17 +89,22 @@ function M.warm_targets_publish(): ()
                 .. ".checked"
         end
     end
-    Screens.maintenance.warm_targets = format.encode_array(rows)
-    Screens.maintenance.warm_targets_empty = (#targets == 0) and true or false
+    Stores.maintenance.set("warm_targets", format.encode_array(rows))
+    Stores.maintenance.set {
+        warm_targets_empty = (#targets == 0) and true or false,
+    }
     local choice = format.runtime_cleanup_service_warm_choice(
         response,
         State.loaded_service_id
     )
-    Screens.advanced.service_warm_choice_present = choice.present
-    Screens.advanced.service_warm_after_cleanup = choice.checked
+    Stores.advanced.set("service_warm_choice_present", choice.present)
+    Stores.advanced.set("service_warm_after_cleanup", choice.checked)
     State.session.service_warm_choice_editable = choice.editable
-    Screens.advanced.service_warm_choice_locked = choice.locked
-    Screens.advanced.service_warm_choice_locked_reason = choice.locked_reason
+    Stores.advanced.set("service_warm_choice_locked", choice.locked)
+    Stores.advanced.set(
+        "service_warm_choice_locked_reason",
+        choice.locked_reason
+    )
 end
 
 local function warm_targets_apply(response: any): ()
@@ -150,8 +162,10 @@ function M.runtime_cleanup_load(): ()
         local cleanup =
             runtime_cleanup_config_get_response.RuntimeCleanupConfig
         M.runtime_cleanup_apply_config(cleanup.config)
-        Screens.maintenance.runtime_cleanup_last_run_text =
+        Stores.maintenance.set(
+            "runtime_cleanup_last_run_text",
             format.runtime_cleanup_last_run_summary(cleanup.last_run)
+        )
     end
 end
 
@@ -167,18 +181,18 @@ function M.update_check(force: boolean): ()
     if not api then
         return
     end
-    Updates.update_message = i18n.tr("verificando…")
+    Updates.set { update_message = i18n.tr("verificando…") }
     local update_check_ok, update_check_response =
         api:rpc_checked { CheckUpdate = { force = force } }
     if not update_check_ok then
         -- Sem GitHub, limite de consultas, `enabled = false`: o texto do
         -- daemon já diz a causa. Mantém a última resposta boa na tela.
-        Updates.update_message = tostring(update_check_response)
+        Updates.set { update_message = tostring(update_check_response) }
         return
     end
     local update_info = update_check_response.UpdateInfo
     if not update_info then
-        Updates.update_message = i18n.tr("resposta inesperada do daemon")
+        Updates.set { update_message = i18n.tr("resposta inesperada do daemon") }
         return
     end
     Stream.apply_update_info(update_info)
@@ -220,18 +234,26 @@ function M.update_app_check(): ()
         return
     end
     local info = native.info()
-    Updates.update_app_current_version = info.version
-    UpdatesShared.update_app_running = UpdatesShared.update_app_running
-        or false
-    UpdatesShared.update_app_percent = UpdatesShared.update_app_percent or 0
-    UpdatesShared.update_app_can_update = info.can_update and true or false
+    Updates.set("update_app_current_version", info.version)
+    UpdatesShared.set {
+        update_app_running = UpdatesShared.update_app_running or false,
+    }
+    UpdatesShared.set {
+        update_app_percent = UpdatesShared.update_app_percent or 0,
+    }
+    UpdatesShared.set {
+        update_app_can_update = info.can_update and true or false,
+    }
     State.session.update_app_install_kind = info.install_kind
-    UpdatesShared.update_app_manual_command = info.os == "windows"
-            and APP_MANUAL_COMMAND_WINDOWS
-        or APP_MANUAL_COMMAND_LINUX
-    Updates.update_app_apply_hint = info.install_kind == "zip"
-            and APP_APPLY_HINT_ZIP
-        or APP_APPLY_HINT_DEB
+    UpdatesShared.set(
+        "update_app_manual_command",
+        info.os == "windows" and APP_MANUAL_COMMAND_WINDOWS
+            or APP_MANUAL_COMMAND_LINUX
+    )
+    Updates.set(
+        "update_app_apply_hint",
+        info.install_kind == "zip" and APP_APPLY_HINT_ZIP or APP_APPLY_HINT_DEB
+    )
 
     -- Windows: a troca acontece com esta janela fechada; o helper deixa o
     -- resultado para cá.
@@ -251,29 +273,33 @@ function M.update_app_check(): ()
         timeout = 15000,
     })
     if not http_response.ok then
-        UpdatesShared.update_app_message = i18n.tr(
-            "Não consegui consultar o GitHub: "
-        ) .. tostring(
-            http_response.error ~= "" and http_response.error
-                or http_response.status
-        )
+        UpdatesShared.set {
+            update_app_message = i18n.tr("Não consegui consultar o GitHub: ")
+                .. tostring(
+                    http_response.error ~= "" and http_response.error
+                        or http_response.status
+                ),
+        }
         return
     end
     local plan, plan_error = native.plan(http_response.body)
     if not plan then
-        UpdatesShared.update_app_message = tostring(plan_error)
+        UpdatesShared.set { update_app_message = tostring(plan_error) }
         return
     end
-    UpdatesShared.update_app_latest_version = plan.latest_version
+    UpdatesShared.set("update_app_latest_version", plan.latest_version)
     State.session.update_app_release_url = plan.html_url
-    UpdatesShared.update_app_is_available = plan.is_update_available and true
-        or false
+    UpdatesShared.set {
+        update_app_is_available = plan.is_update_available and true or false,
+    }
     State.session.update_app_deb_url = plan.deb_url or ""
     State.session.update_app_deb_name = plan.deb_name or ""
     State.session.update_app_signature_url = plan.signature_url or ""
-    UpdatesShared.update_app_message = plan.is_update_available
-            and (i18n.tr("Há uma versão nova do app: ") .. plan.latest_version)
-        or i18n.tr("O app está na versão mais recente.")
+    UpdatesShared.set {
+        update_app_message = plan.is_update_available
+                and (i18n.tr("Há uma versão nova do app: ") .. plan.latest_version)
+            or i18n.tr("O app está na versão mais recente."),
+    }
 end
 
 -- Acompanha a instalação que o Rust faz numa thread
@@ -286,36 +312,47 @@ local function update_app_poll(is_zip: boolean): ()
     end
     local status = native.install_status()
     if status.running then
-        UpdatesShared.update_app_percent = status.percent or 0
-        UpdatesShared.update_app_message = if status.percent
-            then `{status.phase}… {math.floor(status.percent)}%`
-            else `{status.phase}…`
+        UpdatesShared.set { update_app_percent = status.percent or 0 }
+        UpdatesShared.set(
+            "update_app_message",
+            if status.percent
+                then `{status.phase}… {math.floor(status.percent)}%`
+                else `{status.phase}…`
+        )
         after(250, function(): ()
             update_app_poll(is_zip)
         end)
         return
     end
 
-    UpdatesShared.update_app_running = false
+    UpdatesShared.set { update_app_running = false }
     if not status.ok then
-        UpdatesShared.update_app_message = i18n.tr(
-            "A atualização do app falhou: "
-        ) .. tostring(status.message)
+        UpdatesShared.set {
+            update_app_message = i18n.tr("A atualização do app falhou: ")
+                .. tostring(status.message),
+        }
         toast { message = tostring(status.message), kind = "error" }
         return
     end
-    UpdatesShared.update_app_message = is_zip
-            and i18n.tr("Conferido. Fechando para trocar os arquivos…")
-        or i18n.tr("Atualizado. Reabrindo o app…")
+    UpdatesShared.set {
+        update_app_message = is_zip and i18n.tr(
+            "Conferido. Fechando para trocar os arquivos…"
+        ) or i18n.tr("Atualizado. Reabrindo o app…"),
+    }
     local restart_error = native.restart()
     if restart_error then
-        UpdatesShared.update_app_message = is_zip
-                and (i18n.tr("Nada foi trocado: ") .. tostring(restart_error))
-            or (
-                i18n.tr("Atualizado, mas não consegui reabrir: ")
-                .. tostring(restart_error)
-                .. i18n.tr(". Abra o Rustploy de novo.")
-            )
+        UpdatesShared.set(
+            "update_app_message",
+            is_zip
+                    and (i18n.tr("Nada foi trocado: ") .. tostring(
+                        restart_error
+                    ))
+                or (
+                    i18n.tr("Atualizado, mas não consegui reabrir: ")
+                    .. tostring(restart_error)
+                    .. i18n.tr(". Abra o Rustploy de novo.")
+                )
+        )
     end
 end
 
@@ -353,21 +390,24 @@ function M.update_app_apply(): ()
     if not confirmed then
         return
     end
-    UpdatesShared.update_app_message = i18n.tr("atualizando…")
-    UpdatesShared.update_app_percent = 0
+    UpdatesShared.set {
+        update_app_message = i18n.tr("atualizando…"),
+        update_app_percent = 0,
+    }
     local started, start_error = native.install_start(
         State.session.update_app_deb_url,
         State.session.update_app_signature_url,
         State.session.update_app_deb_name
     )
     if not started then
-        UpdatesShared.update_app_message = i18n.tr(
-            "A atualização do app falhou: "
-        ) .. tostring(start_error)
+        UpdatesShared.set {
+            update_app_message = i18n.tr("A atualização do app falhou: ")
+                .. tostring(start_error),
+        }
         toast { message = tostring(start_error), kind = "error" }
         return
     end
-    UpdatesShared.update_app_running = true
+    UpdatesShared.set { update_app_running = true }
     update_app_poll(is_zip)
 end
 
@@ -416,10 +456,15 @@ function M.update_load_progress(): ()
     if not update_progress then
         return
     end
-    Updates.update_is_helper_available = update_progress.is_helper_available
-            and true
-        or false
-    Updates.update_progress_message = update_progress_text(update_progress)
+    Updates.set {
+        update_is_helper_available = update_progress.is_helper_available
+                and true
+            or false,
+    }
+    Updates.set(
+        "update_progress_message",
+        update_progress_text(update_progress)
+    )
 end
 
 return M

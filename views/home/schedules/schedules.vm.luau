@@ -1,9 +1,9 @@
 --!strict
 -- schedules.vm.luau — a tela global de Jobs: abre a janela "Novo job".
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 return {
-    store = Screens.schedules,
+    store = Stores.schedules,
     state = {},
     commands = {
         new_job = function(_vm)

@@ -2,7 +2,7 @@
 local H = {}
 
 local State = require("../../scripts/infra/state")
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 
 local typed_term = ""
 
@@ -29,7 +29,7 @@ function H.search(search_text: string): ()
             table.insert(rows, template)
         end
     end
-    Screens.new_service_window.new_service_templates = json.array(rows)
+    Stores.new_service_window.set { new_service_templates = json.array(rows) }
 end
 
 return {

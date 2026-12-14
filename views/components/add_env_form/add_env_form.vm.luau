@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local ENV_MODULES: { [string]: string } = {
     project = "../../scripts/handlers/projects/projects",
     service = "../../scripts/handlers/services/services",
@@ -7,7 +7,7 @@ local ENV_MODULES: { [string]: string } = {
 }
 
 return {
-    store = { Screens.add_env_form_shared, Screens.env_secret_options },
+    store = { Stores.add_env_form_shared, Stores.env_secret_options },
     state = {
         env_key = "",
         env_value = "",

@@ -1,9 +1,9 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local Target = require("../../scripts/handlers/projects/move_target")
 
 return {
-    store = Screens.move_target_picker,
+    store = Stores.move_target_picker,
     state = { chosen = "" },
     reset_on = { "owner" },
     init = function(vm)

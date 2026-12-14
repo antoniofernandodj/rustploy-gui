@@ -369,8 +369,8 @@ function test_novo_job_preset__aberta_pelo_servico_vai_direto_ao_formulario()
     assert_eq(vm:get("project_id"), "p1")
     assert_eq(vm:get("service_name"), "api")
     local opcoes = tela:eval([[
-        local Screens = require("infra/screen_stores")
-        return tostring(Screens.new_job_env_add.new_job_env_secret_options)
+        local Stores = require("infra/screen_stores")
+        return tostring(Stores.new_job_env_add.new_job_env_secret_options)
     ]])
     assert_match(opcoes, "DB_PASS")
 end

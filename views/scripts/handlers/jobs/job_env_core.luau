@@ -13,7 +13,7 @@
 -- relido (`JobList`). Toda operação que muda ou expõe uma env pede confirmação
 -- (reordenar não).
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local EnvRows = require("../projects/env_rows")
@@ -72,7 +72,7 @@ local function changed(): ()
 end
 
 function Core.reset_forms(): ()
-    Screens.job_env_panel.job_env_text_open = false
+    Stores.job_env_panel.set { job_env_text_open = false }
 end
 
 -- Os nomes dos secrets de um escopo (do projeto, ou do serviço com
@@ -144,10 +144,10 @@ function Core.load(): ()
         "job",
         format.env_json_with_comments(job.env_vars, job.env_comments)
     )
-    Screens.job_env_panel.job_env_count = #(job.env_vars or {})
+    Stores.job_env_panel.set { job_env_count = #(job.env_vars or {}) }
     local dotenv =
         format.env_dotenv_with_comments(job.env_vars, job.env_comments)
-    Screens.job_env_panel.job_env_text = dotenv
+    Stores.job_env_panel.set("job_env_text", dotenv)
     local names: { string } = {}
     local secret_list_ok, secret_list_response = api:rpc {
         SecretList = { project_id = project_id, job_id = job_id },
@@ -159,9 +159,11 @@ function Core.load(): ()
     then
         names = secret_list_response.SecretNames
     end
-    Screens.job_env_panel.job_secrets =
+    Stores.job_env_panel.set(
+        "job_secrets",
         format.secret_rows(names, "job:" .. job_id, revealed)
-    Screens.job_env_panel.job_secrets_count = #names
+    )
+    Stores.job_env_panel.set { job_secrets_count = #names }
     EnvRows.set_secret_options("job", secret_options(job, names))
 end
 
@@ -216,7 +218,7 @@ function Core.add_env(
             return false
         end
     end
-    if not Helpers.confirm_env_key(key, Screens.job_env_panel.job_env) then
+    if not Helpers.confirm_env_key(key, Stores.job_env_panel.job_env) then
         return false
     end
     local kept = json.array {}
@@ -270,13 +272,15 @@ end
 
 function Core.text_toggle(): ()
     Revision.bump()
-    Screens.job_env_panel.job_env_text_open = not (
-        Helpers.is_true(Screens.job_env_panel.job_env_text_open)
-    )
+    Stores.job_env_panel.set {
+        job_env_text_open = not (Helpers.is_true(
+            Stores.job_env_panel.job_env_text_open
+        )),
+    }
 end
 
 function Core.cancel_text(): ()
-    Screens.job_env_panel.job_env_text_open = false
+    Stores.job_env_panel.set { job_env_text_open = false }
 end
 
 function Core.import_text(text: string): ()
@@ -302,7 +306,7 @@ function Core.import_text(text: string): ()
         return
     end
     if save_env(vars, comments, i18n.tr("Variáveis salvas")) then
-        Screens.job_env_panel.job_env_text_open = false
+        Stores.job_env_panel.set { job_env_text_open = false }
     end
 end
 

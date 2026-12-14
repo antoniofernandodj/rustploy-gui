@@ -2,13 +2,13 @@
 -- new_job_wizard.vm.luau — os passos do "Novo job": projeto, serviço gatilho e
 -- formulário.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function connection(_vm: any): { api_url: string, api_token: string }
     return {
-        api_url = Screens.api.api_url or "",
-        api_token = Screens.credential.api_token or "",
+        api_url = Stores.api.api_url or "",
+        api_token = Stores.credential.api_token or "",
     }
 end
 
@@ -68,8 +68,9 @@ function H.draft_env_secret_options(
         add(service_id, i18n.tr(" (serviço)"))
     end
     add(nil, i18n.tr(" (projeto)"))
-    Screens.new_job_env_add.new_job_env_secret_options =
-        json.encode(json.array(options))
+    Stores.new_job_env_add.set {
+        new_job_env_secret_options = json.encode(json.array(options)),
+    }
 end
 
 -- Zera o rascunho das variáveis e busca os secrets que o serviço escolhido
@@ -86,7 +87,7 @@ end
 return {
     -- `new_job_window`: catálogos e preset semeados pelo pai;
     -- `api`/`credential` chegam ao JobForm do último passo.
-    store = { Screens.new_job_window, Screens.api, Screens.credential },
+    store = { Stores.new_job_window, Stores.api, Stores.credential },
     state = {
         step = "pick_project",
         project_id = "",
@@ -98,9 +99,9 @@ return {
 
     -- Aberta pela aba Jobs de um serviço: projeto e serviço gatilho já vêm.
     init = function(vm)
-        local preset = Screens.new_job_window
+        local preset = Stores.new_job_window
         -- O `each` do primeiro passo lê o campo pela chave crua: grava-o.
-        preset.new_job_projects = preset.new_job_projects
+        preset.set("new_job_projects", preset.new_job_projects)
         if preset.new_job_preset_service_id ~= "" then
             vm.project_id = preset.new_job_preset_project_id
             vm.project_name = preset.new_job_preset_project_name
@@ -115,7 +116,7 @@ return {
             vm.project_id = project_id
             local name = ""
             for _, project in
-                ipairs(decode(Screens.new_job_window.new_job_projects))
+                ipairs(decode(Stores.new_job_window.new_job_projects))
             do
                 if project.id == project_id then
                     name = project.name
@@ -125,7 +126,7 @@ return {
 
             local filtered = {}
             for _, service in
-                ipairs(decode(Screens.new_job_window.new_job_services))
+                ipairs(decode(Stores.new_job_window.new_job_services))
             do
                 if service.project_id == project_id then
                     table.insert(filtered, service)

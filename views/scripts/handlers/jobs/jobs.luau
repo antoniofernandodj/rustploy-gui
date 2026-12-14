@@ -3,8 +3,8 @@
 -- "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover, abrir a
 -- janela "Novo job".
 
-local Screens = require("../../infra/screen_stores")
-local Service = Screens.service
+local Stores = require("../../infra/screen_stores")
+local Service = Stores.service
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local Util = require("../../presentation/util")
@@ -147,8 +147,8 @@ local function open_new_job(preset: { [string]: any }): ()
         end
     end
     local data: { [string]: any } = {
-        ["store.api.api_url"] = Screens.api.api_url or "",
-        ["store.credential.api_token"] = Screens.credential.api_token or "",
+        ["store.api.api_url"] = Stores.api.api_url or "",
+        ["store.credential.api_token"] = Stores.credential.api_token or "",
         ["store.new_job_window.new_job_projects"] = json.encode(projects),
         ["store.new_job_window.new_job_services"] = json.encode(services),
     }
@@ -172,7 +172,7 @@ end
 -- janela filha não busca no próprio init.
 function M.open_new_job_for_service(): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     local project_id = Service.service_project_id or ""
     if not api or service_id == "" then
         return
@@ -234,9 +234,8 @@ function M.open_logs_window(job_run_id: string): ()
         title = i18n.tr("Job — ") .. string.sub(job_run_id, 1, 12),
         resizable = true,
         data = {
-            ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token
-                or "",
+            ["store.api.api_url"] = Stores.api.api_url or "",
+            ["store.credential.api_token"] = Stores.credential.api_token or "",
             ["store.log_window.log_window_title"] = i18n.tr("Job · ")
                 .. string.sub(job_run_id, 1, 12),
             ["store.log_window.log_window_stream_url"] = "/api/jobs/runs/"
@@ -292,8 +291,8 @@ function M.delete(job_id: string): ()
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
         if
-            Screens.navigation.view == "job"
-            and Screens.selection_job.selected_job == job_id
+            Stores.navigation.view == "job"
+            and Stores.selection_job.selected_job == job_id
         then
             JobScreen.back()
         end

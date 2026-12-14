@@ -13,7 +13,7 @@
 -- que as reabre pelo mesmo caminho do clique; durante o voltar `replaying`
 -- impede que essa reabertura empilhe de novo.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 
 local History = {}
 
@@ -27,18 +27,18 @@ local function entry(name: string, store: any, field: string?): Entry
 end
 
 local KEYS: { Entry } = {
-    entry("view", Screens.navigation),
-    entry("selected_service", Screens.selection_service),
-    entry("selected_project_id", Screens.selection_project),
-    entry("tab", Screens.navigation),
-    entry("project_tab", Screens.project_services),
-    entry("runtime_tab", Screens.runtime_shared),
-    entry("deploy_engine_tab", Screens.deploy_engine),
-    entry("ingress_tab", Screens.ingress),
-    entry("selected_job", Screens.selection_job),
-    entry("job_tab", Screens.job),
-    entry("job_section", Screens.shell),
-    entry("settings_tab", Screens.settings),
+    entry("view", Stores.navigation),
+    entry("selected_service", Stores.selection_service),
+    entry("selected_project_id", Stores.selection_project),
+    entry("tab", Stores.navigation),
+    entry("project_tab", Stores.project_services),
+    entry("runtime_tab", Stores.runtime_shared),
+    entry("deploy_engine_tab", Stores.deploy_engine),
+    entry("ingress_tab", Stores.ingress),
+    entry("selected_job", Stores.selection_job),
+    entry("job_tab", Stores.job),
+    entry("job_section", Stores.shell),
+    entry("settings_tab", Stores.settings),
 }
 local MAX_DEPTH = 50
 
@@ -100,7 +100,7 @@ function History.back(): boolean
             restore(snap)
         else
             for _, e in ipairs(KEYS) do
-                e.store[e.field] = snap[e.name]
+                e.store.set(e.field, snap[e.name])
             end
         end
     end)

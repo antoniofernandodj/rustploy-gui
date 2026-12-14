@@ -243,8 +243,8 @@ function test_janela_novo_servico_valor_da_variavel_chega_ao_create()
     tela:vm("TemplateVar"):call("type_value", "loja.com")
     tela:eval([[
         local State = require("infra/state")
-        local Screens = require("infra/screen_stores")
-        Screens.selection_project.selected_project_id = "p1"
+        local Stores = require("infra/screen_stores")
+        Stores.selection_project.set { selected_project_id = "p1" }
         State.session.new_service_template_id = "forgejo"
         State.api = {
             rpc_checked = function(_, command)
@@ -1351,10 +1351,11 @@ end
 function test_servico_environment_secrets_do_servico()
     local tela = servico("environment")
     tela:eval([[
-        require("infra/screen_stores").environment.service_secrets = require(
-            "presentation/format"
-        ).secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" })
-        require("infra/screen_stores").environment.service_secrets_count = 2
+        local format = require("presentation/format")
+        require("infra/screen_stores").environment.set {
+            service_secrets = format.secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" }),
+            service_secrets_count = 2,
+        }
     ]])
     rende(tela)
     -- o nome é um campo sem borda (renomeia sozinho), sem botão ✏️

@@ -2,8 +2,8 @@
 // Ingress, Deploy Engine, Runtime (e Registry), Settings, Jobs e Suporte.
 component {
   viewmodel {
-    local Screens = require("../scripts/infra/screen_stores")
-    return { store = Screens.navigation }
+    local Stores = require("../scripts/infra/screen_stores")
+    return { store = Stores.navigation }
   }
 
   resources {

@@ -5,7 +5,7 @@
 -- as funções ficam em `M` (detail/hub.luau), a tabela única que os
 -- consumidores e os testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
 
@@ -16,14 +16,15 @@ local M = require("hub")
 local function deploy_single(requested_service_id: string?): ()
     local service_id = (requested_service_id and requested_service_id ~= "")
             and requested_service_id
-        or Screens.selection_service.selected_service
+        or Stores.selection_service.selected_service
     local api = State.api
     if not api or not service_id or service_id == "" then
         return
     end
-    Screens.advanced_shared_2.service_action_message =
-        i18n.tr("iniciando deploy…")
-    Screens.service.service_action_color = "#58A6FF"
+    Stores.advanced_shared_2.set {
+        service_action_message = i18n.tr("iniciando deploy…"),
+    }
+    Stores.service.set { service_action_color = "#58A6FF" }
     -- Nome do serviço (para a notificação do SO no desfecho, ver stream.luau):
     -- resolvido agora, do snapshot corrente, pois o evento só traz o
     -- service_id.
@@ -46,20 +47,25 @@ local function deploy_single(requested_service_id: string?): ()
             running = true,
             name = service_name,
         }
-        Screens.service.service_deploy_running = true
-        Screens.service.service_deploy_elapsed = "0s"
-        Screens.advanced_shared_2.service_action_message = i18n.tr(
-            "deploy iniciado · "
-        ) .. tostring(deploy_start_response.Deployment.state)
+        Stores.service.set {
+            service_deploy_running = true,
+            service_deploy_elapsed = "0s",
+        }
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("deploy iniciado · ")
+                .. tostring(deploy_start_response.Deployment.state),
+        }
         toast {
             message = tostring(i18n.tr("Deploy iniciado")),
             kind = "success",
         }
     else
-        Screens.advanced_shared_2.service_action_message = deploy_start_ok
-                and i18n.tr("resposta inesperada")
-            or ("erro: " .. deploy_start_response)
-        Screens.service.service_action_color = "#F85149"
+        Stores.advanced_shared_2.set(
+            "service_action_message",
+            deploy_start_ok and i18n.tr("resposta inesperada")
+                or ("erro: " .. deploy_start_response)
+        )
+        Stores.service.set { service_action_color = "#F85149" }
         toast {
             message = tostring(
                 deploy_start_ok and i18n.tr("resposta inesperada do daemon")
@@ -68,7 +74,7 @@ local function deploy_single(requested_service_id: string?): ()
             kind = "error",
         }
     end
-    if Screens.selection_service.selected_service == service_id then
+    if Stores.selection_service.selected_service == service_id then
         M.fetch_service_detail(service_id)
     end
 end
@@ -125,7 +131,7 @@ end
 function M.start_deploy(requested_service_id: string?): ()
     local service_id = (requested_service_id and requested_service_id ~= "")
             and requested_service_id
-        or Screens.selection_service.selected_service
+        or Stores.selection_service.selected_service
     local api = State.api
     if not api or not service_id or service_id == "" then
         return
@@ -158,7 +164,7 @@ function M.start_deploy(requested_service_id: string?): ()
                 skip_running = false,
             },
         }
-        if Screens.selection_service.selected_service == service_id then
+        if Stores.selection_service.selected_service == service_id then
             M.fetch_service_detail(service_id)
         end
     elseif choice == "so" then

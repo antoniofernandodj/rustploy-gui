@@ -6,7 +6,7 @@
 -- cada segundo não apaga o que se digita. As contas puras vêm de
 -- handlers/projects/env_rows.luau; quem grava é o módulo do escopo.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local EnvRows = require("../../scripts/handlers/projects/env_rows")
 
 local H = {}
@@ -70,11 +70,10 @@ function H.row_apply(
 ): boolean
     local api = State.api
     local is_service = scope == "service"
-    local project_id = is_service
-            and (Screens.service.service_project_id or "")
-        or (Screens.selection_project.selected_project_id or "")
+    local project_id = is_service and (Stores.service.service_project_id or "")
+        or (Stores.selection_project.selected_project_id or "")
     local service_id = is_service
-            and (Screens.selection_service.selected_service or "")
+            and (Stores.selection_service.selected_service or "")
         or nil
     if not api or project_id == "" or (is_service and service_id == "") then
         return false
@@ -215,7 +214,7 @@ function H.confirm_save(
 end
 
 return {
-    store = Screens.env_secret_options,
+    store = Stores.env_secret_options,
     state = {
         key = "",
         value = "",

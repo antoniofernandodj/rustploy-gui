@@ -7,7 +7,7 @@
 -- volumes emprestados ao apagar um serviço. Ver
 -- docs/arquivo/plano-volumes-tela-e-emprestados.md.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 
 local Filters = require("../../support/filters")
@@ -89,8 +89,10 @@ function M.publish(): ()
             })
         end
     end
-    Screens.volumes.volumes_rows = json.array(rows)
-    Screens.volumes.volumes_count = #rows
+    Stores.volumes.set {
+        volumes_rows = json.array(rows),
+        volumes_count = #rows,
+    }
 end
 
 function M.load(): ()
@@ -107,8 +109,9 @@ function M.load(): ()
             volumes_by_name[volume.name] = volume
         end
     end
-    Screens.volumes.volumes_adopt_open = Screens.volumes.volumes_adopt_open
-        or false
+    Stores.volumes.set {
+        volumes_adopt_open = Stores.volumes.volumes_adopt_open or false,
+    }
     M.publish()
 end
 

@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -114,18 +114,18 @@ function H.gitea_preload(vm: any, seed: any): ()
 end
 
 function H.registry_repo_picked(repo: string): ()
-    Screens.general.registry_picker_image = ""
+    Stores.general.set { registry_picker_image = "" }
     Mod.registry_picker_fetch_tags(repo)
 end
 
 function H.registry_tag_picked(repo: string, tag: string): ()
-    Screens.general.registry_picker_image = Mod.registry_image(repo, tag)
+    Stores.general.set("registry_picker_image", Mod.registry_image(repo, tag))
 end
 
 function H.save_general(form: any): ()
     -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
     -- cima da origem dele.
-    if form.loaded_id ~= Screens.selection_service.selected_service then
+    if form.loaded_id ~= Stores.selection_service.selected_service then
         return
     end
     Mod.with_spec(function(spec: any): ()
@@ -181,7 +181,7 @@ function H.save_general(form: any): ()
         }
         if spec.source.Compose then
             -- inalterado
-        elseif Screens.general.provider_tab == "registry" then
+        elseif Stores.general.provider_tab == "registry" then
             local image = Mod.registry_image(form.image_repo, form.image_tag)
             if image ~= "" then
                 spec.source = { Registry = { image = image } }
@@ -206,14 +206,15 @@ end
 
 function H.upload_zip(vm: any, archive_path: string): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     local path = Helpers.trim(archive_path)
     if not api or service_id == "" then
         return
     end
     if path == "" then
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("informe o caminho do zip")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("informe o caminho do zip"),
+        }
         return
     end
 
@@ -223,39 +224,47 @@ function H.upload_zip(vm: any, archive_path: string): ()
     archive_upload_abort = abort_controller()
     vm.archive_upload_percent = 0
     vm.archive_upload_active = true
-    Screens.advanced_shared_2.service_action_message =
-        i18n.tr("enviando zip…")
+    Stores.advanced_shared_2.set {
+        service_action_message = i18n.tr("enviando zip…"),
+    }
     local upload_archive_ok, upload_archive_response =
         api:upload_archive(service_id, filename, path, {
             signal = archive_upload_abort,
             on_progress = function(progress: any): ()
                 local percent = (progress.fraction or 0) * 100
                 vm.archive_upload_percent = percent
-                Screens.advanced_shared_2.service_action_message =
-                    `enviando zip… {math.floor(percent)}%`
+                Stores.advanced_shared_2.set {
+                    service_action_message = `enviando zip… {math.floor(
+                        percent
+                    )}%`,
+                }
             end,
         })
     archive_upload_abort = nil
     vm.archive_upload_active = false
 
     if upload_archive_ok and upload_archive_response.Service then
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("zip enviado")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("zip enviado"),
+        }
         toast { message = tostring(i18n.tr("Zip enviado")), kind = "success" }
         Mod.fetch_service_detail(service_id)
     elseif upload_archive_response == "cancelado" then
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("envio cancelado")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("envio cancelado"),
+        }
     else
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
-            .. tostring(upload_archive_response)
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro: ")
+                .. tostring(upload_archive_response),
+        }
         toast { message = tostring(upload_archive_response), kind = "error" }
     end
 end
 
 function H.save_compose(loaded_id: string, content: string): ()
     -- Editor que não carregou ESTE serviço não grava por cima do compose dele.
-    if loaded_id ~= Screens.selection_service.selected_service then
+    if loaded_id ~= Stores.selection_service.selected_service then
         return
     end
     Mod.with_spec(function(spec: any): ()
@@ -269,13 +278,14 @@ local VolumesMod = require("../../scripts/handlers/services/volumes")
 
 function H.compose_volume_pick(): ()
     VolumesMod.load()
-    Screens.general.compose_volume_options =
-        json.array(VolumesMod.unused_options())
-    Screens.general.compose_volume_open = true
+    Stores.general.set {
+        compose_volume_options = json.array(VolumesMod.unused_options()),
+    }
+    Stores.general.set { compose_volume_open = true }
 end
 
 function H.compose_volume_cancel(): ()
-    Screens.general.compose_volume_open = false
+    Stores.general.set { compose_volume_open = false }
 end
 
 -- Devolve o YAML com o volume declarado, ou nil se nada mudou.
@@ -293,7 +303,7 @@ function H.insert_into_compose(content: string, choice: string): string?
     }
     if insert_ok and insert_response.ComposeWithVolume then
         inserted = insert_response.ComposeWithVolume.content
-        Screens.general.compose_volume_open = false
+        Stores.general.set { compose_volume_open = false }
         toast {
             message = string.format(
                 i18n.tr(
@@ -311,15 +321,15 @@ function H.insert_into_compose(content: string, choice: string): string?
 end
 
 function H.select_provider_tab(tab_name: string): ()
-    Screens.general.provider_tab = tab_name
+    Stores.general.set("provider_tab", tab_name)
 end
 
 return {
     store = {
-        Screens.advanced_shared,
-        Screens.advanced_shared_2,
-        Screens.general,
-        Screens.gitsync_form_shared,
+        Stores.advanced_shared,
+        Stores.advanced_shared_2,
+        Stores.general,
+        Stores.gitsync_form_shared,
     },
     state = {
         loaded_id = "",

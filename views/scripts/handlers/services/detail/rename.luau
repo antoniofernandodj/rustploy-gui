@@ -5,7 +5,7 @@
 -- `M` (detail/hub.luau), a tabela única que os consumidores e os testes
 -- enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local Helpers = require("../../../support/helpers")
 local with_spec = require("spec_mutation").with_spec
 local M = require("hub")
@@ -21,8 +21,8 @@ end
 -- on_submit: só roda com a validação (rules="required") aprovada. Unicidade
 -- dentro do projeto é checada no daemon (a mensagem volta no toast).
 function M.save_service_name(): ()
-    local name = Helpers.trim(Screens.service.edit_service_name)
-    if name == "" or name == Screens.service.service_name then
+    local name = Helpers.trim(Stores.service.edit_service_name)
+    if name == "" or name == Stores.service.service_name then
         return
     end
     with_spec(function(spec)

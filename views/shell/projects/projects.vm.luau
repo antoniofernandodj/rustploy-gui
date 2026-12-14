@@ -1,7 +1,7 @@
 --!strict
 -- projects.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 -- Abre a janela de cadastro de projeto (motor Glacier próprio, isolado). Passa
@@ -16,18 +16,17 @@ function H.open_new_project_window(): ()
         decorations = false,
         resizable = false, -- diálogo fixo (borderless, sem alças de resize)
         data = {
-            ["store.api.api_url"] = Screens.api.api_url or "",
-            ["store.credential.api_token"] = Screens.credential.api_token
-                or "",
+            ["store.api.api_url"] = Stores.api.api_url or "",
+            ["store.credential.api_token"] = Stores.credential.api_token or "",
         },
     }
 end
 
 return {
     store = {
-        Screens.executando_shared,
-        Screens.projects,
-        Screens.projects_shared,
+        Stores.executando_shared,
+        Stores.projects,
+        Stores.projects_shared,
     },
     state = {},
     commands = {

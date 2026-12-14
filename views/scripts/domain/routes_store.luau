@@ -106,8 +106,10 @@ end
 -- Busca as rotas e publica a lista (e a contagem) no store que lhe passam.
 function M.publish_list(target: any, api: any, snap: any): ()
     local rows = M.load(api, snap)
-    target.custom_routes = json.array(rows)
-    target.custom_routes_count = #rows
+    target.set {
+        custom_routes = json.array(rows),
+        custom_routes_count = #rows,
+    }
 end
 
 function M.route(route_id: string): any?
@@ -129,9 +131,11 @@ function M.publish_rules(target: any): ()
             can_remove = #rule_rows > 1,
         })
     end
-    target.route_form_rules = json.array(rows)
     rules_stamp += 1
-    target.route_rules_stamp = rules_stamp
+    target.set {
+        route_form_rules = json.array(rows),
+        route_rules_stamp = rules_stamp,
+    }
 end
 
 -- O formulário do editor (nova rota ou a partir de `route`) e as linhas de

@@ -253,8 +253,8 @@ function test_service_jobs__fila_no_padrao_do_store_nao_aborta()
     local contou = tela:eval([[
         require("infra/state").snap = { jobs = {} }
         require("handlers/services/service_jobs").update()
-        local Screens = require("infra/screen_stores")
-        return tostring(Screens.service.service_jobs_count)
+        local Stores = require("infra/screen_stores")
+        return tostring(Stores.service.service_jobs_count)
     ]])
     assert_eq(contou, "0")
 end

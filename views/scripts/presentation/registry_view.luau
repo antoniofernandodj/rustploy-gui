@@ -6,7 +6,7 @@
 -- comando/handler, não numa `init` de ViewModel (a init não pode esperar a
 -- rede).
 
-local Screens = require("../infra/screen_stores")
+local Stores = require("../infra/screen_stores")
 local State = require("../infra/state")
 local format = require("./format")
 local registry_api = require("../domain/registry_api")
@@ -20,9 +20,11 @@ function M.refresh_tokens(): ()
     end
     local ok, response = registry_api.token_list(api)
     if ok and response.RegistryTokens then
-        Screens.registry.registry_tokens =
+        Stores.registry.set(
+            "registry_tokens",
             format.registry_tokens(response.RegistryTokens)
-        Screens.registry.registry_tokens_count = #response.RegistryTokens
+        )
+        Stores.registry.set { registry_tokens_count = #response.RegistryTokens }
     end
 end
 

@@ -1,12 +1,12 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/volumes")
 local State = require("../../scripts/infra/state")
 
 function H.volumes_adopt_cancel(): ()
-    Screens.volumes.volumes_adopt_open = false
+    Stores.volumes.set { volumes_adopt_open = false }
 end
 
 function H.adopt(service_id: string, typed_target: string): ()
@@ -38,7 +38,7 @@ function H.adopt(service_id: string, typed_target: string): ()
             ),
             kind = "success",
         }
-        Screens.volumes.volumes_adopt_open = false
+        Stores.volumes.set { volumes_adopt_open = false }
         Mod.load()
     else
         toast { message = tostring(attach_response), kind = "error" }
@@ -46,7 +46,7 @@ function H.adopt(service_id: string, typed_target: string): ()
 end
 
 return {
-    store = Screens.adopt_volume,
+    store = Stores.adopt_volume,
     state = { service = "", target = "" },
     reset_on = { "session" },
     commands = {

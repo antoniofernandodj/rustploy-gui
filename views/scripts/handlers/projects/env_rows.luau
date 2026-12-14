@@ -18,7 +18,7 @@
 -- crua do escopo e a lista de secrets, e tem as contas puras (o que mudou, a
 -- confirmação) que o ViewModel da linha usa.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Util = require("../../presentation/util")
@@ -35,14 +35,14 @@ export type Draft = {
 -- A lista que o ForEach de cada escopo lê, e a de secrets do select.
 local function publish_lists(scope: string, rows: string, options: string): ()
     if scope == "project" then
-        Screens.project_env.project_env = rows
-        Screens.env_secret_options.project_env_secret_options = options
+        Stores.project_env.set("project_env", rows)
+        Stores.env_secret_options.set("project_env_secret_options", options)
     elseif scope == "service" then
-        Screens.environment.service_env = rows
-        Screens.env_secret_options.service_env_secret_options = options
+        Stores.environment.set("service_env", rows)
+        Stores.env_secret_options.set("service_env_secret_options", options)
     elseif scope == "job" then
-        Screens.job_env_panel.job_env = rows
-        Screens.env_secret_options.job_env_secret_options = options
+        Stores.job_env_panel.set("job_env", rows)
+        Stores.env_secret_options.set("job_env_secret_options", options)
     end
 end
 

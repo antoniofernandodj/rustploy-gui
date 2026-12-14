@@ -130,7 +130,7 @@ local WEEKDAYS = {
 
 -- Os dias da semana para o combo (rótulo traduzido na hora de chamar, para
 -- acompanhar a troca de idioma): gravar `format.weekdays()` no store
--- (`Screens.job_form_shared.weekdays`) grava o JSON que o combo consome.
+-- (`Stores.job_form_shared.weekdays`) grava o JSON que o combo consome.
 function M.weekdays(): { { id: string, label: string } }
     local out = {}
     for _, weekday in ipairs(WEEKDAYS) do

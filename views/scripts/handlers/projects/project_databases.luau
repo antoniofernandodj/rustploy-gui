@@ -6,7 +6,7 @@
 -- do PROJETO (a env var é do projeto), por isso mora aqui e não no serviço.
 -- Ver docs/plano-banco-compartilhado-na-tela-do-projeto.md no agregador.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local format = require("../../presentation/format")
 
@@ -14,22 +14,26 @@ local M = {}
 
 -- Semeia as chaves que a aba lê (antes do primeiro load).
 function M.seed(): ()
-    if Screens.project_services.project_databases_count == "" then
-        Screens.project_services.project_databases = json.array({})
-        Screens.project_services.project_databases_count = 0
-        Screens.project_databases.project_shared_servers = json.array({})
-        Screens.project_services.project_shared_servers_count = 0
+    if Stores.project_services.project_databases_count == "" then
+        Stores.project_services.set {
+            project_databases = json.array({}),
+            project_databases_count = 0,
+        }
+        Stores.project_databases.set { project_shared_servers = json.array({}) }
+        Stores.project_services.set { project_shared_servers_count = 0 }
     end
 end
 
 -- Recarrega a lista do projeto aberto e os servidores que ele pode usar.
 function M.load(): ()
     M.seed()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local servers = format.shared_server_options("", State.last_pairs)
-    Screens.project_databases.project_shared_servers =
+    Stores.project_databases.set(
+        "project_shared_servers",
         format.encode_array(servers)
-    Screens.project_services.project_shared_servers_count = #servers
+    )
+    Stores.project_services.set { project_shared_servers_count = #servers }
     local api = State.api
     if not api or project_id == "" then
         return
@@ -40,8 +44,8 @@ function M.load(): ()
         all_ok and all_response.ManagedDatabases or {},
         State.last_pairs
     )
-    Screens.project_services.project_databases = format.encode_array(rows)
-    Screens.project_services.project_databases_count = #rows
+    Stores.project_services.set("project_databases", format.encode_array(rows))
+    Stores.project_services.set { project_databases_count = #rows }
 end
 
 return M

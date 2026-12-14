@@ -10,19 +10,21 @@
 -- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api" e
 -- "helpers".
 
-local Screens = require("infra/screen_stores")
+local Stores = require("infra/screen_stores")
 function init(): ()
     -- O host chega semeado pelo pai; sem ele, o registry local.
-    if Screens.registry.registry_host == "" then
-        Screens.registry.registry_host = "127.0.0.1:5100"
+    if Stores.registry.registry_host == "" then
+        Stores.registry.set { registry_host = "127.0.0.1:5100" }
     end
 
-    Screens.registry_token_steps.new_registry_token_step = "form"
-    Screens.registry_token_steps.new_registry_token_scopes = {
-        { id = "pull", label = i18n.tr("Somente leitura (pull)") },
-        { id = "push", label = i18n.tr("Leitura e escrita (push)") },
+    Stores.registry_token_steps.set {
+        new_registry_token_step = "form",
+        new_registry_token_scopes = {
+            { id = "pull", label = i18n.tr("Somente leitura (pull)") },
+            { id = "push", label = i18n.tr("Leitura e escrita (push)") },
+        },
+        new_registry_token_error = "",
+        new_registry_token_message = "",
+        new_registry_token_busy = false,
     }
-    Screens.registry_token_steps.new_registry_token_error = ""
-    Screens.registry_token_steps.new_registry_token_message = ""
-    Screens.registry_token_steps.new_registry_token_busy = false
 end

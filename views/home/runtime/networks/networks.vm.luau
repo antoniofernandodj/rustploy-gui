@@ -2,7 +2,7 @@
 -- networks.vm.luau — Runtime > Networks: limpar as redes sem uso e remover uma
 -- rede.
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -29,11 +29,12 @@ end
 -- em runtime_message.
 local function removed(ok: boolean, response: any)
     if ok then
-        Screens.containers_shared.runtime_message = i18n.tr("removido")
+        Stores.containers_shared.set { runtime_message = i18n.tr("removido") }
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
-        Screens.containers_shared.runtime_message = i18n.tr("erro: ")
-            .. tostring(response)
+        Stores.containers_shared.set {
+            runtime_message = i18n.tr("erro: ") .. tostring(response),
+        }
     end
 end
 
@@ -57,10 +58,10 @@ end
 
 return {
     store = {
-        Screens.containers_shared,
-        Screens.executando_shared,
-        Screens.networks_shared,
-        Screens.table_sort,
+        Stores.containers_shared,
+        Stores.executando_shared,
+        Stores.networks_shared,
+        Stores.table_sort,
     },
     state = { runtime_networks = "[]" },
     reset_on = { "rev" },
@@ -84,22 +85,29 @@ return {
             if not api() then
                 return
             end
-            Screens.containers_shared.runtime_message =
-                i18n.tr("removendo redes sem uso…")
+            Stores.containers_shared.set {
+                runtime_message = i18n.tr("removendo redes sem uso…"),
+            }
             local ok, response = runtime_api().prune_networks(api())
             if ok and response.PruneResult then
                 local format = require("../../../scripts/presentation/format")
-                Screens.containers_shared.runtime_message = string.format(
-                    i18n.tr("removidos: %d · %s liberados"),
-                    response.PruneResult.count or 0,
-                    format.format_bytes(response.PruneResult.reclaimed_bytes)
-                )
+                Stores.containers_shared.set {
+                    runtime_message = string.format(
+                        i18n.tr("removidos: %d · %s liberados"),
+                        response.PruneResult.count or 0,
+                        format.format_bytes(
+                            response.PruneResult.reclaimed_bytes
+                        )
+                    ),
+                }
             elseif ok then
-                Screens.containers_shared.runtime_message =
-                    i18n.tr("limpeza concluída")
+                Stores.containers_shared.set {
+                    runtime_message = i18n.tr("limpeza concluída"),
+                }
             else
-                Screens.containers_shared.runtime_message = i18n.tr("erro: ")
-                    .. tostring(response)
+                Stores.containers_shared.set {
+                    runtime_message = i18n.tr("erro: ") .. tostring(response),
+                }
             end
         end,
         runtime_remove_network = function(_vm, network_id: string)
@@ -118,8 +126,9 @@ return {
             if not api() then
                 return
             end
-            Screens.containers_shared.runtime_message =
-                i18n.tr("removendo rede…")
+            Stores.containers_shared.set {
+                runtime_message = i18n.tr("removendo rede…"),
+            }
             removed(runtime_api().remove_network(api(), network_id))
         end,
     },

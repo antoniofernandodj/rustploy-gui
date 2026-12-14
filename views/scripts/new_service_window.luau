@@ -20,7 +20,7 @@
 -- init é descartado pelo motor (só ações despachadas rodam no executor); por
 -- isso o antigo `load_catalog()` no init deixava as listas vazias.
 
-local Screens = require("infra/screen_stores")
+local Stores = require("infra/screen_stores")
 local Helpers = require("support/helpers")
 local State = require("infra/state")
 local Api = require("infra/net/api")
@@ -28,37 +28,39 @@ local Api = require("infra/net/api")
 function init(): ()
     -- Reconstrói o cliente da API a partir da conexão semeada (usado pelo
     -- new_service_create, que é uma ação despachada — aí o fetch funciona).
-    local url = Screens.api.api_url or ""
+    local url = Stores.api.api_url or ""
     if url ~= "" then
-        State.api = Api.new(url, Screens.credential.api_token)
+        State.api = Api.new(url, Stores.credential.api_token)
     end
 
     -- Decodifica os templates semeados para State (usado por
     -- new_service_pick_template/ a busca, que leem
     -- State.new_service_templates_all, não o contexto).
     local json_decode_ok, all =
-        Helpers.decode_list(Screens.new_service_window.new_service_templates)
+        Helpers.decode_list(Stores.new_service_window.new_service_templates)
     State.new_service_templates_all = (json_decode_ok and type(all) == "table")
             and all
         or {}
 
     -- Estado inicial do wizard (o catálogo já veio no contexto via data).
     State.session.new_service_name = ""
-    Screens.new_service.new_service_message = ""
-    Screens.new_service.new_service_busy = false
-    Screens.app_form_shared.error_new_service_name = ""
+    Stores.new_service.set {
+        new_service_message = "",
+        new_service_busy = false,
+    }
+    Stores.app_form_shared.set { error_new_service_name = "" }
     -- As listas que o markup percorre com `each` leem a chave crua: grava-as
     -- (sem semente do pai, valem os padrões do store).
-    local window = Screens.new_service_window
-    window.new_service_templates = window.new_service_templates
-    window.new_service_databases = window.new_service_databases
-    window.new_service_brokers = window.new_service_brokers
-    window.new_service_storages = window.new_service_storages
-    Screens.new_service.new_service_step = (
-        window.new_service_start == "import"
-    )
-            and "import_form"
-        or "pick_type"
+    local window = Stores.new_service_window
+    window.set("new_service_templates", window.new_service_templates)
+    window.set("new_service_databases", window.new_service_databases)
+    window.set("new_service_brokers", window.new_service_brokers)
+    window.set("new_service_storages", window.new_service_storages)
+    Stores.new_service.set {
+        new_service_step = (window.new_service_start == "import")
+                and "import_form"
+            or "pick_type",
+    }
 
     -- O passo "Importar" (import_form.vm.luau) guarda o próprio estado: nasce
     -- zerado com o ViewModel.

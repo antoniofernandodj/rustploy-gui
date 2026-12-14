@@ -10,9 +10,11 @@
 -- require resolve relativo a ESTE arquivo (scripts/): "infra/net/api" e
 -- "helpers".
 
-local Screens = require("infra/screen_stores")
+local Stores = require("infra/screen_stores")
 function init(): ()
-    Screens.new_project_fields.new_project_error = ""
-    Screens.new_project_fields.new_project_message = ""
-    Screens.new_project_fields.new_project_busy = false
+    Stores.new_project_fields.set {
+        new_project_error = "",
+        new_project_message = "",
+        new_project_busy = false,
+    }
 end

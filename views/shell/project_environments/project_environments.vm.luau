@@ -2,7 +2,7 @@
 -- project_environments.vm.luau — os botões da tela; a lógica está nos
 -- handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
@@ -33,23 +33,31 @@ function H.environment_bring_from_origin(index_text: string): ()
 end
 
 function H.open_destroy(project_id: string, name: string): ()
-    Screens.project_environments.environment_destroy_open = true
-    Screens.project_environments.environment_destroy_session = (
-        tonumber(Screens.project_environments.environment_destroy_session) or 0
-    ) + 1
-    State.session.environment_destroy_project_id = project_id
-    Screens.project_environments.environment_destroy_name = name
-    Screens.destroy_environment.environment_destroy_title =
-        string.format(i18n.tr("Destruir o ambiente %s"), name)
-    Screens.destroy_environment.environment_destroy_hint = string.format(
-        i18n.tr(
-            "Para e apaga todos os serviços, jobs e rotas deste ambiente, e o "
-                .. "projeto. "
-                .. "A origem não é tocada. Para confirmar, digite o nome do "
-                .. "ambiente: %s"
-        ),
-        name
+    Stores.project_environments.set { environment_destroy_open = true }
+    Stores.project_environments.set(
+        "environment_destroy_session",
+        (
+            tonumber(Stores.project_environments.environment_destroy_session)
+            or 0
+        ) + 1
     )
+    State.session.environment_destroy_project_id = project_id
+    Stores.project_environments.set("environment_destroy_name", name)
+    Stores.destroy_environment.set {
+        environment_destroy_title = string.format(
+            i18n.tr("Destruir o ambiente %s"),
+            name
+        ),
+        environment_destroy_hint = string.format(
+            i18n.tr(
+                "Para e apaga todos os serviços, jobs e rotas deste ambiente, e o "
+                    .. "projeto. "
+                    .. "A origem não é tocada. Para confirmar, digite o nome do "
+                    .. "ambiente: %s"
+            ),
+            name
+        ),
+    }
 end
 
 function H.environment_destroy_here(): ()
@@ -61,7 +69,7 @@ end
 
 function H.environment_destroy_ask(project_id: string): ()
     local list = json.decode(
-        Screens.project_environments.environment_list or "[]"
+        Stores.project_environments.environment_list or "[]"
     ) or {}
     for _, environment in ipairs(list) do
         if environment.project_id == project_id then
@@ -72,7 +80,7 @@ function H.environment_destroy_ask(project_id: string): ()
 end
 
 return {
-    store = Screens.project_environments,
+    store = Stores.project_environments,
     state = {},
     commands = {
         environment_open = function(_vm, arg: any)

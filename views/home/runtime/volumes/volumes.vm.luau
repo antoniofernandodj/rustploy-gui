@@ -2,7 +2,7 @@
 -- volumes.vm.luau — Runtime > Volumes: remover um volume (a limpeza em lote é
 -- do prune_bar).
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -29,11 +29,12 @@ end
 -- em runtime_message.
 local function removed(ok: boolean, response: any)
     if ok then
-        Screens.containers_shared.runtime_message = i18n.tr("removido")
+        Stores.containers_shared.set { runtime_message = i18n.tr("removido") }
         require("../../../scripts/handlers/shell/stream").refresh_now()
     else
-        Screens.containers_shared.runtime_message = i18n.tr("erro: ")
-            .. tostring(response)
+        Stores.containers_shared.set {
+            runtime_message = i18n.tr("erro: ") .. tostring(response),
+        }
     end
 end
 
@@ -58,10 +59,10 @@ end
 
 return {
     store = {
-        Screens.containers_shared,
-        Screens.executando_shared,
-        Screens.runtime_shared,
-        Screens.table_sort,
+        Stores.containers_shared,
+        Stores.executando_shared,
+        Stores.runtime_shared,
+        Stores.table_sort,
     },
     state = { runtime_volumes = "[]" },
     reset_on = { "rev" },
@@ -85,8 +86,9 @@ return {
             if not api() then
                 return
             end
-            Screens.containers_shared.runtime_message =
-                i18n.tr("removendo volume…")
+            Stores.containers_shared.set {
+                runtime_message = i18n.tr("removendo volume…"),
+            }
             removed(runtime_api().remove_volume(api(), name))
         end,
     },

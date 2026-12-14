@@ -282,7 +282,7 @@ end
 -- padrão declarado.
 function M.seed(store: any, fields: { string }): ()
     for _, field in fields do
-        store[field] = store[field]
+        store.set(field, store[field])
     end
 end
 

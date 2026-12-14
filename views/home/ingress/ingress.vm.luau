@@ -3,7 +3,7 @@
 -- editor, apagar). O estado das rotas e das linhas de caminho está em
 -- domain/routes_store; o editor em route_editor.vm.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local H = {}
 
@@ -19,34 +19,39 @@ end
 local function load_routes()
     local api = state().api
     if api then
-        store().publish_list(Screens.ingress, api, state().snap)
+        store().publish_list(Stores.ingress, api, state().snap)
     end
 end
 
 local function open_editor(vm: any, route: any?)
     local snap = state().snap
-    Screens.route_editor.route_project_options =
-        json.array(store().project_options(snap))
-    Screens.route_editor.route_editor_error = ""
+    Stores.route_editor.set {
+        route_project_options = json.array(store().project_options(snap)),
+    }
+    Stores.route_editor.set { route_editor_error = "" }
     local form = store().open_form(snap, route)
-    Screens.route_editor.route_editor_title = if route == nil
-        then i18n.tr("Nova rota")
-        else i18n.tr("Editar rota")
-    Screens.route_rule.route_service_options =
-        json.array(store().service_options(snap, form.owner_project or ""))
-    store().publish_rules(Screens.route_editor)
+    Stores.route_editor.set(
+        "route_editor_title",
+        if route == nil then i18n.tr("Nova rota") else i18n.tr("Editar rota")
+    )
+    Stores.route_rule.set {
+        route_service_options = json.array(
+            store().service_options(snap, form.owner_project or "")
+        ),
+    }
+    store().publish_rules(Stores.route_editor)
     State.session.route_editor_seed = json.encode(form)
     vm.editor_session += 1
-    Screens.ingress.route_editor_open = true
+    Stores.ingress.set { route_editor_open = true }
 end
 
 -- Abas da tela Ingress: domains, ports, custom.
 function H.ingress_tab(tab_name: string): ()
-    Screens.ingress.ingress_tab = tab_name
+    Stores.ingress.set("ingress_tab", tab_name)
 end
 
 return {
-    store = { Screens.executando_shared, Screens.ingress, Screens.table_sort },
+    store = { Stores.executando_shared, Stores.ingress, Stores.table_sort },
     state = { editor_session = 0 },
     commands = {
         ingress_tab = function(_vm, arg: any)

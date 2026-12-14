@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local Mod = require("../../../scripts/handlers/settings/state_git")
 local State = require("../../../scripts/infra/state")
 local Helpers = require("../../../scripts/support/helpers")
@@ -25,10 +25,10 @@ function H.save(form: any): ()
         },
     }
     if ok then
-        Screens.state_git.state_git_form_mode = form.mode
-        Screens.state_git.state_git_form_remote = remote
-        Screens.state_git.state_git_form_branch = branch
-        Screens.state_git.state_git_form_provider_id = provider_id
+        Stores.state_git.set("state_git_form_mode", form.mode)
+        Stores.state_git.set("state_git_form_remote", remote)
+        Stores.state_git.set("state_git_form_branch", branch)
+        Stores.state_git.set("state_git_form_provider_id", provider_id)
     end
     Mod.finish(ok, response, i18n.tr("sincronização configurada"))
 end
@@ -60,10 +60,12 @@ function H.state_git_clear(): ()
         StateGitConfigure = { mode = "off" },
     }
     if ok then
-        Screens.state_git.state_git_form_mode = "off"
-        Screens.state_git.state_git_form_remote = ""
-        Screens.state_git.state_git_form_branch = "main"
-        Screens.state_git.state_git_form_provider_id = ""
+        Stores.state_git.set {
+            state_git_form_mode = "off",
+            state_git_form_remote = "",
+            state_git_form_branch = "main",
+            state_git_form_provider_id = "",
+        }
     end
     Mod.finish(
         ok,
@@ -84,7 +86,7 @@ function H.state_git_sync_now(): ()
 end
 
 return {
-    store = { Screens.gitsync_form_shared, Screens.state_git },
+    store = { Stores.gitsync_form_shared, Stores.state_git },
     state = {
         mode = "off",
         remote = "",

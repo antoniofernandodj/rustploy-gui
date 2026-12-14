@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
@@ -9,7 +9,7 @@ local Helpers = require("../../scripts/support/helpers")
 -- (grava no serviço consumidor).
 function H.add_consumer(picked: string): ()
     local consumer_id = Helpers.trim(picked)
-    local self_id = Screens.selection_service.selected_service
+    local self_id = Stores.selection_service.selected_service
     if consumer_id == "" or self_id == "" then
         return
     end

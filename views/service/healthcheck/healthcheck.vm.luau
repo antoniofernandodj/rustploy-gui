@@ -4,7 +4,7 @@
 -- domain/healthcheck); trocar de serviço ou mudar o gravado volta o formulário
 -- a ele.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local Healthcheck = require("../../scripts/domain/healthcheck")
 
 local function services(): any
@@ -23,7 +23,7 @@ local function saved(vm: any): any
 end
 
 return {
-    store = Screens.advanced_shared_2,
+    store = Stores.advanced_shared_2,
     state = {
         kinds = json.array({}),
         kind = "tcp",

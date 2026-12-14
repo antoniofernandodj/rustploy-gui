@@ -5,16 +5,16 @@
 -- próprio, aberto por open_window com o projeto e a lista atual (`items` =
 -- JSON [{id, name}]).
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
 local function client(): Api.Client?
-    local url = Screens.api.api_url or ""
+    local url = Stores.api.api_url or ""
     if url == "" then
         return nil
     end
-    return Api.new(url, Screens.credential.api_token)
+    return Api.new(url, Stores.credential.api_token)
 end
 
 -- A lista exibida, numerada pela posição.
@@ -35,11 +35,11 @@ local function current(vm: any): { any }
 end
 
 return {
-    store = Screens.services_reorder_window,
+    store = Stores.services_reorder_window,
     state = { reorder_rows = json.array({}), reorder_error = "" },
     init = function(vm)
         local ok, items =
-            Helpers.decode_list(Screens.services_reorder_window.reorder_items)
+            Helpers.decode_list(Stores.services_reorder_window.reorder_items)
         vm.reorder_rows = numbered((ok and items) or {})
     end,
     commands = {
@@ -82,7 +82,7 @@ return {
                 table.insert(ids, item.id)
             end
             local project_id =
-                Screens.services_reorder_window.reorder_project_id
+                Stores.services_reorder_window.reorder_project_id
             local reorder_ok, reorder_response = api:rpc_checked {
                 ProjectServicesReorder = {
                     project_id = project_id,

@@ -3,11 +3,11 @@
 -- existente (ou um nome novo), o caminho no container e só-leitura. O que fala
 -- com a API mora em domain/service_volume.luau.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local ServiceVolume = require("../../scripts/domain/service_volume")
 
 return {
-    store = Screens.volume_attach,
+    store = Stores.volume_attach,
     state = {
         existing = "",
         name = "",

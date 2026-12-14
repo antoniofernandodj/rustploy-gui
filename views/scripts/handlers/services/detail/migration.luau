@@ -5,7 +5,7 @@
 -- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
 -- os testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local SHAREABLE = Common.SHAREABLE
@@ -50,17 +50,21 @@ function M.load_migration_state(
     local can_migrate = SHAREABLE[kind] == true
         and spec.source.Compose ~= nil
         and spec.shared == nil
-    Screens.service.service_can_migrate = can_migrate and true or false
-    Screens.migrar.migration_has = false
-    Screens.migrar.migration_can_finish = false
+    Stores.service.set { service_can_migrate = can_migrate and true or false }
+    Stores.migrar.set {
+        migration_has = false,
+        migration_can_finish = false,
+    }
     if not can_migrate or not api then
-        if Screens.navigation.tab == "migrar" then
-            Screens.navigation.tab = "general"
+        if Stores.navigation.tab == "migrar" then
+            Stores.navigation.set { tab = "general" }
         end
         return
     end
-    Screens.service.migration_default_database =
+    Stores.service.set(
+        "migration_default_database",
         default_source_database(spec, project_env)
+    )
     local managed_database_list_all_ok, managed_database_list_all_response =
         api:rpc("ManagedDatabaseListAll")
     local dests = {}
@@ -82,7 +86,7 @@ function M.load_migration_state(
             end
         end
     end
-    Screens.migrar.migration_destinations = json.array(dests)
+    Stores.migrar.set { migration_destinations = json.array(dests) }
     local migration_list_ok, migration_list_response =
         api:rpc { MigrationList = { project_id = spec.project_id } }
     if migration_list_ok and migration_list_response.Migrations then
@@ -96,14 +100,15 @@ function M.load_migration_state(
                         detail = step.detail or "",
                     })
                 end
-                Screens.migrar.migration_steps = json.array(steps)
-                Screens.migrar.migration_status = migration.status
+                Stores.migrar.set { migration_steps = json.array(steps) }
+                Stores.migrar.set("migration_status", migration.status)
                 State.session.migration_id = migration.id
-                Screens.migrar.migration_has = true
-                Screens.migrar.migration_can_finish = migration.status
-                            == "Completed"
-                        and true
-                    or false
+                Stores.migrar.set {
+                    migration_has = true,
+                    migration_can_finish = migration.status == "Completed"
+                            and true
+                        or false,
+                }
                 return
             end
         end

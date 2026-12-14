@@ -5,7 +5,7 @@
 -- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
 -- os testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local Common = require("common")
 local State = require("../../../infra/state")
 local Helpers = require("../../../support/helpers")
@@ -26,30 +26,35 @@ function M.registry_image(repo: string, tag: string): string
 end
 
 function M.registry_picker_fetch_tags(repo: string): ()
-    Screens.general.registry_picker_tags = json.array({})
+    Stores.general.set { registry_picker_tags = json.array({}) }
     local api = State.api
     if not api or repo == "" then
         return
     end
-    Screens.general.registry_picker_busy = true
-    Screens.general.registry_picker_message = i18n.tr("carregando tags…")
+    Stores.general.set {
+        registry_picker_busy = true,
+        registry_picker_message = i18n.tr("carregando tags…"),
+    }
     local ok, response = api:rpc_checked { RegistryTagList = { repo = repo } }
-    Screens.general.registry_picker_busy = false
+    Stores.general.set { registry_picker_busy = false }
     if ok and response.RegistryTags then
-        Screens.general.registry_picker_tags =
+        Stores.general.set(
+            "registry_picker_tags",
             format.registry_tags(response.RegistryTags)
-        Screens.general.registry_picker_message = ""
+        )
+        Stores.general.set { registry_picker_message = "" }
     else
-        Screens.general.registry_picker_message = i18n.tr("erro: ")
-            .. tostring(response)
+        Stores.general.set {
+            registry_picker_message = i18n.tr("erro: ") .. tostring(response),
+        }
     end
 end
 
 -- Chamada quando o serviço abre: tags do repositório da imagem atual.
 function M.registry_picker_load(image: string): ()
     local repo, tag = split_registry_image(image)
-    Screens.general.registry_picker_message = ""
-    Screens.general.registry_picker_image = M.registry_image(repo, tag)
+    Stores.general.set { registry_picker_message = "" }
+    Stores.general.set("registry_picker_image", M.registry_image(repo, tag))
     M.registry_picker_fetch_tags(repo)
 end
 

@@ -1,7 +1,7 @@
 --!strict
 -- volumes.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function volumes(): any
@@ -37,17 +37,24 @@ function H.volumes_refresh(): ()
 end
 
 function H.volumes_adopt(vm: any, volume_name: string): ()
-    Screens.volumes.volumes_adopt_open = true
+    Stores.volumes.set { volumes_adopt_open = true }
     State.session.volumes_adopt_name = volume_name
-    Screens.adopt_volume.volumes_adopt_title =
-        string.format(i18n.tr("Adotar %s num serviço"), volume_name)
-    Screens.adopt_volume.volumes_adopt_service_options =
-        json.array(H.application_service_options())
+    Stores.adopt_volume.set {
+        volumes_adopt_title = string.format(
+            i18n.tr("Adotar %s num serviço"),
+            volume_name
+        ),
+    }
+    Stores.adopt_volume.set {
+        volumes_adopt_service_options = json.array(
+            H.application_service_options()
+        ),
+    }
     vm.adopt_session += 1
 end
 
 return {
-    store = Screens.volumes,
+    store = Stores.volumes,
     state = { adopt_session = 0 },
     commands = {
         volumes_refresh = function(_vm)

@@ -1,14 +1,14 @@
 --!strict
 -- web.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local State = require("../../../scripts/infra/state")
 local function copy(): any
     return require("../../../scripts/handlers/services/detail/copy")
 end
 
 return {
-    store = { Screens.web, Screens.settings_shared },
+    store = { Stores.web, Stores.settings_shared },
     state = {},
     commands = {
         copy_value = function(_vm, value: any)

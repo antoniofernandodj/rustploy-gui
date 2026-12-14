@@ -3,7 +3,7 @@
 -- reordenar por arraste e pausar/retomar. A conversa com o daemon está em
 -- domain/deploy_queue_api; o refresh vem do snapshot (refresh_now).
 
-local Screens = require("../../../scripts/infra/screen_stores")
+local Stores = require("../../../scripts/infra/screen_stores")
 local function api_and_refresh(): (any, any)
     return require("../../../scripts/infra/state").api,
         require("../../../scripts/handlers/shell/stream")
@@ -20,7 +20,7 @@ local function report(ok: boolean, response: any, success_message: string?)
 end
 
 return {
-    store = { Screens.deploy_engine_shared, Screens.fila },
+    store = { Stores.deploy_engine_shared, Stores.fila },
     state = {},
     commands = {
         queue_cancel = function(_vm, deployment_id: any)
@@ -75,7 +75,7 @@ return {
             report(ok, response, nil)
             stream.refresh_now()
         end,
-        -- `Screens.fila.deploy_engine_paused` reflete o snapshot; aqui só se
+        -- `Stores.fila.deploy_engine_paused` reflete o snapshot; aqui só se
         -- inverte.
         queue_toggle_pause = function(_vm)
             local api, stream = api_and_refresh()
@@ -84,7 +84,7 @@ return {
             end
             local paused =
                 not require("../../../scripts/support/helpers").is_true(
-                    Screens.fila.deploy_engine_paused
+                    Stores.fila.deploy_engine_paused
                 )
             local ok, response = require(
                 "../../../scripts/domain/deploy_queue_api"

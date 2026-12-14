@@ -1,13 +1,13 @@
 --!strict
 -- advanced.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/services")
 
 function H.consumer_delete(consumer_id: string): ()
-    local self_id = Screens.selection_service.selected_service
+    local self_id = Stores.selection_service.selected_service
     if
         not confirm {
             title = i18n.tr("Desfazer o vínculo?"),
@@ -90,10 +90,10 @@ end
 
 return {
     store = {
-        Screens.advanced,
-        Screens.advanced_shared,
-        Screens.advanced_shared_2,
-        Screens.selection_service,
+        Stores.advanced,
+        Stores.advanced_shared,
+        Stores.advanced_shared_2,
+        Stores.selection_service,
     },
     state = {},
     computed = {

@@ -10,19 +10,20 @@
 -- formulário. A webui faz o mesmo em `webui/app.js` (`stateGit*`): mude os
 -- dois juntos.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local Stream = require("../shell/stream")
 
 local M = {}
 
 function M.finish(ok: boolean, response: any, success_message: string): boolean
     if ok then
-        Screens.state_git.state_git_message = success_message
+        Stores.state_git.set("state_git_message", success_message)
         toast { message = success_message, kind = "success" }
     else
-        Screens.state_git.state_git_message = i18n.tr("erro: ")
-            .. tostring(response)
-        toast { message = Screens.state_git.state_git_message, kind = "error" }
+        Stores.state_git.set {
+            state_git_message = i18n.tr("erro: ") .. tostring(response),
+        }
+        toast { message = Stores.state_git.state_git_message, kind = "error" }
     end
     Stream.refresh_now()
     return ok

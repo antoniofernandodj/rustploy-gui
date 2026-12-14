@@ -1,10 +1,10 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local State = require("../../scripts/infra/state")
 local WizardService = require("../../scripts/handlers/services/wizard")
 
 return {
-    store = Screens.template_form,
+    store = Stores.template_form,
     state = { template_title = "" },
     reset_on = { "session" },
     init = function(vm)

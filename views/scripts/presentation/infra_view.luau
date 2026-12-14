@@ -6,7 +6,7 @@
 -- republica; o snapshot chama `publish` a cada atualização e a tela de serviço
 -- chama `load` ao abrir um item.
 
-local Screens = require("../infra/screen_stores")
+local Stores = require("../infra/screen_stores")
 local State = require("../infra/state")
 local format = require("./format")
 local store = require("../domain/infra_store")
@@ -47,11 +47,11 @@ end
 -- Aba "Acessos" do item aberto na tela de serviço.
 local function publish_access(): ()
     local item = store.item_by_id(
-        tostring(Screens.selection_service.selected_service or "")
+        tostring(Stores.selection_service.selected_service or "")
     )
-    Screens.service_shared.service_is_infra = item ~= nil
+    Stores.service_shared.set { service_is_infra = item ~= nil }
     if not item then
-        Screens.access.infra_access_rows = json.array {}
+        Stores.access.set { infra_access_rows = json.array {} }
         return
     end
     local running = item.running_by_project or {}
@@ -95,10 +95,11 @@ local function publish_access(): ()
             )
         end
     end
-    Screens.access.infra_access_rows = json.array(rows)
-    Screens.infra_grant.infra_access_needs_name = item.resource_kind
-        ~= "Instance"
-    Screens.access.infra_access_is_bucket = item.resource_kind == "Bucket"
+    Stores.access.set { infra_access_rows = json.array(rows) }
+    Stores.infra_grant.set {
+        infra_access_needs_name = item.resource_kind ~= "Instance",
+    }
+    Stores.access.set { infra_access_is_bucket = item.resource_kind == "Bucket" }
 end
 
 function M.publish(): ()
@@ -106,13 +107,15 @@ function M.publish(): ()
     for _, item in ipairs(store.items()) do
         count[item.category] = (count[item.category] or 0) + 1
     end
-    Screens.infra.infra_has_database = count.Database ~= nil
-    Screens.infra.infra_has_broker = count.Broker ~= nil
-    Screens.infra.infra_has_storage = count.Storage ~= nil
-    Screens.infra.infra_empty = #store.items() == 0
-    Screens.infra.infra_database_rows = cards("Database")
-    Screens.infra.infra_broker_rows = cards("Broker")
-    Screens.infra.infra_storage_rows = cards("Storage")
+    Stores.infra.set {
+        infra_has_database = count.Database ~= nil,
+        infra_has_broker = count.Broker ~= nil,
+        infra_has_storage = count.Storage ~= nil,
+    }
+    Stores.infra.set { infra_empty = #store.items() == 0 }
+    Stores.infra.set("infra_database_rows", cards("Database"))
+    Stores.infra.set("infra_broker_rows", cards("Broker"))
+    Stores.infra.set("infra_storage_rows", cards("Storage"))
     publish_access()
 
     local project_options = {}
@@ -124,7 +127,9 @@ function M.publish(): ()
             )
         end
     end
-    Screens.infra_grant.infra_project_options = json.array(project_options)
+    Stores.infra_grant.set {
+        infra_project_options = json.array(project_options),
+    }
 
     local candidates = {}
     local snap = State.snap
@@ -142,8 +147,10 @@ function M.publish(): ()
             })
         end
     end
-    Screens.infra_move_picker.infra_candidate_options = json.array(candidates)
-    Screens.infra.infra_has_candidates = #candidates > 0
+    Stores.infra_move_picker.set {
+        infra_candidate_options = json.array(candidates),
+    }
+    Stores.infra.set { infra_has_candidates = #candidates > 0 }
 end
 
 function M.load(): ()
@@ -154,8 +161,8 @@ function M.load(): ()
     local list_ok, list_response = api:rpc("InfraList")
     store.set_items((list_ok and list_response.Infra) or {})
     move_session += 1
-    Screens.infra.infra_move_session = move_session
-    Screens.infra.infra_plan_open = Screens.infra.infra_plan_open or false
+    Stores.infra.set("infra_move_session", move_session)
+    Stores.infra.set { infra_plan_open = Stores.infra.infra_plan_open or false }
     M.publish()
 end
 

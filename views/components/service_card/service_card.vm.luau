@@ -1,7 +1,7 @@
 --!strict
 -- service_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function projects(): any
@@ -57,13 +57,16 @@ function H.stop_delete_service(service_id: string): ()
     if not api then
         return
     end
-    Screens.project_services.project_action_message = i18n.tr("removendo…")
+    Stores.project_services.set {
+        project_action_message = i18n.tr("removendo…"),
+    }
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
     if not service_stop_ok then
-        Screens.project_services.project_action_message = i18n.tr(
-            "erro ao parar: "
-        ) .. service_stop_response
+        Stores.project_services.set {
+            project_action_message = i18n.tr("erro ao parar: ")
+                .. service_stop_response,
+        }
         toast { message = tostring(service_stop_response), kind = "error" }
         return
     end
@@ -111,9 +114,11 @@ function H.stop_delete_service(service_id: string): ()
             delete_external_volumes = delete_external == true,
         },
     }
-    Screens.project_services.project_action_message = service_delete_ok
-            and i18n.tr("serviço parado e removido")
-        or (i18n.tr("erro ao remover: ") .. service_delete_response)
+    Stores.project_services.set(
+        "project_action_message",
+        service_delete_ok and i18n.tr("serviço parado e removido")
+            or (i18n.tr("erro ao remover: ") .. service_delete_response)
+    )
     if service_delete_ok then
         History.drop("selected_service", service_id)
         toast {

@@ -5,9 +5,9 @@
 -- presentation/registry_view). A conversa com o daemon está em
 -- domain/registry_api; o refresh do snapshot vem de handlers/shell/stream.
 
-local Screens = require("../../../scripts/infra/screen_stores")
-local Credential = Screens.credential
-local RegistryStore = Screens.registry
+local Stores = require("../../../scripts/infra/screen_stores")
+local Credential = Stores.credential
+local RegistryStore = Stores.registry
 local function api(): any
     return require("../../../scripts/infra/state").api
 end
@@ -65,9 +65,9 @@ end
 
 return {
     store = {
-        Screens.executando_shared,
-        Screens.registry,
-        Screens.table_sort,
+        Stores.executando_shared,
+        Stores.registry,
+        Stores.table_sort,
     },
     state = {
         selected_repo = "",
@@ -216,7 +216,7 @@ return {
                 decorations = false,
                 resizable = false,
                 data = {
-                    ["store.api.api_url"] = Screens.api.api_url or "",
+                    ["store.api.api_url"] = Stores.api.api_url or "",
                     ["store.credential.api_token"] = Credential.api_token
                         or "",
                     ["store.registry.registry_host"] = if host ~= ""

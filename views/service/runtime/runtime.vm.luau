@@ -4,7 +4,7 @@
 -- (prop `saved`, em texto, vinda do domain/service_runtime); trocar de serviço
 -- ou mudar o gravado volta o formulário a ele.
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local ServiceRuntime = require("../../scripts/domain/service_runtime")
 
 local function services(): any
@@ -23,7 +23,7 @@ local function saved(vm: any): any
 end
 
 return {
-    store = Screens.selection_service,
+    store = Stores.selection_service,
     state = {
         replicas = "1",
         run_command = "",

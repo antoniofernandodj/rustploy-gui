@@ -1,5 +1,5 @@
 --!strict
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/service_backup")
@@ -7,7 +7,7 @@ local State = require("../../scripts/infra/state")
 
 function H.save_policy(values: any): ()
     local api = State.api
-    local service_id = Screens.selection_service.selected_service or ""
+    local service_id = Stores.selection_service.selected_service or ""
     if not api or service_id == "" then
         return
     end
@@ -29,7 +29,7 @@ function H.save_policy(values: any): ()
 end
 
 return {
-    store = { Screens.backup_policy, Screens.job_form_shared },
+    store = { Stores.backup_policy, Stores.job_form_shared },
     state = {
         kinds = json.array({}),
         enabled = false,

@@ -4,8 +4,8 @@
 // é o login (o padrão), não o shell.
 component {
   viewmodel {
-    local Screens = require("../../scripts/infra/screen_stores")
-    return { store = { Screens.navigation, Screens.login } }
+    local Stores = require("../../scripts/infra/screen_stores")
+    return { store = { Stores.navigation, Stores.login } }
   }
 
   resources {

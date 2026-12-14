@@ -1,24 +1,29 @@
 --!strict
 
-local Screens = require("../../scripts/infra/screen_stores")
+local Stores = require("../../scripts/infra/screen_stores")
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 
 local H = {}
 
 function H.create(title: string, summary: string): ()
-    local url = Screens.api.api_url or ""
+    local url = Stores.api.api_url or ""
     if url == "" then
-        Screens.new_project_fields.new_project_error =
-            i18n.tr("sem conexão — reabra a janela pelo app")
+        Stores.new_project_fields.set {
+            new_project_error = i18n.tr(
+                "sem conexão — reabra a janela pelo app"
+            ),
+        }
         return
     end
-    local api = Api.new(url, Screens.credential.api_token)
-    Screens.new_project_fields.new_project_error = ""
+    local api = Api.new(url, Stores.credential.api_token)
+    Stores.new_project_fields.set { new_project_error = "" }
     local name = Helpers.trim(title)
     local description = Helpers.trim(summary)
-    Screens.new_project_fields.new_project_message = i18n.tr("criando…")
-    Screens.new_project_fields.new_project_busy = true
+    Stores.new_project_fields.set {
+        new_project_message = i18n.tr("criando…"),
+        new_project_busy = true,
+    }
 
     local project_create_ok, project_create_response = api:rpc_checked {
         ProjectCreate = {
@@ -26,11 +31,12 @@ function H.create(title: string, summary: string): ()
             description = (description ~= "" and description or nil),
         },
     }
-    Screens.new_project_fields.new_project_busy = false
+    Stores.new_project_fields.set { new_project_busy = false }
     if not project_create_ok then
-        Screens.new_project_fields.new_project_message = ""
-        Screens.new_project_fields.new_project_error = "erro: "
-            .. tostring(project_create_response)
+        Stores.new_project_fields.set {
+            new_project_message = "",
+            new_project_error = "erro: " .. tostring(project_create_response),
+        }
         return
     end
 
@@ -47,7 +53,7 @@ function H.create(title: string, summary: string): ()
 end
 
 return {
-    store = Screens.new_project_fields,
+    store = Stores.new_project_fields,
     state = { project_title = "", summary = "", title_failure = "" },
     commands = {
         -- "Cancelar": fecha ESTA janela (close_window fecha a janela dona

@@ -35,8 +35,8 @@ end
 local function linha(tela, n, campo)
     return tela:eval(string.format(
         [[
-        local Screens = require("infra/screen_stores")
-        local linhas = json.decode(Screens.project_env.project_env)
+        local Stores = require("infra/screen_stores")
+        local linhas = json.decode(Stores.project_env.project_env)
         return tostring(linhas[%d].%s)
     ]],
         n,
@@ -142,8 +142,8 @@ function test_env_rows__secret_sumido_fica_na_lista()
     local tela = nova()
     publica(tela, '"OUTRO"')
     local opcoes = json.decode(tela:eval([[
-        local Screens = require("infra/screen_stores")
-        return Screens.env_secret_options.project_env_secret_options
+        local Stores = require("infra/screen_stores")
+        return Stores.env_secret_options.project_env_secret_options
     ]]))
     assert_eq(#opcoes, 2)
     assert_eq(opcoes[#opcoes].name, "DB_PASS")
@@ -272,9 +272,9 @@ function test_env_rows__job_lista_secrets_do_job_servico_e_projeto()
     local tela = nova()
     job(tela)
     local nomes = tela:eval([[
-        local Screens = require("infra/screen_stores")
+        local Stores = require("infra/screen_stores")
         local opcoes =
-            json.decode(Screens.env_secret_options.job_env_secret_options)
+            json.decode(Stores.env_secret_options.job_env_secret_options)
         local nomes = {}
         for _, opcao in ipairs(opcoes) do
             table.insert(nomes, opcao.name)

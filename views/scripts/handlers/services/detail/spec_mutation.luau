@@ -5,7 +5,7 @@
 -- funções ficam em `M` (detail/hub.luau), a tabela única que os consumidores e
 -- os testes enxergam.
 
-local Screens = require("../../../infra/screen_stores")
+local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local ServiceSpec = require("../../../domain/service_spec")
 local M = require("hub")
@@ -13,7 +13,7 @@ local M = require("hub")
 -- `ServiceSpec.update` com o retorno na tela: a mensagem da aba, o toast e o
 -- fetch do detalhe.
 function M.with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
-    local service_id = Screens.selection_service.selected_service
+    local service_id = Stores.selection_service.selected_service
     local api = State.api
     if not api or service_id == "" then
         return false
@@ -21,21 +21,25 @@ function M.with_spec(mutate: (spec: any) -> (), quiet: boolean?): boolean
     local ok, message, load_failed =
         ServiceSpec.update(api, service_id, mutate)
     if load_failed then
-        Screens.advanced_shared_2.service_action_message =
-            i18n.tr("erro ao carregar spec")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro ao carregar spec"),
+        }
         toast {
             message = tostring(i18n.tr("erro ao carregar o serviço")),
             kind = "error",
         }
     elseif ok then
-        Screens.advanced_shared_2.service_action_message = i18n.tr("salvo")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("salvo"),
+        }
         if not quiet then
             toast { message = tostring("Salvo"), kind = "success" }
         end
         M.fetch_service_detail(service_id)
     else
-        Screens.advanced_shared_2.service_action_message = i18n.tr("erro: ")
-            .. (message or "")
+        Stores.advanced_shared_2.set {
+            service_action_message = i18n.tr("erro: ") .. (message or ""),
+        }
         toast { message = tostring(message), kind = "error" }
     end
     return ok

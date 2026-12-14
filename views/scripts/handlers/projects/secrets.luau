@@ -12,7 +12,7 @@
 -- A lista em si não é buscada aqui: vem no snapshot (`projects[].secrets`),
 -- montada por handlers/shell/stream.luau no store `project_secrets`.
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Stream = require("../shell/stream")
@@ -23,7 +23,7 @@ local MoveTarget = require("./move_target")
 local function known_names(): { [string]: boolean }
     local names_set = {}
     local json_decode_ok, rows =
-        Helpers.decode_list(Screens.add_env_form_shared.project_secrets)
+        Helpers.decode_list(Stores.add_env_form_shared.project_secrets)
     if json_decode_ok and type(rows) == "table" then
         for _, row in ipairs(rows) do
             names_set[tostring(row.name)] = true
@@ -35,7 +35,7 @@ end
 local M = {}
 
 function M.add_secret(name: string, value: string): boolean
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or not api then
         return false
@@ -71,7 +71,7 @@ function M.project_move(
     service_id: string?,
     done_message: string
 ): ()
-    local project_id = Screens.selection_project.selected_project_id or ""
+    local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
     if project_id == "" or name == "" or not api then
         return

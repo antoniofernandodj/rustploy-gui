@@ -30,13 +30,13 @@
 --
 -- `infra/net/api`: `auth_headers` do SSE e o cliente do "Carregar anteriores".
 
-local Screens = require("../../infra/screen_stores")
+local Stores = require("../../infra/screen_stores")
 local format = require("../../presentation/format")
 local Api = require("../../infra/net/api")
 local Helpers = require("../../support/helpers")
 
 local M = {}
-local Log = Screens.log_window
+local Log = Stores.log_window
 
 -- A chave do <textarea> no contexto: o motor guarda o editor pela chave do
 -- binding, e um campo de store liga pela chave crua.
@@ -60,8 +60,10 @@ end
 
 local function set_full(): ()
     local text = format.join_log_lines(log_rows, with_date())
-    Log.log_window_logs_text = (#log_rows > 0) and (text .. "\n") or ""
-    Log.log_window_count = #log_rows
+    Log.set {
+        log_window_logs_text = (#log_rows > 0) and (text .. "\n") or "",
+        log_window_count = #log_rows,
+    }
 end
 
 -- Aplica um lote de eventos novos: appenda no fim (barato) ou, se estourou o
@@ -80,7 +82,7 @@ local function push_batch(events: { any }): ()
         set_full()
     else
         append_textarea(TEXT_KEY, format.join_log_lines(events) .. "\n")
-        Log.log_window_count = #log_rows
+        Log.set { log_window_count = #log_rows }
     end
 end
 
@@ -107,7 +109,7 @@ function M.load_older(): ()
         return
     end
     local client =
-        Api.new(Screens.api.api_url or "", Screens.credential.api_token)
+        Api.new(Stores.api.api_url or "", Stores.credential.api_token)
     -- Só os containers desta execução (a janela "Logs de execução" não mistura
     -- as anteriores).
     local ids_ok, container_ids =
@@ -156,11 +158,15 @@ function M.load_older(): ()
     log_rows = older
     set_full()
     if history.next_before then
-        Log.log_window_more_before = tostring(history.next_before)
-        Log.log_window_has_more = true
+        Log.set {
+            log_window_more_before = tostring(history.next_before),
+            log_window_has_more = true,
+        }
     else
-        Log.log_window_more_before = ""
-        Log.log_window_has_more = false
+        Log.set {
+            log_window_more_before = "",
+            log_window_has_more = false,
+        }
     end
 end
 
@@ -192,10 +198,10 @@ function M.start(): ()
     if with_date() or (Log.log_window_stream_url or "") == "" then
         return
     end
-    local sse_url = (Screens.api.api_url or "")
+    local sse_url = (Stores.api.api_url or "")
         .. (Log.log_window_stream_url or "")
     sse(sse_url, {
-        headers = Api.auth_headers(Screens.credential.api_token),
+        headers = Api.auth_headers(Stores.credential.api_token),
         on_message = function(data: string): ()
             local json_decode_ok, decoded = pcall(json.decode, data)
             if not json_decode_ok or type(decoded) ~= "table" then
