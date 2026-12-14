@@ -108,7 +108,7 @@ function M.vars(): any
             table.insert(vars, {
                 key = key,
                 value = env_var.secret ~= nil and {
-                    Secret = env_var.secret
+                    Secret = env_var.secret,
                 } or { Plain = env_var.value },
             })
         end
