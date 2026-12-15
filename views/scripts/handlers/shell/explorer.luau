@@ -607,12 +607,16 @@ function M.menu(action: string, path: string): ()
     end
     local node = index[path]
     if not node then
+        require("../../infra/pin_trace").log("explorer.menu " .. action .. " path=" .. path .. " SEM NO")
         return
     end
     local ref = node.ref
     if action == "open" then
         M.enter_row(path)
     elseif action == "pin_desktop" then
+        require("../../infra/pin_trace").log(
+            "explorer.menu pin_desktop path=" .. path .. " kind=" .. node.kind .. " ref=" .. node.ref
+        )
         require("../../domain/desktop_layout").pin(node.kind, node.ref)
         toast { message = "Atalho fixado na área de trabalho.", kind = "info" }
     elseif action == "move_up" then

@@ -4,10 +4,19 @@ local State = require("../infra/state")
 local InfraStore = require("./infra_store")
 local Tree = require("../presentation/explorer_tree")
 local Time = require("../presentation/time")
+local Trace = require("../infra/pin_trace")
 
 local M = {}
 
 export type Pin = { kind: string, ref: string }
+
+local function pins_text(pins: { any }): string
+    local parts = {}
+    for _, pin in ipairs(pins) do
+        table.insert(parts, tostring(pin.kind) .. "=" .. tostring(pin.ref))
+    end
+    return "[" .. table.concat(parts, ", ") .. "]"
+end
 
 local function storage_key(): string
     local address = tostring(Stores.api.api_url or "servidor")
@@ -15,6 +24,9 @@ local function storage_key(): string
 end
 
 local function broadcast_layout_change(): ()
+    Trace.log(
+        "broadcast_layout_change key=" .. storage_key() .. " layout=" .. json.encode(storage.get(storage_key()))
+    )
     broadcast("desktop_layout_changed", {
         server = tostring(Stores.api.api_url or ""),
         layout = storage.get(storage_key()),
@@ -22,7 +34,14 @@ local function broadcast_layout_change(): ()
 end
 
 function M.receive(payload: any): ()
+    Trace.log(
+        "receive server="
+            .. tostring(type(payload) == "table" and payload.server or payload)
+            .. " pins="
+            .. tostring(type(payload) == "table" and type(payload.layout) == "table" and pins_text(payload.layout.pins or {}) or "?")
+    )
     if type(payload) ~= "table" or payload.server ~= tostring(Stores.api.api_url or "") then
+        Trace.log("receive: servidor diferente, ignora")
         return
     end
     if type(payload.layout) == "table" then
@@ -88,6 +107,9 @@ function M.refresh(): ()
     local show_deploys = type(widget_prefs) ~= "table"
         or widget_prefs.deploys ~= false
     local snap = State.snap
+    Trace.log(
+        "refresh snap=" .. tostring(snap ~= nil) .. " key=" .. storage_key() .. " pins=" .. pins_text(pins)
+    )
     if not snap then
         Stores.desktop.set {
             desktop_shortcuts = json.array({}),
@@ -139,6 +161,9 @@ function M.refresh(): ()
                 break
             end
         end
+        Trace.log(
+            "refresh pin " .. tostring(pin.kind) .. "=" .. tostring(pin.ref) .. " found=" .. tostring(found ~= nil)
+        )
         if found then
             table.insert(valid_pins, { kind = pin.kind, ref = pin.ref })
             local pin_key = tostring(found.kind) .. "#" .. tostring(#found.ref) .. ":" .. found.ref
@@ -265,6 +290,7 @@ function M.load_last_backup(): ()
 end
 
 function M.pin(kind: string, ref: string): ()
+    Trace.log("pin " .. tostring(kind) .. "=" .. tostring(ref) .. " key=" .. storage_key())
     local pins = read()
     for _, pin in ipairs(pins) do
         if pin.kind == kind and pin.ref == ref then

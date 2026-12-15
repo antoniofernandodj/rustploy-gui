@@ -6,6 +6,7 @@ local Nav = require("../scripts/handlers/shell/nav")
 local Stream = require("../scripts/handlers/shell/stream")
 
 function on_broadcast(event: string, payload: any): ()
+    require("../scripts/infra/pin_trace").log("mini_app_window.vm on_broadcast " .. event)
     if event == "desktop_layout_changed" then
         require("../scripts/domain/desktop_layout").receive(payload)
     elseif

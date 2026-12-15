@@ -50,6 +50,7 @@ end)
 --                       do projeto aberto é reconstruída pelo
 --                       update_open_project).
 function on_broadcast(event: string, payload: any): ()
+    require("../../infra/pin_trace").log("projects on_broadcast " .. event)
     local name = (type(payload) == "table" and payload.name) or ""
     if event == "project_created" then
         toast {

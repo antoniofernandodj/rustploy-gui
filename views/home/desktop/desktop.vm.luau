@@ -79,6 +79,7 @@ end
 -- janela (explorador em mini-app) não é visto pelo `init` desta janela — o
 -- payload traz o layout inteiro para ser espelhado no storage daqui.
 function on_broadcast(event: string, payload: any): ()
+    require("../../scripts/infra/pin_trace").log("desktop.vm on_broadcast " .. event)
     if event == "desktop_layout_changed" then
         Layout.receive(payload)
     elseif event == "mini_app_closed" and type(payload) ~= "table" then
