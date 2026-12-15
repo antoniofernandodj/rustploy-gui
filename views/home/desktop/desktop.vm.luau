@@ -74,24 +74,29 @@ local function open(view: string, title: string, explorer_path: string?): ()
     }
 end
 
--- A janela de mini-app avisa o fechamento dela por broadcast; a taskbar
--- (esta tela) remove a pill da lista.
+-- Broadcasts que esta tela atende. O `desktop_layout_changed` é essencial: o
+-- `storage` do glacier é um arquivo POR COMPONENTE, então o pin gravado numa
+-- janela (explorador em mini-app) não é visto pelo `init` desta janela — o
+-- payload traz o layout inteiro para ser espelhado no storage daqui.
 function on_broadcast(event: string, payload: any): ()
-    if event ~= "mini_app_closed" or type(payload) ~= "table" then
+    if event == "desktop_layout_changed" then
+        Layout.receive(payload)
+    elseif event == "mini_app_closed" and type(payload) ~= "table" then
         return
-    end
-    local id = tostring(payload.id or "")
-    local lista = Stores.desktop.desktop_windows
-    if type(lista) ~= "table" then
-        lista = {}
-    end
-    local restante = {}
-    for _, j in ipairs(lista) do
-        if tostring(j.id or "") ~= id then
-            table.insert(restante, j)
+    elseif event == "mini_app_closed" then
+        local id = tostring(payload.id or "")
+        local lista = Stores.desktop.desktop_windows
+        if type(lista) ~= "table" then
+            lista = {}
         end
+        local restante = {}
+        for _, j in ipairs(lista) do
+            if tostring(j.id or "") ~= id then
+                table.insert(restante, j)
+            end
+        end
+        Stores.desktop.set("desktop_windows", restante)
     end
-    Stores.desktop.set("desktop_windows", restante)
 end
 
 return {
