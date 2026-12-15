@@ -36,6 +36,9 @@ return {
         set_mode = function(_vm: ShellExplorerVm, mode: string)
             explorer().set_mode(mode)
         end,
+        disconnect = function(_vm: ShellExplorerVm)
+            require("../../scripts/handlers/shell/connection").disconnect()
+        end,
         bar = function(_vm: ShellExplorerVm, action: string)
             explorer().bar(action)
         end,

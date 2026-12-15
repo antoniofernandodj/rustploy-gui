@@ -49,6 +49,18 @@ component {
         font: JetBrains Mono;
       }
       .explorer__nodes { width: fill; padding: 8 8; spacing: 2; }
+      .explorer__foot  { width: fill; padding: 8 8; }
+      .explorer__foot-btn {
+        width: fill;
+        height: 32;
+        padding: 0 8;
+        border_radius: 4;
+        background: #161B22;
+        transition: all 100ms ease-out;
+      }
+      .explorer__foot-btn:hover { background: #1C2128; }
+      .explorer__foot-row  { height: fill; spacing: 8; align_y: center; }
+      .explorer__foot-text { size: 13; color: #8B949E; }
       .explorer__sep   {
         width: fill;
         height: 1;
@@ -489,6 +501,17 @@ component {
                   }
                 }
               }
+            }
+          }
+        }
+
+        // O rodapé: sair do servidor sem voltar às outras telas.
+        container(class = explorer__line)
+        row(class = explorer__foot) {
+          button(class = explorer__foot-btn, on_click = disconnect()) {
+            row(class = explorer__foot-row) {
+              svg(class = explorer-icon, src = "assets/icons/ex-log-out.svg")
+              text(t("shell.disconnect"), class = explorer__foot-text)
             }
           }
         }
