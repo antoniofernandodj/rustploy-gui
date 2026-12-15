@@ -1,0 +1,111 @@
+o estilo do explorador está mutíssimo adequada, vamos manter.
+mas quando conectamos, a tela ainda não está adequada.
+
+está abrindo na tela de deploy com as sidebars. precisa abrir em uma tela análoga a um desktop,
+mostrando os icones selecionados como atalhos reservados na tela de desktop, além de um conjunto
+de widgets: qual o nome / host do servidor, o consumo de cpu, ram, disco. outro widget
+pode mostrar o numero de deploys hoje, quantos deram certo, quantos falharam, qual o horário
+do próximo job, quando foi o ultimo backup. estes widgets são configurados no mini app de
+widgets, a ser mencionado mais abaixo onde ficará.
+
+- estes atalhos de dektop serão escolhidos dentro do explorador de projetos e serviços,
+análogo ao explorador de arquivos, parecido com como geramos um atalho no windows. pode ser
+clicando com o botão direito em um item e escolhendo "fixar na área de trabalho".
+
+- o frontend deve permitir reordenar por nome, por ultima vez modificado, por ordem livre
+(organização em grade), etc, e o backend deve armazenar essas informações, inclusive
+a ordem em reordenamento. deve fazer isto tanto para explorador de projetos e serviços
+(este app sempre abre em janela individual) quanto no desktop. no explorador deve poder
+fazer isto tanto via botões de ação quanto via menu de contexto. já no desktop não tem
+botões de ação, então vai ser apenas via menu de contexto.
+
+
+- devem ter um pequeno indicador, pode ser uma pequena bolinha na parte inferior direita,
+verde se a ultima execução deu certo (um estado reativo de store talvez), vermelho se deu errado,
+cinza se estiver parado.
+
+- na barra de ferramentas, análoga à barra de sistema operacional, pode ter uma bandeija com
+vários itens:
+    - um relógio do servidor
+    - um indicador com o numero de notificações recebidas (pode armazenar de alguma forma),
+    mas se a pessoa clicar, exibe a lista que a pessoa pode marcar como lida, e isso decrementa
+    o contador. talvez precise mudar o backend para isto e armazenar em database, e ter,
+    algo que quando acionado, faça as duas coisas, exiba notificação nativa de sistema operacional
+    na maquina do client ao mesmo tempo q incremente o contador e armazene em backend para listar
+    corretamente isto.
+    - pode ter também um indicador de quantos deploys estão em
+    andamento agora, pode ser um contador numérico q pode ter tooltip, e talvez se clicar
+    leve ao deploy engine, na seção onde estão acontecendo o deploy.
+    - pode ter também um atalho para o explorador de arquivos,
+
+- um deploy q tenha iniciado deve virar uma notificação também, pois
+pode ser recebido via webhook. verifique isto tudo.
+deve ter um indicador de conexão bem sucedida com o servidor. clicar mostra o servidor
+e a versão do daemon.
+
+- no menu iniciar, pode ter varios mini apps que abrem em janelas individuais, como
+"em execução", "deployments", "deploy engine", "monitoramento", "jobs", "ingress",
+"runtime", "volumes", "configurações", "suporte", e também "explorador de arquivos".
+"widgets (de área de trabalho)", "desconectar", "gerenciador de tarefas",
+"executar". este "executar" deve abrir uma paleta de comandos que vai
+sugerindo via fuzzy quais comandos podem ser executados contra o servidor.
+
+- Explorador de projetos:
+    - Devemos poder criar um projeto via menu de contexto,
+    como se pode criar uma nova pasta. descrição, var envs e secrets devem ser colocados
+    em "Propriedades"
+
+    - para criar um serviço também, deve ser análogo, mas deve abrir um wizard.
+
+    - no menu de contexto do projeto deve ter abrir, novo serviço, azer deploy de tudo,
+    excluir projeto
+
+    - no menu de contexto do serviço deve ter ( Abrir | Fazer deploy, Reiniciar, Parar |
+    Ver logs, Exportar | Parar e remover )
+
+    - no menu de contexto do job deve ter ( Abrir | Rodar agora | Ativar / pausar | Excluir job )
+
+    - deve ter alguma barrinha de "endereço", assim começando com rp://, com botão "Ir"
+    (efetiva o endereço digitado), bem como botão voltar, avançar
+    (alt + <- ou backspace devem voltar, alt + -> deve avançar) 
+
+    - botões de ação para exibir em icones, grandes e em detalhes.
+
+    - se clicar uma vez fica selecionado. se o segundo clique for no texto, renomear. se o segundo
+    clique for no icone, abrir.
+
+    - a arvore (à direita) deve ficar sempre à amostra no explorador, e deve ter
+    tamanho mínimo
+
+    - os itens da arvore deve ter menu de contexto, mas clique deve abrir
+    imediatamente quando possível
+
+    - ver logs e fazer deploy devem ser botões de ação que devem ser exibidos quando
+    há um service selecionado
+
+    - fazer deploy de tudo deve ser um botões de ação que deve ser exibido quando
+    há um projeto selecionado
+
+    - na raiz do explorador de projetos deve listar: os projetos criados. depois,
+    como icones especiais que sempre vão existir, como meu computador ou lixeira:
+    Infra, Deploy Engine, Em execução, Deployments, Monitoramento, Jobs, Volumes,
+    Runtime, Ingress, Configurações.
+
+    - Deploy Engine, Em execução, Deployments, Monitoramento, Runtime e Configurações
+    devem ter seus proprios dialogs hoje criados, subindo talvez via nova janela
+
+    - Infra pode ser analogo a uma pasta de projetos (sem os botões de ação),
+    e dentro de cada tipo pode ser similar à uma pasta de serviços,
+    com botão de ação, só que especial, pq o wizard só pode permitir
+    criar o que a "pasta" suporta, o database, o broker ou o storage.
+
+    - Jobs pode ser similar a uma pasta de serviços, listando todos os jobs
+    da plataforma. O botão new job quando disparado deve perguntar para
+    qual projeto o job se refere, ou se é um job autonomo
+
+    - O explorador deve permitir várias abas, cada uma 100% independente da
+    outra, mas se uma mudar algo que outras também exibam, outras devem
+    refletir imediatamente
+
+    - a tela de serviço deve ser reconstruída. a antiga não é boa. e ela deve abrir
+    nativamente no explorador mesmo

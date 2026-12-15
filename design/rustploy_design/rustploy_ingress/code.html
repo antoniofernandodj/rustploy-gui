@@ -1,0 +1,807 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rustploy — Ingress</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#238636',
+        'on-success': '#FFFFFF',
+        'success-container': '#132E1E',
+        'on-success-container': '#3FB950',
+        'warning': '#D29922',
+        'on-warning': '#0D1117',
+        'warning-container': '#2D220B',
+        'on-warning-container': '#E3B341',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#388BFD',
+        'light-on-primary-container': '#262626',
+        'light-secondary': '#238636',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCFCE7',
+        'light-on-secondary-container': '#14532D',
+        'light-tertiary': '#D29922',
+        'light-on-tertiary': '#3A3A3A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DA3633',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FA',
+        'light-on-background': '#1F2328',
+        'light-surface': '#F6F8FA',
+        'light-surface-dim': '#D0D7DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8FA',
+        'light-surface-container': '#EAEEF2',
+        'light-surface-container-high': '#E1E6EB',
+        'light-surface-container-highest': '#D8DEE4',
+        'light-on-surface': '#1F2328',
+        'light-surface-variant': '#DDF4FF',
+        'light-on-surface-variant': '#656D76',
+        'light-outline': '#6E7781',
+        'light-outline-variant': '#D0D7DE',
+        'light-inverse-surface': '#161B22',
+        'light-inverse-on-surface': '#E6EDF3',
+        'light-inverse-primary': '#58A6FF',
+        'dark-primary': '#58A6FF',
+        'dark-on-primary': '#0D1117',
+        'dark-primary-container': '#1F6FEB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#3FB950',
+        'dark-on-secondary': '#0D1117',
+        'dark-secondary-container': '#238636',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#E3B341',
+        'dark-on-tertiary': '#0D1117',
+        'dark-tertiary-container': '#9E6A03',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FF7B72',
+        'dark-on-error': '#0D1117',
+        'dark-error-container': '#DA3633',
+        'dark-on-error-container': '#FFFFFF',
+        'dark-background': '#0D1117',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#0D1117',
+        'dark-surface-dim': '#090C10',
+        'dark-surface-bright': '#21262D',
+        'dark-surface-container-lowest': '#0D1117',
+        'dark-surface-container-low': '#161B22',
+        'dark-surface-container': '#1C2128',
+        'dark-surface-container-high': '#21262D',
+        'dark-surface-container-highest': '#292E36',
+        'dark-on-surface': '#E6EDF3',
+        'dark-surface-variant': '#18283E',
+        'dark-on-surface-variant': '#8B949E',
+        'dark-outline': '#6E7681',
+        'dark-outline-variant': '#30363D',
+        'dark-inverse-surface': '#E6EDF3',
+        'dark-inverse-on-surface': '#0D1117',
+        'dark-inverse-primary': '#1F6FEB',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tree-toggle': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tree-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tree-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary">
+  <!--
+    ESPECIFICAÇÃO — RUSTPLOY INGRESS
+    1. App independente no Menu Iniciar (separado do Explorador e do Runtime).
+    2. Padronização visual de tabelas: linhas com altura fixa uniforme entre abas
+       para manter estabilidade visual durante a navegação.
+  -->
+
+  <div class="min-h-[1024px] flex flex-col justify-between bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ingress App Window -->
+    <div class="flex-1 p-gutter-lg flex items-stretch justify-center">
+      <div class="w-full max-w-[1200px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex flex-col overflow-hidden">
+
+        <!-- Window Title Bar -->
+        <header class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded bg-dark-primary-container/20 border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">alt_route</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <h1 class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Ingress</h1>
+              <span class="font-body text-body-sm text-dark-on-surface-variant hidden md:inline truncate" data-design-text-token="body-sm">Rotas ativas no proxy reverso</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <span class="px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">rustploy.chiquitos.tech:9797 · daemon v0.1.104</span>
+            <span id="ing-toast" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span id="ing-toast-text">Proxy reverso ativo</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- Top KPI Strip + 3-Tab Navigation -->
+        <div class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- 3 Ingress Tabs -->
+            <nav aria-label="Seções de Ingress" class="inline-flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" data-ing-tab="domains" aria-current="page" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span>
+                <span data-design-text-token="label-md">Domínios (5)</span>
+              </button>
+              <button type="button" data-ing-tab="tcp" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings_ethernet</span>
+                <span data-design-text-token="label-md">Portas TCP (4)</span>
+              </button>
+              <button type="button" data-ing-tab="custom" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+                <span data-design-text-token="label-md">Rotas customizadas (<span id="tab-custom-count">0</span>)</span>
+              </button>
+            </nav>
+
+            <!-- 2 KPI Summary Cards -->
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col min-w-[110px]">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">ROTAS</span>
+                <span id="kpi-routes" class="font-headline text-title-md text-dark-primary tabular-nums" data-design-text-token="title-md">5</span>
+              </div>
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col min-w-[130px]">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">PORTAS DO HOST</span>
+                <span id="kpi-host-ports" class="font-headline text-title-md text-dark-secondary tabular-nums" data-design-text-token="title-md">4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Tab Panels -->
+        <main class="flex-1 p-gutter-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+
+          <!-- ========================================================= -->
+          <!-- TAB 1: DOMÍNIOS (5)                                       -->
+          <!-- ========================================================= -->
+          <section data-ing-panel="domains" class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">5 domínio(s) configurado(s) no proxy reverso</span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-on-success-container bg-success-container px-2 py-0.5 rounded border border-success/40" data-design-text-token="mono-xs">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                ACME / TLS automático
+              </span>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">DOMÍNIO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">SERVIÇO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">UPSTREAM</th>
+                    <th class="px-gutter-md font-medium text-right whitespace-nowrap">TLS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">app.chiquitos.tech</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">ui</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">:4000</td>
+                    <td class="px-gutter-md text-right whitespace-nowrap">
+                      <span class="h-6 inline-flex items-center gap-1 px-2 rounded bg-success-container text-on-success-container border border-success/40">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                        TLS
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">s3.chiquitos.tech</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">s3</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">:9000</td>
+                    <td class="px-gutter-md text-right whitespace-nowrap">
+                      <span class="h-6 inline-flex items-center gap-1 px-2 rounded bg-success-container text-on-success-container border border-success/40">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                        TLS
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">psi.chiquitos.tech</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">api</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">:3000</td>
+                    <td class="px-gutter-md text-right whitespace-nowrap">
+                      <span class="h-6 inline-flex items-center gap-1 px-2 rounded bg-success-container text-on-success-container border border-success/40">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                        TLS
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">apk.chiquitos.tech</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">storage</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">:9000</td>
+                    <td class="px-gutter-md text-right whitespace-nowrap">
+                      <span class="h-6 inline-flex items-center gap-1 px-2 rounded bg-success-container text-on-success-container border border-success/40">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                        TLS
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">apk2.chiquitos.tech</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">storage</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">:9001</td>
+                    <td class="px-gutter-md text-right whitespace-nowrap">
+                      <span class="h-6 inline-flex items-center gap-1 px-2 rounded bg-success-container text-on-success-container border border-success/40">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                        TLS
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 2: PORTAS TCP (4)                                     -->
+          <!-- ========================================================= -->
+          <section data-ing-panel="tcp" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">4 porta(s) do host exposta(s) diretamente</span>
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Faixa alocada: 20000–29999</span>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">SERVIÇO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">PROJETO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">PORTA DO HOST</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">PORTA DO CONTAINER</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">TLS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-on-surface font-medium whitespace-nowrap">db</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">Chiquitos</td>
+                    <td class="px-gutter-md text-dark-primary tabular-nums whitespace-nowrap">20000</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">5432</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-on-surface font-medium whitespace-nowrap">broker</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">Chiquitos</td>
+                    <td class="px-gutter-md text-dark-primary tabular-nums whitespace-nowrap">20001</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">5672</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-on-surface font-medium whitespace-nowrap">web</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">SaveFit</td>
+                    <td class="px-gutter-md text-dark-primary tabular-nums whitespace-nowrap">20002</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">80 (https)</td>
+                    <td class="px-gutter-md whitespace-nowrap">
+                      <button type="button" data-copy-url="https://rustploy.chiquitos.tech:20002" class="inline-flex items-center gap-1.5 text-dark-primary hover:underline text-left">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                        <span>https://rustploy.chiquitos.tech:20002</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-on-surface font-medium whitespace-nowrap">teste</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">teste</td>
+                    <td class="px-gutter-md text-dark-primary tabular-nums whitespace-nowrap">20004</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">8000</td>
+                    <td class="px-gutter-md whitespace-nowrap">
+                      <button type="button" data-copy-url="https://rustploy.chiquitos.tech:20004" class="inline-flex items-center gap-1.5 text-dark-primary hover:underline text-left">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                        <span>https://rustploy.chiquitos.tech:20004</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 3: ROTAS CUSTOMIZADAS (0)                             -->
+          <!-- ========================================================= -->
+          <section data-ing-panel="custom" hidden class="flex flex-col gap-gutter-md">
+
+            <!-- Custom Routes Card -->
+            <div class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+              <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">ROTAS CUSTOMIZADAS (<span id="custom-routes-count">0</span>)</span>
+                <button id="open-new-route-btn" type="button" class="h-8 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Nova rota</span>
+                </button>
+              </header>
+
+              <!-- Empty State -->
+              <div id="custom-routes-empty" class="p-gutter-lg">
+                <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+                  Nenhuma rota customizada. Uma rota serve um domínio a partir de vários serviços (por caminho), redireciona um domínio para outro ou solicita usuário e senha.
+                </p>
+              </div>
+
+              <!-- Saved Custom Routes Table (hidden until user saves a route) -->
+              <div id="custom-routes-table-wrap" hidden class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                      <th class="px-gutter-md font-medium whitespace-nowrap">DOMÍNIO</th>
+                      <th class="px-gutter-md font-medium whitespace-nowrap">PROJETO</th>
+                      <th class="px-gutter-md font-medium whitespace-nowrap">DESTINO / REGRAS</th>
+                      <th class="px-gutter-md font-medium whitespace-nowrap">SEGURANÇA</th>
+                      <th class="px-gutter-md font-medium text-right whitespace-nowrap">AÇÃO</th>
+                    </tr>
+                  </thead>
+                  <tbody id="custom-routes-tbody" class="divide-y divide-dark-outline-variant font-mono text-mono-xs"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Inline Builder: Nova rota -->
+            <div id="new-route-builder" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+              <header class="px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+                <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Nova rota</span>
+                <button id="close-new-route-btn" type="button" class="h-7 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                  <span>Fechar</span>
+                </button>
+              </header>
+
+              <div class="p-gutter-lg flex flex-col gap-gutter-md">
+                <!-- Row 1: Project, Domain, TLS -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+                  <div class="md:col-span-3 flex flex-col gap-1">
+                    <label for="route-project-select" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">PROJETO</label>
+                    <select id="route-project-select" class="h-9 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                      <option value="SaveFit">SaveFit</option>
+                      <option value="Chiquitos">Chiquitos</option>
+                      <option value="UnaPsi">UnaPsi</option>
+                      <option value="teste">teste</option>
+                    </select>
+                  </div>
+
+                  <div class="md:col-span-7 flex flex-col gap-1">
+                    <label for="route-domain-input" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">DOMÍNIO</label>
+                    <input id="route-domain-input" type="text" placeholder="app.com" class="h-9 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+                  </div>
+
+                  <div class="md:col-span-2 flex items-center md:pt-5">
+                    <label class="inline-flex items-center gap-2 font-label text-label-md text-dark-on-surface cursor-pointer select-none">
+                      <input id="route-tls-checkbox" type="checkbox" checked class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                      <span>TLS</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Mode Toggle: Encaminha para serviços / Redireciona -->
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button type="button" data-route-mode="forward" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call_split</span>
+                    <span>Encaminha para serviços</span>
+                  </button>
+                  <button type="button" data-route-mode="redirect" class="h-9 px-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">redo</span>
+                    <span>Redireciona</span>
+                  </button>
+                </div>
+
+                <!-- Forward Mode Panel -->
+                <div id="forward-mode-panel" class="p-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-gutter-sm">
+                  <div id="path-rules-list" class="flex flex-col gap-gutter-sm">
+                    <div class="path-rule-row grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+                      <div class="md:col-span-4">
+                        <input type="text" value="/" placeholder="/" aria-label="Caminho" class="rule-path-input w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                      </div>
+                      <div class="md:col-span-3">
+                        <select aria-label="Serviço" class="rule-service-select w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                          <option value="api">api</option>
+                          <option value="ui">ui</option>
+                          <option value="web">web</option>
+                          <option value="s3">s3</option>
+                          <option value="storage">storage</option>
+                          <option value="db">db</option>
+                          <option value="broker">broker</option>
+                        </select>
+                      </div>
+                      <div class="md:col-span-2">
+                        <input type="text" placeholder="port" aria-label="Porta" class="rule-port-input w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+                      </div>
+                      <div class="md:col-span-3 flex items-center justify-between gap-gutter-sm">
+                        <label class="inline-flex items-center gap-2 font-body text-body-sm text-dark-on-surface-variant cursor-pointer select-none">
+                          <input type="checkbox" class="rule-strip-checkbox rounded bg-dark-surface-container border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                          <span>strip prefix</span>
+                        </label>
+                        <button type="button" class="remove-rule-btn w-8 h-8 rounded hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-error inline-flex items-center justify-center" title="Remover caminho" aria-label="Remover caminho">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+                    <button id="add-path-rule-btn" type="button" class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-sm inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                      <span>caminho</span>
+                    </button>
+                    <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+                      O caminho mais longo vence. Porta vazia = porta padrão do serviço.
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Redirect Mode Panel -->
+                <div id="redirect-mode-panel" hidden class="p-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-end">
+                  <div class="md:col-span-8 flex flex-col gap-1">
+                    <label for="redirect-target-input" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">URL DE DESTINO</label>
+                    <input id="redirect-target-input" type="url" placeholder="https://chiquitos.tech" class="h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+                  </div>
+                  <div class="md:col-span-4 flex flex-col gap-1">
+                    <label for="redirect-status-select" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">CÓDIGO HTTP</label>
+                    <select id="redirect-status-select" class="h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                      <option value="301">301 — Permanente</option>
+                      <option value="302">302 — Temporário</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Basic Auth Option -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <label class="inline-flex items-center gap-2 font-body text-body-sm text-dark-on-surface cursor-pointer select-none w-fit">
+                    <input id="route-auth-checkbox" type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                    <span>Solicitar usuário e senha</span>
+                  </label>
+
+                  <div id="route-auth-fields" hidden class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm p-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+                    <div class="flex flex-col gap-1">
+                      <label for="route-auth-user" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">USUÁRIO</label>
+                      <input id="route-auth-user" type="text" placeholder="admin" class="h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label for="route-auth-pass" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">SENHA</label>
+                      <input id="route-auth-pass" type="password" placeholder="••••••••" class="h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="pt-gutter-xs flex items-center justify-end gap-gutter-xs">
+                  <button id="cancel-new-route-btn" type="button" class="h-9 px-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-label text-label-md">Cancelar</button>
+                  <button id="save-new-route-btn" type="button" class="h-9 px-gutter-lg rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md">Salvar</button>
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- Bottom Taskbar (48px) -->
+    <footer class="h-12 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rocket_launch</span>
+          <span class="font-headline text-label-md" data-design-text-token="label-md">Rustploy</span>
+        </div>
+
+        <div class="h-5 w-px bg-dark-outline-variant shrink-0" aria-hidden="true"></div>
+
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-primary inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">alt_route</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Ingress</span>
+        </div>
+      </div>
+
+      <!-- Right System Tray -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="h-8 px-gutter-sm rounded inline-flex items-center gap-gutter-xs text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Conectado</span>
+        </div>
+
+        <div class="h-8 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[15px] text-dark-secondary" aria-hidden="true">commit</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Git: sincronizado</span>
+        </div>
+
+        <div class="px-gutter-xs text-right leading-tight">
+          <div class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">20:25</div>
+          <div class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">15/12</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ingToastText = document.getElementById('ing-toast-text');
+      function showToast(msg) {
+        if (ingToastText) ingToastText.textContent = msg;
+      }
+
+      // Tabs
+      document.querySelectorAll('[data-ing-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-ing-tab');
+          document.querySelectorAll('[data-ing-tab]').forEach((b) => {
+            b.className = 'h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change';
+            b.removeAttribute('aria-current');
+          });
+          btn.className = 'h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change';
+          btn.setAttribute('aria-current', 'page');
+
+          document.querySelectorAll('[data-ing-panel]').forEach((p) => {
+            if (p.getAttribute('data-ing-panel') === target) p.removeAttribute('hidden');
+            else p.setAttribute('hidden', '');
+          });
+        });
+      });
+
+      // Copy URL from TCP ports table
+      document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = btn.getAttribute('data-copy-url');
+          if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+          showToast(`Copiado: ${url}`);
+        });
+      });
+
+      // Custom Routes Builder
+      const builder = document.getElementById('new-route-builder');
+      const openBtn = document.getElementById('open-new-route-btn');
+      const closeBtn = document.getElementById('close-new-route-btn');
+      const cancelBtn = document.getElementById('cancel-new-route-btn');
+      const saveBtn = document.getElementById('save-new-route-btn');
+      const forwardPanel = document.getElementById('forward-mode-panel');
+      const redirectPanel = document.getElementById('redirect-mode-panel');
+      const pathRulesList = document.getElementById('path-rules-list');
+      const addPathBtn = document.getElementById('add-path-rule-btn');
+      const authCheckbox = document.getElementById('route-auth-checkbox');
+      const authFields = document.getElementById('route-auth-fields');
+      const emptyBox = document.getElementById('custom-routes-empty');
+      const tableWrap = document.getElementById('custom-routes-table-wrap');
+      const tbody = document.getElementById('custom-routes-tbody');
+      const customCountEl = document.getElementById('custom-routes-count');
+      const tabCustomCountEl = document.getElementById('tab-custom-count');
+      const kpiRoutesEl = document.getElementById('kpi-routes');
+
+      let routeMode = 'forward';
+
+      function syncCounts() {
+        const count = tbody.querySelectorAll('tr').length;
+        customCountEl.textContent = String(count);
+        tabCustomCountEl.textContent = String(count);
+        kpiRoutesEl.textContent = String(5 + count);
+        if (count === 0) {
+          emptyBox.removeAttribute('hidden');
+          tableWrap.setAttribute('hidden', '');
+        } else {
+          emptyBox.setAttribute('hidden', '');
+          tableWrap.removeAttribute('hidden');
+        }
+      }
+
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          builder.removeAttribute('hidden');
+          document.getElementById('route-domain-input').focus();
+        });
+      }
+      [closeBtn, cancelBtn].forEach((b) => {
+        if (b) b.addEventListener('click', () => builder.setAttribute('hidden', ''));
+      });
+
+      document.querySelectorAll('[data-route-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          routeMode = btn.getAttribute('data-route-mode');
+          document.querySelectorAll('[data-route-mode]').forEach((b) => {
+            b.className = 'h-9 px-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change';
+          });
+          btn.className = 'h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change';
+
+          if (routeMode === 'forward') {
+            forwardPanel.removeAttribute('hidden');
+            redirectPanel.setAttribute('hidden', '');
+          } else {
+            forwardPanel.setAttribute('hidden', '');
+            redirectPanel.removeAttribute('hidden');
+          }
+        });
+      });
+
+      if (authCheckbox) {
+        authCheckbox.addEventListener('change', () => {
+          if (authCheckbox.checked) authFields.removeAttribute('hidden');
+          else authFields.setAttribute('hidden', '');
+        });
+      }
+
+      function bindRemoveRuleButtons() {
+        const rows = pathRulesList.querySelectorAll('.path-rule-row');
+        rows.forEach((row) => {
+          const btn = row.querySelector('.remove-rule-btn');
+          if (!btn) return;
+          btn.onclick = () => {
+            if (pathRulesList.querySelectorAll('.path-rule-row').length > 1) {
+              row.remove();
+            }
+          };
+        });
+      }
+      bindRemoveRuleButtons();
+
+      if (addPathBtn) {
+        addPathBtn.addEventListener('click', () => {
+          const row = document.createElement('div');
+          row.className = 'path-rule-row grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center';
+          row.innerHTML = `
+            <div class="md:col-span-4">
+              <input type="text" value="/api" placeholder="/api" aria-label="Caminho" class="rule-path-input w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+            </div>
+            <div class="md:col-span-3">
+              <select aria-label="Serviço" class="rule-service-select w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                <option value="api" selected>api</option>
+                <option value="ui">ui</option>
+                <option value="web">web</option>
+                <option value="s3">s3</option>
+                <option value="storage">storage</option>
+                <option value="db">db</option>
+                <option value="broker">broker</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <input type="text" placeholder="port" aria-label="Porta" class="rule-port-input w-full h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+            </div>
+            <div class="md:col-span-3 flex items-center justify-between gap-gutter-sm">
+              <label class="inline-flex items-center gap-2 font-body text-body-sm text-dark-on-surface-variant cursor-pointer select-none">
+                <input type="checkbox" class="rule-strip-checkbox rounded bg-dark-surface-container border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                <span>strip prefix</span>
+              </label>
+              <button type="button" class="remove-rule-btn w-8 h-8 rounded hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-error inline-flex items-center justify-center" title="Remover caminho" aria-label="Remover caminho">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          `;
+          pathRulesList.appendChild(row);
+          bindRemoveRuleButtons();
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const project = document.getElementById('route-project-select').value;
+          const domain = document.getElementById('route-domain-input').value.trim() || 'app.chiquitos.tech';
+          const tls = document.getElementById('route-tls-checkbox').checked;
+          const auth = authCheckbox.checked;
+
+          let targetSummary = '';
+          if (routeMode === 'forward') {
+            const parts = [];
+            pathRulesList.querySelectorAll('.path-rule-row').forEach((r) => {
+              const p = r.querySelector('.rule-path-input').value.trim() || '/';
+              const svc = r.querySelector('.rule-service-select').value;
+              const port = r.querySelector('.rule-port-input').value.trim();
+              const strip = r.querySelector('.rule-strip-checkbox').checked ? ' (strip)' : '';
+              parts.push(`${p} → ${svc}${port ? ':' + port : ''}${strip}`);
+            });
+            targetSummary = parts.join(', ');
+          } else {
+            const dest = document.getElementById('redirect-target-input').value.trim() || 'https://chiquitos.tech';
+            const code = document.getElementById('redirect-status-select').value;
+            targetSummary = `${code} → ${dest}`;
+          }
+
+          const securityBadges = [];
+          if (tls) securityBadges.push('TLS');
+          if (auth) securityBadges.push('Basic Auth');
+
+          const tr = document.createElement('tr');
+          tr.className = 'h-11 hover:bg-dark-surface-container-high';
+          tr.innerHTML = `
+            <td class="px-gutter-md text-dark-primary whitespace-nowrap">${domain}</td>
+            <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">${project}</td>
+            <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">${targetSummary}</td>
+            <td class="px-gutter-md text-on-success-container whitespace-nowrap">${securityBadges.join(' · ') || '—'}</td>
+            <td class="px-gutter-md text-right whitespace-nowrap">
+              <button type="button" class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button>
+            </td>
+          `;
+          tr.querySelector('button').addEventListener('click', () => {
+            tr.remove();
+            syncCounts();
+            showToast(`Rota "${domain}" removida`);
+          });
+
+          tbody.appendChild(tr);
+          syncCounts();
+          document.getElementById('route-domain-input').value = '';
+          builder.setAttribute('hidden', '');
+          showToast(`Rota "${domain}" salva`);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

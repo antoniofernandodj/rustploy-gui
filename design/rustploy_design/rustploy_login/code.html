@@ -1,0 +1,825 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rustploy — Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#238636',
+        'on-success': '#FFFFFF',
+        'success-container': '#132E1E',
+        'on-success-container': '#3FB950',
+        'warning': '#D29922',
+        'on-warning': '#0D1117',
+        'warning-container': '#2D220B',
+        'on-warning-container': '#E3B341',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#388BFD',
+        'light-on-primary-container': '#262626',
+        'light-secondary': '#238636',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCFCE7',
+        'light-on-secondary-container': '#14532D',
+        'light-tertiary': '#D29922',
+        'light-on-tertiary': '#3A3A3A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DA3633',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FA',
+        'light-on-background': '#1F2328',
+        'light-surface': '#F6F8FA',
+        'light-surface-dim': '#D0D7DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8FA',
+        'light-surface-container': '#EAEEF2',
+        'light-surface-container-high': '#E1E6EB',
+        'light-surface-container-highest': '#D8DEE4',
+        'light-on-surface': '#1F2328',
+        'light-surface-variant': '#DDF4FF',
+        'light-on-surface-variant': '#656D76',
+        'light-outline': '#6E7781',
+        'light-outline-variant': '#D0D7DE',
+        'light-inverse-surface': '#161B22',
+        'light-inverse-on-surface': '#E6EDF3',
+        'light-inverse-primary': '#58A6FF',
+        'dark-primary': '#58A6FF',
+        'dark-on-primary': '#0D1117',
+        'dark-primary-container': '#1F6FEB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#3FB950',
+        'dark-on-secondary': '#0D1117',
+        'dark-secondary-container': '#238636',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#E3B341',
+        'dark-on-tertiary': '#0D1117',
+        'dark-tertiary-container': '#9E6A03',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FF7B72',
+        'dark-on-error': '#0D1117',
+        'dark-error-container': '#DA3633',
+        'dark-on-error-container': '#FFFFFF',
+        'dark-background': '#0D1117',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#0D1117',
+        'dark-surface-dim': '#090C10',
+        'dark-surface-bright': '#21262D',
+        'dark-surface-container-lowest': '#0D1117',
+        'dark-surface-container-low': '#161B22',
+        'dark-surface-container': '#1C2128',
+        'dark-surface-container-high': '#21262D',
+        'dark-surface-container-highest': '#292E36',
+        'dark-on-surface': '#E6EDF3',
+        'dark-surface-variant': '#18283E',
+        'dark-on-surface-variant': '#8B949E',
+        'dark-outline': '#6E7681',
+        'dark-outline-variant': '#30363D',
+        'dark-inverse-surface': '#E6EDF3',
+        'dark-inverse-on-surface': '#0D1117',
+        'dark-inverse-primary': '#1F6FEB',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tree-toggle': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tree-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tree-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary">
+
+  <!-- VIEW 1: LOGIN SCREEN -->
+  <div id="login-screen-view" class="min-h-[1024px] flex flex-col justify-between bg-dark-surface relative overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Subtle Technical Grid Backdrop -->
+    <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 50% 25%, rgba(255, 138, 92, 0.14), transparent 55%), linear-gradient(to right, rgba(46, 51, 61, 0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(46, 51, 61, 0.35) 1px, transparent 1px); background-size: 100% 100%, 48px 48px, 48px 48px;" aria-hidden="true"></div>
+
+    <!-- Top Node Status Bar -->
+    <header class="relative z-10 px-gutter-xl py-gutter-lg flex items-center justify-between border-b border-dark-outline-variant bg-dark-surface-container-lowest/80 backdrop-blur-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-dark-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-primary-container" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rocket_launch</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-label-lg text-dark-on-surface tracking-tight" data-design-text-token="label-lg">Rustploy OS</span>
+          <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">v0.14.2 · Painel de Orquestração</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-dark-surface-container border border-dark-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">prod-br-01.chiquitos.tech</span>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant hidden sm:inline" data-design-text-token="mono-sm">TLS 1.3</span>
+      </div>
+    </header>
+
+    <!-- Centered Token Connection Card -->
+    <main class="relative z-10 flex-1 flex items-center justify-center p-gutter-lg">
+      <section class="w-full max-w-[440px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg shadow-2xl">
+        <header class="flex flex-col gap-gutter-xs">
+          <div class="inline-flex items-center gap-gutter-xs text-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">vpn_key</span>
+            <span id="login-eyebrow" class="font-mono text-mono-xs uppercase tracking-wider" data-design-text-token="mono-xs">Conexão por Token</span>
+          </div>
+          <h1 id="login-title" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Conectar ao Rustploy</h1>
+          <p id="login-subtitle" class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Selecione um servidor lembrado ou cole o token de conexão do nó para abrir a área de trabalho.
+          </p>
+        </header>
+
+        <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
+          <!-- Error Alert (hidden by default) -->
+          <div id="login-error" hidden role="alert" class="px-gutter-md py-gutter-sm rounded bg-dark-error-container/40 border border-dark-error text-dark-on-surface flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-dark-error" aria-hidden="true">error</span>
+            <span id="login-error-text" class="font-body text-body-sm" data-design-text-token="body-sm">Token de conexão inválido ou vazio.</span>
+          </div>
+
+          <!-- Remembered Servers Select + Forget Button -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label id="remembered-label" for="remembered-servers-select" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Servidores lembrados</label>
+            <div class="flex items-center gap-gutter-xs">
+              <select id="remembered-servers-select" class="flex-1 min-w-0 h-10 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant focus:border-dark-primary focus:ring-0 font-mono text-mono-sm text-dark-on-surface">
+                <option value="prod-br-01">prod-br-01.chiquitos.tech</option>
+                <option value="staging-sp-02">staging-sp-02.chiquitos.tech</option>
+                <option value="dev-local">dev-local.internal</option>
+                <option value="__manual__">— Digitar novo token —</option>
+              </select>
+              <button id="forget-server-btn" type="button" title="Esquecer servidor selecionado e apagar seu token" class="h-10 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-error hover:text-dark-error text-dark-on-surface-variant inline-flex items-center gap-gutter-xs shrink-0 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">link_off</span>
+                <span id="forget-server-label" class="font-label text-label-md" data-design-text-token="label-md">Esquecer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Connection Token Input (Single Auth Field) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label id="token-label" for="connection-token-input" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Token de conexão</label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">key</span>
+              <input id="connection-token-input" name="token" type="password" autocomplete="off" spellcheck="false" value="rpl_live_9f82a4c1e7b03d19a6c5" placeholder="rpl_live_xxxxxxxxxxxxxxxx" required class="w-full h-10 pl-10 pr-10 rounded bg-dark-surface-container-lowest border border-dark-outline-variant focus:border-dark-primary focus:ring-0 font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant">
+              <button id="toggle-token-btn" type="button" aria-label="Mostrar ou ocultar token" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded hover:bg-dark-surface-container inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+                <span id="toggle-token-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Resolved Server & Port Readout (decoded from token, read-only) -->
+          <div id="token-resolved-box" class="px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-[#4ade80]/50 flex flex-col gap-1">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2 h-2 rounded-full bg-[#4ade80] shrink-0" style="box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);" aria-hidden="true"></span>
+              <span id="resolved-status-label" class="font-mono text-mono-xs text-[#4ade80]" data-design-text-token="mono-xs">Token válido · Servidor e porta embutidos no token</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm font-mono text-mono-sm text-dark-on-surface pl-4">
+              <span id="resolved-host-value" class="truncate" data-design-text-token="mono-sm">prod-br-01.chiquitos.tech</span>
+              <span id="resolved-port-value" class="text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">porta 8443</span>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button id="login-submit-btn" type="submit" class="mt-gutter-xs w-full h-10 rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span id="submit-btn-label" data-design-text-token="label-lg">Conectar à Área de Trabalho</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-md border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm font-mono text-mono-xs text-dark-on-surface-variant">
+          <span id="footer-node-region" data-design-text-token="mono-xs">Nó: sp-east-1a</span>
+          <span id="footer-cipher" data-design-text-token="mono-xs">Criptografia: Ed25519 / TLS 1.3</span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Bottom Strip: Language Switcher (Bottom-Left) + Daemon Info (Bottom-Right) -->
+    <footer class="relative z-10 px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+      <!-- Language Switcher (Bottom Left) -->
+      <div role="group" aria-label="Idioma da interface" class="inline-flex items-center gap-gutter-xs">
+        <button id="lang-en-btn" type="button" aria-pressed="false" class="h-8 px-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-gutter-xs font-label text-label-md transition-all duration-state-change">
+          <span id="lang-en-dot" class="w-2 h-2 rounded-full bg-dark-outline" aria-hidden="true"></span>
+          <span data-design-text-token="label-md">English</span>
+        </button>
+        <button id="lang-pt-btn" type="button" aria-pressed="true" class="h-8 px-gutter-md rounded bg-[#4ade80]/15 border border-[#4ade80] text-[#4ade80] inline-flex items-center gap-gutter-xs font-label text-label-md transition-all duration-state-change" style="box-shadow: 0 0 14px rgba(74, 222, 128, 0.38);">
+          <span id="lang-pt-dot" class="w-2 h-2 rounded-full bg-[#4ade80]" style="box-shadow: 0 0 8px rgba(74, 222, 128, 0.95);" aria-hidden="true"></span>
+          <span data-design-text-token="label-md">Português</span>
+        </button>
+      </div>
+
+      <span id="daemon-uptime-label" class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">rustployd · Git sync daemon: ativo</span>
+    </footer>
+  </div>
+
+  <!-- VIEW 2: DESKTOP SHELL (REVEALED AFTER LOGIN) -->
+  <div id="desktop-shell-view" hidden class="min-h-[1024px] flex flex-col justify-between bg-dark-surface relative overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Surface: Pinned Shortcuts (Left) + Widgets (Right) -->
+    <main id="desktop-surface" class="flex-1 p-gutter-xl grid grid-cols-[1fr_340px] gap-gutter-xl items-start relative">
+
+      <!-- Pinned Desktop Shortcut Icons -->
+      <section id="desktop-shortcuts-grid" aria-label="Atalhos da área de trabalho" class="flex flex-wrap content-start gap-gutter-md max-w-2xl">
+        <!-- System Shortcut: Explorador de Arquivos -->
+        <button type="button" data-shortcut="explorador" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_open</span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface text-balance" data-design-text-token="label-md">Explorador</span>
+        </button>
+
+        <!-- Pinned Project: loja -->
+        <button type="button" data-shortcut="loja" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-dark-error border-2 border-dark-surface" aria-label="Alerta em serviço"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">loja</span>
+        </button>
+
+        <!-- Pinned Service: api (Running) -->
+        <button type="button" data-shortcut="api" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-on-surface-variant" aria-hidden="true">deployed_code</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-success border-2 border-dark-surface" aria-label="Rodando"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">api</span>
+        </button>
+
+        <!-- Pinned Service: worker (Failed) -->
+        <button type="button" data-shortcut="worker" class="w-24 p-gutter-sm rounded border border-dark-primary bg-dark-surface-variant flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-primary" aria-hidden="true">deployed_code</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-dark-error border-2 border-dark-surface" aria-label="Falhou"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">worker</span>
+        </button>
+
+        <!-- Pinned Infra Shortcut: pg-principal -->
+        <button type="button" data-shortcut="pg-principal" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-secondary" aria-hidden="true">database</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-success border-2 border-dark-surface" aria-label="Rodando"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">pg-principal</span>
+        </button>
+
+        <!-- Pinned Job: limpeza (Stopped / Scheduled) -->
+        <button type="button" data-shortcut="limpeza" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-on-surface-variant" aria-hidden="true">schedule</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-dark-outline border-2 border-dark-surface" aria-label="Parado"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">limpeza</span>
+        </button>
+
+        <!-- Pinned Environment: homologação -->
+        <button type="button" data-shortcut="homologação" class="w-24 p-gutter-sm rounded border border-transparent hover:bg-dark-surface-container focus:bg-dark-surface-variant focus:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change">
+          <div class="w-12 h-12 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-[28px] text-dark-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[12px] text-dark-secondary">north_east</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-success border-2 border-dark-surface" aria-label="Rodando"></span>
+          </div>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">homologação</span>
+        </button>
+      </section>
+
+      <!-- Desktop Widgets Column -->
+      <aside id="widgets-column" aria-label="Widgets da área de trabalho" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Widgets</span>
+          <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Atualizado há 4 s</span>
+        </div>
+
+        <!-- Widget 1: Servidor & Recursos -->
+        <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-dark-secondary" aria-hidden="true">dns</span>
+              <h2 class="font-headline text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Servidor &amp; Recursos</h2>
+            </div>
+            <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">prod-br-01</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">CPU</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">42% · 3,4 / 8 vCPU</span>
+              </div>
+              <div class="h-1.5 w-full bg-dark-surface-container-highest rounded-full overflow-hidden">
+                <div class="h-full bg-dark-secondary rounded-full" style="width: 42%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Memória RAM</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">68% · 10,9 / 16 GB</span>
+              </div>
+              <div class="h-1.5 w-full bg-dark-surface-container-highest rounded-full overflow-hidden">
+                <div class="h-full bg-dark-primary rounded-full" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Widget 2: Deploys Recentes -->
+        <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">rocket_launch</span>
+              <h2 class="font-headline text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Deploys Recentes</h2>
+            </div>
+            <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Últimas 24h</span>
+          </header>
+
+          <ul class="divide-y divide-dark-outline-variant">
+            <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-dark-error shrink-0" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">loja / worker</span>
+              </div>
+              <span class="font-mono text-mono-xs text-dark-error shrink-0" data-design-text-token="mono-xs">Falhou · 3m</span>
+            </li>
+            <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">loja / api</span>
+              </div>
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant shrink-0" data-design-text-token="mono-xs">Ativo · 18m</span>
+            </li>
+            <li class="py-gutter-xs flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">homologação / web</span>
+              </div>
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant shrink-0" data-design-text-token="mono-xs">Ativo · 1h</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Taskbar (48px) -->
+    <footer class="h-12 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <!-- Start Menu Trigger -->
+        <button id="desktop-start-btn" type="button" aria-haspopup="true" aria-expanded="false" class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant hover:bg-dark-surface-container-high inline-flex items-center gap-gutter-xs text-dark-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rocket_launch</span>
+          <span class="font-headline text-label-md" data-design-text-token="label-md">Rustploy</span>
+        </button>
+
+        <div class="h-5 w-px bg-dark-outline-variant shrink-0" aria-hidden="true"></div>
+
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-primary inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">desktop_windows</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Área de Trabalho</span>
+        </div>
+      </div>
+
+      <!-- Right System Tray -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- Connection Status -->
+        <div class="h-8 px-gutter-sm rounded inline-flex items-center gap-gutter-xs text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Conectado</span>
+        </div>
+
+        <!-- Git Sync Status Indicator -->
+        <button id="tray-git-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Status de sincronização com Git" class="h-8 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant hover:bg-dark-surface-container-high inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+          <span id="tray-git-dot" class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[15px] text-dark-secondary" aria-hidden="true">commit</span>
+          <span id="tray-git-label" class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Git: sincronizado</span>
+        </button>
+
+        <!-- Active Deploys Counter -->
+        <div class="h-8 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">sync</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">2</span>
+        </div>
+
+        <!-- Clock -->
+        <div class="px-gutter-xs text-right leading-tight">
+          <div class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">19:45</div>
+          <div class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14/12</div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Start Menu Popover (with Logout back to Login Screen) -->
+    <div id="desktop-start-popover" hidden class="fixed bottom-14 left-3 z-50 w-64 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+      <div class="pb-gutter-sm border-b border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center font-headline text-label-md">RC</div>
+        <div class="flex flex-col min-w-0">
+          <span id="session-user-email" class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">rafael@chiquitos.tech</span>
+          <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Administrador · prod-br-01</span>
+        </div>
+      </div>
+      <button id="desktop-logout-btn" type="button" class="w-full px-gutter-sm py-gutter-xs rounded hover:bg-dark-surface-container flex items-center gap-gutter-sm text-left text-dark-error transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Desconectar sessão</span>
+      </button>
+    </div>
+
+    <!-- Git Sync Popover -->
+    <div id="git-sync-popover" hidden class="fixed bottom-14 right-24 z-50 w-80 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="git-pop-dot" class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span id="git-pop-title" class="font-headline text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Git sincronizado</span>
+        </div>
+        <span class="px-1.5 py-0.5 rounded bg-dark-surface-container font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">main</span>
+      </div>
+      <div class="flex flex-col gap-1 font-mono text-mono-sm text-dark-on-surface-variant">
+        <span data-design-text-token="mono-sm">Repo: loja-org/loja</span>
+        <span id="git-pop-commit" data-design-text-token="mono-sm">HEAD: sha-8f3c2a1 · em dia com origin</span>
+      </div>
+      <div class="pt-gutter-xs border-t border-dark-outline-variant flex items-center justify-between gap-gutter-xs">
+        <button id="git-toggle-state-btn" type="button" class="px-gutter-sm py-1 rounded bg-dark-surface-container border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-md text-dark-on-surface-variant transition-colors duration-state-change">
+          <span id="git-toggle-label" data-design-text-token="label-md">Simular pendência</span>
+        </button>
+        <button id="git-sync-now-btn" type="button" class="px-gutter-sm py-1 rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Sincronizar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const loginView = document.getElementById('login-screen-view');
+      const desktopView = document.getElementById('desktop-shell-view');
+      const loginForm = document.getElementById('login-form');
+      const serversSelect = document.getElementById('remembered-servers-select');
+      const forgetServerBtn = document.getElementById('forget-server-btn');
+      const tokenInput = document.getElementById('connection-token-input');
+      const toggleTokenBtn = document.getElementById('toggle-token-btn');
+      const toggleTokenIcon = document.getElementById('toggle-token-icon');
+      const resolvedBox = document.getElementById('token-resolved-box');
+      const resolvedStatusLabel = document.getElementById('resolved-status-label');
+      const resolvedHostValue = document.getElementById('resolved-host-value');
+      const resolvedPortValue = document.getElementById('resolved-port-value');
+      const loginError = document.getElementById('login-error');
+      const loginErrorText = document.getElementById('login-error-text');
+      const sessionUserEmail = document.getElementById('session-user-email');
+
+      const langEnBtn = document.getElementById('lang-en-btn');
+      const langPtBtn = document.getElementById('lang-pt-btn');
+      const langEnDot = document.getElementById('lang-en-dot');
+      const langPtDot = document.getElementById('lang-pt-dot');
+
+      const startBtn = document.getElementById('desktop-start-btn');
+      const startPopover = document.getElementById('desktop-start-popover');
+      const logoutBtn = document.getElementById('desktop-logout-btn');
+
+      const gitBtn = document.getElementById('tray-git-btn');
+      const gitPopover = document.getElementById('git-sync-popover');
+      const gitDot = document.getElementById('tray-git-dot');
+      const gitLabel = document.getElementById('tray-git-label');
+      const gitPopDot = document.getElementById('git-pop-dot');
+      const gitPopTitle = document.getElementById('git-pop-title');
+      const gitPopCommit = document.getElementById('git-pop-commit');
+      const gitToggleBtn = document.getElementById('git-toggle-state-btn');
+      const gitToggleLabel = document.getElementById('git-toggle-label');
+      const gitSyncNowBtn = document.getElementById('git-sync-now-btn');
+
+      const rememberedServers = {
+        'prod-br-01': { host: 'prod-br-01.chiquitos.tech', port: 8443, token: 'rpl_live_9f82a4c1e7b03d19a6c5' },
+        'staging-sp-02': { host: 'staging-sp-02.chiquitos.tech', port: 8443, token: 'rpl_stg_44b19e08c2fa7104d312' },
+        'dev-local': { host: 'dev-local.internal', port: 9443, token: 'rpl_dev_0019a7e5c3b81209f441' }
+      };
+
+      let currentLang = 'pt';
+
+      const copyByLang = {
+        pt: {
+          eyebrow: 'Conexão por Token',
+          title: 'Conectar ao Rustploy',
+          subtitle: 'Selecione um servidor lembrado ou cole o token de conexão do nó para abrir a área de trabalho.',
+          rememberedLabel: 'Servidores lembrados',
+          forget: 'Esquecer',
+          tokenLabel: 'Token de conexão',
+          resolvedStatus: 'Token válido · Servidor e porta embutidos no token',
+          portPrefix: 'porta ',
+          submit: 'Conectar à Área de Trabalho',
+          manualOption: '— Digitar novo token —',
+          errorInvalid: 'Token de conexão inválido ou vazio. Use um token válido (ex.: rpl_live_...).',
+          nodeRegion: 'Nó: sp-east-1a',
+          cipher: 'Criptografia: Ed25519 / TLS 1.3',
+          daemon: 'rustployd · Git sync daemon: ativo'
+        },
+        en: {
+          eyebrow: 'Token Connection',
+          title: 'Connect to Rustploy',
+          subtitle: 'Choose a remembered server or paste a node connection token to open the desktop workspace.',
+          rememberedLabel: 'Remembered servers',
+          forget: 'Forget',
+          tokenLabel: 'Connection token',
+          resolvedStatus: 'Valid token · Server & port embedded in token',
+          portPrefix: 'port ',
+          submit: 'Connect to Desktop',
+          manualOption: '— Enter new token —',
+          errorInvalid: 'Invalid or empty connection token. Provide a valid token (e.g. rpl_live_...).',
+          nodeRegion: 'Node: sp-east-1a',
+          cipher: 'Cipher: Ed25519 / TLS 1.3',
+          daemon: 'rustployd · Git sync daemon: active'
+        }
+      };
+
+      function resolveTokenEndpoint(rawToken) {
+        const token = rawToken.trim();
+        if (!token) return null;
+        for (const key of Object.keys(rememberedServers)) {
+          if (rememberedServers[key].token === token) {
+            return { host: rememberedServers[key].host, port: rememberedServers[key].port };
+          }
+        }
+        if (/^rpl_(live|stg|dev)_[a-zA-Z0-9]{8,}$/.test(token)) {
+          if (token.startsWith('rpl_stg_')) return { host: 'staging-sp-02.chiquitos.tech', port: 8443 };
+          if (token.startsWith('rpl_dev_')) return { host: 'dev-local.internal', port: 9443 };
+          return { host: 'prod-br-01.chiquitos.tech', port: 8443 };
+        }
+        return null;
+      }
+
+      function updateTokenPreview() {
+        const resolved = resolveTokenEndpoint(tokenInput.value);
+        if (resolved) {
+          resolvedHostValue.textContent = resolved.host;
+          resolvedPortValue.textContent = copyByLang[currentLang].portPrefix + resolved.port;
+          resolvedBox.removeAttribute('hidden');
+          loginError.setAttribute('hidden', '');
+        } else {
+          resolvedBox.setAttribute('hidden', '');
+        }
+        return resolved;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const t = copyByLang[lang];
+        document.getElementById('login-eyebrow').textContent = t.eyebrow;
+        document.getElementById('login-title').textContent = t.title;
+        document.getElementById('login-subtitle').textContent = t.subtitle;
+        document.getElementById('remembered-label').textContent = t.rememberedLabel;
+        document.getElementById('forget-server-label').textContent = t.forget;
+        document.getElementById('token-label').textContent = t.tokenLabel;
+        resolvedStatusLabel.textContent = t.resolvedStatus;
+        document.getElementById('submit-btn-label').textContent = t.submit;
+        loginErrorText.textContent = t.errorInvalid;
+        document.getElementById('footer-node-region').textContent = t.nodeRegion;
+        document.getElementById('footer-cipher').textContent = t.cipher;
+        document.getElementById('daemon-uptime-label').textContent = t.daemon;
+        updateTokenPreview();
+
+        const manualOpt = serversSelect.querySelector('option[value="__manual__"]');
+        if (manualOpt) manualOpt.textContent = t.manualOption;
+
+        const activeClasses = 'h-8 px-gutter-md rounded bg-[#4ade80]/15 border border-[#4ade80] text-[#4ade80] inline-flex items-center gap-gutter-xs font-label text-label-md transition-all duration-state-change';
+        const inactiveClasses = 'h-8 px-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-gutter-xs font-label text-label-md transition-all duration-state-change';
+
+        if (lang === 'en') {
+          langEnBtn.className = activeClasses;
+          langEnBtn.style.boxShadow = '0 0 14px rgba(74, 222, 128, 0.38)';
+          langEnBtn.setAttribute('aria-pressed', 'true');
+          langEnDot.className = 'w-2 h-2 rounded-full bg-[#4ade80]';
+          langEnDot.style.boxShadow = '0 0 8px rgba(74, 222, 128, 0.95)';
+
+          langPtBtn.className = inactiveClasses;
+          langPtBtn.style.boxShadow = 'none';
+          langPtBtn.setAttribute('aria-pressed', 'false');
+          langPtDot.className = 'w-2 h-2 rounded-full bg-dark-outline';
+          langPtDot.style.boxShadow = 'none';
+        } else {
+          langPtBtn.className = activeClasses;
+          langPtBtn.style.boxShadow = '0 0 14px rgba(74, 222, 128, 0.38)';
+          langPtBtn.setAttribute('aria-pressed', 'true');
+          langPtDot.className = 'w-2 h-2 rounded-full bg-[#4ade80]';
+          langPtDot.style.boxShadow = '0 0 8px rgba(74, 222, 128, 0.95)';
+
+          langEnBtn.className = inactiveClasses;
+          langEnBtn.style.boxShadow = 'none';
+          langEnBtn.setAttribute('aria-pressed', 'false');
+          langEnDot.className = 'w-2 h-2 rounded-full bg-dark-outline';
+          langEnDot.style.boxShadow = 'none';
+        }
+      }
+
+      serversSelect.addEventListener('change', () => {
+        const key = serversSelect.value;
+        if (rememberedServers[key]) {
+          tokenInput.value = rememberedServers[key].token;
+          forgetServerBtn.disabled = false;
+          forgetServerBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+        } else {
+          tokenInput.value = '';
+          forgetServerBtn.disabled = true;
+          forgetServerBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        }
+        updateTokenPreview();
+      });
+
+      forgetServerBtn.addEventListener('click', () => {
+        const key = serversSelect.value;
+        if (!rememberedServers[key]) return;
+        delete rememberedServers[key];
+        const opt = serversSelect.querySelector(`option[value="${key}"]`);
+        if (opt) opt.remove();
+        serversSelect.value = '__manual__';
+        tokenInput.value = '';
+        forgetServerBtn.disabled = true;
+        forgetServerBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        updateTokenPreview();
+      });
+
+      tokenInput.addEventListener('input', () => {
+        updateTokenPreview();
+      });
+
+      toggleTokenBtn.addEventListener('click', () => {
+        const isPw = tokenInput.type === 'password';
+        tokenInput.type = isPw ? 'text' : 'password';
+        toggleTokenIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+
+      langEnBtn.addEventListener('click', () => applyLanguage('en'));
+      langPtBtn.addEventListener('click', () => applyLanguage('pt'));
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const resolved = updateTokenPreview();
+        if (!resolved) {
+          loginErrorText.textContent = copyByLang[currentLang].errorInvalid;
+          loginError.removeAttribute('hidden');
+          return;
+        }
+        loginError.setAttribute('hidden', '');
+        sessionUserEmail.textContent = resolved.host + ':' + resolved.port;
+        loginView.setAttribute('hidden', '');
+        desktopView.removeAttribute('hidden');
+      });
+
+      function closePopovers() {
+        startPopover.setAttribute('hidden', '');
+        gitPopover.setAttribute('hidden', '');
+        startBtn.setAttribute('aria-expanded', 'false');
+        gitBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = startPopover.hasAttribute('hidden');
+        closePopovers();
+        if (isHidden) {
+          startPopover.removeAttribute('hidden');
+          startBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        closePopovers();
+        desktopView.setAttribute('hidden', '');
+        loginView.removeAttribute('hidden');
+      });
+
+      let isGitSynced = true;
+      function renderGitSyncState() {
+        if (isGitSynced) {
+          gitDot.className = 'w-2 h-2 rounded-full bg-success';
+          gitPopDot.className = 'w-2.5 h-2.5 rounded-full bg-success';
+          gitLabel.textContent = 'Git: sincronizado';
+          gitPopTitle.textContent = 'Git sincronizado';
+          gitPopCommit.textContent = 'HEAD: sha-8f3c2a1 · em dia com origin';
+          gitToggleLabel.textContent = 'Simular pendência';
+        } else {
+          gitDot.className = 'w-2 h-2 rounded-full bg-warning';
+          gitPopDot.className = 'w-2.5 h-2.5 rounded-full bg-warning';
+          gitLabel.textContent = 'Git: 2 pendentes';
+          gitPopTitle.textContent = 'Git fora de sincronia';
+          gitPopCommit.textContent = 'HEAD: sha-8f3c2a1 · 2 commits à frente';
+          gitToggleLabel.textContent = 'Marcar sincronizado';
+        }
+      }
+
+      gitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = gitPopover.hasAttribute('hidden');
+        closePopovers();
+        if (isHidden) {
+          gitPopover.removeAttribute('hidden');
+          gitBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      gitPopover.addEventListener('click', (e) => e.stopPropagation());
+      startPopover.addEventListener('click', (e) => e.stopPropagation());
+
+      gitToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isGitSynced = !isGitSynced;
+        renderGitSyncState();
+      });
+
+      gitSyncNowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isGitSynced = true;
+        renderGitSyncState();
+      });
+
+      document.addEventListener('click', () => {
+        closePopovers();
+      });
+
+      updateTokenPreview();
+    })();
+  </script>
+
+
+</body></html>

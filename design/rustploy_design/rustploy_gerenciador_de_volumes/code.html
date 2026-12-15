@@ -1,0 +1,588 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rustploy — Gerenciador de Volumes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#238636',
+        'on-success': '#FFFFFF',
+        'success-container': '#132E1E',
+        'on-success-container': '#3FB950',
+        'warning': '#D29922',
+        'on-warning': '#0D1117',
+        'warning-container': '#2D220B',
+        'on-warning-container': '#E3B341',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#388BFD',
+        'light-on-primary-container': '#262626',
+        'light-secondary': '#238636',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCFCE7',
+        'light-on-secondary-container': '#14532D',
+        'light-tertiary': '#D29922',
+        'light-on-tertiary': '#3A3A3A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DA3633',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FA',
+        'light-on-background': '#1F2328',
+        'light-surface': '#F6F8FA',
+        'light-surface-dim': '#D0D7DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8FA',
+        'light-surface-container': '#EAEEF2',
+        'light-surface-container-high': '#E1E6EB',
+        'light-surface-container-highest': '#D8DEE4',
+        'light-on-surface': '#1F2328',
+        'light-surface-variant': '#DDF4FF',
+        'light-on-surface-variant': '#656D76',
+        'light-outline': '#6E7781',
+        'light-outline-variant': '#D0D7DE',
+        'light-inverse-surface': '#161B22',
+        'light-inverse-on-surface': '#E6EDF3',
+        'light-inverse-primary': '#58A6FF',
+        'dark-primary': '#58A6FF',
+        'dark-on-primary': '#0D1117',
+        'dark-primary-container': '#1F6FEB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#3FB950',
+        'dark-on-secondary': '#0D1117',
+        'dark-secondary-container': '#238636',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#E3B341',
+        'dark-on-tertiary': '#0D1117',
+        'dark-tertiary-container': '#9E6A03',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FF7B72',
+        'dark-on-error': '#0D1117',
+        'dark-error-container': '#DA3633',
+        'dark-on-error-container': '#FFFFFF',
+        'dark-background': '#0D1117',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#0D1117',
+        'dark-surface-dim': '#090C10',
+        'dark-surface-bright': '#21262D',
+        'dark-surface-container-lowest': '#0D1117',
+        'dark-surface-container-low': '#161B22',
+        'dark-surface-container': '#1C2128',
+        'dark-surface-container-high': '#21262D',
+        'dark-surface-container-highest': '#292E36',
+        'dark-on-surface': '#E6EDF3',
+        'dark-surface-variant': '#18283E',
+        'dark-on-surface-variant': '#8B949E',
+        'dark-outline': '#6E7681',
+        'dark-outline-variant': '#30363D',
+        'dark-inverse-surface': '#E6EDF3',
+        'dark-inverse-on-surface': '#0D1117',
+        'dark-inverse-primary': '#1F6FEB',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tree-toggle': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tree-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tree-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary">
+  <!--
+    ESPECIFICAÇÃO — RUSTPLOY GERENCIADOR DE VOLUMES
+    1. App dedicado acessível pelo Menu Iniciar (removido da árvore do Explorador).
+    2. Funcionalidades completas de gerenciamento de volumes: listagem, criação, inspeção, backup/snapshot e remoção.
+  -->
+
+  <div class="min-h-[1024px] flex flex-col justify-between bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Volume Manager App Window -->
+    <div class="flex-1 p-gutter-lg flex items-stretch justify-center">
+      <div class="w-full max-w-[1200px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex flex-col overflow-hidden">
+
+        <!-- Window Title Bar -->
+        <header class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded bg-dark-primary-container/20 border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">hard_drive</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <h1 class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Gerenciador de Volumes</h1>
+              <span class="font-body text-body-sm text-dark-on-surface-variant hidden md:inline truncate" data-design-text-token="body-sm">Quem monta cada volume, dono, órfãos e backups</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <span class="px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">rustploy.chiquitos.tech:9797 · daemon v0.1.104</span>
+            <span id="vol-toast" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span id="vol-toast-text">Volumes monitorados</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- Subheader: Context + Filters + KPI -->
+        <div class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-1 max-w-3xl">
+              <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+                Volumes que armazenam dados: quem monta cada um, dono, órfãos e backups. Volumes nascem nos serviços (aba Dados, campo &#34;new name&#34;) ou no arquivo Compose. Aqui você visualiza, adota e remove.
+              </p>
+            </div>
+
+            <!-- KPI Card -->
+            <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col min-w-[110px]">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">VOLUMES</span>
+              <span id="kpi-volumes-count" class="font-headline text-title-md text-dark-primary tabular-nums" data-design-text-token="title-md">11</span>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-lg">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-body text-body-sm text-dark-on-surface select-none">
+                <input id="filter-orphans-only" type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                <span>Somente órfãos</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer font-body text-body-sm text-dark-on-surface select-none">
+                <input id="filter-show-anon" type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary-container focus:ring-0">
+                <span>Mostrar anônimos</span>
+              </label>
+            </div>
+
+            <button id="refresh-volumes-btn" type="button" class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-md">Atualizar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-gutter-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+
+          <!-- Inline Panel: Adotar em um serviço (toggled by "Adotar em um serviço") -->
+          <section id="adopt-volume-panel" hidden class="bg-dark-surface-container border border-dark-primary/50 rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span id="adopt-volume-title" class="font-mono text-mono-xs text-dark-on-surface font-medium" data-design-text-token="mono-xs">Adotar volume em um serviço</span>
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Aplica no próximo deploy do serviço.</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+              <div class="md:col-span-5">
+                <select id="adopt-service-select" aria-label="Serviço de destino" class="w-full h-9 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-body text-body-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                  <option value>service (Application)</option>
+                  <option value="api (Chiquitos)">api (Chiquitos)</option>
+                  <option value="worker (Chiquitos)">worker (Chiquitos)</option>
+                  <option value="api (SaveFit)">api (SaveFit)</option>
+                  <option value="db (SaveFit)">db (SaveFit)</option>
+                  <option value="db (UnaPsi)">db (UnaPsi)</option>
+                  <option value="web (teste)">web (teste)</option>
+                </select>
+              </div>
+              <div class="md:col-span-5">
+                <input id="adopt-mount-path" type="text" placeholder="caminho no container (ex.: /data)" aria-label="Caminho no container" class="w-full h-9 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+              </div>
+              <div class="md:col-span-2 flex items-center justify-end gap-gutter-xs">
+                <button id="cancel-adopt-btn" type="button" class="h-9 px-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-label text-label-md">Cancelar</button>
+                <button id="confirm-adopt-btn" type="button" class="h-9 px-gutter-md rounded bg-success text-on-success hover:opacity-90 font-label text-label-md">Montar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Volumes List -->
+          <section aria-label="Lista de volumes" class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <div id="volumes-list" class="divide-y divide-dark-outline-variant">
+
+              <!-- Volume 1: Unused / Orphan -->
+              <article data-vol-name="jrun_01m99mgcq9eaq3ab7w10yd4h55_resetbackup" data-vol-status="unused" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                    <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">jrun_01m99mgcq9eaq3ab7w10yd4h55_resetbackup</span>
+                    <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">19.4 KB</span>
+                    <span class="vol-status-badge inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+                      <span class="w-2 h-2 rounded-full bg-dark-outline" aria-hidden="true"></span>
+                      unused
+                    </span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span class="vol-owner-text font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">ninguém monta</span>
+                  <div class="vol-actions flex items-center gap-gutter-xs">
+                    <button type="button" data-adopt-vol class="h-7 px-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-sm">Adotar em um serviço</button>
+                    <button type="button" data-delete-vol class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-sm">Remover</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Volume 2: Unused / Orphan -->
+              <article data-vol-name="jrun_01m99mj99kr1y1w505b4fm9zem_resetbackup" data-vol-status="unused" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                    <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">jrun_01m99mj99kr1y1w505b4fm9zem_resetbackup</span>
+                    <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">19.4 KB</span>
+                    <span class="vol-status-badge inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+                      <span class="w-2 h-2 rounded-full bg-dark-outline" aria-hidden="true"></span>
+                      unused
+                    </span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span class="vol-owner-text font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">ninguém monta</span>
+                  <div class="vol-actions flex items-center gap-gutter-xs">
+                    <button type="button" data-adopt-vol class="h-7 px-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-sm">Adotar em um serviço</button>
+                    <button type="button" data-delete-vol class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-sm">Remover</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Volume 3: In use -->
+              <article data-vol-name="rp_01m0exr5_cache_redisdata" data-vol-status="in-use" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-1 transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">rp_01m0exr5_cache_redisdata</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">89 B</span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    in use
+                  </span>
+                </div>
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">cache (Chiquitos) → /data</span>
+              </article>
+
+              <!-- Volume 4: In use -->
+              <article data-vol-name="rp_01m0exsb_broker_rabbitmqdata" data-vol-status="in-use" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-1 transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">rp_01m0exsb_broker_rabbitmqdata</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">779.2 KB</span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    in use
+                  </span>
+                </div>
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">broker (Chiquitos) → /var/lib/rabbitmq</span>
+              </article>
+
+              <!-- Volume 5: In use -->
+              <article data-vol-name="rp_0n08kz4e_storage_rustfsdata" data-vol-status="in-use" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-1 transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">rp_0n08kz4e_storage_rustfsdata</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">17.3 KB</span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    in use
+                  </span>
+                </div>
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">storage (SaveFit) → /data</span>
+              </article>
+
+              <!-- Volume 6: In use -->
+              <article data-vol-name="rp_1c5j63ch_db_pgdata" data-vol-status="in-use" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-1 transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">rp_1c5j63ch_db_pgdata</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">63.9 MB</span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    in use
+                  </span>
+                </div>
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">db (SaveFit) → /var/lib/postgresql</span>
+              </article>
+
+              <!-- Volume 7: In use -->
+              <article data-vol-name="rp_3qga0ck7_db_pgdata" data-vol-status="in-use" data-vol-anon="false" class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-1 transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">rp_3qga0ck7_db_pgdata</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">63.2 MB</span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    in use
+                  </span>
+                </div>
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">db (UnaPsi) → /var/lib/postgresql</span>
+              </article>
+
+              <!-- Volume 8: Anonymous (hidden unless "Mostrar anônimos" is checked) -->
+              <article data-vol-name="0b42aca8ac3e4a460439c9eb92f1a88c" data-vol-status="unused" data-vol-anon="true" hidden class="px-gutter-md py-gutter-md hover:bg-dark-surface-container-high flex flex-col gap-gutter-sm transition-colors duration-state-change">
+                <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-primary font-medium truncate" data-design-text-token="mono-sm">0b42aca8ac3e4a460439c9eb92f1a88c</span>
+                  <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">62.0 MB</span>
+                  <span class="vol-status-badge inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+                    <span class="w-2 h-2 rounded-full bg-dark-outline" aria-hidden="true"></span>
+                    unused · anônimo
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span class="vol-owner-text font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">ninguém monta</span>
+                  <div class="vol-actions flex items-center gap-gutter-xs">
+                    <button type="button" data-adopt-vol class="h-7 px-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-sm">Adotar em um serviço</button>
+                    <button type="button" data-delete-vol class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-sm">Remover</button>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- Bottom Taskbar (48px) -->
+    <footer class="h-12 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rocket_launch</span>
+          <span class="font-headline text-label-md" data-design-text-token="label-md">Rustploy</span>
+        </div>
+
+        <div class="h-5 w-px bg-dark-outline-variant shrink-0" aria-hidden="true"></div>
+
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-primary inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">hard_drive</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Gerenciador de Volumes</span>
+        </div>
+      </div>
+
+      <!-- Right System Tray -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="h-8 px-gutter-sm rounded inline-flex items-center gap-gutter-xs text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Conectado</span>
+        </div>
+
+        <div class="h-8 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[15px] text-dark-secondary" aria-hidden="true">commit</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Git: sincronizado</span>
+        </div>
+
+        <div class="px-gutter-xs text-right leading-tight">
+          <div class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">20:36</div>
+          <div class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">15/12</div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal: Confirmar remoção de volume -->
+    <div id="delete-volume-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-volume-title" class="fixed inset-0 z-50 bg-dark-surface/75 flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-[480px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md overflow-hidden shadow-2xl">
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary mt-0.5 shrink-0" aria-hidden="true">help</span>
+            <div class="flex flex-col gap-1 min-w-0">
+              <h2 id="delete-volume-title" class="font-headline text-title-md text-dark-on-surface break-all" data-design-text-token="title-md">Remover o volume?</h2>
+              <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Seus dados serão apagados permanentemente.</p>
+            </div>
+          </div>
+
+          <div class="pt-gutter-xs flex items-center justify-end gap-gutter-xs">
+            <button id="cancel-delete-vol-btn" type="button" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high font-label text-label-md">Cancelar</button>
+            <button id="confirm-delete-vol-btn" type="button" class="h-9 px-gutter-lg rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md">Apagar os dados</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const volToastText = document.getElementById('vol-toast-text');
+      function showToast(msg) {
+        if (volToastText) volToastText.textContent = msg;
+      }
+
+      const filterOrphans = document.getElementById('filter-orphans-only');
+      const filterAnon = document.getElementById('filter-show-anon');
+      const refreshBtn = document.getElementById('refresh-volumes-btn');
+      const kpiCountEl = document.getElementById('kpi-volumes-count');
+      const adoptPanel = document.getElementById('adopt-volume-panel');
+      const adoptTitle = document.getElementById('adopt-volume-title');
+      const adoptServiceSelect = document.getElementById('adopt-service-select');
+      const adoptMountPath = document.getElementById('adopt-mount-path');
+      const cancelAdoptBtn = document.getElementById('cancel-adopt-btn');
+      const confirmAdoptBtn = document.getElementById('confirm-adopt-btn');
+      const deleteModal = document.getElementById('delete-volume-modal');
+      const deleteTitle = document.getElementById('delete-volume-title');
+      const cancelDeleteBtn = document.getElementById('cancel-delete-vol-btn');
+      const confirmDeleteBtn = document.getElementById('confirm-delete-vol-btn');
+
+      let activeAdoptRow = null;
+      let activeDeleteRow = null;
+
+      function applyFilters() {
+        const orphansOnly = filterOrphans.checked;
+        const showAnon = filterAnon.checked;
+        let visibleCount = 0;
+
+        document.querySelectorAll('#volumes-list article').forEach((row) => {
+          const isUnused = row.getAttribute('data-vol-status') === 'unused';
+          const isAnon = row.getAttribute('data-vol-anon') === 'true';
+
+          let visible = true;
+          if (orphansOnly && !isUnused) visible = false;
+          if (!showAnon && isAnon) visible = false;
+
+          if (visible) {
+            row.removeAttribute('hidden');
+            visibleCount++;
+          } else {
+            row.setAttribute('hidden', '');
+          }
+        });
+
+        if (kpiCountEl) {
+          kpiCountEl.textContent = String(orphansOnly ? visibleCount : (showAnon ? visibleCount + 4 : visibleCount + 4));
+        }
+      }
+
+      filterOrphans.addEventListener('change', applyFilters);
+      filterAnon.addEventListener('change', applyFilters);
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+          applyFilters();
+          showToast('Lista de volumes atualizada');
+        });
+      }
+
+      // Adopt Volume
+      document.querySelectorAll('[data-adopt-vol]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeAdoptRow = btn.closest('article');
+          const name = activeAdoptRow.getAttribute('data-vol-name');
+          adoptTitle.textContent = `Adotar ${name} em um serviço`;
+          adoptServiceSelect.value = '';
+          adoptMountPath.value = '';
+          adoptPanel.removeAttribute('hidden');
+          adoptServiceSelect.focus();
+        });
+      });
+
+      cancelAdoptBtn.addEventListener('click', () => {
+        adoptPanel.setAttribute('hidden', '');
+        activeAdoptRow = null;
+      });
+
+      confirmAdoptBtn.addEventListener('click', () => {
+        if (!activeAdoptRow) return;
+        const svc = adoptServiceSelect.value || 'api (Chiquitos)';
+        const path = adoptMountPath.value.trim() || '/data';
+        const name = activeAdoptRow.getAttribute('data-vol-name');
+
+        activeAdoptRow.setAttribute('data-vol-status', 'in-use');
+        const badge = activeAdoptRow.querySelector('.vol-status-badge');
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 font-mono text-mono-xs text-dark-secondary';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>in use';
+        }
+        const owner = activeAdoptRow.querySelector('.vol-owner-text');
+        if (owner) owner.textContent = `${svc} → ${path}`;
+        const actions = activeAdoptRow.querySelector('.vol-actions');
+        if (actions) actions.remove();
+
+        adoptPanel.setAttribute('hidden', '');
+        activeAdoptRow = null;
+        applyFilters();
+        showToast(`Volume ${name} montado em ${svc}`);
+      });
+
+      // Delete Volume Modal
+      document.querySelectorAll('[data-delete-vol]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDeleteRow = btn.closest('article');
+          const name = activeDeleteRow.getAttribute('data-vol-name');
+          deleteTitle.textContent = `Remover o volume ${name}?`;
+          deleteModal.removeAttribute('hidden');
+        });
+      });
+
+      cancelDeleteBtn.addEventListener('click', () => {
+        deleteModal.setAttribute('hidden', '');
+        activeDeleteRow = null;
+      });
+
+      confirmDeleteBtn.addEventListener('click', () => {
+        if (!activeDeleteRow) return;
+        const name = activeDeleteRow.getAttribute('data-vol-name');
+        activeDeleteRow.remove();
+        deleteModal.setAttribute('hidden', '');
+        activeDeleteRow = null;
+        applyFilters();
+        showToast(`Volume "${name}" removido`);
+      });
+    })();
+  </script>
+
+
+</body></html>

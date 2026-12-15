@@ -1,0 +1,804 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rustploy — Runtime</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#238636',
+        'on-success': '#FFFFFF',
+        'success-container': '#132E1E',
+        'on-success-container': '#3FB950',
+        'warning': '#D29922',
+        'on-warning': '#0D1117',
+        'warning-container': '#2D220B',
+        'on-warning-container': '#E3B341',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#388BFD',
+        'light-on-primary-container': '#262626',
+        'light-secondary': '#238636',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCFCE7',
+        'light-on-secondary-container': '#14532D',
+        'light-tertiary': '#D29922',
+        'light-on-tertiary': '#3A3A3A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DA3633',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FA',
+        'light-on-background': '#1F2328',
+        'light-surface': '#F6F8FA',
+        'light-surface-dim': '#D0D7DE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8FA',
+        'light-surface-container': '#EAEEF2',
+        'light-surface-container-high': '#E1E6EB',
+        'light-surface-container-highest': '#D8DEE4',
+        'light-on-surface': '#1F2328',
+        'light-surface-variant': '#DDF4FF',
+        'light-on-surface-variant': '#656D76',
+        'light-outline': '#6E7781',
+        'light-outline-variant': '#D0D7DE',
+        'light-inverse-surface': '#161B22',
+        'light-inverse-on-surface': '#E6EDF3',
+        'light-inverse-primary': '#58A6FF',
+        'dark-primary': '#58A6FF',
+        'dark-on-primary': '#0D1117',
+        'dark-primary-container': '#1F6FEB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#3FB950',
+        'dark-on-secondary': '#0D1117',
+        'dark-secondary-container': '#238636',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#E3B341',
+        'dark-on-tertiary': '#0D1117',
+        'dark-tertiary-container': '#9E6A03',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FF7B72',
+        'dark-on-error': '#0D1117',
+        'dark-error-container': '#DA3633',
+        'dark-on-error-container': '#FFFFFF',
+        'dark-background': '#0D1117',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#0D1117',
+        'dark-surface-dim': '#090C10',
+        'dark-surface-bright': '#21262D',
+        'dark-surface-container-lowest': '#0D1117',
+        'dark-surface-container-low': '#161B22',
+        'dark-surface-container': '#1C2128',
+        'dark-surface-container-high': '#21262D',
+        'dark-surface-container-highest': '#292E36',
+        'dark-on-surface': '#E6EDF3',
+        'dark-surface-variant': '#18283E',
+        'dark-on-surface-variant': '#8B949E',
+        'dark-outline': '#6E7681',
+        'dark-outline-variant': '#30363D',
+        'dark-inverse-surface': '#E6EDF3',
+        'dark-inverse-on-surface': '#0D1117',
+        'dark-inverse-primary': '#1F6FEB',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tree-toggle': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tree-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tree-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary">
+  <!--
+    ESPECIFICAÇÃO — RUSTPLOY RUNTIME
+    1. App independente no Menu Iniciar (separado do Explorador e do Ingress).
+    2. Padronização visual de tabelas: todas as linhas das abas Containers, Images, Volumes e Redes
+       usam a mesma altura fixa para evitar saltos ou desconforto visual ao alternar entre abas.
+  -->
+
+  <div class="min-h-[1024px] flex flex-col justify-between bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Runtime App Window -->
+    <div class="flex-1 p-gutter-lg flex items-stretch justify-center">
+      <div class="w-full max-w-[1200px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex flex-col overflow-hidden">
+
+        <!-- Window Title Bar -->
+        <header class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded bg-dark-primary-container/20 border border-dark-primary/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">hub</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <h1 class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Runtime</h1>
+              <span class="font-body text-body-sm text-dark-on-surface-variant hidden md:inline truncate" data-design-text-token="body-sm">Containers, imagens, volumes, redes e registry do host</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <span class="px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">rustploy.chiquitos.tech:9797 · daemon v0.1.104</span>
+            <span id="rt-toast" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span id="rt-toast-text">Docker Engine ativo</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- Top KPI Strip + 5-Tab Navigation -->
+        <div class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-dark-outline-variant bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- 5 Runtime Tabs -->
+            <nav aria-label="Recursos do Runtime" class="inline-flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" data-rt-tab="containers" aria-current="page" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">deployed_code</span>
+                <span data-design-text-token="label-md">Containers</span>
+              </button>
+              <button type="button" data-rt-tab="images" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">layers</span>
+                <span data-design-text-token="label-md">Imagens</span>
+              </button>
+              <button type="button" data-rt-tab="volumes" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hard_drive</span>
+                <span data-design-text-token="label-md">Volumes</span>
+              </button>
+              <button type="button" data-rt-tab="networks" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lan</span>
+                <span data-design-text-token="label-md">Redes</span>
+              </button>
+              <button type="button" data-rt-tab="registry" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">inventory_2</span>
+                <span data-design-text-token="label-md">Registry</span>
+              </button>
+            </nav>
+
+            <!-- 4 KPI Summary Cards -->
+            <div class="grid grid-cols-4 gap-gutter-sm">
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">CONTAINERS</span>
+                <span id="kpi-containers" class="font-headline text-title-md text-dark-primary tabular-nums" data-design-text-token="title-md">17</span>
+              </div>
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">IMAGENS</span>
+                <span id="kpi-images" class="font-headline text-title-md text-dark-primary tabular-nums" data-design-text-token="title-md">170</span>
+              </div>
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">VOLUMES</span>
+                <span id="kpi-volumes" class="font-headline text-title-md text-dark-primary tabular-nums" data-design-text-token="title-md">19</span>
+              </div>
+              <div class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">REDES</span>
+                <span id="kpi-networks" class="font-headline text-title-md text-dark-secondary tabular-nums" data-design-text-token="title-md">5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Tab Panels -->
+        <main class="flex-1 p-gutter-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+
+          <!-- ========================================================= -->
+          <!-- TAB 1: CONTAINERS                                         -->
+          <!-- ========================================================= -->
+          <section data-rt-panel="containers" class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">17 container(s)</span>
+              <button type="button" data-rt-action="Containers parados removidos" class="h-8 px-gutter-md rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">cleaning_services</span>
+                <span data-design-text-token="label-md">Limpar parados</span>
+              </button>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">NOME</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">IMAGEM</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">DONO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">ESTADO</th>
+                    <th class="px-gutter-md font-medium text-right whitespace-nowrap">AÇÃO</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_01m0exr5_cache-rp_cac…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/redis:7</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_01m0exsb_broker-rp_br…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/rabbitmq:4-management</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_0n08kz4e_storage-rp_s…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/rustfs/rustfs:latest</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_1c5j63ch_db-rp_db-1</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/postgres:18</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_261n87sq_api</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/rp_api:01M9K7W0</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">SaveFit / api</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_2j3g93mb_api</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/rp_api:01M88WH7</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">Chiquitos / api</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_5as15m7h_worker</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/rp_worker:01M88WH7</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">Chiquitos / worker</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_9k6k9bmz_scheduler</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">docker.io/library/rp_scheduler:01M88WH7</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">Chiquitos / scheduler</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>running</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 2: IMAGES                                             -->
+          <!-- ========================================================= -->
+          <section data-rt-panel="images" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">170 imagem(ns)</span>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input id="img-in-use-filter" type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>Somente em uso</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>-a (limpar tudo, não só dangling)</span>
+                </label>
+                <button id="clean-unused-images-btn" type="button" class="h-8 px-gutter-md rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md">Limpar não usadas</button>
+              </div>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">TAGS</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">PROJETO / SERVIÇO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">TAMANHO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">CRIADA EM</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">USO</th>
+                    <th class="px-gutter-md font-medium text-right whitespace-nowrap">AÇÃO</th>
+                  </tr>
+                </thead>
+                <tbody id="images-tbody" class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr data-usage="unused" class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">01M85PN5</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">— / —</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">91 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">11/23 23:38</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                  <tr data-usage="in-use" class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">01M88WH7</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">— / —</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">181 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">11/25 05:20</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr data-usage="unused" class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">01M99NEW</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">— / —</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">91 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">12/07 22:50</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                  <tr data-usage="in-use" class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">01M9K7W0, 01M9JKK0…</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">— / —</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">52 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">12/10 21:07</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr data-usage="in-use" class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">1-bookworm</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">— / —</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">1.5 GB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant tabular-nums whitespace-nowrap">12/04 19:35</td>
+                    <td class="px-gutter-md whitespace-nowrap"><span class="inline-flex items-center gap-1.5 text-dark-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 3: VOLUMES                                            -->
+          <!-- ========================================================= -->
+          <section data-rt-panel="volumes" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">19 volume(s)</span>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>Somente em uso</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>Somente órfãos</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>-a (limpar tudo, não só anônimos)</span>
+                </label>
+                <button type="button" data-rt-action="Volumes não usados removidos" class="h-8 px-gutter-md rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md">Limpar não usados</button>
+              </div>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">NOME</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">DONO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">TAMANHO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">USO</th>
+                    <th class="px-gutter-md font-medium text-right whitespace-nowrap">AÇÃO</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">0b42aca8ac3e4a460439c9eb…</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">62 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">252e31f7e0662a181091c847…</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">e6b7567342e8617b917db5ae…</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">70 MB</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 4: NETWORKS                                           -->
+          <!-- ========================================================= -->
+          <section data-rt-panel="networks" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="min-h-12 px-gutter-md py-gutter-sm bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">5 rede(s)</span>
+              <div class="flex items-center gap-gutter-md">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-body text-body-sm text-dark-on-surface">
+                  <input type="checkbox" class="rounded bg-dark-surface-container-lowest border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span>Somente em uso</span>
+                </label>
+                <button type="button" data-rt-action="Redes não usadas removidas" class="h-8 px-gutter-md rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md">Limpar não usadas</button>
+              </div>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="h-9 border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                    <th class="px-gutter-md font-medium whitespace-nowrap">NOME</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">PROJETO</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">DRIVER</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">CONTAINERS</th>
+                    <th class="px-gutter-md font-medium whitespace-nowrap">USO</th>
+                    <th class="px-gutter-md font-medium text-right whitespace-nowrap">AÇÃO</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap">—</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">0</td>
+                    <td class="px-gutter-md text-dark-on-surface-variant whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-dark-outline"></span>UNUSED</span></td>
+                    <td class="px-gutter-md text-right whitespace-nowrap"><button type="button" data-remove-row class="h-7 px-2.5 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm inline-flex items-center">Remover</button></td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_net_01M0EXKV</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">Chiquitos</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">8</td>
+                    <td class="px-gutter-md text-dark-secondary whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_net_01m85n1ar5cqzm374…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">UnaPsi</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">4</td>
+                    <td class="px-gutter-md text-dark-secondary whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_net_01m9gm5tvgrzr1a56…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">SaveFit</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">4</td>
+                    <td class="px-gutter-md text-dark-secondary whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                  <tr class="h-11 hover:bg-dark-surface-container-high">
+                    <td class="px-gutter-md text-dark-primary whitespace-nowrap">rp_net_01m9tr9kep79wsy7d…</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">teste</td>
+                    <td class="px-gutter-md text-dark-on-surface whitespace-nowrap">bridge</td>
+                    <td class="px-gutter-md text-dark-on-surface tabular-nums whitespace-nowrap">1</td>
+                    <td class="px-gutter-md text-dark-secondary whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-success"></span>IN USE</span></td>
+                    <td class="px-gutter-md text-right text-dark-on-surface-variant whitespace-nowrap">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- TAB 5: REGISTRY                                           -->
+          <!-- ========================================================= -->
+          <div data-rt-panel="registry" hidden class="flex flex-col gap-gutter-md">
+            <section class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-dark-outline-variant pb-gutter-sm">
+                <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">Registry ativo em 127.0.0.1:5100 · 0 repositório(s)</span>
+                <button type="button" data-rt-action="Garbage Collector do Registry executado" class="h-8 px-gutter-md rounded bg-dark-error-container text-dark-on-error-container hover:opacity-90 font-label text-label-md">Executar GC</button>
+              </header>
+
+              <!-- Retention Policy Card -->
+              <div class="p-gutter-md rounded bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-gutter-sm max-w-xl">
+                <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" class="rounded bg-dark-surface-container border-dark-outline-variant text-dark-primary focus:ring-0">
+                  <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Manter apenas as últimas tags de cada repositório</span>
+                </label>
+                <div class="flex items-end gap-gutter-sm">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-mono text-mono-xs text-dark-on-surface-variant" data-design-text-token="mono-xs">TAGS A MANTER</span>
+                    <input type="number" value="10" class="w-24 h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+                  </div>
+                  <button type="button" data-rt-action="Política de retenção do Registry salva" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md">Salvar</button>
+                </div>
+                <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Executa antes de cada GC. Nunca apaga uma tag em uso por um serviço.</p>
+              </div>
+
+              <!-- Repositories Empty Table -->
+              <div class="border border-dark-outline-variant rounded overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                      <th class="px-gutter-md py-gutter-xs font-medium">REPOSITÓRIO</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">TAGS</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">TAMANHO</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">CRIADO EM</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium text-right">AÇÃO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="5" class="px-gutter-md py-gutter-lg text-center font-mono text-mono-xs text-dark-on-surface-variant">Nenhum repositório ainda. Execute `docker push` para o registry interno.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Registry Access Tokens -->
+            <section class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <h2 class="font-headline text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Tokens de acesso (<span id="reg-tokens-count">0</span>)</h2>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Basic auth (docker login) — o segredo é exibido apenas uma vez na criação.</span>
+                </div>
+                <button id="open-new-reg-token-btn" type="button" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Novo token</span>
+                </button>
+              </header>
+
+              <div class="border border-dark-outline-variant rounded overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-dark-outline-variant bg-dark-surface-container-lowest font-mono text-mono-xs text-dark-on-surface-variant">
+                      <th class="px-gutter-md py-gutter-xs font-medium">NOME</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">ESCOPO</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">CRIADO EM</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium">ÚLTIMO USO</th>
+                      <th class="px-gutter-md py-gutter-xs font-medium text-right">AÇÃO</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reg-tokens-tbody" class="divide-y divide-dark-outline-variant font-mono text-mono-xs">
+                    <tr id="reg-tokens-empty">
+                      <td colspan="5" class="px-gutter-md py-gutter-md text-center text-dark-on-surface-variant">Nenhum token criado.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- Bottom Taskbar (48px) -->
+    <footer class="h-12 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rocket_launch</span>
+          <span class="font-headline text-label-md" data-design-text-token="label-md">Rustploy</span>
+        </div>
+
+        <div class="h-5 w-px bg-dark-outline-variant shrink-0" aria-hidden="true"></div>
+
+        <div class="h-8 px-gutter-md rounded bg-dark-surface-container border border-dark-primary inline-flex items-center gap-gutter-xs text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">hub</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Runtime</span>
+        </div>
+      </div>
+
+      <!-- Right System Tray -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="h-8 px-gutter-sm rounded inline-flex items-center gap-gutter-xs text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Conectado</span>
+        </div>
+
+        <div class="h-8 px-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[15px] text-dark-secondary" aria-hidden="true">commit</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Git: sincronizado</span>
+        </div>
+
+        <div class="px-gutter-xs text-right leading-tight">
+          <div class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">20:22</div>
+          <div class="font-mono text-mono-xs text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14/12</div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal: New Registry Access Token -->
+    <div id="new-reg-token-modal" hidden role="dialog" aria-modal="true" aria-labelledby="new-reg-token-title" class="fixed inset-0 z-50 bg-dark-surface/75 flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-[440px] bg-dark-surface-container-low border border-dark-outline-variant rounded-md overflow-hidden shadow-2xl">
+        <header class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between">
+          <h2 id="new-reg-token-title" class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Novo token de acesso</h2>
+          <button id="close-reg-token-modal" type="button" aria-label="Fechar" class="w-7 h-7 rounded hover:bg-dark-surface-container-high inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Usado em `docker login`/push/pull contra o registry interno.</p>
+
+          <div class="flex flex-col gap-1">
+            <label for="reg-token-name" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Nome</label>
+            <input id="reg-token-name" type="text" placeholder="ex.: ci-deploy" class="h-9 px-3 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Escopo</span>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" data-reg-scope="pull" class="h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">Somente leitura (pull)</button>
+              <button type="button" data-reg-scope="push" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">Leitura e gravação (push)</button>
+            </div>
+          </div>
+
+          <div class="pt-gutter-xs flex items-center justify-end gap-gutter-xs">
+            <button id="cancel-reg-token-btn" type="button" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md">Cancelar</button>
+            <button id="create-reg-token-btn" type="button" class="h-9 px-gutter-lg rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md">Criar token</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const rtToastText = document.getElementById('rt-toast-text');
+      function showRtToast(msg) {
+        if (rtToastText) rtToastText.textContent = msg;
+      }
+
+      document.querySelectorAll('[data-rt-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-rt-tab');
+          document.querySelectorAll('[data-rt-tab]').forEach((b) => {
+            b.className = 'h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change';
+            b.removeAttribute('aria-current');
+          });
+          btn.className = 'h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md inline-flex items-center gap-gutter-xs transition-colors duration-state-change';
+          btn.setAttribute('aria-current', 'page');
+
+          document.querySelectorAll('[data-rt-panel]').forEach((p) => {
+            if (p.getAttribute('data-rt-panel') === target) p.removeAttribute('hidden');
+            else p.setAttribute('hidden', '');
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-rt-action]').forEach((btn) => {
+        btn.addEventListener('click', () => showRtToast(btn.getAttribute('data-rt-action')));
+      });
+
+      document.querySelectorAll('[data-remove-row]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('tr');
+          if (row) row.remove();
+          showRtToast('Recurso removido');
+        });
+      });
+
+      const imgInUseFilter = document.getElementById('img-in-use-filter');
+      if (imgInUseFilter) {
+        imgInUseFilter.addEventListener('change', () => {
+          document.querySelectorAll('#images-tbody tr').forEach((row) => {
+            if (imgInUseFilter.checked && row.getAttribute('data-usage') === 'unused') row.setAttribute('hidden', '');
+            else row.removeAttribute('hidden');
+          });
+        });
+      }
+
+      const cleanUnusedImagesBtn = document.getElementById('clean-unused-images-btn');
+      if (cleanUnusedImagesBtn) {
+        cleanUnusedImagesBtn.addEventListener('click', () => {
+          document.querySelectorAll('#images-tbody tr[data-usage="unused"]').forEach((r) => r.remove());
+          showRtToast('Imagens não usadas removidas');
+        });
+      }
+
+      const newTokenModal = document.getElementById('new-reg-token-modal');
+      const openNewTokenBtn = document.getElementById('open-new-reg-token-btn');
+      const closeNewTokenBtn = document.getElementById('close-reg-token-modal');
+      const cancelNewTokenBtn = document.getElementById('cancel-reg-token-btn');
+      const createNewTokenBtn = document.getElementById('create-reg-token-btn');
+      const tokenNameInput = document.getElementById('reg-token-name');
+      const tokensTbody = document.getElementById('reg-tokens-tbody');
+      const tokensEmpty = document.getElementById('reg-tokens-empty');
+      const tokensCountEl = document.getElementById('reg-tokens-count');
+
+      let selectedScope = 'pull';
+      document.querySelectorAll('[data-reg-scope]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedScope = btn.getAttribute('data-reg-scope');
+          document.querySelectorAll('[data-reg-scope]').forEach((b) => {
+            b.className = 'h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md';
+          });
+          btn.className = 'h-9 px-gutter-md rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md';
+        });
+      });
+
+      if (openNewTokenBtn && newTokenModal) {
+        openNewTokenBtn.addEventListener('click', () => {
+          newTokenModal.removeAttribute('hidden');
+          tokenNameInput.focus();
+        });
+      }
+      [closeNewTokenBtn, cancelNewTokenBtn].forEach((b) => {
+        if (b) b.addEventListener('click', () => newTokenModal.setAttribute('hidden', ''));
+      });
+      if (createNewTokenBtn) {
+        createNewTokenBtn.addEventListener('click', () => {
+          const name = tokenNameInput.value.trim() || 'ci-deploy';
+          if (tokensEmpty) tokensEmpty.setAttribute('hidden', '');
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-dark-surface-container-high';
+          tr.innerHTML = `<td class="px-gutter-md py-gutter-sm text-dark-primary">${name}</td><td class="px-gutter-md py-gutter-sm text-dark-on-surface">${selectedScope === 'push' ? 'read+write' : 'read-only'}</td><td class="px-gutter-md py-gutter-sm text-dark-on-surface-variant">agora</td><td class="px-gutter-md py-gutter-sm text-dark-on-surface-variant">—</td><td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="px-2.5 py-1 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm">Revogar</button></td>`;
+          tr.querySelector('button').addEventListener('click', () => tr.remove());
+          tokensTbody.appendChild(tr);
+          if (tokensCountEl) tokensCountEl.textContent = String(tokensTbody.querySelectorAll('tr:not(#reg-tokens-empty)').length);
+          tokenNameInput.value = '';
+          newTokenModal.setAttribute('hidden', '');
+          showRtToast(`Token "${name}" criado`);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
