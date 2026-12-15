@@ -1,0 +1,8 @@
+// Janela do mini-app de suporte.
+component {
+  viewmodel(src = "../mini_app_window.vm.luau")
+  column(class = content) {
+    text(t("common.support"), class = page-head__title)
+    text(t("home.github_com_antoniofernandodj_rustploy"), class = page-head__subtitle)
+  }
+}

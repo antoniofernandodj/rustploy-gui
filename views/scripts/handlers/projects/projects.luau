@@ -105,6 +105,10 @@ function on_broadcast(event: string, payload: any): ()
             kind = "success",
         }
         require("../../presentation/registry_view").refresh_tokens()
+    elseif event == "desktop_layout_changed" then
+        require("../../domain/desktop_layout").receive(payload)
+    elseif event == "explorer_layout_changed" then
+        require("../shell/explorer").publish()
     end
 end
 

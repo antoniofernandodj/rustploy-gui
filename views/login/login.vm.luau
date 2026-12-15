@@ -12,7 +12,10 @@ local function settings()
     return require("../scripts/handlers/settings/settings")
 end
 
--- "conecta em host:porta" sob o campo; vazio quando o token não decodifica.
+-- "conecta em host:porta" (o texto do teste connection.test.luau o lê) e o
+-- par host/porta separados, para o chip do cabeçalho e a caixa verde do login
+-- (o endereço decodificado é "host:porta"; sem porta reconhecível, a porta
+-- fica vazia e o host leva tudo).
 local function target_of(token: string): string
     local decoded_key = AccessKey.decode(token)
     return if decoded_key
@@ -20,11 +23,24 @@ local function target_of(token: string): string
         else ""
 end
 
+local function target_parts(token: string): (string, string)
+    local decoded_key = AccessKey.decode(token)
+    if not decoded_key then
+        return "", ""
+    end
+    local host, port = string.match(decoded_key.address, "^(.+):(%d+)$")
+    if host then
+        return host, port
+    end
+    return decoded_key.address, ""
+end
+
 -- Tudo o que o campo mostra deriva do token digitado e da lista salva.
 local function refresh(vm: LoginVm): ()
     vm.saved_servers = SavedServers.options_json()
     vm.server_choice = SavedServers.choice_for(vm.token)
     vm.target = target_of(vm.token)
+    vm.target_host, vm.target_port = target_parts(vm.token)
 end
 
 return {
@@ -34,7 +50,10 @@ return {
         server_choice = "",
         saved_servers = "[]",
         target = "",
+        target_host = "",
+        target_port = "",
         token_error = "",
+        show_token = false,
     },
     init = function(vm: LoginVm)
         -- O último servidor usado (o app o semeia no boot).
@@ -80,6 +99,10 @@ return {
             vm.token = ""
             vm.token_error = ""
             refresh(vm)
+        end,
+        -- Mostra/esconde o token no campo (o padrão é mascarado).
+        toggle_show_token = function(vm: LoginVm)
+            vm.show_token = not vm.show_token
         end,
         submit = function(vm: LoginVm)
             vm.token_error = Connection.connect_with(vm.token) or ""

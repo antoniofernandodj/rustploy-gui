@@ -173,7 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Left Tree Pane (Consistent with Rustploy Explorer) -->
       <aside aria-label="Árvore de projetos e infraestrutura" class="bg-dark-surface-container-low flex flex-col select-none">
-        <header class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+        <header class="h-12 px-gutter-lg border-b border-dark-outline-variant flex items-center justify-between shrink-0">
           <a href="../rustploy-explorer/RustployExplorer.html?path=loja" class="flex items-center gap-gutter-sm hover:opacity-90">
             <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">deployed_code</span>
             <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Rustploy</span>
@@ -317,13 +317,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Right Service Workspace Pane -->
       <main class="flex flex-col bg-dark-surface-container-lowest min-w-0">
 
+        <!-- Explorer Multi-Tab Strip (Consistent with Rustploy Explorer) -->
+        <div role="tablist" aria-label="Abas do Explorador" id="explorer-tab-strip" class="h-12 px-gutter-md pt-gutter-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-end gap-gutter-xs overflow-x-auto shrink-0">
+          <!-- Tab 1: loja › worker (Active) -->
+          <div role="tab" aria-selected="true" data-tab-id="tab-1" data-tab-path="loja/worker" class="h-9 px-gutter-md rounded-t bg-dark-surface-container-lowest border-t border-x border-dark-outline-variant -mb-px flex items-center gap-gutter-sm cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">deployed_code</span>
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">loja › worker</span>
+            <button type="button" data-close-tab="tab-1" aria-label="Fechar aba loja worker" class="ml-gutter-xs p-0.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Tab 2: Infra › Bancos -->
+          <div role="tab" aria-selected="false" data-tab-id="tab-2" data-tab-path="Infra/Bancos" class="h-8 px-gutter-md rounded-t bg-dark-surface-container border-t border-x border-transparent hover:bg-dark-surface-container-high flex items-center gap-gutter-sm cursor-pointer shrink-0 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-dark-secondary" aria-hidden="true">database</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Infra › Bancos</span>
+            <button type="button" data-close-tab="tab-2" aria-label="Fechar aba Infra Bancos" class="ml-gutter-xs p-0.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- New Tab Button -->
+          <button id="new-tab-btn" type="button" title="Nova aba (Ctrl+T)" aria-label="Abrir nova aba" class="h-8 w-8 mb-0.5 rounded hover:bg-dark-surface-container inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <!-- Top Navigation & Functional Address Bar (Consistent with Rustploy Explorer) -->
+        <div class="px-page-margin py-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md bg-dark-surface-container-lowest">
+          <div class="flex items-stretch gap-gutter-xs flex-1 min-w-0">
+            <!-- Back (Alt+Left) -->
+            <button id="nav-back-btn" type="button" aria-label="Voltar (Alt+←)" title="Voltar para loja (Alt+←)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            </button>
+            <!-- Forward (Alt+Right) -->
+            <button id="nav-forward-btn" type="button" aria-label="Avançar (Alt+→)" title="Avançar (Alt+→)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <!-- Up (Backspace) -->
+            <button id="nav-up-btn" type="button" aria-label="Subir uma pasta (Backspace)" title="Subir para loja (Backspace)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+            </button>
+
+            <!-- Functional Address Bar + Ir button -->
+            <div id="address-bar-wrapper" class="flex-1 flex items-center bg-dark-surface-container-low border border-dark-outline-variant rounded overflow-hidden min-w-0 focus-within:border-dark-primary transition-colors duration-state-change">
+              <span class="pl-gutter-sm material-symbols-outlined text-[16px] text-dark-primary shrink-0" aria-hidden="true">deployed_code</span>
+              <input id="address-bar-input" type="text" aria-label="Barra de endereço" value="rp://loja/worker" spellcheck="false" autocomplete="off" class="w-full bg-transparent border-none focus:ring-0 px-gutter-sm py-gutter-xs font-mono text-mono-sm text-dark-on-surface">
+              <button id="address-bar-go-btn" type="button" class="px-gutter-md py-gutter-xs bg-dark-surface-container border-l border-dark-outline-variant font-label text-label-md text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md">Ir</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Contextual Service Header -->
         <header class="px-page-margin py-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md bg-dark-surface-container-lowest">
           <div class="flex items-center gap-gutter-md min-w-0">
-            <a href="../rustploy-explorer/RustployExplorer.html?path=loja" aria-label="Voltar para pasta loja" title="Voltar para loja" class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-            </a>
-
             <div class="w-10 h-10 rounded bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-center relative shrink-0">
               <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">deployed_code</span>
               <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-dark-error border-2 border-dark-surface-container-lowest" aria-label="Falhou"></span>
@@ -696,6 +745,172 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
         btn.addEventListener('click', () => activateTab(btn.getAttribute('data-jump-tab')));
+      });
+
+      // Functional Address Bar & Navigation Controls
+      const addressInput = document.getElementById('address-bar-input');
+      const addressWrapper = document.getElementById('address-bar-wrapper');
+      const addressGoBtn = document.getElementById('address-bar-go-btn');
+      const navBackBtn = document.getElementById('nav-back-btn');
+      const navForwardBtn = document.getElementById('nav-forward-btn');
+      const navUpBtn = document.getElementById('nav-up-btn');
+
+      const EXPLORER_PATHS = {
+        'projetos': 'Projetos',
+        'projetos/loja': 'loja',
+        'loja': 'loja',
+        'loja/homologação': 'loja/homologação',
+        'loja/homologacao': 'loja/homologação',
+        'loja/preview-pr-91': 'loja/preview-pr-91',
+        'blog': 'blog',
+        'rdo-itemize': 'rdo-itemize',
+        'gestao': 'gestao',
+        'lpflow': 'lpflow',
+        'infra': 'Infra',
+        'infra/bancos': 'Infra/Bancos',
+        'infra/brokers e cache': 'Infra/Brokers e cache',
+        'infra/armazenamento': 'Infra/Armazenamento',
+        'jobs': 'Jobs'
+      };
+
+      const SERVICE_TABS = ['geral', 'ambiente', 'dominios', 'deployments', 'logs', 'monitoramento', 'avancado'];
+
+      function navigateFromAddressBar() {
+        const raw = addressInput.value.trim().replace(/^rp:\/\//i, '').replace(/^\/+|\/+$/g, '');
+        const lower = raw.toLowerCase();
+
+        // Check if targeting this service or one of its tabs
+        if (lower === 'loja/worker' || lower === 'projetos/loja/worker') {
+          activateTab('geral');
+          addressInput.value = 'rp://loja/worker';
+          return;
+        }
+        const tabMatch = lower.match(/^(?:projetos\/)?loja\/worker\/([a-z]+)$/);
+        if (tabMatch && SERVICE_TABS.includes(tabMatch[1])) {
+          activateTab(tabMatch[1]);
+          addressInput.value = `rp://loja/worker/${tabMatch[1]}`;
+          return;
+        }
+
+        // Check if targeting a known Explorer folder path
+        if (EXPLORER_PATHS[lower]) {
+          window.location.href = `../rustploy-explorer/RustployExplorer.html?path=${encodeURIComponent(EXPLORER_PATHS[lower])}`;
+          return;
+        }
+
+        // Unrecognized path feedback
+        addressWrapper.classList.add('border-dark-error');
+        setTimeout(() => {
+          addressWrapper.classList.remove('border-dark-error');
+          addressInput.value = 'rp://loja/worker';
+        }, 900);
+      }
+
+      addressGoBtn.addEventListener('click', navigateFromAddressBar);
+      addressInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          navigateFromAddressBar();
+        } else if (e.key === 'Escape') {
+          addressInput.value = 'rp://loja/worker';
+          addressInput.blur();
+        }
+      });
+
+      function goUpToLoja() {
+        window.location.href = '../rustploy-explorer/RustployExplorer.html?path=loja';
+      }
+
+      navBackBtn.addEventListener('click', () => {
+        if (document.referrer && document.referrer.includes('RustployExplorer.html')) {
+          window.history.back();
+        } else {
+          goUpToLoja();
+        }
+      });
+
+      navForwardBtn.addEventListener('click', () => {
+        window.history.forward();
+      });
+
+      navUpBtn.addEventListener('click', goUpToLoja);
+
+      // Explorer Multi-Tab Strip Functionality
+      const tabStrip = document.getElementById('explorer-tab-strip');
+      const newTabBtn = document.getElementById('new-tab-btn');
+      let tabCounter = 2;
+
+      function wireExplorerTab(tab) {
+        tab.addEventListener('click', (e) => {
+          const closeBtn = e.target.closest('[data-close-tab]');
+          if (closeBtn) {
+            const allTabs = tabStrip.querySelectorAll('[role="tab"]');
+            if (allTabs.length <= 1) return;
+            const wasActive = tab.getAttribute('aria-selected') === 'true';
+            tab.remove();
+            if (wasActive) {
+              const remaining = tabStrip.querySelector('[role="tab"]');
+              if (remaining) {
+                const path = remaining.getAttribute('data-tab-path');
+                if (path && path !== 'loja/worker') {
+                  window.location.href = `../rustploy-explorer/RustployExplorer.html?path=${encodeURIComponent(path)}`;
+                } else {
+                  remaining.setAttribute('aria-selected', 'true');
+                  remaining.classList.add('bg-dark-surface-container-lowest', 'border-dark-outline-variant', '-mb-px', 'h-9');
+                  remaining.classList.remove('bg-dark-surface-container', 'border-transparent', 'h-8');
+                }
+              }
+            }
+            return;
+          }
+
+          const tabPath = tab.getAttribute('data-tab-path');
+          if (tabPath && tabPath !== 'loja/worker') {
+            window.location.href = `../rustploy-explorer/RustployExplorer.html?path=${encodeURIComponent(tabPath)}`;
+          }
+        });
+      }
+
+      tabStrip.querySelectorAll('[role="tab"]').forEach(wireExplorerTab);
+
+      function openNewExplorerTab() {
+        tabCounter += 1;
+        const tabId = `tab-${tabCounter}`;
+        const tab = document.createElement('div');
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', 'false');
+        tab.setAttribute('data-tab-id', tabId);
+        tab.setAttribute('data-tab-path', 'Projetos');
+        tab.className = 'h-8 px-gutter-md rounded-t bg-dark-surface-container border-t border-x border-transparent hover:bg-dark-surface-container-high flex items-center gap-gutter-sm cursor-pointer shrink-0 transition-colors duration-state-change';
+        tab.innerHTML = `
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">folder</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Projetos</span>
+          <button type="button" data-close-tab="${tabId}" aria-label="Fechar aba Projetos" class="ml-gutter-xs p-0.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+          </button>
+        `;
+        tabStrip.insertBefore(tab, newTabBtn);
+        wireExplorerTab(tab);
+      }
+
+      newTabBtn.addEventListener('click', openNewExplorerTab);
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isEditing = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+        if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navBackBtn.click();
+        } else if (e.altKey && e.key === 'ArrowRight') {
+          e.preventDefault();
+          navForwardBtn.click();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          openNewExplorerTab();
+        } else if (!isEditing && e.key === 'Backspace') {
+          e.preventDefault();
+          goUpToLoja();
+        }
       });
     })();
   </script>

@@ -7,7 +7,13 @@ component {
   }
 
   resources {
+    link(
+      rel = import,
+      href = "../components/loading_row/loading_row.component.gv",
+      as = LoadingRow
+    )
     link(rel = import, href = "running/running.component.gv", as = HomeRunning)
+    link(rel = import, href = "desktop/desktop.component.gv", as = Desktop)
     link(
       rel = import,
       href = "monitoring/monitoring.component.gv",
@@ -59,6 +65,10 @@ component {
   }
 
   column(class = content) {
+    if @view == "desktop" {
+      Desktop
+    }
+
     // ── Em execução ────────────────────────────────────────────────────
     if @view == "running" {
       HomeRunning

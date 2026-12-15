@@ -1,6 +1,7 @@
 // Tela de login: um campo, o token de conexão (base64 de host:porta::token),
 // com um select dos servidores lembrados (rótulo host:porta; escolher preenche
-// o campo) e, sob o campo, para onde o token aponta.
+// o campo) e, sob o campo, a caixa verde com o host e a porta decodificados.
+// Segue o projeto em design/rustploy_design/rustploy_login.
 component {
   viewmodel(src = "login.vm.luau")
 
@@ -11,67 +12,154 @@ component {
       as = ManualCommand
     )
     style(global = true) {
-      .login           { width: fill; height: fill; }
+      .login           { width: fill; height: fill; background: var(--surface); }
+      .login__header {
+        width: fill; height: 52; padding: 0 20; spacing: 12;
+        align_y: center; background: var(--raised);
+      }
+      .login__brand-icon {
+        size: 30; padding: 7; background: var(--blue); color: #FFFFFF;
+        border_radius: 4;
+      }
+      .login__brand-name { size: 13; bold: true; color: var(--text); }
+      .login__brand-version { size: 10; color: var(--muted); }
+      .login__header-spacer { width: fill; }
+      // Chip do nó decodificado do token (só aparece com token válido).
+      .login__host-chip {
+        padding: 5 10; spacing: 7; align_y: center;
+        background: var(--raised); border_width: 1;
+        border_color: var(--border); border_radius: 999;
+      }
+      .login__host-dot  { size: 7; color: var(--ok); }
+      .login__host-text { size: 10; color: var(--text-2); font: JetBrains Mono; }
       .login__body {
         width: fill;
         height: fill;
         align_x: center;
         align_y: center;
+        padding: 20;
       }
-      .login__footer   { width: fill; align_x: end; padding: 6 12; }
-      .login__lang-btn { size: 10; padding: 2 8; border_radius: 3; }
       .login__card {
         width: fill;
-        max_width: 460;
+        max_width: 440;
         align_x: start;
-        background: var(--surface);
-        border_radius: 4;
+        background: var(--raised);
+        border_radius: 8;
         border_width: 1;
         border_color: var(--border);
-        padding: 32;
+        padding: 24;
         spacing: 16;
       }
-      .login__head     { width: fill; spacing: 14; align_y: center; }
-      .login__brand    { width: fill; spacing: 6; align_x: start; }
-      .login__title    { size: 30; bold: true; color: #A9C7FF; }
-      .login__forget-row { width: fill; align_x: end; padding: 2 0; }
-      .login__forget-btn {
-        size: 11;
-        background: var(--border);
-        padding: 5 12;
-        border_radius: 4;
+      .login__head       { width: fill; spacing: 6; align_x: start; }
+      .login__eyebrow    { spacing: 6; align_y: center; }
+      .login__eyebrow-icon { width: 14; height: 14; color: var(--accent); }
+      .login__eyebrow-text {
+        size: 10; bold: true; color: var(--accent); font: JetBrains Mono;
       }
-      .login__status   { spacing: 14; align_y: center; }
-      .login__language { spacing: 4; }
+      .login__title    { size: 19; bold: true; color: var(--text); }
+      .login__subtitle { size: 11; color: var(--muted); }
+      .login__servers-row { width: fill; spacing: 8; align_y: center; }
+      // O select fica no `.form-select` global e SANS mesmo: o `pick_list` do
+      // motor não aplica o `size` da classe (a 16px do builtin) e não controla
+      // a quebra — mono deixava o rótulo quebrar no fim da linha.
+      // O campo do token: mono (é um valor) e menor, para o base64 longo
+      // mostrar mais caracteres; o `secure` mascara por padrão. A ALTURA é
+      // fixa nos dois campos (mascarado e visível): o `text_input` e o editor
+      // de linha têm alturas nativas diferentes, e o formulário cresceria e
+      // encolheria a cada alternância do olho.
+      .login__token-input { size: 12; font: JetBrains Mono; padding: 9 12; height: 40; }
+      // Botão do olho: o `color` da classe é o FUNDO do botão — a cor do
+      // próprio cartão, para o botão sumir nele. Sem um `color`, a tag `button`
+      // herda o estilo builtin e vira o primário azul do tema.
+      .login__eye-btn { padding: 2; color: var(--raised); }
+      .login__forget {
+        padding: 9 12; spacing: 6; align_y: center;
+        background: var(--border); border_radius: 4; size: 12; color: var(--muted);
+      }
+      .login__forget:hover { background: var(--border-hover); color: var(--error); }
+      .login__forget-icon { width: 13; height: 13; }
+      .login__input-icon { width: 14; height: 14; color: var(--muted); }
+      // A caixa verde: token decodificado com sucesso.
+      .login__resolved {
+        width: fill; padding: 9 12; spacing: 5;
+        background: #132E1E; border_width: 1;
+        border_color: #238636; border_radius: 4;
+      }
+      .login__resolved-head   { width: fill; spacing: 6; align_y: center; }
+      .login__resolved-dot    { size: 6; color: var(--ok); }
+      .login__resolved-status {
+        size: 10; color: var(--ok); font: JetBrains Mono;
+      }
+      .login__resolved-row { width: fill; padding: 0 0 0 12; spacing: 8; align_y: center; }
+      .login__resolved-host {
+        width: fill; size: 12; color: var(--text-2); font: JetBrains Mono;
+      }
+      .login__resolved-port {
+        size: 12; color: var(--muted); font: JetBrains Mono;
+      }
       .login__connect {
         width: fill;
-        background: var(--spin);
-        padding: 14;
-        text_align: center;
-        border_radius: 3;
+        spacing: 8;
+        align_x: center;
+        align_y: center;
+        background: var(--blue);
+        padding: 11 14;
+        border_radius: 5;
+      }
+      .login__connect:hover { background: var(--blue-b); }
+      .login__connect-label { size: 13; bold: true; color: #FFFFFF; }
+      .login__connect-icon  { width: 14; height: 14; color: #FFFFFF; }
+      .login__card-footer { width: fill; spacing: 8; align_y: center; }
+      // O selo é um `container` com o texto dentro: o `text` pinta fundo e
+      // borda via embrulho do motor, mas o embrulho não aplica o `padding`
+      // do nó — o badge saía colado na caixa.
+      .login__secure-badge {
+        padding: 3 8;
+        background: #132E1E;
+        border_width: 1;
+        border_color: #238636;
+        border_radius: 999;
+      }
+      .login__secure-badge-text {
+        size: 9; bold: true;
+        color: var(--ok);
+        font: JetBrains Mono;
+      }
+      .login__secure-note { size: 10; color: var(--faint); }
+      .login__footer   { width: fill; padding: 8 16; align_y: center; }
+      .login__lang-btn { size: 10; padding: 5 9; border_radius: 3; }
+      .login__language { spacing: 4; }
+      .login__footer-status {
+        width: fill; align_x: end; size: 10;
+        color: var(--faint); font: JetBrains Mono;
       }
     }
   }
 
+
   column(class = login) {
+    row(class = login__header) {
+      svg(src = "assets/icons/rocket.svg", class = login__brand-icon)
+      column(spacing = 1) {
+        text("Rustploy OS", class = login__brand-name)
+        text(t("login.tagline"), class = login__brand-version)
+      }
+      column(class = login__header-spacer)
+      row(class = login__host-chip, if = @target_host != "") {
+        text("●", class = login__host-dot)
+        text(@target_host, class = login__host-text)
+      }
+    }
+
     container(class = login__body) {
       column(class = login__card) {
-        row(class = login__head) {
-          svg(
-            src = "assets/icons/terminal.svg",
-            color = #2F81F7,
-            width = 34,
-            height = 34,
-          )
-
-          column(class = login__brand) {
-            text(t("common.rustploy"), class = login__title)
-
-            text(
-              t("login.infrastructure_management_for_professional_teams"),
-              class = page-head__subtitle,
-            )
+        column(class = login__head) {
+          row(class = login__eyebrow) {
+            svg(src = "assets/icons/ex-key.svg", class = login__eyebrow-icon)
+            text(t("login.eyebrow"), class = login__eyebrow-text)
           }
+          text(t("login.title"), class = login__title)
+          text(t("login.subtitle"), class = login__subtitle)
         }
 
         form(
@@ -82,55 +170,97 @@ component {
         ) {
           // O erro vem do script (o ViewModel guarda {token_error}); o
           // `field` o põe sob o campo, no lugar onde o `text(if …)` ficava.
+          field(:label = t("login.saved_servers")) {
+            row(class = login__servers-row) {
+              select(
+                if = @saved_servers != "[]",
+                class = form-select,
+                ::options = @saved_servers,
+                ::value = @server_choice,
+                on_change = type_token(),
+                :placeholder = t("login.saved_servers"),
+                width = fill,
+              )
+              button(
+                class = login__forget,
+                on_click = forget(),
+                :tooltip = t("login.forget_this_server")
+              ) {
+                svg(src = "assets/icons/ex-link.svg", class = login__forget-icon)
+                text(t("login.forget"))
+              }
+            }
+          }
+
           field(
             :label = t("login.connection_token"),
             error = @token_error
           ) {
-            template(slot = aside) {
-              text(t("login.secure"), class = field__label)
-            }
-
-            select(
-              if = @saved_servers != "[]",
-              class = form-select,
-              ::options = @saved_servers,
-              ::value = @server_choice,
-              on_change = type_token(),
-              :placeholder = t("login.saved_servers"),
-              width = fill,
-            )
-
-            input(
-              class = field__input,
-              ::value = @token,
-              on_change = type_token(),
-              :placeholder = t("login.paste_the_connection_token"),
-              width = fill,
-            )
-
-            text(
-              "→ @target",
-              if = @target != "",
-              class = u-muted,
-            )
-          }
-
-          row(class = login__forget-row) {
-            button(
-              t("login.forget_this_server"),
-              class = login__forget-btn,
-              on_click = forget()
-            )
-          }
-
-          button(
-            t("login.connect"),
-            class = login__connect,
-            type = submit
+            inputgroup {
+              template(slot = prefix) {
+                svg(src = "assets/icons/ex-key.svg", class = login__input-icon)
+              }
+      // Dois campos estáticos no lugar de um `:secure` reativo: o `if` do nó
+      // re-avalia a cada render; trocar `secure` no MESMO nó dependia da
+      // troca text_editor↔text_input em runtime, que não religa a máscara.
+      input(
+        class = login__token-input,
+        ::value = @token,
+        on_change = type_token(),
+        :placeholder = t("login.paste_the_connection_token"),
+        secure = true,
+        width = fill,
+        if = !@show_token,
+      )
+      input(
+        class = login__token-input,
+        ::value = @token,
+        on_change = type_token(),
+        :placeholder = t("login.paste_the_connection_token"),
+        width = fill,
+        if = @show_token,
+      )
+      template(slot = suffix) {
+        button(
+          class = login__eye-btn,
+          on_click = toggle_show_token(),
+          :tooltip = t("login.toggle_token_visibility")
+        ) {
+          svg(
+            :src = @show_token
+              ? "assets/icons/ex-eye-off.svg"
+              : "assets/icons/ex-eye.svg",
+            class = login__input-icon
           )
+        }
+      }
+            }
+            // Para onde o token aponta, decodificado na hora (nada sai daqui).
+            if @target_host != "" {
+              column(class = login__resolved) {
+                row(class = login__resolved-head) {
+                  text("●", class = login__resolved-dot)
+                  text(t("login.token_resolved_ok"), class = login__resolved-status)
+                }
+                row(class = login__resolved-row) {
+                  text(@target_host, class = login__resolved-host)
+                  text(
+                    t("login.port_label", port = @target_port),
+                    class = login__resolved-port
+                  )
+                }
+              }
+            }
+          }
+
+          button(class = login__connect, type = submit) {
+            text(t("login.connect_desktop"), class = login__connect-label)
+            svg(src = "assets/icons/ex-chevron-right.svg", class = login__connect-icon)
+          }
         }
 
         text("⚠ @error", if = @error != "", class = u-error)
+
 
         // Versão nova do app desktop: aparece ANTES do login (a consulta é ao
         // GitHub, não ao daemon), para dar para atualizar um app que já não
@@ -148,7 +278,7 @@ component {
           )
 
           if @update_app_can_update {
-            row(class = login__status) {
+            row(class = login__language) {
               button(
                 t("settings_updates.update_app"),
                 class = [btn, btn--primary, btn--sm],
@@ -181,14 +311,19 @@ component {
 
         hr
 
-        row(class = login__status) {
-          text("●", class = u-ok, size = 10)
-          text("@status_line", class = u-muted)
+        // Rodapé do cartão: o selo e a garantia de que a decodificação é local.
+        row(class = login__card-footer) {
+          container(class = login__secure-badge) {
+            text(t("login.secure"), class = login__secure-badge-text)
+          }
+          text(t("login.local_decoding"), class = login__secure-note)
         }
+
       }
     }
 
-    // Rodapé: seletor de idioma discreto, no canto inferior direito.
+    // Rodapé: seletor de idioma discreto, no canto inferior esquerdo, e a
+    // linha de estado (pronto / conectando / falha) à direita.
     row(class = login__footer) {
       row(class = login__language) {
         button(
@@ -202,6 +337,8 @@ component {
           text = Português
         )
       }
+      column(class = login__header-spacer)
+      text("@status_line", class = login__footer-status)
     }
   }
 }

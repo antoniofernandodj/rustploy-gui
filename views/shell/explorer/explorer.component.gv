@@ -179,6 +179,10 @@ component {
       .explorer__mode-row  { height: fill; spacing: 6; align_y: center; }
       .explorer__mode-text { size: 12; color: #8B949E; }
       .explorer__mode-text--on { color: #58A6FF; }
+      .explorer__sort { width: fill; spacing: 6; align_y: center; }
+      .explorer__sort-label { size: 12; color: #8B949E; }
+      .explorer__sort-btn { height: 26; padding: 0 8; border_radius: 3; border_width: 1; border_color: #30363D; background: #161B22; color: #8B949E; }
+      .explorer__sort-btn--on { border_color: #1F6FEB; color: #58A6FF; }
 
       /* ── vista de ícones ────────────────────────────────────────────── */
       .explorer__grid { width: fill; }
@@ -195,6 +199,9 @@ component {
       .explorer-tile--large { width: 208; padding: 16; }
       .explorer-tile--on,
       .explorer-tile--on:hover { background: #18283E; border_color: #58A6FF; }
+      .explorer-tile--dragging { border_width: 2; border_color: #58A6FF; background: #18283E; }
+      .explorer-tile--drop { width: 156; height: 132; border_width: 1; border_color: transparent; }
+      .explorer-tile--drop.explorer-tile--large { width: 208; height: 160; }
       .explorer-tile__body { width: fill; spacing: 8; align_x: center; }
       .explorer-tile__box {
         width: 48;
@@ -302,9 +309,20 @@ component {
           "project", "environment" {
             contextmenu {
               slot
+              menuitem(label = "Mover para cima", on_click = menu("move_up", @id))
+              menuitem(label = "Mover para baixo", on_click = menu("move_down", @id))
+              menuseparator
+              menuitem(label = "Ordenar por nome", on_click = menu("sort_name", @id))
+              menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", @id))
+              menuitem(label = "Ordem livre", on_click = menu("sort_free", @id))
+              menuseparator
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
+              )
+              menuitem(
+                label = "Fixar na área de trabalho",
+                on_click = menu("pin_desktop", @id)
               )
               menuseparator
               menuitem(
@@ -325,9 +343,21 @@ component {
           "service", "infra_item" {
             contextmenu {
               slot
+              menuitem(label = "Mover para cima", on_click = menu("move_up", @id))
+              menuitem(label = "Mover para baixo", on_click = menu("move_down", @id))
+              menuseparator
+              menuitem(label = "Ordenar por nome", on_click = menu("sort_name", @id))
+              menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", @id))
+              menuitem(label = "Ordem livre", on_click = menu("sort_free", @id))
+              menuseparator
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
+              )
+              menuitem(
+                label = "Fixar na área de trabalho",
+                on_click = menu("pin_desktop", @id),
+                if = @kind == "service",
               )
               menuseparator
               menuitem(
@@ -361,6 +391,13 @@ component {
           "infra_link" {
             contextmenu {
               slot
+              menuitem(label = "Mover para cima", on_click = menu("move_up", @id))
+              menuitem(label = "Mover para baixo", on_click = menu("move_down", @id))
+              menuseparator
+              menuitem(label = "Ordenar por nome", on_click = menu("sort_name", @id))
+              menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", @id))
+              menuitem(label = "Ordem livre", on_click = menu("sort_free", @id))
+              menuseparator
               menuitem(
                 label = "{t('explorer.menu_open_original')}",
                 on_click = menu("open", @id)
@@ -378,9 +415,20 @@ component {
           "job" {
             contextmenu {
               slot
+              menuitem(label = "Mover para cima", on_click = menu("move_up", @id))
+              menuitem(label = "Mover para baixo", on_click = menu("move_down", @id))
+              menuseparator
+              menuitem(label = "Ordenar por nome", on_click = menu("sort_name", @id))
+              menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", @id))
+              menuitem(label = "Ordem livre", on_click = menu("sort_free", @id))
+              menuseparator
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
+              )
+              menuitem(
+                label = "Fixar na área de trabalho",
+                on_click = menu("pin_desktop", @id)
               )
               menuseparator
               menuitem(
@@ -401,6 +449,13 @@ component {
           else {
             contextmenu {
               slot
+              menuitem(label = "Mover para cima", on_click = menu("move_up", @id))
+              menuitem(label = "Mover para baixo", on_click = menu("move_down", @id))
+              menuseparator
+              menuitem(label = "Ordenar por nome", on_click = menu("sort_name", @id))
+              menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", @id))
+              menuitem(label = "Ordem livre", on_click = menu("sort_free", @id))
+              menuseparator
               menuitem(
                 label = "{t('explorer.menu_open')}",
                 on_click = menu("open", @id)
@@ -411,43 +466,41 @@ component {
       }
     }
 
-    // Um botão da troca de vista (Ícones / Grandes / Detalhes).
-    component(name = ModeButton) {
-      props {
-        prop(name = mode, type = string)
-        prop(name = current, type = string)
-        prop(name = icon, type = string)
-        prop(name = label, type = string)
-      }
-
-      button(
-        class = explorer__mode,
-        :class.explorer__mode--on = @mode == @current,
-        on_click = set_mode(@mode),
-      ) {
-        row(class = explorer__mode-row) {
-          svg(
-            class = explorer-icon,
-            :class.explorer-icon--on = @mode == @current,
-            src = @icon,
-          )
-          text(
-            "@label",
-            class = explorer__mode-text,
-            :class.explorer__mode-text--on = @mode == @current,
-          )
+    component(name = ExplorerSideContext) {
+      column(class = u-fill) {
+        contextmenu {
+          slot
+          menuseparator
+          menuitem(label = "Novo projeto", on_click = create_project())
         }
       }
     }
+
+    component(name = ExplorerBlankContext) {
+      column(class = u-fill) {
+        contextmenu {
+          slot
+          menuseparator
+          menuitem(label = "Novo serviço nesta pasta", on_click = menu("new_service_current", ""))
+          menuseparator
+          menuitem(label = "Ordenar por nome", on_click = menu("sort_name", ""))
+          menuitem(label = "Ordenar por modificação", on_click = menu("sort_modified", ""))
+          menuitem(label = "Ordem livre", on_click = menu("sort_free", ""))
+        }
+      }
+    }
+
   }
 
   column(class = explorer) {
     splitter(
       ::sizes = @explorer_sizes,
       handle = 1,
+      min = 240,
       class = explorer__split,
     ) {
       // ── A árvore ─────────────────────────────────────────────────────
+      ExplorerSideContext {
       column(class = explorer__side) {
         row(class = explorer__brand) {
           svg(class = explorer__brand-icon, src = "assets/icons/ex-box.svg")
@@ -516,8 +569,10 @@ component {
           }
         }
       }
+      }
 
       // ── A pasta ──────────────────────────────────────────────────────
+      ExplorerBlankContext {
       column(class = explorer__main) {
         row(class = explorer__bar) {
           button(
@@ -592,25 +647,47 @@ component {
             text("@explorer_summary", class = [explorer__summary, u-fill])
             text(t("explorer.right_click"), class = explorer__mono)
             row(class = explorer__modes) {
-              ModeButton(
-                mode = "icons",
-                current = @explorer_mode,
-                icon = "assets/icons/ex-grid.svg",
-                :label = t("explorer.view_icons"),
-              )
-              ModeButton(
-                mode = "large",
-                current = @explorer_mode,
-                icon = "assets/icons/ex-square.svg",
-                :label = t("explorer.view_large"),
-              )
-              ModeButton(
-                mode = "details",
-                current = @explorer_mode,
-                icon = "assets/icons/ex-list.svg",
-                :label = t("explorer.view_details"),
-              )
+              button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "icons", on_click = set_mode("icons")) {
+                row(class = explorer__mode-row) {
+                  svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "icons", src = "assets/icons/ex-grid.svg")
+                  text(t("explorer.view_icons"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "icons")
+                }
+              }
+              button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "large", on_click = set_mode("large")) {
+                row(class = explorer__mode-row) {
+                  svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "large", src = "assets/icons/ex-square.svg")
+                  text(t("explorer.view_large"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "large")
+                }
+              }
+              button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "details", on_click = set_mode("details")) {
+                row(class = explorer__mode-row) {
+                  svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "details", src = "assets/icons/ex-list.svg")
+                  text(t("explorer.view_details"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "details")
+                }
+              }
             }
+          }
+
+          row(class = explorer__sort) {
+            text("Ordenar:", class = explorer__sort-label)
+            button(
+              "Nome",
+              class = explorer__sort-btn,
+              :class.explorer__sort-btn--on = @explorer_sort_mode == "name",
+              on_click = set_sort("name"),
+            )
+            button(
+              "Modificação",
+              class = explorer__sort-btn,
+              :class.explorer__sort-btn--on = @explorer_sort_mode == "modified",
+              on_click = set_sort("modified"),
+            )
+            button(
+              "Ordem livre",
+              class = explorer__sort-btn,
+              :class.explorer__sort-btn--on = @explorer_sort_mode == "free",
+              on_click = set_sort("free"),
+            )
           }
 
           text(
@@ -698,15 +775,21 @@ component {
             else {
               scrollable(width = fill, height = fill) {
                 flow(spacing = 12, row_spacing = 12, class = explorer__grid) {
-                  each @explorer_rows as r {
+                  each @explorer_grid_slots as r (
+                    on_reorder = reorder_rows(),
+                    reorder_key = slot_id,
+                  ) {
+                    if @r.has_item {
                     ExplorerMenu(kind = @r.kind, id = @r.id, fill = false) {
                       button(
                         class = explorer-tile,
                         :class.explorer-tile--large = @explorer_mode == "large",
+                        :class.explorer-tile--dragging = @r.__dragging,
                         :class.explorer-tile--on = @r.id == @explorer_row,
                         on_click = tile(@r.id),
                       ) {
                         column(class = explorer-tile__body) {
+                          text("⋮⋮", drag_handle = true, cursor = grab, class = explorer-tile__caption)
                           container(class = explorer-tile__box) {
                             svg(
                               class = "explorer-tile__icon explorer-icon--@r.hue",
@@ -729,6 +812,13 @@ component {
                         }
                       }
                     }
+                    } else {
+                      container(
+                        class = explorer-tile--drop,
+                        :class.explorer-tile--large = @explorer_mode == "large",
+                        :class.explorer-tile--dragging = @r.__dragging,
+                      )
+                    }
                   }
                 }
               }
@@ -745,6 +835,7 @@ component {
           text("@explorer_status", class = [explorer__status-text, u-fill])
           text(t("explorer.shortcuts"), class = explorer__mono)
         }
+      }
       }
     }
   }

@@ -181,7 +181,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Left Tree Pane -->
       <aside aria-label="Árvore de projetos e infraestrutura" class="bg-dark-surface-container-low flex flex-col select-none">
         <!-- App Title Header -->
-        <header class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+        <header class="h-12 px-gutter-lg border-b border-dark-outline-variant flex items-center justify-between shrink-0">
           <div class="flex items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">deployed_code</span>
             <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Rustploy</span>
@@ -404,7 +404,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <main class="flex flex-col bg-dark-surface-container-lowest min-w-0">
 
         <!-- Explorer Multi-Tab Strip (Independent tabs, shared live state) -->
-        <div role="tablist" aria-label="Abas do Explorador" id="explorer-tab-strip" class="px-gutter-md pt-gutter-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-end gap-gutter-xs overflow-x-auto">
+        <div role="tablist" aria-label="Abas do Explorador" id="explorer-tab-strip" class="h-12 px-gutter-md pt-gutter-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-end gap-gutter-xs overflow-x-auto shrink-0">
           <!-- Tab 1: loja (Active) -->
           <div role="tab" aria-selected="true" data-tab-id="tab-1" data-tab-path="loja/worker" data-tab-title="loja" data-tab-subtitle="Projeto de origem · 6 itens" class="h-9 px-gutter-md rounded-t bg-dark-surface-container-lowest border-t border-x border-dark-outline-variant -mb-px flex items-center gap-gutter-sm cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-[16px] text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_open</span>
@@ -431,17 +431,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Top Navigation, Address Bar & Primary Actions -->
         <header class="px-page-margin py-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md bg-dark-surface-container-lowest">
-          <div class="flex items-center gap-gutter-xs flex-1 min-w-0">
+          <div class="flex items-stretch gap-gutter-xs flex-1 min-w-0">
             <!-- Back (Alt+Left / Backspace) -->
-            <button id="nav-back-btn" type="button" aria-label="Voltar (Alt+←)" title="Voltar (Alt+←)" class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+            <button id="nav-back-btn" type="button" aria-label="Voltar (Alt+←)" title="Voltar (Alt+←)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </button>
             <!-- Forward (Alt+Right) -->
-            <button id="nav-forward-btn" type="button" aria-label="Avançar (Alt+→)" title="Avançar (Alt+→)" class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+            <button id="nav-forward-btn" type="button" aria-label="Avançar (Alt+→)" title="Avançar (Alt+→)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </button>
             <!-- Up (Backspace) -->
-            <button id="nav-up-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Subir uma pasta (Backspace)" title="Subir uma pasta (Backspace)" class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+            <button id="nav-up-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Subir uma pasta (Backspace)" title="Subir uma pasta (Backspace)" class="inline-flex items-center justify-center aspect-square px-2 rounded bg-dark-surface-container-lowest text-dark-on-surface-variant border border-dark-outline-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change shrink-0">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
             </button>
 
@@ -1360,7 +1360,95 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">grid_on</span>
           <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Alinhar à grade</span>
         </li>
+        <li id="bg-ctx-properties-sep" role="separator" class="my-gutter-xs border-t border-dark-outline-variant"></li>
+        <li id="bg-ctx-open-properties" role="menuitem" class="px-gutter-md py-gutter-sm hover:bg-dark-surface-container cursor-pointer flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">tune</span>
+            <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Propriedades</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Alt+Enter</span>
+        </li>
       </ul>
+    </div>
+
+    <!-- Project Properties Modal (Description, Envs & Secrets) -->
+    <div id="project-properties-modal" hidden role="dialog" aria-modal="true" aria-labelledby="proj-prop-modal-title" class="fixed inset-0 z-50 bg-dark-surface-dim/80 flex items-center justify-center p-gutter-xl">
+      <div class="w-full max-w-3xl bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex flex-col">
+        <!-- Modal Header -->
+        <header class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+            <h2 id="proj-prop-modal-title" class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Propriedades do projeto — loja</h2>
+            <span id="proj-prop-badge" class="px-gutter-sm py-0.5 rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant shrink-0">Projeto</span>
+          </div>
+          <button id="close-proj-prop-btn" type="button" aria-label="Fechar propriedades do projeto" class="p-1 rounded hover:bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Modal Tabs -->
+        <div role="tablist" aria-label="Seções de propriedades do projeto" class="px-gutter-lg pt-gutter-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-end gap-gutter-xs">
+          <button type="button" role="tab" aria-selected="true" data-proj-prop-tab="geral" class="h-9 px-gutter-md rounded-t bg-dark-surface-container-lowest border-t border-x border-dark-outline-variant -mb-px font-label text-label-md text-dark-on-surface inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">description</span>
+            <span>Geral</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-proj-prop-tab="envs" class="h-8 px-gutter-md rounded-t bg-transparent border-t border-x border-transparent hover:bg-dark-surface-container font-body text-body-sm text-dark-on-surface-variant inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span>Variáveis (Env)</span>
+            <span id="proj-prop-envs-count" class="px-1.5 py-0 rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface tabular-nums">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-proj-prop-tab="secrets" class="h-8 px-gutter-md rounded-t bg-transparent border-t border-x border-transparent hover:bg-dark-surface-container font-body text-body-sm text-dark-on-surface-variant inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">key</span>
+            <span>Secrets</span>
+            <span id="proj-prop-secrets-count" class="px-1.5 py-0 rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface tabular-nums">0</span>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-gutter-lg bg-dark-surface-container-lowest flex flex-col gap-gutter-md">
+          <!-- TAB: GERAL (Descrição) -->
+          <div data-proj-prop-panel="geral" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="proj-prop-name-readonly" class="font-label text-label-md text-dark-on-surface-variant">Nome do projeto</label>
+              <input id="proj-prop-name-readonly" type="text" readonly value="loja" class="h-9 px-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="proj-prop-desc-input" class="font-label text-label-md text-dark-on-surface-variant">Descrição do projeto</label>
+              <textarea id="proj-prop-desc-input" rows="3" placeholder="Descreva o propósito deste projeto, equipe responsável ou observações…" class="w-full p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0"></textarea>
+            </div>
+            <div class="p-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Variáveis e secrets definidos aqui são herdados por todos os serviços deste projeto.</span>
+              <span id="proj-prop-services-summary" class="font-mono text-mono-sm text-dark-primary shrink-0">2 serviços</span>
+            </div>
+          </div>
+
+          <!-- TAB: ENVS -->
+          <div data-proj-prop-panel="envs" hidden class="flex flex-col gap-gutter-md">
+            <form id="proj-prop-add-env-form" class="flex flex-wrap items-center gap-gutter-sm">
+              <input id="proj-prop-env-key" type="text" placeholder="CHAVE (ex: NODE_ENV)" aria-label="Nome da variável de ambiente" class="w-48 h-9 px-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+              <input id="proj-prop-env-val" type="text" placeholder="valor" aria-label="Valor da variável de ambiente" class="flex-1 min-w-[180px] h-9 px-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+              <button type="submit" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-md text-dark-on-surface shrink-0">+ Adicionar env</button>
+            </form>
+            <div id="proj-prop-envs-list" class="border border-dark-outline-variant rounded bg-dark-surface-container-low divide-y divide-dark-outline-variant"></div>
+          </div>
+
+          <!-- TAB: SECRETS -->
+          <div data-proj-prop-panel="secrets" hidden class="flex flex-col gap-gutter-md">
+            <form id="proj-prop-add-secret-form" class="flex flex-wrap items-center gap-gutter-sm">
+              <input id="proj-prop-secret-key" type="text" placeholder="CHAVE (ex: JWT_SECRET)" aria-label="Nome do secret" class="w-48 h-9 px-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+              <input id="proj-prop-secret-val" type="password" placeholder="valor secreto" aria-label="Valor do secret" class="flex-1 min-w-[180px] h-9 px-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+              <button type="submit" class="h-9 px-gutter-md rounded bg-dark-surface-container border border-dark-outline-variant hover:bg-dark-surface-container-high font-label text-label-md text-dark-on-surface shrink-0">+ Adicionar secret</button>
+            </form>
+            <div id="proj-prop-secrets-list" class="border border-dark-outline-variant rounded bg-dark-surface-container-low divide-y divide-dark-outline-variant"></div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <footer class="px-gutter-lg py-gutter-sm bg-dark-surface-container border-t border-dark-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button id="cancel-proj-prop-btn" type="button" class="px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant hover:bg-dark-surface-container font-label text-label-md text-dark-on-surface transition-colors duration-state-change">Cancelar</button>
+          <button id="save-proj-prop-btn" type="button" class="px-gutter-md py-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container hover:bg-dark-primary hover:text-dark-on-primary font-label text-label-md transition-colors duration-state-change">Salvar propriedades</button>
+        </footer>
+      </div>
     </div>
   </div>
 
@@ -2216,9 +2304,269 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
+      const PROJECT_PROPS = {
+        loja: {
+          description: 'E-commerce principal com API de pedidos, worker assíncrono e job de limpeza.',
+          envs: [
+            { key: 'NODE_ENV', val: 'production' },
+            { key: 'LOG_LEVEL', val: 'info' },
+            { key: 'TZ', val: 'America/Sao_Paulo' }
+          ],
+          secrets: [
+            { key: 'JWT_SECRET', val: 'rp_live_98a7bc21f0e44d10' },
+            { key: 'STRIPE_WEBHOOK_SECRET', val: 'whsec_4f81a2c90e1b' }
+          ]
+        },
+        blog: {
+          description: 'Portal editorial e CMS headless.',
+          envs: [
+            { key: 'PUBLIC_SITE_URL', val: 'https://blog.chiquitos.tech' },
+            { key: 'CACHE_TTL', val: '300' }
+          ],
+          secrets: [
+            { key: 'CMS_ADMIN_TOKEN', val: 'cms_tok_7721aa94bc02' }
+          ]
+        },
+        'rdo-itemize': {
+          description: 'Sistema de relatórios diários de obra e medição.',
+          envs: [
+            { key: 'APP_ENV', val: 'production' },
+            { key: 'STORAGE_DRIVER', val: 's3' }
+          ],
+          secrets: [
+            { key: 'SESSION_SECRET', val: 'rdo_sec_1190fe42ab88' }
+          ]
+        },
+        gestao: {
+          description: 'Plataforma interna de gestão financeira e clientes.',
+          envs: [
+            { key: 'PORT', val: '8080' },
+            { key: 'CORS_ALLOW_ORIGIN', val: 'https://gestao.chiquitos.tech' }
+          ],
+          secrets: [
+            { key: 'API_SIGNING_KEY', val: 'gst_key_5520cd19ee41' }
+          ]
+        },
+        lpflow: {
+          description: 'Motor de landing pages e captura de leads.',
+          envs: [
+            { key: 'ANALYTICS_ENABLED', val: 'true' }
+          ],
+          secrets: [
+            { key: 'WEBHOOK_SIGNING_SECRET', val: 'lpf_wh_3319ab80dd12' }
+          ]
+        }
+      };
+
+      const projPropModal = document.getElementById('project-properties-modal');
+      const projPropTitle = document.getElementById('proj-prop-modal-title');
+      const projPropNameReadonly = document.getElementById('proj-prop-name-readonly');
+      const projPropDescInput = document.getElementById('proj-prop-desc-input');
+      const projPropServicesSummary = document.getElementById('proj-prop-services-summary');
+      const projPropEnvsCount = document.getElementById('proj-prop-envs-count');
+      const projPropSecretsCount = document.getElementById('proj-prop-secrets-count');
+      const projPropEnvsList = document.getElementById('proj-prop-envs-list');
+      const projPropSecretsList = document.getElementById('proj-prop-secrets-list');
+      const projPropAddEnvForm = document.getElementById('proj-prop-add-env-form');
+      const projPropEnvKeyInput = document.getElementById('proj-prop-env-key');
+      const projPropEnvValInput = document.getElementById('proj-prop-env-val');
+      const projPropAddSecretForm = document.getElementById('proj-prop-add-secret-form');
+      const projPropSecretKeyInput = document.getElementById('proj-prop-secret-key');
+      const projPropSecretValInput = document.getElementById('proj-prop-secret-val');
+      const closeProjPropBtn = document.getElementById('close-proj-prop-btn');
+      const cancelProjPropBtn = document.getElementById('cancel-proj-prop-btn');
+      const saveProjPropBtn = document.getElementById('save-proj-prop-btn');
+
+      let activePropProject = 'loja';
+      let draftProjProps = { description: '', envs: [], secrets: [] };
+      const revealedSecrets = new Set();
+
+      function switchProjPropTab(tabId) {
+        if (!projPropModal) return;
+        projPropModal.querySelectorAll('[data-proj-prop-tab]').forEach((t) => {
+          const active = t.getAttribute('data-proj-prop-tab') === tabId;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'h-9 px-gutter-md rounded-t bg-dark-surface-container-lowest border-t border-x border-dark-outline-variant -mb-px font-label text-label-md text-dark-on-surface inline-flex items-center gap-gutter-xs'
+            : 'h-8 px-gutter-md rounded-t bg-transparent border-t border-x border-transparent hover:bg-dark-surface-container font-body text-body-sm text-dark-on-surface-variant inline-flex items-center gap-gutter-xs';
+          const icon = t.querySelector('.material-symbols-outlined');
+          if (icon) icon.classList.toggle('text-dark-primary', active);
+        });
+        projPropModal.querySelectorAll('[data-proj-prop-panel]').forEach((p) => {
+          if (p.getAttribute('data-proj-prop-panel') === tabId) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      }
+
+      function renderProjPropEnvs() {
+        if (!projPropEnvsList) return;
+        if (projPropEnvsCount) projPropEnvsCount.textContent = String(draftProjProps.envs.length);
+        if (draftProjProps.envs.length === 0) {
+          projPropEnvsList.innerHTML = '<div class="px-gutter-md py-gutter-md font-body text-body-sm text-dark-on-surface-variant">Nenhuma variável de ambiente definida no projeto.</div>';
+          return;
+        }
+        projPropEnvsList.innerHTML = draftProjProps.envs.map((env, idx) => `
+          <div class="px-gutter-md py-gutter-sm grid grid-cols-[180px_1fr_auto] items-center gap-gutter-sm">
+            <input type="text" data-env-idx="${idx}" data-env-field="key" value="${env.key}" aria-label="Chave da env" class="h-8 px-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-primary focus:border-dark-primary focus:ring-0">
+            <input type="text" data-env-idx="${idx}" data-env-field="val" value="${env.val}" aria-label="Valor da env" class="h-8 px-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+            <button type="button" data-remove-env="${idx}" aria-label="Remover variável ${env.key}" class="px-1.5 py-1 rounded text-dark-on-surface-variant hover:text-dark-error font-mono text-title-sm leading-none">×</button>
+          </div>
+        `).join('');
+      }
+
+      function renderProjPropSecrets() {
+        if (!projPropSecretsList) return;
+        if (projPropSecretsCount) projPropSecretsCount.textContent = String(draftProjProps.secrets.length);
+        if (draftProjProps.secrets.length === 0) {
+          projPropSecretsList.innerHTML = '<div class="px-gutter-md py-gutter-md font-body text-body-sm text-dark-on-surface-variant">Nenhum secret definido no projeto.</div>';
+          return;
+        }
+        projPropSecretsList.innerHTML = draftProjProps.secrets.map((sec, idx) => {
+          const isRevealed = revealedSecrets.has(idx);
+          return `
+            <div class="px-gutter-md py-gutter-sm grid grid-cols-[180px_1fr_auto_auto] items-center gap-gutter-sm">
+              <input type="text" data-secret-idx="${idx}" data-secret-field="key" value="${sec.key}" aria-label="Chave do secret" class="h-8 px-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-secondary focus:border-dark-primary focus:ring-0">
+              <input type="${isRevealed ? 'text' : 'password'}" data-secret-idx="${idx}" data-secret-field="val" value="${sec.val}" aria-label="Valor do secret" class="h-8 px-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+              <button type="button" data-toggle-secret="${idx}" aria-label="${isRevealed ? 'Ocultar' : 'Mostrar'} secret ${sec.key}" class="p-1 rounded text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">${isRevealed ? 'visibility_off' : 'visibility'}</span>
+              </button>
+              <button type="button" data-remove-secret="${idx}" aria-label="Remover secret ${sec.key}" class="px-1.5 py-1 rounded text-dark-on-surface-variant hover:text-dark-error font-mono text-title-sm leading-none">×</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openProjectPropertiesModal(projectName) {
+        if (!projPropModal) return;
+        activePropProject = projectName;
+        const base = PROJECT_PROPS[projectName] || { description: '', envs: [], secrets: [] };
+        draftProjProps = {
+          description: base.description || '',
+          envs: base.envs.map((e) => ({ ...e })),
+          secrets: base.secrets.map((s) => ({ ...s }))
+        };
+        revealedSecrets.clear();
+
+        if (projPropTitle) projPropTitle.textContent = `Propriedades do projeto — ${projectName}`;
+        if (projPropNameReadonly) projPropNameReadonly.value = projectName;
+        if (projPropDescInput) projPropDescInput.value = draftProjProps.description;
+        const folder = FOLDERS[projectName];
+        const svcCount = folder ? folder.items.filter((i) => i.type === 'serviço').length : 0;
+        if (projPropServicesSummary) projPropServicesSummary.textContent = `${svcCount} serviço${svcCount === 1 ? '' : 's'}`;
+
+        renderProjPropEnvs();
+        renderProjPropSecrets();
+        switchProjPropTab('geral');
+        projPropModal.removeAttribute('hidden');
+      }
+
+      function closeProjectPropertiesModal() {
+        if (projPropModal) projPropModal.setAttribute('hidden', '');
+      }
+
+      function openPropertiesForTarget(targetName) {
+        if (PROJECT_FOLDERS.has(targetName)) {
+          openProjectPropertiesModal(targetName);
+        } else {
+          openServiceView(targetName || 'worker');
+        }
+      }
+
+      if (projPropModal) {
+        projPropModal.addEventListener('click', (e) => {
+          const tabBtn = e.target.closest('[data-proj-prop-tab]');
+          if (tabBtn) {
+            switchProjPropTab(tabBtn.getAttribute('data-proj-prop-tab'));
+            return;
+          }
+          const remEnv = e.target.closest('[data-remove-env]');
+          if (remEnv) {
+            draftProjProps.envs.splice(Number(remEnv.getAttribute('data-remove-env')), 1);
+            renderProjPropEnvs();
+            return;
+          }
+          const remSec = e.target.closest('[data-remove-secret]');
+          if (remSec) {
+            const idx = Number(remSec.getAttribute('data-remove-secret'));
+            draftProjProps.secrets.splice(idx, 1);
+            revealedSecrets.delete(idx);
+            renderProjPropSecrets();
+            return;
+          }
+          const togSec = e.target.closest('[data-toggle-secret]');
+          if (togSec) {
+            const idx = Number(togSec.getAttribute('data-toggle-secret'));
+            if (revealedSecrets.has(idx)) revealedSecrets.delete(idx);
+            else revealedSecrets.add(idx);
+            renderProjPropSecrets();
+          }
+        });
+
+        projPropModal.addEventListener('input', (e) => {
+          const envField = e.target.getAttribute('data-env-field');
+          if (envField) {
+            const idx = Number(e.target.getAttribute('data-env-idx'));
+            if (draftProjProps.envs[idx]) draftProjProps.envs[idx][envField] = e.target.value;
+            return;
+          }
+          const secField = e.target.getAttribute('data-secret-field');
+          if (secField) {
+            const idx = Number(e.target.getAttribute('data-secret-idx'));
+            if (draftProjProps.secrets[idx]) draftProjProps.secrets[idx][secField] = e.target.value;
+          }
+        });
+      }
+
+      if (projPropAddEnvForm) {
+        projPropAddEnvForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const k = projPropEnvKeyInput.value.trim();
+          const v = projPropEnvValInput.value.trim();
+          if (!k) return;
+          draftProjProps.envs.push({ key: k, val: v });
+          projPropEnvKeyInput.value = '';
+          projPropEnvValInput.value = '';
+          renderProjPropEnvs();
+        });
+      }
+
+      if (projPropAddSecretForm) {
+        projPropAddSecretForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const k = projPropSecretKeyInput.value.trim();
+          const v = projPropSecretValInput.value.trim();
+          if (!k) return;
+          draftProjProps.secrets.push({ key: k, val: v });
+          projPropSecretKeyInput.value = '';
+          projPropSecretValInput.value = '';
+          renderProjPropSecrets();
+        });
+      }
+
+      if (closeProjPropBtn) closeProjPropBtn.addEventListener('click', closeProjectPropertiesModal);
+      if (cancelProjPropBtn) cancelProjPropBtn.addEventListener('click', closeProjectPropertiesModal);
+      if (saveProjPropBtn) {
+        saveProjPropBtn.addEventListener('click', () => {
+          draftProjProps.description = projPropDescInput ? projPropDescInput.value.trim() : '';
+          PROJECT_PROPS[activePropProject] = {
+            description: draftProjProps.description,
+            envs: draftProjProps.envs.filter((e) => e.key.trim() !== ''),
+            secrets: draftProjProps.secrets.filter((s) => s.key.trim() !== '')
+          };
+          closeProjectPropertiesModal();
+          if (typeof showInfraShareToast === 'function') {
+            const saved = PROJECT_PROPS[activePropProject];
+            showInfraShareToast(
+              `Propriedades salvas · ${activePropProject}`,
+              `Descrição, ${saved.envs.length} env(s) e ${saved.secrets.length} secret(s) atualizados.`
+            );
+          }
+        });
+      }
+
       document.getElementById('ctx-open-properties').addEventListener('click', () => {
         contextMenu.setAttribute('hidden', '');
-        openServiceView((currentSelected && currentSelected.name) || 'worker');
+        openPropertiesForTarget((currentSelected && currentSelected.name) || 'worker');
       });
 
       const bgContextMenu = document.getElementById('explorer-bg-context-menu');
@@ -2236,6 +2584,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             e.stopPropagation();
             alignExplorerItemsToGrid();
             bgContextMenu.setAttribute('hidden', '');
+          });
+        }
+        const bgOpenPropsBtn = document.getElementById('bg-ctx-open-properties');
+        if (bgOpenPropsBtn) {
+          bgOpenPropsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            bgContextMenu.setAttribute('hidden', '');
+            openProjectPropertiesModal(currentFolderPath);
           });
         }
       }
@@ -2674,29 +3030,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.addEventListener('keydown', (e) => {
         if (e.altKey && e.key === 'Enter') {
           e.preventDefault();
-          openServiceView((currentSelected && currentSelected.name) || 'worker');
+          openPropertiesForTarget((currentSelected && currentSelected.name) || currentFolderPath);
         } else if (e.key === 'Escape') {
           contextMenu.setAttribute('hidden', '');
           if (bgContextMenu) bgContextMenu.setAttribute('hidden', '');
           if (!logsModal.hasAttribute('hidden')) closeLogsModal();
+          if (projPropModal && !projPropModal.hasAttribute('hidden')) closeProjectPropertiesModal();
         }
       });
 
       document.addEventListener('contextmenu', (e) => {
-        const target = e.target.closest('[data-item-name]') || e.target.closest('[data-tree-item]');
-        if (target) {
+        const itemTarget = e.target.closest('[data-item-name]') || e.target.closest('[data-tree-item]');
+        const treeProjTarget = !itemTarget ? e.target.closest('[data-project-drop-target]') : null;
+        if (itemTarget || treeProjTarget) {
           e.preventDefault();
           if (bgContextMenu) bgContextMenu.setAttribute('hidden', '');
-          const name = target.getAttribute('data-item-name') || target.getAttribute('data-tree-item');
-          if (name) selectItemByName(name);
+          if (itemTarget) {
+            const name = itemTarget.getAttribute('data-item-name') || itemTarget.getAttribute('data-tree-item');
+            if (name) selectItemByName(name);
+          } else if (treeProjTarget) {
+            const projName = treeProjTarget.getAttribute('data-project-drop-target');
+            if (projName) currentSelected = { name: projName, type: 'projeto', status: 'ativo' };
+          }
           contextMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 270)}px`;
           contextMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 280)}px`;
           contextMenu.removeAttribute('hidden');
-        } else if (e.target.closest('#explorer-icon-grid') && bgContextMenu) {
+        } else if ((e.target.closest('#explorer-icon-grid') || e.target.closest('#explorer-folder-view')) && bgContextMenu) {
           e.preventDefault();
           contextMenu.setAttribute('hidden', '');
+          const isProjectFolder = PROJECT_FOLDERS.has(currentFolderPath);
+          const bgPropsSep = document.getElementById('bg-ctx-properties-sep');
+          const bgPropsItem = document.getElementById('bg-ctx-open-properties');
+          if (bgPropsSep) bgPropsSep.toggleAttribute('hidden', !isProjectFolder);
+          if (bgPropsItem) bgPropsItem.toggleAttribute('hidden', !isProjectFolder);
           bgContextMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 240)}px`;
-          bgContextMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 200)}px`;
+          bgContextMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 240)}px`;
           bgContextMenu.removeAttribute('hidden');
         } else {
           contextMenu.setAttribute('hidden', '');

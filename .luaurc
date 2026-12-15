@@ -1,6 +1,7 @@
 {
     "languageMode": "strict",
     "globals": [
+        "app_store",
         "viewmodel_test",
         "value",
         "fetch",

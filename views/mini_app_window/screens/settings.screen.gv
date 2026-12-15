@@ -1,0 +1,7 @@
+// Tela filha settings; carrega os recursos globais do app e o mini-app correto.
+screen(title = "Rustploy") {
+  resources {
+    link(rel = import, href = "../apps/settings.component.gv", as = MiniApp)
+  }
+  MiniApp
+}

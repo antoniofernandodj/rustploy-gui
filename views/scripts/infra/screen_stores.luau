@@ -95,6 +95,34 @@ M.dados = app_store("dados", {
     service_volumes_supported = "",
 })
 
+-- Estado transitório da barra de tarefas do desktop.
+M.desktop = app_store("desktop", {
+    desktop_shortcuts = json.array({}),
+    desktop_sort_mode = "free",
+    desktop_next_job = "—",
+    desktop_last_backup = "Aguardando dados",
+    desktop_server_clock = "--:--",
+    desktop_notifications = json.array({}),
+    desktop_unread_count = 0,
+    desktop_notification_total = 0,
+    desktop_widget_server = true,
+    desktop_widget_deploys = true,
+    -- A chave do popover do botão Iniciar: "true" com o menu aberto, "" fechado.
+    -- O `open()` do desktop.vm a limpa para o menu fechar ao abrir uma janela.
+    desktop_start_menu = "",
+    -- Janelas de mini-app abertas, para as pills da barra de tarefas:
+    -- [{ id, title, view, icon }] (JSON). O `open()` acrescenta; a janela
+    -- avisa o fechamento por `broadcast("mini_app_closed")`.
+    desktop_windows = json.array({}),
+    desktop_window_seq = "0",
+})
+
+M.desktop_window = app_store("desktop_window", {
+    desktop_window_view = "running",
+    desktop_window_title = "Rustploy",
+    desktop_window_id = "",
+})
+
 M.database_form = app_store("database_form", {
     new_service_database_has_dbname = false,
     new_service_database_has_password = false,
@@ -198,12 +226,14 @@ M.explorer = app_store("explorer", {
     explorer_open = "",
     explorer_sizes = "300 fill",
     explorer_rows = json.array({}),
+    explorer_grid_slots = json.array({}),
     explorer_row = "",
     explorer_crumb = "",
     explorer_title = "",
     explorer_hint = "",
     -- A vista da lista: icons | large | details.
     explorer_mode = "icons",
+    explorer_sort_mode = "name",
     explorer_summary = "",
     explorer_crumb_item = "",
     explorer_can_up = false,
@@ -341,7 +371,7 @@ M.new_project_fields = app_store("new_project_fields", {
 -- `view` e `tab`.
 M.navigation = app_store("navigation", {
     screen = "login",
-    view = "deployments",
+    view = "desktop",
     tab = "general",
 })
 
@@ -681,9 +711,12 @@ M.job_form_shared = app_store("job_form_shared", {
 
 M.monitoring = app_store("monitoring", {
     host_cpu = "",
+    host_cpu_percent = 0,
     host_disk = "",
+    host_disk_percent = 0,
     host_load = "",
     host_memory = "",
+    host_memory_percent = 0,
     monitoring = json.array({}),
 })
 

@@ -17,6 +17,7 @@ component {
       as = ServiceDetail,
     )
     link(rel = import, href = "../home/home.component.gv", as = HomeViews)
+    link(rel = import, href = "../home/desktop/desktop.component.gv", as = DesktopView)
     link(
       rel = import,
       href = "deployments/deployments.component.gv",
@@ -152,6 +153,9 @@ component {
   }
 
   row(class = screen) {
+    if @view == "desktop" {
+      DesktopView
+    } else {
     // O Explorador ocupa a janela inteira: a árvore dele já é a navegação, e
     // as pastas do sistema levam às outras telas (que voltam a ter a sidebar).
     if @view == "explorer" {
@@ -370,6 +374,7 @@ component {
           }
         }
       }
+    }
     }
   }
 }

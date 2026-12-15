@@ -18,6 +18,64 @@ local M = {}
 local roots: { Tree.Node } = {}
 local index: Tree.Index = {}
 
+local function sort_mode_key(): string
+    local address = tostring(Stores.api.api_url or "servidor")
+    address = string.gsub(address, "[^%w%-_.]", "_")
+    return "explorer_sort_mode:" .. address
+end
+
+local function order_key(parent: string): string
+    local address = tostring(Stores.api.api_url or "servidor")
+    address = string.gsub(address, "[^%w%-_.]", "_")
+    local folder = string.gsub(parent, "[^%w%-_.]", "_")
+    return "explorer_order:" .. address .. ":" .. folder
+end
+
+local function position_key(parent: string): string
+    local address = tostring(Stores.api.api_url or "servidor")
+    address = string.gsub(address, "[^%w%-_.]", "_")
+    local folder = string.gsub(parent, "[^%w%-_.]", "_")
+    return "explorer_positions:" .. address .. ":" .. folder
+end
+
+local function sort_rows(rows: { any }, parent: string): { any }
+    local mode = Stores.explorer.explorer_sort_mode or "name"
+    if mode == "name" then
+        table.sort(rows, function(a, b)
+            return string.lower(a.name) < string.lower(b.name)
+        end)
+    elseif mode == "modified" then
+        table.sort(rows, function(a, b)
+            return (a.modified_at or "") > (b.modified_at or "")
+        end)
+    elseif mode == "free" then
+        local positions = storage.get(position_key(parent))
+        if type(positions) == "table" then
+            table.sort(rows, function(a, b)
+                local left = positions[a.id] or math.huge
+                local right = positions[b.id] or math.huge
+                return left < right
+            end)
+            return rows
+        end
+        local order = storage.get(order_key(parent))
+        if type(order) == "table" then
+            local rank = {}
+            for i, path in ipairs(order) do
+                rank[path] = i
+            end
+            table.sort(rows, function(a, b)
+                local left = rank[a.id] or math.huge
+                local right = rank[b.id] or math.huge
+                return left == right
+                    and string.lower(a.name) < string.lower(b.name)
+                    or left < right
+            end)
+        end
+    end
+    return rows
+end
+
 local function open_set(): { [string]: boolean }
     local out: { [string]: boolean } = {}
     for _, path in
@@ -110,11 +168,19 @@ local function bar_actions(chosen: Tree.Node?): { [string]: any }
 end
 
 local function publish_panel(): ()
+    local saved_mode = storage.get(sort_mode_key())
+    if saved_mode == "name" or saved_mode == "modified" or saved_mode == "free" then
+        Stores.explorer.set { explorer_sort_mode = saved_mode }
+    end
     local selected = Stores.explorer.explorer_selected or ""
     local shown = Tree.folder_of(index, selected)
     -- Sem pasta escolhida, a lista mostra a raiz: os projetos, a Infra e as
     -- pastas do sistema, como o "Este computador" de um explorador.
-    local rows = if shown then Tree.rows(shown) else Tree.rows_of(roots)
+    local parent_path = if shown then shown.path else ""
+    local rows = sort_rows(
+        if shown then Tree.rows(shown) else Tree.rows_of(roots),
+        parent_path
+    )
     local hint = ""
     if shown and shown.kind == "system" then
         hint = i18n.tr("Esta pasta abre uma tela do Rustploy.")
@@ -139,6 +205,60 @@ local function publish_panel(): ()
         explorer_hint = hint,
         explorer_can_up = shown ~= nil,
     }
+    local positions = storage.get(position_key(parent_path))
+    if type(positions) ~= "table" then
+        positions = {}
+    end
+    local active_rows: { [string]: boolean } = {}
+    for _, item in ipairs(rows) do
+        active_rows[item.id] = true
+    end
+    for item_id in pairs(positions) do
+        if not active_rows[item_id] then
+            positions[item_id] = nil
+        end
+    end
+    local occupied: { [number]: boolean } = {}
+    for _, item in ipairs(rows) do
+        local position = positions[item.id]
+        if type(position) == "number" and position >= 1 and not occupied[position] then
+            occupied[position] = true
+        else
+            position = 1
+            while occupied[position] do
+                position += 1
+            end
+            positions[item.id] = position
+            occupied[position] = true
+        end
+    end
+    local count = math.max(#rows + 20, 20)
+    for _, position in pairs(positions) do
+        if type(position) == "number" then
+            count = math.max(count, position)
+        end
+    end
+    local by_position = {}
+    for _, item in ipairs(rows) do
+        by_position[positions[item.id]] = item
+    end
+    local slots = json.array({})
+    for position = 1, count do
+        local item = by_position[position]
+        table.insert(slots, {
+            slot_id = tostring(position),
+            has_item = item ~= nil,
+            id = if item then item.id else "",
+            kind = if item then item.kind else "",
+            name = if item then item.name else "",
+            icon = if item then item.icon else "",
+            hue = if item then item.hue else "muted",
+            tone = if item then item.tone else "none",
+            caption = if item then item.caption else "",
+        })
+    end
+    storage.set(position_key(parent_path), positions)
+    Stores.explorer.set { explorer_grid_slots = slots }
     local chosen = target()
     Stores.explorer.set {
         explorer_status = status_line(chosen),
@@ -256,6 +376,133 @@ function M.set_mode(mode: string): ()
     end
 end
 
+function M.set_sort(mode: string): ()
+    if mode == "name" or mode == "modified" or mode == "free" then
+        storage.set(sort_mode_key(), mode)
+        Stores.explorer.set { explorer_sort_mode = mode }
+        publish_panel()
+        broadcast("explorer_layout_changed")
+    end
+end
+
+function M.move_row(path: string, direction: number): ()
+    local node = index[path]
+    if not node then
+        return
+    end
+    local siblings = if node.parent == ""
+        then Tree.rows_of(roots)
+        else Tree.rows(index[node.parent])
+    siblings = sort_rows(siblings, node.parent)
+    local order = {}
+    for _, sibling in ipairs(siblings) do
+        table.insert(order, sibling.id)
+    end
+    local from = 0
+    for i, id in ipairs(order) do
+        if id == path then
+            from = i
+            break
+        end
+    end
+    local to = math.max(1, math.min(#order, from + direction))
+    if from == 0 or from == to then
+        return
+    end
+    local neighbor = order[to]
+    local moved = table.remove(order, from)
+    table.insert(order, to, moved)
+    local positions = storage.get(position_key(node.parent))
+    if type(positions) ~= "table" then
+        positions = {}
+    end
+    local old_position = positions[path] or from
+    positions[path] = positions[neighbor] or to
+    positions[neighbor] = old_position
+    storage.set(position_key(node.parent), positions)
+    storage.set(order_key(node.parent), order)
+    storage.set(sort_mode_key(), "free")
+    Stores.explorer.set { explorer_sort_mode = "free" }
+    publish_panel()
+    broadcast("explorer_layout_changed")
+    toast { message = "Ordem atualizada.", kind = "success" }
+end
+
+function M.reorder_rows(order_json: string): ()
+    local ok, ids = pcall(json.decode, order_json)
+    if not ok or type(ids) ~= "table" then
+        return
+    end
+    local shown = Tree.folder_of(
+        index,
+        Stores.explorer.explorer_selected or ""
+    )
+    local parent = if shown then shown.path else ""
+    local positions = storage.get(position_key(parent))
+    if type(positions) ~= "table" then
+        return
+    end
+    local old_order = {}
+    for position = 1, #Stores.explorer.explorer_grid_slots do
+        old_order[position] = tostring(position)
+    end
+    local dragged: string? = nil
+    local target_position = 0
+    local function without(list: { any }, skip: number): { string }
+        local out = {}
+        for position, value in ipairs(list) do
+            if position ~= skip then
+                table.insert(out, tostring(value))
+            end
+        end
+        return out
+    end
+    for source = 1, #old_order do
+        local before = without(old_order, source)
+        for target = 1, #ids do
+            if tostring(ids[target]) == old_order[source]
+                and target ~= source
+                and table.concat(before, "|") == table.concat(without(ids, target), "|")
+            then
+                dragged = old_order[source]
+                target_position = target
+                break
+            end
+        end
+        if dragged then
+            break
+        end
+    end
+    if not dragged or target_position == 0 then
+        return
+    end
+    local source_position = tonumber(dragged)
+    if not source_position then
+        return
+    end
+    local source_item: string? = nil
+    local target_item: string? = nil
+    for item_id, position in pairs(positions) do
+        if position == source_position then
+            source_item = item_id
+        elseif position == target_position then
+            target_item = item_id
+        end
+    end
+    if not source_item then
+        return
+    end
+    positions[source_item] = target_position
+    if target_item then
+        positions[target_item] = source_position
+    end
+    storage.set(position_key(parent), positions)
+    storage.set(sort_mode_key(), "free")
+    Stores.explorer.set { explorer_sort_mode = "free" }
+    publish_panel()
+    broadcast("explorer_layout_changed")
+end
+
 --- Entra na pasta de uma linha (o "abrir" de uma pasta dentro da lista).
 function M.enter_row(path: string): ()
     local node = index[path]
@@ -264,6 +511,19 @@ function M.enter_row(path: string): ()
         return
     end
     M.open(path)
+end
+
+function M.create_project_window(): ()
+    open_window {
+        component = "new_project",
+        size = "460 340",
+        decorations = false,
+        resizable = false,
+        data = {
+            ["store.api.api_url"] = Stores.api.api_url or "",
+            ["store.credential.api_token"] = Stores.credential.api_token or "",
+        },
+    }
 end
 
 --- Abre a tela que já existe para o nó.
@@ -326,6 +586,25 @@ end
 --- a linha onde se clicou. Cada ação chama o mesmo handler do botão
 --- equivalente nas telas de projeto, serviço e job.
 function M.menu(action: string, path: string): ()
+    if action == "sort_name" then
+        M.set_sort("name")
+        return
+    elseif action == "sort_modified" then
+        M.set_sort("modified")
+        return
+    elseif action == "sort_free" then
+        M.set_sort("free")
+        return
+    elseif action == "new_service_current" then
+        local selected = Stores.explorer.explorer_selected or ""
+        local folder = Tree.folder_of(index, selected) or index[selected]
+        if folder and (folder.kind == "project" or folder.kind == "environment") then
+            new_service_in(folder)
+        else
+            toast { message = "Selecione uma pasta de projeto para criar um serviço.", kind = "info" }
+        end
+        return
+    end
     local node = index[path]
     if not node then
         return
@@ -333,6 +612,13 @@ function M.menu(action: string, path: string): ()
     local ref = node.ref
     if action == "open" then
         M.enter_row(path)
+    elseif action == "pin_desktop" then
+        require("../../domain/desktop_layout").pin(node.kind, node.ref)
+        toast { message = "Atalho fixado na área de trabalho.", kind = "info" }
+    elseif action == "move_up" then
+        M.move_row(path, -1)
+    elseif action == "move_down" then
+        M.move_row(path, 1)
     elseif action == "new_service" then
         new_service_in(node)
     elseif action == "deploy_all" then

@@ -36,6 +36,22 @@ return {
         set_mode = function(_vm: ShellExplorerVm, mode: string)
             explorer().set_mode(mode)
         end,
+        set_sort = function(_vm: ShellExplorerVm, mode: string)
+            explorer().set_sort(mode)
+        end,
+        move_row = function(
+            _vm: ShellExplorerVm,
+            path: string,
+            direction: number
+        )
+            explorer().move_row(path, direction)
+        end,
+        reorder_rows = function(_vm: ShellExplorerVm, order_json: string?)
+            explorer().reorder_rows(order_json or "")
+        end,
+        create_project = function(_vm: ShellExplorerVm)
+            explorer().create_project_window()
+        end,
         disconnect = function(_vm: ShellExplorerVm)
             require("../../scripts/handlers/shell/connection").disconnect()
         end,

@@ -70,4 +70,17 @@ app(
     name = services_reorder,
     src = "services_reorder_window/services_reorder_window.screen.gv"
   )
+  screen(name = mini_explorer, src = "mini_app_window/screens/explorer.screen.gv")
+  screen(name = mini_running, src = "mini_app_window/screens/running.screen.gv")
+  screen(name = mini_deployments, src = "mini_app_window/screens/deployments.screen.gv")
+  screen(name = mini_deploy_engine, src = "mini_app_window/screens/deploy_engine.screen.gv")
+  screen(name = mini_monitoring, src = "mini_app_window/screens/monitoring.screen.gv")
+  screen(name = mini_schedules, src = "mini_app_window/screens/schedules.screen.gv")
+  screen(name = mini_ingress, src = "mini_app_window/screens/ingress.screen.gv")
+  screen(name = mini_runtime, src = "mini_app_window/screens/runtime.screen.gv")
+  screen(name = mini_volumes, src = "mini_app_window/screens/volumes.screen.gv")
+  screen(name = mini_infra, src = "mini_app_window/screens/infra.screen.gv")
+  screen(name = mini_settings, src = "mini_app_window/screens/settings.screen.gv")
+  screen(name = mini_support, src = "mini_app_window/screens/support.screen.gv")
+  screen(name = mini_widgets, src = "mini_app_window/screens/widgets.screen.gv")
 }

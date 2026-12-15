@@ -663,7 +663,7 @@
 
 /* ── Forms ────────────────────────────────────────────────────────────── */
 /* sem uso desde 2026-12-14 (glacier check): .field          { width: fill; spacing: 6; } */
-.field__label   { size: 11; bold: true; color: var(--muted); }
+/* sem uso desde 2026-12-15 (glacier check): .field__label   { size: 11; bold: true; color: var(--muted); } */
 .field__input   { width: fill; padding: 10 12; size: 14; }
 
 /* O builtin `field` do glacier-ui (0.162) desenha rótulo, ajuda e erro com as

@@ -21,6 +21,8 @@ local Api = require("../../infra/net/api")
 local Services = require("../services/services")
 local ServiceJobs = require("../services/service_jobs")
 local EnvRows = require("../projects/env_rows")
+local DesktopLayout = require("../../domain/desktop_layout")
+local DesktopNotifications = require("../../domain/desktop_notifications")
 
 local MoveTarget = require("../projects/move_target")
 
@@ -382,6 +384,7 @@ local function apply_snapshot(
     changed: { [string]: boolean }?
 ): ()
     State.snap = snapshot
+    DesktopLayout.refresh()
     if changed ~= nil and only_light_sections(changed) then
         apply_status_section(snapshot.status)
         apply_engine_section(snapshot.engine)
@@ -746,6 +749,26 @@ local function apply_bus_event(bus_event: any): ()
         end
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
+        local function percent(used: number?, total: number?): number
+            local value = if total and total > 0 and used
+                then (used / total) * 100
+                else 0
+            return math.max(0, math.min(100, math.floor(value + 0.5)))
+        end
+        Stores.monitoring.set {
+            host_cpu_percent = percent(system_metrics.cpu_percent, 100),
+            host_memory_percent = percent(
+                system_metrics.mem_used_bytes,
+                system_metrics.mem_total_bytes
+            ),
+            host_disk_percent = percent(
+                system_metrics.disk_used_bytes,
+                system_metrics.disk_total_bytes
+            ),
+        }
+        Stores.desktop.set {
+            desktop_server_clock = format.time_hms(system_metrics.timestamp),
+        }
         Stores.monitoring.set {
             host_cpu = string.format(
                 "%.0f%%",
@@ -778,6 +801,42 @@ local function apply_bus_event(bus_event: any): ()
         }
     elseif bus_event.DeployStateChanged then
         local deploy_event = bus_event.DeployStateChanged
+        local service_name = deploy_event.service_id
+        for _, entry in ipairs((State.snap and State.snap.services) or {}) do
+            if entry.service.id == deploy_event.service_id then
+                service_name = entry.service.spec.name
+                break
+            end
+        end
+        if deploy_event.state == "Pending" then
+            local title = i18n.tr("Deploy iniciado")
+            local body = i18n.tr("Deploy iniciado para ") .. service_name .. "."
+            if DesktopNotifications.add(
+                deploy_event.deployment_id .. ":started",
+                title,
+                body
+            ) then
+                notify {
+                    title = title,
+                    body = body,
+                    app_name = "Rustploy",
+                    icon = "rustploy-gui",
+                }
+            end
+        elseif format.deploy_state_terminal(deploy_event.state) then
+            local live = deploy_event.state == "Live"
+            local title = if live
+                then i18n.tr("Deploy concluído")
+                else i18n.tr("Deploy falhou")
+            local body = if live
+                then service_name .. i18n.tr(" está no ar e recebendo tráfego.")
+                else service_name .. ": " .. tostring(deploy_event.message or deploy_event.state)
+            DesktopNotifications.add(
+                deploy_event.deployment_id .. ":finished",
+                title,
+                body
+            )
+        end
         -- Só conta o deployment que ESTE cliente disparou e que ainda está em
         -- voo. Casar só pelo serviço não basta: ao promover o novo deploy, o
         -- daemon publica `Pruning` para o ANTERIOR (mesmo service_id), e o

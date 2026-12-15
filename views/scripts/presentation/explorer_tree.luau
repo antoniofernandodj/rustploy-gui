@@ -43,6 +43,7 @@ export type Node = {
     status_label: string,
     status_kind: string,
     detail: string,
+    modified_at: string,
     children: { Node },
     is_folder: boolean,
 }
@@ -56,19 +57,9 @@ export type Input = {
     infra: { Protocol.InfraItem }?,
 }
 
--- As telas globais que viram pastas especiais, na ordem da árvore: chave de
--- tradução do nome e a visão do shell que abrem.
-M.SYSTEM_FOLDERS = {
-    { view = "deploy_engine", label = "common.deploy_engine" },
-    { view = "running", label = "common.running" },
-    { view = "deployments", label = "common.deployments" },
-    { view = "monitoring", label = "common.monitoring" },
-    { view = "schedules", label = "common.jobs" },
-    { view = "volumes", label = "shell.volumes" },
-    { view = "runtime", label = "common.runtime" },
-    { view = "ingress", label = "common.ingress" },
-    { view = "settings", label = "common.settings" },
-}
+-- As telas globais são acessadas por outros pontos da interface, não como
+-- pastas especiais no Explorador.
+M.SYSTEM_FOLDERS = {}
 
 local INFRA_CATEGORIES: { { category: string, label: string } } = {
     { category = "Database", label = "infra.databases" },
@@ -132,6 +123,7 @@ local function node(
         status_label = "",
         status_kind = "",
         detail = "",
+        modified_at = "",
         children = {},
         is_folder = false,
     }
@@ -187,6 +179,7 @@ local function service_detail(spec: any): string
 end
 
 local function fill_service(child: Node, record: any): Node
+    child.modified_at = record.updated_at or ""
     local label, _ = Util.status_label_color(record.status)
     child.status_label = label
     child.status_kind = Util.status_kind(record.status)
@@ -197,6 +190,7 @@ end
 
 local function fill_job(child: Node, summary: Protocol.JobSummary): Node
     local job = summary.job
+    child.modified_at = job.created_at
     child.type_label = i18n.tr("job")
     if not job.enabled then
         child.status_label = i18n.tr("pausado")
@@ -261,6 +255,7 @@ function M.build(input: Input): ({ Node }, Index)
                 "📁"
             )
             child.type_label = i18n.tr("projeto")
+            child.modified_at = project.created_at
             by_project[project.id] = child
             table.insert(origins, child)
         end
@@ -375,6 +370,7 @@ function M.build(input: Input): ({ Node }, Index)
             "📁"
         )
         child.type_label = i18n.tr("ambiente")
+        child.modified_at = project.created_at
         fill_project(child, project.id)
         child.detail = string.format(
             i18n.tr("%d serviço(s)"),
@@ -620,6 +616,7 @@ function M.rows_of(list: { Node }): { any }
             tone = M.tone(child),
             detail = child.detail,
             caption = caption(child),
+            modified_at = child.modified_at,
         })
     end
     return out

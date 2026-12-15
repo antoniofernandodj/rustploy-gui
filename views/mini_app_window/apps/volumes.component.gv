@@ -1,0 +1,21 @@
+// Janela individual do mini-app volumes.
+component {
+  viewmodel(src = "../mini_app_window.vm.luau")
+  resources {
+    link(rel = import, href = "../../home/volumes/volumes.component.gv", as = VolumesView)
+  }
+  column(class = dialog__screen) {
+    row(class = titlebar) {
+      row(class = titlebar__drag, on_press = window.drag(), on_double_click = window.maximize()) {
+        text("●", class = titlebar__dot)
+        text("@desktop_window_title", class = titlebar__title)
+      }
+      button("—", class = titlebar__btn, on_click = window.minimize())
+      button("□", class = titlebar__btn, on_click = window.maximize())
+      button("✕", class = [titlebar__btn, titlebar__btn--close], on_click = close_mini_app())
+    }
+    column(class = content, width = fill, height = fill) {
+      VolumesView
+    }
+  }
+}
