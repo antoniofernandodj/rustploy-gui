@@ -2,7 +2,7 @@
 // do app principal, aberta via open_window (execution_logs, jobs,
 // deployments.vm). Tudo mora no ViewModel do corpo (log_body), inclusive o
 // init.
-screen {
+screen(min_size = [520, 320]) {
   resources {
     link(rel = import, href = "log_body/log_body.component.gv", as = LogBody)
   }

@@ -43,9 +43,9 @@ function M.open_export_window(requested_service_id: string?): ()
 
     open_window {
         component = "service_export",
-        size = "620 720",
+        size = "632 732",
         decorations = false,
-        resizable = false,
+        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

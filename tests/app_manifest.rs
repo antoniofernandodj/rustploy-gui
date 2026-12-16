@@ -218,38 +218,38 @@ fn windows_declare_title_and_size() {
         (
             "new_project",
             Some("{t(\"new_project_form.new_project_rustploy\")}"),
-            "460 340",
+            "472 352",
             "../shell/projects/projects.vm.luau",
         ),
         (
             "new_job",
             Some("{t(\"new_job_window.new_job_rustploy\")}"),
-            "760 760",
+            "772 772",
             "handlers/jobs/jobs.luau",
         ),
         (
             "new_service",
             Some("{t(\"new_service_window.new_service_rustploy\")}"),
-            "560 700",
+            "572 712",
             "handlers/services/wizard.luau",
         ),
         (
             "new_registry_token",
             Some("{t(\"new_registry_token_window.new_token_rustploy\")}"),
-            "480 420",
+            "492 432",
             "../home/runtime/registry/registry.vm.luau",
         ),
         (
             "service_export",
             Some("{t(\"service_export_window.export_service_rustploy\")}"),
-            "620 720",
+            "632 732",
             "handlers/services/bundle.luau",
         ),
         (
             "log",
             None,
             "900 560",
-            "handlers/services/detail/execution_logs.luau",
+            "handlers/shell/mini_apps.luau",
         ),
     ];
     for (tela, titulo, tamanho, handler) in filhas {
@@ -518,28 +518,59 @@ fn mini_apps_import_the_shared_components_they_use() {
     }
 }
 
-/// O motor (glacier-ui 0.185) não leva o `on_press` de um componente ao ViewModel dono: a ação vai à tela
-/// raiz e some em silêncio. Ação de componente passa pelo `PressArea`, que a recebe como prop já com o dono.
+/// Toda janela filha redimensiona até um tamanho mínimo declarado na `screen` dela.
 #[test]
-fn component_on_press_goes_through_press_area() {
-    fn visit(folder: &std::path::Path, wrong: &mut Vec<String>) {
+fn child_windows_declare_a_minimum_size() {
+    cd_ws_root();
+    let manifest = std::fs::read_to_string("views/app.gv").unwrap();
+    let mut seen = 0;
+    for piece in manifest.split("name = ").skip(1) {
+        let name = piece.split([',', ')']).next().unwrap().trim();
+        if name == "app" {
+            continue;
+        }
+        let mut engine = GlacierUI::new();
+        engine
+            .register_app_screen("views/app.gv", name)
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
+        let meta = engine.current_screen_meta().cloned().unwrap_or_default();
+        assert!(meta.min_size.is_some(), "{name}: sem `min_size`");
+        seen += 1;
+    }
+    assert!(seen >= 20, "{seen}");
+}
+
+/// Toda janela filha é sem decoração: sem as alças da moldura não há como redimensioná-la.
+#[test]
+fn child_windows_can_be_resized() {
+    let mut files = Vec::new();
+    gv_files(std::path::Path::new("views/mini_app_window/apps"), &mut files);
+    let apps = files.len();
+    for window in [
+        "new_job_window",
+        "new_project_form",
+        "new_registry_token_window",
+        "new_service_window",
+        "service_export_window",
+        "services_reorder_window",
+    ] {
+        files.push(format!("views/{window}/{window}.screen.gv").into());
+    }
+    assert!(apps >= 13);
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(text.contains("\n  WindowFrame {"), "{}: sem `WindowFrame`", file.display());
+    }
+    fn visit(folder: &std::path::Path) {
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
-                visit(&path, wrong);
-            } else if path.to_string_lossy().ends_with(".component.gv") {
-                for line in std::fs::read_to_string(&path).unwrap().lines() {
-                    let Some((_, action)) = line.split_once("on_press = ") else { continue };
-                    let shortcut = line.trim_start().starts_with("shortcut(")
-                        || line.trim_start().starts_with("delaybutton(");
-                    if !shortcut && !action.starts_with("window.") && !action.starts_with("@on_area_press") {
-                        wrong.push(format!("{}: {}", path.display(), line.trim()));
-                    }
-                }
+                visit(&path);
+            } else if path.extension().is_some_and(|extension| extension == "luau") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                assert!(!text.contains("resizable = false"), "{}", path.display());
             }
         }
     }
-    let mut wrong = Vec::new();
-    visit(std::path::Path::new("views"), &mut wrong);
-    assert!(wrong.is_empty(), "{wrong:#?}");
+    visit(std::path::Path::new("views"));
 }

@@ -45,14 +45,6 @@ component {
           class = [u-muted, u-fill],
         )
 
-        button(
-          t("common.export"),
-          class = [btn, btn--ghost, btn--wide],
-          on_click = project_env_export()
-        )
-
-        text(" ")
-
         if @project_env_text_open {
           button(
             t("common.close"),
@@ -61,11 +53,15 @@ component {
           )
         } else {
           button(
-            t("common.env"),
-            class = tabs__tab,
-            on_click = project_env_text_toggle()
+            t("common.export"),
+            class = [btn, btn--ghost, btn--wide],
+            on_click = project_env_export()
           )
         }
+
+        text(" ")
+
+        button(t("common.env"), class = tabs__tab, on_click = save_dotenv())
       }
 
       row(class = env__add) {

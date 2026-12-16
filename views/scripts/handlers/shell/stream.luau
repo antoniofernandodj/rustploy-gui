@@ -29,6 +29,24 @@ local MoveTarget = require("../projects/move_target")
 
 local M = {}
 
+local function publish_monitoring(): ()
+    Stores.monitoring.set(
+        "monitoring",
+        format.monitoring(State.last_pairs, State.metrics_by_id)
+    )
+end
+
+local function publish_running(): ()
+    local running, running_count = format.running(
+        State.snap and State.snap.dashboard,
+        State.metrics_by_id,
+        State.search_term,
+        State.running_revealed
+    )
+    Stores.running.set("running", running)
+    Stores.running.set("running_count", running_count)
+end
+
 -- Reconstrói as listas filtradas pela busca a partir do último snapshot — sem
 -- rede, para a busca filtrar na hora (equivalente ao antigo search_pairs).
 local function rebuild_lists(): ()
@@ -51,14 +69,7 @@ local function rebuild_lists(): ()
     then
         Infra.publish()
     end
-    local running, running_count = format.running(
-        snap.dashboard,
-        State.metrics_by_id,
-        term,
-        State.running_revealed
-    )
-    Stores.running.set("running", running)
-    Stores.running.set("running_count", running_count)
+    publish_running()
     -- As listas do Runtime (containers, imagens, volumes, redes) são do
     -- ViewModel de cada aba: elas se refazem a partir do snapshot quando esta
     -- revisão muda.
@@ -517,10 +528,7 @@ local function apply_snapshot(
         format.host_ports(State.last_pairs, Stores.api.api_url)
     Stores.ingress.set("host_ports", host_ports)
     Stores.ingress.set("host_ports_count", host_ports_count)
-    Stores.monitoring.set(
-        "monitoring",
-        format.monitoring(State.last_pairs, State.metrics_by_id)
-    )
+    publish_monitoring()
 
     -- Jobs one-shot (tela global "Jobs"): guarda o Job cru por id
     -- (job_toggle precisa do compose/name/main_service completos pra
@@ -712,6 +720,43 @@ function M.notify_deploy(deploy_event: any, service_name: string): ()
     end
 end
 
+-- Redesenha a tela aberta com as métricas novas. O snapshot não serve de
+-- gatilho: o daemon só o manda quando algo muda, e um servidor parado deixava
+-- o Monitoring vazio.
+local function publish_metrics(): ()
+    if not State.snap then
+        return
+    end
+    local view = Stores.navigation.view
+    if view == "monitoring" then
+        publish_monitoring()
+    elseif view == "running" then
+        publish_running()
+    elseif view == "infra" or view == "service" then
+        Infra.publish()
+    elseif view == "project_services" then
+        update_open_project()
+    elseif view == "explorer" then
+        require("explorer").publish_metrics()
+    end
+end
+
+-- O daemon manda um evento por container, em sequência: uma republicação por
+-- rodada basta.
+local METRICS_DELAY_MS = 300
+local metrics_scheduled = false
+
+local function schedule_metrics(): ()
+    if metrics_scheduled then
+        return
+    end
+    metrics_scheduled = true
+    after(METRICS_DELAY_MS, function(): ()
+        metrics_scheduled = false
+        publish_metrics()
+    end)
+end
+
 -- Eventos vivos do bus: métricas e transições de deploy. Logs (runtime/build)
 -- NÃO passam mais aqui — o daemon os tirou do firehose `/api/events` e os
 -- serve por endpoints dedicados, consumidos só pelas janelas de log isoladas
@@ -792,6 +837,7 @@ local function apply_bus_event(bus_event: any): ()
         if container_metrics.service_id then
             State.metrics_by_id[container_metrics.service_id] =
                 container_metrics
+            schedule_metrics()
         end
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
@@ -965,6 +1011,9 @@ local function apply_bus_event(bus_event: any): ()
         end
     end
 end
+
+-- Para os testes: o stream real só existe com servidor.
+M.apply_bus_event = apply_bus_event
 
 -- Abre a conexão SSE (chamado por connect(), em
 -- handlers/shell/connection.luau, após a autenticação inicial dar certo). Os

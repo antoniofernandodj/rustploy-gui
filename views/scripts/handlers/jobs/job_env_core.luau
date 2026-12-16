@@ -283,6 +283,24 @@ function Core.text_toggle(): ()
     }
 end
 
+function Core.save_dotenv(): ()
+    local job = raw
+    if not job then
+        return
+    end
+    require("../../infra/download").save_dotenv(
+        job.name,
+        format.env_dotenv_with_inherited(
+            job.env_vars,
+            job.env_comments,
+            require("../../domain/inherited_env").of_job(
+                job.project_id,
+                job.trigger_service_id
+            )
+        )
+    )
+end
+
 function Core.cancel_text(): ()
     Stores.job_env_panel.set { job_env_text_open = false }
 end

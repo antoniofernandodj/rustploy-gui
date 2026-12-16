@@ -160,17 +160,13 @@ function test_voltar__reabre_o_servico_na_mesma_aba()
     assert_eq(tela:get("tab"), "domains")
 end
 
---- uma janela fechada pelo gerenciador (sem avisar) sai da barra de tarefas; a que dá sinal de vida fica
-function test_mini_apps__a_janela_que_se_cala_sai_da_barra()
+--- o aviso de fechamento de um mini-app tira só a pill dele da barra de tarefas
+function test_mini_apps__a_janela_fechada_sai_da_barra()
     local tela = nova()
     local pills = tela:eval([[
         local Stores = require("infra/screen_stores")
-        local MiniApps = require("handlers/shell/mini_apps")
         Stores.desktop.set("desktop_windows", { { id = "infra#1" }, { id = "running#2" } })
-        for _ = 1, 5 do
-            MiniApps.check_windows()
-            MiniApps.heard { id = "running#2", view = "running", title = "Em execução" }
-        end
+        require("handlers/shell/broadcasts").handle("mini_app_closed", { id = "infra#1" })
         local ids = {}
         for _, window in ipairs(Stores.desktop.desktop_windows) do
             table.insert(ids, window.id)
@@ -180,23 +176,20 @@ function test_mini_apps__a_janela_que_se_cala_sai_da_barra()
     assert_eq(pills, "running#2")
 end
 
---- a pill tirada por engano volta no próximo sinal de vida; a de uma janela fechada de propósito, não
-function test_mini_apps__a_pill_volta_se_a_janela_estava_viva()
+--- a janela de logs, que qualquer janela abre, pede a própria pill; o título
+--- longo entra cortado
+function test_mini_apps__a_janela_de_logs_entra_na_barra()
     local tela = nova()
-    local pills = tela:eval([[
+    local pill = tela:eval([[
         local Stores = require("infra/screen_stores")
-        local MiniApps = require("handlers/shell/mini_apps")
-        Stores.desktop.set("desktop_windows", { { id = "infra#1" }, { id = "running#2" } })
-        for _ = 1, 3 do MiniApps.check_windows() end
-        assert(#Stores.desktop.desktop_windows == 0)
-        MiniApps.forget("running#2")
-        MiniApps.heard { id = "infra#1", view = "infra", title = "Infra" }
-        MiniApps.heard { id = "running#2", view = "running", title = "Em execução" }
-        local ids = {}
-        for _, window in ipairs(Stores.desktop.desktop_windows) do
-            table.insert(ids, window.id)
-        end
-        return table.concat(ids, ",")
+        Stores.desktop.set("desktop_windows", {})
+        require("handlers/shell/broadcasts").handle("mini_app_opened", {
+            id = "log#1",
+            view = "log",
+            title = "Logs · um-servico-de-nome-bem-comprido · 01/01/2026",
+        })
+        local window = Stores.desktop.desktop_windows[1]
+        return window.id .. "|" .. window.icon .. "|" .. tostring(utf8.len(window.title) <= 29)
     ]])
-    assert_eq(pills, "infra#1")
+    assert_eq(pill, "log#1|assets/icons/terminal.svg|true")
 end

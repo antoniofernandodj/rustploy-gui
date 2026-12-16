@@ -27,18 +27,18 @@ component {
     ) {
       text(t("common.deploy_webhook"), class = u-label-cap)
 
-      column(if = @service_webhook_url != "", class = webhook) {
+      row(if = @service_webhook_url != "", class = webhook) {
         // a URL inteira num campo só de leitura (rola dentro dele), com o
-        // Copiar colado — o `_short` + tooltip só existiam para caber na linha
-        WebhookUrl(url = @service_webhook_url)
-
-        row(class = webhook__actions) {
-          button(
-            t("deployments.regenerate"),
-            class = [btn, btn--danger, btn--xs],
-            on_click = regenerate_webhook()
-          )
+        // Copiar colado; o Regenerar fica afastado, por ser outro grupo
+        column(class = u-fill) {
+          WebhookUrl(url = @service_webhook_url)
         }
+
+        button(
+          t("deployments.regenerate"),
+          class = [btn, btn--danger],
+          on_click = regenerate_webhook()
+        )
       }
 
       text(

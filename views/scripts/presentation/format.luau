@@ -84,6 +84,7 @@ M.consumer_database_rows = ServiceDetail.consumer_database_rows
 M.consumer_rows = ServiceDetail.consumer_rows
 M.consumer_options = ServiceDetail.consumer_options
 M.env_dotenv_with_comments = ServiceDetail.env_dotenv_with_comments
+M.env_dotenv_with_inherited = ServiceDetail.env_dotenv_with_inherited
 M.logs_json = ServiceDetail.logs_json
 M.build_logs_json = ServiceDetail.build_logs_json
 M.join_log_lines = ServiceDetail.join_log_lines

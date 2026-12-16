@@ -1,4 +1,4 @@
-screen(title = "Widgets da área de trabalho") {
+screen(title = "Widgets da área de trabalho", min_size = [480, 400]) {
   resources {
     link(rel = import, href = "../apps/widgets.component.gv", as = MiniApp)
   }

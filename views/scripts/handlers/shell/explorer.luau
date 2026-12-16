@@ -501,6 +501,14 @@ function M.publish(): ()
     open_target()
 end
 
+--- Chegaram métricas novas: só o painel de um serviço aberto as mostra.
+function M.publish_metrics(): ()
+    local node = M.current()
+    if Detail.content_of(node) == "service" then
+        Detail.sync(node)
+    end
+end
+
 --- Ao entrar na visão: busca a Infra (não vem no snapshot) e publica.
 function M.enter(): ()
     local saved_mode = storage.get(sort_mode_key())
@@ -570,7 +578,7 @@ function M.select_row(path: string): ()
     publish_panel()
 end
 
---- O aperto fora de um controle (o `PressArea` das views).
+--- O aperto fora de um controle (o `on_press` das views).
 --- `keep` só prende o clique, para ele não chegar ao fundo do diálogo.
 function M.press(action: string): ()
     if action == "clear_selection" then
@@ -698,7 +706,15 @@ function M.switch_tab(id: string): ()
     end
 end
 
+--- Fechar a última aba fecha a janela do Explorador. Na janela principal (a
+--- casca antiga) ela fica: fechar ali encerraria o app.
 function M.close_tab(id: string?): ()
+    if #Tabs.list() == 1 then
+        if require("mini_apps").is_mini_app() then
+            close_window()
+        end
+        return
+    end
     Detail.remember_tab(M.current())
     Tabs.close(if id and id ~= "" then id else Tabs.current().id)
     show_active_tab()

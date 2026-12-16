@@ -13,6 +13,7 @@ local Mod = require("../../scripts/handlers/projects/secrets")
 local Projects = require("../../scripts/handlers/projects/projects")
 local Revision = require("../../scripts/infra/revision")
 local Helpers = require("../../scripts/support/helpers")
+local State = require("../../scripts/infra/state")
 
 function H.project_env_to_secret(key: string): ()
     local confirmed = confirm {
@@ -178,6 +179,20 @@ function H.project_env_text_toggle(): ()
     }
 end
 
+function H.save_dotenv(): ()
+    local project_id = Stores.selection_project.selected_project_id or ""
+    local name = "projeto"
+    for _, project in ipairs(State.snap and State.snap.projects or {}) do
+        if project.id == project_id then
+            name = project.name
+        end
+    end
+    require("../../scripts/infra/download").save_dotenv(
+        name,
+        Stores.project_env.project_env_text or ""
+    )
+end
+
 function H.project_env_export(): ()
     -- Abre o editor .env já preenchido (o texto vem do snapshot em
     -- project_env_text).
@@ -197,11 +212,17 @@ return {
         project_env_delete = function(_vm: ShellProjectEnvVm, arg: string)
             H.project_env_delete(arg)
         end,
-        project_env_reorder = function(_vm: ShellProjectEnvVm)
-            H.project_env_reorder()
+        project_env_reorder = function(
+            _vm: ShellProjectEnvVm,
+            keys_json: string?
+        )
+            H.project_env_reorder(keys_json)
         end,
         project_env_text_toggle = function(_vm: ShellProjectEnvVm)
             H.project_env_text_toggle()
+        end,
+        save_dotenv = function(_vm: ShellProjectEnvVm)
+            H.save_dotenv()
         end,
         project_env_export = function(_vm: ShellProjectEnvVm)
             H.project_env_export()

@@ -230,6 +230,27 @@ function test_explorador__abas_independentes()
     assert_eq(campo(tela, "explorer_mode"), "large")
 end
 
+--- fechar a última aba fecha a janela do Explorador, mas não a principal
+function test_explorador__fechar_a_ultima_aba_fecha_a_janela()
+    local tela = nova()
+    local seen = tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local Explorer = require("handlers/shell/explorer")
+        local closed = 0
+        local old_close = close_window
+        close_window = function()
+            closed += 1
+        end
+        Explorer.close_tab("")
+        local on_main = closed
+        Stores.desktop_window.set("desktop_window_id", "explorer#1")
+        Explorer.close_tab("")
+        close_window = old_close
+        return on_main .. "|" .. closed
+    ]])
+    assert_eq(seen, "0|1")
+end
+
 --- segundo clique no nome renomeia; desfazer volta o nome
 function test_explorador__renomear_e_desfazer()
     local tela = nova()

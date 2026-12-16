@@ -734,9 +734,6 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
 - **Menus em arquivo próprio, com `component(scope = parent)`.** A ação de um componente inline sem ViewModel
   vai à tela raiz e some em silêncio: foi por isso que "Fixar na área de trabalho" (e o menu inteiro) não fazia
   nada. Trava: `context_menus_belong_to_a_view_model`.
-- **`on_press` só pelo `PressArea`.** O motor não leva o `on_press` de um componente ao dono dele (leva
-  `on_click` e `on_change`). O `PressArea` recebe a ação como prop `on_…`, que já chega com o dono. Trava:
-  `component_on_press_goes_through_press_area`.
 - **`on_submit` é do `form`.** Um `textinput` solto ignora o Enter.
 - **Diálogos são uma camada de `stack`**, não `popup` nem `prompt`: o `popup` centrado não é desenhado nessas
   telas, e o `prompt` do motor abre sem foco e não aceita Enter.
@@ -744,9 +741,23 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
   (trava: `mini_apps_import_the_shared_components_they_use`); classe compartilhada mora em `views/styles/`.
 - **A janela do Explorador nasce com 1280×800** porque o motor supõe essa medida até o primeiro
   redimensionamento e é com ela que encaixa os menus.
-- **Sinal de vida.** Uma janela fechada pelo gerenciador (Alt+F4, Ctrl+F4) é descartada antes de o `broadcast`
-  dela sair. Cada mini-app emite `mini_app_alive` a cada 400 ms, e a principal tira da barra
-  quem se cala (em cerca de 1 s); se a janela der sinal de novo, a pill volta.
+- **O fechamento avisa pelo `on_destroy`** (glacier-ui 0.185.2). Vale para o ✕, a pill e o Alt+F4: o ViewModel
+  do mini-app emite `mini_app_closed` e a principal tira a pill da barra.
+- **Toda janela filha usa a `WindowFrame`** (`views/components/window_frame/`): sem decoração do sistema, são as
+  bordas dela que redimensionam. O tamanho mínimo é o
+  `min_size` da `screen` de cada uma (o inicial vai no `open_window`). Travas: `child_windows_can_be_resized` e
+  `child_windows_declare_a_minimum_size`.
+- **A pill da barra de tarefas** são dois botões irmãos (o iced não aninha botões) sobre o fundo de uma `row`.
+  O corpo não faz nada ao clicar até o motor expor `minimize_window()` ao script, e não acende no `:hover`: só a
+  `row` inteira poderia, e o motor não aplica `:hover` nela.
+- **A janela de logs também tem pill**, e qualquer janela a abre: sempre por `MiniApps.open_log`. Quem registra a pill
+  é quem abre, porque o motor descarta um `broadcast` feito no `init` da janela nova.
+- **Fechar a última aba fecha a janela do Explorador** (menos na janela principal, onde encerraria o app).
+- **O botão ".env" grava o que o container recebe**: as do dono e, embaixo e separadas, as herdadas (serviço gatilho e
+  projeto). Uma chave repetida só sai na primeira seção, porque num `.env` a última linha venceria a do dono. Secrets
+  saem como `<secret:NOME>`; o que vem de vínculos e da Infra fica de fora (só o daemon sabe resolver).
+- **As métricas redesenham a tela por conta própria** (`schedule_metrics`, em `stream.luau`): o daemon só manda snapshot
+  quando algo muda, então ele não serve de gatilho.
 - **Desfazer cobre só renomear.** Desfazer um "colar" apagaria um serviço no servidor.
 
 ### 6.4 As telas globais (`views/home.component.gv` e `views/home/`)

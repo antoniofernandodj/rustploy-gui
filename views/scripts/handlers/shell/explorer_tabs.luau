@@ -112,7 +112,7 @@ function M.switch(id: string): boolean
     return true
 end
 
---- Fecha uma aba (a última não fecha). `true` se a aba ativa mudou.
+--- Fecha uma aba (a última fica: ver explorer.close_tab). `true` se a aba ativa mudou.
 function M.close(id: string): boolean
     local position = position_of(id)
     if not position or #tabs == 1 then

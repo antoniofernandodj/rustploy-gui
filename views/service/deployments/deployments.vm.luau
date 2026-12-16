@@ -30,12 +30,8 @@ function H.deployment_logs(deployment_id: string): ()
             seed = json.array(get_build_logs_response.BuildLogs)
         end
     end
-    open_window {
-        component = "log",
-        size = "900 560",
-        decorations = false,
+    require("../../scripts/handlers/shell/mini_apps").open_log {
         title = i18n.tr("Build — ") .. string.sub(deployment_id, 1, 12),
-        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

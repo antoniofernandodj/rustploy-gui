@@ -18,6 +18,9 @@ return {
         toggle_text = function(_vm: ComponentsJobEnvPanelVm)
             core().text_toggle()
         end,
+        save_dotenv = function(_vm: ComponentsJobEnvPanelVm)
+            core().save_dotenv()
+        end,
         reorder = function(
             _vm: ComponentsJobEnvPanelVm,
             reorder_json: string?

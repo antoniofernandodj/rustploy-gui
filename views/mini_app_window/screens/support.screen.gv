@@ -1,5 +1,5 @@
 // Tela filha Suporte.
-screen(title = "Rustploy") {
+screen(title = "Rustploy", min_size = [420, 240]) {
   resources {
     link(rel = import, href = "../apps/support.component.gv", as = MiniApp)
   }

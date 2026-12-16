@@ -769,3 +769,34 @@ function test_logs__fachada_format_exporta_execution_rows_e_date_time_full()
     assert_eq(type(F.date_time_full), "function")
     assert_eq(F.date_time_full(nil), "")
 end
+
+--- o `.env` salvo: o que se herda vem embaixo, separado, sem repetir uma chave
+--- que o dono já define (num .env a última linha venceria a dele)
+function test_env_dotenv__herdadas_embaixo_sem_repetir()
+    local function plain(key, value)
+        return { key = key, value = { Plain = value } }
+    end
+    local texto = SD.env_dotenv_with_inherited({ plain("A", "1") }, {}, {
+        {
+            title = "Service env vars",
+            env_vars = { plain("A", "9"), plain("B", "2") },
+            env_comments = { { text = "# do A", before_key = "A" } },
+        },
+        {
+            title = "Project env vars",
+            env_vars = { plain("B", "8"), plain("C", "3") },
+            env_comments = { { text = "# do C", before_key = "C" } },
+        },
+    })
+    assert_eq(
+        texto,
+        "A=1\n\n\n# ====== Service env vars ======\nB=2\n\n\n"
+            .. "# ====== Project env vars ======\n# do C\nC=3"
+    )
+    assert_eq(
+        SD.env_dotenv_with_inherited({ plain("A", "1") }, {}, {
+            { title = "Project env vars", env_vars = { plain("A", "2") } },
+        }),
+        "A=1"
+    )
+end

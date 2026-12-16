@@ -38,9 +38,9 @@ function H.open_services_reorder_window(): ()
     end
     open_window {
         component = "services_reorder",
-        size = "440 560",
+        size = "452 572",
         decorations = false,
-        resizable = false,
+        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

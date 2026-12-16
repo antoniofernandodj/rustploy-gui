@@ -69,18 +69,13 @@ component {
       .desktop__tray-icon { size: 17; color: #8B949E; }
       .desktop__tray-text { size: 11; color: #E6EDF3; }
       .desktop__divider { width: 1; height: 24; background: #30363D; }
-      /* Pills das janelas de mini-app abertas (uma por janela): o corpo é um
-         `button` — um `row` não aplica `:hover` — e o ✕ ao lado fecha a janela
-         à distância (broadcast: o motor não expõe foco/maximize de OUTRA
-         janela ao script). O fundo vai inline no markup: como a classe só tem
-         `border_radius` (sem `color`), o botão não cai no primário azul e o
-         check de contraste não compara fundo com fundo. */
-      .desktop__task-group { spacing: 0; align_y: center; }
-      .desktop__task-pill { height: 32; padding: 6 9; spacing: 6; align_y: center; border_radius: 4; }
-      .desktop__task-pill:hover { background: #21262D; }
-      .desktop__pill-close { height: 32; padding: 1 8; border_radius: 4; }
-      .desktop__pill-close:hover { background: #4A2020; }
-      .desktop__pill-close-text { size: 10; color: var(--muted); }
+      /* A pill é uma peça só: o fundo é do grupo e os dois botões são transparentes. */
+      .desktop__task-group { height: 32; padding: 0 5 0 0; align_y: center; border_radius: 4; background: #1C2128; }
+      .desktop__task-pill { height: 32; padding: 6 6 6 9; spacing: 6; align_y: center; border_radius: 4; background: #00000000; }
+      .desktop__pill-close { width: 22; height: 22; padding: 0; border_radius: 4; background: #00000000; transition: all 150ms ease-out; }
+      .desktop__pill-close:hover { background: #8B2E2C; }
+      .desktop__pill-close-text { size: 11; color: #8B949E; }
+      .desktop__pill-close:hover .desktop__pill-close-text { color: #F0D5D3; }
       /* Menu Iniciar: cabeçalho com marca + versão, apps por seção com ícone
          colorido e o Desconectar vermelho no rodapé (design/rustploy_design/
          rustploy_rea_de_trabalho, "Start Menu Popover"). */
@@ -292,28 +287,17 @@ component {
       button(class = [desktop__tray-btn, desktop__tray-btn--boxed], on_click = open_explorer()) {
         svg(src = "assets/icons/ex-folder-open.svg", class = desktop__tray-icon)
       }
-      // Uma pill por janela de mini-app aberta. O corpo é um `button` para o
-      // `:hover` acender (um `row` não aplica pseudo-estado) e o ✕ é um botão
-      // irmão — o iced não aninha botões. O clique no corpo ainda não alterna
-      // maximizar/minimizar: o motor não tem global de janela para isso
-      // (`close_window` existe; maximize/minimize por script, não), então o
-      // clique é inócuo até o glacier expor `minimize_window()`.
+      // Uma pill por janela de mini-app aberta; o clique no corpo é inócuo.
       each @desktop_windows as win {
         row(class = desktop__task-group) {
-          button(
-            class = desktop__task-pill,
-            background = "#1C2128",
-            on_click = noop(),
-          ) {
+          button(class = desktop__task-pill, on_click = noop()) {
             svg(src = @win.icon, class = desktop__tray-icon)
             text("@win.title", class = desktop__tray-text)
           }
-          button(
-            class = desktop__pill-close,
-            background = "#1C2128",
-            on_click = close_mini_app(@win.id),
-          ) {
-            text("✕", class = desktop__pill-close-text)
+          button(class = desktop__pill-close, on_click = close_mini_app(@win.id)) {
+            container(class = u-center-fill) {
+              text("✕", class = desktop__pill-close-text)
+            }
           }
         }
       }

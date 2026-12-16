@@ -8,6 +8,22 @@ local function log_window()
     return require("../../scripts/handlers/windows/log_window")
 end
 
+local function mini_apps()
+    return require("../../scripts/handlers/shell/mini_apps")
+end
+
+-- O ✕ da pill na barra de tarefas.
+function on_broadcast(event: string, payload: any): ()
+    if event == "mini_app_close" and type(payload) == "table" then
+        mini_apps().close_if_mine(tostring(payload.id or ""))
+    end
+end
+
+-- Roda em todo fechamento: a pill sai da barra de tarefas.
+function on_destroy(): ()
+    mini_apps().say_goodbye()
+end
+
 return {
     store = Stores.log_window,
     -- Monta o texto com o histórico semeado e liga o SSE ao vivo.

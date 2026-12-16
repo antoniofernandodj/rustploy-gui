@@ -13,9 +13,9 @@ local H = {}
 function H.open_new_project_window(): ()
     open_window {
         component = "new_project",
-        size = "460 340",
+        size = "472 352",
         decorations = false,
-        resizable = false, -- diálogo fixo (borderless, sem alças de resize)
+        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

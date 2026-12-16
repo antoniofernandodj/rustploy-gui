@@ -7,7 +7,6 @@ component {
     prop(name = api_url, type = string, default = "")
   }
   resources {
-    link(rel = import, href = "../../components/press_area/press_area.component.gv", as = PressArea)
     link(rel = import, href = "explorer_menubar/explorer_menubar.component.gv", as = ExplorerMenubar)
     link(rel = import, href = "explorer_tabs/explorer_tabs.component.gv", as = ExplorerTabs)
     link(rel = import, href = "explorer_bar/explorer_bar.component.gv", as = ExplorerBar)
@@ -50,21 +49,17 @@ component {
       }
     }
     if @explorer_new_project {
-      PressArea(on_area_press = press("close_dialog")) {
-        column(class = properties__backdrop) {
-          PressArea(on_area_press = press("keep"), fill = false) {
-            ExplorerNewProject
-          }
+      column(class = properties__backdrop, on_press = press("close_dialog")) {
+        column(on_press = press("keep")) {
+          ExplorerNewProject
         }
       }
     }
     // O diálogo, numa camada por cima: o fundo prende o clique.
     if @explorer_properties != "" {
-      PressArea(on_area_press = press("close_dialog")) {
-        column(class = properties__backdrop) {
-          PressArea(on_area_press = press("keep"), fill = false) {
-            ExplorerProperties
-          }
+      column(class = properties__backdrop, on_press = press("close_dialog")) {
+        column(on_press = press("keep")) {
+          ExplorerProperties
         }
       }
     }

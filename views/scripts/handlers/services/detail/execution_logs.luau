@@ -90,10 +90,7 @@ function M.open_past(target_server: Target, target: any): ()
     local service_label = if target_server.service_name ~= ""
         then target_server.service_name
         else service_id
-    open_window {
-        component = "log",
-        size = "900 560",
-        decorations = false,
+    require("../../shell/mini_apps").open_log {
         title = i18n.tr("Execução ")
             .. format.date_time_full(target.started_at)
             .. " — "
@@ -102,7 +99,6 @@ function M.open_past(target_server: Target, target: any): ()
                     and target_server.service_name
                 or service_id
             ),
-        resizable = true,
         data = {
             ["store.api.api_url"] = target_server.api_url,
             ["store.credential.api_token"] = target_server.api_token,
@@ -223,17 +219,13 @@ function M.open_live(target_server: Target): ()
             end
         end
     end
-    open_window {
-        component = "log",
-        size = "900 560",
-        decorations = false,
+    require("../../shell/mini_apps").open_log {
         title = i18n.tr("Logs — ")
             .. (
                 target_server.service_name ~= ""
                     and target_server.service_name
                 or service_id
             ),
-        resizable = true,
         data = {
             ["store.api.api_url"] = target_server.api_url,
             ["store.credential.api_token"] = target_server.api_token,

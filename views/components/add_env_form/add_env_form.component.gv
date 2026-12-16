@@ -13,16 +13,14 @@ component {
     on_submit = submit(),
     class = [form, form--gap-8],
   ) {
+    // "usar secret": a lista dos secrets toma o lugar do campo do valor.
     row(class = env__add) {
       input(
-        class = env__input,
+        class = env__input-key,
         ::value = @env_key,
         :placeholder = t("common.key"),
       )
-    }
 
-    // "usar secret": a lista dos secrets toma o lugar do campo do valor.
-    row(class = env__add) {
       if @from_secret {
         if @scope == "project" {
           select(
@@ -71,11 +69,9 @@ component {
         :label = t("environment.use_secret"),
       )
 
-      button(
-        t("common.add"),
-        type = submit,
-        class = [btn, btn--primary]
-      )
+      button(type = submit, class = [btn, btn--primary, btn--icon], :tooltip = t("common.add")) {
+        svg(class = btn__icon, src = "assets/icons/ex-plus.svg")
+      }
     }
 
     if @from_secret {

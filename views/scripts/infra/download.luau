@@ -32,4 +32,33 @@ function M.save(
     return true, path
 end
 
+--- Pergunta onde salvar o `.env` de `owner` (serviço, job ou projeto) e grava.
+--- Um secret sai como referência (`<secret:NOME>`), nunca com o valor.
+function M.save_dotenv(owner: string, dotenv: string): ()
+    if dotenv == "" then
+        toast {
+            message = i18n.tr("Não há variáveis para salvar."),
+            kind = "info",
+        }
+        return
+    end
+    local name = string.gsub(owner, "[^%w%-_.]", "-")
+    local path = save_file {
+        title = i18n.tr("Salvar arquivo .env"),
+        default_name = name .. ".env",
+    }
+    if not path then
+        return
+    end
+    local wrote, write_error = write_file(path, dotenv .. "\n")
+    if wrote then
+        toast { message = i18n.tr("salvo em ") .. path, kind = "success" }
+    else
+        toast {
+            message = i18n.tr("falha ao gravar: ") .. tostring(write_error),
+            kind = "error",
+        }
+    end
+end
+
 return M

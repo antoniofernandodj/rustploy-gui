@@ -56,9 +56,9 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
     local project_name = State.session.project_name
     open_window {
         component = "new_service",
-        size = "560 700",
+        size = "572 712",
         decorations = false,
-        resizable = false,
+        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

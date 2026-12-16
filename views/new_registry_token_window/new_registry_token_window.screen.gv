@@ -1,7 +1,8 @@
 // Janela "Novo token do registry": motor Glacier próprio, aberto por
 // open_window a partir do app principal.
-screen(:title = t("new_registry_token_window.new_token_rustploy")) {
+screen(:title = t("new_registry_token_window.new_token_rustploy"), min_size = [420, 320]) {
   resources {
+    link(rel = import, href = "../components/window_frame/window_frame.component.gv", as = WindowFrame)
     link(
       rel = import,
       href = "../components/registry_token_steps/registry_token_steps.component.gv",
@@ -21,7 +22,7 @@ screen(:title = t("new_registry_token_window.new_token_rustploy")) {
     }
   }
 
-  column(class = dialog__screen) {
+  WindowFrame {
     row(class = titlebar) {
       row(class = titlebar__drag, on_press = window.drag()) {
         text("●", class = titlebar__dot)

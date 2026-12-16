@@ -157,9 +157,9 @@ local function open_new_job(preset: { [string]: any }): ()
     end
     open_window {
         component = "new_job",
-        size = "760 760",
+        size = "772 772",
         decorations = false,
-        resizable = false,
+        resizable = true,
         data = data,
     }
 end
@@ -227,12 +227,8 @@ function M.open_logs_window(job_run_id: string): ()
     local seed = if api
         then JobsApi.run_logs(api, job_run_id)
         else json.array({})
-    open_window {
-        component = "log",
-        size = "900 560",
-        decorations = false,
+    require("../shell/mini_apps").open_log {
         title = i18n.tr("Job — ") .. string.sub(job_run_id, 1, 12),
-        resizable = true,
         data = {
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",

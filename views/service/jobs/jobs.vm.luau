@@ -57,8 +57,11 @@ return {
         pre_deploy_check_delete = function(_vm: ServiceJobsVm, arg: string)
             H.pre_deploy_check_delete(arg)
         end,
-        pre_deploy_check_reorder = function(_vm: ServiceJobsVm)
-            H.pre_deploy_check_reorder()
+        pre_deploy_check_reorder = function(
+            _vm: ServiceJobsVm,
+            job_ids_json: string?
+        )
+            H.pre_deploy_check_reorder(job_ids_json)
         end,
         new_job = function(_vm: ServiceJobsVm)
             local Jobs = require("../../scripts/handlers/jobs/jobs")

@@ -122,28 +122,22 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
             }
         end
     end,
-    mini_app_alive = function(payload)
+    mini_app_closed = function(payload)
         if not MiniApps.is_mini_app() then
-            MiniApps.heard {
+            MiniApps.forget(field(payload, "id"))
+        end
+    end,
+    mini_app_opened = function(payload)
+        if not MiniApps.is_mini_app() then
+            MiniApps.receive_window {
                 id = field(payload, "id"),
                 view = field(payload, "view"),
                 title = field(payload, "title"),
             }
         end
     end,
-    mini_app_closed = function(payload)
-        if not MiniApps.is_mini_app() then
-            MiniApps.forget(field(payload, "id"))
-        end
-    end,
-    -- A barra de tarefas pediu o fechamento (✕ da pill): só atende a janela
-    -- do pedido, e avisa antes de fechar, porque depois não fala mais.
     mini_app_close = function(payload)
-        local id = Stores.desktop_window.desktop_window_id or ""
-        if id ~= "" and field(payload, "id") == id then
-            broadcast("mini_app_closed", { id = id })
-            close_window()
-        end
+        MiniApps.close_if_mine(field(payload, "id"))
     end,
 }
 

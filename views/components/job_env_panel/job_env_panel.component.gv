@@ -51,11 +51,13 @@ component {
         )
       } else {
         button(
-          t("common.env"),
-          class = tabs__tab,
+          t("common.export"),
+          class = [btn, btn--ghost, btn--wide],
           on_click = toggle_text()
         )
       }
+      text(" ")
+      button(t("common.env"), class = tabs__tab, on_click = save_dotenv())
     }
 
     AddEnvForm(scope = "job", owner = @selected_job)

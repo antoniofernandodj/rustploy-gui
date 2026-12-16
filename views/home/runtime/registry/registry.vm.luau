@@ -218,9 +218,9 @@ return {
             local host = RegistryStore.registry_host
             open_window {
                 component = "new_registry_token",
-                size = "480 420",
+                size = "492 432",
                 decorations = false,
-                resizable = false,
+                resizable = true,
                 data = {
                     ["store.api.api_url"] = Stores.api.api_url or "",
                     ["store.credential.api_token"] = Credential.api_token

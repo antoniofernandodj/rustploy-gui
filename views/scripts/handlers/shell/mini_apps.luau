@@ -5,6 +5,7 @@
 
 local Stores = require("../../infra/screen_stores")
 local Layout = require("desktop_layout")
+local Util = require("../../presentation/util")
 
 local M = {}
 
@@ -31,23 +32,13 @@ local ICONS: { [string]: string } = {
     settings = "assets/icons/settings.svg",
     widgets = "assets/icons/ex-grid.svg",
     support = "assets/icons/ex-link.svg",
+    log = "assets/icons/terminal.svg",
 }
 
--- Uma janela fechada pelo gerenciador (Alt+F4, Ctrl+F4) não consegue avisar: o
--- motor a descarta antes de entregar o `broadcast` dela. Por isso cada mini-app
--- dá sinal de vida, e a principal esquece quem ficar em silêncio.
--- 400 ms com duas faltas toleradas: a pill some em cerca de 1 s.
-local HEARTBEAT_MS = 400
-local MISSED_BEATS_LIMIT = 2
-
-local missed_beats: { [string]: number } = {}
-local watch_timer: Timer? = nil
+-- O título da pill de uma janela de logs traz serviço e datas: cortado.
+local PILL_TITLE_LIMIT = 28
 
 export type Pill = { id: string, view: string, title: string }
-
--- As que saíram da barra só pelo silêncio: se uma der sinal de novo, estava
--- viva (o app é que travou um instante) e a pill volta.
-local silenced: { [string]: boolean } = {}
 
 local function windows(): { any }
     local list = Stores.desktop.desktop_windows
@@ -75,11 +66,6 @@ local function add_pill(pill: Pill): ()
         icon = ICONS[pill.view] or "assets/icons/ex-square.svg",
     })
     Stores.desktop.set("desktop_windows", list)
-    if not watch_timer then
-        watch_timer = every(HEARTBEAT_MS, function(): ()
-            M.check_windows()
-        end)
-    end
 end
 
 local function register_window(view: string, title: string): string
@@ -90,10 +76,28 @@ local function register_window(view: string, title: string): string
     return id
 end
 
+--- A pill de uma janela que outra abriu sem passar por `open`.
+function M.receive_window(pill: Pill): ()
+    if pill.id == "" then
+        return
+    end
+    add_pill {
+        id = pill.id,
+        view = pill.view,
+        title = Util.ellipsis(pill.title, PILL_TITLE_LIMIT),
+    }
+end
+
+--- O ✕ da pill `id`: fecha esta janela se for a dela. Quem avisa a principal é
+--- o `on_destroy`.
+function M.close_if_mine(id: string): ()
+    if id ~= "" and id == Stores.desktop_window.desktop_window_id then
+        close_window()
+    end
+end
+
 --- A pill da janela `id` sai da barra de tarefas.
 function M.forget(id: string): ()
-    missed_beats[id] = nil
-    silenced[id] = nil
     local kept = json.array({})
     for _, window in ipairs(windows()) do
         if tostring(window.id or "") ~= id then
@@ -103,46 +107,11 @@ function M.forget(id: string): ()
     Stores.desktop.set("desktop_windows", kept)
 end
 
---- Uma batida do relógio da principal: esquece as janelas que se calaram.
-function M.check_windows(): ()
-    local silent = {}
-    for _, window in ipairs(windows()) do
-        local id = tostring(window.id or "")
-        missed_beats[id] = (missed_beats[id] or 0) + 1
-        if missed_beats[id] > MISSED_BEATS_LIMIT then
-            table.insert(silent, id)
-        end
-    end
-    for _, id in ipairs(silent) do
-        M.forget(id)
-        silenced[id] = true
-    end
-    if #windows() == 0 and watch_timer then
-        watch_timer:cancel()
-        watch_timer = nil
-    end
-end
-
---- Uma janela deu sinal de vida.
-function M.heard(pill: Pill): ()
-    missed_beats[pill.id] = 0
-    if silenced[pill.id] then
-        silenced[pill.id] = nil
-        add_pill(pill)
-    end
-end
-
---- Na janela de um mini-app: começa a dar sinal de vida.
-function M.start_heartbeat(): ()
+--- A janela deste mini-app está fechando, por qualquer caminho: avisa a principal.
+function M.say_goodbye(): ()
     local id = Stores.desktop_window.desktop_window_id or ""
     if id ~= "" then
-        every(HEARTBEAT_MS, function(): ()
-            broadcast("mini_app_alive", {
-                id = id,
-                view = Stores.desktop_window.desktop_window_view or "",
-                title = Stores.desktop_window.desktop_window_title or "",
-            })
-        end)
+        broadcast("mini_app_closed", { id = id })
     end
 end
 
@@ -189,6 +158,39 @@ function M.open(request: Request): ()
             ["store.credential.api_token"] = Stores.credential.api_token or "",
         },
     }
+end
+
+export type LogWindow = { title: string, data: { [string]: any } }
+
+--- Abre uma janela de logs, com pill na barra de tarefas. Qualquer janela
+--- pode abrir. Quem registra a pill é quem abre: o motor descarta um
+--- `broadcast` feito no init da janela nova.
+function M.open_log(request: LogWindow): ()
+    local pill: Pill = {
+        id = string.format(
+            "log#%d-%d",
+            math.floor(os.clock() * 1000000),
+            math.random(1, 1000000)
+        ),
+        view = "log",
+        title = tostring(
+            request.data["store.log_window.log_window_title"] or request.title
+        ),
+    }
+    request.data["store.desktop_window.desktop_window_id"] = pill.id
+    open_window {
+        component = "log",
+        size = "900 560",
+        decorations = false,
+        resizable = true,
+        title = request.title,
+        data = request.data,
+    }
+    if M.is_mini_app() then
+        broadcast("mini_app_opened", pill)
+    else
+        M.receive_window(pill)
+    end
 end
 
 --- Uma janela nova do Explorador, já no item `target`.

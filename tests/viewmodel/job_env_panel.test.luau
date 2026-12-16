@@ -37,7 +37,7 @@ local function aberta()
     return tela, tela:vm("JobEnvPanel")
 end
 
-function test_o_botao_env_abre_e_fecha_o_editor_de_texto()
+function test_o_botao_exportar_abre_e_fecha_o_editor_de_texto()
     local tela, vm = aberta()
     assert_eq(tela:get("job_env_text_open"), "false")
     vm:call("toggle_text")

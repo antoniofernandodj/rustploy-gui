@@ -10,6 +10,11 @@ function on_broadcast(event: string, payload: any): ()
     require("../scripts/handlers/shell/broadcasts").handle(event, payload)
 end
 
+-- Roda em todo fechamento (✕, pill, Alt+F4): a pill sai da barra de tarefas.
+function on_destroy(): ()
+    require("../scripts/handlers/shell/mini_apps").say_goodbye()
+end
+
 -- Backspace, Alt+← e o botão "voltar" do mouse.
 function on_back(): ()
     Nav.on_back()
@@ -23,7 +28,6 @@ return {
         Stores.api
     ),
     init = function()
-        require("../scripts/handlers/shell/mini_apps").start_heartbeat()
         local view = Stores.navigation.view or "running"
         if view == "desktop" then
             view = Stores.desktop_window.desktop_window_view or "running"
@@ -54,13 +58,8 @@ return {
         Stream.refresh_now()
     end,
     commands = {
-        -- ✕ da janela: avisa a área de trabalho (a pill sai da barra de
-        -- tarefas) e fecha a si mesma.
+        -- ✕ da janela; o `on_destroy` avisa a área de trabalho.
         close_mini_app = function()
-            broadcast(
-                "mini_app_closed",
-                { id = Stores.desktop_window.desktop_window_id or "" }
-            )
             close_window()
         end,
     },

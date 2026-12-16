@@ -426,11 +426,24 @@ return {
         env_export = function(_vm: ServiceEnvironmentVm)
             H.env_export()
         end,
+        save_dotenv = function(vm: ServiceEnvironmentVm)
+            local spec = spec_of(vm)
+            require("../../scripts/infra/download").save_dotenv(
+                spec.name or "",
+                format.env_dotenv_with_inherited(
+                    spec.env_vars,
+                    spec.env_comments,
+                    require("../../scripts/domain/inherited_env").of_project(
+                        spec.project_id or ""
+                    )
+                )
+            )
+        end,
         env_text_toggle = function(_vm: ServiceEnvironmentVm)
             H.env_text_toggle()
         end,
-        env_reorder = function(_vm: ServiceEnvironmentVm)
-            H.env_reorder()
+        env_reorder = function(_vm: ServiceEnvironmentVm, keys_json: string?)
+            H.env_reorder(keys_json)
         end,
     },
 }

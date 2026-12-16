@@ -1,5 +1,5 @@
 // Tela filha deployments; carrega os recursos globais do app e o mini-app correto.
-screen(title = "Rustploy") {
+screen(title = "Rustploy", min_size = [760, 480]) {
   resources {
     link(rel = import, href = "../apps/deployments.component.gv", as = MiniApp)
   }

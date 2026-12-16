@@ -595,6 +595,58 @@ function M.env_dotenv_with_comments(
     return table.concat(lines, "\n")
 end
 
+export type DotenvSection = {
+    title: string,
+    env_vars: { EnvVar }?,
+    env_comments: { EnvComment }?,
+}
+
+--- O `.env` do dono seguido do que ele herda, uma seção por origem, da maior
+--- para a menor precedência. Uma chave que já apareceu não se repete: num
+--- `.env` vale a última linha, e a de baixo é a que perde no container.
+function M.env_dotenv_with_inherited(
+    vars: { EnvVar }?,
+    comments: { EnvComment }?,
+    sections: { DotenvSection }
+): string
+    local seen: { [string]: boolean } = {}
+    for _, env_var in ipairs(vars or {}) do
+        seen[env_var.key] = true
+    end
+    local parts: { string } = {}
+    local own = M.env_dotenv_with_comments(vars, comments)
+    if own ~= "" then
+        table.insert(parts, own)
+    end
+    for _, section in ipairs(sections) do
+        local kept: { EnvVar } = {}
+        local kept_keys: { [string]: boolean } = {}
+        for _, env_var in ipairs(section.env_vars or {}) do
+            if not seen[env_var.key] then
+                seen[env_var.key] = true
+                kept_keys[env_var.key] = true
+                table.insert(kept, env_var)
+            end
+        end
+        local kept_comments: { EnvComment } = {}
+        for _, comment in ipairs(section.env_comments or {}) do
+            if comment.before_key and kept_keys[comment.before_key] then
+                table.insert(kept_comments, comment)
+            end
+        end
+        if #kept > 0 then
+            table.insert(
+                parts,
+                "# ====== "
+                    .. section.title
+                    .. " ======\n"
+                    .. M.env_dotenv_with_comments(kept, kept_comments)
+            )
+        end
+    end
+    return table.concat(parts, "\n\n\n")
+end
+
 -- Nº máx. de linhas materializadas no `for-each` de log. O `<for-each>` do
 -- glacier não é virtualizado: cada linha vira widgets reconstruídos a CADA
 -- re-render (por evento de log). Um build log histórico com milhares de linhas

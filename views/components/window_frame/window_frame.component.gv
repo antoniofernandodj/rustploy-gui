@@ -1,0 +1,20 @@
+// A moldura das janelas sem decoração: bordas e cantos que redimensionam, com o conteúdo dentro.
+component {
+  column(class = dialog__screen) {
+    row(class = resize__top) {
+      column(class = [resize__corner, resize__corner--nw], on_press = window.resize("nw"))
+      column(class = resize__edge-h, on_press = window.resize("n"))
+      column(class = [resize__corner, resize__corner--ne], on_press = window.resize("ne"))
+    }
+    row(class = resize__mid) {
+      column(class = resize__edge-v, on_press = window.resize("w"))
+      column(class = resize__body) { slot }
+      column(class = resize__edge-v, on_press = window.resize("e"))
+    }
+    row(class = resize__bottom) {
+      column(class = [resize__corner, resize__corner--sw], on_press = window.resize("sw"))
+      column(class = resize__edge-h, on_press = window.resize("s"))
+      column(class = [resize__corner, resize__corner--se], on_press = window.resize("se"))
+    }
+  }
+}

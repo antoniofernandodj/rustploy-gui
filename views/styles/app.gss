@@ -190,6 +190,8 @@
 .btn--wide     { padding: 8 18; }
 .btn--sm       { padding: 6 11; border_radius: 4; size: 12 }
 .btn--xs       { padding: 4 10; border_radius: 4; size: 12 }
+.btn--icon     { padding: 9 10; }
+.btn__icon     { width: 16; height: 16; color: #FFFFFF; }
 /* `.btn-secondary` nunca teve estilo próprio (o botão fica com a cara padrão);
    a regra só diz que a classe existe de propósito. */
 .btn-secondary { transition: all 150ms ease-out; }
@@ -650,14 +652,13 @@
 }
 /* Webhook (aba Deployments): a URL ocupa a linha inteira — é longa demais para
    dividir espaço com os botões, que ficam na linha de baixo. */
-.webhook          { width: fill; spacing: 10; }
+.webhook          { width: fill; spacing: 24; align_y: center; }
 /* sem uso desde 2026-12-14 (glacier check): .webhook__url {
   width: fill;
   size: 13;
   color: var(--text-2);
   font: JetBrains Mono;
 } */
-.webhook__actions { spacing: 8; align_y: center; }
 .healthcheck__grid  { width: fill; spacing: 14; }
 .healthcheck__field { width: fill; spacing: 6; }
 
