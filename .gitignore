@@ -1,4 +1,3 @@
 /target
 # Estado de execução do storage do glacier (preferências do cliente em disco).
-views/scripts/.glacier-storage/
-
+.glacier-storage/

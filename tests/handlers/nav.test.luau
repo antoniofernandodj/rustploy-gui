@@ -169,7 +169,7 @@ function test_mini_apps__a_janela_que_se_cala_sai_da_barra()
         Stores.desktop.set("desktop_windows", { { id = "infra#1" }, { id = "running#2" } })
         for _ = 1, 5 do
             MiniApps.check_windows()
-            MiniApps.heard("running#2")
+            MiniApps.heard { id = "running#2", view = "running", title = "Em execução" }
         end
         local ids = {}
         for _, window in ipairs(Stores.desktop.desktop_windows) do
@@ -178,4 +178,25 @@ function test_mini_apps__a_janela_que_se_cala_sai_da_barra()
         return table.concat(ids, ",")
     ]])
     assert_eq(pills, "running#2")
+end
+
+--- a pill tirada por engano volta no próximo sinal de vida; a de uma janela fechada de propósito, não
+function test_mini_apps__a_pill_volta_se_a_janela_estava_viva()
+    local tela = nova()
+    local pills = tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local MiniApps = require("handlers/shell/mini_apps")
+        Stores.desktop.set("desktop_windows", { { id = "infra#1" }, { id = "running#2" } })
+        for _ = 1, 3 do MiniApps.check_windows() end
+        assert(#Stores.desktop.desktop_windows == 0)
+        MiniApps.forget("running#2")
+        MiniApps.heard { id = "infra#1", view = "infra", title = "Infra" }
+        MiniApps.heard { id = "running#2", view = "running", title = "Em execução" }
+        local ids = {}
+        for _, window in ipairs(Stores.desktop.desktop_windows) do
+            table.insert(ids, window.id)
+        end
+        return table.concat(ids, ",")
+    ]])
+    assert_eq(pills, "infra#1")
 end

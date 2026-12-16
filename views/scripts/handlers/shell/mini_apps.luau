@@ -36,11 +36,18 @@ local ICONS: { [string]: string } = {
 -- Uma janela fechada pelo gerenciador (Alt+F4, Ctrl+F4) não consegue avisar: o
 -- motor a descarta antes de entregar o `broadcast` dela. Por isso cada mini-app
 -- dá sinal de vida, e a principal esquece quem ficar em silêncio.
-local HEARTBEAT_MS = 1000
-local MISSED_BEATS_LIMIT = 3
+-- 400 ms com duas faltas toleradas: a pill some em cerca de 1 s.
+local HEARTBEAT_MS = 400
+local MISSED_BEATS_LIMIT = 2
 
 local missed_beats: { [string]: number } = {}
 local watch_timer: Timer? = nil
+
+export type Pill = { id: string, view: string, title: string }
+
+-- As que saíram da barra só pelo silêncio: se uma der sinal de novo, estava
+-- viva (o app é que travou um instante) e a pill volta.
+local silenced: { [string]: boolean } = {}
 
 local function windows(): { any }
     local list = Stores.desktop.desktop_windows
@@ -59,29 +66,34 @@ local function window_size(view: string): string
     return "1100 740"
 end
 
+local function add_pill(pill: Pill): ()
+    local list = windows()
+    table.insert(list, {
+        id = pill.id,
+        title = pill.title,
+        view = pill.view,
+        icon = ICONS[pill.view] or "assets/icons/ex-square.svg",
+    })
+    Stores.desktop.set("desktop_windows", list)
+    if not watch_timer then
+        watch_timer = every(HEARTBEAT_MS, function(): ()
+            M.check_windows()
+        end)
+    end
+end
+
 local function register_window(view: string, title: string): string
     local sequence = (tonumber(Stores.desktop.desktop_window_seq) or 0) + 1
     local id = view .. "#" .. tostring(sequence)
-    local list = windows()
-    table.insert(list, {
-        id = id,
-        title = title,
-        view = view,
-        icon = ICONS[view] or "assets/icons/ex-square.svg",
-    })
-    Stores.desktop.set {
-        desktop_window_seq = tostring(sequence),
-        desktop_windows = list,
-    }
-    if not watch_timer then
-        watch_timer = every(HEARTBEAT_MS, M.check_windows)
-    end
+    Stores.desktop.set("desktop_window_seq", tostring(sequence))
+    add_pill { id = id, view = view, title = title }
     return id
 end
 
 --- A pill da janela `id` sai da barra de tarefas.
 function M.forget(id: string): ()
     missed_beats[id] = nil
+    silenced[id] = nil
     local kept = json.array({})
     for _, window in ipairs(windows()) do
         if tostring(window.id or "") ~= id then
@@ -103,6 +115,7 @@ function M.check_windows(): ()
     end
     for _, id in ipairs(silent) do
         M.forget(id)
+        silenced[id] = true
     end
     if #windows() == 0 and watch_timer then
         watch_timer:cancel()
@@ -110,9 +123,13 @@ function M.check_windows(): ()
     end
 end
 
---- A janela `id` deu sinal de vida.
-function M.heard(id: string): ()
-    missed_beats[id] = 0
+--- Uma janela deu sinal de vida.
+function M.heard(pill: Pill): ()
+    missed_beats[pill.id] = 0
+    if silenced[pill.id] then
+        silenced[pill.id] = nil
+        add_pill(pill)
+    end
 end
 
 --- Na janela de um mini-app: começa a dar sinal de vida.
@@ -120,7 +137,11 @@ function M.start_heartbeat(): ()
     local id = Stores.desktop_window.desktop_window_id or ""
     if id ~= "" then
         every(HEARTBEAT_MS, function(): ()
-            broadcast("mini_app_alive", { id = id })
+            broadcast("mini_app_alive", {
+                id = id,
+                view = Stores.desktop_window.desktop_window_view or "",
+                title = Stores.desktop_window.desktop_window_title or "",
+            })
         end)
     end
 end

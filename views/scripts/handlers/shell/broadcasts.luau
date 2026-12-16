@@ -112,7 +112,11 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
     end,
     mini_app_alive = function(payload)
         if not MiniApps.is_mini_app() then
-            MiniApps.heard(field(payload, "id"))
+            MiniApps.heard {
+                id = field(payload, "id"),
+                view = field(payload, "view"),
+                title = field(payload, "title"),
+            }
         end
     end,
     mini_app_closed = function(payload)

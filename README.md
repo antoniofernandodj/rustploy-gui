@@ -745,7 +745,8 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
 - **A janela do Explorador nasce com 1280×800** porque o motor supõe essa medida até o primeiro
   redimensionamento e é com ela que encaixa os menus.
 - **Sinal de vida.** Uma janela fechada pelo gerenciador (Alt+F4, Ctrl+F4) é descartada antes de o `broadcast`
-  dela sair. Cada mini-app emite `mini_app_alive` por segundo, e a principal tira da barra quem se cala.
+  dela sair. Cada mini-app emite `mini_app_alive` a cada 400 ms, e a principal tira da barra
+  quem se cala (em cerca de 1 s); se a janela der sinal de novo, a pill volta.
 - **Desfazer cobre só renomear.** Desfazer um "colar" apagaria um serviço no servidor.
 
 ### 6.4 As telas globais (`views/home.component.gv` e `views/home/`)

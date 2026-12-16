@@ -30,3 +30,10 @@ refletir imediatamente
 [~] a tela de serviço deve ser reconstruída. a antiga não é boa. e ela deve abrir
 nativamente no explorador mesmo
     -> abre no explorador; Geral, Origem, Deployments e Dados abertas no app, as outras abas não
+
+[ ] melhorias para o próprio glacier-ui, que aqui foram só contornadas:
+    - on_press dentro de componente: a ação não chega ao dono e some sem aviso. Um erro ou alerta já teria
+      poupado bastante caça ao bug.
+    - janela fechada pelo sistema: o broadcast de despedida se perde, porque a janela é descartada antes da
+      entrega.
+    -> corrigidas no motor, daria para tirar o PressArea e o sinal de vida dos mini-apps
