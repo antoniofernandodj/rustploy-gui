@@ -389,3 +389,157 @@ fn every_template_starts_with_a_header() {
         "o teste não achou os templates: {vistos} arquivos varridos"
     );
 }
+
+fn gv_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            gv_files(&path, out);
+        } else if path.extension().is_some_and(|extension| extension == "gv") {
+            out.push(path);
+        }
+    }
+}
+
+/// Um menu num componente sem ViewModel manda a ação para a tela, que não a conhece, e o clique some
+/// em silêncio (foi assim que todos os menus do Explorador e o "Fixar na área de trabalho" pararam).
+#[test]
+fn context_menus_belong_to_a_view_model() {
+    let mut files = Vec::new();
+    gv_files(std::path::Path::new("views"), &mut files);
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        if text.contains("contextmenu {") {
+            assert!(
+                text.contains("component(scope = parent)") || text.contains("viewmodel("),
+                "{}: contextmenu sem dono",
+                file.display()
+            );
+            assert!(
+                !text.contains("component(name ="),
+                "{}: um componente local não herda o dono; use um arquivo com scope = parent",
+                file.display()
+            );
+        }
+    }
+}
+
+/// Toda ação que o markup do Explorador pede existe em explorer_actions.luau.
+#[test]
+fn explorer_menu_actions_exist() {
+    let actions =
+        std::fs::read_to_string("views/scripts/handlers/shell/explorer_actions.luau").unwrap();
+    let mut files = Vec::new();
+    gv_files(std::path::Path::new("views/shell/explorer"), &mut files);
+    let mut seen = 0;
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        for marker in ["menu(\"", "key(\""] {
+            for piece in text.split(marker).skip(1) {
+                let action = piece.split('"').next().unwrap();
+                if action == "cancel" {
+                    continue;
+                }
+                seen += 1;
+                assert!(
+                    actions.contains(&format!("\n    {action} = ")),
+                    "{}: a ação `{action}` não existe",
+                    file.display()
+                );
+            }
+        }
+    }
+    assert!(seen > 40);
+}
+
+/// `on_submit` só existe no `form`: num `textinput` solto o Enter é ignorado em silêncio (o renomear do
+/// Explorador ficou sem como confirmar).
+#[test]
+fn on_submit_is_only_used_on_forms() {
+    let mut files = Vec::new();
+    gv_files(std::path::Path::new("views"), &mut files);
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        for tag in ["textinput(", "maskedinput(", "textarea("] {
+            for piece in text.split(tag).skip(1) {
+                let attributes = piece.split("\n\n").next().unwrap();
+                let end = attributes.find("\n      )").unwrap_or(attributes.len());
+                let own = attributes[..end].split("form(").next().unwrap();
+                assert!(
+                    !own.contains("on_submit"),
+                    "{}: `on_submit` num `{tag}…)`; ponha o campo dentro de um `form`",
+                    file.display()
+                );
+            }
+        }
+    }
+}
+
+/// Cada mini-app é uma janela própria: não herda os componentes que a casca importa. Um componente sem
+/// import ali derruba a tela inteira na hora de desenhar (foi assim com o `rp-badge` na tela do job).
+#[test]
+fn mini_apps_import_the_shared_components_they_use() {
+    fn reach(file: std::path::PathBuf, seen: &mut std::collections::BTreeSet<std::path::PathBuf>) {
+        let file = file.canonicalize().unwrap();
+        if !seen.insert(file.clone()) {
+            return;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        for piece in text.split("href = \"").skip(1) {
+            let target = piece.split('"').next().unwrap();
+            if target.ends_with(".gv") {
+                reach(file.parent().unwrap().join(target), seen);
+            }
+        }
+    }
+    for entry in std::fs::read_dir("views/mini_app_window/apps").unwrap() {
+        let app = entry.unwrap().path();
+        if !app.is_file() {
+            continue;
+        }
+        let mut seen = Default::default();
+        reach(app.clone(), &mut seen);
+        let texts: Vec<String> =
+            seen.iter().map(|file| std::fs::read_to_string(file).unwrap()).collect();
+        for shared in ["rp-badge", "LoadingRow"] {
+            let uses = |text: &String| {
+                text.lines().any(|line| {
+                    let line = line.trim_start();
+                    line.starts_with(&format!("{shared}(")) || line == shared
+                })
+            };
+            let imports = |text: &String| text.contains(&format!("as = {shared}"));
+            assert!(
+                !texts.iter().any(uses) || texts.iter().any(imports),
+                "{}: usa `{shared}` sem importar",
+                app.display()
+            );
+        }
+    }
+}
+
+/// O motor (glacier-ui 0.185) não leva o `on_press` de um componente ao ViewModel dono: a ação vai à tela
+/// raiz e some em silêncio. Ação de componente passa pelo `PressArea`, que a recebe como prop já com o dono.
+#[test]
+fn component_on_press_goes_through_press_area() {
+    fn visit(folder: &std::path::Path, wrong: &mut Vec<String>) {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                visit(&path, wrong);
+            } else if path.to_string_lossy().ends_with(".component.gv") {
+                for line in std::fs::read_to_string(&path).unwrap().lines() {
+                    let Some((_, action)) = line.split_once("on_press = ") else { continue };
+                    let shortcut = line.trim_start().starts_with("shortcut(")
+                        || line.trim_start().starts_with("delaybutton(");
+                    if !shortcut && !action.starts_with("window.") && !action.starts_with("@on_area_press") {
+                        wrong.push(format!("{}: {}", path.display(), line.trim()));
+                    }
+                }
+            }
+        }
+    }
+    let mut wrong = Vec::new();
+    visit(std::path::Path::new("views"), &mut wrong);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

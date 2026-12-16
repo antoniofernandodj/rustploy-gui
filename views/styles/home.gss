@@ -1,0 +1,23 @@
+/* As visões da casca. Folha global: as janelas dos mini-apps usam as
+   mesmas classes sem carregar a tela que as declarava. */
+.table__col-icon  { width: 28; }
+.table__col-act   { width: 120; align_x: end; text_align: end; }
+.table__col-act-2 {
+  width: 90;
+  align_x: end;
+  text_align: end;
+  spacing: 8;
+}
+/* sem uso desde 2026-12-14 (glacier check): .table__col-act-4 {
+  width: 170;
+  align_x: end;
+  text_align: end;
+  spacing: 8;
+} */
+/* Mesma linha de job acima, +1 controle (editar). */
+/* sem uso desde 2026-12-14 (glacier check): .table__col-act-5 {
+  width: 210;
+  align_x: end;
+  text_align: end;
+  spacing: 8;
+} */

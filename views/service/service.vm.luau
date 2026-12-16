@@ -120,6 +120,7 @@ end
 return {
     store = Stores.of(
         Stores.advanced_shared_2,
+        Stores.service_overview,
         Stores.job_env_panel_shared,
         Stores.service,
         Stores.service_shared,

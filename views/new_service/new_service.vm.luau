@@ -19,6 +19,17 @@ end
 -- (pick_type) fecha a janela.
 function H.new_service_back(): ()
     local step = NewService.new_service_step
+    local category = Stores.new_service_window.infra_category or ""
+    if category ~= "" then
+        -- Aberto por uma categoria da Infra: não há escolha de tipo.
+        if step == "db_form" then
+            NewService.set { new_service_message = "" }
+            H.new_service_kind(category)
+        else
+            close_window()
+        end
+        return
+    end
     if
         step == "pick_db"
         or step == "pick_broker"

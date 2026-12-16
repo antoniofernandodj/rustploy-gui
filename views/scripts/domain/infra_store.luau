@@ -17,11 +17,19 @@ local M = {}
 type Item = Protocol.InfraItem
 
 local items: { Item } = {}
+local loaded = false
 
 -- A lista achatada do último InfraList (quem a busca é
 -- presentation/infra_view).
 function M.set_items(list: { Item }): ()
     items = list
+    loaded = true
+end
+
+--- Se já chegou alguma lista (antes disso, um item ausente não é um item
+--- removido).
+function M.is_loaded(): boolean
+    return loaded
 end
 
 function M.items(): { Item }

@@ -17,7 +17,8 @@ local Jobs = require("./jobs")
 local M = {}
 
 export type Kind =
-    "project"
+    "projects_root"
+    | "project"
     | "environment"
     | "service"
     | "infra_link"
@@ -44,6 +45,8 @@ export type Node = {
     status_kind: string,
     detail: string,
     modified_at: string,
+    -- A execução mais recente de um job, para abrir o log dela.
+    last_run_id: string,
     children: { Node },
     is_folder: boolean,
 }
@@ -60,6 +63,16 @@ export type Input = {
 -- As telas globais são acessadas por outros pontos da interface, não como
 -- pastas especiais no Explorador.
 M.SYSTEM_FOLDERS = {}
+
+-- A pasta raiz que reúne os projetos.
+M.PROJECTS_PATH = "projects"
+M.ADDRESS_SCHEME = "rp://"
+
+-- Quanto cabe numa linha da coluna Detalhe e sob um ícone da grade: o motor
+-- quebra linha em vez de cortar o texto.
+local DETAIL_LIMIT = 44
+local NAME_LIMIT = 48
+local TILE_LIMIT = 32
 
 local INFRA_CATEGORIES: { { category: string, label: string } } = {
     { category = "Database", label = "infra.databases" },
@@ -124,6 +137,7 @@ local function node(
         status_kind = "",
         detail = "",
         modified_at = "",
+        last_run_id = "",
         children = {},
         is_folder = false,
     }
@@ -191,6 +205,7 @@ end
 local function fill_job(child: Node, summary: Protocol.JobSummary): Node
     local job = summary.job
     child.modified_at = job.created_at
+    child.last_run_id = if summary.last_run then summary.last_run.id else ""
     child.type_label = i18n.tr("job")
     if not job.enabled then
         child.status_label = i18n.tr("pausado")
@@ -231,11 +246,23 @@ function M.build(input: Input): ({ Node }, Index)
     local infra = input.infra or {}
 
     local roots: { Node } = {}
+    local projects_root = folder(
+        node(
+            nil,
+            M.PROJECTS_PATH,
+            "projects_root",
+            "projects",
+            i18n.tr("Projetos")
+        ),
+        "📁"
+    )
+    projects_root.type_label = i18n.tr("pasta do sistema")
+    table.insert(roots, projects_root)
     local by_project: { [string]: Node } = {}
     local infra_host: { [string]: boolean } = {}
 
     -- Origens primeiro; os ambientes entram depois, sob a origem (um ambiente
-    -- cuja origem sumiu fica na raiz, para não desaparecer).
+    -- cuja origem sumiu fica em Projetos, para não desaparecer).
     local origins: { Node } = {}
     local environments: { SnapshotTypes.SnapshotProject } = {}
     for _, project in ipairs(projects) do
@@ -246,7 +273,7 @@ function M.build(input: Input): ({ Node }, Index)
         else
             local child = folder(
                 node(
-                    nil,
+                    projects_root,
                     "p:" .. safe(project.id),
                     "project",
                     project.id,
@@ -361,7 +388,7 @@ function M.build(input: Input): ({ Node }, Index)
             else project.name
         local child = folder(
             node(
-                origin,
+                origin or projects_root,
                 "e:" .. safe(project.id),
                 "environment",
                 project.id,
@@ -384,8 +411,9 @@ function M.build(input: Input): ({ Node }, Index)
     end
 
     for _, origin in ipairs(origins) do
-        table.insert(roots, origin)
+        add(projects_root, origin)
     end
+    projects_root.detail = string.format(i18n.tr("%d item(ns)"), #origins)
 
     -- A Infra: o projeto `infra_host` sai da lista e vira a pasta especial,
     -- com uma subpasta por categoria.
@@ -526,7 +554,7 @@ end
 -- A cor do ícone: azul no projeto, verde no que vem da Infra, cinza no resto.
 local function hue(item: Node): string
     local kind = item.kind
-    if kind == "project" then
+    if kind == "project" or kind == "projects_root" then
         return "accent"
     elseif
         kind == "infra_root"
@@ -579,6 +607,7 @@ function M.flat(
                 id = item.path,
                 kind = item.kind,
                 name = item.name,
+                has_content = M.has_content(item),
                 svg = svg_name(item, is_open),
                 hue = hue(item),
                 tone = M.tone(item),
@@ -600,6 +629,17 @@ function M.flat(
     return out
 end
 
+--- Se a pasta tem serviço ou job dentro: o daemon recusa excluir um projeto
+--- assim.
+function M.has_content(item: Node): boolean
+    for _, child in ipairs(item.children) do
+        if child.kind == "service" or child.kind == "job" then
+            return true
+        end
+    end
+    return false
+end
+
 --- As linhas de uma lista de nós (a pasta aberta, ou as raízes).
 function M.rows_of(list: { Node }): { any }
     local out = {}
@@ -609,6 +649,15 @@ function M.rows_of(list: { Node }): { any }
             -- O tipo escolhe o menu de botão direito da linha.
             kind = child.kind,
             name = child.name,
+            short_name = Util.ellipsis(child.name, NAME_LIMIT),
+            tile_name = Util.ellipsis(child.name, TILE_LIMIT),
+            short_detail = Util.ellipsis(child.detail, DETAIL_LIMIT),
+            -- O balão com o texto inteiro, só quando ele foi cortado.
+            detail_tip = if Util.ellipsis(child.detail, DETAIL_LIMIT)
+                    ~= child.detail
+                then child.detail
+                else "",
+            has_content = M.has_content(child),
             icon = svg_name(child),
             hue = hue(child),
             type = child.type_label,
@@ -639,6 +688,80 @@ function M.crumb(index: Index, path: string): string
         current = index[current.parent]
     end
     return table.concat(names, " › ")
+end
+
+--- O endereço de um caminho: `rp://loja/worker`, `rp://Infra/Bancos`. A
+--- pasta `Projetos` só aparece no endereço dela mesma.
+function M.address(index: Index, path: string): string
+    local names = {}
+    local current = index[path]
+    while current do
+        if current.kind ~= "projects_root" or #names == 0 then
+            table.insert(names, 1, current.name)
+        end
+        current = index[current.parent]
+    end
+    return M.ADDRESS_SCHEME .. table.concat(names, "/")
+end
+
+local function child_named(list: { Node }, name: string): Node?
+    for _, item in ipairs(list) do
+        if lower(item.name) == name then
+            return item
+        end
+    end
+    return nil
+end
+
+--- O caminho de um endereço digitado, sem distinguir maiúsculas e com o
+--- `rp://` opcional. `""` é a raiz; `nil`, um endereço que não existe.
+function M.resolve(roots: { Node }, address: string): string?
+    local text = string.gsub(address, "^%s*[rR][pP]:/*", "")
+    local found: Node? = nil
+    local list = roots
+    for _, part in ipairs(string.split(text, "/")) do
+        local name = lower((string.gsub(part, "^%s*(.-)%s*$", "%1")))
+        if name ~= "" then
+            local item = child_named(list, name)
+            if not item and not found then
+                for _, root in ipairs(roots) do
+                    if root.kind == "projects_root" then
+                        item = child_named(root.children, name)
+                    end
+                end
+            end
+            if not item then
+                return nil
+            end
+            found = item
+            list = item.children
+        end
+    end
+    return if found then found.path else ""
+end
+
+--- O nó de um objeto do daemon (`kind` + `ref`), onde quer que esteja. Um
+--- serviço também é achado como item da Infra.
+function M.find(index: Index, kind: string, ref: string): Node?
+    local second: Node? = nil
+    for _, item in pairs(index) do
+        if item.ref == ref then
+            if item.kind == kind then
+                return item
+            elseif
+                (kind == "service" and item.kind == "infra_item")
+                or (kind == "project" and item.kind == "environment")
+            then
+                second = item
+            end
+        end
+    end
+    return second
+end
+
+--- O ícone monocromático de um nó (as abas e a barra de endereço).
+function M.icon(item: Node?): string
+    return if item then svg_name(item) else "assets/icons/ex-server.svg"
 end
 
 --- Os caminhos de todos os ancestrais de um nó, para abrir a árvore até ele.

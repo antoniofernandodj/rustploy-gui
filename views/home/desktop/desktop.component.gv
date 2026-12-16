@@ -114,64 +114,25 @@ component {
       .desktop__notification-read { size: 10; color: #3FB950; }
       .desktop__spacer { width: fill; }
     }
-    component(name = DesktopContext) {
-      column(class = u-fill) {
-        contextmenu {
-          slot
-          menuseparator
-          menuitem(label = "Ordenar por nome", on_click = set_shortcut_sort("name"))
-          menuitem(label = "Ordenar por última modificação", on_click = set_shortcut_sort("modified"))
-          menuitem(label = "Ordem livre", on_click = set_shortcut_sort("free"))
-        }
-      }
-    }
-    component(name = ShortcutContext) {
-      props {
-        prop(name = kind, type = string)
-        prop(name = target_id, type = string)
-        prop(name = id, type = string)
-        prop(name = fill, type = bool, default = false)
-      }
-      column(:class.u-fill = @fill) {
-        contextmenu {
-          slot
-          menuitem(label = "Abrir", on_click = open_shortcut(@id))
-          menuseparator
-          menuitem(label = "Mover para a esquerda", on_click = move_shortcut(@kind, @target_id, -1))
-          menuitem(label = "Mover para a direita", on_click = move_shortcut(@kind, @target_id, 1))
-          menuitem(label = "Remover da área de trabalho", on_click = remove_shortcut(@kind, @target_id))
-        }
-      }
-    }
+    link(rel = import, href = "desktop_context/desktop_context.component.gv", as = DesktopContext)
+    link(rel = import, href = "shortcut_context/shortcut_context.component.gv", as = ShortcutContext)
   }
   column(class = desktop) {
     DesktopContext {
       row(class = desktop__body) {
       column(class = desktop__shortcuts) {
         flow(class = desktop__grid) {
-          button(
-            class = desktop__shortcut,
-            background = "#0D1117",
-            on_click = open_explorer(),
-          ) {
-            column(class = desktop__shortcut-body) {
-              column(class = desktop__shortcut-icon) {
-                svg(src = "assets/icons/ex-folder-open.svg", class = desktop__pin-icon)
-              }
-              text("Explorador", class = desktop__label)
-            }
-          }
           each @desktop_shortcuts as shortcut (
             on_reorder = reorder_shortcuts(),
-            reorder_key = id,
+            reorder_key = slot_id,
           ) {
             if @shortcut.has_item {
-              ShortcutContext(kind = @shortcut.kind, target_id = @shortcut.ref, id = @shortcut.id) {
+              ShortcutContext(kind = @shortcut.kind, target_id = @shortcut.ref) {
                 button(
                   class = desktop__shortcut,
                   background = "#0D1117",
                   :class.desktop__shortcut--dragging = @shortcut.__dragging,
-                  on_click = open_shortcut(@shortcut.id),
+                  on_click = open_shortcut(@shortcut.kind, @shortcut.ref),
                 ) {
                   column(class = desktop__shortcut-body) {
                     text("⋮⋮", drag_handle = true, cursor = grab, class = desktop__drag-handle)
@@ -285,7 +246,7 @@ component {
     }
     row(class = desktop__taskbar) {
       popover(
-        :value = "desktop_start_menu",
+        :value = "store.desktop.desktop_start_menu",
         placement = top,
         align = start,
         panel_width = 320,
@@ -363,7 +324,7 @@ component {
         align = end,
         panel_width = 290,
       ) {
-        button(class = desktop__tray-btn, slot = anchor) {
+        button(class = desktop__tray-btn, slot = anchor, on_click = noop()) {
           text("●", color = #3FB950)
           text("Conectado", class = desktop__tray-text)
         }
@@ -392,7 +353,7 @@ component {
         align = end,
         panel_width = 320,
       ) {
-        button(class = desktop__tray-btn, slot = anchor) {
+        button(class = desktop__tray-btn, slot = anchor, on_click = noop()) {
           svg(src = "assets/icons/ex-bell.svg", class = desktop__tray-icon)
           text("@desktop_unread_count", if = @desktop_unread_count > 0, class = desktop__tray-text)
         }

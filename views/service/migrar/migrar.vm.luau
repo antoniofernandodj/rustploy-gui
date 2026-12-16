@@ -66,7 +66,10 @@ function H.migration_discard(): ()
         }
         return
     end
-    Stores.navigation.set { view = "projects" }
+    -- O Explorador volta sozinho à pasta de cima quando o item some.
+    if Stores.navigation.view ~= "explorer" then
+        Stores.navigation.set { view = "projects" }
+    end
     Stores.selection_service.set { selected_service = "" }
     toast { message = i18n.tr("Banco antigo descartado"), kind = "success" }
 end

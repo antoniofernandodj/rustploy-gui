@@ -159,7 +159,7 @@ component {
     // O Explorador ocupa a janela inteira: a árvore dele já é a navegação, e
     // as pastas do sistema levam às outras telas (que voltam a ter a sidebar).
     if @view == "explorer" {
-      ExplorerView
+      ExplorerView(service_spec = @service_spec, api_url = @api_url)
     } else {
       // ── Sidebar (gaveta) ─────────────────────────────────────────────────
       drawer(

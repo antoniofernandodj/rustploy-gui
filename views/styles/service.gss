@@ -1,0 +1,137 @@
+/* As telas de um serviço. Folha global: as janelas dos mini-apps usam as
+   mesmas classes sem carregar a tela que as declarava. */
+/* Cabeçalho + ações */
+.service__head      { width: fill; align_y: start; }
+.service__title-row { width: fill; spacing: 14; align_y: center; }
+/* sem uso desde 2026-12-14 (glacier check): .service__title     { width: fill; } */
+/* Título editável: um input sem borda e sem fundo próprio, que parece o
+   título comum (mesmo tamanho/peso de .page-head__title). Só o
+   hover/foco tinge o fundo, como pista de que dá para editar. */
+.service__title-input {
+  width: fill;
+  size: 30;
+  bold: true;
+  color: var(--text);
+  background: var(--bg);
+  border_width: 0;
+  padding: 0 6;
+}
+.service__title-input:hover  { background: var(--surface); }
+.service__title-input:focus  { background: var(--surface); }
+/* Sub-linha de status (badge + timer) logo abaixo do nome. */
+.service__substatus { spacing: 10; align_y: center; }
+/* Descrição do serviço: textarea sem borda no cabeçalho, como a do
+   projeto — três linhas visíveis, rola quando passa, e o fundo só
+   aparece com o ponteiro em cima ou em foco. */
+.service__description {
+  width: fill;
+  height: 66;
+  size: 13;
+  color: var(--muted);
+  background: var(--bg);
+  border_width: 0;
+  border_radius: 4;
+  padding: 2 6;
+}
+.service__description:hover { background: var(--surface); }
+.service__description:focus { background: var(--surface); }
+.service__actions   { spacing: 10; align_y: center; }
+/* sem uso desde 2026-12-14 (glacier check): .service__panels    { width: fill; spacing: 14; } */
+.tabs__scroll       { width: fill; }
+.tabs__main         { width: shrink; spacing: 4; }
+/* Corpo: conteúdo da aba + painel lateral */
+.service__body      { width: fill; height: fill; spacing: 20; }
+.service__main      { width: fill; height: fill; spacing: 16; }
+.service__aside     { width: 360; height: fill; spacing: 16; }
+.service__err       { size: 13; color: var(--error); }
+/* Deployments (lista + build log) */
+.table__col-dep-id        { width: 130; }
+.table__col-dep-start     { width: fill; }
+.deployments__image {
+  size: 11;
+  color: var(--faint);
+  padding: 2 0 0 0;
+}
+.deployments__wrap        { width: fill; height: fill; spacing: 8; }
+.deployments__list-scroll { width: fill; height: 240; }
+.deployments__actions     { spacing: 8; align_y: center; }
+/* Releases: o selo "v12" na linha e o painel Comparar */
+.release-badge            { spacing: 6; align_y: center; }
+.release-badge__number {
+  size: 11;
+  bold: true;
+  padding: 1 6;
+  background: var(--raised);
+  border_radius: 4;
+}
+.release-badge__current   { size: 11; color: var(--ok); }
+.deployments__release-actions {
+  spacing: 8;
+  padding: 4 0 0 0;
+  align_y: center;
+}
+.release-diff             { width: fill; height: fill; spacing: 12; }
+.release-diff__scroll     { width: fill; height: fill; }
+.release-diff__groups {
+  width: fill;
+  spacing: 12;
+  padding: 0 12 0 0;
+}
+.deployments__history     { width: fill; height: fill; spacing: 8; }
+.release-diff__head       { width: fill; align_y: center; }
+.release-diff__group      { width: fill; spacing: 6; }
+.release-diff__change {
+  width: fill;
+  spacing: 2;
+  padding: 6 8;
+  background: var(--raised);
+  border_radius: 6;
+}
+.release-diff__field      { size: 12; bold: true; }
+.release-diff__before {
+  size: 12;
+  font: JetBrains Mono;
+  color: var(--error);
+}
+.release-diff__after {
+  size: 12;
+  font: JetBrains Mono;
+  color: var(--ok);
+}
+.release-diff__actions    { width: fill; align_x: end; }
+/* Logs (aba Logs = launcher da janela isolada; painel usado só p/
+   layout) */
+.log-panel {
+  width: fill;
+  height: fill;
+  background: var(--surface);
+  border_radius: 6;
+  border_width: 1;
+  border_color: var(--border);
+  padding: 14 16;
+  spacing: 8;
+}
+/* sem uso desde 2026-12-14 (glacier check): .log-panel__body { width: fill; spacing: 2; } */
+/* sem uso desde 2026-12-14 (glacier check): .log-panel__line { width: fill; spacing: 12; } */
+/* sem uso desde 2026-12-14 (glacier check): .log-panel__time { width: 76; size: 11; color: var(--faint); } */
+/* sem uso desde 2026-12-14 (glacier check): .log-panel__text { width: fill; size: 12; color: #9DA7B3; } */
+/* Painel lateral (o `--fill` troca só a altura e o respiro) */
+.aside-panel {
+  width: fill;
+  background: var(--surface);
+  border_radius: 6;
+  border_width: 1;
+  border_color: var(--border);
+  padding: 18;
+  spacing: 8;
+}
+.aside-panel--fill  { height: fill; padding: 14 16; }
+/* Responsivo: estreita o painel lateral e aperta o corpo (glacier-ui
+   0.9.0+). */
+@media (max-width: 900) {
+  .service__aside { width: 240; }
+  .service__body  { spacing: 12; }
+}
+@media (max-width: 560) {
+  .service__aside { width: 170; }
+}

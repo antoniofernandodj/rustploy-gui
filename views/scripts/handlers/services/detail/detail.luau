@@ -12,6 +12,7 @@ local InfraStore = require("../../../domain/infra_store")
 local Infra = require("../../../presentation/infra_view")
 local format = require("../../../presentation/format")
 local History = require("../../shell/history")
+local ExplorerLinks = require("../../shell/explorer_links")
 local EnvRows = require("../../projects/env_rows")
 local ServiceDescription = require("../service_description")
 local ServiceJobs = require("../service_jobs")
@@ -25,13 +26,19 @@ local M = require("hub")
 -- deployments + provedores Git). O fetch suspende a corrotina, sem travar a
 -- UI; service_loading=true segura os Selects até tudo chegar.
 function M.open_service(service_id: string, tab_name: string?): ()
+    if ExplorerLinks.follow("service", service_id, tab_name) then
+        return
+    end
     History.push()
+    Stores.navigation.set { view = "service" }
+    M.load_service(service_id, tab_name or "general")
+end
+
+--- Carrega o detalhe sem mudar de visão (o Explorador o desenha no painel).
+function M.load_service(service_id: string, tab_name: string): ()
     State.revealed_secrets = {}
     Stores.selection_service.set("selected_service", service_id)
-    Stores.navigation.set {
-        view = "service",
-        tab = tab_name or "general",
-    }
+    Stores.navigation.set { tab = tab_name }
     Stores.service.set { service_error = "" }
     Stores.advanced_shared_2.set { service_action_message = "" }
     Stores.service.set { service_action_color = "#8B949E" }

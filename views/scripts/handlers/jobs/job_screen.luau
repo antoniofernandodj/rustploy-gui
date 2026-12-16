@@ -13,6 +13,7 @@ local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local History = require("../shell/history")
+local ExplorerLinks = require("../shell/explorer_links")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Core = require("./job_env_core")
@@ -38,9 +39,49 @@ function M.load_runs(job_id: string): ()
     }
 end
 
-local function show(job_id: string, tab_name: string): ()
+--- Carrega o job sem mudar de visão (o Explorador o desenha no painel).
+function M.load(job_id: string, tab_name: string): ()
     local job = State.jobs_by_id[job_id]
     if not job then
+        return
+    end
+    Core.setup {
+        api = State.api,
+        project_id = job.project_id,
+        job_id = job_id,
+        after_change = function(): ()
+            Stream.refresh_now()
+        end,
+    }
+    Core.reset_forms()
+    Stores.selection_job.set("selected_job", job_id)
+    Stores.selection_service.set { selected_service = "" }
+    Stores.job.set("job_tab", tab_name)
+    Stores.job.set("job_name", job.name)
+    typed_name = job.name
+    Stores.job.set {
+        job_name_readonly = false,
+        job_description = job.description or "",
+    }
+    typed_description = job.description or ""
+    Stores.job.set { job_runs = json.array({}) }
+    Stream.refresh_jobs_summary_local()
+    -- Formulário novo a cada abertura (reset_on do job_form).
+    Stores.job.set(
+        "job_form_session",
+        (tonumber(Stores.job.job_form_session) or 0) + 1
+    )
+    Core.load()
+    if tab_name == "runs" then
+        M.load_runs(job_id)
+    end
+end
+
+local function show(job_id: string, tab_name: string): ()
+    if ExplorerLinks.follow("job", job_id, tab_name) then
+        return
+    end
+    if not State.jobs_by_id[job_id] then
         toast {
             message = tostring(
                 i18n.tr(
@@ -64,37 +105,8 @@ local function show(job_id: string, tab_name: string): ()
     elseif from ~= "job" then
         Stores.shell.set { job_section = "schedules" }
     end
-    Core.setup {
-        api = State.api,
-        project_id = job.project_id,
-        job_id = job_id,
-        after_change = function(): ()
-            Stream.refresh_now()
-        end,
-    }
-    Core.reset_forms()
-    Stores.selection_job.set("selected_job", job_id)
-    Stores.selection_service.set { selected_service = "" }
-    Stores.job.set("job_tab", tab_name)
-    Stores.job.set("job_name", job.name)
-    typed_name = job.name
-    Stores.job.set {
-        job_name_readonly = false,
-        job_description = job.description or "",
-    }
-    typed_description = job.description or ""
-    Stores.job.set { job_runs = json.array({}) }
-    Stream.refresh_jobs_summary_local()
     Stores.navigation.set { view = "job" }
-    -- Formulário novo a cada abertura (reset_on do job_form).
-    Stores.job.set(
-        "job_form_session",
-        (tonumber(Stores.job.job_form_session) or 0) + 1
-    )
-    Core.load()
-    if tab_name == "runs" then
-        M.load_runs(job_id)
-    end
+    M.load(job_id, tab_name)
 end
 
 function M.open(job_id: string): ()

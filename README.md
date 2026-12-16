@@ -729,6 +729,25 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
   chave mestre do servidor), então não há coluna de valor nem edição — sobrescrever é salvar
   de novo com o mesmo nome. Ver `handlers/secrets.luau` e `docs/secrets.md`.
 
+### 6.3b O Explorador e os mini-apps (`views/shell/explorer/`, `views/mini_app_window/`)
+
+- **Menus em arquivo próprio, com `component(scope = parent)`.** A ação de um componente inline sem ViewModel
+  vai à tela raiz e some em silêncio: foi por isso que "Fixar na área de trabalho" (e o menu inteiro) não fazia
+  nada. Trava: `context_menus_belong_to_a_view_model`.
+- **`on_press` só pelo `PressArea`.** O motor não leva o `on_press` de um componente ao dono dele (leva
+  `on_click` e `on_change`). O `PressArea` recebe a ação como prop `on_…`, que já chega com o dono. Trava:
+  `component_on_press_goes_through_press_area`.
+- **`on_submit` é do `form`.** Um `textinput` solto ignora o Enter.
+- **Diálogos são uma camada de `stack`**, não `popup` nem `prompt`: o `popup` centrado não é desenhado nessas
+  telas, e o `prompt` do motor abre sem foco e não aceita Enter.
+- **Cada mini-app é uma janela**: não herda os componentes nem o `style(global)` da casca. Importe o que usar
+  (trava: `mini_apps_import_the_shared_components_they_use`); classe compartilhada mora em `views/styles/`.
+- **A janela do Explorador nasce com 1280×800** porque o motor supõe essa medida até o primeiro
+  redimensionamento e é com ela que encaixa os menus.
+- **Sinal de vida.** Uma janela fechada pelo gerenciador (Alt+F4, Ctrl+F4) é descartada antes de o `broadcast`
+  dela sair. Cada mini-app emite `mini_app_alive` por segundo, e a principal tira da barra quem se cala.
+- **Desfazer cobre só renomear.** Desfazer um "colar" apagaria um serviço no servidor.
+
 ### 6.4 As telas globais (`views/home.component.gv` e `views/home/`)
 
 Cada tela é uma seção por valor de `view`: Monitoring, Ingress, Deploy Engine, Docker (e

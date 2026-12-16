@@ -69,6 +69,15 @@ end
 -- chama `on_back` quando a pilha de telas dele está vazia, que é sempre o caso
 -- aqui).
 function M.on_back(): ()
+    if
+        Stores.navigation.view == "explorer"
+        and (
+            Stores.explorer.explorer_properties ~= ""
+            or require("explorer").back()
+        )
+    then
+        return
+    end
     History.back()
 end
 

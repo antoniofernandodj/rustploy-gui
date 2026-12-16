@@ -1,0 +1,37 @@
+// O diálogo Propriedades de um projeto: descrição, variáveis e secrets.
+component {
+  viewmodel(src = "explorer_properties.vm.luau")
+  resources {
+    link(rel = import, href = "../../../components/project_description/project_description.component.gv", as = ProjectDescription)
+    link(rel = import, href = "../../../components/tab_button/tab_button.component.gv", as = TabButton)
+    link(rel = import, href = "../../project_env/project_env.component.gv", as = ProjectEnvTab)
+    link(rel = import, href = "../../project_secrets/project_secrets.component.gv", as = ProjectSecretsTab)
+  }
+
+  column(class = properties) {
+    row(class = properties__head) {
+      text("{t('explorer.properties')} · @explorer_properties_name", class = [explorer__title, u-fill])
+      button(t("common.close"), class = [btn, btn--ghost], on_click = close())
+    }
+    row(class = tabs__main) {
+      TabButton(:label = t("explorer.description"), current = @explorer_properties_tab, target = general, action = tab("general"))
+      TabButton(:label = t("job_screen.variables"), current = @explorer_properties_tab, target = env, action = tab("env"))
+      TabButton(:label = "Secrets", current = @explorer_properties_tab, target = secrets, action = tab("secrets"))
+    }
+    column(class = properties__body) {
+      if @explorer_properties_tab == "general" {
+        ProjectDescription(
+          owner = @selected_project_id,
+          server = @edit_project_description,
+          revision = @header_revision,
+        )
+      }
+      if @explorer_properties_tab == "env" {
+        ProjectEnvTab
+      }
+      if @explorer_properties_tab == "secrets" {
+        ProjectSecretsTab
+      }
+    }
+  }
+}

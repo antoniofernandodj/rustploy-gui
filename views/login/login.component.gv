@@ -128,7 +128,6 @@ component {
       .login__secure-note { size: 10; color: var(--faint); }
       .login__footer   { width: fill; padding: 8 16; align_y: center; }
       .login__lang-btn { size: 10; padding: 5 9; border_radius: 3; }
-      .login__language { spacing: 4; }
       .login__footer-status {
         width: fill; align_x: end; size: 10;
         color: var(--faint); font: JetBrains Mono;

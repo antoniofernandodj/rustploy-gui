@@ -92,6 +92,7 @@ end
 
 function test_a_tela_do_job_tem_os_mesmos_comandos()
     local tela = nova()
+    tela:set("view", "projects")
     tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     tela:set("job_detail", json.array({ { id = "job_1" } }))
     tela:render()

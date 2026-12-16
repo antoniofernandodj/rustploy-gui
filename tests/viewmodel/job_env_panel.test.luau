@@ -29,6 +29,7 @@ local function aberta()
         }
     ]])
     tela:set("screen", "shell")
+    tela:set("view", "projects")
     tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
     tela:set("job_tab", "env")
     tela:set("job_detail", json.array({ { id = "job_1" } }))

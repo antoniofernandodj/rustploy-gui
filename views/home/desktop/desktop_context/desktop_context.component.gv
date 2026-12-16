@@ -1,0 +1,11 @@
+// O menu de botão direito na área de trabalho.
+component(scope = parent) {
+  column(class = u-fill-all) {
+    contextmenu {
+      slot
+      menuitem(:label = t("explorer.sort_name"), on_click = set_shortcut_sort("name"))
+      menuitem(:label = t("explorer.sort_modified"), on_click = set_shortcut_sort("modified"))
+      menuitem(:label = t("explorer.sort_free"), on_click = set_shortcut_sort("free"))
+    }
+  }
+}

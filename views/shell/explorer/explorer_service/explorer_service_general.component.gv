@@ -1,0 +1,52 @@
+// A aba Geral: o motivo da última falha, a origem, a execução e o consumo.
+component(scope = parent) {
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = [item__body, item__body--scroll]) {
+      row(class = item__notice, if = @overview_notice != "") {
+        column(class = item__titles) {
+          text("@overview_notice", class = item__notice-title)
+          text("@overview_notice_detail", if = @overview_notice_detail != "", class = item__notice-text)
+        }
+        button(t("explorer.see_deployments"), class = [btn, btn--ghost], on_click = tab("deployments"))
+      }
+      row(class = item__cards) {
+        column(class = item__card) {
+          text(t("explorer.provider_and_build"), class = item__card-title)
+          each @overview_provider as pair {
+            row(class = item__pair) {
+              text("@pair.label", class = item__pair-label)
+              text("@pair.value", class = item__pair-value)
+            }
+          }
+        }
+        column(class = item__card) {
+          text(t("explorer.runtime_and_health"), class = item__card-title)
+          each @overview_runtime as pair {
+            row(class = item__pair) {
+              text("@pair.label", class = item__pair-label)
+              text("@pair.value", class = item__pair-value)
+            }
+          }
+        }
+      }
+      row(class = item__cards) {
+        column(class = item__card) {
+          text(t("explorer.cpu"), class = item__metric-note)
+          text("@overview_cpu", class = item__metric)
+          progressbar(class = item__meter, ::value = @overview_cpu_percent)
+        }
+        column(class = item__card) {
+          text(t("explorer.memory"), class = item__metric-note)
+          text("@overview_memory", class = item__metric)
+          progressbar(class = item__meter, ::value = @overview_memory_percent)
+          text("@overview_memory_limit", class = item__metric-note)
+        }
+        column(class = item__card) {
+          text(t("explorer.replicas"), class = item__metric-note)
+          text("@overview_replicas", class = item__metric)
+          text("@overview_replicas_note", class = item__metric-note)
+        }
+      }
+    }
+  }
+}

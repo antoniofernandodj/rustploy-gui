@@ -8,19 +8,21 @@ local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
 local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
-local Infra = require("../../presentation/infra_view")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
 local EnvRows = require("env_rows")
 local History = require("../shell/history")
+local ExplorerLinks = require("../shell/explorer_links")
 local ProjectDatabases = require("project_databases")
-local JobScreen = require("../jobs/job_screen")
 
 local M = {}
 
 -- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
 function M.open_project(project_id: string, tab_name: string?): ()
+    if ExplorerLinks.follow("project", project_id, tab_name) then
+        return
+    end
     History.push()
     State.revealed_secrets = {}
     Stores.selection_project.set("selected_project_id", project_id)
@@ -39,79 +41,6 @@ end
 History.register("project_services", function(snap)
     M.open_project(snap.selected_project_id or "", snap.project_tab)
 end)
-
--- ── Criar projeto (agora em uma JANELA à parte) ──────────────────────────
-
--- Recebe mensagens de OUTRAS janelas (glacier broadcast). Em ambos os casos
--- força um refresh imediato do snapshot (o card novo aparece na hora, sem
--- esperar o próximo tick do SSE) e confirma num toast:
---   "project_created" — a janela de cadastro de projeto concluiu.
---   "service_created" — a janela do wizard de serviço concluiu (a grade
---                       do projeto aberto é reconstruída pelo
---                       update_open_project).
-function on_broadcast(event: string, payload: any): ()
-    require("../../infra/pin_trace").log("projects on_broadcast " .. event)
-    local name = (type(payload) == "table" and payload.name) or ""
-    if event == "project_created" then
-        toast {
-            message = tostring(
-                i18n.tr('Projeto "')
-                    .. (name ~= "" and name or "projeto")
-                    .. i18n.tr('" criado')
-            ),
-            kind = "success",
-        }
-        Stream.refresh_now()
-    elseif event == "services_reordered" then
-        toast {
-            message = tostring(i18n.tr("Serviços reordenados")),
-            kind = "success",
-        }
-        Stream.refresh_now()
-    elseif event == "service_created" then
-        toast {
-            message = tostring(
-                i18n.tr('Serviço "')
-                    .. (name ~= "" and name or i18n.tr("serviço"))
-                    .. i18n.tr('" criado')
-            ),
-            kind = "success",
-        }
-        -- Item criado pela tela Infra: a lista dela vem de `InfraList`.
-        if Stores.navigation.view == "infra" then
-            Infra.load()
-        end
-        Stream.refresh_now()
-    elseif event == "job_created" then
-        toast {
-            message = tostring(
-                i18n.tr('Job "')
-                    .. (name ~= "" and name or "job")
-                    .. i18n.tr('" criado')
-            ),
-            kind = "success",
-        }
-        Stream.refresh_now()
-        local job_id = type(payload) == "table" and payload.id or nil
-        if job_id then
-            JobScreen.open(job_id)
-        end
-    elseif event == "registry_token_created" then
-        toast {
-            message = tostring(
-                i18n.tr('Token "')
-                    .. (name ~= "" and name or "token")
-                    .. i18n.tr('" criado')
-            ),
-            kind = "success",
-        }
-        require("../../presentation/registry_view").refresh_tokens()
-    elseif event == "desktop_layout_changed" then
-        require("../../domain/desktop_layout").receive(payload)
-    elseif event == "explorer_layout_changed" then
-        require("../shell/explorer").publish()
-    end
-end
 
 -- ── Criar / remover projeto ──────────────────────────────────────────────
 
@@ -183,7 +112,10 @@ function M.delete_project(project_id: string): ()
     if project_delete_ok then
         History.drop("selected_project_id", project_id)
         Stores.selection_project.set { selected_project_id = "" }
-        Stores.navigation.set { view = "projects" }
+        -- O Explorador já volta à pasta de cima quando o item some.
+        if Stores.navigation.view ~= "explorer" then
+            Stores.navigation.set { view = "projects" }
+        end
         toast {
             message = tostring(i18n.tr("Projeto removido")),
             kind = "success",

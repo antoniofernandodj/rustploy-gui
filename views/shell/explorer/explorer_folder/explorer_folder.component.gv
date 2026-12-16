@@ -1,0 +1,145 @@
+// A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
+component(scope = parent) {
+  resources {
+    link(rel = import, href = "../../../components/press_area/press_area.component.gv", as = PressArea)
+    link(rel = import, href = "../explorer_menu/explorer_menu.component.gv", as = ExplorerMenu)
+    link(rel = import, href = "../explorer_folder_menu/explorer_folder_menu.component.gv", as = ExplorerFolderMenu)
+  }
+
+  ExplorerFolderMenu {
+    PressArea(on_area_press = press("clear_selection")) {
+      column(class = explorer__body) {
+        row(class = explorer__head) {
+          text("@explorer_title", class = explorer__title)
+          text("@explorer_summary", class = [explorer__summary, u-fill])
+          row(class = explorer__modes) {
+            button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "icons", on_click = set_mode("icons")) {
+              row(class = explorer__mode-row) {
+                svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "icons", src = "assets/icons/ex-grid.svg")
+                text(t("explorer.view_icons"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "icons")
+              }
+            }
+            button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "large", on_click = set_mode("large")) {
+              row(class = explorer__mode-row) {
+                svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "large", src = "assets/icons/ex-square.svg")
+                text(t("explorer.view_large"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "large")
+              }
+            }
+            button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "details", on_click = set_mode("details")) {
+              row(class = explorer__mode-row) {
+                svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "details", src = "assets/icons/ex-list.svg")
+                text(t("explorer.view_details"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "details")
+              }
+            }
+          }
+        }
+
+        text("@explorer_hint", if = @explorer_hint != "", class = explorer__hint)
+
+        match @explorer_mode {
+          "details" {
+            column(class = explorer__table) {
+              tableview(
+                ::items = @explorer_rows,
+                ::value = @explorer_row,
+                on_select = select_row(),
+                var = r,
+                row_key = id,
+                header_class = "explorer__thead explorer__thead-cell",
+                row_class = "explorer__trow explorer__cell table__row--divided",
+                class = u-fill-all,
+              ) {
+                tablecolumn(key = name, :label = t("explorer.col_name"), class = explorer__col-name) {
+                  ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+                    row(class = [explorer__name, u-fill]) {
+                      button(class = explorer__row-hit, :class.explorer__row-hit--on = @r.selected, on_click = tile(@r.id)) {
+                        svg(class = "explorer-icon explorer-icon--@r.hue", src = @r.icon)
+                      }
+                      if @r.id == @explorer_renaming {
+                        form(on_submit = commit_rename(), class = u-fill) {
+                          textinput(
+                            class = explorer__rename,
+                            ::value = @explorer_rename_text,
+                            on_change = type_name(),
+                            autofocus = true,
+                          )
+                        }
+                      } else {
+                        button(class = explorer__row-hit, :class.explorer__row-hit--on = @r.selected, on_click = name_click(@r.id)) {
+                          text("@r.short_name", class = explorer__name-text)
+                        }
+                      }
+                    }
+                  }
+                }
+                tablecolumn(key = type, :label = t("explorer.col_type"), class = explorer__col-type) {
+                  ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+                    text("@r.type", class = [explorer__cell, u-fill])
+                  }
+                }
+                tablecolumn(key = status, :label = t("explorer.col_state"), class = explorer__col-state) {
+                  ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+                    row(class = u-fill) {
+                      row(if = @r.status != "", class = "explorer-badge explorer-badge--@r.tone") {
+                        text("●", if = @r.tone != "none", class = explorer-badge__dot)
+                        text("@r.status", class = explorer-badge__text)
+                      }
+                    }
+                  }
+                }
+                tablecolumn(key = detail, :label = t("explorer.col_detail"), class = explorer__col-detail) {
+                  ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+                    text("@r.short_detail", class = [explorer__cell, explorer__cell--mono, u-fill], tooltip = "@r.detail_tip")
+                  }
+                }
+              }
+            }
+          }
+          else {
+            scrollable(width = fill, height = fill) {
+              flow(spacing = 12, row_spacing = 12, class = explorer__grid) {
+                each @explorer_rows as r (key = id) {
+                  ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content, fill = false) {
+                    column(
+                      class = explorer-tile,
+                      :class.explorer-tile--large = @explorer_mode == "large",
+                      :class.explorer-tile--on = @r.selected,
+                    ) {
+                      button(class = explorer-tile__hit, on_click = tile(@r.id)) {
+                        container(class = explorer-tile__box) {
+                          svg(
+                            class = "explorer-tile__icon explorer-icon--@r.hue",
+                            :class.explorer-icon--on = @r.selected,
+                            src = @r.icon,
+                          )
+                        }
+                      }
+                      if @r.id == @explorer_renaming {
+                        form(on_submit = commit_rename(), class = u-fill) {
+                          textinput(
+                            class = explorer__rename,
+                            ::value = @explorer_rename_text,
+                            on_change = type_name(),
+                            autofocus = true,
+                          )
+                        }
+                      } else {
+                        button(class = explorer-tile__hit, on_click = name_click(@r.id)) {
+                          text("@r.tile_name", class = explorer-tile__label)
+                        }
+                      }
+                      row(class = explorer-tile__meta) {
+                        text("●", if = @r.tone != "none", class = "explorer-tile__dot explorer-dot--@r.tone")
+                        text("@r.caption", class = "explorer-tile__caption explorer-tile__caption--@r.tone")
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

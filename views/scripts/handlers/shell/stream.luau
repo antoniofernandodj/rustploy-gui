@@ -21,7 +21,8 @@ local Api = require("../../infra/net/api")
 local Services = require("../services/services")
 local ServiceJobs = require("../services/service_jobs")
 local EnvRows = require("../projects/env_rows")
-local DesktopLayout = require("../../domain/desktop_layout")
+local DesktopLayout = require("desktop_layout")
+local MiniApps = require("mini_apps")
 local DesktopNotifications = require("../../domain/desktop_notifications")
 
 local MoveTarget = require("../projects/move_target")
@@ -666,6 +667,51 @@ function M.deployments_clear_finished(): ()
     refresh_now()
 end
 
+-- A central de notificações da área de trabalho: o começo e o fim de todo
+-- deploy, inclusive o que chegou por webhook ou por outra pessoa. O daemon não
+-- publica o estado `Pending` (o deployment já nasce nele): o começo é a
+-- primeira transição não terminal, e o id evita repetir o aviso nas seguintes.
+-- Só a janela principal avisa; as dos mini-apps ouvem o mesmo SSE.
+function M.notify_deploy(deploy_event: any, service_name: string): ()
+    if MiniApps.is_mini_app() then
+        return
+    end
+    local deployment_id = tostring(deploy_event.deployment_id)
+    local state = deploy_event.state
+    if not format.deploy_state_terminal(state) then
+        if state == "Draining" or state == "RollingBack" then
+            return
+        end
+        local title = i18n.tr("Deploy iniciado")
+        local body = i18n.tr("Deploy iniciado para ") .. service_name .. "."
+        if
+            DesktopNotifications.add(deployment_id .. ":started", title, body)
+        then
+            notify {
+                title = title,
+                body = body,
+                app_name = "Rustploy",
+                icon = "rustploy-gui",
+            }
+        end
+        return
+    end
+    -- `Pruning` e `Stopped` falam do deployment anterior, que saiu do ar.
+    if state == "Live" then
+        DesktopNotifications.add(
+            deployment_id .. ":finished",
+            i18n.tr("Deploy concluído"),
+            service_name .. i18n.tr(" está no ar e recebendo tráfego.")
+        )
+    elseif state == "Failed" then
+        DesktopNotifications.add(
+            deployment_id .. ":finished",
+            i18n.tr("Deploy falhou"),
+            service_name .. ": " .. tostring(deploy_event.message or state)
+        )
+    end
+end
+
 -- Eventos vivos do bus: métricas e transições de deploy. Logs (runtime/build)
 -- NÃO passam mais aqui — o daemon os tirou do firehose `/api/events` e os
 -- serve por endpoints dedicados, consumidos só pelas janelas de log isoladas
@@ -808,35 +854,7 @@ local function apply_bus_event(bus_event: any): ()
                 break
             end
         end
-        if deploy_event.state == "Pending" then
-            local title = i18n.tr("Deploy iniciado")
-            local body = i18n.tr("Deploy iniciado para ") .. service_name .. "."
-            if DesktopNotifications.add(
-                deploy_event.deployment_id .. ":started",
-                title,
-                body
-            ) then
-                notify {
-                    title = title,
-                    body = body,
-                    app_name = "Rustploy",
-                    icon = "rustploy-gui",
-                }
-            end
-        elseif format.deploy_state_terminal(deploy_event.state) then
-            local live = deploy_event.state == "Live"
-            local title = if live
-                then i18n.tr("Deploy concluído")
-                else i18n.tr("Deploy falhou")
-            local body = if live
-                then service_name .. i18n.tr(" está no ar e recebendo tráfego.")
-                else service_name .. ": " .. tostring(deploy_event.message or deploy_event.state)
-            DesktopNotifications.add(
-                deploy_event.deployment_id .. ":finished",
-                title,
-                body
-            )
-        end
+        M.notify_deploy(deploy_event, service_name)
         -- Só conta o deployment que ESTE cliente disparou e que ainda está em
         -- voo. Casar só pelo serviço não basta: ao promover o novo deploy, o
         -- daemon publica `Pruning` para o ANTERIOR (mesmo service_id), e o

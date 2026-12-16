@@ -2,9 +2,12 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
+    link(rel = import, href = "../../components/badge/badge.component.gv", as = rp-badge)
+    link(rel = import, href = "../../components/deploy_plan/deploy_plan.component.gv", as = DeployPlan)
     link(rel = import, href = "../../home/running/running.component.gv", as = RunningView)
   }
   column(class = dialog__screen) {
+    DeployPlan
     row(class = titlebar) {
       row(class = titlebar__drag, on_press = window.drag(), on_double_click = window.maximize()) {
         text("●", class = titlebar__dot)

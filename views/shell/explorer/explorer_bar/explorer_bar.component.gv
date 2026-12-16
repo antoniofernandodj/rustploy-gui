@@ -1,0 +1,69 @@
+// A barra de ferramentas: voltar, avançar, nível acima, o endereço e os
+// botões de ação da pasta aberta e do item escolhido.
+component(scope = parent) {
+  row(class = explorer__bar) {
+    button(class = explorer__icon-btn, :disabled = !@explorer_can_back, on_click = back()) {
+      container(class = u-center-fill) {
+        svg(class = explorer-icon, src = "assets/icons/ex-arrow-left.svg")
+      }
+    }
+    button(class = explorer__icon-btn, :disabled = !@explorer_can_forward, on_click = forward()) {
+      container(class = u-center-fill) {
+        svg(class = explorer-icon, src = "assets/icons/ex-arrow-right.svg")
+      }
+    }
+    button(class = explorer__icon-btn, :disabled = !@explorer_can_up, on_click = up()) {
+      container(class = u-center-fill) {
+        svg(class = explorer-icon, src = "assets/icons/ex-up.svg")
+      }
+    }
+
+    if @explorer_address_editing {
+      form(on_submit = go_to_address(), class = u-fill) {
+        textinput(
+          class = explorer__address,
+          placeholder = "rp://",
+          ::value = @explorer_address,
+          on_change = type_address(),
+          autofocus = true,
+        )
+      }
+      button(class = explorer__icon-btn, on_click = go_to_address()) {
+        container(class = u-center-fill) {
+          svg(class = [explorer-icon, explorer-icon--accent], src = "assets/icons/ex-go.svg")
+        }
+      }
+    } else {
+      button(class = explorer__crumb, on_click = edit_address()) {
+        row(class = explorer__crumb-row) {
+          svg(class = [explorer-icon, explorer-icon--accent], src = @explorer_location_icon)
+          text("@explorer_crumb", if = @explorer_crumb != "", class = explorer__crumb-text)
+          text("Rustploy", if = @explorer_crumb == "", class = explorer__crumb-text)
+        }
+      }
+    }
+
+    button(if = @explorer_new_action != "", class = explorer__btn, on_click = menu(@explorer_new_action, @explorer_selected)) {
+      row(class = explorer__btn-row) {
+        svg(class = explorer-icon, src = "assets/icons/ex-plus.svg")
+        text("@explorer_new_label", class = explorer__btn-text)
+      }
+    }
+    button(if = @explorer_can_logs, class = explorer__btn, on_click = menu("logs", "")) {
+      row(class = explorer__btn-row) {
+        svg(class = explorer-icon, src = "assets/icons/terminal.svg")
+        text(t("explorer.menu_logs"), class = explorer__btn-text)
+      }
+    }
+    button(
+      if = @explorer_deploy_action != "" && @explorer_content == "folder",
+      class = [explorer__btn, explorer__btn--primary],
+      on_click = menu(@explorer_deploy_action, ""),
+    ) {
+      row(class = explorer__btn-row) {
+        svg(class = [explorer-icon, explorer__btn-icon--on], src = "assets/icons/rocket.svg")
+        text("@explorer_deploy_label", class = [explorer__btn-text, explorer__btn-text--on])
+      }
+    }
+  }
+}

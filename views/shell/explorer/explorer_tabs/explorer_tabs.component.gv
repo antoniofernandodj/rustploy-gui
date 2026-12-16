@@ -1,0 +1,25 @@
+// As abas do Explorador e o botão de abrir mais uma.
+component(scope = parent) {
+  row(class = explorer__tabs) {
+    each @explorer_tabs as tab {
+      row(class = explorer-tab, :class.explorer-tab--on = @tab.active) {
+        button(class = explorer-tab__label, on_click = switch_tab(@tab.id)) {
+          row(class = explorer-node__row) {
+            svg(class = explorer-icon, :class.explorer-icon--on = @tab.active, src = @tab.icon)
+            text("@tab.title", class = explorer-tab__text)
+          }
+        }
+        button(class = explorer-tab__close, on_click = close_tab(@tab.id)) {
+          container(class = u-center-fill) {
+            text("✕", class = explorer-tab__glyph)
+          }
+        }
+      }
+    }
+    button(class = explorer-tab__close, on_click = new_tab()) {
+      container(class = u-center-fill) {
+        text("+", class = explorer-tab__glyph)
+      }
+    }
+  }
+}

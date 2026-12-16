@@ -35,3 +35,8 @@ require("handlers/services/bundle")
 function on_back(): ()
     require("handlers/shell/nav").on_back()
 end
+
+-- Mensagens das outras janelas (glacier `broadcast`).
+function on_broadcast(event: string, payload: any): ()
+    require("handlers/shell/broadcasts").handle(event, payload)
+end

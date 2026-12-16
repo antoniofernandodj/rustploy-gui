@@ -1,5 +1,5 @@
 --!strict
--- explorer.vm.luau — os cliques do Explorador; a lógica está em
+-- explorer.vm.luau — os cliques e os atalhos do Explorador; a lógica está em
 -- handlers/shell/explorer.luau.
 
 local Stores = require("../../scripts/infra/screen_stores")
@@ -8,21 +8,100 @@ local function explorer()
     return require("../../scripts/handlers/shell/explorer")
 end
 
+local function edit()
+    return require("../../scripts/handlers/shell/explorer_edit")
+end
+
+-- Os atalhos de teclado atravessam um campo com o foco (Ctrl+C num texto é
+-- copiar o texto): só valem com a pasta na tela e nada em edição.
+local function key(action: string): ()
+    local store = Stores.explorer
+    if action == "cancel" then
+        edit().cancel_rename()
+        explorer().press("close_dialog")
+        return
+    end
+    if
+        store.explorer_content == "folder"
+        and store.explorer_renaming == ""
+        and store.explorer_properties == ""
+        and not store.explorer_new_project
+        and not store.explorer_address_editing
+    then
+        explorer().menu(action, "")
+    end
+end
+
 return {
     store = Stores.of(Stores.explorer),
     state = {},
     commands = {
+        menu = function(_vm: ShellExplorerVm, action: string, path: string)
+            explorer().menu(action, path)
+        end,
+        key = function(_vm: ShellExplorerVm, action: string)
+            key(action)
+        end,
+        new_tab = function(_vm: ShellExplorerVm)
+            explorer().new_tab()
+        end,
+        type_name = function(_vm: ShellExplorerVm, text: string)
+            edit().type_name(text)
+        end,
+        type_project_name = function(_vm: ShellExplorerVm, text: string)
+            Stores.explorer.set { explorer_new_project_name = text }
+        end,
+        create_project = function(_vm: ShellExplorerVm)
+            require("../../scripts/handlers/shell/explorer_actions").create_project()
+        end,
+        commit_rename = function(_vm: ShellExplorerVm)
+            edit().commit_rename()
+        end,
+        back = function(_vm: ShellExplorerVm)
+            explorer().back()
+        end,
+        forward = function(_vm: ShellExplorerVm)
+            explorer().forward()
+        end,
+        up = function(_vm: ShellExplorerVm)
+            -- Pelo Alt+↑ dá para chegar aqui com um diálogo por cima.
+            local store = Stores.explorer
+            if
+                store.explorer_properties == ""
+                and not store.explorer_new_project
+            then
+                explorer().up()
+            end
+        end,
+        edit_address = function(_vm: ShellExplorerVm)
+            explorer().edit_address()
+        end,
+        leave_address = function(_vm: ShellExplorerVm)
+            explorer().leave_address()
+        end,
+        go_to_address = function(_vm: ShellExplorerVm)
+            explorer().go_to_address()
+        end,
+        new_window = function(_vm: ShellExplorerVm)
+            explorer().new_window()
+        end,
+        toggle_toolbar = function(_vm: ShellExplorerVm)
+            explorer().toggle_toolbar()
+        end,
+        toggle_status = function(_vm: ShellExplorerVm)
+            explorer().toggle_status()
+        end,
         select = function(_vm: ShellExplorerVm, path: string)
             explorer().select(path)
+        end,
+        press = function(_vm: ShellExplorerVm, action: string)
+            explorer().press(action)
         end,
         select_row = function(_vm: ShellExplorerVm, path: string)
             explorer().select_row(path)
         end,
-        enter_row = function(_vm: ShellExplorerVm, path: string)
-            explorer().enter_row(path)
-        end,
-        menu = function(_vm: ShellExplorerVm, action: string, path: string)
-            explorer().menu(action, path)
+        name_click = function(_vm: ShellExplorerVm, path: string)
+            explorer().name_click(path)
         end,
         tile = function(_vm: ShellExplorerVm, path: string)
             explorer().tile(path)
@@ -30,33 +109,20 @@ return {
         toggle = function(_vm: ShellExplorerVm, path: string)
             explorer().toggle(path)
         end,
-        up = function(_vm: ShellExplorerVm)
-            explorer().up()
-        end,
         set_mode = function(_vm: ShellExplorerVm, mode: string)
             explorer().set_mode(mode)
         end,
         set_sort = function(_vm: ShellExplorerVm, mode: string)
             explorer().set_sort(mode)
         end,
-        move_row = function(
-            _vm: ShellExplorerVm,
-            path: string,
-            direction: number
-        )
-            explorer().move_row(path, direction)
+        type_address = function(_vm: ShellExplorerVm, text: string)
+            explorer().type_address(text)
         end,
-        reorder_rows = function(_vm: ShellExplorerVm, order_json: string?)
-            explorer().reorder_rows(order_json or "")
+        switch_tab = function(_vm: ShellExplorerVm, id: string)
+            explorer().switch_tab(id)
         end,
-        create_project = function(_vm: ShellExplorerVm)
-            explorer().create_project_window()
-        end,
-        disconnect = function(_vm: ShellExplorerVm)
-            require("../../scripts/handlers/shell/connection").disconnect()
-        end,
-        bar = function(_vm: ShellExplorerVm, action: string)
-            explorer().bar(action)
+        close_tab = function(_vm: ShellExplorerVm, id: string)
+            explorer().close_tab(id)
         end,
     },
 }

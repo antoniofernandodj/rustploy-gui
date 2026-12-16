@@ -70,7 +70,7 @@ end
 
 function test_pin__do_mini_app_o_layout_fica_no_storage_da_janela()
     local janela = explorador()
-    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "p:p_loja") ]])
+    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
     local layout = json.decode(layout_da(janela))
     assert_eq(#layout.pins, 1)
     assert_eq(layout.pins[1].kind, "project")
@@ -79,7 +79,7 @@ end
 
 function test_pin__o_broadcast_leva_o_pin_a_janela_principal()
     local janela = explorador()
-    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "p:p_loja") ]])
+    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
     local payload = json.encode({
         server = SERVIDOR,
         layout = json.decode(layout_da(janela)),

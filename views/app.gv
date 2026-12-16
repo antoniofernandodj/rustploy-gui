@@ -17,6 +17,10 @@ app(
   resources {
     link(rel = theme, href = "views/styles/theme.json")
     link(rel = stylesheet, href = "views/styles/app.gss")
+    link(rel = stylesheet, href = "views/styles/service.gss")
+    link(rel = stylesheet, href = "views/styles/cards.gss")
+    link(rel = stylesheet, href = "views/styles/home.gss")
+    link(rel = stylesheet, href = "views/styles/explorer.gss")
 
     // JetBrains Mono (src/embedded.rs): só para código e valores (`u-mono`);
     // a interface usa a sans do sistema, a mesma em que o `bold` cai.

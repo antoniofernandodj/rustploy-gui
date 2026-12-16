@@ -1,5 +1,5 @@
 local Stores = require("../../scripts/infra/screen_stores")
-local Layout = require("../../scripts/domain/desktop_layout")
+local Layout = require("../../scripts/handlers/shell/desktop_layout")
 
 return {
     store = Stores.of(Stores.desktop),

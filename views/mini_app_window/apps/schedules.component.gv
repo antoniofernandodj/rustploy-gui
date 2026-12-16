@@ -2,6 +2,7 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
+    link(rel = import, href = "../../components/badge/badge.component.gv", as = rp-badge)
     link(rel = import, href = "../../home/schedules/schedules.component.gv", as = SchedulesView)
   }
   column(class = dialog__screen) {

@@ -2,6 +2,7 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
+    link(rel = import, href = "../../components/loading_row/loading_row.component.gv", as = LoadingRow)
     link(rel = import, href = "../../home/ingress/ingress.component.gv", as = IngressView)
   }
   column(class = dialog__screen) {

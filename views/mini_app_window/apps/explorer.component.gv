@@ -2,9 +2,12 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
+    link(rel = import, href = "../../components/badge/badge.component.gv", as = rp-badge)
+    link(rel = import, href = "../../components/deploy_plan/deploy_plan.component.gv", as = DeployPlan)
     link(rel = import, href = "../../shell/explorer/explorer.component.gv", as = ExplorerView)
   }
   column(class = dialog__screen) {
+    DeployPlan
     row(class = resize__top) {
       column(class = [resize__corner, resize__corner--nw], on_press = window.resize("nw"))
       column(class = resize__edge-h, on_press = window.resize("n"))
@@ -23,7 +26,7 @@ component {
           button("✕", class = [titlebar__btn, titlebar__btn--close], on_click = close_mini_app())
         }
         column(width = fill, height = fill) {
-          ExplorerView
+          ExplorerView(service_spec = @service_spec, api_url = @api_url)
         }
       }
       column(class = resize__edge-v, on_press = window.resize("e"))

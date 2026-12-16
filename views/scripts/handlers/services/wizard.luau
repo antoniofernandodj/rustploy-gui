@@ -23,6 +23,15 @@ local function new_service_is_storage(kind_id: string): boolean
     return kind_id == "rustfs" or kind_id == "minio"
 end
 
+-- O primeiro passo de cada começo. Com uma categoria da Infra (`database`,
+-- `broker`, `storage`) o wizard só oferece o que a pasta guarda.
+local FIRST_STEP: { [string]: string } = {
+    import = "import_form",
+    database = "pick_db",
+    broker = "pick_broker",
+    storage = "pick_storage",
+}
+
 function M.open_wizard(project_id: string, start: string, infra: boolean): ()
     local api = State.api
     if not api then
@@ -54,9 +63,9 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             ["store.credential.api_token"] = Stores.credential.api_token or "",
             ["store.selection_project.selected_project_id"] = project_id,
             [window .. "new_service_project_name"] = project_name,
-            ["store.new_service.new_service_step"] = if start == "import"
-                then "import_form"
-                else "pick_type",
+            ["store.new_service.new_service_step"] = FIRST_STEP[start]
+                or "pick_type",
+            [window .. "infra_category"] = if infra then start else "",
             [window .. "infra_mode"] = infra,
             [window .. "new_service_databases"] = databases_json,
             [window .. "new_service_brokers"] = brokers,

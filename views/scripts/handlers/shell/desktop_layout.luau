@@ -1,53 +1,60 @@
 -- Atalhos e ordenação da área de trabalho são preferências do cliente.
-local Stores = require("../infra/screen_stores")
-local State = require("../infra/state")
-local InfraStore = require("./infra_store")
-local Tree = require("../presentation/explorer_tree")
-local Time = require("../presentation/time")
-local Trace = require("../infra/pin_trace")
+local Stores = require("../../infra/screen_stores")
+local State = require("../../infra/state")
+local InfraStore = require("../../domain/infra_store")
+local Tree = require("../../presentation/explorer_tree")
+local Time = require("../../presentation/time")
 
 local M = {}
 
 export type Pin = { kind: string, ref: string }
-
-local function pins_text(pins: { any }): string
-    local parts = {}
-    for _, pin in ipairs(pins) do
-        table.insert(parts, tostring(pin.kind) .. "=" .. tostring(pin.ref))
-    end
-    return "[" .. table.concat(parts, ", ") .. "]"
-end
 
 local function storage_key(): string
     local address = tostring(Stores.api.api_url or "servidor")
     return "desktop_layout:" .. string.gsub(address, "[^%w%-_.]", "_")
 end
 
-local function broadcast_layout_change(): ()
-    Trace.log(
-        "broadcast_layout_change key=" .. storage_key() .. " layout=" .. json.encode(storage.get(storage_key()))
-    )
-    broadcast("desktop_layout_changed", {
+local function widgets_key(): string
+    return storage_key() .. ":widgets"
+end
+
+-- O `storage` é um arquivo por janela: quem muda o layout manda tudo o que é
+-- preferência (atalhos e widgets), e as outras janelas gravam a sua cópia.
+function M.payload(): { [string]: any }
+    return {
         server = tostring(Stores.api.api_url or ""),
         layout = storage.get(storage_key()),
-    })
+        widgets = storage.get(widgets_key()),
+    }
+end
+
+local function broadcast_layout_change(): ()
+    broadcast("desktop_layout_changed", M.payload())
 end
 
 function M.receive(payload: any): ()
-    Trace.log(
-        "receive server="
-            .. tostring(type(payload) == "table" and payload.server or payload)
-            .. " pins="
-            .. tostring(type(payload) == "table" and type(payload.layout) == "table" and pins_text(payload.layout.pins or {}) or "?")
-    )
-    if type(payload) ~= "table" or payload.server ~= tostring(Stores.api.api_url or "") then
-        Trace.log("receive: servidor diferente, ignora")
+    if
+        type(payload) ~= "table"
+        or payload.server ~= tostring(Stores.api.api_url or "")
+    then
         return
     end
     if type(payload.layout) == "table" then
         storage.set(storage_key(), payload.layout)
     end
+    if type(payload.widgets) == "table" then
+        storage.set(widgets_key(), payload.widgets)
+    end
     M.refresh()
+end
+
+-- As preferências de widgets, para semear uma janela recém-aberta.
+function M.widgets(): { [string]: boolean }
+    local saved = storage.get(widgets_key())
+    return {
+        server = type(saved) ~= "table" or saved.server ~= false,
+        deploys = type(saved) ~= "table" or saved.deploys ~= false,
+    }
 end
 
 local function read(): { any }
@@ -101,15 +108,10 @@ end
 
 function M.refresh(): ()
     local pins, mode = layout()
-    local widget_prefs = storage.get(storage_key() .. ":widgets")
-    local show_server = type(widget_prefs) ~= "table"
-        or widget_prefs.server ~= false
-    local show_deploys = type(widget_prefs) ~= "table"
-        or widget_prefs.deploys ~= false
+    local widgets = M.widgets()
+    local show_server = widgets.server
+    local show_deploys = widgets.deploys
     local snap = State.snap
-    Trace.log(
-        "refresh snap=" .. tostring(snap ~= nil) .. " key=" .. storage_key() .. " pins=" .. pins_text(pins)
-    )
     if not snap then
         Stores.desktop.set {
             desktop_shortcuts = json.array({}),
@@ -161,9 +163,6 @@ function M.refresh(): ()
                 break
             end
         end
-        Trace.log(
-            "refresh pin " .. tostring(pin.kind) .. "=" .. tostring(pin.ref) .. " found=" .. tostring(found ~= nil)
-        )
         if found then
             table.insert(valid_pins, { kind = pin.kind, ref = pin.ref })
             local pin_key = tostring(found.kind) .. "#" .. tostring(#found.ref) .. ":" .. found.ref
@@ -253,13 +252,9 @@ function M.set_widget(name: string, visible: boolean | string): ()
     if name ~= "server" and name ~= "deploys" then
         return
     end
-    local prefs = storage.get(storage_key() .. ":widgets")
-    if type(prefs) ~= "table" then
-        prefs = { server = true, deploys = true }
-    end
-    local enabled = visible == true or visible == "true"
-    prefs[name] = enabled
-    storage.set(storage_key() .. ":widgets", prefs)
+    local widgets = M.widgets()
+    widgets[name] = visible == true or visible == "true"
+    storage.set(widgets_key(), widgets)
     M.refresh()
     broadcast_layout_change()
 end
@@ -290,7 +285,6 @@ function M.load_last_backup(): ()
 end
 
 function M.pin(kind: string, ref: string): ()
-    Trace.log("pin " .. tostring(kind) .. "=" .. tostring(ref) .. " key=" .. storage_key())
     local pins = read()
     for _, pin in ipairs(pins) do
         if pin.kind == kind and pin.ref == ref then

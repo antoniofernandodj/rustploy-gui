@@ -123,6 +123,7 @@ end
 function test_voltar__reabre_o_projeto_na_mesma_aba()
     local tela = nova()
     tela:set("screen", "shell")
+    tela:set("view", "projects")
     abre(
         tela,
         [[
@@ -142,6 +143,7 @@ end
 function test_voltar__reabre_o_servico_na_mesma_aba()
     local tela = nova()
     tela:set("screen", "shell")
+    tela:set("view", "projects")
     abre(
         tela,
         [[
@@ -156,4 +158,24 @@ function test_voltar__reabre_o_servico_na_mesma_aba()
     assert_eq(tela:get("view"), "service")
     assert_eq(tela:get("selected_service"), "svc_1")
     assert_eq(tela:get("tab"), "domains")
+end
+
+--- uma janela fechada pelo gerenciador (sem avisar) sai da barra de tarefas; a que dá sinal de vida fica
+function test_mini_apps__a_janela_que_se_cala_sai_da_barra()
+    local tela = nova()
+    local pills = tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local MiniApps = require("handlers/shell/mini_apps")
+        Stores.desktop.set("desktop_windows", { { id = "infra#1" }, { id = "running#2" } })
+        for _ = 1, 5 do
+            MiniApps.check_windows()
+            MiniApps.heard("running#2")
+        end
+        local ids = {}
+        for _, window in ipairs(Stores.desktop.desktop_windows) do
+            table.insert(ids, window.id)
+        end
+        return table.concat(ids, ",")
+    ]])
+    assert_eq(pills, "running#2")
 end

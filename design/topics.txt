@@ -1,64 +1,32 @@
-o agente ainda não descobriu porque ao "fixar na area de trabalho" o icone não aparece. bug que pode potencialmente
-esta afetando outras partes. ficar atento.
+[~] no explorador de projetos, tem que ter os menus Arquivo { Nova aba, nova janela, propriedades, novo projeto (só exibir se estiver em Projetos), novo serviço (Só exibir se estiver em um projeto, e precisa do wizard de serviço)}, editar {desfazer, refazer, cortar, copiar, colar, selecionar todos, inverter seleção}, exibir { Atualizar, Barra de ferramentas, barra de statu, exibição em icones, exibição em icones grandes, exibição em detalhes }
+    -> os três menus existem; recortar só vale para jobs e desfazer/refazer só para renomear; refazer e recortar não foram conferidos no app
 
-- estes atalhos no dektop serão escolhidos dentro do explorador de projetos e serviços,
-análogo ao explorador de arquivos, parecido com como geramos um atalho no windows. pode ser
-clicando com o botão direito em um item e escolhendo "fixar na área de trabalho". (pular por enquanto, com bug)
+[~] no explorador de projetos, no modo de Decisão `Details` tem uma tabela. essa tabela tem 4 campos. o ultimo campo chamado `Detail`, alguns nomes estão tão grandes que estão quebrando linha, fazendo aquele registro da tabela ter uma linha maior do que as outras linhas. precisa resolver isso, aumentar o campo Detail e também truncar se ficar muito grande.
+    -> coluna maior e texto truncado; falta conferir no app com um texto bem longo
 
-- no explorador de projetos, deve ter agora uma pasta raiz na árvore, uma pasta `Projetos`.
-nesta pasta, o menu de contexto em uma parte vazia desta pasta deve ter uma opção para criar
-um novo projeto. apenas um pequeno dialog e um input de texto. ao aceitar, o projeto é criado.
-clicando com o botão direito nele, deve ter uma opção de `Propriedades`, e no dialog de
-propriedades deve ter um local para editar a descritprion, as env vars e as secrets.
+[~] no explorador de projetos, "rp://Infra/Databases" precisa ter um botão para criar database. menu de contexto no item "rp://Infra/Databases" na árvore também. o mesmo para os outros, Brokers and cache, e Storage
+    -> Databases conferido no app; Brokers and cache e Storage usam o mesmo código, sem conferência
 
-- no explorador de projetos, na pasta de Projetos precisa ter um botão de ação novo projeto, e também deve ter a entrada novo projeto no menu de contexto
-
-- no explorador de projetos, na pasta de Projeto precisa ter um botão de ação novo serviço, e ao acionar ele, deve chamar o wizard. deve estar acessível também via menu de contexto
-
-- no explorador de projetos, retirar tooltip do botão de nível acima
-
-- retirar botão disconnect da arvore do gerenciador de projetos.
-
-- no explorador de projetos, tem que ter os menus Arquivo { Nova aba, nova janela, propriedades, novo projeto (só exibir se estiver em Projetos), novo serviço (Só exibir se estiver em um projeto, e precisa do wizard de serviço)}, editar {desfazer, refazer, cortar, copiar, colar, selecionar todos, inverter seleção}, exibir { Atualizar, Barra de ferramentas, barra de statu, exibição em icones, exibição em icones grandes, exibição em detalhes }
-
-- no explorador de projetos, precisa ter a barra de endereço, "rp://<projeto>/<serviço/job>". precisa ter voltar e avançar também além do nivel acima. essa barra de endereço pode ser onde hoje está uma espécie de badge. pode ser assim, clicou na badge vira barra de endereço, clicou fora volta a ser badge, parecido como é no windows. na barra de endereço pode ter um botão "Ir" também (efetiva o endereço digitado). mas não precisa ter um texto ir, pode ser um botão com ícone. (alt + <- ou backspace devem voltar, alt + -> deve avançar) 
-
-- no explorador de projetos, precisa construir a tela de serviços / jobs. quando se clica hoje no services e jobs não abre nada, precisa abrir
-
-- no explorador de projetos, no modo de Decisão `Details` tem uma tabela. essa tabela tem 4 campos. o ultimo campo chamado `Detail`, alguns nomes estão tão grandes que estão quebrando linha, fazendo aquele registro da tabela ter uma linha maior do que as outras linhas. precisa resolver isso, aumentar o campo Detail e também truncar se ficar muito grande.
-
-- no explorador de projetos, "rp://Infra/Databases" precisa ter um botão para criar database. menu de contexto no item "rp://Infra/Databases" na árvore também. o mesmo para os outros, Brokers and cache, e Storage
-
-- pode retirar o "::" de realçe dos icones no explorador de projetos, ficou feio demais
-
-- um deploy q tenha iniciado deve virar uma notificação também, pois
+[~] um deploy q tenha iniciado deve virar uma notificação também, pois
 pode ser recebido via webhook. verifique isto tudo.
 deve ter um indicador de conexão bem sucedida com o servidor. clicar mostra o servidor
 e a versão do daemon. (verificar se já foi feito)
+    -> deploy vira notificação e o indicador mostra servidor e versão; falta conferir com um webhook real
 
-- o mini-app de widgets ainda não está controlando corretamente a exibição dos widgets de desktop (pode ser bug de comunicação entre janelas e estados)
+[~] garantir que os menus de contexto do explorador devem funcionar todas as entradas, tudo. tem q bloquear o de excluir projeto quando tiver serviços dentro.
+    -> entradas ligadas e excluir projeto com conteúdo bloqueado; nem todas foram clicadas uma a uma no app
 
-- garantir que os menus de contexto do explorador devem funcionar todas as entradas, tudo. tem q bloquear o de excluir projeto quando tiver serviços dentro.
-
-- fazer deploy de tudo deve ser um botões de ação que deve ser exibido no gerenciador de projetos mas só quando
-há um projeto selecionado
-
-- ver logs e fazer deploy devem ser botões de ação que devem ser exibidos mas só quando
-há um service / job selecionado
-
-- no menu de contexto de service e de jobs deve ser retiradas opções ligadas à ordenação (por nome, por modificação, ordem livre)
-
-- se clicar uma vez fica selecionado. se o segundo clique for no texto, renomear. se o segundo
-clique for no icone, abrir.
-
-- Infra pode ser analogo a uma pasta de projetos (sem os botões de ação),
+[~] Infra pode ser analogo a uma pasta de projetos (sem os botões de ação),
 e dentro de cada tipo pode ser similar à uma pasta de serviços,
 com botão de ação, só que especial, pq o wizard só pode permitir
 criar o que a "pasta" suporta, o database, o broker ou o storage.
+    -> pastas e botão prontos; wizard restrito conferido só em Databases
 
-- O explorador deve permitir várias abas, cada uma 100% independente da
+[~] O explorador deve permitir várias abas, cada uma 100% independente da
 outra, mas se uma mudar algo que outras também exibam, outras devem
 refletir imediatamente
+    -> abas independentes conferidas; falta conferir no app uma aba refletindo a mudança de outra
 
-- a tela de serviço deve ser reconstruída. a antiga não é boa. e ela deve abrir
+[~] a tela de serviço deve ser reconstruída. a antiga não é boa. e ela deve abrir
 nativamente no explorador mesmo
+    -> abre no explorador; Geral, Origem, Deployments e Dados abertas no app, as outras abas não

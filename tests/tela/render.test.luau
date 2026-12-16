@@ -191,48 +191,58 @@ end
 --- inteira). A árvore de teste não expõe rótulo nem ação de um item de menu;
 --- o que cada ação faz está em tests/handlers/explorer.test.luau.
 function test_explorador_menu_de_botao_direito()
-    local function itens_de_menu(tipo, modo)
+    local function conta(linhas, modo)
         local tela = app("explorer")
         seta(tela, {
             ["store.explorer.explorer_mode"] = modo or "details",
-            ["store.explorer.explorer_rows"] = {
-                {
-                    id = "p:loja/x",
-                    kind = tipo,
-                    name = "x",
-                    icon = "assets/icons/ex-file.svg",
-                    hue = "muted",
-                    type = "",
-                    status = "",
-                    tone = "none",
-                    detail = "",
-                    caption = "",
-                },
-            },
+            ["store.explorer.explorer_rows"] = linhas,
         })
         rende(tela)
-        -- detalhes: um menu em cada uma das quatro células de texto;
-        -- ícones: um menu no ícone.
-        local menus = if modo == "icons" then 1 else 4
-        assert_eq(#tela:find_all({ kind = "ContextMenu" }), menus)
-        return #tela:find_all({ kind = "MenuItem" }) / menus
+        return #tela:find_all { kind = "ContextMenu" },
+            #tela:find_all { kind = "MenuItem" }
     end
-    -- abrir, deploy, reiniciar, parar, logs, exportar, remover
-    assert_eq(itens_de_menu("service"), 7)
-    assert_eq(itens_de_menu("infra_item"), 7)
-    -- abrir, novo serviço, deploy de tudo, excluir
-    assert_eq(itens_de_menu("project"), 4)
-    assert_eq(itens_de_menu("environment"), 4)
-    -- abrir original, acessos, logs
-    assert_eq(itens_de_menu("infra_link"), 3)
-    -- abrir, rodar agora, ativar/pausar, excluir
-    assert_eq(itens_de_menu("job"), 4)
-    -- pasta do sistema: só abrir
-    assert_eq(itens_de_menu("system"), 1)
-    -- a vista de ícones leva os mesmos menus
-    assert_eq(itens_de_menu("service", "icons"), 7)
-    assert_eq(itens_de_menu("job", "icons"), 4)
-    assert_eq(itens_de_menu("project", "icons"), 4)
+    local function itens_de_menu(tipo, modo)
+        -- A árvore e a parte vazia têm menu próprio: desconta os dois.
+        local menus_vazia, itens_vazia = conta({}, modo)
+        local menus, itens = conta({
+            {
+                id = "projects/p:loja/x",
+                kind = tipo,
+                name = "x",
+                short_name = "x",
+                tile_name = "x",
+                short_detail = "",
+                detail_tip = "",
+                has_content = false,
+                selected = false,
+                icon = "assets/icons/ex-file.svg",
+                hue = "muted",
+                type = "",
+                status = "",
+                tone = "none",
+                detail = "",
+                caption = "",
+            },
+        }, modo)
+        -- detalhes: um menu em cada uma das quatro células; ícones: um só.
+        menus -= menus_vazia
+        assert_eq(menus, if modo == "icons" then 1 else 4)
+        return (itens - itens_vazia) / menus
+    end
+    local esperado = {
+        service = 14,
+        infra_item = 13,
+        project = 11,
+        environment = 11,
+        infra_link = 3,
+        job = 13,
+        infra_category = 3,
+        system = 2,
+    }
+    for tipo, quantos in esperado do
+        assert_eq(itens_de_menu(tipo), quantos)
+        assert_eq(itens_de_menu(tipo, "icons"), quantos)
+    end
 end
 
 -- ── janelas auxiliares ──────────────────────────────────────────────────────

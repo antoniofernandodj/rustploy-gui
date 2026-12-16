@@ -1,79 +1,60 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/shell/explorer.luau — o Explorador (docs/plano-explorador.md,
--- etapa 1): a árvore à esquerda e a lista da pasta escolhida à direita, só
--- para navegar. Abrir um item leva à tela que já existe para ele (projeto,
--- serviço, job, Infra, telas globais). A árvore sai de
--- presentation/explorer_tree; aqui ficam a busca, o estado da seleção e a
--- publicação nos stores.
+-- handlers/shell/explorer.luau — o Explorador (docs/plano-explorador.md): a
+-- árvore à esquerda e, à direita, a pasta, o serviço ou o job em que a aba
+-- está. Aqui ficam a navegação, a seleção e a publicação nos stores. A árvore
+-- sai de presentation/explorer_tree; as abas, de explorer_tabs; o que os
+-- menus e os botões fazem, de explorer_actions e explorer_edit.
 
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Tree = require("../../presentation/explorer_tree")
 local InfraStore = require("../../domain/infra_store")
 local History = require("history")
+local Tabs = require("explorer_tabs")
+local Detail = require("explorer_detail")
+local Links = require("explorer_links")
 
 local M = {}
 
 local roots: { Tree.Node } = {}
 local index: Tree.Index = {}
 
-local function sort_mode_key(): string
+type Row = { [string]: any }
+
+-- ── Preferências por servidor ────────────────────────────────────────────
+
+local function server_key(prefix: string): string
     local address = tostring(Stores.api.api_url or "servidor")
-    address = string.gsub(address, "[^%w%-_.]", "_")
-    return "explorer_sort_mode:" .. address
+    return prefix .. ":" .. (string.gsub(address, "[^%w%-_.]", "_"))
+end
+
+local function sort_mode_key(): string
+    return server_key("explorer_sort_mode")
 end
 
 local function order_key(parent: string): string
-    local address = tostring(Stores.api.api_url or "servidor")
-    address = string.gsub(address, "[^%w%-_.]", "_")
-    local folder = string.gsub(parent, "[^%w%-_.]", "_")
-    return "explorer_order:" .. address .. ":" .. folder
+    return server_key("explorer_order")
+        .. ":"
+        .. (string.gsub(parent, "[^%w%-_.]", "_"))
 end
 
-local function position_key(parent: string): string
-    local address = tostring(Stores.api.api_url or "servidor")
-    address = string.gsub(address, "[^%w%-_.]", "_")
-    local folder = string.gsub(parent, "[^%w%-_.]", "_")
-    return "explorer_positions:" .. address .. ":" .. folder
+-- ── Seleção e pastas abertas ─────────────────────────────────────────────
+
+local function location(): string
+    return Stores.explorer.explorer_selected or ""
 end
 
-local function sort_rows(rows: { any }, parent: string): { any }
-    local mode = Stores.explorer.explorer_sort_mode or "name"
-    if mode == "name" then
-        table.sort(rows, function(a, b)
-            return string.lower(a.name) < string.lower(b.name)
-        end)
-    elseif mode == "modified" then
-        table.sort(rows, function(a, b)
-            return (a.modified_at or "") > (b.modified_at or "")
-        end)
-    elseif mode == "free" then
-        local positions = storage.get(position_key(parent))
-        if type(positions) == "table" then
-            table.sort(rows, function(a, b)
-                local left = positions[a.id] or math.huge
-                local right = positions[b.id] or math.huge
-                return left < right
-            end)
-            return rows
-        end
-        local order = storage.get(order_key(parent))
-        if type(order) == "table" then
-            local rank = {}
-            for i, path in ipairs(order) do
-                rank[path] = i
-            end
-            table.sort(rows, function(a, b)
-                local left = rank[a.id] or math.huge
-                local right = rank[b.id] or math.huge
-                return left == right
-                    and string.lower(a.name) < string.lower(b.name)
-                    or left < right
-            end)
-        end
-    end
-    return rows
+local function selection(): { string }
+    local list = Stores.explorer.explorer_selection
+    return if type(list) == "table" then list else {}
+end
+
+local function choose(paths: { string }): ()
+    Stores.explorer.set {
+        explorer_selection = json.array(paths),
+        explorer_row = if #paths == 1 then paths[1] else "",
+    }
 end
 
 local function open_set(): { [string]: boolean }
@@ -99,13 +80,81 @@ local function save_open(paths: { [string]: boolean }): ()
     Stores.explorer.set { explorer_open = table.concat(list, ",") }
 end
 
--- O item escolhido: a linha escolhida na lista, senão a própria pasta.
-local function target(): Tree.Node?
+--- O item escolhido: a linha escolhida na pasta, senão o próprio lugar.
+function M.target(): Tree.Node?
     local row = Stores.explorer.explorer_row or ""
     if row ~= "" and index[row] then
         return index[row]
     end
-    return index[Stores.explorer.explorer_selected or ""]
+    return index[location()]
+end
+
+--- O nó onde a aba está (nil na raiz).
+function M.current(): Tree.Node?
+    return index[location()]
+end
+
+--- Os itens escolhidos na pasta.
+function M.chosen(): { Tree.Node }
+    local out = {}
+    for _, path in ipairs(selection()) do
+        if index[path] then
+            table.insert(out, index[path])
+        end
+    end
+    return out
+end
+
+function M.node(path: string): Tree.Node?
+    return index[path]
+end
+
+function M.find(kind: string, ref: string): Tree.Node?
+    return Tree.find(index, kind, ref)
+end
+
+-- ── Publicação ───────────────────────────────────────────────────────────
+
+local function sort_rows(rows: { Row }, parent: string): { Row }
+    -- A raiz não se ordena: Projetos, Infra e as telas do sistema.
+    if parent == "" then
+        return rows
+    end
+    local mode = Stores.explorer.explorer_sort_mode or "name"
+    if mode == "name" then
+        table.sort(rows, function(a, b)
+            return string.lower(a.name) < string.lower(b.name)
+        end)
+    elseif mode == "modified" then
+        table.sort(rows, function(a, b)
+            return (a.modified_at or "") > (b.modified_at or "")
+        end)
+    elseif mode == "free" then
+        local order = storage.get(order_key(parent))
+        local rank: { [string]: number } = {}
+        for position, path in
+            ipairs(if type(order) == "table" then order else {})
+        do
+            rank[path] = position
+        end
+        table.sort(rows, function(a, b)
+            local left = rank[a.id] or math.huge
+            local right = rank[b.id] or math.huge
+            if left == right then
+                return string.lower(a.name) < string.lower(b.name)
+            end
+            return left < right
+        end)
+    end
+    return rows
+end
+
+local function rows_at(path: string): { Row }
+    local node = index[path]
+    return sort_rows(
+        if node then Tree.rows(node) else Tree.rows_of(roots),
+        path
+    )
 end
 
 -- O que a pasta é, no subtítulo: "Projeto de origem · 6 item(ns)".
@@ -127,7 +176,10 @@ local function summary(shown: Tree.Node?, count: number): string
 end
 
 -- A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`.
-local function status_line(chosen: Tree.Node?): string
+local function status_line(chosen: Tree.Node?, count: number): string
+    if count > 1 then
+        return string.format(i18n.tr("%d itens escolhidos"), count)
+    end
     if not chosen then
         return ""
     end
@@ -144,134 +196,285 @@ local function status_line(chosen: Tree.Node?): string
     return table.concat(parts, " · ")
 end
 
--- As duas ações da barra do topo para o item escolhido: ver logs (serviços e
--- itens da Infra) e fazer deploy (o serviço, ou o projeto inteiro).
-local function bar_actions(chosen: Tree.Node?): { [string]: any }
+-- Os botões do item escolhido: ver logs e fazer deploy num serviço ou job,
+-- fazer deploy de tudo num projeto.
+local function item_buttons(chosen: Tree.Node?): { [string]: any }
     local kind = if chosen then chosen.kind else ""
-    local is_service = kind == "service"
-        or kind == "infra_item"
-        or kind == "infra_link"
     local deploy = ""
-    local deploy_label = ""
     if kind == "service" or kind == "infra_item" then
         deploy = "deploy"
-        deploy_label = i18n.t("explorer.menu_deploy")
     elseif kind == "project" or kind == "environment" then
         deploy = "deploy_all"
-        deploy_label = i18n.t("explorer.menu_deploy_all")
+    elseif kind == "job" then
+        deploy = "run_now"
     end
     return {
-        explorer_can_logs = is_service,
+        explorer_can_logs = kind == "service"
+            or kind == "infra_item"
+            or kind == "infra_link"
+            or (
+                kind == "job"
+                and chosen ~= nil
+                and chosen.last_run_id ~= ""
+            ),
         explorer_deploy_action = deploy,
-        explorer_deploy_label = deploy_label,
+        explorer_deploy_label = if deploy == ""
+            then ""
+            else i18n.t("explorer.menu_" .. deploy),
+    }
+end
+
+local function new_in_category(category: string): string
+    if category == "Database" then
+        return i18n.tr("Novo banco")
+    elseif category == "Broker" then
+        return i18n.tr("Novo broker")
+    end
+    return i18n.tr("Novo storage")
+end
+
+-- O botão "novo" da pasta aberta: projeto em Projetos, serviço num projeto, e
+-- só o que a categoria suporta dentro da Infra.
+local function new_button(shown: Tree.Node?): { [string]: string }
+    local kind = if shown then shown.kind else ""
+    local action = ""
+    local label = ""
+    if kind == "projects_root" then
+        action, label = "new_project", i18n.t("explorer.new_project")
+    elseif kind == "project" or kind == "environment" then
+        action, label = "new_service", i18n.t("explorer.new_service")
+    elseif shown and kind == "infra_category" then
+        action = "new_infra"
+        label = new_in_category(shown.ref)
+    end
+    return { explorer_new_action = action, explorer_new_label = label }
+end
+
+local function publish_tabs(): ()
+    local list = json.array({})
+    local current = Tabs.current()
+    for _, tab in ipairs(Tabs.list()) do
+        local path = if tab == current then location() else tab.location
+        local node = index[path]
+        table.insert(list, {
+            id = tab.id,
+            title = if node then node.name else "Rustploy",
+            icon = Tree.icon(node),
+            active = tab == current,
+        })
+    end
+    Stores.explorer.set { explorer_tabs = list }
+end
+
+local function publish_location(shown: Tree.Node?): ()
+    local tab = Tabs.current()
+    Stores.explorer.set {
+        explorer_title = if shown then shown.name else "Rustploy",
+        explorer_crumb = if shown then Tree.crumb(index, shown.path) else "",
+        explorer_location_icon = Tree.icon(shown),
+        explorer_can_up = shown ~= nil,
+        explorer_can_back = #tab.back > 0,
+        explorer_can_forward = #tab.forward > 0,
+    }
+    -- Não pisa no endereço que está sendo digitado.
+    if not Stores.explorer.explorer_address_editing then
+        Stores.explorer.set {
+            explorer_address = Tree.address(index, location()),
+        }
+    end
+    Stores.explorer.set(new_button(shown))
+end
+
+local function publish_folder(shown: Tree.Node?): ()
+    local rows = rows_at(location())
+    local visible: { [string]: boolean } = {}
+    for _, row in ipairs(rows) do
+        visible[row.id] = true
+    end
+    local kept: { string } = {}
+    local is_chosen: { [string]: boolean } = {}
+    for _, path in ipairs(selection()) do
+        if visible[path] then
+            table.insert(kept, path)
+            is_chosen[path] = true
+        end
+    end
+    choose(kept)
+    for _, row in ipairs(rows) do
+        row.selected = is_chosen[row.id] == true
+    end
+    Stores.explorer.set {
+        explorer_rows = json.array(rows),
+        explorer_summary = summary(shown, #rows),
+        explorer_hint = if #rows == 0 then i18n.tr("Pasta vazia.") else "",
     }
 end
 
 local function publish_panel(): ()
-    local saved_mode = storage.get(sort_mode_key())
-    if saved_mode == "name" or saved_mode == "modified" or saved_mode == "free" then
-        Stores.explorer.set { explorer_sort_mode = saved_mode }
+    local shown = index[location()]
+    local content = Detail.content_of(shown)
+    publish_location(shown)
+    if content == "folder" then
+        publish_folder(shown)
+    else
+        choose({})
+        Stores.explorer.set { explorer_summary = "", explorer_hint = "" }
     end
-    local selected = Stores.explorer.explorer_selected or ""
-    local shown = Tree.folder_of(index, selected)
-    -- Sem pasta escolhida, a lista mostra a raiz: os projetos, a Infra e as
-    -- pastas do sistema, como o "Este computador" de um explorador.
-    local parent_path = if shown then shown.path else ""
-    local rows = sort_rows(
-        if shown then Tree.rows(shown) else Tree.rows_of(roots),
-        parent_path
-    )
-    local hint = ""
-    if shown and shown.kind == "system" then
-        hint = i18n.tr("Esta pasta abre uma tela do Rustploy.")
-    elseif #rows == 0 then
-        hint = if shown
-            then i18n.tr("Pasta vazia.")
-            else i18n.tr(
-                "Escolha uma pasta na árvore para ver o que tem dentro."
-            )
-    end
-    local parent = if shown then shown.path else ""
+    local chosen = M.target()
+    local count = #selection()
+    Stores.explorer.set {
+        explorer_status = status_line(chosen, count),
+        explorer_status_tone = if chosen and count < 2
+            then Tree.tone(chosen)
+            else "none",
+    }
+    Stores.explorer.set(item_buttons(chosen))
+    -- A árvore da esquerda: acende o item escolhido na lista, senão o lugar.
     local row = Stores.explorer.explorer_row or ""
-    if row ~= "" and (not index[row] or index[row].parent ~= parent) then
-        row = ""
-    end
     Stores.explorer.set {
-        explorer_rows = json.array(rows),
-        explorer_row = row,
-        explorer_crumb = if shown then Tree.crumb(index, shown.path) else "",
-        explorer_title = if shown then shown.name else "Rustploy",
-        explorer_summary = summary(shown, #rows),
-        explorer_hint = hint,
-        explorer_can_up = shown ~= nil,
+        explorer_nodes = json.array(
+            Tree.flat(
+                roots,
+                open_set(),
+                if row ~= "" then row else location()
+            )
+        ),
     }
-    local positions = storage.get(position_key(parent_path))
-    if type(positions) ~= "table" then
-        positions = {}
+    publish_tabs()
+    require("explorer_edit").publish(chosen)
+end
+
+-- ── Navegação ────────────────────────────────────────────────────────────
+
+local function exists(path: string): boolean
+    return path == "" or index[path] ~= nil
+end
+
+-- Um atalho da Infra dentro de um projeto leva ao item original.
+local function original(path: string): string
+    local node = index[path]
+    if node and node.kind == "infra_link" then
+        local item = Tree.find(index, "infra_item", node.ref)
+        return if item then item.path else path
     end
-    local active_rows: { [string]: boolean } = {}
-    for _, item in ipairs(rows) do
-        active_rows[item.id] = true
+    return path
+end
+
+local function go(path: string, row: string?): ()
+    Stores.explorer.set {
+        explorer_address_editing = false,
+        explorer_renaming = "",
+        explorer_selected = path,
+    }
+    choose(if row and row ~= "" then { row } else {})
+    local opened = open_set()
+    for _, ancestor in ipairs(Tree.ancestors(path)) do
+        opened[ancestor] = true
     end
-    for item_id in pairs(positions) do
-        if not active_rows[item_id] then
-            positions[item_id] = nil
+    if index[path] and index[path].is_folder then
+        opened[path] = true
+    end
+    save_open(opened)
+    publish_panel()
+    Detail.sync(index[path])
+end
+
+--- Leva a aba a um lugar (pasta, serviço ou job), guardando o atual no
+--- histórico. `row` é o item que já chega escolhido.
+function M.navigate(path: string, row: string?): ()
+    local to = original(path)
+    if not exists(to) then
+        return
+    end
+    local from = location()
+    if to ~= from then
+        Tabs.remember(from)
+        Tabs.current().detail_tab = ""
+    end
+    go(to, row)
+end
+
+function M.back(): boolean
+    Detail.remember_tab(M.current())
+    local path = Tabs.back(location(), exists)
+    if not path then
+        return false
+    end
+    Tabs.current().detail_tab = ""
+    go(path)
+    return true
+end
+
+function M.forward(): ()
+    local path = Tabs.forward(location(), exists)
+    if path then
+        Tabs.current().detail_tab = ""
+        go(path)
+    end
+end
+
+--- O botão "nível acima": a pasta de cima, com a de onde se veio escolhida.
+function M.up(): ()
+    local node = M.current()
+    if node then
+        M.navigate(node.parent, node.path)
+    end
+end
+
+--- Abre um objeto do daemon (`kind` + `ref`) na aba atual, na aba interna
+--- `tab_name` (ver explorer_links.luau).
+function M.open_ref(kind: string, ref: string, tab_name: string?): ()
+    local node = Tree.find(index, kind, ref)
+    if not node then
+        toast {
+            message = i18n.tr("Este item não existe mais neste servidor."),
+            kind = "warning",
+        }
+        return
+    end
+    if node.path ~= location() then
+        Tabs.remember(location())
+    end
+    Tabs.current().detail_tab = tab_name or ""
+    if (tab_name or "") ~= "" then
+        Detail.forget()
+    end
+    go(node.path)
+end
+
+-- O item pedido por quem abriu a janela, quando ele já chegou do servidor.
+local function open_target(): ()
+    local wanted = Stores.explorer.explorer_target or ""
+    if wanted == "" then
+        return
+    end
+    local parts = string.split(wanted, "|")
+    local node = Tree.find(index, parts[1], parts[2] or "")
+    if node then
+        Stores.explorer.set { explorer_target = "" }
+        Tabs.current().detail_tab = parts[3] or ""
+        go(node.path)
+    end
+end
+
+-- Se o lugar da aba sumiu (o item foi excluído), sobe até a pasta que ainda
+-- existe. Sem dados do servidor não dá para saber: fica onde está.
+local function leave_missing_location(): ()
+    local path = location()
+    if exists(path) or not State.snap then
+        return
+    end
+    if string.sub(path, 1, 6) == "infra/" and not InfraStore.is_loaded() then
+        return
+    end
+    local ancestors = Tree.ancestors(path)
+    for position = #ancestors, 1, -1 do
+        if index[ancestors[position]] then
+            Stores.explorer.set { explorer_selected = ancestors[position] }
+            return
         end
     end
-    local occupied: { [number]: boolean } = {}
-    for _, item in ipairs(rows) do
-        local position = positions[item.id]
-        if type(position) == "number" and position >= 1 and not occupied[position] then
-            occupied[position] = true
-        else
-            position = 1
-            while occupied[position] do
-                position += 1
-            end
-            positions[item.id] = position
-            occupied[position] = true
-        end
-    end
-    local count = math.max(#rows + 20, 20)
-    for _, position in pairs(positions) do
-        if type(position) == "number" then
-            count = math.max(count, position)
-        end
-    end
-    local by_position = {}
-    for _, item in ipairs(rows) do
-        by_position[positions[item.id]] = item
-    end
-    local slots = json.array({})
-    for position = 1, count do
-        local item = by_position[position]
-        table.insert(slots, {
-            slot_id = tostring(position),
-            has_item = item ~= nil,
-            id = if item then item.id else "",
-            kind = if item then item.kind else "",
-            name = if item then item.name else "",
-            icon = if item then item.icon else "",
-            hue = if item then item.hue else "muted",
-            tone = if item then item.tone else "none",
-            caption = if item then item.caption else "",
-        })
-    end
-    storage.set(position_key(parent_path), positions)
-    Stores.explorer.set { explorer_grid_slots = slots }
-    local chosen = target()
-    Stores.explorer.set {
-        explorer_status = status_line(chosen),
-        -- O item escolhido dentro da pasta, depois do caminho: `loja › worker`.
-        explorer_crumb_item = if chosen and row ~= "" then chosen.name else "",
-        explorer_status_tone = if chosen then Tree.tone(chosen) else "none",
-    }
-    Stores.explorer.set(bar_actions(chosen))
-    -- A árvore da esquerda: acende o item escolhido na lista, senão a pasta.
-    local lit = if row ~= "" then row else selected
-    Stores.explorer.set {
-        explorer_nodes = json.array(Tree.flat(roots, open_set(), lit)),
-    }
+    Stores.explorer.set { explorer_selected = "" }
 end
 
 --- Refaz a árvore a partir do último snapshot e do último InfraList.
@@ -289,16 +492,25 @@ function M.publish(): ()
         -- atual mantém a largura que a pessoa arrastou.
         explorer_sizes = Stores.explorer.explorer_sizes or "300 fill",
         explorer_mode = Stores.explorer.explorer_mode or "icons",
+        explorer_show_toolbar = Stores.explorer.explorer_show_toolbar,
+        explorer_show_status = Stores.explorer.explorer_show_status,
     }
-    local selected = Stores.explorer.explorer_selected or ""
-    if selected ~= "" and not index[selected] then
-        Stores.explorer.set { explorer_selected = "", explorer_row = "" }
-    end
+    leave_missing_location()
     publish_panel()
+    Detail.sync(M.current())
+    open_target()
 end
 
 --- Ao entrar na visão: busca a Infra (não vem no snapshot) e publica.
 function M.enter(): ()
+    local saved_mode = storage.get(sort_mode_key())
+    if saved_mode == "modified" or saved_mode == "free" then
+        Stores.explorer.set { explorer_sort_mode = saved_mode }
+    end
+    -- Projetos já vem aberto, como o "Este computador" de um explorador.
+    if (Stores.explorer.explorer_open or "") == "" then
+        Stores.explorer.set { explorer_open = Tree.PROJECTS_PATH }
+    end
     M.publish()
     if State.api then
         -- Infra.load republica a tela Infra e enche o InfraStore.
@@ -307,24 +519,37 @@ function M.enter(): ()
     end
 end
 
---- Clique num nó da árvore: mostra a pasta (ou a pasta do arquivo, com ele
---- escolhido na lista) e abre a árvore até ele.
+--- Exibir → Atualizar (F5): busca tudo de novo, inclusive o detalhe aberto.
+function M.refresh(): ()
+    Detail.remember_tab(M.current())
+    Detail.forget()
+    if State.api then
+        require("../../presentation/infra_view").load()
+        require("stream").refresh_now()
+    end
+    M.publish()
+end
+
+-- ── Cliques ──────────────────────────────────────────────────────────────
+
+local function leave_edit(): ()
+    Stores.explorer.set { explorer_address_editing = false }
+    require("explorer_edit").commit_rename()
+end
+
+--- Clique num nó da árvore: uma pasta abre; num serviço ou job, o primeiro
+--- clique o escolhe na pasta dele e o segundo abre.
 function M.select(path: string): ()
+    leave_edit()
     local node = index[path]
     if not node then
         return
     end
-    local opened = open_set()
-    for _, ancestor in ipairs(Tree.ancestors(path)) do
-        opened[ancestor] = true
+    if node.is_folder or Stores.explorer.explorer_row == path then
+        M.navigate(path)
+        return
     end
-    if node.is_folder then
-        opened[path] = true
-    end
-    save_open(opened)
-    local row = if node.is_folder or node.kind == "system" then "" else path
-    Stores.explorer.set { explorer_selected = path, explorer_row = row }
-    publish_panel()
+    M.navigate(node.parent, path)
 end
 
 --- A seta de um nó da árvore: abre ou fecha a pasta, sem escolhê-la.
@@ -338,14 +563,30 @@ function M.toggle(path: string): ()
     publish_panel()
 end
 
---- Clique numa linha da lista da direita.
+--- Clique numa linha da pasta: só escolhe. `""` desfaz a escolha.
 function M.select_row(path: string): ()
-    Stores.explorer.set { explorer_row = path }
+    leave_edit()
+    choose(if index[path] then { path } else {})
     publish_panel()
 end
 
---- Clique num ícone da vista de ícones: o primeiro escolhe, o segundo no
---- mesmo ícone abre (o duplo clique de um explorador de arquivos).
+--- O aperto fora de um controle (o `PressArea` das views).
+--- `keep` só prende o clique, para ele não chegar ao fundo do diálogo.
+function M.press(action: string): ()
+    if action == "clear_selection" then
+        M.select_row("")
+    elseif action == "close_dialog" then
+        Stores.explorer.set {
+            explorer_address_editing = false,
+            explorer_new_project = false,
+        }
+        if Stores.explorer.explorer_properties ~= "" then
+            require("explorer_properties").close()
+        end
+    end
+end
+
+--- Clique no ícone de um item: o primeiro escolhe, o segundo abre.
 function M.tile(path: string): ()
     if path ~= "" and Stores.explorer.explorer_row == path then
         M.enter_row(path)
@@ -354,20 +595,123 @@ function M.tile(path: string): ()
     M.select_row(path)
 end
 
---- O botão "subir uma pasta": a pasta de cima, ou a raiz.
-function M.up(): ()
-    local shown =
-        Tree.folder_of(index, Stores.explorer.explorer_selected or "")
-    if not shown then
+--- Clique no nome de um item: o primeiro escolhe, o segundo renomeia.
+function M.name_click(path: string): ()
+    if path ~= "" and Stores.explorer.explorer_row == path then
+        require("explorer_edit").start_rename(path)
         return
     end
-    if shown.parent ~= "" then
-        M.select(shown.parent)
+    M.select_row(path)
+end
+
+--- Abre um item da pasta: entra na subpasta, no serviço ou no job.
+function M.enter_row(path: string): ()
+    local node = index[path]
+    if not node then
         return
     end
-    Stores.explorer.set { explorer_selected = "", explorer_row = shown.path }
+    if node.kind == "system" then
+        require("nav").open_view(node.ref)
+        return
+    end
+    M.navigate(path)
+end
+
+function M.select_all(): ()
+    local paths = {}
+    for _, row in ipairs(rows_at(location())) do
+        table.insert(paths, row.id)
+    end
+    choose(paths)
     publish_panel()
 end
+
+function M.invert_selection(): ()
+    local chosen: { [string]: boolean } = {}
+    for _, path in ipairs(selection()) do
+        chosen[path] = true
+    end
+    local paths = {}
+    for _, row in ipairs(rows_at(location())) do
+        if not chosen[row.id] then
+            table.insert(paths, row.id)
+        end
+    end
+    choose(paths)
+    publish_panel()
+end
+
+-- ── Barra de endereço ────────────────────────────────────────────────────
+
+--- Clique no crachá: ele vira um campo com o endereço.
+function M.edit_address(): ()
+    Stores.explorer.set {
+        explorer_address = Tree.address(index, location()),
+        explorer_address_editing = true,
+    }
+end
+
+--- Clique fora do campo: volta a ser crachá, sem navegar.
+function M.leave_address(): ()
+    leave_edit()
+    publish_location(M.current())
+end
+
+function M.type_address(text: string): ()
+    Stores.explorer.set { explorer_address = text }
+end
+
+--- "Ir" (ou Enter): vai ao endereço digitado.
+function M.go_to_address(): ()
+    local typed = Stores.explorer.explorer_address or ""
+    local path = Tree.resolve(roots, typed)
+    if not path then
+        toast {
+            message = i18n.tr("Endereço não encontrado: ") .. typed,
+            kind = "warning",
+        }
+        return
+    end
+    M.navigate(path)
+end
+
+-- ── Abas ─────────────────────────────────────────────────────────────────
+
+local function show_active_tab(): ()
+    publish_panel()
+    Detail.sync(M.current())
+end
+
+--- Uma aba nova, em `path` ou no mesmo lugar da atual.
+function M.new_tab(path: string?): ()
+    leave_edit()
+    Detail.remember_tab(M.current())
+    Tabs.open(original(path or location()))
+    show_active_tab()
+end
+
+function M.switch_tab(id: string): ()
+    leave_edit()
+    Detail.remember_tab(M.current())
+    if Tabs.switch(id) then
+        show_active_tab()
+    end
+end
+
+function M.close_tab(id: string?): ()
+    Detail.remember_tab(M.current())
+    Tabs.close(if id and id ~= "" then id else Tabs.current().id)
+    show_active_tab()
+end
+
+function M.new_window(): ()
+    local node = M.current()
+    require("mini_apps").open_explorer(
+        if node then node.kind .. "|" .. node.ref .. "|" else ""
+    )
+end
+
+-- ── Vista e ordem ────────────────────────────────────────────────────────
 
 --- A vista da lista: `icons`, `large` ou `details`.
 function M.set_mode(mode: string): ()
@@ -376,289 +720,65 @@ function M.set_mode(mode: string): ()
     end
 end
 
+function M.toggle_toolbar(): ()
+    Stores.explorer.set {
+        explorer_show_toolbar = not Stores.explorer.explorer_show_toolbar,
+    }
+end
+
+function M.toggle_status(): ()
+    Stores.explorer.set {
+        explorer_show_status = not Stores.explorer.explorer_show_status,
+    }
+end
+
 function M.set_sort(mode: string): ()
     if mode == "name" or mode == "modified" or mode == "free" then
         storage.set(sort_mode_key(), mode)
         Stores.explorer.set { explorer_sort_mode = mode }
         publish_panel()
-        broadcast("explorer_layout_changed")
     end
 end
 
+--- Muda a posição de um item na pasta, que passa à ordem livre.
 function M.move_row(path: string, direction: number): ()
     local node = index[path]
     if not node then
         return
     end
-    local siblings = if node.parent == ""
-        then Tree.rows_of(roots)
-        else Tree.rows(index[node.parent])
-    siblings = sort_rows(siblings, node.parent)
-    local order = {}
-    for _, sibling in ipairs(siblings) do
-        table.insert(order, sibling.id)
-    end
+    local order: { string } = {}
     local from = 0
-    for i, id in ipairs(order) do
-        if id == path then
-            from = i
-            break
+    for position, row in ipairs(rows_at(node.parent)) do
+        table.insert(order, row.id)
+        if row.id == path then
+            from = position
         end
     end
-    local to = math.max(1, math.min(#order, from + direction))
+    local to = math.clamp(from + direction, 1, math.max(#order, 1))
     if from == 0 or from == to then
         return
     end
-    local neighbor = order[to]
-    local moved = table.remove(order, from)
-    table.insert(order, to, moved)
-    local positions = storage.get(position_key(node.parent))
-    if type(positions) ~= "table" then
-        positions = {}
-    end
-    local old_position = positions[path] or from
-    positions[path] = positions[neighbor] or to
-    positions[neighbor] = old_position
-    storage.set(position_key(node.parent), positions)
+    table.insert(order, to, table.remove(order, from) :: string)
     storage.set(order_key(node.parent), order)
-    storage.set(sort_mode_key(), "free")
-    Stores.explorer.set { explorer_sort_mode = "free" }
-    publish_panel()
-    broadcast("explorer_layout_changed")
-    toast { message = "Ordem atualizada.", kind = "success" }
+    M.set_sort("free")
+    broadcast("explorer_layout_changed", {
+        server = tostring(Stores.api.api_url or ""),
+        parent = node.parent,
+        order = order,
+    })
 end
 
-function M.reorder_rows(order_json: string): ()
-    local ok, ids = pcall(json.decode, order_json)
-    if not ok or type(ids) ~= "table" then
-        return
-    end
-    local shown = Tree.folder_of(
-        index,
-        Stores.explorer.explorer_selected or ""
-    )
-    local parent = if shown then shown.path else ""
-    local positions = storage.get(position_key(parent))
-    if type(positions) ~= "table" then
-        return
-    end
-    local old_order = {}
-    for position = 1, #Stores.explorer.explorer_grid_slots do
-        old_order[position] = tostring(position)
-    end
-    local dragged: string? = nil
-    local target_position = 0
-    local function without(list: { any }, skip: number): { string }
-        local out = {}
-        for position, value in ipairs(list) do
-            if position ~= skip then
-                table.insert(out, tostring(value))
-            end
-        end
-        return out
-    end
-    for source = 1, #old_order do
-        local before = without(old_order, source)
-        for target = 1, #ids do
-            if tostring(ids[target]) == old_order[source]
-                and target ~= source
-                and table.concat(before, "|") == table.concat(without(ids, target), "|")
-            then
-                dragged = old_order[source]
-                target_position = target
-                break
-            end
-        end
-        if dragged then
-            break
-        end
-    end
-    if not dragged or target_position == 0 then
-        return
-    end
-    local source_position = tonumber(dragged)
-    if not source_position then
-        return
-    end
-    local source_item: string? = nil
-    local target_item: string? = nil
-    for item_id, position in pairs(positions) do
-        if position == source_position then
-            source_item = item_id
-        elseif position == target_position then
-            target_item = item_id
-        end
-    end
-    if not source_item then
-        return
-    end
-    positions[source_item] = target_position
-    if target_item then
-        positions[target_item] = source_position
-    end
-    storage.set(position_key(parent), positions)
-    storage.set(sort_mode_key(), "free")
-    Stores.explorer.set { explorer_sort_mode = "free" }
-    publish_panel()
-    broadcast("explorer_layout_changed")
-end
-
---- Entra na pasta de uma linha (o "abrir" de uma pasta dentro da lista).
-function M.enter_row(path: string): ()
-    local node = index[path]
-    if node and (node.is_folder or node.kind == "system") then
-        M.select(path)
-        return
-    end
-    M.open(path)
-end
-
-function M.create_project_window(): ()
-    open_window {
-        component = "new_project",
-        size = "460 340",
-        decorations = false,
-        resizable = false,
-        data = {
-            ["store.api.api_url"] = Stores.api.api_url or "",
-            ["store.credential.api_token"] = Stores.credential.api_token or "",
-        },
-    }
-end
-
---- Abre a tela que já existe para o nó.
-function M.open(path: string): ()
-    local node = index[path]
-    if not node then
-        return
-    end
-    local kind = node.kind
-    if kind == "project" or kind == "environment" then
-        require("../projects/projects").open_project(node.ref)
-    elseif
-        kind == "service"
-        or kind == "infra_item"
-        or kind == "infra_link"
+--- Outra janela mudou a ordem de uma pasta.
+function M.receive_layout(payload: any): ()
+    if
+        type(payload) ~= "table"
+        or payload.server ~= tostring(Stores.api.api_url or "")
+        or type(payload.order) ~= "table"
     then
-        require("../services/detail/detail").open_service(node.ref)
-    elseif kind == "job" then
-        require("../jobs/job_screen").open(node.ref)
-    elseif kind == "infra_root" or kind == "infra_category" then
-        require("nav").open_view("infra")
-    elseif kind == "system" then
-        require("nav").open_view(node.ref)
-    end
-end
-
--- Recarregar um serviço sem abrir a tela dele (o "Reiniciar" do menu).
-local function reload_service(service_id: string): ()
-    local api = State.api
-    if not api then
         return
     end
-    local ok, response =
-        api:rpc_checked { ServiceReload = { service_id = service_id } }
-    if ok then
-        toast { message = tostring(i18n.tr("recarregando…")), kind = "info" }
-    else
-        toast { message = tostring(response), kind = "error" }
-    end
-    require("stream").refresh_now()
-end
-
-local function open_logs(node: Tree.Node): ()
-    require("../services/detail/execution_logs").open_live {
-        service_id = node.ref,
-        service_name = node.name,
-        api_url = tostring(Stores.api.api_url or ""),
-        api_token = tostring(Stores.credential.api_token or ""),
-    }
-end
-
--- O projeto de uma pasta de projeto ou de ambiente, com o nome que o wizard
--- de serviço mostra no título.
-local function new_service_in(node: Tree.Node): ()
-    State.session.project_name = node.name
-    require("../services/wizard").open_wizard(node.ref, "", false)
-end
-
---- Um item do menu de botão direito da lista: `action` é o que fazer e `path`
---- a linha onde se clicou. Cada ação chama o mesmo handler do botão
---- equivalente nas telas de projeto, serviço e job.
-function M.menu(action: string, path: string): ()
-    if action == "sort_name" then
-        M.set_sort("name")
-        return
-    elseif action == "sort_modified" then
-        M.set_sort("modified")
-        return
-    elseif action == "sort_free" then
-        M.set_sort("free")
-        return
-    elseif action == "new_service_current" then
-        local selected = Stores.explorer.explorer_selected or ""
-        local folder = Tree.folder_of(index, selected) or index[selected]
-        if folder and (folder.kind == "project" or folder.kind == "environment") then
-            new_service_in(folder)
-        else
-            toast { message = "Selecione uma pasta de projeto para criar um serviço.", kind = "info" }
-        end
-        return
-    end
-    local node = index[path]
-    if not node then
-        require("../../infra/pin_trace").log("explorer.menu " .. action .. " path=" .. path .. " SEM NO")
-        return
-    end
-    local ref = node.ref
-    if action == "open" then
-        M.enter_row(path)
-    elseif action == "pin_desktop" then
-        require("../../infra/pin_trace").log(
-            "explorer.menu pin_desktop path=" .. path .. " kind=" .. node.kind .. " ref=" .. node.ref
-        )
-        require("../../domain/desktop_layout").pin(node.kind, node.ref)
-        toast { message = "Atalho fixado na área de trabalho.", kind = "info" }
-    elseif action == "move_up" then
-        M.move_row(path, -1)
-    elseif action == "move_down" then
-        M.move_row(path, 1)
-    elseif action == "new_service" then
-        new_service_in(node)
-    elseif action == "deploy_all" then
-        require("../projects/projects").deploy_all(ref)
-    elseif action == "delete_project" then
-        require("../projects/projects").delete_project(ref)
-    elseif action == "deploy" then
-        require("../services/services").start_deploy(ref)
-    elseif action == "reload" then
-        reload_service(ref)
-    elseif action == "stop" then
-        require("../projects/projects").service_stop_id(ref)
-    elseif action == "logs" then
-        open_logs(node)
-    elseif action == "export" then
-        require("../services/bundle").open_export_window(ref)
-    elseif action == "delete_service" then
-        require("../projects/projects").stop_delete_service(ref)
-    elseif action == "access" then
-        require("../services/detail/detail").open_service(ref, "access")
-    elseif action == "run_now" then
-        require("../jobs/jobs").run_now(ref)
-    elseif action == "toggle_job" then
-        require("../jobs/jobs").toggle(ref)
-    elseif action == "delete_job" then
-        require("../jobs/jobs").delete(ref)
-    end
-end
-
---- Os botões "Ver logs" e "Fazer deploy" da barra do topo: a mesma ação do
---- menu de botão direito, sobre o item escolhido.
-function M.bar(action: string): ()
-    local chosen = target()
-    if chosen then
-        M.menu(action, chosen.path)
-    end
+    storage.set(order_key(tostring(payload.parent or "")), payload.order)
+    publish_panel()
 end
 
 -- Voltar (history.luau) de uma tela aberta pelo Explorador: a seleção e os
@@ -669,9 +789,16 @@ History.register("explorer", function(_snapshot: any): ()
     M.publish()
 end)
 
+Links.register(M.open_ref)
+
 -- Para os testes: o índice da última publicação.
 function M.index(): Tree.Index
     return index
+end
+
+--- Os menus e os botões da tela (ver explorer_actions.luau).
+function M.menu(action: string, path: string): ()
+    require("explorer_actions").run(action, path)
 end
 
 return M

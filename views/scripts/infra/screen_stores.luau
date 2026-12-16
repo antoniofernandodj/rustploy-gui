@@ -121,6 +121,8 @@ M.desktop_window = app_store("desktop_window", {
     desktop_window_view = "running",
     desktop_window_title = "Rustploy",
     desktop_window_id = "",
+    -- As preferências da área de trabalho na hora da abertura (JSON).
+    desktop_window_layout = "",
 })
 
 M.database_form = app_store("database_form", {
@@ -220,29 +222,86 @@ M.fila = app_store("fila", {
 -- formato do `treeview`, o caminho escolhido, os caminhos abertos e a lista da
 -- pasta mostrada à direita.
 M.explorer = app_store("explorer", {
+    -- As abas abertas: `{ id, title, icon, active }` (explorer_tabs.luau).
+    explorer_tabs = json.array({}),
+    -- O que o painel mostra: folder | service | job.
+    explorer_content = "folder",
     -- A árvore desenhada: os nós visíveis, achatados (Tree.flat).
     explorer_nodes = json.array({}),
+    -- Onde a aba está (o caminho da pasta, do serviço ou do job).
     explorer_selected = "",
+    -- O item a mostrar quando os dados chegarem (`tipo|id|aba`), semeado por
+    -- quem abre a janela.
+    explorer_target = "",
     explorer_open = "",
     explorer_sizes = "300 fill",
     explorer_rows = json.array({}),
-    explorer_grid_slots = json.array({}),
+    -- O item escolhido na pasta; com mais de um, `explorer_selection`.
     explorer_row = "",
-    explorer_crumb = "",
+    explorer_selection = json.array({}),
     explorer_title = "",
     explorer_hint = "",
+    -- A barra de endereço: o crachá (`explorer_crumb`) vira campo ao clicar.
+    explorer_crumb = "",
+    explorer_location_icon = "assets/icons/ex-server.svg",
+    explorer_address = "rp://",
+    explorer_address_editing = false,
+    explorer_can_back = false,
+    explorer_can_forward = false,
+    explorer_can_up = false,
+    -- Renomear no lugar: o caminho do item e o texto digitado.
+    explorer_renaming = "",
+    explorer_rename_text = "",
     -- A vista da lista: icons | large | details.
     explorer_mode = "icons",
     explorer_sort_mode = "name",
     explorer_summary = "",
-    explorer_crumb_item = "",
-    explorer_can_up = false,
+    explorer_show_toolbar = true,
+    explorer_show_status = true,
     -- O rodapé: o item escolhido e o tom do ponto (ok/bad/warn/info/muted).
     explorer_status = "",
     explorer_status_tone = "none",
+    -- Os botões de ação do que está escolhido e da pasta aberta.
     explorer_can_logs = false,
     explorer_deploy_action = "",
     explorer_deploy_label = "",
+    explorer_new_action = "",
+    explorer_new_label = "",
+    explorer_can_paste = false,
+    explorer_can_rename = false,
+    explorer_can_copy = false,
+    explorer_can_properties = false,
+    explorer_can_undo = false,
+    explorer_can_redo = false,
+    -- O diálogo "Novo projeto" e o nome digitado.
+    explorer_new_project = false,
+    explorer_new_project_name = "",
+    -- O projeto com o diálogo de propriedades aberto; vazio = fechado.
+    explorer_properties = "",
+    explorer_properties_name = "",
+    explorer_properties_tab = "general",
+})
+
+-- O cabeçalho e a aba "Geral" do serviço aberto no Explorador
+-- (presentation/service_overview.luau).
+M.service_overview = app_store("service_overview", {
+    overview_name = "",
+    overview_icon = "assets/icons/ex-box.svg",
+    overview_tone = "none",
+    overview_status = "",
+    overview_subtitle = "",
+    overview_notice = "",
+    overview_notice_detail = "",
+    overview_provider = json.array({}),
+    overview_runtime = json.array({}),
+    overview_cpu = "—",
+    overview_cpu_percent = 0,
+    overview_memory = "—",
+    overview_memory_percent = 0,
+    overview_memory_limit = "",
+    overview_replicas = "—",
+    overview_replicas_note = "",
+    overview_environment_count = 0,
 })
 
 M.general = app_store("general", {
@@ -417,6 +476,9 @@ M.new_service_window = app_store("new_service_window", {
     -- Serviço de infra (sem projeto): esconde os tipos que só valem num
     -- projeto.
     infra_mode = false,
+    -- A categoria que o wizard pode criar (database | broker | storage);
+    -- vazio = todas.
+    infra_category = "",
     new_service_databases = json.array({}),
     new_service_brokers = json.array({}),
     new_service_storages = json.array({}),

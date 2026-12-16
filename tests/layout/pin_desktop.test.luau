@@ -4,7 +4,7 @@
 -- área de trabalho renderiza (slot 1 = o item fixado, resto são placeholders).
 local component = require("stores_de_tela").wrap(component)
 
-local PROJETO = "p:p_loja"
+local PROJETO = "projects/p:p_loja"
 
 local function nova()
     local tela = component("views/app.gv", {})
@@ -41,15 +41,15 @@ end
 
 function test_pin__fixar_projeto_cria_o_primeiro_atalho()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "p:p_loja") ]])
+    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
     assert_eq(primeiro_slot(tela), "true:loja")
 end
 
 --- Fixar o mesmo item de novo não duplica o atalho.
 function test_pin__fixar_de_novo_nao_duplica()
     local tela = nova()
-    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "p:p_loja") ]])
-    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "p:p_loja") ]])
+    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
+    tela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
     assert_eq(primeiro_slot(tela), "true:loja")
     local total = tela:eval([[
         local Stores = require("infra/screen_stores")

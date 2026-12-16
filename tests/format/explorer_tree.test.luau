@@ -76,16 +76,16 @@ local function nomes(lista)
     return table.concat(out, ",")
 end
 
---- os projetos comuns ficam na raiz, em ordem; a Infra e as telas do sistema
---- vêm depois
+--- os projetos comuns ficam na pasta Projetos, em ordem; a Infra vem
+--- depois
 function test_explorador__raiz()
     local raizes = Tree.build(entrada())
-    assert_eq(raizes[1].name, "blog")
-    assert_eq(raizes[2].name, "loja")
-    assert_eq(raizes[3].kind, "infra_root")
-    assert_eq(raizes[4].kind, "system")
+    assert_eq(raizes[1].kind, "projects_root")
+    assert_eq(nomes(raizes[1].children), "blog,loja")
+    assert_eq(raizes[2].kind, "infra_root")
+    assert_eq(#raizes, 2)
     -- o projeto que hospeda a Infra não aparece como projeto comum
-    for _, no in raizes do
+    for _, no in raizes[1].children do
         assert_ne(no.name, "infra")
     end
 end
@@ -94,7 +94,7 @@ end
 --- ambientes como subpastas
 function test_explorador__conteudo_do_projeto()
     local raizes = Tree.build(entrada())
-    local loja = raizes[2]
+    local loja = raizes[1].children[2]
     assert_eq(
         nomes(loja.children),
         "api,worker,pg-principal,limpeza,homologação"
@@ -110,26 +110,26 @@ end
 --- o caminho é a chave do índice e o que o treeview devolve
 function test_explorador__indice_por_caminho()
     local _, indice = Tree.build(entrada())
-    local caminho = "p:p_loja/e:p_loja_hml/s:s_api_hml"
+    local caminho = "projects/p:p_loja/e:p_loja_hml/s:s_api_hml"
     assert_not_nil(indice[caminho])
     assert_eq(indice[caminho].ref, "s_api_hml")
-    assert_eq(Tree.crumb(indice, caminho), "loja › homologação › api")
+    assert_eq(Tree.crumb(indice, caminho), "Projects › loja › homologação › api")
 end
 
 --- a lista da direita mostra a pasta do nó escolhido
 function test_explorador__lista_da_pasta()
     local _, indice = Tree.build(entrada())
-    local pasta = Tree.folder_of(indice, "p:p_loja/s:s_api")
-    assert_eq(pasta.path, "p:p_loja")
+    local pasta = Tree.folder_of(indice, "projects/p:p_loja/s:s_api")
+    assert_eq(pasta.path, "projects/p:p_loja")
     local linhas = Tree.rows(pasta)
     assert_eq(#linhas, 5)
-    assert_eq(linhas[1].id, "p:p_loja/s:s_api")
+    assert_eq(linhas[1].id, "projects/p:p_loja/s:s_api")
 end
 
 --- a Infra se divide nas três categorias e mostra quantos projetos têm acesso
 function test_explorador__infra()
     local raizes = Tree.build(entrada())
-    local infra = raizes[3]
+    local infra = raizes[2]
     assert_eq(#infra.children, 3)
     local bancos = infra.children[1]
     assert_eq(#bancos.children, 1)
@@ -137,13 +137,13 @@ function test_explorador__infra()
     assert_eq(bancos.children[1].kind, "infra_item")
 end
 
---- um ambiente cuja origem sumiu fica na raiz, para não desaparecer
+--- um ambiente cuja origem sumiu fica em Projetos, para não desaparecer
 function test_explorador__ambiente_sem_origem()
     local dados = entrada()
     table.remove(dados.projects, 1)
     local raizes = Tree.build(dados)
     local achou = false
-    for _, no in raizes do
+    for _, no in raizes[1].children do
         if no.kind == "environment" then
             achou = true
         end
@@ -152,24 +152,64 @@ function test_explorador__ambiente_sem_origem()
 end
 
 --- a árvore desenhada: só os nós visíveis, com a profundidade, a seta e a
---- linha divisória antes da Infra e das pastas do sistema
+--- linha divisória antes da Infra
 function test_explorador__arvore_achatada()
     local raizes, indice = Tree.build(entrada())
     local fechada = Tree.flat(raizes, {}, "")
-    assert_eq(fechada[1].name, "blog")
-    assert_eq(fechada[2].id, "p:p_loja")
-    assert_eq(fechada[2].chevron, "assets/icons/ex-chevron-right.svg")
-    assert_eq(fechada[3].id, "infra")
-    assert_true(fechada[3].sep)
-    assert_true(fechada[4].sep)
-    assert_false(fechada[5].sep)
-    local aberta =
-        Tree.flat(raizes, { ["p:p_loja"] = true }, "p:p_loja/s:s_api")
-    assert_eq(aberta[2].svg, "assets/icons/ex-folder-open.svg")
-    assert_eq(aberta[3].id, "p:p_loja/s:s_api")
-    assert_eq(aberta[3].depth, 1)
-    assert_true(aberta[3].selected)
-    assert_eq(aberta[3].tone, "ok")
-    assert_not_nil(indice["p:p_loja/s:s_api"])
+    assert_eq(fechada[1].id, "projects")
+    assert_eq(fechada[1].chevron, "assets/icons/ex-chevron-right.svg")
+    assert_eq(fechada[2].id, "infra")
+    assert_true(fechada[2].sep)
+    assert_eq(#fechada, 2)
+    local aberta = Tree.flat(
+        raizes,
+        { ["projects"] = true, ["projects/p:p_loja"] = true },
+        "projects/p:p_loja/s:s_api"
+    )
+    assert_eq(aberta[3].svg, "assets/icons/ex-folder-open.svg")
+    assert_true(aberta[3].has_content)
+    assert_eq(aberta[4].id, "projects/p:p_loja/s:s_api")
+    assert_eq(aberta[4].depth, 2)
+    assert_true(aberta[4].selected)
+    assert_eq(aberta[4].tone, "ok")
+    assert_not_nil(indice["projects/p:p_loja/s:s_api"])
     assert_eq(Tree.ancestors("a/b/c")[2], "a/b")
+end
+
+--- o endereço `rp://` de um item leva de volta a ele, sem ligar para caixa
+function test_explorador__endereco_ida_e_volta()
+    local raizes, indice = Tree.build(entrada())
+    for _, caminho in
+        {
+            "projects",
+            "projects/p:p_loja",
+            "projects/p:p_loja/s:s_api",
+            "projects/p:p_loja/j:j_limpeza",
+            "projects/p:p_loja/e:p_loja_hml/s:s_api_hml",
+            "infra",
+            "infra/c:Database",
+        }
+    do
+        assert_not_nil(indice[caminho])
+        local endereco = Tree.address(indice, caminho)
+        assert_eq(Tree.resolve(raizes, endereco), caminho)
+        assert_eq(Tree.resolve(raizes, string.upper(endereco)), caminho)
+    end
+    assert_eq(
+        Tree.address(indice, "projects/p:p_loja/s:s_api"),
+        "rp://loja/api"
+    )
+    assert_eq(Tree.resolve(raizes, "rp://"), "")
+    assert_eq(Tree.resolve(raizes, "rp://loja/nada"), nil)
+end
+
+--- um detalhe longo aparece cortado, com o texto inteiro no balão
+function test_explorador__detalhe_longo_cortado()
+    local longo = string.rep("registro/imagem", 20)
+    local dados = entrada()
+    dados.services[1].service.spec.source = { Registry = { image = longo } }
+    local _, indice = Tree.build(dados)
+    local linha = Tree.rows(indice["projects/p:p_loja"])[1]
+    assert_true(#linha.short_detail < 60)
+    assert_eq(linha.detail_tip, linha.detail)
 end

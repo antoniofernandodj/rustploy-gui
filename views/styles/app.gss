@@ -855,3 +855,6 @@
 /* O miolo editável de uma variável (components/env_row.component.gv): ocupa o
    que sobra da linha da lista e espaça como ela. */
 .env__edit { width: fill; align_y: center; spacing: 6; }
+
+/* seletor de idioma: no login e nas Configurações */
+.login__language { spacing: 4; }
