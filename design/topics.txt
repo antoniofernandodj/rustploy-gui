@@ -22,11 +22,6 @@ com botão de ação, só que especial, pq o wizard só pode permitir
 criar o que a "pasta" suporta, o database, o broker ou o storage.
     -> pastas e botão prontos; wizard restrito conferido só em Databases
 
-[~] O explorador deve permitir várias abas, cada uma 100% independente da
-outra, mas se uma mudar algo que outras também exibam, outras devem
-refletir imediatamente
-    -> abas independentes conferidas; falta conferir no app uma aba refletindo a mudança de outra
-
 [~] a tela de serviço deve ser reconstruída. a antiga não é boa. e ela deve abrir
 nativamente no explorador mesmo
     -> abre no explorador; Geral, Origem, Deployments e Dados abertas no app, as outras abas não
