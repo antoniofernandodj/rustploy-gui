@@ -1787,6 +1787,7 @@
   "Nome do projeto": "Nome do projeto",
   "Remova os serviços e os jobs antes de excluir o projeto.": "Remova os serviços e os jobs antes de excluir o projeto.",
   "Atalho fixado na área de trabalho.": "Atalho fixado na área de trabalho.",
+  "Serviço criado, mas não entrou na Infra: ": "Serviço criado, mas não entrou na Infra: ",
   "stack Compose": "stack Compose",
   "serviço OCI": "serviço OCI",
   "serviço de um zip": "serviço de um zip",

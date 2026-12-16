@@ -5,6 +5,7 @@
 -- daemon: o cliente só coleta os campos e delega via Command::WizardCatalog
 -- (catálogos) + WizardCreate (montagem+criação).
 
+local Api = require("../../infra/net/api")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
@@ -73,6 +74,60 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             [window .. "new_service_templates"] = templates,
         } :: { [string]: unknown },
     }
+end
+
+-- O projeto que deve receber um item novo da Infra quando o servidor ainda não
+-- tem um hospedeiro (`infra_host`): o que a pessoa já chama de "Infra". Sem
+-- isto o daemon tentaria criar outro com esse nome e recusaria por repetição.
+-- nil sem erro = o InfraCreate do daemon resolve sozinho.
+local function existing_infra_project(api: Api.Client): (string?, string?)
+    local response, problem = api:fetch("ProjectList")
+    if not response then
+        return nil, problem
+    end
+    local found: string? = nil
+    for _, project in ipairs(response.Projects or {}) do
+        if project.infra_host then
+            return nil, nil
+        end
+        if not project.environment then
+            -- O nome exato tem preferência: é ele que causa a recusa.
+            if project.name == "Infra" then
+                found = project.id
+            elseif not found and string.lower(project.name) == "infra" then
+                found = project.id
+            end
+        end
+    end
+    return found, nil
+end
+
+-- Cria o item da Infra. Num projeto que já existia, são dois passos: o serviço
+-- nasce nele e depois é marcado (a marca não toca nos outros serviços).
+local function create_infra_item(
+    api: Api.Client,
+    request: { [string]: any }
+): (boolean, any)
+    local project_id, problem = existing_infra_project(api)
+    if problem then
+        return false, problem
+    end
+    if not project_id then
+        return api:rpc_checked({ InfraCreate = request } :: any)
+    end
+    request.project_id = project_id
+    local ok, response = api:rpc_checked({ WizardCreate = request } :: any)
+    if ok and response.Service then
+        local _, adopt_problem = api:fetch {
+            InfraAdopt = { service_id = response.Service.id },
+        }
+        if adopt_problem then
+            -- O serviço existe; só não aparece na seção. Esta janela fecha em
+            -- seguida, então quem avisa é a que fica aberta.
+            broadcast("infra_mark_failed", { problem = adopt_problem })
+        end
+    end
+    return ok, response
 end
 
 --- Cria o serviço com o que o formulário do passo atual tem.
@@ -154,11 +209,14 @@ function M.create(form: { [string]: any }): ()
         new_service_message = i18n.tr("criando…"),
         new_service_busy = true,
     }
-    local wizard_create_ok, wizard_create_response = api:rpc_checked(
-        if infra
-            then { InfraCreate = create_request } :: any
-            else { WizardCreate = create_request }
-    )
+    local wizard_create_ok: boolean, wizard_create_response: any
+    if infra then
+        wizard_create_ok, wizard_create_response =
+            create_infra_item(api, create_request)
+    else
+        wizard_create_ok, wizard_create_response =
+            api:rpc_checked { WizardCreate = create_request }
+    end
     if infra and wizard_create_ok and wizard_create_response.Service then
         local deploy_ok, deploy_response = api:rpc_checked {
             DeployStart = { service_id = wizard_create_response.Service.id },

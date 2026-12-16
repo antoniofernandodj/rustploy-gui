@@ -18,6 +18,7 @@
   "Nome do projeto": "Project name",
   "Remova os serviços e os jobs antes de excluir o projeto.": "Remove the services and jobs before deleting the project.",
   "Atalho fixado na área de trabalho.": "Shortcut pinned to the desktop.",
+  "Serviço criado, mas não entrou na Infra: ": "Service created, but it was not added to Infra: ",
   "stack Compose": "Compose stack",
   "serviço OCI": "OCI service",
   "serviço de um zip": "zip service",

@@ -72,6 +72,18 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
         Stream.refresh_now()
         publish_explorer()
     end,
+    infra_mark_failed = function(payload)
+        if
+            not MiniApps.is_mini_app()
+            or Stores.navigation.view == "explorer"
+        then
+            toast {
+                message = i18n.tr("Serviço criado, mas não entrou na Infra: ")
+                    .. field(payload, "problem"),
+                kind = "error",
+            }
+        end
+    end,
     job_created = function(payload)
         announce(
             i18n.tr("Job \"") .. field(payload, "name") .. i18n.tr("\" criado")
