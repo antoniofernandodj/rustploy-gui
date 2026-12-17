@@ -58,7 +58,7 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # atribuição `Stores.x.campo = v` é erro (docs/plano-app-store-gravacao-explicita.md).
 # 0.185.2: `on_press` de componente chega ao ViewModel dono e o `broadcast` do
 # `on_destroy` é entregue (sem `PressArea` nem sinal de vida dos mini-apps).
-glacier-ui = { version = "0.185.2", features = ["tray"] }
+glacier-ui = { version = "0.186.0", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }

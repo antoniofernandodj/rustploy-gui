@@ -10,6 +10,8 @@ end
 
 local Mod = require("../../../scripts/handlers/settings/state_git")
 local State = require("../../../scripts/infra/state")
+local StateGit = require("../../../scripts/presentation/state_git")
+local ExplorerLinks = require("../../../scripts/handlers/shell/explorer_links")
 local Stream = require("../../../scripts/handlers/shell/stream")
 
 local H = {}
@@ -148,6 +150,16 @@ function H.state_git_block_again(index: string): ()
     H.set_allowed(index, false)
 end
 
+-- Abre no Explorador a aba em que o achado se edita.
+function H.state_git_open_finding(index: string): ()
+    local snap = State.snap
+    local finding = snap and (snap.infra_audit or {})[tonumber(index) or 0]
+    local target = finding and StateGit.audit_target(finding, snap)
+    if target then
+        ExplorerLinks.open(target.kind, target.id, target.tab)
+    end
+end
+
 function H.infra_download(vm: HomeSettingsGitsyncVm): ()
     local api = State.api
     if not api then
@@ -230,6 +242,12 @@ return {
             arg: string
         )
             H.state_git_allow_finding(arg)
+        end,
+        state_git_open_finding = function(
+            _vm: HomeSettingsGitsyncVm,
+            arg: string
+        )
+            H.state_git_open_finding(arg)
         end,
         state_git_block_again = function(
             _vm: HomeSettingsGitsyncVm,

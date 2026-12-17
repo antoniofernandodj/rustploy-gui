@@ -109,6 +109,9 @@ local HANDLERS: { [string]: (payload: unknown) -> () } = {
             }
         end
     end,
+    mini_app_toggle = function(payload)
+        MiniApps.toggle_if_mine(field(payload, "id"))
+    end,
     mini_app_close = function(payload)
         MiniApps.close_if_mine(field(payload, "id"))
     end,

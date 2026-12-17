@@ -673,7 +673,8 @@ em [`docs/plano-paridade-desktop.md`](docs/plano-paridade-desktop.md).
   mini-app (Configurações usa `handlers/settings/server_settings.luau`), e
   `handlers/shell/seeds.luau` publica em toda janela o que não vem do servidor (abas
   iniciais, dias da semana, comandos de atualização). Sem isso a tela abre vazia e sem erro.
-- **Ir de uma janela a um item** é sempre por `explorer_links.open(tipo, id, aba)`.
+- **Ir de uma janela a um item** é sempre por `explorer_links.open(tipo, id, aba)`. Num projeto, a aba é a das
+  Propriedades. É como cada valor em claro (Configurações → Sync) leva à tela em que se edita.
 - **O ícone e o nome têm cliques diferentes**: no ícone abre, no nome renomeia. Ações de um
   item ficam no botão direito e, se forem a principal, também num botão visível.
 - **Avisos** (git, versão nova, fim de deploy) vão para o sino da barra de tarefas.
@@ -694,8 +695,10 @@ em [`docs/plano-paridade-desktop.md`](docs/plano-paridade-desktop.md).
   `min_size` da `screen` de cada uma (o inicial vai no `open_window`). Travas: `child_windows_can_be_resized` e
   `child_windows_declare_a_minimum_size`.
 - **A pill da barra de tarefas** são dois botões irmãos (o iced não aninha botões) sobre o fundo de uma `row`.
-  O corpo não faz nada ao clicar até o motor expor `minimize_window()` ao script, e não acende no `:hover`: só a
-  `row` inteira poderia, e o motor não aplica `:hover` nela.
+  Clicar no corpo minimiza a janela ou a traz de volta (`toggle_minimize_window()`, glacier-ui 0.186), por
+  `broadcast`, porque cada janela só age sobre si. No Wayland o sistema não diz se ela está minimizada: se foi
+  minimizada pela barra do sistema, a pill precisa de dois cliques. O corpo não acende no `:hover`: só a `row`
+  inteira poderia, e o motor não aplica `:hover` nela.
 - **A janela de logs também tem pill**, e qualquer janela a abre: sempre por `MiniApps.open_log`. Quem registra a pill
   é quem abre, porque o motor descarta um `broadcast` feito no `init` da janela nova.
 - **Fechar a última aba fecha a janela do Explorador** (menos na janela principal, onde encerraria o app).

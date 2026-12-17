@@ -615,6 +615,16 @@
 .env__sep         { width: 10; }
 .reorder__index   { size: 13; bold: true; color: var(--accent); width: 32; }
 .env__key         { size: 13; bold: true; color: var(--accent); width: 400; }
+/* A chave que abre a tela em que se edita. O `:hover` só chega ao botão. */
+.finding-link {
+  background: #00000000;
+  padding: 0;
+  cursor: pointer;
+  size: 13;
+  bold: true;
+  color: var(--accent);
+}
+.finding-link:hover { color: #A5D6FF; }
 /* Chave seguida de mais texto na mesma linha (domínio, volume): ocupa o que
    sobra, em vez dos 400 fixos que espremiam o resto. */
 .env__key--fill   { width: fill; }

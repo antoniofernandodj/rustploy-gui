@@ -191,7 +191,13 @@ component {
           each @state_git_audit as finding (fallback = SemValoresEmClaro) {
             row(class = kv-list__row) {
               column(class = u-fill) {
-                text("@finding.what", class = env__key)
+                button(
+                  "@finding.what ↗",
+                  if = @finding.can_open,
+                  class = finding-link,
+                  on_click = state_git_open_finding(@finding.index)
+                )
+                text("@finding.what", else, class = env__key)
                 text("@finding.detail", class = u-muted)
               }
 

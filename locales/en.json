@@ -1759,5 +1759,12 @@
   "desktop.read": "Read",
   "desktop.widgets_hint": "Choose which panels show on the desktop. The choice applies to this server, on this computer.",
   "desktop.server_hint": "Host, CPU, memory and disk.",
-  "desktop.deploys_hint": "Successes, failures, next job and last backup."
+  "desktop.deploys_hint": "Successes, failures, next job and last backup.",
+  "Limpar a configuração da sincronização?": "Clear the sync configuration?",
+  "O servidor deixa de commitar e de empurrar o estado. O repositório remoto e o histórico já gravado não são apagados; dá para configurar de novo depois.": "The server stops committing and pushing the state. The remote repository and the history already recorded are not deleted; you can configure it again later.",
+  "configuração da sincronização limpa": "sync configuration cleared",
+  "informe um valor": "enter a value",
+  "Job salvo": "Job saved",
+  "Projeto salvo": "Project saved",
+  "carregando tags…": "loading tags…"
 }

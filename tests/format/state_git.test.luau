@@ -116,6 +116,72 @@ function test_state_git__audit_rows()
     assert_eq(StateGit.audit_rows(nil), "[]")
 end
 
+--- cada achado leva à aba em que se edita; sem dono no snapshot, a lugar
+--- nenhum
+function test_state_git__audit_target()
+    local snapshot: any = {
+        projects = {
+            { id = "prj_0", name = "outro" },
+            { id = "prj_1", name = "E2E" },
+        },
+        services = {
+            {
+                service = {
+                    id = "svc_0",
+                    spec = { project_id = "prj_0", name = "api" },
+                },
+            },
+            {
+                service = {
+                    id = "svc_1",
+                    spec = { project_id = "prj_1", name = "api" },
+                },
+            },
+        },
+        jobs = {
+            { job = { id = "job_1", project_id = "prj_1", name = "backup" } },
+        },
+    }
+    local function target(
+        scope: string,
+        what: string,
+        project: string?
+    ): string
+        local found = StateGit.audit_target({
+            definite = false,
+            allowed = false,
+            project = project or "E2E",
+            scope = scope,
+            what = what,
+        }, snapshot)
+        return if found
+            then found.kind .. "|" .. found.id .. "|" .. found.tab
+            else ""
+    end
+    assert_eq(
+        target("serviço api", "env JWT_EXPIRY"),
+        "service|svc_1|environment"
+    )
+    assert_eq(
+        target("serviço api", "compose: db_password"),
+        "service|svc_1|general"
+    )
+    assert_eq(
+        target("serviço api", "token de webhook sem cifra"),
+        "service|svc_1|deployments"
+    )
+    assert_eq(target("projeto", "env DATABASE_URL"), "project|prj_1|env")
+    assert_eq(target("projeto", "secret X sem cifra"), "project|prj_1|secrets")
+    assert_eq(
+        target("projeto", "senha do banco b"),
+        "project|prj_1|databases"
+    )
+    assert_eq(target("job backup", "env TOKEN"), "job|job_1|env")
+    assert_eq(target("job backup", "compose: TOKEN"), "job|job_1|general")
+    assert_eq(target("serviço sumiu", "env A"), "")
+    assert_eq(target("provider github", "client_secret", ""), "")
+end
+
 --- dono do container: o órfão é dito como tal
 function test_state_git__container_owner()
     assert_true(string.find(

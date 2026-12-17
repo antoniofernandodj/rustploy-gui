@@ -1772,5 +1772,12 @@
   "desktop.read": "Lida",
   "desktop.widgets_hint": "Escolha quais painéis aparecem na área de trabalho. A escolha vale para este servidor, neste computador.",
   "desktop.server_hint": "Host, CPU, memória RAM e disco.",
-  "desktop.deploys_hint": "Sucessos, falhas, próximo job e último backup."
+  "desktop.deploys_hint": "Sucessos, falhas, próximo job e último backup.",
+  "Limpar a configuração da sincronização?": "Limpar a configuração da sincronização?",
+  "O servidor deixa de commitar e de empurrar o estado. O repositório remoto e o histórico já gravado não são apagados; dá para configurar de novo depois.": "O servidor deixa de commitar e de empurrar o estado. O repositório remoto e o histórico já gravado não são apagados; dá para configurar de novo depois.",
+  "configuração da sincronização limpa": "configuração da sincronização limpa",
+  "informe um valor": "informe um valor",
+  "Job salvo": "Job salvo",
+  "Projeto salvo": "Projeto salvo",
+  "carregando tags…": "carregando tags…"
 }

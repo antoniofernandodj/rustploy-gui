@@ -63,6 +63,9 @@ return {
         -- janela alvo recebe o broadcast e fecha a si mesma. A pill sai daqui
         -- mesmo (a remoção pela resposta da janela é a segunda linha de
         -- defesa, para o caso de a janela não receber o pedido).
+        toggle_mini_app = function(_vm: HomeDesktopVm, id: string)
+            broadcast("mini_app_toggle", { id = id })
+        end,
         close_mini_app = function(_vm: HomeDesktopVm, id: string)
             broadcast("mini_app_close", { id = id })
             MiniApps.forget(tostring(id))

@@ -482,6 +482,15 @@ function M.up(): ()
     end
 end
 
+-- As abas de um projeto ficam no diálogo Propriedades.
+local function open_project_tab(node: Tree.Node, tab_name: string): ()
+    local is_project = node.kind == "project" or node.kind == "environment"
+    if tab_name ~= "" and is_project then
+        Properties.open(node)
+        Properties.tab(tab_name)
+    end
+end
+
 --- Abre um objeto do daemon (`kind` + `ref`) na aba atual, na aba interna
 --- `tab_name` (ver explorer_links.luau).
 function M.open_ref(kind: string, ref: string, tab_name: string?): ()
@@ -501,6 +510,7 @@ function M.open_ref(kind: string, ref: string, tab_name: string?): ()
         Detail.forget()
     end
     go(node.path)
+    open_project_tab(node, tab_name or "")
 end
 
 -- O item pedido por quem abriu a janela, quando ele já chegou do servidor.
@@ -515,6 +525,7 @@ local function open_target(): ()
         Stores.explorer.set { explorer_target = "" }
         Tabs.current().detail_tab = parts[3] or ""
         go(node.path)
+        open_project_tab(node, parts[3] or "")
     end
 end
 

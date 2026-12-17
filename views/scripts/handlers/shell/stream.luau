@@ -135,7 +135,7 @@ local function update_open_project(): ()
     -- projeto). A primeira opção é o valor nulo (id vazio): selecionada, os
     -- botões ↓ ficam travados; qualquer serviço real os destrava.
     local service_options = json.array {
-        { id = "", display = i18n.tr("escolha o serviço de destino") },
+        { id = "", display = i18n.t("project_env.choose_service") },
     }
     local target_still_valid = false
     for _, last_pair in ipairs(project_pairs) do
@@ -410,7 +410,11 @@ local function apply_snapshot(
             or false,
     }
     Stores.publish_state_git(
-        format.state_git_context(snapshot.state_git, snapshot.infra_audit)
+        format.state_git_context(
+            snapshot.state_git,
+            snapshot.infra_audit,
+            snapshot
+        )
     )
     -- Só a janela principal avisa: as dos mini-apps recebem o mesmo snapshot.
     if snapshot.state_git and not MiniApps.is_mini_app() then

@@ -18,6 +18,8 @@ end
 function on_broadcast(event: string, payload: unknown): ()
     if event == "mini_app_close" then
         mini_apps().close_if_mine(Helpers.text_field(payload, "id"))
+    elseif event == "mini_app_toggle" then
+        mini_apps().toggle_if_mine(Helpers.text_field(payload, "id"))
     end
 end
 

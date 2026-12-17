@@ -1665,9 +1665,9 @@ dependencies = [
 
 [[package]]
 name = "glacier-ui"
-version = "0.185.2"
+version = "0.186.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2780820c1a0c43808605da76f561c28586a7143617a85f494d45548c79cd786"
+checksum = "f277e38f64c137fe492aedc2812caade6511524ca17d6ff883f43eadbe241286"
 dependencies = [
  "base64",
  "console_error_panic_hook",
@@ -1701,6 +1701,9 @@ dependencies = [
  "tray-icon",
  "wasm-bindgen",
  "wasmtimer",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
  "web-sys",
  "windows-sys 0.59.0",
  "zip",

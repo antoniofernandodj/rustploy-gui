@@ -515,10 +515,13 @@ component {
           class = desktop__tray-icon,
         )
       }
-      // Uma pill por janela de mini-app aberta; o clique no corpo é inócuo.
+      // Uma pill por janela aberta: o corpo minimiza ou restaura.
       each @desktop_windows as win {
         row(class = desktop__task-group) {
-          button(class = desktop__task-pill, on_click = noop()) {
+          button(
+            class = desktop__task-pill,
+            on_click = toggle_mini_app(@win.id),
+          ) {
             svg(src = @win.icon, class = desktop__tray-icon)
             text("@win.title", class = desktop__tray-text)
           }

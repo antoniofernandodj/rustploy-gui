@@ -331,6 +331,10 @@ declare function confirm(opts: any): boolean
 declare function open_window(opts: any, mais: any?): ()
 declare function broadcast(event: string, payload: any?): ()
 declare function close_window(): ()
+-- Agem sobre a própria janela; para outra, use `broadcast`.
+declare function minimize_window(): ()
+declare function restore_window(): ()
+declare function toggle_minimize_window(): ()
 
 -- Anexa texto ao fim do <textarea> ligado a `binding` (chave do `value`), de
 -- forma incremental (o motor insere no Content sem recriá-lo — preserva

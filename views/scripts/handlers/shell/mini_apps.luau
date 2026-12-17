@@ -102,6 +102,14 @@ function M.close_if_mine(id: string): ()
     end
 end
 
+--- O clique na pill `id`: minimiza esta janela ou a traz de volta, se for a
+--- dela.
+function M.toggle_if_mine(id: string): ()
+    if id ~= "" and id == Stores.desktop_window.desktop_window_id then
+        toggle_minimize_window()
+    end
+end
+
 --- A pill da janela `id` sai da barra de tarefas.
 function M.forget(id: string): ()
     local kept = json.array({})

@@ -7,6 +7,8 @@
 -- `snapshot.infra_audit`); nada aqui fala com a rede. A webui faz o mesmo em
 -- `webui/app.js` (`stateGit*`) — mude os dois juntos.
 
+local Protocol = require("../types/protocol")
+local Snapshot = require("../types/snapshot")
 local Time = require("time")
 local Util = require("util")
 
@@ -120,9 +122,73 @@ function M.removed_rows(status: Status?): string
     return Util.encode_array(rows)
 end
 
+-- A aba em que cada tipo de achado se edita, por dono: variável, texto do
+-- compose, e o resto (secret, token de webhook, senha de banco).
+local function audit_tab(kind: string, what: string): string
+    if string.sub(what, 1, 4) == "env " then
+        return if kind == "service" then "environment" else "env"
+    elseif string.sub(what, 1, 8) == "compose:" then
+        return "general"
+    elseif string.sub(what, 1, 7) == "secret " then
+        if kind == "project" then
+            return "secrets"
+        end
+        return if kind == "service" then "environment" else "env"
+    elseif kind == "project" then
+        return "databases"
+    end
+    return if kind == "service" then "deployments" else "general"
+end
+
+export type AuditTarget = { kind: string, id: string, tab: string }
+
+--- Onde se edita o que a auditoria achou, ou `nil` se o dono não está no
+--- snapshot (contas Git, item já excluído). O achado só traz os nomes.
+function M.audit_target(
+    finding: Protocol.PlaintextFinding,
+    snapshot: Snapshot.Snapshot?
+): AuditTarget?
+    if not snapshot then
+        return nil
+    end
+    local function target(kind: string, id: string): AuditTarget
+        return { kind = kind, id = id, tab = audit_tab(kind, finding.what) }
+    end
+    for _, project in ipairs(snapshot.projects or {}) do
+        if project.name ~= finding.project then
+            continue
+        end
+        if finding.scope == "projeto" then
+            return target("project", project.id)
+        end
+        for _, entry in ipairs(snapshot.services or {}) do
+            local service = entry.service
+            if
+                service.spec.project_id == project.id
+                and finding.scope == "serviço " .. service.spec.name
+            then
+                return target("service", service.id)
+            end
+        end
+        for _, summary in ipairs(snapshot.jobs or {}) do
+            local job = summary.job
+            if
+                job.project_id == project.id
+                and finding.scope == "job " .. job.name
+            then
+                return target("job", job.id)
+            end
+        end
+    end
+    return nil
+end
+
 -- Linhas da auditoria de valores em claro (JSON). Nunca traz valores. `index`
 -- (1-based) identifica o item para os handlers de "não é segredo".
-function M.audit_rows(findings: { any }?): string
+function M.audit_rows(
+    findings: { Protocol.PlaintextFinding }?,
+    snapshot: Snapshot.Snapshot?
+): string
     local rows = {}
     for index, finding in ipairs(findings or {}) do
         local kind: string = finding.definite and i18n.tr("certeza")
@@ -140,6 +206,7 @@ function M.audit_rows(findings: { any }?): string
             index = tostring(index),
             what = finding.what or "",
             detail = detail,
+            can_open = M.audit_target(finding, snapshot) ~= nil,
             can_allow = not finding.definite and not finding.allowed,
             can_block_again = not finding.definite and finding.allowed == true,
         })
@@ -171,7 +238,11 @@ end
 -- Todos os campos do store `state_git` que a tela precisa, calculados do
 -- status. Booleanos vão como booleanos. `plain` = sem `Util`/`i18n` quando não
 -- há status ainda.
-function M.context(status: Status?, findings: { any }?): { [string]: any }
+function M.context(
+    status: Status?,
+    findings: { Protocol.PlaintextFinding }?,
+    snapshot: Snapshot.Snapshot?
+): { [string]: any }
     local s: Status = status or {}
     local mode = s.mode or "off"
     local last_commit = s.last_commit
@@ -223,7 +294,7 @@ function M.context(status: Status?, findings: { any }?): { [string]: any }
         state_git_has_rejected = flag(s.incoming_rejected ~= nil),
         state_git_removed = M.removed_rows(status),
         state_git_removed_count = #(s.removed_in_git or {}),
-        state_git_audit = M.audit_rows(findings),
+        state_git_audit = M.audit_rows(findings, snapshot),
         state_git_audit_count = #(findings or {}),
     }
 end
