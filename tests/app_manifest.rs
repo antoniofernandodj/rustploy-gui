@@ -34,7 +34,8 @@ fn cd_ws_root() {
 fn explorer_list_with_every_menu_builds_iced_elements() {
     cd_ws_root();
     let mut m = GlacierUI::new();
-    m.register_app_screen("views/app.gv", "mini_explorer").expect("mini_explorer");
+    m.register_app_screen("views/app.gv", "mini_explorer")
+        .expect("mini_explorer");
     m.set_initial_screen("mini_explorer");
     let rows = ["project", "environment", "service", "infra_item", "infra_link", "job"]
         .iter()
@@ -178,12 +179,7 @@ fn windows_declare_title_and_size() {
             "632 732",
             "handlers/services/bundle.luau",
         ),
-        (
-            "log",
-            None,
-            "900 560",
-            "handlers/shell/mini_apps.luau",
-        ),
+        ("log", None, "900 560", "handlers/shell/mini_apps.luau"),
     ];
     for (tela, titulo, tamanho, handler) in filhas {
         let mut c = GlacierUI::new();
@@ -432,8 +428,10 @@ fn mini_apps_import_the_shared_components_they_use() {
         }
         let mut seen = Default::default();
         reach(app.clone(), &mut seen);
-        let texts: Vec<String> =
-            seen.iter().map(|file| std::fs::read_to_string(file).unwrap()).collect();
+        let texts: Vec<String> = seen
+            .iter()
+            .map(|file| std::fs::read_to_string(file).unwrap())
+            .collect();
         for shared in ["rp-badge", "LoadingRow"] {
             let uses = |text: &String| {
                 text.lines().any(|line| {
@@ -477,7 +475,10 @@ fn child_windows_declare_a_minimum_size() {
 #[test]
 fn child_windows_can_be_resized() {
     let mut files = Vec::new();
-    gv_files(std::path::Path::new("views/mini_app_window/apps"), &mut files);
+    gv_files(
+        std::path::Path::new("views/mini_app_window/apps"),
+        &mut files,
+    );
     let apps = files.len();
     for window in [
         "new_job_window",
@@ -490,14 +491,21 @@ fn child_windows_can_be_resized() {
     assert!(apps >= 13);
     for file in files {
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\n  WindowFrame {"), "{}: sem `WindowFrame`", file.display());
+        assert!(
+            text.contains("\n  WindowFrame {"),
+            "{}: sem `WindowFrame`",
+            file.display()
+        );
     }
     fn visit(folder: &std::path::Path) {
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 visit(&path);
-            } else if path.extension().is_some_and(|extension| extension == "luau") {
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "luau")
+            {
                 let text = std::fs::read_to_string(&path).unwrap();
                 assert!(!text.contains("resizable = false"), "{}", path.display());
             }
