@@ -14,7 +14,13 @@ function test_monitoring_enche_sem_snapshot_novo()
         local Stores = require("infra/screen_stores")
         State.snap = { projects = {}, services = {}, jobs = {} }
         State.last_pairs = {
-            { proj = "loja", svc = { id = "s_api", spec = { name = "api", project_id = "p" } } },
+            {
+                proj = "loja",
+                svc = {
+                    id = "s_api",
+                    spec = { name = "api", project_id = "p" },
+                },
+            },
         }
         local scheduled = {}
         local old_after = after
@@ -22,7 +28,13 @@ function test_monitoring_enche_sem_snapshot_novo()
             table.insert(scheduled, callback)
         end
         local Stream = require("handlers/shell/stream")
-        local point = { service_id = "s_api", cpu_percent = 12.5, mem_used_bytes = 1048576, net_rx_bytes = 0, net_tx_bytes = 0 }
+        local point = {
+            service_id = "s_api",
+            cpu_percent = 12.5,
+            mem_used_bytes = 1048576,
+            net_rx_bytes = 0,
+            net_tx_bytes = 0,
+        }
         Stream.apply_bus_event({ ContainerMetrics = point })
         Stream.apply_bus_event({ ContainerMetrics = point })
         local count = #scheduled

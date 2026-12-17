@@ -270,7 +270,8 @@ function test_stream__rebuild_lists_sobe_a_revisao_do_runtime()
         local Stores = require("infra/screen_stores")
         local antes = Stores.runtime_shared.snap_rev
         require("handlers/shell/stream").rebuild_lists()
-        return tostring(antes) .. "->" .. tostring(Stores.runtime_shared.snap_rev)
+        local depois = Stores.runtime_shared.snap_rev
+        return tostring(antes) .. "->" .. tostring(depois)
     ]])
     assert_eq(revisoes, "0->1")
 end

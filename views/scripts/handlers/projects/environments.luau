@@ -6,6 +6,8 @@
 -- por serviço, Promover para a origem / Trazer da origem. Ver
 -- docs/arquivo/plano-releases-ambientes-rotas-volumes.md §2.
 
+local Protocol = require("../../types/protocol")
+local SnapshotTypes = require("../../types/snapshot")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 
@@ -13,10 +15,10 @@ local M = {}
 
 -- Os pares da última comparação, por posição: os botões mandam o índice
 -- (o dispatch nome:sufixo leva um argumento só).
-local environment_pairs: { any } = {}
-local environment_comparison: any = nil
+local environment_pairs: { Protocol.EnvironmentServicePair } = {}
+local environment_comparison: Protocol.EnvironmentComparison? = nil
 
-function M.open_project_record(): any
+function M.open_project_record(): SnapshotTypes.SnapshotProject?
     local snap = State.snap
     if not snap then
         return nil
@@ -67,15 +69,18 @@ local function note_label(note: string?): string
     return ""
 end
 
-local function change_rows(changes: { any }?): { any }
+local function change_rows(
+    changes: { Protocol.ReleaseChange }?
+): { { text: string } }
     local rows = {}
-    for _, change: any in ipairs(changes or {}) do
+    for _, change in ipairs(changes or {}) do
         table.insert(rows, {
-            text = change.field
-                .. ": "
-                .. (change.before or "—")
-                .. " → "
-                .. (change.after or "—"),
+            text = string.format(
+                "%s: %s → %s",
+                change.field,
+                change.before or "—",
+                change.after or "—"
+            ),
         })
     end
     return rows
@@ -88,28 +93,28 @@ function M.load(): ()
         return
     end
     if project.environment ~= nil then
-        Stores.project_environments.set { environment_is_environment = true }
-        local compare_ok, compare_response = api:rpc {
+        local response, problem = api:fetch {
             EnvironmentCompare = { project_id = project.id },
         }
-        if not compare_ok or not compare_response.EnvironmentComparison then
+        local comparison = response and response.EnvironmentComparison
+        if not comparison then
             Stores.project_environments.set {
-                environment_compare_title = tostring(compare_response),
+                environment_compare_title = problem or "",
                 environment_pairs = json.array({}),
             }
             return
         end
-        environment_comparison = compare_response.EnvironmentComparison
-        environment_pairs = environment_comparison.services or {}
+        environment_comparison = comparison
+        environment_pairs = comparison.services
         State.session.environment_origin_project_id =
-            environment_comparison.origin_project_id
+            comparison.origin_project_id
         State.session.environment_here_project_id = project.id
         State.session.environment_here_name = project.environment.name
         Stores.project_environments.set {
             environment_compare_title = string.format(
                 i18n.tr("Ambiente %s, comparado com %s"),
                 project.environment.name,
-                environment_comparison.origin_project_name
+                comparison.origin_project_name
             ),
         }
         local rows = {}
@@ -144,78 +149,59 @@ function M.load(): ()
         Stores.project_environments.set {
             environment_pairs = json.array(rows),
             environment_project_env_count = #(
-                    environment_comparison.project_env_changes or {}
+                    comparison.project_env_changes or {}
                 ),
         }
         Stores.project_environments.set {
             environment_project_env_rows = json.encode(
-                json.array(
-                    change_rows(environment_comparison.project_env_changes)
-                )
+                json.array(change_rows(comparison.project_env_changes))
             ),
         }
         local only = {}
-        if #(environment_comparison.only_in_origin or {}) > 0 then
+        local only_in_origin = comparison.only_in_origin or {}
+        if #only_in_origin > 0 then
             table.insert(
                 only,
                 string.format(
                     i18n.tr("só na origem: %s"),
-                    table.concat(environment_comparison.only_in_origin, ", ")
+                    table.concat(only_in_origin, ", ")
                 )
             )
         end
-        if #(environment_comparison.only_in_environment or {}) > 0 then
+        local only_in_environment = comparison.only_in_environment or {}
+        if #only_in_environment > 0 then
             table.insert(
                 only,
                 string.format(
                     i18n.tr("só aqui: %s"),
-                    table.concat(
-                        environment_comparison.only_in_environment,
-                        ", "
-                    )
+                    table.concat(only_in_environment, ", ")
                 )
             )
         end
         Stores.project_environments.set {
             environment_only_label = table.concat(only, " · "),
         }
-    else
-        Stores.project_environments.set { environment_is_environment = false }
-        local list_ok, list_response = api:rpc {
-            EnvironmentList = { project_id = project.id },
-        }
-        local rows = {}
-        if list_ok and list_response.Environments then
-            for _, environment in ipairs(list_response.Environments) do
-                table.insert(rows, {
-                    project_id = environment.project_id,
-                    project_name = environment.project_name,
-                    name = environment.name,
-                })
-            end
-        end
-        Stores.project_environments.set {
-            environment_list = json.encode(json.array(rows)),
-        }
     end
 end
 
-function M.promote(index_text: string, direction: string): ()
+-- Leva a versão no ar de um lado do par para o outro, depois de confirmar.
+local function send(
+    pair: Protocol.EnvironmentServicePair,
+    direction: string,
+    origin_name: string,
+    environment_name: string
+): ()
     local api = State.api
-    local pair = environment_pairs[tonumber(index_text) or 0]
-    local comparison = environment_comparison
-    local project = M.open_project_record()
-    if not api or not pair or not comparison or not project then
+    if not api then
         return
     end
     local from_id, to_id, number, target
     if direction == "origin" then
         from_id, to_id = pair.environment_service_id, pair.origin_service_id
-        number, target =
-            pair.environment_release_number, comparison.origin_project_name
+        number, target = pair.environment_release_number, origin_name
     else
         from_id, to_id = pair.origin_service_id, pair.environment_service_id
-        number, target = pair.origin_release_number, project.name
+        number, target = pair.origin_release_number, environment_name
     end
     -- Sem número: o lado de origem está no ar desde antes das releases.
     local version = if number == nil
@@ -239,13 +225,13 @@ function M.promote(index_text: string, direction: string): ()
     if not confirmed then
         return
     end
-    local promote_ok, promote_response = api:rpc_checked {
+    local _, problem = api:fetch {
         EnvironmentPromote = {
             from_service_id = from_id,
             to_service_id = to_id,
         },
     }
-    if promote_ok then
+    if not problem then
         toast {
             message = string.format(
                 i18n.tr("deploy de %s iniciado"),
@@ -254,12 +240,118 @@ function M.promote(index_text: string, direction: string): ()
             kind = "success",
         }
     else
-        toast { message = tostring(promote_response), kind = "error" }
+        toast { message = problem, kind = "error" }
     end
 end
 
--- ── Destruir ambiente ──────────────────────────────────────────────────────
--- Painel com o nome digitado como confirmação (e a escolha dos dados). Abre de
--- dentro do ambiente ou de uma linha da lista da origem.
+--- Promover ou Trazer, na janela Comparar: o par pela posição na lista.
+function M.promote(index_text: string, direction: string): ()
+    local pair = environment_pairs[tonumber(index_text) or 0]
+    local project = M.open_project_record()
+    if pair and environment_comparison and project then
+        send(
+            pair,
+            direction,
+            environment_comparison.origin_project_name,
+            project.name
+        )
+    end
+end
+
+--- Promover ou Trazer pelo menu de um serviço do ambiente.
+function M.promote_service(
+    environment_id: string,
+    service_id: string,
+    direction: string
+): ()
+    local api = State.api
+    if not api then
+        return
+    end
+    local response, problem = api:fetch {
+        EnvironmentCompare = { project_id = environment_id },
+    }
+    local comparison = response and response.EnvironmentComparison
+    if not comparison then
+        toast { message = problem or "", kind = "error" }
+        return
+    end
+    for _, pair in ipairs(comparison.services) do
+        if pair.environment_service_id == service_id then
+            local allowed = if direction == "origin"
+                then pair.can_promote_to_origin
+                else pair.can_bring_from_origin
+            if allowed == true then
+                send(
+                    pair,
+                    direction,
+                    comparison.origin_project_name,
+                    comparison.environment_name
+                )
+                return
+            end
+            local reason = note_label(pair.note)
+            toast {
+                message = if reason ~= ""
+                    then reason
+                    else i18n.tr("Não há versão para levar."),
+                kind = "warning",
+            }
+            return
+        end
+    end
+    toast {
+        message = i18n.tr("Este serviço não tem par na origem."),
+        kind = "warning",
+    }
+end
+
+--- Cria um ambiente (uma cópia do projeto). Devolve o id dele.
+function M.create(project_id: string, name: string): string?
+    local api = State.api
+    if not api then
+        return nil
+    end
+    local response, problem = api:fetch {
+        EnvironmentCreate = { project_id = project_id, name = name },
+    }
+    if not response then
+        toast { message = problem or "", kind = "error" }
+        return nil
+    end
+    toast {
+        message = string.format(i18n.tr("ambiente %s criado"), name),
+        kind = "success",
+    }
+    return if response.Project then response.Project.id else nil
+end
+
+--- Abre a confirmação de destruir (o nome digitado e a escolha dos dados).
+function M.open_destroy(project_id: string, name: string): ()
+    Stores.project_environments.set { environment_destroy_open = true }
+    Stores.project_environments.set(
+        "environment_destroy_session",
+        (
+            tonumber(Stores.project_environments.environment_destroy_session)
+            or 0
+        ) + 1
+    )
+    State.session.environment_destroy_project_id = project_id
+    Stores.project_environments.set("environment_destroy_name", name)
+    Stores.destroy_environment.set {
+        environment_destroy_title = string.format(
+            i18n.tr("Destruir o ambiente %s"),
+            name
+        ),
+        environment_destroy_hint = string.format(
+            i18n.tr(
+                "Para e apaga todos os serviços, jobs e rotas deste ambiente, "
+                    .. "e o projeto. A origem não é tocada. Para confirmar, "
+                    .. "digite o nome do ambiente: %s"
+            ),
+            name
+        ),
+    }
+end
 
 return M

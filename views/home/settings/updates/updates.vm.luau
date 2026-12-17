@@ -70,14 +70,16 @@ function H.update_apply(): ()
             api:rpc_checked { ApplyUpdate = { allow_active_deploys = true } }
     end
     if not apply_ok then
-        Stores.updates.set { update_progress_message = tostring(apply_response) }
+        Stores.updates.set {
+            update_progress_message = tostring(apply_response),
+        }
         toast { message = tostring(apply_response), kind = "error" }
         return
     end
     Stores.updates.set {
         update_progress_message = i18n.tr(
-            "Atualizando… o daemon vai reiniciar e esta janela volta ao login. "
-                .. "Entre de novo em cerca de um minuto."
+            "Atualizando… o daemon vai reiniciar e esta janela volta ao "
+                .. "login. Entre de novo em cerca de um minuto."
         ),
     }
     State.restart_notice = i18n.tr("Atualizando o daemon para a ")

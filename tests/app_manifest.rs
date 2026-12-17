@@ -28,74 +28,15 @@ fn cd_ws_root() {
     std::env::set_current_dir(ws_root).expect("cd workspace root");
 }
 
-/// A janela "Novo projeto" (`new_project_form.screen.gv`, sem script: o init é do ViewModel) é um motor à parte, aberto por `open_window`.
-#[test]
-fn new_project_form_window_renders() {
-    cd_ws_root();
-    let mut m = GlacierUI::new();
-    m.define_data("api_url", "http://localhost");
-    m.define_data("api_token", "t");
-    m.register_app_screen("views/app.gv", "new_project")
-        .expect("new_project_form.screen.gv must register");
-    m.set_initial_screen("new_project");
-    m.reevaluate_all().expect("eval new_project_form");
-    assert!(m.render("new_project").is_ok(), "render new_project_form");
-}
-
-/// A sidebar é uma `<drawer>` ligada à chave `menu`: o `<Reveal axis="x">` dela
-/// abre com `menu` verdadeiro e fecha com `false` ou vazio. O texto e o botão da gaveta são
-/// conferidos em `tests/tela/render.test.luau`; o atributo `open` do `Reveal` é
-/// que o Luau ainda não expõe.
-#[test]
-fn sidebar_drawer_reveal_follows_the_menu_key() {
-    use glacier_ui::parser::{NodeType, UiNode};
-    use glacier_ui::widget::EngineMessage;
-    fn reveal_open(node: &UiNode) -> Option<String> {
-        if let NodeType::Reveal {
-            horizontal: true,
-            open,
-            ..
-        } = &node.kind
-        {
-            return Some(open.clone());
-        }
-        node.children.iter().find_map(reveal_open)
-    }
-    let mut m = boot();
-    m.define_data("store.navigation.screen", "shell");
-    m.define_data("store.navigation.view", "deployments");
-    m.define_value("store.shell.menu", true);
-    m.reevaluate_all().expect("eval shell");
-    let _ = m.dispatch(&EngineMessage::Viewport {
-        width: 731.0,
-        height: 680.0,
-    });
-    assert_eq!(
-        reveal_open(m.evaluated("app").expect("app evaluated")).as_deref(),
-        Some("true"),
-        "esperava o <Reveal axis=\"x\"> da <drawer> com open=\"true\" quando menu=true"
-    );
-
-    // `false` é o que o app grava; `""` é o que o toggle da `<drawer>` grava.
-    for fechado in [serde_json::json!(false), serde_json::json!("")] {
-        m.define_value("store.shell.menu", fechado.clone());
-        m.reevaluate_all().expect("eval shell menu fechado");
-        assert_eq!(
-            reveal_open(m.evaluated("app").expect("app evaluated")).as_deref(),
-            Some("false"),
-            "esperava o <Reveal axis=\"x\"> da <drawer> fechado quando menu={fechado}"
-        );
-    }
-}
-
 /// A lista do Explorador com uma linha de cada tipo: cada célula leva o menu de botão direito do tipo
 /// da linha (`contextmenu` dentro de `match`, num componente local), e o iced tem de construir todos.
 #[test]
 fn explorer_list_with_every_menu_builds_iced_elements() {
-    let mut m = boot();
-    m.define_data("store.navigation.screen", "shell");
-    m.define_data("store.navigation.view", "explorer");
-    let rows = ["project", "environment", "service", "infra_item", "infra_link", "job", "system"]
+    cd_ws_root();
+    let mut m = GlacierUI::new();
+    m.register_app_screen("views/app.gv", "mini_explorer").expect("mini_explorer");
+    m.set_initial_screen("mini_explorer");
+    let rows = ["project", "environment", "service", "infra_item", "infra_link", "job"]
         .iter()
         .map(|kind| {
             format!(
@@ -110,13 +51,13 @@ fn explorer_list_with_every_menu_builds_iced_elements() {
         m.define_data("store.explorer.explorer_mode", mode);
         m.reevaluate_all().expect("eval explorer");
         assert!(
-            m.render("app").is_ok(),
+            m.render("mini_explorer").is_ok(),
             "render explorer ({mode}) com menus"
         );
     }
 }
 
-/// Cada visão do shell e cada janela auxiliar constrói os widgets do iced. O
+/// O login, a área de trabalho e cada janela constroem os widgets do iced. O
 /// `glacier test` avalia o markup mas não desenha, então um widget que o iced
 /// recusa na construção só apareceria no `make run`.
 #[test]
@@ -124,33 +65,31 @@ fn every_screen_builds_iced_elements() {
     let mut m = boot();
     m.reevaluate_all().expect("eval login");
     assert!(m.render("app").is_ok(), "login render");
-    for view in [
-        "deployments",
-        "projects",
-        "service",
-        "monitoring",
-        "ingress",
-        "runtime",
-        "settings",
-        "schedules",
-        "support",
-        "explorer",
-    ] {
-        m.define_data("store.navigation.screen", "shell");
-        m.define_data("store.navigation.view", view);
-        m.reevaluate_all()
-            .unwrap_or_else(|e| panic!("eval view {view}: {e}"));
-        assert!(m.render("app").is_ok(), "render view {view}");
-    }
+    m.define_data("store.navigation.screen", "shell");
+    m.reevaluate_all().expect("eval desktop");
+    assert!(m.render("app").is_ok(), "desktop render");
 
     cd_ws_root();
     for tela in [
-        "new_project",
         "new_job",
         "log",
         "new_service",
         "new_registry_token",
         "service_export",
+        "mini_explorer",
+        "mini_environment_compare",
+        "mini_running",
+        "mini_deployments",
+        "mini_deploy_engine",
+        "mini_monitoring",
+        "mini_schedules",
+        "mini_ingress",
+        "mini_runtime",
+        "mini_volumes",
+        "mini_infra",
+        "mini_settings",
+        "mini_support",
+        "mini_widgets",
     ] {
         let mut c = GlacierUI::new();
         c.define_data("api_url", "http://localhost");
@@ -169,7 +108,7 @@ fn every_screen_builds_iced_elements() {
 #[test]
 fn only_the_active_screen_is_evaluated() {
     let m = boot();
-    for importado in ["Login", "Shell"] {
+    for importado in ["Login", "Desktop"] {
         assert!(
             m.is_registered(importado),
             "{importado} deveria ter sido importado por app.gv"
@@ -215,12 +154,6 @@ fn windows_declare_title_and_size() {
     // O título das janelas auxiliares é um modelo `{t('chave')}`: o motor o resolve contra o
     // idioma a cada leitura (glacier-ui 0.147), então aqui se confere o modelo, não o texto.
     let filhas = [
-        (
-            "new_project",
-            Some("{t(\"new_project_form.new_project_rustploy\")}"),
-            "472 352",
-            "../shell/projects/projects.vm.luau",
-        ),
         (
             "new_job",
             Some("{t(\"new_job_window.new_job_rustploy\")}"),
@@ -537,7 +470,7 @@ fn child_windows_declare_a_minimum_size() {
         assert!(meta.min_size.is_some(), "{name}: sem `min_size`");
         seen += 1;
     }
-    assert!(seen >= 20, "{seen}");
+    assert!(seen >= 19, "{seen}");
 }
 
 /// Toda janela filha é sem decoração: sem as alças da moldura não há como redimensioná-la.
@@ -548,11 +481,9 @@ fn child_windows_can_be_resized() {
     let apps = files.len();
     for window in [
         "new_job_window",
-        "new_project_form",
         "new_registry_token_window",
         "new_service_window",
         "service_export_window",
-        "services_reorder_window",
     ] {
         files.push(format!("views/{window}/{window}.screen.gv").into());
     }

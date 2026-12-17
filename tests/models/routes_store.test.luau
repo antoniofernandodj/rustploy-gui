@@ -27,7 +27,10 @@ local snap = {
     services = {
         {
             project_name = "loja",
-            service = { id = "s1", spec = { name = "web", project_id = "p1" } },
+            service = {
+                id = "s1",
+                spec = { name = "web", project_id = "p1" },
+            },
         },
     },
 }

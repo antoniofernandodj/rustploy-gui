@@ -1,3 +1,4 @@
+--!strict
 local Stores = require("../../scripts/infra/screen_stores")
 local Layout = require("../../scripts/handlers/shell/desktop_layout")
 
@@ -7,7 +8,11 @@ return {
         Layout.refresh()
     end,
     commands = {
-        set_widget = function(_vm: any, name: string, checked: boolean | string)
+        set_widget = function(
+            _vm: HomeDesktopWidgetsVm,
+            name: string,
+            checked: boolean | string
+        )
             Layout.set_widget(name, checked)
         end,
     },

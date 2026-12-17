@@ -1,0 +1,12 @@
+// Tela filha environment_compare; carrega os recursos globais do app e o
+// mini-app correto.
+screen(title = "Rustploy", min_size = [760, 480]) {
+  resources {
+    link(
+      rel = import,
+      href = "../apps/environment_compare.component.gv",
+      as = MiniApp,
+    )
+  }
+  MiniApp
+}

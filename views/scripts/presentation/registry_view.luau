@@ -24,7 +24,9 @@ function M.refresh_tokens(): ()
             "registry_tokens",
             format.registry_tokens(response.RegistryTokens)
         )
-        Stores.registry.set { registry_tokens_count = #response.RegistryTokens }
+        Stores.registry.set {
+            registry_tokens_count = #response.RegistryTokens,
+        }
     end
 end
 

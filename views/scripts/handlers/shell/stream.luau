@@ -6,6 +6,7 @@
 -- demais handlers (login, busca, abrir projeto, mutações que refletem na
 -- hora).
 
+local Protocol = require("../../types/protocol")
 local SnapshotTypes = require("../../types/snapshot")
 local Stores = require("../../infra/screen_stores")
 local ProjectServices = Stores.project_services
@@ -28,6 +29,20 @@ local DesktopNotifications = require("../../domain/desktop_notifications")
 local MoveTarget = require("../projects/move_target")
 
 local M = {}
+
+-- Uma tela que este módulo não pode requerer (ela o requer) e que se refaz com
+-- o que chega do servidor.
+type Listener = { snapshot: () -> (), metrics: () -> () }
+local listeners: { [string]: Listener } = {}
+
+--- Registra quem republica a visão `view`; só é chamado com ela na tela.
+function M.listen(view: string, listener: Listener): ()
+    listeners[view] = listener
+end
+
+local function listener(): Listener?
+    return listeners[Stores.navigation.view or ""]
+end
 
 local function publish_monitoring(): ()
     Stores.monitoring.set(
@@ -59,14 +74,7 @@ local function rebuild_lists(): ()
         "deployments",
         format.deployments(snap.deployments, term, State.last_pairs)
     )
-    Stores.projects.set(
-        "project_rows",
-        format.project_rows(snap.projects, State.last_pairs, term)
-    )
-    if
-        Stores.navigation.view == "infra"
-        or Stores.navigation.view == "service"
-    then
+    if Stores.navigation.view == "infra" then
         Infra.publish()
     end
     publish_running()
@@ -88,7 +96,7 @@ local function rebuild_lists(): ()
 end
 M.rebuild_lists = rebuild_lists
 
--- Cabeçalho + grade de serviços do projeto aberto (view=project_services).
+-- O projeto aberto nas Propriedades: descrição, variáveis e secrets.
 local function update_open_project(): ()
     local snap = State.snap
     if not snap then
@@ -116,26 +124,13 @@ local function update_open_project(): ()
     end
     State.session.project_name = found_project.name
     State.session.project_description = found_project.description or ""
-    -- Campos editáveis do cabeçalho: não pisar no que está sendo digitado
-    -- (handlers/projects/projects.luau → project_title_change).
+    -- Não pisar no que está sendo digitado
+    -- (handlers/projects/projects.luau → project_description_change).
     if State.session.project_edit_pending ~= true then
-        ProjectServices.set("edit_project_name", found_project.name)
         ProjectServices.set {
             edit_project_description = found_project.description or "",
         }
     end
-    ProjectServices.set {
-        project_can_delete = #project_pairs == 0,
-        project_loading = false,
-    }
-    ProjectServices.set(
-        "project_services",
-        format.service_rows(
-            project_pairs,
-            State.metrics_by_id,
-            State.search_term
-        )
-    )
     -- Destinos dos movimentos "↓ para o serviço" (abas Variáveis e Secrets do
     -- projeto). A primeira opção é o valor nulo (id vazio): selecionada, os
     -- botões ↓ ficam travados; qualquer serviço real os destrava.
@@ -168,7 +163,6 @@ local function update_open_project(): ()
         "project",
         format.env_json_with_comments(project_env_vars, project_comments)
     )
-    ProjectServices.set { project_env_count = #project_env_vars }
     -- O snapshot chega ~1x/s; se reescrevêssemos project_env_text (o value do
     -- textarea) toda vez, o que o usuário digita seria resetado. Só
     -- ressincroniza o editor .env quando ele está fechado.
@@ -194,22 +188,6 @@ local function update_open_project(): ()
         table.insert(secret_options, { name = name, label = name })
     end
     EnvRows.set_secret_options("project", secret_options)
-
-    -- Aba "Jobs (N)": jobs deste projeto (filtrados do `msg.jobs` global —
-    -- já busca tudo a cada snapshot, sem RPC extra).
-    local project_jobs = {}
-    for _, job in ipairs(snap.jobs or {}) do
-        if job.job.project_id == project_id then
-            table.insert(project_jobs, job)
-        end
-    end
-    local jobs_json, jobs_count =
-        format.job_summaries(project_jobs, State.jobs_inflight)
-    Stores.project_jobs.set(
-        "project_jobs_grid",
-        format.job_grid(jobs_json, false)
-    )
-    Stores.project_jobs_shared.set("project_jobs_count", jobs_count)
 end
 
 M.update_open_project = update_open_project
@@ -268,7 +246,7 @@ M.refresh_deploy_engine_detail = refresh_deploy_engine_detail
 -- `update` do snapshot, que traz a última consulta do daemon, inclusive a
 -- periódica (`[update] check_interval_hours`). Mora aqui, e não em settings,
 -- porque settings já requer este módulo.
-function M.apply_update_info(update_info: any): ()
+function M.apply_update_info(update_info: Protocol.UpdateInfo): ()
     State.update_checked_at = update_info.checked_at
     Stores.updates.set("update_current_version", update_info.current_version)
     Stores.updates.set("update_latest_version", update_info.latest_version)
@@ -282,10 +260,13 @@ function M.apply_update_info(update_info: any): ()
         format.date_day_month_hour_minute(update_info.checked_at)
     )
     Stores.updates.set {
-        update_message = update_info.is_update_available
-                and (i18n.tr("Há uma versão nova: ") .. update_info.latest_version)
-            or i18n.tr("Você está na versão mais recente."),
+        update_message = if update_info.is_update_available
+            then i18n.tr("Há uma versão nova: ") .. update_info.latest_version
+            else i18n.tr("Você está na versão mais recente."),
     }
+    if update_info.is_update_available and not MiniApps.is_mini_app() then
+        DesktopNotifications.track_update(update_info.latest_version)
+    end
 end
 
 -- Status do daemon (versão, uptime, contagem de serviços). Separado porque é a
@@ -306,6 +287,32 @@ local function apply_status_section(daemon_status: any): ()
                 .. tostring(daemon_status.services_total or 0)
             )
         )
+    end
+end
+
+--- O tempo do deploy em voo do serviço aberto, seja quem for que o disparou
+--- (esta janela, outra, um webhook). O deploy recém-pedido por esta janela
+--- pode ainda não estar no snapshot: ele não apaga o selo.
+function M.publish_deploy_timer(active: { Protocol.ActiveDeployInfo }): ()
+    local service_id = Stores.selection_service.selected_service or ""
+    if service_id == "" then
+        return
+    end
+    for _, deployment in ipairs(active) do
+        if deployment.service_id == service_id then
+            Service.set {
+                service_deploy_running = true,
+                service_deploy_elapsed = format.format_seconds(
+                    deployment.elapsed_secs
+                ),
+            }
+            return
+        end
+    end
+    local requested_here = State.deploy_track.running
+        and State.deploy_track.service_id == service_id
+    if not requested_here then
+        Service.set { service_deploy_running = false }
     end
 end
 
@@ -350,29 +357,7 @@ local function apply_engine_section(engine: any): ()
             (engine.paused and true or false)
         )
 
-        -- Timer decorrido do deploy em voo do serviço aberto (granularidade de
-        -- 2s — sem timer no Luau, vem do próprio snapshot; ver o plano de
-        -- migração). O desfecho terminal vem por DeployStateChanged
-        -- (apply_bus_event).
-        if
-            State.deploy_track.running
-            and Stores.selection_service.selected_service
-                == State.deploy_track.service_id
-        then
-            for _, active_deployment in ipairs(engine.active or {}) do
-                if
-                    active_deployment.service_id
-                    == State.deploy_track.service_id
-                then
-                    Service.set { service_deploy_running = true }
-                    Service.set(
-                        "service_deploy_elapsed",
-                        format.format_seconds(active_deployment.elapsed_secs)
-                    )
-                    break
-                end
-            end
-        end
+        M.publish_deploy_timer(engine.active or {})
     end
 end
 
@@ -427,6 +412,12 @@ local function apply_snapshot(
     Stores.publish_state_git(
         format.state_git_context(snapshot.state_git, snapshot.infra_audit)
     )
+    -- Só a janela principal avisa: as dos mini-apps recebem o mesmo snapshot.
+    if snapshot.state_git and not MiniApps.is_mini_app() then
+        DesktopNotifications.track_git_problem(
+            Stores.state_git_alert.state_git_alert_message
+        )
+    end
     -- O formulário parte do que o daemon tem gravado, uma vez só (depois é do
     -- usuário).
     if
@@ -460,14 +451,6 @@ local function apply_snapshot(
     apply_engine_section(snapshot.engine)
 
     -- Contagens.
-    -- Os que só hospedam itens de infra aparecem na seção Infra.
-    local listed_projects = 0
-    for _, project in ipairs(snapshot.projects or {}) do
-        if not project.infra_host then
-            listed_projects += 1
-        end
-    end
-    Stores.projects_shared.set("projects_count", listed_projects)
     Stores.projects.set { services_count = #State.last_pairs }
     Stores.images_shared.set {
         runtime_images_count = #(snapshot.runtime_images or {}),
@@ -518,7 +501,9 @@ local function apply_snapshot(
             }
         end
     end
-    RegistryStore.set { registry_repos_count = #(snapshot.registry_repos or {}) }
+    RegistryStore.set {
+        registry_repos_count = #(snapshot.registry_repos or {}),
+    }
 
     -- Ingress + Monitoring (não filtrados pela busca).
     local ingress, ingress_count = format.ingress(State.last_pairs)
@@ -559,8 +544,9 @@ local function apply_snapshot(
 
     rebuild_lists()
     update_open_project()
-    if Stores.navigation.view == "explorer" then
-        require("explorer").publish()
+    local on_screen = listener()
+    if on_screen then
+        on_screen.snapshot()
     end
     Stores.executando_shared.set { data_loading = false }
 end
@@ -680,28 +666,35 @@ end
 -- publica o estado `Pending` (o deployment já nasce nele): o começo é a
 -- primeira transição não terminal, e o id evita repetir o aviso nas seguintes.
 -- Só a janela principal avisa; as dos mini-apps ouvem o mesmo SSE.
-function M.notify_deploy(deploy_event: any, service_name: string): ()
+type DeployEvent = {
+    deployment_id: string,
+    message: string?,
+    service_id: string,
+    state: Protocol.DeployState,
+}
+
+function M.notify_deploy(deploy_event: DeployEvent, service_name: string): ()
     if MiniApps.is_mini_app() then
         return
     end
     local deployment_id = tostring(deploy_event.deployment_id)
     local state = deploy_event.state
+    local destination = {
+        view = "explorer",
+        target = "service|" .. deploy_event.service_id .. "|deployments",
+    }
     if not format.deploy_state_terminal(state) then
         if state == "Draining" or state == "RollingBack" then
             return
         end
         local title = i18n.tr("Deploy iniciado")
         local body = i18n.tr("Deploy iniciado para ") .. service_name .. "."
-        if
-            DesktopNotifications.add(deployment_id .. ":started", title, body)
-        then
-            notify {
-                title = title,
-                body = body,
-                app_name = "Rustploy",
-                icon = "rustploy-gui",
-            }
-        end
+        DesktopNotifications.alert(
+            deployment_id .. ":started",
+            title,
+            body,
+            destination
+        )
         return
     end
     -- `Pruning` e `Stopped` falam do deployment anterior, que saiu do ar.
@@ -709,13 +702,15 @@ function M.notify_deploy(deploy_event: any, service_name: string): ()
         DesktopNotifications.add(
             deployment_id .. ":finished",
             i18n.tr("Deploy concluído"),
-            service_name .. i18n.tr(" está no ar e recebendo tráfego.")
+            service_name .. i18n.tr(" está no ar e recebendo tráfego."),
+            destination
         )
     elseif state == "Failed" then
         DesktopNotifications.add(
             deployment_id .. ":finished",
             i18n.tr("Deploy falhou"),
-            service_name .. ": " .. tostring(deploy_event.message or state)
+            service_name .. ": " .. tostring(deploy_event.message or state),
+            destination
         )
     end
 end
@@ -732,12 +727,12 @@ local function publish_metrics(): ()
         publish_monitoring()
     elseif view == "running" then
         publish_running()
-    elseif view == "infra" or view == "service" then
+    elseif view == "infra" then
         Infra.publish()
-    elseif view == "project_services" then
-        update_open_project()
-    elseif view == "explorer" then
-        require("explorer").publish_metrics()
+    end
+    local on_screen = listener()
+    if on_screen then
+        on_screen.metrics()
     end
 end
 
@@ -842,7 +837,9 @@ local function apply_bus_event(bus_event: any): ()
     elseif bus_event.SystemMetrics then
         local system_metrics = bus_event.SystemMetrics
         local function percent(used: number?, total: number?): number
-            local value = if total and total > 0 and used
+            local value = if total
+                    and total > 0
+                    and used
                 then (used / total) * 100
                 else 0
             return math.max(0, math.min(100, math.floor(value + 0.5)))
@@ -930,7 +927,7 @@ local function apply_bus_event(bus_event: any): ()
                 -- GNOME/extensões) que descartam a notificação quando o
                 -- app_name casa com um .desktop instalado — o nome de exibição
                 -- evita isso. Ver glacier-ui 0.43 e docs/notificacao-so.md.
-                local service_name = State.deploy_track.name
+                service_name = State.deploy_track.name
                 if service_name == "" then
                     service_name = i18n.tr("serviço")
                 end
@@ -992,8 +989,22 @@ local function apply_bus_event(bus_event: any): ()
                             then i18n.tr("deploy concluído")
                             else failed_message
                     )
-                    Service.set {
-                        service_action_color = live and "#3FB950" or "#F85149",
+                    Services.fetch_service_detail(deploy_event.service_id)
+                end
+            elseif
+                deploy_event.service_id
+                    == Stores.selection_service.selected_service
+                and format.deploy_state_terminal(deploy_event.state)
+            then
+                -- Deploy que outro disparou: `Pruning` e `Stopped` falam do
+                -- deployment anterior.
+                if
+                    deploy_event.state == "Live"
+                    or deploy_event.state == "Failed"
+                then
+                    Service.set { service_deploy_running = false }
+                    Stores.advanced_shared_2.set {
+                        service_action_message = "",
                     }
                     Services.fetch_service_detail(deploy_event.service_id)
                 end
@@ -1006,7 +1017,6 @@ local function apply_bus_event(bus_event: any): ()
                     service_action_message = i18n.tr("deploy · ")
                         .. tostring(deploy_event.state),
                 }
-                Service.set { service_action_color = "#58A6FF" }
             end
         end
     end

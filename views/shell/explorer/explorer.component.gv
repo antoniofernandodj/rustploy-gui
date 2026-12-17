@@ -7,22 +7,68 @@ component {
     prop(name = api_url, type = string, default = "")
   }
   resources {
-    link(rel = import, href = "explorer_menubar/explorer_menubar.component.gv", as = ExplorerMenubar)
-    link(rel = import, href = "explorer_tabs/explorer_tabs.component.gv", as = ExplorerTabs)
-    link(rel = import, href = "explorer_bar/explorer_bar.component.gv", as = ExplorerBar)
-    link(rel = import, href = "explorer_tree/explorer_tree.component.gv", as = ExplorerTree)
-    link(rel = import, href = "explorer_folder/explorer_folder.component.gv", as = ExplorerFolder)
-    link(rel = import, href = "explorer_service/explorer_service.component.gv", as = ExplorerService)
-    link(rel = import, href = "explorer_job/explorer_job.component.gv", as = ExplorerJob)
-    link(rel = import, href = "explorer_properties/explorer_properties.component.gv", as = ExplorerProperties)
-    link(rel = import, href = "explorer_new_project/explorer_new_project.component.gv", as = ExplorerNewProject)
+    link(
+      rel = import,
+      href = "explorer_menubar/explorer_menubar.component.gv",
+      as = ExplorerMenubar,
+    )
+    link(
+      rel = import,
+      href = "explorer_tabs/explorer_tabs.component.gv",
+      as = ExplorerTabs,
+    )
+    link(
+      rel = import,
+      href = "explorer_bar/explorer_bar.component.gv",
+      as = ExplorerBar,
+    )
+    link(
+      rel = import,
+      href = "explorer_tree/explorer_tree.component.gv",
+      as = ExplorerTree,
+    )
+    link(
+      rel = import,
+      href = "explorer_folder/explorer_folder.component.gv",
+      as = ExplorerFolder,
+    )
+    link(
+      rel = import,
+      href = "explorer_service/explorer_service.component.gv",
+      as = ExplorerService,
+    )
+    link(
+      rel = import,
+      href = "explorer_job/explorer_job.component.gv",
+      as = ExplorerJob,
+    )
+    link(
+      rel = import,
+      href = "explorer_properties/explorer_properties.component.gv",
+      as = ExplorerProperties,
+    )
+    link(
+      rel = import,
+      href = "explorer_new_project/explorer_new_project.component.gv",
+      as = ExplorerNewProject,
+    )
+    link(
+      rel = import,
+      href = "../destroy_environment/destroy_environment.component.gv",
+      as = DestroyEnvironmentForm,
+    )
   }
 
   stack(class = u-fill-all) {
     column(class = explorer) {
       ExplorerMenubar
       container(class = explorer__line)
-      splitter(::sizes = @explorer_sizes, handle = 1, min = 240, class = explorer__split) {
+      splitter(
+        ::sizes = @explorer_sizes,
+        handle = 1,
+        min = 240,
+        class = explorer__split,
+      ) {
         ExplorerTree
         column(class = explorer__main) {
           ExplorerTabs
@@ -41,7 +87,13 @@ component {
           }
           container(class = explorer__line, if = @explorer_show_status)
           row(class = explorer__status, if = @explorer_show_status) {
-            text("●", class = "explorer__status-dot explorer-dot--@explorer_status_tone")
+            text(
+              "●",
+              class = [
+              explorer__status-dot,
+              "explorer-dot--@explorer_status_tone",
+            ],
+            )
             text("@explorer_status", class = [explorer__status-text, u-fill])
             text(t("explorer.shortcuts"), class = explorer__mono)
           }
@@ -52,6 +104,16 @@ component {
       column(class = properties__backdrop, on_press = press("close_dialog")) {
         column(on_press = press("keep")) {
           ExplorerNewProject
+        }
+      }
+    }
+    if @environment_destroy_open {
+      column(class = properties__backdrop, on_press = press("close_dialog")) {
+        column(on_press = press("keep"), class = new-project) {
+          DestroyEnvironmentForm(
+            session = @environment_destroy_session,
+            name_hint = @environment_destroy_name,
+          )
         }
       }
     }

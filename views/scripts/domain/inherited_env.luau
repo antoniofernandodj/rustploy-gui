@@ -3,11 +3,16 @@
 -- variáveis, como seções do `.env` (o mesmo que o daemon funde em
 -- features/deploy/env_resolve.rs).
 
+local Protocol = require("../types/protocol")
 local State = require("../infra/state")
 
 local M = {}
 
-type Section = { title: string, env_vars: any, env_comments: any }
+export type Section = {
+    title: string,
+    env_vars: { Protocol.EnvVar }?,
+    env_comments: { Protocol.EnvComment }?,
+}
 
 --- As variáveis do projeto `project_id`.
 function M.of_project(project_id: string): { Section }
@@ -25,7 +30,8 @@ function M.of_project(project_id: string): { Section }
     return {}
 end
 
---- O que um job herda: as do serviço que o dispara (se houver) e as do projeto.
+--- O que um job herda: as do serviço que o dispara (se houver) e as do
+--- projeto.
 function M.of_job(project_id: string, trigger_service_id: string?): { Section }
     local sections = M.of_project(project_id)
     for _, entry in ipairs(State.snap and State.snap.services or {}) do

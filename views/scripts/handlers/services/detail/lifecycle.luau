@@ -24,7 +24,6 @@ local function deploy_single(requested_service_id: string?): ()
     Stores.advanced_shared_2.set {
         service_action_message = i18n.tr("iniciando deploy…"),
     }
-    Stores.service.set { service_action_color = "#58A6FF" }
     -- Nome do serviço (para a notificação do SO no desfecho, ver stream.luau):
     -- resolvido agora, do snapshot corrente, pois o evento só traz o
     -- service_id.
@@ -65,7 +64,6 @@ local function deploy_single(requested_service_id: string?): ()
             deploy_start_ok and i18n.tr("resposta inesperada")
                 or ("erro: " .. deploy_start_response)
         )
-        Stores.service.set { service_action_color = "#F85149" }
         toast {
             message = tostring(
                 deploy_start_ok and i18n.tr("resposta inesperada do daemon")

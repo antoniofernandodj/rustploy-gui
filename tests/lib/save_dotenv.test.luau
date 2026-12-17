@@ -29,7 +29,10 @@ local function save(answer, owner, dotenv)
 end
 
 function test_grava_o_env_no_lugar_escolhido()
-    assert_eq(save('"/tmp/x.env"', "minha api", "A=1"), "minha-api.env|/tmp/x.env=A=1\n")
+    assert_eq(
+        save('"/tmp/x.env"', "minha api", "A=1"),
+        "minha-api.env|/tmp/x.env=A=1\n"
+    )
 end
 
 function test_cancelar_nao_grava()
@@ -46,9 +49,14 @@ local function click(vm_name, state)
     tela:call("init")
     tela:eval([[
         local State = require("infra/state")
-        State.snap = { projects = { { id = "prj_1", name = "loja" } }, services = {}, jobs = {} }
+        State.snap = {
+            projects = { { id = "prj_1", name = "loja" } },
+            services = {},
+            jobs = {},
+        }
         require("infra/download").save_dotenv = function(owner, dotenv)
-            require("infra/screen_stores").shell.set("daemon_version", owner .. "|" .. dotenv)
+            local Stores = require("infra/screen_stores")
+            Stores.shell.set("daemon_version", owner .. "|" .. dotenv)
         end
     ]])
     for key, value in pairs(state) do

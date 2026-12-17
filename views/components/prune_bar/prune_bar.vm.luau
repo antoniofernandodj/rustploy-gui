@@ -3,6 +3,7 @@
 -- os dangling/anônimos, ou todos os sem uso). O resultado aparece em
 -- `Stores.containers_shared.runtime_message`.
 
+local format = require("../../scripts/presentation/format")
 local Stores = require("../../scripts/infra/screen_stores")
 return {
     state = { all_unused = false },
@@ -58,7 +59,7 @@ return {
                     runtime_message = string.format(
                         i18n.tr("removidos: %d · %s liberados"),
                         response.PruneResult.count or 0,
-                        require("../../scripts/presentation/format").format_bytes(
+                        format.format_bytes(
                             response.PruneResult.reclaimed_bytes
                         )
                     ),

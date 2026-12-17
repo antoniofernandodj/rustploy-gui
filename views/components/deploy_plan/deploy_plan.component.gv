@@ -2,7 +2,11 @@
 // ou `aceitar`; o Rejeitar só fecha.
 component {
   resources {
-    dialog(name = deploy_plan, :title = t("deploy_plan.title"), icon = question) {
+    dialog(
+      name = deploy_plan,
+      :title = t("deploy_plan.title"),
+      icon = question,
+    ) {
       column(spacing = 8, width = fill) {
         text(t("deploy_plan.order"), class = u-label-cap)
         text("{__dialog.message}")

@@ -5,23 +5,19 @@
 -- mini_app_window.vm.luau, e as duas chamam `handle`.
 
 local Stores = require("../../infra/screen_stores")
+local Helpers = require("../../support/helpers")
 local Stream = require("stream")
 local Layout = require("desktop_layout")
 local MiniApps = require("mini_apps")
 
 local M = {}
 
-local function field(payload: any, name: string): string
-    return if type(payload) == "table" then tostring(payload[name] or "") else ""
-end
+local field = Helpers.text_field
 
 -- As confirmações só aparecem onde a pessoa está: a janela principal e as do
 -- Explorador. As demais só se atualizam.
 local function announce(message: string): ()
-    if
-        not MiniApps.is_mini_app()
-        or Stores.navigation.view == "explorer"
-    then
+    if not MiniApps.is_mini_app() or Stores.navigation.view == "explorer" then
         toast { message = message, kind = "success" }
     end
 end
@@ -39,34 +35,12 @@ local function publish_explorer(): ()
     end
 end
 
-local function job_created(payload: any): ()
-    local job_id = field(payload, "id")
-    -- A tela do job só existe na casca antiga; na área de trabalho e no
-    -- Explorador o item novo aparece na pasta.
-    local view = Stores.navigation.view
-    if job_id ~= "" and view ~= "desktop" and view ~= "explorer" then
-        require("../jobs/job_screen").open(job_id)
-    end
-end
-
-local HANDLERS: { [string]: (payload: any) -> () } = {
-    project_created = function(payload)
-        announce(
-            i18n.tr("Projeto \"")
-                .. field(payload, "name")
-                .. i18n.tr("\" criado")
-        )
-        Stream.refresh_now()
-    end,
-    services_reordered = function()
-        announce(i18n.tr("Serviços reordenados"))
-        Stream.refresh_now()
-    end,
+local HANDLERS: { [string]: (payload: unknown) -> () } = {
     service_created = function(payload)
         announce(
-            i18n.tr("Serviço \"")
+            i18n.tr('Serviço "')
                 .. field(payload, "name")
-                .. i18n.tr("\" criado")
+                .. i18n.tr('" criado')
         )
         refresh_infra()
         Stream.refresh_now()
@@ -78,7 +52,9 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
             or Stores.navigation.view == "explorer"
         then
             toast {
-                message = i18n.tr("Serviço criado, mas não entrou na Infra: ")
+                message = i18n.tr(
+                    "Serviço criado, mas não entrou na Infra: "
+                )
                     .. field(payload, "problem"),
                 kind = "error",
             }
@@ -86,16 +62,13 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
     end,
     job_created = function(payload)
         announce(
-            i18n.tr("Job \"") .. field(payload, "name") .. i18n.tr("\" criado")
+            i18n.tr('Job "') .. field(payload, "name") .. i18n.tr('" criado')
         )
         Stream.refresh_now()
-        job_created(payload)
     end,
     registry_token_created = function(payload)
         announce(
-            i18n.tr("Token \"")
-                .. field(payload, "name")
-                .. i18n.tr("\" criado")
+            i18n.tr('Token "') .. field(payload, "name") .. i18n.tr('" criado')
         )
         require("../../presentation/registry_view").refresh_tokens()
     end,
@@ -141,7 +114,7 @@ local HANDLERS: { [string]: (payload: any) -> () } = {
     end,
 }
 
-function M.handle(event: string, payload: any): ()
+function M.handle(event: string, payload: unknown): ()
     local handler = HANDLERS[event]
     if handler then
         handler(payload)

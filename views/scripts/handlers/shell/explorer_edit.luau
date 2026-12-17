@@ -8,22 +8,21 @@ local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Tree = require("../../presentation/explorer_tree")
+local ExplorerApi = require("explorer_api")
 local ServiceSpec = require("../../domain/service_spec")
 local Stream = require("stream")
 
 local M = {}
 
 type Change = { undo: () -> boolean, redo: () -> boolean }
-type Copied = { kind: string, ref: string, name: string }
+type Copied = { kind: Tree.Kind, ref: string, name: string }
 
 local undo_stack: { Change } = {}
 local redo_stack: { Change } = {}
 local clipboard: { Copied } = {}
 local clipboard_is_cut = false
 
-local function explorer()
-    return require("explorer")
-end
+local explorer = ExplorerApi.get
 
 local function warn(message: string): ()
     toast { message = message, kind = "warning" }
@@ -41,8 +40,9 @@ local function can_rename(node: Tree.Node?): boolean
         return false
     end
     local kind = node.kind
+    -- Sem ambiente: o daemon não renomeia um (só o projeto-cópia, que a árvore
+    -- não mostra).
     return kind == "project"
-        or kind == "environment"
         or kind == "service"
         or kind == "infra_item"
         or kind == "job"
@@ -54,8 +54,8 @@ end
 
 -- A pasta onde colar: o projeto escolhido, senão o projeto aberto.
 local function paste_folder(): Tree.Node?
-    for _, node in { explorer().target(), explorer().current() } :: { any } do
-        if node.kind == "project" or node.kind == "environment" then
+    for _, node: Tree.Node? in { explorer().target(), explorer().current() } do
+        if node and (node.kind == "project" or node.kind == "environment") then
             return node
         end
     end

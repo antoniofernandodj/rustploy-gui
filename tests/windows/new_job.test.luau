@@ -85,7 +85,8 @@ function test_novo_job_init__o_cliente_da_api_vem_da_conexao_semeada()
     ]]
     assert_eq(nova():eval(cliente), "sem")
     assert_eq(
-        nova({ api_url = "http://127.0.0.1:1", api_token = "t" }):eval(cliente),
+        nova({ api_url = "http://127.0.0.1:1", api_token = "t" })
+            :eval(cliente),
         "com"
     )
 end

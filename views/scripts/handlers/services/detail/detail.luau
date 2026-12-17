@@ -11,7 +11,6 @@ local State = require("../../../infra/state")
 local InfraStore = require("../../../domain/infra_store")
 local Infra = require("../../../presentation/infra_view")
 local format = require("../../../presentation/format")
-local History = require("../../shell/history")
 local ExplorerLinks = require("../../shell/explorer_links")
 local EnvRows = require("../../projects/env_rows")
 local ServiceDescription = require("../service_description")
@@ -22,26 +21,20 @@ local split_registry_image = Common.split_registry_image
 local service_releases_by_id = Common.service_releases_by_id
 local M = require("hub")
 
--- Abrir o detalhe de um serviço: navega e dispara o fetch (spec + logs +
--- deployments + provedores Git). O fetch suspende a corrotina, sem travar a
--- UI; service_loading=true segura os Selects até tudo chegar.
+--- Abre um serviço no Explorador.
 function M.open_service(service_id: string, tab_name: string?): ()
-    if ExplorerLinks.follow("service", service_id, tab_name) then
-        return
-    end
-    History.push()
-    Stores.navigation.set { view = "service" }
-    M.load_service(service_id, tab_name or "general")
+    ExplorerLinks.open("service", service_id, tab_name)
 end
 
---- Carrega o detalhe sem mudar de visão (o Explorador o desenha no painel).
+--- Carrega o detalhe de um serviço (spec, deployments e provedores Git). O
+--- fetch suspende a corrotina sem travar a UI; `service_loading` segura os
+--- Selects até tudo chegar.
 function M.load_service(service_id: string, tab_name: string): ()
     State.revealed_secrets = {}
     Stores.selection_service.set("selected_service", service_id)
     Stores.navigation.set { tab = tab_name }
     Stores.service.set { service_error = "" }
     Stores.advanced_shared_2.set { service_action_message = "" }
-    Stores.service.set { service_action_color = "#8B949E" }
     M.data_reset()
     if State.deploy_track.service_id ~= service_id then
         Stores.service.set {
@@ -58,30 +51,6 @@ function M.load_service(service_id: string, tab_name: string): ()
     Infra.load()
     M.fetch_service_detail(service_id)
 end
-
--- Voltar (history.luau) reabre o serviço pelo mesmo caminho do clique — o
--- store ainda guarda o detalhe do ÚLTIMO serviço aberto — e devolve a aba em
--- que estava.
-History.register("service", function(snap)
-    local service_id = snap.selected_service or ""
-    -- O detalhe ainda é o deste serviço (veio da tela de um job): só volta a
-    -- mostrá-lo, já na aba certa, e atualiza por baixo.
-    if State.loaded_service_id == service_id then
-        Stores.selection_service.set("selected_service", service_id)
-        Stores.navigation.set("tab", snap.tab)
-        Stores.service_shared.set(
-            "service_is_infra",
-            InfraStore.is_infra(service_id)
-        )
-        -- a tela do job zera o serviço escolhido: a lista volta antes de
-        -- aparecer
-        ServiceJobs.update()
-        Stores.navigation.set { view = "service" }
-        M.fetch_service_detail(service_id)
-        return
-    end
-    M.open_service(service_id, snap.tab)
-end)
 
 -- One-shot: monta TODAS as chaves svc_*/f_* do painel de detalhe (equivalente
 -- a net/services.rs::fetch_detail_inner).
@@ -131,8 +100,6 @@ function M.fetch_service_detail(service_id: string): ()
         deployments = deploy_history_response.Deployments
     end
 
-    local status_label, status_color =
-        format.status_label_color(service_record.status)
     local source_kind, _source_detail, _source_build =
         format.source_summary_parts(spec.source)
 
@@ -178,23 +145,8 @@ function M.fetch_service_detail(service_id: string): ()
     Stores.general.set { service_loading = false }
     Stores.service.set { service_error = "" }
     Stores.service.set("service_name", spec.name)
-    -- Aba General → "Nome do serviço": campo do form de rename + o aviso do
-    -- que o rename muda (ou não) para este tipo de serviço.
-    if Common.title_timers.save == nil then
-        Stores.service.set("edit_service_name", spec.name)
-    end
-    -- TODO: aviso "o que o rename muda" (nenhum .gv o mostra hoje; religar na
-    -- aba General). if source_kind == "Compose" then
-    -- Stores.service.service_rename_note = i18n.tr( -- campo a criar "A stack
-    -- e os volumes do Docker não mudam com o nome: os dados " .. "continuam os
-    -- mesmos." ) else Stores.service.service_rename_note = i18n.tr( "O
-    -- hostname interno (rp_<nome>) só passa a valer no próximo " .. "deploy.
-    -- Outros serviços que usam o nome antigo em " .. "variáveis de ambiente
-    -- precisam ser atualizados." ) end
     Stores.service.set("service_project", project_name)
     Stores.service.set("service_project_id", spec.project_id)
-    Stores.service.set("service_status_label", status_label)
-    Stores.service.set("service_status_color", status_color)
     Stores.advanced_shared.set("service_source_kind", source_kind)
     State.session.service_compose_original = compose_content
     ServiceDescription.load(service_record.id, spec.description)
@@ -331,7 +283,9 @@ function M.fetch_service_detail(service_id: string): ()
         "pre_deploy_checks",
         format.pre_deploy_queue(spec, project_jobs)
     )
-    Stores.jobs.set { pre_deploy_checks_count = #(pre_deploy_checks_ids(spec)) }
+    Stores.jobs.set {
+        pre_deploy_checks_count = #(pre_deploy_checks_ids(spec)),
+    }
     Stores.jobs.set(
         "pre_deploy_available_jobs",
         format.pre_deploy_available(spec, project_jobs)

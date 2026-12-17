@@ -7,11 +7,23 @@ component(scope = parent) {
   column {
     contextmenu {
       slot
-      menuitem(:label = t("explorer.menu_open"), on_click = open_shortcut(@kind, @target_id))
+      menuitem(
+        :label = t("explorer.menu_open"),
+        on_click = open_shortcut(@kind, @target_id),
+      )
       menuseparator
-      menuitem(:label = t("desktop.shortcut_left"), on_click = move_shortcut(@kind, @target_id, -1))
-      menuitem(:label = t("desktop.shortcut_right"), on_click = move_shortcut(@kind, @target_id, 1))
-      menuitem(:label = t("desktop.shortcut_remove"), on_click = remove_shortcut(@kind, @target_id))
+      menuitem(
+        :label = t("desktop.shortcut_left"),
+        on_click = move_shortcut(@kind, @target_id, -1),
+      )
+      menuitem(
+        :label = t("desktop.shortcut_right"),
+        on_click = move_shortcut(@kind, @target_id, 1),
+      )
+      menuitem(
+        :label = t("desktop.shortcut_remove"),
+        on_click = remove_shortcut(@kind, @target_id),
+      )
     }
   }
 }

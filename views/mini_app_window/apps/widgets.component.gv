@@ -1,18 +1,34 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
-    link(rel = import, href = "../../components/window_frame/window_frame.component.gv", as = WindowFrame)
-    link(rel = import, href = "../../home/desktop/widgets.component.gv", as = WidgetsView)
+    link(
+      rel = import,
+      href = "../../components/window_frame/window_frame.component.gv",
+      as = WindowFrame,
+    )
+    link(
+      rel = import,
+      href = "../../home/desktop/widgets.component.gv",
+      as = WidgetsView,
+    )
   }
   WindowFrame {
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window.drag(), on_double_click = window.maximize()) {
+      row(
+        class = titlebar__drag,
+        on_press = window.drag(),
+        on_double_click = window.maximize(),
+      ) {
         text("●", class = titlebar__dot)
-        text("Widgets da área de trabalho", class = titlebar__title)
+        text(t("desktop.menu_widgets"), class = titlebar__title)
       }
       button("—", class = titlebar__btn, on_click = window.minimize())
       button("□", class = titlebar__btn, on_click = window.maximize())
-      button("✕", class = [titlebar__btn, titlebar__btn--close], on_click = close_mini_app())
+      button(
+        "✕",
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = close_mini_app(),
+      )
     }
     column(width = fill, height = fill) {
       WidgetsView

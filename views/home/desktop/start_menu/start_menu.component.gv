@@ -1,0 +1,89 @@
+// O menu Iniciar: a busca, os aplicativos e o Desconectar. Com um termo
+// digitado, os resultados tomam o lugar dos aplicativos.
+component {
+  viewmodel(src = "start_menu.vm.luau")
+
+  column(class = desktop__menu) {
+    // Cabeçalho: a marca e o alvo da sessão (daemon + servidor).
+    column(class = desktop__menu-head) {
+      row(spacing = 8, align_y = center) {
+        text("Rustploy OS", class = desktop__menu-title)
+        column(class = desktop__spacer)
+        text(@daemon_version, class = desktop__menu-version)
+      }
+      text(@connected_server, class = desktop__menu-server)
+    }
+    form(on_submit = submit(), class = desktop__search) {
+      textinput(
+        class = desktop__search-field,
+        :placeholder = t("desktop.search"),
+        ::value = @desktop_search,
+        on_change = type_search(),
+        autofocus = true,
+      )
+    }
+
+    if @desktop_search != "" {
+      row(if = @desktop_search_is_empty, class = desktop__menu-section) {
+        text(t("desktop.search_empty"), class = desktop__menu-section-text)
+      }
+      each @desktop_search_results as result {
+        button(
+          class = desktop__menu-item,
+          :class.desktop__menu-item--chosen = @result.first,
+          on_click = pick(@result.position),
+        ) {
+          svg(
+            src = @result.icon,
+            class = [desktop__menu-icon, desktop__menu-icon--blue],
+          )
+          text("@result.name", class = desktop__menu-label)
+          column(class = desktop__spacer)
+          text("@result.detail", class = desktop__menu-server)
+        }
+      }
+    } else {
+      row(class = desktop__menu-section) {
+        text(t("desktop.menu_apps"), class = desktop__menu-section-text)
+      }
+      each @desktop_apps as app {
+        button(class = desktop__menu-item, on_click = open_app(@app.view)) {
+          svg(
+            src = @app.icon,
+            class = "desktop__menu-icon desktop__menu-icon--@app.tone",
+          )
+          text("@app.label", class = desktop__menu-label)
+        }
+      }
+      row(class = desktop__menu-section) {
+        text(t("desktop.menu_system"), class = desktop__menu-section-text)
+      }
+      each @desktop_system_apps as app {
+        button(class = desktop__menu-item, on_click = open_app(@app.view)) {
+          svg(
+            src = @app.icon,
+            class = "desktop__menu-icon desktop__menu-icon--@app.tone",
+          )
+          text("@app.label", class = desktop__menu-label)
+          column(class = desktop__spacer)
+          text(
+            t("desktop.new_version"),
+            if = @app.view == "settings" && @update_is_available,
+            class = desktop__menu-badge,
+          )
+        }
+      }
+    }
+    hr
+    button(
+      class = [desktop__menu-item, desktop__menu-item--danger],
+      on_click = disconnect(),
+    ) {
+      svg(
+        src = "assets/icons/ex-log-out.svg",
+        class = [desktop__menu-icon, desktop__menu-icon--red],
+      )
+      text(t("desktop.menu_disconnect"), class = desktop__menu-label--danger)
+    }
+  }
+}

@@ -5,6 +5,7 @@ component(scope = parent) {
     prop(name = kind, type = string, default = "")
     prop(name = id, type = string, default = "")
     prop(name = has_content, type = bool, default = false)
+    prop(name = in_environment, type = bool, default = false)
     prop(name = fill, type = bool, default = true)
   }
 
@@ -13,99 +14,334 @@ component(scope = parent) {
       "projects_root" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.new_project"), on_click = menu("new_project", @id))
+          menuitem(
+            :label = t("explorer.new_project"),
+            on_click = menu("new_project", @id),
+          )
         }
       }
-      "project", "environment" {
+      "project" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
-          menuitem(:label = t("explorer.menu_open_window"), on_click = menu("open_window", @id))
-          menuitem(:label = t("explorer.menu_pin"), on_click = menu("pin_desktop", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_window"),
+            on_click = menu("open_window", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_pin"),
+            on_click = menu("pin_desktop", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.new_service"), on_click = menu("new_service", @id))
-          menuitem(:label = t("explorer.menu_deploy_all"), on_click = menu("deploy_all", @id))
-          menuitem(:label = t("explorer.paste"), on_click = menu("paste", @id), if = @explorer_can_paste)
+          menuitem(
+            :label = t("explorer.new_service"),
+            on_click = menu("new_service", @id),
+          )
+          menuitem(
+            :label = t("explorer.new_job"),
+            on_click = menu("new_job", @id),
+          )
+          menuitem(
+            :label = t("explorer.new_environment"),
+            on_click = menu("new_environment", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_deploy_all"),
+            on_click = menu("deploy_all", @id),
+          )
+          menuitem(
+            :label = t("explorer.paste"),
+            on_click = menu("paste", @id),
+            if = @explorer_can_paste,
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_move_up"), on_click = menu("move_up", @id))
-          menuitem(:label = t("explorer.menu_move_down"), on_click = menu("move_down", @id))
+          menuitem(
+            :label = t("explorer.menu_move_up"),
+            on_click = menu("move_up", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_down"),
+            on_click = menu("move_down", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_rename"), on_click = menu("rename", @id))
-          menuitem(:label = t("explorer.menu_delete_project"), on_click = menu("delete_project", @id), if = !@has_content)
-          menuitem(:label = t("explorer.menu_delete_project"), disabled = true, if = @has_content)
+          menuitem(
+            :label = t("explorer.menu_rename"),
+            on_click = menu("rename", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_delete_project"),
+            on_click = menu("delete_project", @id),
+            if = !@has_content,
+          )
+          menuitem(
+            :label = t("explorer.menu_delete_project"),
+            disabled = true,
+            if = @has_content,
+          )
           menuseparator
-          menuitem(:label = t("explorer.properties"), on_click = menu("properties", @id))
+          menuitem(
+            :label = t("explorer.properties"),
+            on_click = menu("properties", @id),
+          )
+        }
+      }
+      "environment" {
+        contextmenu {
+          slot
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_window"),
+            on_click = menu("open_window", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_pin"),
+            on_click = menu("pin_desktop", @id),
+          )
+          menuseparator
+          menuitem(
+            :label = t("explorer.new_service"),
+            on_click = menu("new_service", @id),
+          )
+          menuitem(
+            :label = t("explorer.new_job"),
+            on_click = menu("new_job", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_deploy_all"),
+            on_click = menu("deploy_all", @id),
+          )
+          menuitem(
+            :label = t("explorer.paste"),
+            on_click = menu("paste", @id),
+            if = @explorer_can_paste,
+          )
+          menuseparator
+          menuitem(
+            :label = t("explorer.menu_move_up"),
+            on_click = menu("move_up", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_down"),
+            on_click = menu("move_down", @id),
+          )
+          menuseparator
+          menuitem(
+            :label = t("explorer.menu_compare"),
+            on_click = menu("compare", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_origin"),
+            on_click = menu("open_origin", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_destroy_environment"),
+            on_click = menu("destroy_environment", @id),
+          )
+          menuseparator
+          menuitem(
+            :label = t("explorer.properties"),
+            on_click = menu("properties", @id),
+          )
         }
       }
       "service", "infra_item" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
-          menuitem(:label = t("explorer.menu_open_window"), on_click = menu("open_window", @id))
-          menuitem(:label = t("explorer.menu_pin"), on_click = menu("pin_desktop", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_window"),
+            on_click = menu("open_window", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_pin"),
+            on_click = menu("pin_desktop", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_deploy"), on_click = menu("deploy", @id))
-          menuitem(:label = t("explorer.menu_reload"), on_click = menu("reload", @id))
-          menuitem(:label = t("explorer.menu_stop"), on_click = menu("stop", @id))
-          menuitem(:label = t("explorer.menu_logs"), on_click = menu("logs", @id))
+          menuitem(
+            :label = t("explorer.menu_deploy"),
+            on_click = menu("deploy", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_reload"),
+            on_click = menu("reload", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_stop"),
+            on_click = menu("stop", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_logs"),
+            on_click = menu("logs", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.copy"), on_click = menu("copy", @id), if = @kind == "service")
-          menuitem(:label = t("explorer.menu_rename"), on_click = menu("rename", @id))
-          menuitem(:label = t("explorer.menu_export"), on_click = menu("export", @id))
-          menuitem(:label = t("explorer.menu_move_up"), on_click = menu("move_up", @id))
-          menuitem(:label = t("explorer.menu_move_down"), on_click = menu("move_down", @id))
+          menuitem(
+            :label = t("explorer.menu_promote"),
+            on_click = menu("promote", @id),
+            if = @in_environment,
+          )
+          menuitem(
+            :label = t("explorer.menu_bring"),
+            on_click = menu("bring", @id),
+            if = @in_environment,
+          )
+          menuitem(
+            :label = t("explorer.copy"),
+            on_click = menu("copy", @id),
+            if = @kind == "service",
+          )
+          menuitem(
+            :label = t("explorer.menu_rename"),
+            on_click = menu("rename", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_export"),
+            on_click = menu("export", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_up"),
+            on_click = menu("move_up", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_down"),
+            on_click = menu("move_down", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_delete_service"), on_click = menu("delete_service", @id))
+          menuitem(
+            :label = t("explorer.menu_delete_service"),
+            on_click = menu("delete_service", @id),
+          )
         }
       }
       "infra_link" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open_original"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_access"), on_click = menu("access", @id))
-          menuitem(:label = t("explorer.menu_logs"), on_click = menu("logs", @id))
+          menuitem(
+            :label = t("explorer.menu_open_original"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_access"),
+            on_click = menu("access", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_logs"),
+            on_click = menu("logs", @id),
+          )
         }
       }
       "job" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
-          menuitem(:label = t("explorer.menu_open_window"), on_click = menu("open_window", @id))
-          menuitem(:label = t("explorer.menu_pin"), on_click = menu("pin_desktop", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_window"),
+            on_click = menu("open_window", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_pin"),
+            on_click = menu("pin_desktop", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_run_now"), on_click = menu("run_now", @id))
-          menuitem(:label = t("explorer.menu_logs"), on_click = menu("logs", @id))
-          menuitem(:label = t("explorer.menu_toggle_job"), on_click = menu("toggle_job", @id))
+          menuitem(
+            :label = t("explorer.menu_run_now"),
+            on_click = menu("run_now", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_logs"),
+            on_click = menu("logs", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_toggle_job"),
+            on_click = menu("toggle_job", @id),
+          )
           menuseparator
           menuitem(:label = t("explorer.cut"), on_click = menu("cut", @id))
           menuitem(:label = t("explorer.copy"), on_click = menu("copy", @id))
-          menuitem(:label = t("explorer.menu_rename"), on_click = menu("rename", @id))
-          menuitem(:label = t("explorer.menu_move_up"), on_click = menu("move_up", @id))
-          menuitem(:label = t("explorer.menu_move_down"), on_click = menu("move_down", @id))
+          menuitem(
+            :label = t("explorer.menu_rename"),
+            on_click = menu("rename", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_up"),
+            on_click = menu("move_up", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_move_down"),
+            on_click = menu("move_down", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_delete_job"), on_click = menu("delete_job", @id))
+          menuitem(
+            :label = t("explorer.menu_delete_job"),
+            on_click = menu("delete_job", @id),
+          )
         }
       }
       "infra_category" {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
           menuseparator
-          menuitem(:label = t("explorer.menu_new_infra"), on_click = menu("new_infra", @id))
+          menuitem(
+            :label = t("explorer.menu_new_infra"),
+            on_click = menu("new_infra", @id),
+          )
         }
       }
       else {
         contextmenu {
           slot
-          menuitem(:label = t("explorer.menu_open"), on_click = menu("open", @id))
-          menuitem(:label = t("explorer.menu_open_tab"), on_click = menu("open_tab", @id))
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
         }
       }
     }

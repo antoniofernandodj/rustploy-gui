@@ -1,8 +1,16 @@
 // A pasta aberta: o título, a ordem, a vista e os itens em grade ou tabela.
 component(scope = parent) {
   resources {
-    link(rel = import, href = "../explorer_menu/explorer_menu.component.gv", as = ExplorerMenu)
-    link(rel = import, href = "../explorer_folder_menu/explorer_folder_menu.component.gv", as = ExplorerFolderMenu)
+    link(
+      rel = import,
+      href = "../explorer_menu/explorer_menu.component.gv",
+      as = ExplorerMenu,
+    )
+    link(
+      rel = import,
+      href = "../explorer_folder_menu/explorer_folder_menu.component.gv",
+      as = ExplorerFolderMenu,
+    )
   }
 
   ExplorerFolderMenu {
@@ -11,22 +19,58 @@ component(scope = parent) {
         text("@explorer_title", class = explorer__title)
         text("@explorer_summary", class = [explorer__summary, u-fill])
         row(class = explorer__modes) {
-          button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "icons", on_click = set_mode("icons")) {
+          button(
+            class = explorer__mode,
+            :class.explorer__mode--on = @explorer_mode == "icons",
+            on_click = set_mode("icons"),
+          ) {
             row(class = explorer__mode-row) {
-              svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "icons", src = "assets/icons/ex-grid.svg")
-              text(t("explorer.view_icons"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "icons")
+              svg(
+                class = explorer-icon,
+                :class.explorer-icon--on = @explorer_mode == "icons",
+                src = "assets/icons/ex-grid.svg",
+              )
+              text(
+                t("explorer.view_icons"),
+                class = explorer__mode-text,
+                :class.explorer__mode-text--on = @explorer_mode == "icons",
+              )
             }
           }
-          button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "large", on_click = set_mode("large")) {
+          button(
+            class = explorer__mode,
+            :class.explorer__mode--on = @explorer_mode == "large",
+            on_click = set_mode("large"),
+          ) {
             row(class = explorer__mode-row) {
-              svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "large", src = "assets/icons/ex-square.svg")
-              text(t("explorer.view_large"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "large")
+              svg(
+                class = explorer-icon,
+                :class.explorer-icon--on = @explorer_mode == "large",
+                src = "assets/icons/ex-square.svg",
+              )
+              text(
+                t("explorer.view_large"),
+                class = explorer__mode-text,
+                :class.explorer__mode-text--on = @explorer_mode == "large",
+              )
             }
           }
-          button(class = explorer__mode, :class.explorer__mode--on = @explorer_mode == "details", on_click = set_mode("details")) {
+          button(
+            class = explorer__mode,
+            :class.explorer__mode--on = @explorer_mode == "details",
+            on_click = set_mode("details"),
+          ) {
             row(class = explorer__mode-row) {
-              svg(class = explorer-icon, :class.explorer-icon--on = @explorer_mode == "details", src = "assets/icons/ex-list.svg")
-              text(t("explorer.view_details"), class = explorer__mode-text, :class.explorer__mode-text--on = @explorer_mode == "details")
+              svg(
+                class = explorer-icon,
+                :class.explorer-icon--on = @explorer_mode == "details",
+                src = "assets/icons/ex-list.svg",
+              )
+              text(
+                t("explorer.view_details"),
+                class = explorer__mode-text,
+                :class.explorer__mode-text--on = @explorer_mode == "details",
+              )
             }
           }
         }
@@ -47,11 +91,27 @@ component(scope = parent) {
               row_class = "explorer__trow explorer__cell table__row--divided",
               class = u-fill-all,
             ) {
-              tablecolumn(key = name, :label = t("explorer.col_name"), class = explorer__col-name) {
-                ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+              tablecolumn(
+                key = name,
+                :label = t("explorer.col_name"),
+                class = explorer__col-name,
+              ) {
+                ExplorerMenu(
+                  kind = @r.kind,
+                  id = @r.id,
+                  has_content = @r.has_content,
+                  in_environment = @r.in_environment,
+                ) {
                   row(class = [explorer__name, u-fill]) {
-                    button(class = explorer__row-hit, :class.explorer__row-hit--on = @r.selected, on_click = tile(@r.id)) {
-                      svg(class = "explorer-icon explorer-icon--@r.hue", src = @r.icon)
+                    button(
+                      class = explorer__row-hit,
+                      :class.explorer__row-hit--on = @r.selected,
+                      on_click = tile(@r.id),
+                    ) {
+                      svg(
+                        class = "explorer-icon explorer-icon--@r.hue",
+                        src = @r.icon,
+                      )
                     }
                     if @r.id == @explorer_renaming {
                       form(on_submit = commit_rename(), class = u-fill) {
@@ -63,31 +123,73 @@ component(scope = parent) {
                         )
                       }
                     } else {
-                      button(class = explorer__row-hit, :class.explorer__row-hit--on = @r.selected, on_click = name_click(@r.id)) {
+                      button(
+                        class = explorer__row-hit,
+                        :class.explorer__row-hit--on = @r.selected,
+                        on_click = name_click(@r.id),
+                      ) {
                         text("@r.short_name", class = explorer__name-text)
                       }
                     }
                   }
                 }
               }
-              tablecolumn(key = type, :label = t("explorer.col_type"), class = explorer__col-type) {
-                ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+              tablecolumn(
+                key = type,
+                :label = t("explorer.col_type"),
+                class = explorer__col-type,
+              ) {
+                ExplorerMenu(
+                  kind = @r.kind,
+                  id = @r.id,
+                  has_content = @r.has_content,
+                  in_environment = @r.in_environment,
+                ) {
                   text("@r.type", class = [explorer__cell, u-fill])
                 }
               }
-              tablecolumn(key = status, :label = t("explorer.col_state"), class = explorer__col-state) {
-                ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
+              tablecolumn(
+                key = status,
+                :label = t("explorer.col_state"),
+                class = explorer__col-state,
+              ) {
+                ExplorerMenu(
+                  kind = @r.kind,
+                  id = @r.id,
+                  has_content = @r.has_content,
+                  in_environment = @r.in_environment,
+                ) {
                   row(class = u-fill) {
-                    row(if = @r.status != "", class = "explorer-badge explorer-badge--@r.tone") {
-                      text("●", if = @r.tone != "none", class = explorer-badge__dot)
+                    row(
+                      if = @r.status != "",
+                      class = "explorer-badge explorer-badge--@r.tone",
+                    ) {
+                      text(
+                        "●",
+                        if = @r.tone != "none",
+                        class = explorer-badge__dot,
+                      )
                       text("@r.status", class = explorer-badge__text)
                     }
                   }
                 }
               }
-              tablecolumn(key = detail, :label = t("explorer.col_detail"), class = explorer__col-detail) {
-                ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content) {
-                  text("@r.short_detail", class = [explorer__cell, explorer__cell--mono, u-fill], tooltip = "@r.detail_tip")
+              tablecolumn(
+                key = detail,
+                :label = t("explorer.col_detail"),
+                class = explorer__col-detail,
+              ) {
+                ExplorerMenu(
+                  kind = @r.kind,
+                  id = @r.id,
+                  has_content = @r.has_content,
+                  in_environment = @r.in_environment,
+                ) {
+                  text(
+                    "@r.short_detail",
+                    class = [explorer__cell, explorer__cell--mono, u-fill],
+                    tooltip = "@r.detail_tip",
+                  )
                 }
               }
             }
@@ -97,13 +199,22 @@ component(scope = parent) {
           scrollable(width = fill, height = fill) {
             flow(spacing = 12, row_spacing = 12, class = explorer__grid) {
               each @explorer_rows as r (key = id) {
-                ExplorerMenu(kind = @r.kind, id = @r.id, has_content = @r.has_content, fill = false) {
+                ExplorerMenu(
+                  kind = @r.kind,
+                  id = @r.id,
+                  has_content = @r.has_content,
+                  in_environment = @r.in_environment,
+                  fill = false,
+                ) {
                   column(
                     class = explorer-tile,
                     :class.explorer-tile--large = @explorer_mode == "large",
                     :class.explorer-tile--on = @r.selected,
                   ) {
-                    button(class = explorer-tile__hit, on_click = tile(@r.id)) {
+                    button(
+                      class = explorer-tile__hit,
+                      on_click = tile(@r.id),
+                    ) {
                       container(class = explorer-tile__box) {
                         svg(
                           class = "explorer-tile__icon explorer-icon--@r.hue",
@@ -122,13 +233,26 @@ component(scope = parent) {
                         )
                       }
                     } else {
-                      button(class = explorer-tile__hit, on_click = name_click(@r.id)) {
+                      button(
+                        class = explorer-tile__hit,
+                        on_click = name_click(@r.id),
+                      ) {
                         text("@r.tile_name", class = explorer-tile__label)
                       }
                     }
                     row(class = explorer-tile__meta) {
-                      text("●", if = @r.tone != "none", class = "explorer-tile__dot explorer-dot--@r.tone")
-                      text("@r.caption", class = "explorer-tile__caption explorer-tile__caption--@r.tone")
+                      text(
+                        "●",
+                        if = @r.tone != "none",
+                        class = "explorer-tile__dot explorer-dot--@r.tone",
+                      )
+                      text(
+                        "@r.caption",
+                        class = [
+                    explorer-tile__caption,
+                    "explorer-tile__caption--@r.tone",
+                  ],
+                      )
                     }
                   }
                 }

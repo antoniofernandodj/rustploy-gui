@@ -8,6 +8,20 @@ function M.trim(value: any): string
     return (tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+--- Os campos de um dado que veio de fora (broadcast, storage); vazio quando
+--- não é uma tabela.
+function M.fields(value: unknown): { [string]: unknown }
+    return if type(value) == "table"
+        then (value :: unknown) :: { [string]: unknown }
+        else {}
+end
+
+--- O campo `name` de um dado de fora como texto ("" se faltar).
+function M.text_field(value: unknown, name: string): string
+    local found = M.fields(value)[name]
+    return if found == nil then "" else tostring(found)
+end
+
 -- Referência a secret num valor de env var → nome do secret (ou nil se o valor
 -- for texto comum). Aceita as DUAS formas em que a referência aparece no
 -- projeto, porque cada uma é a sintaxe natural de um lugar:

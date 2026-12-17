@@ -100,16 +100,23 @@ M.desktop = app_store("desktop", {
     desktop_shortcuts = json.array({}),
     desktop_sort_mode = "free",
     desktop_next_job = "—",
-    desktop_last_backup = "Aguardando dados",
+    desktop_last_backup = "",
     desktop_server_clock = "--:--",
     desktop_notifications = json.array({}),
     desktop_unread_count = 0,
     desktop_notification_total = 0,
     desktop_widget_server = true,
     desktop_widget_deploys = true,
-    -- A chave do popover do botão Iniciar: "true" com o menu aberto, "" fechado.
-    -- O `open()` do desktop.vm a limpa para o menu fechar ao abrir uma janela.
+    -- A chave do popover do botão Iniciar: "true" com o menu aberto, ""
+    -- fechado. O `open()` do desktop.vm a limpa para o menu fechar ao abrir
+    -- uma janela.
     desktop_start_menu = "",
+    -- Os aplicativos do menu e a busca dele (handlers/shell/start_menu.luau).
+    desktop_apps = json.array({}),
+    desktop_system_apps = json.array({}),
+    desktop_search = "",
+    desktop_search_results = json.array({}),
+    desktop_search_is_empty = false,
     -- Janelas de mini-app abertas, para as pills da barra de tarefas:
     -- [{ id, title, view, icon }] (JSON). O `open()` acrescenta; a janela
     -- avisa o fechamento por `broadcast("mini_app_closed")`.
@@ -118,6 +125,7 @@ M.desktop = app_store("desktop", {
 })
 
 M.desktop_window = app_store("desktop_window", {
+    desktop_window_target = "",
     desktop_window_view = "running",
     desktop_window_title = "Rustploy",
     desktop_window_id = "",
@@ -249,6 +257,9 @@ M.explorer = app_store("explorer", {
     explorer_can_back = false,
     explorer_can_forward = false,
     explorer_can_up = false,
+    -- O filtro por nome da pasta e das subpastas (Ctrl+F).
+    explorer_filtering = false,
+    explorer_filter = "",
     -- Renomear no lugar: o caminho do item e o texto digitado.
     explorer_renaming = "",
     explorer_rename_text = "",
@@ -276,6 +287,10 @@ M.explorer = app_store("explorer", {
     -- O diálogo "Novo projeto" e o nome digitado.
     explorer_new_project = false,
     explorer_new_project_name = "",
+    -- O projeto de que se cria um ambiente; vazio = o diálogo cria um projeto.
+    explorer_new_environment_of = "",
+    explorer_can_new_environment = false,
+    explorer_can_compare = false,
     -- O projeto com o diálogo de propriedades aberto; vazio = fechado.
     explorer_properties = "",
     explorer_properties_name = "",
@@ -294,6 +309,7 @@ M.service_overview = app_store("service_overview", {
     overview_notice_detail = "",
     overview_provider = json.array({}),
     overview_runtime = json.array({}),
+    overview_containers = json.array({}),
     overview_cpu = "—",
     overview_cpu_percent = 0,
     overview_memory = "—",
@@ -357,7 +373,6 @@ M.job = app_store("job", {
     job_detail = json.array({}),
     job_form_session = "",
     job_name = "",
-    job_name_readonly = false,
     job_runs = json.array({}),
 })
 
@@ -419,15 +434,8 @@ M.migrar = app_store("migrar", {
     migration_steps = "",
 })
 
-M.new_project_fields = app_store("new_project_fields", {
-    new_project_busy = false,
-    new_project_error = "",
-    new_project_message = "",
-})
-
--- Onde a janela principal está: login ou shell, a visão da sidebar e a aba do
--- serviço aberto. O retrato do "voltar" (handlers/shell/history.luau) guarda
--- `view` e `tab`.
+-- Onde a janela está: login ou área de trabalho, a visão do mini-app e a aba
+-- do serviço aberto.
 M.navigation = app_store("navigation", {
     screen = "login",
     view = "desktop",
@@ -494,11 +502,6 @@ M.service_export_window = app_store("service_export_window", {
 
 -- Janela "Reordenar serviços" (motor próprio): o projeto e os serviços na
 -- ordem atual, semeados por shell/project_services.
-M.services_reorder_window = app_store("services_reorder_window", {
-    reorder_project_id = "",
-    reorder_items = json.array({}),
-})
-
 M.new_service = app_store("new_service", {
     new_service_busy = false,
     new_service_database_name = "",
@@ -526,20 +529,10 @@ M.project_environments = app_store("project_environments", {
     environment_destroy_name = "",
     environment_destroy_open = false,
     environment_destroy_session = "",
-    environment_is_environment = false,
-    environment_list = "[]",
     environment_only_label = "",
     environment_pairs = json.array({}),
     environment_project_env_count = "",
     environment_project_env_rows = json.array({}),
-})
-
-M.project_jobs = app_store("project_jobs", {
-    project_jobs_grid = json.array({}),
-})
-
-M.project_jobs_shared = app_store("project_jobs_shared", {
-    project_jobs_count = "…",
 })
 
 M.project_secrets_shared = app_store("project_secrets_shared", {
@@ -547,16 +540,9 @@ M.project_secrets_shared = app_store("project_secrets_shared", {
 })
 
 M.project_services = app_store("project_services", {
-    project_tab = "services",
     project_databases = json.array({}),
-    project_services = json.array({}),
     edit_project_description = "",
-    edit_project_name = "",
-    project_action_message = "",
-    project_can_delete = "",
     project_databases_count = "",
-    project_env_count = "…",
-    project_loading = false,
     project_shared_servers_count = "",
 })
 
@@ -564,7 +550,6 @@ M.projects = app_store("projects", {
     -- Quantos serviços há no snapshot; "…" até o primeiro chegar (0 afirmaria
     -- vazio).
     services_count = "…",
-    project_rows = json.array({}),
 })
 
 M.recovery_file_form = app_store("recovery_file_form", {
@@ -622,9 +607,7 @@ M.schedules = app_store("schedules", {
 
 M.service = app_store("service", {
     service_name = "",
-    edit_service_name = "",
     migration_default_database = "",
-    service_action_color = "",
     service_can_migrate = false,
     service_databases_tab = false,
     service_deploy_elapsed = "",
@@ -639,8 +622,6 @@ M.service = app_store("service", {
     service_port_suggestions_count = "",
     service_project = "",
     service_project_id = "",
-    service_status_color = "",
-    service_status_label = "",
     service_warm_color = "",
     service_warm_label = "",
     service_warm_reason = "",
@@ -663,8 +644,6 @@ M.shell = app_store("shell", {
     -- O spec do serviço aberto (handlers/services/detail/links.luau); chega às
     -- abas por prop.
     service_spec = "{}",
-    job_section = "",
-    menu = true,
     connected_server = "",
     daemon_version = "",
 })
@@ -800,10 +779,6 @@ M.new_shared_database = app_store("new_shared_database", {
 
 M.project_databases = app_store("project_databases", {
     project_shared_servers = json.array({}),
-})
-
-M.projects_shared = app_store("projects_shared", {
-    projects_count = "…",
 })
 
 M.route_rule = app_store("route_rule", {

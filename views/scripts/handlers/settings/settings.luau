@@ -192,7 +192,9 @@ function M.update_check(force: boolean): ()
     end
     local update_info = update_check_response.UpdateInfo
     if not update_info then
-        Updates.set { update_message = i18n.tr("resposta inesperada do daemon") }
+        Updates.set {
+            update_message = i18n.tr("resposta inesperada do daemon"),
+        }
         return
     end
     Stream.apply_update_info(update_info)
@@ -296,9 +298,9 @@ function M.update_app_check(): ()
     State.session.update_app_deb_name = plan.deb_name or ""
     State.session.update_app_signature_url = plan.signature_url or ""
     UpdatesShared.set {
-        update_app_message = plan.is_update_available
-                and (i18n.tr("Há uma versão nova do app: ") .. plan.latest_version)
-            or i18n.tr("O app está na versão mais recente."),
+        update_app_message = if plan.is_update_available
+            then i18n.tr("Há uma versão nova do app: ") .. plan.latest_version
+            else i18n.tr("O app está na versão mais recente."),
     }
 end
 

@@ -74,36 +74,27 @@ end
 
 --- a tela de login só espera o erro opcional e o estado da janela
 function test_login__a_tela_de_login_so_espera_o_erro_opcional_e_o_estado_da()
-    confere(app(), MOTOR, {})
+    confere(app(), {})
 end
 
 --- deployments
 function test_shell_cada_visao__deployments()
-    confere(app("deployments"), MOTOR, SESSAO, {
+    confere(app("deployments"), SESSAO, {
         "daemon_uptime",
         "services_label", -- snapshot
         "deployments_message", -- só depois de "limpar finalizados"
     })
 end
 
---- projects
-function test_shell_cada_visao__projects()
-    confere(app("projects"), MOTOR, SESSAO)
-end
-
 --- project_services
 function test_shell_cada_visao__project_services()
-    confere(app("project_services"), MOTOR, SESSAO, {
-        "project_action_message",
-        "project_can_delete",
-        "project_loading",
-        "project_tab",
+    confere(app("project_services"), SESSAO, {
     })
 end
 
 --- service
 function test_shell_cada_visao__service()
-    confere(app("service"), MOTOR, SESSAO, {
+    confere(app("service"), SESSAO, {
         "api_url", -- gravada ao conectar (connect)
         "daemon_uptime",
         "services_label",
@@ -117,8 +108,6 @@ function test_shell_cada_visao__service()
         "service_error",
         "service_project",
         "service_project_id",
-        "service_status_color",
-        "service_status_label",
         "service_warm_reason",
         "service_warm_visible",
         "tab",
@@ -127,12 +116,12 @@ end
 
 --- running
 function test_shell_cada_visao__running()
-    confere(app("running"), MOTOR, SESSAO, { "running_count" })
+    confere(app("running"), SESSAO, { "running_count" })
 end
 
 --- monitoring
 function test_shell_cada_visao__monitoring()
-    confere(app("monitoring"), MOTOR, SESSAO, {
+    confere(app("monitoring"), SESSAO, {
         "host_cpu",
         "host_disk",
         "host_load",
@@ -144,7 +133,6 @@ end
 function test_shell_cada_visao__ingress()
     confere(
         app("ingress"),
-        MOTOR,
         SESSAO,
         -- a aba vem do store (`ingress_tab`), que é computed: `missing()` não
         -- roda computed, então não entra em aba nenhuma
@@ -154,7 +142,7 @@ end
 
 --- deploy_engine
 function test_shell_cada_visao__deploy_engine()
-    confere(app("deploy_engine"), MOTOR, SESSAO, {
+    confere(app("deploy_engine"), SESSAO, {
         "deploy_engine_queued_count",
         "deploy_engine_tab",
         "deploy_engine_uptime",
@@ -165,7 +153,6 @@ end
 function test_shell_cada_visao__runtime()
     confere(
         app("runtime"),
-        MOTOR,
         SESSAO,
         { "runtime_containers_count", "runtime_tab" }
     )
@@ -173,17 +160,12 @@ end
 
 --- settings
 function test_shell_cada_visao__settings()
-    confere(app("settings"), MOTOR, SESSAO, { "settings_tab" })
+    confere(app("settings"), SESSAO, { "settings_tab" })
 end
 
 --- schedules
 function test_shell_cada_visao__schedules()
-    confere(app("schedules"), MOTOR, SESSAO)
-end
-
---- support
-function test_shell_cada_visao__support()
-    confere(app("support"), MOTOR, SESSAO)
+    confere(app("schedules"), SESSAO)
 end
 
 -- A janela não tem script: o que ela prepara ao abrir é o `init` do
@@ -216,18 +198,6 @@ function test_janelas_auxiliares__novo_servico_com_o_projeto_alvo_semeado()
         ),
         {}
     )
-end
-
---- novo projeto
-function test_janelas_auxiliares__novo_projeto()
-    -- O motor lê `<error_prefix><campo>` de TODO form_control, mesmo sem
-    -- `rules` (aqui a descrição é opcional) — uma leitura interna, não
-    -- esquecimento do app. Desde a 0.1.67 todo form declara
-    -- `error_prefix = error_` (antes o motor lia `erro_`), e com isso a chave
-    -- de erro de um campo COM `rules` (error_new_project_name) passa a ser a
-    -- que o próprio motor publica — sai da lista; fica só a da descrição, sem
-    -- regras.
-    confere(janela("views/new_project_form/new_project_form.screen.gv"), {})
 end
 
 --- novo token do registry

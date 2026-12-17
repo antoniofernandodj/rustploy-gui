@@ -1,47 +1,19 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/shell/nav.luau — navegação da sidebar/tabs.
+-- handlers/shell/nav.luau — a visão de cada janela e as abas do serviço.
 
 local Stores = require("../../infra/screen_stores")
-local History = require("history")
 local Services = require("../services/services")
 local Infra = require("../../presentation/infra_view")
 
 local M = {}
 
-function M.goto_view(view: string): ()
-    if
-        (Stores.navigation.view or "") ~= view
-        or (Stores.selection_service.selected_service or "") ~= ""
-    then
-        History.push()
-    end
-    Stores.navigation.set("view", view)
-    Stores.selection_service.set { selected_service = "" }
-end
-
-function M.nav_infra(): ()
-    M.goto_view("infra")
-    Infra.load()
-end
-
-function M.nav_projects(): ()
-    M.goto_view("projects")
-    Stores.selection_project.set { selected_project_id = "" }
-end
-
--- Abre uma visão global com o que ela precisa carregar ao entrar: o mesmo
--- caminho da sidebar e das pastas do sistema do Explorador.
+--- Mostra a visão de um mini-app, com o que ela precisa carregar ao entrar.
 function M.open_view(view: string): ()
+    Stores.navigation.set("view", view)
     if view == "infra" then
-        M.nav_infra()
-        return
-    elseif view == "projects" then
-        M.nav_projects()
-        return
-    end
-    M.goto_view(view)
-    if view == "volumes" then
+        Infra.load()
+    elseif view == "volumes" then
         require("../services/volumes").load()
     elseif view == "settings" then
         Stores.settings.set { settings_tab = "web" }
@@ -50,6 +22,7 @@ function M.open_view(view: string): ()
         require("../settings/settings").git_provider_refresh_list()
         require("../settings/recover").load()
         require("../settings/recovery_key").load()
+        require("../settings/server_settings").load()
     elseif view == "ingress" then
         -- As rotas próprias não vêm no snapshot: busca ao entrar na tela.
         local State = require("../../infra/state")
@@ -65,23 +38,16 @@ function M.open_view(view: string): ()
     end
 end
 
--- Voltar uma visão: Backspace, Alt+← e o botão "voltar" do mouse (o motor
--- chama `on_back` quando a pilha de telas dele está vazia, que é sempre o caso
--- aqui).
+--- Backspace, Alt+← e o botão "voltar" do mouse: só o Explorador tem aonde
+--- voltar.
 function M.on_back(): ()
     if
         Stores.navigation.view == "explorer"
-        and (
-            Stores.explorer.explorer_properties ~= ""
-            or require("explorer").back()
-        )
+        and Stores.explorer.explorer_properties == ""
     then
-        return
+        require("explorer").back()
     end
-    History.back()
 end
-
-function M.deploy_tab(tab_name: string): () end
 
 -- Abas do detalhe do serviço (comando `tab` do service.vm).
 function M.tab(tab_name: string): ()
@@ -90,12 +56,5 @@ function M.tab(tab_name: string): ()
         Services.data_load()
     end
 end
-
--- Órfão desde que a aba virou <tabbar>: a barra grava o tipo do
--- healthcheck sozinha.
---
--- function hckind(k: string): ()
---     form.healthcheck_kind = k
--- end
 
 return M

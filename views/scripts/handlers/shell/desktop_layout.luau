@@ -1,6 +1,8 @@
+--!strict
 -- Atalhos e ordenação da área de trabalho são preferências do cliente.
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
+local Helpers = require("../../support/helpers")
 local InfraStore = require("../../domain/infra_store")
 local Tree = require("../../presentation/explorer_tree")
 local Time = require("../../presentation/time")
@@ -8,6 +10,27 @@ local Time = require("../../presentation/time")
 local M = {}
 
 export type Pin = { kind: string, ref: string }
+type Positions = { [string]: number }
+type Layout = { pins: { Pin }, sort_mode: string, positions: Positions }
+--- O que uma janela manda às outras quando as preferências mudam.
+export type Payload = { server: string, layout: unknown, widgets: unknown }
+
+-- Um lugar da grade; sem item, os campos ficam vazios.
+type Slot = {
+    slot_id: string,
+    has_item: boolean,
+    id: string,
+    kind: string,
+    ref: string,
+    name: string,
+    icon: string,
+    tone: string,
+}
+
+-- A chave de um atalho no mapa de posições.
+local function pin_key(pin: Pin): string
+    return string.format("%s#%d:%s", pin.kind, #pin.ref, pin.ref)
+end
 
 local function storage_key(): string
     local address = tostring(Stores.api.api_url or "servidor")
@@ -20,7 +43,7 @@ end
 
 -- O `storage` é um arquivo por janela: quem muda o layout manda tudo o que é
 -- preferência (atalhos e widgets), e as outras janelas gravam a sua cópia.
-function M.payload(): { [string]: any }
+function M.payload(): Payload
     return {
         server = tostring(Stores.api.api_url or ""),
         layout = storage.get(storage_key()),
@@ -32,18 +55,16 @@ local function broadcast_layout_change(): ()
     broadcast("desktop_layout_changed", M.payload())
 end
 
-function M.receive(payload: any): ()
-    if
-        type(payload) ~= "table"
-        or payload.server ~= tostring(Stores.api.api_url or "")
-    then
+function M.receive(payload: unknown): ()
+    local sent = Helpers.fields(payload)
+    if sent.server ~= tostring(Stores.api.api_url or "") then
         return
     end
-    if type(payload.layout) == "table" then
-        storage.set(storage_key(), payload.layout)
+    if type(sent.layout) == "table" then
+        storage.set(storage_key(), sent.layout)
     end
-    if type(payload.widgets) == "table" then
-        storage.set(widgets_key(), payload.widgets)
+    if type(sent.widgets) == "table" then
+        storage.set(widgets_key(), sent.widgets)
     end
     M.refresh()
 end
@@ -57,42 +78,35 @@ function M.widgets(): { [string]: boolean }
     }
 end
 
-local function read(): { any }
-    local value = storage.get(storage_key())
-    return if type(value) == "table" and type(value.pins) == "table"
-        then value.pins
-        else {}
+-- O layout salvo, com o padrão no que faltar.
+local function layout(): Layout
+    local saved = storage.get(storage_key())
+    if type(saved) ~= "table" then
+        return { pins = {}, sort_mode = "free", positions = {} }
+    end
+    local mode = saved.sort_mode
+    return {
+        pins = if type(saved.pins) == "table" then saved.pins else {},
+        sort_mode = if mode == "name" or mode == "modified"
+            then mode
+            else "free",
+        positions = if type(saved.positions) == "table"
+            then saved.positions
+            else {},
+    }
 end
 
 local function write(
-    pins: { any },
+    pins: { Pin },
     sort_mode: string?,
-    positions: { [string]: number }?
+    positions: Positions?
 ): ()
-    local saved = storage.get(storage_key())
-    local mode = sort_mode
-        or (if type(saved) == "table" then saved.sort_mode else nil)
-        or "free"
+    local saved = layout()
     storage.set(storage_key(), {
         pins = pins,
-        sort_mode = mode,
-        positions = positions
-            or (if type(saved) == "table" and type(saved.positions) == "table"
-                then saved.positions
-                else {}),
+        sort_mode = sort_mode or saved.sort_mode,
+        positions = positions or saved.positions,
     })
-end
-
-local function layout(): ({ any }, string, { [string]: number })
-    local value = storage.get(storage_key())
-    if type(value) ~= "table" then
-        return {}, "free", {}
-    end
-    local mode = if value.sort_mode == "name" or value.sort_mode == "modified"
-        then value.sort_mode
-        else "free"
-    return if type(value.pins) == "table" then value.pins else {}, mode,
-        if type(value.positions) == "table" then value.positions else {}
 end
 
 local function icon(kind: string): string
@@ -107,7 +121,8 @@ local function icon(kind: string): string
 end
 
 function M.refresh(): ()
-    local pins, mode = layout()
+    local saved = layout()
+    local pins, mode = saved.pins, saved.sort_mode
     local widgets = M.widgets()
     local show_server = widgets.server
     local show_deploys = widgets.deploys
@@ -131,26 +146,25 @@ function M.refresh(): ()
     local next_job_at = ""
     for _, summary in ipairs(snap.jobs or {}) do
         local scheduled = summary.job.next_run_at or ""
-        if scheduled ~= "" and (next_job_at == "" or scheduled < next_job_at) then
+        if
+            scheduled ~= "" and (next_job_at == "" or scheduled < next_job_at)
+        then
             next_job_at = scheduled
             next_job_name = summary.job.name
         end
     end
     local shortcuts = {}
-    local saved_layout = storage.get(storage_key())
-    local positions: { [string]: number } = if type(saved_layout) == "table"
-        and type(saved_layout.positions) == "table"
-        then saved_layout.positions
-        else {}
+    local positions: Positions = saved.positions
     local occupied: { [number]: boolean } = {}
-    local valid_pins = {}
+    local valid_pins: { Pin } = {}
     for _, pin in ipairs(pins) do
-        local section_loaded = if pin.kind == "project" or pin.kind == "environment"
+        local section_loaded = if pin.kind == "project"
+                or pin.kind == "environment"
             then snap.projects ~= nil
-            elseif pin.kind == "service" or pin.kind == "infra_link"
+            elseif
+                pin.kind == "service" or pin.kind == "infra_link"
             then snap.services ~= nil
-            elseif pin.kind == "job"
-            then snap.jobs ~= nil
+            elseif pin.kind == "job" then snap.jobs ~= nil
             else true
         if not section_loaded then
             table.insert(valid_pins, pin)
@@ -165,19 +179,23 @@ function M.refresh(): ()
         end
         if found then
             table.insert(valid_pins, { kind = pin.kind, ref = pin.ref })
-            local pin_key = tostring(found.kind) .. "#" .. tostring(#found.ref) .. ":" .. found.ref
-            local position = positions[pin_key]
-            if type(position) ~= "number" or position < 1 or occupied[position] then
+            local key = pin_key { kind = found.kind, ref = found.ref }
+            local position = positions[key]
+            if
+                type(position) ~= "number"
+                or position < 1
+                or occupied[position]
+            then
                 position = 1
                 while occupied[position] do
                     position += 1
                 end
-                positions[pin_key] = position
+                positions[key] = position
             end
             occupied[position] = true
             table.insert(shortcuts, {
                 id = found.path,
-                kind = found.kind,
+                kind = found.kind :: string,
                 ref = found.ref,
                 position = position,
                 name = found.name,
@@ -189,7 +207,7 @@ function M.refresh(): ()
     end
     local active_positions: { [string]: boolean } = {}
     for _, pin in ipairs(valid_pins) do
-        active_positions[tostring(pin.kind) .. "#" .. tostring(#pin.ref) .. ":" .. pin.ref] = true
+        active_positions[pin_key(pin)] = true
     end
     for key in pairs(positions) do
         if not active_positions[key] then
@@ -211,7 +229,7 @@ function M.refresh(): ()
     if mode ~= "free" then
         positions = {}
         for position, shortcut in ipairs(shortcuts) do
-            positions[tostring(shortcut.kind) .. "#" .. tostring(#shortcut.ref) .. ":" .. shortcut.ref] = position
+            positions[pin_key(shortcut)] = position
         end
     end
     local count = math.max(#shortcuts + 24, 24)
@@ -222,7 +240,7 @@ function M.refresh(): ()
     for _, shortcut in ipairs(shortcuts) do
         by_position[shortcut.position] = shortcut
     end
-    local slots = json.array({})
+    local slots: { Slot } = json.array({})
     for position = 1, count do
         local shortcut = by_position[position]
         table.insert(slots, {
@@ -243,7 +261,9 @@ function M.refresh(): ()
         desktop_widget_server = show_server,
         desktop_widget_deploys = show_deploys,
         desktop_next_job = if next_job_at ~= ""
-            then next_job_name .. " · " .. Time.date_day_month_hour_minute(next_job_at)
+            then next_job_name .. " · " .. Time.date_day_month_hour_minute(
+                next_job_at
+            )
             else "—",
     }
 end
@@ -280,12 +300,12 @@ function M.load_last_backup(): ()
     Stores.desktop.set {
         desktop_last_backup = if latest_at ~= ""
             then latest_name .. " · " .. latest_at
-            else "Nenhum backup encontrado",
+            else "",
     }
 end
 
 function M.pin(kind: string, ref: string): ()
-    local pins = read()
+    local pins = layout().pins
     for _, pin in ipairs(pins) do
         if pin.kind == kind and pin.ref == ref then
             M.refresh()
@@ -300,7 +320,7 @@ function M.pin(kind: string, ref: string): ()
 end
 
 function M.remove(kind: string, ref: string): ()
-    local pins = read()
+    local pins = layout().pins
     for i = #pins, 1, -1 do
         if pins[i].kind == kind and pins[i].ref == ref then
             table.remove(pins, i)
@@ -312,7 +332,7 @@ function M.remove(kind: string, ref: string): ()
 end
 
 function M.move(kind: string, ref: string, direction: number): ()
-    local pins = read()
+    local pins = layout().pins
     local from = 0
     for i, pin in ipairs(pins) do
         if pin.kind == kind and pin.ref == ref then
@@ -325,15 +345,19 @@ function M.move(kind: string, ref: string, direction: number): ()
         return
     end
     local pin = table.remove(pins, from)
+    if not pin then
+        return
+    end
     table.insert(pins, to, pin)
-    local _, _, positions = layout()
+    local positions = layout().positions
     local left = pins[to]
     local right = pins[if direction > 0 then to - 1 else to + 1]
     if left and right then
-        local left_key = tostring(left.kind) .. "#" .. tostring(#left.ref) .. ":" .. left.ref
-        local right_key = tostring(right.kind) .. "#" .. tostring(#right.ref) .. ":" .. right.ref
+        local left_key = pin_key(left)
+        local right_key = pin_key(right)
         local left_position = positions[left_key] or to
-        positions[left_key] = positions[right_key] or (if direction > 0 then to - 1 else to + 1)
+        positions[left_key] = positions[right_key]
+            or (if direction > 0 then to - 1 else to + 1)
         positions[right_key] = left_position
     end
     write(pins, "free", positions)
@@ -345,7 +369,7 @@ function M.set_sort(mode: string): ()
     if mode ~= "free" and mode ~= "name" and mode ~= "modified" then
         return
     end
-    local pins = read()
+    local pins = layout().pins
     write(pins, mode)
     M.refresh()
     broadcast_layout_change()
@@ -356,14 +380,14 @@ function M.reorder(order_json: string): ()
     if not ok or type(ids) ~= "table" then
         return
     end
-    local old_order = {}
+    local old_order: { string } = {}
     for position, _ in ipairs(Stores.desktop.desktop_shortcuts or {}) do
         old_order[position] = tostring(position)
     end
     local dragged: string? = nil
     local target_position = 0
-    local function without(list: { any }, skip: number): { string }
-        local out = {}
+    local function without(list: { unknown }, skip: number): { string }
+        local out: { string } = {}
         for position, value in ipairs(list) do
             if position ~= skip then
                 table.insert(out, tostring(value))
@@ -374,9 +398,11 @@ function M.reorder(order_json: string): ()
     for source = 1, #old_order do
         local before = without(old_order, source)
         for target = 1, #ids do
-            if tostring(ids[target]) == old_order[source]
+            if
+                tostring(ids[target]) == old_order[source]
                 and target ~= source
-                and table.concat(before, "|") == table.concat(without(ids, target), "|")
+                and table.concat(before, "|")
+                    == table.concat(without(ids, target), "|")
             then
                 dragged = old_order[source]
                 target_position = target
@@ -390,7 +416,8 @@ function M.reorder(order_json: string): ()
     if not dragged or target_position == 0 then
         return
     end
-    local pins, _, positions = layout()
+    local saved = layout()
+    local pins, positions = saved.pins, saved.positions
     local source_position = tonumber(dragged)
     if not source_position then
         return
@@ -399,10 +426,10 @@ function M.reorder(order_json: string): ()
     if not source_slot or not source_slot.has_item then
         return
     end
-    local source_key = tostring(source_slot.kind) .. "#" .. tostring(#source_slot.ref) .. ":" .. source_slot.ref
+    local source_key = pin_key(source_slot)
     local target_slot = Stores.desktop.desktop_shortcuts[target_position]
     local target_key = if target_slot and target_slot.has_item
-        then tostring(target_slot.kind) .. "#" .. tostring(#target_slot.ref) .. ":" .. target_slot.ref
+        then pin_key(target_slot)
         else nil
     positions[source_key] = target_position
     if target_key then

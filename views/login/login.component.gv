@@ -12,7 +12,11 @@ component {
       as = ManualCommand
     )
     style(global = true) {
-      .login           { width: fill; height: fill; background: var(--surface); }
+      .login {
+        width: fill;
+        height: fill;
+        background: var(--surface);
+      }
       .login__header {
         width: fill; height: 52; padding: 0 20; spacing: 12;
         align_y: center; background: var(--raised);
@@ -31,7 +35,11 @@ component {
         border_color: var(--border); border_radius: 999;
       }
       .login__host-dot  { size: 7; color: var(--ok); }
-      .login__host-text { size: 10; color: var(--text-2); font: JetBrains Mono; }
+      .login__host-text {
+        size: 10;
+        color: var(--text-2);
+        font: JetBrains Mono;
+      }
       .login__body {
         width: fill;
         height: fill;
@@ -67,16 +75,29 @@ component {
       // fixa nos dois campos (mascarado e visível): o `text_input` e o editor
       // de linha têm alturas nativas diferentes, e o formulário cresceria e
       // encolheria a cada alternância do olho.
-      .login__token-input { size: 12; font: JetBrains Mono; padding: 9 12; height: 40; }
+      .login__token-input {
+        size: 12;
+        font: JetBrains Mono;
+        padding: 9 12;
+        height: 40;
+      }
       // Botão do olho: o `color` da classe é o FUNDO do botão — a cor do
-      // próprio cartão, para o botão sumir nele. Sem um `color`, a tag `button`
-      // herda o estilo builtin e vira o primário azul do tema.
+      // próprio cartão, para o botão sumir nele. Sem um `color`, a tag
+      // `button` herda o estilo builtin e vira o primário azul do tema.
       .login__eye-btn { padding: 2; color: var(--raised); }
       .login__forget {
-        padding: 9 12; spacing: 6; align_y: center;
-        background: var(--border); border_radius: 4; size: 12; color: var(--muted);
+        padding: 9 12;
+        spacing: 6;
+        align_y: center;
+        background: var(--border);
+        border_radius: 4;
+        size: 12;
+        color: var(--muted);
       }
-      .login__forget:hover { background: var(--border-hover); color: var(--error); }
+      .login__forget:hover {
+        background: var(--border-hover);
+        color: var(--error);
+      }
       .login__forget-icon { width: 13; height: 13; }
       .login__input-icon { width: 14; height: 14; color: var(--muted); }
       // A caixa verde: token decodificado com sucesso.
@@ -90,7 +111,12 @@ component {
       .login__resolved-status {
         size: 10; color: var(--ok); font: JetBrains Mono;
       }
-      .login__resolved-row { width: fill; padding: 0 0 0 12; spacing: 8; align_y: center; }
+      .login__resolved-row {
+        width: fill;
+        padding: 0 0 0 12;
+        spacing: 8;
+        align_y: center;
+      }
       .login__resolved-host {
         width: fill; size: 12; color: var(--text-2); font: JetBrains Mono;
       }
@@ -185,7 +211,10 @@ component {
                 on_click = forget(),
                 :tooltip = t("login.forget_this_server")
               ) {
-                svg(src = "assets/icons/ex-link.svg", class = login__forget-icon)
+                svg(
+                  src = "assets/icons/ex-link.svg",
+                  class = login__forget-icon,
+                )
                 text(t("login.forget"))
               }
             }
@@ -239,7 +268,10 @@ component {
               column(class = login__resolved) {
                 row(class = login__resolved-head) {
                   text("●", class = login__resolved-dot)
-                  text(t("login.token_resolved_ok"), class = login__resolved-status)
+                  text(
+                    t("login.token_resolved_ok"),
+                    class = login__resolved-status,
+                  )
                 }
                 row(class = login__resolved-row) {
                   text(@target_host, class = login__resolved-host)
@@ -254,7 +286,10 @@ component {
 
           button(class = login__connect, type = submit) {
             text(t("login.connect_desktop"), class = login__connect-label)
-            svg(src = "assets/icons/ex-chevron-right.svg", class = login__connect-icon)
+            svg(
+              src = "assets/icons/ex-chevron-right.svg",
+              class = login__connect-icon,
+            )
           }
         }
 
@@ -310,7 +345,8 @@ component {
 
         hr
 
-        // Rodapé do cartão: o selo e a garantia de que a decodificação é local.
+        // Rodapé do cartão: o selo e a garantia de que a decodificação é
+        // local.
         row(class = login__card-footer) {
           container(class = login__secure-badge) {
             text(t("login.secure"), class = login__secure-badge-text)

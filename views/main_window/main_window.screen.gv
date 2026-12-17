@@ -5,7 +5,11 @@ screen(title = Rustploy) {
     link(rel = import, href = "body/body.component.gv", as = MainBody)
 
     script(src = "../scripts/app.luau")
-    link(rel = import, href = "../components/deploy_plan/deploy_plan.component.gv", as = DeployPlan)
+    link(
+      rel = import,
+      href = "../components/deploy_plan/deploy_plan.component.gv",
+      as = DeployPlan,
+    )
   }
 
   column(class = screen) {

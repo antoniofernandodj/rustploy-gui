@@ -5,7 +5,11 @@ component(scope = parent) {
       row(class = explorer-tab, :class.explorer-tab--on = @tab.active) {
         button(class = explorer-tab__label, on_click = switch_tab(@tab.id)) {
           row(class = explorer-node__row) {
-            svg(class = explorer-icon, :class.explorer-icon--on = @tab.active, src = @tab.icon)
+            svg(
+              class = explorer-icon,
+              :class.explorer-icon--on = @tab.active,
+              src = @tab.icon,
+            )
             text("@tab.title", class = explorer-tab__text)
           }
         }

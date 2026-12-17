@@ -78,8 +78,8 @@ function M.load(): ()
         -- Daemon antigo (sem o comando) ou fora do ar: não deixa a tela muda.
         RecoveryKey.set {
             recovery_key_load_error = i18n.tr(
-                "Não consegui ler a chave de recuperação deste servidor (o daemon "
-                    .. "é anterior à versão 0.1.57?): "
+                "Não consegui ler a chave de recuperação deste servidor "
+                    .. "(o daemon é anterior à versão 0.1.57?): "
             ) .. tostring(response),
         }
     end

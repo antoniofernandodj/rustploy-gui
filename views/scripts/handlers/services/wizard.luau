@@ -5,6 +5,7 @@
 -- daemon: o cliente só coleta os campos e delega via Command::WizardCatalog
 -- (catálogos) + WizardCreate (montagem+criação).
 
+local Protocol = require("../../types/protocol")
 local Api = require("../../infra/net/api")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
@@ -106,20 +107,22 @@ end
 -- nasce nele e depois é marcado (a marca não toca nos outros serviços).
 local function create_infra_item(
     api: Api.Client,
-    request: { [string]: any }
-): (boolean, any)
+    request: Protocol.WizardCreateReq
+): (Protocol.Service?, string?)
     local project_id, problem = existing_infra_project(api)
     if problem then
-        return false, problem
+        return nil, problem
     end
     if not project_id then
-        return api:rpc_checked({ InfraCreate = request } :: any)
+        local created, refusal = api:fetch { InfraCreate = request }
+        return created and created.Service, refusal
     end
     request.project_id = project_id
-    local ok, response = api:rpc_checked({ WizardCreate = request } :: any)
-    if ok and response.Service then
+    local response, refusal = api:fetch { WizardCreate = request }
+    local service = response and response.Service
+    if service then
         local _, adopt_problem = api:fetch {
-            InfraAdopt = { service_id = response.Service.id },
+            InfraAdopt = { service_id = service.id },
         }
         if adopt_problem then
             -- O serviço existe; só não aparece na seção. Esta janela fecha em
@@ -127,7 +130,7 @@ local function create_infra_item(
             broadcast("infra_mark_failed", { problem = adopt_problem })
         end
     end
-    return ok, response
+    return service, refusal
 end
 
 --- Cria o serviço com o que o formulário do passo atual tem.
@@ -188,7 +191,7 @@ function M.create(form: { [string]: any }): ()
         end
     end
 
-    local create_request = {
+    local create_request: Protocol.WizardCreateReq = {
         kind = kind,
         id = selected_template_id,
         project_id = project_id,
@@ -209,24 +212,24 @@ function M.create(form: { [string]: any }): ()
         new_service_message = i18n.tr("criando…"),
         new_service_busy = true,
     }
-    local wizard_create_ok: boolean, wizard_create_response: any
+    local created: Protocol.Service?
+    local problem: string?
     if infra then
-        wizard_create_ok, wizard_create_response =
-            create_infra_item(api, create_request)
+        created, problem = create_infra_item(api, create_request)
     else
-        wizard_create_ok, wizard_create_response =
-            api:rpc_checked { WizardCreate = create_request }
+        local response, refusal = api:fetch { WizardCreate = create_request }
+        created, problem = response and response.Service, refusal
     end
-    if infra and wizard_create_ok and wizard_create_response.Service then
-        local deploy_ok, deploy_response = api:rpc_checked {
-            DeployStart = { service_id = wizard_create_response.Service.id },
+    if infra and created then
+        local _, deploy_problem = api:fetch {
+            DeployStart = { service_id = created.id },
         }
-        if not deploy_ok then
-            toast { message = tostring(deploy_response), kind = "error" }
+        if deploy_problem then
+            toast { message = deploy_problem, kind = "error" }
         end
     end
     Stores.new_service.set { new_service_busy = false }
-    if wizard_create_ok and wizard_create_response.Service then
+    if created then
         -- Sucesso: avisa a janela principal (que atualiza a grade de serviços
         -- do projeto aberto) e fecha esta janela do wizard.
         local display_name = (name ~= "" and name) or app_name
@@ -238,14 +241,12 @@ function M.create(form: { [string]: any }): ()
     else
         Stores.new_service.set(
             "new_service_message",
-            wizard_create_ok and i18n.tr("resposta inesperada")
-                or ("erro: " .. wizard_create_response)
+            if problem
+                then "erro: " .. problem
+                else i18n.tr("resposta inesperada")
         )
         toast {
-            message = tostring(
-                wizard_create_ok and i18n.tr("resposta inesperada do daemon")
-                    or wizard_create_response
-            ),
+            message = problem or i18n.tr("resposta inesperada do daemon"),
             kind = "error",
         }
     end

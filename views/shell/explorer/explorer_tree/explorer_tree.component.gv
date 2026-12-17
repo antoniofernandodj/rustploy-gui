@@ -1,8 +1,16 @@
 // A árvore do Explorador: Projetos, Infra e o sistema.
 component(scope = parent) {
   resources {
-    link(rel = import, href = "../explorer_menu/explorer_menu.component.gv", as = ExplorerMenu)
-    link(rel = import, href = "../explorer_folder_menu/explorer_folder_menu.component.gv", as = ExplorerFolderMenu)
+    link(
+      rel = import,
+      href = "../explorer_menu/explorer_menu.component.gv",
+      as = ExplorerMenu,
+    )
+    link(
+      rel = import,
+      href = "../explorer_folder_menu/explorer_folder_menu.component.gv",
+      as = ExplorerFolderMenu,
+    )
   }
 
   ExplorerFolderMenu(tree = true) {
@@ -20,11 +28,20 @@ component(scope = parent) {
             column(class = explorer-node-wrap) {
               container(class = explorer__sep, if = @n.sep)
               row(class = "explorer-node explorer-node--d@n.depth") {
-                button(class = explorer-node__chev, if = @n.chevron != "", on_click = toggle(@n.id)) {
+                button(
+                  class = explorer-node__chev,
+                  if = @n.chevron != "",
+                  on_click = toggle(@n.id),
+                ) {
                   svg(class = explorer-node__chev-icon, src = @n.chevron)
                 }
                 container(class = explorer-node__gap, if = @n.chevron == "")
-                ExplorerMenu(kind = @n.kind, id = @n.id, has_content = @n.has_content) {
+                ExplorerMenu(
+                  kind = @n.kind,
+                  id = @n.id,
+                  has_content = @n.has_content,
+                  in_environment = @n.in_environment,
+                ) {
                   button(
                     class = explorer-node__label,
                     :class.explorer-node__label--on = @n.selected,
@@ -39,9 +56,14 @@ component(scope = parent) {
                       text(
                         "@n.name",
                         class = [explorer-node__name, u-fill],
-                        :class.explorer-node__name--strong = @n.strong || @n.selected,
+                        :class.explorer-node__name--strong =
+                          @n.strong || @n.selected,
                       )
-                      text("●", if = @n.tone != "none", class = "explorer-node__dot explorer-dot--@n.tone")
+                      text(
+                        "●",
+                        if = @n.tone != "none",
+                        class = "explorer-node__dot explorer-dot--@n.tone",
+                      )
                     }
                   }
                 }

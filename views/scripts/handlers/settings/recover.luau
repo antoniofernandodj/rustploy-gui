@@ -103,10 +103,6 @@ function M.load(): ()
     end
 end
 
-function M.recover_refresh(): ()
-    M.load()
-end
-
 --- O anúncio do kit lido. Quem o mostra é o formulário (recover_form).
 function M.kit_message(kit: RecoveryKit.Kit): string
     local origin = if kit.server ~= "" then kit.server else "?"

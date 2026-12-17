@@ -79,7 +79,6 @@ end
 --- cada janela auxiliar carrega por conta própria
 function test_cada_janela_auxiliar_carrega()
     each({
-        { "views/new_project_form/new_project_form.screen.gv" },
         { "views/new_job_window/new_job_window.screen.gv" },
         { "views/log_window/log_window.screen.gv" },
         { "views/new_service_window/new_service_window.screen.gv" },
@@ -232,12 +231,11 @@ function test_explorador_menu_de_botao_direito()
     local esperado = {
         service = 14,
         infra_item = 13,
-        project = 11,
-        environment = 11,
+        project = 13,
+        environment = 13,
         infra_link = 3,
         job = 13,
         infra_category = 3,
-        system = 2,
     }
     for tipo, quantos in esperado do
         assert_eq(itens_de_menu(tipo), quantos)
@@ -253,11 +251,6 @@ local function janela(caminho, dados)
         base[k] = v
     end
     return component(caminho, base)
-end
-
---- janela Novo projeto
-function test_janela_novo_projeto_renderiza()
-    rende(janela("views/new_project_form/new_project_form.screen.gv"))
 end
 
 --- janela Novo job, em cada passo, e o formulário
@@ -374,6 +367,7 @@ function test_janela_novo_servico_valor_da_variavel_chega_ao_create()
         Stores.selection_project.set { selected_project_id = "p1" }
         State.session.new_service_template_id = "forgejo"
         State.api = {
+            fetch = require("infra/net/api").fetch,
             rpc_checked = function(_, command)
                 State.valores =
                     json.encode(command.WizardCreate.template_values)
@@ -827,7 +821,6 @@ end
 
 local function projeto()
     return app("project_services", {
-        project_loading = false,
         project_env = {
             { key = "__c0", value = "# comentário", kind = "comment" },
             {
@@ -838,8 +831,6 @@ local function projeto()
                 kind = "plain",
             },
         },
-        project_jobs_count = 1,
-        project_jobs_grid = grade(JOB_PARADO),
         project_secrets_count = 1,
         project_secrets = {
             { name = "GITHUB_TOKEN", name_display = "GITHUB_TOKEN" },
@@ -850,7 +841,7 @@ end
 --- cada aba do projeto avalia
 function test_projeto_cada_aba()
     local tela = projeto()
-    for _, aba in { "services", "env", "secrets", "jobs" } do
+    for _, aba in { "general", "env", "secrets", "databases" } do
         tela:set("project_tab", aba)
         rende(tela)
     end
@@ -866,16 +857,6 @@ function test_projeto_abas_variaveis_e_secrets_mostram_o_conteudo()
     assert_has_button(tela, "Save secret")
     tela:set("project_tab", "env")
     assert_has_text(tela, "# comentário")
-end
-
---- a aba Jobs do projeto mostra o estado e as ações
-function test_projeto_aba_jobs_mostra_estado_e_acoes()
-    local tela = projeto()
-    tela:set("project_tab", "jobs")
-    assert_has_text(tela, "◐ frio")
-    for _, botao in { "◐", "Open  ›", "✕" } do
-        assert_has_button(tela, botao)
-    end
 end
 
 --- variáveis em modo secret, e sem nenhum secret cadastrado
@@ -1091,7 +1072,7 @@ function test_configuracoes_menu_vertical()
     assert_eq(#tela:find_all({ class = "settings__nav-item--active" }), 1)
 end
 
---- Settings: abaixo de 1100px de janela o menu vertical some e as seções
+--- Settings: abaixo de 840px de janela o menu vertical some e as seções
 --- viram abas acima do conteúdo (o formulário era esmagado ao lado do menu)
 function test_configuracoes_abas_quando_estreito()
     local tela = app("settings", { settings_tab = "web" })
@@ -1108,9 +1089,9 @@ function test_configuracoes_abas_quando_estreito()
     rende(tela)
     assert_eq(arranjo(), { true, false }, "em 1400px espera o menu vertical")
 
-    tela:set_viewport(980, 820)
+    tela:set_viewport(800, 820)
     rende(tela)
-    assert_eq(arranjo(), { false, true }, "em 980px espera as abas")
+    assert_eq(arranjo(), { false, true }, "em 800px espera as abas")
     assert_eq(#tela:find_all({ class = "tabs__tab--active" }), 1)
     tela:vm("HomeSettings"):call("settings_tab_pick", "git")
     assert_eq(tela:get("settings_tab"), "git")
@@ -1480,7 +1461,10 @@ function test_servico_environment_secrets_do_servico()
     tela:eval([[
         local format = require("presentation/format")
         require("infra/screen_stores").environment.set {
-            service_secrets = format.secret_rows({ "POSTGRES_PASSWORD", "API_TOKEN" }),
+            service_secrets = format.secret_rows({
+            "POSTGRES_PASSWORD",
+            "API_TOKEN",
+        }),
             service_secrets_count = 2,
         }
     ]])
@@ -1613,7 +1597,7 @@ function test_so_a_tela_ativa_e_avaliada()
     assert_ne(login:texts(), shell:texts())
 end
 
---- as grades de cards (projetos e serviços) passam o item inteiro (`spread`)
+--- a grade de cards passa o item inteiro (`spread`)
 function test_grades_de_cards_com_spread()
     local campos = {
         "id",
@@ -1646,34 +1630,10 @@ function test_grades_de_cards_com_spread()
         return card
     end
 
-    local tela = app("projects", { data_loading = false })
-    tela:set("project_rows", {
-        {
-            cards = {
-                {
-                    filler = false,
-                    id = "prj_1",
-                    name = "acme",
-                    description = "loja",
-                    service_count = "3",
-                    running_count = 2,
-                    can_delete = false,
-                },
-                filler(),
-            },
-        },
-    })
-    rende(tela)
-    assert_true(
-        tem_trecho(tela:texts(), "acme"),
-        "o card do projeto não foi renderizado"
-    )
-
+    local tela = app("infra")
     seta(tela, {
-        view = "project_services",
-        project_tab = "services",
-        project_loading = false,
-        project_services = {
+        infra_has_database = true,
+        infra_database_rows = {
             {
                 cards = {
                     {
@@ -1760,112 +1720,6 @@ end
 
 -- ── navegação e estilo resolvido ────────────────────────────────────────────
 
-local function nav_projects(tela)
-    for _, b in tela:find_all({ kind = "button" }) do
-        if tostring(b.attrs.on_click):find("^Shell@@%x+::nav_projects$") then
-            return b
-        end
-    end
-    return nil
-end
-
---- o item Projects da sidebar fica aceso nas sub-telas (não só em "projects")
--- Foi um bug real: o nav_item comparava `{view}` com UMA view só, e
--- `project_services`/`service` não são "projects".
-function test_nav_projects_fica_aceso_nas_subtelas()
-    each({
-        { "deployments", false },
-        { "projects", true },
-        { "project_services", true },
-        { "service", true },
-        { "settings", false },
-    }, function(visao, aceso)
-        local item = nav_projects(app(visao))
-        assert_not_nil(item, "o item Projects deveria existir na sidebar")
-        assert_eq(item.style.color == "#1F6FEB", aceso, "view=" .. visao)
-    end)
-end
-
---- Settings mostra um ponto quando há versão nova do daemon, e só então
-function test_nav_settings_mostra_ponto_com_versao_nova()
-    local function pontos(tela)
-        local total = 0
-        for _, t in tela:texts() do
-            if t == "●" then
-                total += 1
-            end
-        end
-        return total
-    end
-    local tela = app("projects", { update_is_available = false })
-    local antes = pontos(tela)
-    tela:set("update_is_available", true)
-    assert_eq(pontos(tela), antes + 1, "versão nova acende um ponto a mais")
-end
-
---- o item aceso recolore ícone e rótulo pelo combinador `.nav-item--active >
---- …`
--- Se a regra composta não casasse, o item aceso ficaria com as cores base
--- (`--faint`/`--muted`), sem erro algum.
-function test_nav_item_aceso_recolore_os_filhos_pelo_combinador()
-    each({
-        { "projects", "#E6EDF3", "#E6EDF3" },
-        { "deployments", "#6E7681", "#8B949E" },
-    }, function(visao, icone, rotulo)
-        local item = nav_projects(app(visao))
-        assert_not_nil(item, "o item Projects deveria existir na sidebar")
-        local cores = {}
-        for _, filho in item.children do
-            table.insert(cores, filho.style.color)
-        end
-        assert_eq(cores, { icone, rotulo }, "view=" .. visao)
-    end)
-end
-
---- a sidebar é uma <drawer> ligada à chave `menu`
-function test_sidebar_e_uma_gaveta_ligada_a_chave_menu()
-    local tela = app("deployments", { menu = true })
-    tela:set_viewport(731, 680)
-
-    local gatilhos = 0
-    for _, b in tela:find_all({ kind = "button" }) do
-        if b.attrs.on_click == "drawer::toggle:store.shell.menu" then
-            gatilhos += 1
-        end
-    end
-    assert_eq(
-        gatilhos,
-        1,
-        'esperava um botão on_click="drawer::toggle:store.shell.menu" (o ☰ da '
-            .. "topbar)"
-    )
-
-    -- Gaveta aberta: os rótulos aparecem. `texts()` só devolve os visíveis,
-    -- então um rótulo forçado a `hidden` não passaria aqui.
-    local rotulos = {}
-    for _, t in tela:texts() do
-        if
-            t == "Deploy Engine"
-            or string.find(t, "Projects (", 1, true) == 1
-        then
-            table.insert(rotulos, t)
-        end
-    end
-    assert_eq(
-        #rotulos,
-        2,
-        'esperava "Deploy Engine" e "Projects (N)" na gaveta aberta'
-    )
-end
-
--- Em `view = "service"`, as ações têm duas fileiras que se alternam por
--- largura.
--- Desde a 0.1.69, Deploy/Reload/Rebuild/Warm/Exportar moram num
--- `dropdownbutton` (um `menu` do motor, não um `button`); só o Stop segue
--- botão, à parte.
-local ACOES_TEXTO = { "Stop" }
-local ACOES_ICONE = { "■" }
-
 --- aba Logs: a lista "Execuções anteriores" só aparece com execuções, e cada
 --- linha tem Ver logs / Excluir
 function test_servico_aba_logs_lista_execucoes_anteriores()
@@ -1915,30 +1769,6 @@ function test_servico_aba_logs_lista_execucoes_anteriores()
     assert(
         livre[1].attrs.disabled ~= true,
         "com seleção o botão fica livre"
-    )
-end
-
---- as ações do serviço viram ícones quando a janela estreita
-function test_acoes_do_servico_viram_icones_quando_estreito()
-    local tela = app("service", { tab = "general" })
-
-    tela:set_viewport(1400, 820)
-    assert_eq({
-        contagem(tela:buttons(), ACOES_TEXTO),
-        contagem(tela:buttons(), ACOES_ICONE),
-    }, { 1, 0 }, "em 1400px espera o Stop de texto e nenhum ícone")
-
-    tela:set_viewport(980, 820)
-    assert_eq({
-        contagem(tela:buttons(), ACOES_TEXTO),
-        contagem(tela:buttons(), ACOES_ICONE),
-    }, { 0, 1 }, "em 980px espera o Stop em ícone e nenhum de texto")
-
-    -- as duas fileiras (compacta e completa) têm o seu split button de Deploy
-    assert_eq(
-        #tela:find_all({ kind = "menu" }),
-        2,
-        "um dropdownbutton por fileira"
     )
 end
 
@@ -2066,7 +1896,8 @@ end
 -- ── banco compartilhado nas duas pontas ─────────────────────────────────────
 -- docs/plano-banco-compartilhado-nas-duas-pontas.md no agregador.
 
---- o lado de quem usa fica na tela do PROJETO (o database é do projeto)
+--- o lado de quem usa fica nas Propriedades do PROJETO (o database é do
+--- projeto)
 function test_databases_aba_do_projeto()
     local tela = projeto()
     seta(tela, {
@@ -2081,11 +1912,6 @@ function test_databases_aba_do_projeto()
     })
     rende(tela)
     local textos = tela:texts()
-    assert_eq(
-        #tela:find_all({ text = "Shared databases (1)" }),
-        1,
-        "a aba no projeto, com a contagem"
-    )
     assert_true(
         tem_trecho(textos, "SHARED DATABASES OF THIS PROJECT (1)"),
         "título da aba"

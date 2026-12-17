@@ -1,5 +1,6 @@
 --!nonstrict
--- Os botões do cartão de job e da tela do job (job_card.vm.luau, job.vm.luau):
+-- Os botões do cartão de job e da tela do job (job_card.vm.luau,
+-- explorer_job.vm.luau):
 -- cada comando manda o RPC certo.
 
 local component = require("stores_de_tela").wrap(component)
@@ -46,10 +47,9 @@ end
 
 local function cartao()
     local tela = nova()
-    tela:set("view", "project_services")
-    tela:set("project_tab", "jobs")
+    tela:set("view", "schedules")
     tela:set(
-        "project_jobs_grid",
+        "jobs_grid",
         json.array({
             { cards = json.array({ { id = "job_1", name = "bucket" } }) },
         })
@@ -92,11 +92,13 @@ end
 
 function test_a_tela_do_job_tem_os_mesmos_comandos()
     local tela = nova()
-    tela:set("view", "projects")
-    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
+    tela:set("view", "job")
+    tela:eval([[
+        require("handlers/jobs/job_screen").load("job_1", "general")
+    ]])
     tela:set("job_detail", json.array({ { id = "job_1" } }))
     tela:render()
-    local vm = tela:vm("JobView")
+    local vm = tela:vm("JobScreen")
     vm:call("run_now", "job_1")
     vm:call("warm", "job_1")
     assert_eq(enviados(tela), "JobRunNow,JobWarm")

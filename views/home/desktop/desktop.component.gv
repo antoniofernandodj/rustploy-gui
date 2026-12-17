@@ -13,10 +13,29 @@ component {
          check de contraste compararia fundo com fundo). */
       .desktop__shortcut { width: 96; height: 104; border_radius: 4; }
       .desktop__shortcut:hover { background: #161B22; }
-      .desktop__shortcut--dragging { border_width: 2; border_color: #58A6FF; background: #18283E; }
-      .desktop__shortcut--drop { width: 96; height: 104; border_width: 1; border_color: transparent; }
-      .desktop__shortcut--selected { background: #18283E; border_width: 1; border_color: #2F81F7; }
-      .desktop__shortcut-body { width: fill; height: fill; spacing: 4; align_x: center; align_y: center; }
+      .desktop__shortcut--dragging {
+        border_width: 2;
+        border_color: #58A6FF;
+        background: #18283E;
+      }
+      .desktop__shortcut--drop {
+        width: 96;
+        height: 104;
+        border_width: 1;
+        border_color: transparent;
+      }
+      .desktop__shortcut--selected {
+        background: #18283E;
+        border_width: 1;
+        border_color: #2F81F7;
+      }
+      .desktop__shortcut-body {
+        width: fill;
+        height: fill;
+        spacing: 4;
+        align_x: center;
+        align_y: center;
+      }
       .desktop__drag-handle { size: 9; color: #30363D; }
       .desktop__shortcut-icon {
         width: 46; height: 46; padding: 8 8 1 8;
@@ -31,65 +50,193 @@ component {
       .desktop__pin-dot--bad { color: #F85149; }
       .desktop__pin-dot--warn { color: #D29922; }
       .desktop__pin-dot--muted { color: #6E7681; }
-      .desktop__label { width: fill; size: 11; color: var(--text); text_align: center; }
+      .desktop__label {
+        width: fill;
+        size: 11;
+        color: var(--text);
+        text_align: center;
+      }
       .desktop__widgets { width: 340; spacing: 10; }
       .desktop__widgets-head { width: fill; align_y: center; }
-      .desktop__widget { width: fill; padding: 12; spacing: 9; background: #161B22; border_width: 1; border_color: #30363D; border_radius: 5; }
-      .desktop__widget-header { width: fill; padding: 0 0 4 0; spacing: 7; align_y: center; }
+      .desktop__widget {
+        width: fill;
+        padding: 12;
+        spacing: 9;
+        background: #161B22;
+        border_width: 1;
+        border_color: #30363D;
+        border_radius: 5;
+      }
+      .desktop__widget-header {
+        width: fill;
+        padding: 0 0 4 0;
+        spacing: 7;
+        align_y: center;
+      }
       .desktop__widget-title { size: 13; bold: true; color: #E6EDF3; }
       .desktop__widget-icon { width: 16; height: 16; color: #58A6FF; }
       .desktop__widget-label { size: 10; color: #8B949E; }
-      .desktop__widget-value { size: 10; color: #E6EDF3; font: JetBrains Mono; }
-      .desktop__widget-value--ok { size: 12; color: #3FB950; font: JetBrains Mono; }
-      .desktop__widget-value--bad { size: 12; color: #F85149; font: JetBrains Mono; }
+      .desktop__widget-value {
+        size: 10;
+        color: #E6EDF3;
+        font: JetBrains Mono;
+      }
+      .desktop__widget-value--ok {
+        size: 12;
+        color: #3FB950;
+        font: JetBrains Mono;
+      }
+      .desktop__widget-value--bad {
+        size: 12;
+        color: #F85149;
+        font: JetBrains Mono;
+      }
       .desktop__metric { width: fill; spacing: 4; }
       .desktop__metric-head { width: fill; align_y: center; }
       .desktop__meter { width: fill; height: 6; }
       .desktop__summary-cells { width: fill; spacing: 8; }
-      .desktop__summary-cell { width: fill; padding: 8; spacing: 4; background: #1C2128; border_width: 1; border_color: #30363D; border_radius: 4; }
+      .desktop__summary-cell {
+        width: fill;
+        padding: 8;
+        spacing: 4;
+        background: #1C2128;
+        border_width: 1;
+        border_color: #30363D;
+        border_radius: 4;
+      }
       .desktop__summary-footer { width: fill; padding: 5 0 0 0; spacing: 4; }
-      .desktop__taskbar { width: fill; height: 48; padding: 6 12; spacing: 8; align_y: center; background: #161B22; border_width: 1; border_color: #30363D; }
-      .desktop__task-btn { height: 32; padding: 6 9; border_radius: 4; background: #1C2128; color: #E6EDF3; }
-      .desktop__task-btn--start { background: #1F6FEB; color: #FFFFFF; transition: all 120ms ease-out; }
+      .desktop__taskbar {
+        width: fill;
+        height: 48;
+        padding: 6 12;
+        spacing: 8;
+        align_y: center;
+        background: #161B22;
+        border_width: 1;
+        border_color: #30363D;
+      }
+      .desktop__task-btn {
+        height: 32;
+        padding: 6 9;
+        border_radius: 4;
+        background: #1C2128;
+        color: #E6EDF3;
+      }
+      .desktop__task-btn--start {
+        background: #1F6FEB;
+        color: #FFFFFF;
+        transition: all 120ms ease-out;
+      }
       .desktop__task-btn:hover { background: #18283E; color: #58A6FF; }
       /* O Iniciar é azul: o hover clareia para o tom do design — sem texto no
          botão, não há contraste de rótulo a respeitar (só o ícone branco).
          O CLIQUE acende ainda mais: fundo mais claro + anel luminoso (o motor
          não aplica `box_shadow` por estado num botão — o glow é o anel). */
       .desktop__task-btn--start:hover { background: #388BFD; }
-      .desktop__task-btn--start:active { background: #66A3FF; border_width: 2; border_color: #9CCBFF; }
+      .desktop__task-btn--start:active {
+        background: #66A3FF;
+        border_width: 2;
+        border_color: #9CCBFF;
+      }
+      .desktop__start-dot { size: 9; color: #F0C75E; }
+      .desktop__menu-badge { size: 10; color: #E3B341; }
       .desktop__start-icon { size: 18; color: #FFFFFF; }
-      .desktop__tray-btn { height: 32; padding: 5 8; spacing: 6; align_y: center; border_radius: 4; background: #161B22; color: #E6EDF3; }
+      .desktop__tray-btn {
+        height: 32;
+        padding: 5 8;
+        spacing: 6;
+        align_y: center;
+        border_radius: 4;
+        background: #161B22;
+        color: #E6EDF3;
+      }
       /* Botões com caixa na bandeja (explorador rápido, Git, contador de
          deploys): fundo container + borda, como no design. Sem um `background`
          explícito, um `button` com `border_radius` cai no primário do tema —
          azul — porque o motor não tem "transparente" para ele. */
-      .desktop__tray-btn--boxed { background: #1C2128; border_width: 1; border_color: #30363D; }
+      .desktop__tray-btn--boxed {
+        background: #1C2128;
+        border_width: 1;
+        border_color: #30363D;
+      }
       .desktop__tray-btn:hover { background: #21262D; }
       .desktop__tray-icon { size: 17; color: #8B949E; }
       .desktop__tray-text { size: 11; color: #E6EDF3; }
       .desktop__divider { width: 1; height: 24; background: #30363D; }
-      /* A pill é uma peça só: o fundo é do grupo e os dois botões são transparentes. */
-      .desktop__task-group { height: 32; padding: 0 5 0 0; align_y: center; border_radius: 4; background: #1C2128; }
-      .desktop__task-pill { height: 32; padding: 6 6 6 9; spacing: 6; align_y: center; border_radius: 4; background: #00000000; }
-      .desktop__pill-close { width: 22; height: 22; padding: 0; border_radius: 4; background: #00000000; transition: all 150ms ease-out; }
+      /* A pill é uma peça só: o fundo é do grupo e os dois botões são
+         transparentes. */
+      .desktop__task-group {
+        height: 32;
+        padding: 0 5 0 0;
+        align_y: center;
+        border_radius: 4;
+        background: #1C2128;
+      }
+      .desktop__task-pill {
+        height: 32;
+        padding: 6 6 6 9;
+        spacing: 6;
+        align_y: center;
+        border_radius: 4;
+        background: #00000000;
+      }
+      .desktop__pill-close {
+        width: 22;
+        height: 22;
+        padding: 0;
+        border_radius: 4;
+        background: #00000000;
+        transition: all 150ms ease-out;
+      }
       .desktop__pill-close:hover { background: #8B2E2C; }
       .desktop__pill-close-text { size: 11; color: #8B949E; }
       .desktop__pill-close:hover .desktop__pill-close-text { color: #F0D5D3; }
       /* Menu Iniciar: cabeçalho com marca + versão, apps por seção com ícone
          colorido e o Desconectar vermelho no rodapé (design/rustploy_design/
          rustploy_rea_de_trabalho, "Start Menu Popover"). */
-      .desktop__menu { width: fill; padding: 6; spacing: 2; background: var(--raised); border_width: 1; border_color: var(--border); border_radius: 6; }
+      .desktop__menu {
+        width: fill;
+        padding: 6;
+        spacing: 2;
+        background: var(--raised);
+        border_width: 1;
+        border_color: var(--border);
+        border_radius: 6;
+      }
       .desktop__menu-head { width: fill; padding: 8 10; spacing: 2; }
       .desktop__menu-title { size: 13; bold: true; color: var(--accent); }
-      .desktop__menu-version { size: 10; color: var(--muted); font: JetBrains Mono; }
-      .desktop__menu-server { size: 10; color: var(--muted); font: JetBrains Mono; }
-      .desktop__menu-section { size: 10; bold: true; color: var(--faint); padding: 8 10 4 10; }
+      .desktop__menu-version {
+        size: 10;
+        color: var(--muted);
+        font: JetBrains Mono;
+      }
+      .desktop__menu-server {
+        size: 10;
+        color: var(--muted);
+        font: JetBrains Mono;
+      }
+      .desktop__menu-section { width: fill; padding: 8 10 4 10; }
+      .desktop__menu-section-text {
+        size: 10;
+        bold: true;
+        color: var(--faint);
+      }
       /* Itens do menu: fundo = a cor do próprio painel (invisível; o motor
          exige uma cor — sem ela o botão cai no primário azul do tema), e o
          hover acende a linha. */
-      .desktop__menu-item { width: fill; padding: 8 10; spacing: 10; align_y: center; border_radius: 4; background: var(--raised); text_align: left; }
+      .desktop__menu-item {
+        width: fill;
+        padding: 6 10;
+        spacing: 10;
+        align_y: center;
+        border_radius: 4;
+        background: var(--raised);
+        text_align: left;
+      }
       .desktop__menu-item:hover { background: #21262D; }
+      .desktop__menu-item--chosen { background: #1F2937; }
+      .desktop__search { width: fill; padding: 4 10; }
+      .desktop__search-field { width: fill; padding: 8 10; size: 12; }
       .desktop__menu-item--danger:hover { background: #DA36333D; }
       .desktop__menu-label { size: 12; color: #E6EDF3; }
       .desktop__menu-label--danger { size: 12; color: var(--error); }
@@ -99,20 +246,48 @@ component {
       .desktop__menu-icon--yellow { color: #E3B341; }
       .desktop__menu-icon--gray   { color: #8B949E; }
       .desktop__menu-icon--red    { color: var(--error); }
-      .desktop__popover { width: 290; padding: 12; spacing: 8; background: #161B22; border_width: 1; border_color: #30363D; border_radius: 5; }
+      .desktop__popover {
+        width: 290;
+        padding: 12;
+        spacing: 8;
+        background: #161B22;
+        border_width: 1;
+        border_color: #30363D;
+        border_radius: 5;
+      }
       .desktop__popover-head { size: 13; bold: true; color: #E6EDF3; }
       .desktop__notification-list { width: fill; height: 280; }
-      .desktop__notification { width: fill; padding: 8; spacing: 4; border_radius: 4; background: #1C2128; }
+      .desktop__notification {
+        width: fill;
+        padding: 8;
+        spacing: 4;
+        border_radius: 4;
+        background: #1C2128;
+      }
       .desktop__notification:hover { background: #21262D; }
       .desktop__notification-title { size: 11; bold: true; color: #E6EDF3; }
       .desktop__notification-body { size: 10; color: #8B949E; }
       .desktop__notification-read { size: 10; color: #3FB950; }
       .desktop__spacer { width: fill; }
     }
-    link(rel = import, href = "desktop_context/desktop_context.component.gv", as = DesktopContext)
-    link(rel = import, href = "shortcut_context/shortcut_context.component.gv", as = ShortcutContext)
+    link(
+      rel = import,
+      href = "desktop_context/desktop_context.component.gv",
+      as = DesktopContext,
+    )
+    link(
+      rel = import,
+      href = "start_menu/start_menu.component.gv",
+      as = StartMenu,
+    )
+    link(
+      rel = import,
+      href = "shortcut_context/shortcut_context.component.gv",
+      as = ShortcutContext,
+    )
   }
   column(class = desktop) {
+    shortcut(key = "ctrl+k", on_press = open_start_menu())
     DesktopContext {
       row(class = desktop__body) {
       column(class = desktop__shortcuts) {
@@ -122,7 +297,10 @@ component {
             reorder_key = slot_id,
           ) {
             if @shortcut.has_item {
-              ShortcutContext(kind = @shortcut.kind, target_id = @shortcut.ref) {
+              ShortcutContext(
+                kind = @shortcut.kind,
+                target_id = @shortcut.ref,
+              ) {
                 button(
                   class = desktop__shortcut,
                   background = "#0D1117",
@@ -130,14 +308,35 @@ component {
                   on_click = open_shortcut(@shortcut.kind, @shortcut.ref),
                 ) {
                   column(class = desktop__shortcut-body) {
-                    text("⋮⋮", drag_handle = true, cursor = grab, class = desktop__drag-handle)
+                    text(
+                      "⋮⋮",
+                      drag_handle = true,
+                      cursor = grab,
+                      class = desktop__drag-handle,
+                    )
                     column(class = desktop__shortcut-icon) {
                       svg(src = @shortcut.icon, class = desktop__pin-icon)
                       row(class = desktop__pin-status) {
-                        text("●", if = @shortcut.tone == "ok", class = [desktop__pin-dot, desktop__pin-dot--ok])
-                        text("●", if = @shortcut.tone == "bad", class = [desktop__pin-dot, desktop__pin-dot--bad])
-                        text("●", if = @shortcut.tone == "warn", class = [desktop__pin-dot, desktop__pin-dot--warn])
-                        text("●", if = @shortcut.tone == "muted", class = [desktop__pin-dot, desktop__pin-dot--muted])
+                        text(
+                          "●",
+                          if = @shortcut.tone == "ok",
+                          class = [desktop__pin-dot, desktop__pin-dot--ok],
+                        )
+                        text(
+                          "●",
+                          if = @shortcut.tone == "bad",
+                          class = [desktop__pin-dot, desktop__pin-dot--bad],
+                        )
+                        text(
+                          "●",
+                          if = @shortcut.tone == "warn",
+                          class = [desktop__pin-dot, desktop__pin-dot--warn],
+                        )
+                        text(
+                          "●",
+                          if = @shortcut.tone == "muted",
+                          class = [desktop__pin-dot, desktop__pin-dot--muted],
+                        )
                       }
                     }
                     text("@shortcut.name", class = desktop__label)
@@ -155,20 +354,23 @@ component {
       }
       column(class = desktop__widgets) {
         row(class = desktop__widgets-head) {
-          text("Widgets", class = desktop__widget-label)
+          text(t("desktop.widgets"), class = desktop__widget-label)
           column(class = desktop__spacer)
         }
         if @desktop_widget_server {
         column(class = desktop__widget) {
           row(class = desktop__widget-header) {
-            svg(src = "assets/icons/ex-server.svg", class = desktop__widget-icon)
-            text("Servidor & Recursos", class = desktop__widget-title)
+            svg(
+              src = "assets/icons/ex-server.svg",
+              class = desktop__widget-icon,
+            )
+            text(t("desktop.server"), class = desktop__widget-title)
             column(class = desktop__spacer)
             text("● online", class = desktop__widget-value--ok)
           }
           hr
           row(class = desktop__metric-head) {
-            text("Host", class = desktop__widget-label)
+            text(t("desktop.host"), class = desktop__widget-label)
             column(class = desktop__spacer)
             text(@connected_server, class = desktop__widget-value)
           }
@@ -176,26 +378,46 @@ component {
             row(class = desktop__metric-head) {
               text("CPU", class = desktop__widget-label)
               column(class = desktop__spacer)
-              text(@host_cpu, if = @host_cpu != "", class = desktop__widget-value)
+              text(
+                @host_cpu,
+                if = @host_cpu != "",
+                class = desktop__widget-value,
+              )
               text("—", if = @host_cpu == "", class = desktop__widget-value)
             }
             progressbar(class = desktop__meter, ::value = @host_cpu_percent)
           }
           column(class = desktop__metric) {
             row(class = desktop__metric-head) {
-              text("Memória RAM", class = desktop__widget-label)
+              text(t("desktop.memory"), class = desktop__widget-label)
               column(class = desktop__spacer)
-              text(@host_memory, if = @host_memory != "", class = desktop__widget-value)
-              text("Aguardando", if = @host_memory == "", class = desktop__widget-label)
+              text(
+                @host_memory,
+                if = @host_memory != "",
+                class = desktop__widget-value,
+              )
+              text(
+                t("desktop.waiting"),
+                if = @host_memory == "",
+                class = desktop__widget-label,
+              )
             }
             progressbar(class = desktop__meter, ::value = @host_memory_percent)
           }
           column(class = desktop__metric) {
             row(class = desktop__metric-head) {
-              text("Disco", class = desktop__widget-label)
+              text(t("desktop.disk"), class = desktop__widget-label)
               column(class = desktop__spacer)
-              text(@host_disk, if = @host_disk != "", class = desktop__widget-value)
-              text("Aguardando", if = @host_disk == "", class = desktop__widget-label)
+              text(
+                @host_disk,
+                if = @host_disk != "",
+                class = desktop__widget-value,
+              )
+              text(
+                t("desktop.waiting"),
+                if = @host_disk == "",
+                class = desktop__widget-label,
+              )
             }
             progressbar(class = desktop__meter, ::value = @host_disk_percent)
           }
@@ -205,34 +427,58 @@ component {
         column(class = desktop__widget) {
           row(class = desktop__widget-header) {
             svg(src = "assets/icons/rocket.svg", class = desktop__widget-icon)
-            text("Resumo de deploys", class = desktop__widget-title)
+            text(t("desktop.deploys"), class = desktop__widget-title)
             column(class = desktop__spacer)
-            text("@deploy_engine_total_24h · 24 h", class = desktop__widget-value)
+            text(
+              "@deploy_engine_total_24h · 24 h",
+              class = desktop__widget-value,
+            )
           }
           hr
           row(class = desktop__summary-cells) {
             row(class = desktop__summary-cell) {
-              text("Sucesso", class = desktop__widget-label)
+              text(t("desktop.succeeded"), class = desktop__widget-label)
               column(class = desktop__spacer)
-              text("@deploy_engine_success_24h", class = desktop__widget-value--ok)
+              text(
+                "@deploy_engine_success_24h",
+                class = desktop__widget-value--ok,
+              )
             }
             row(class = desktop__summary-cell) {
-              text("Falhas", class = desktop__widget-label)
+              text(t("desktop.failed"), class = desktop__widget-label)
               column(class = desktop__spacer)
-              text("@deploy_engine_failed_24h", class = desktop__widget-value--bad)
+              text(
+                "@deploy_engine_failed_24h",
+                class = desktop__widget-value--bad,
+              )
             }
           }
           row(class = desktop__summary-footer) {
-            svg(src = "assets/icons/ex-clock.svg", class = desktop__widget-icon)
-            text("Próximo job", class = desktop__widget-label)
+            svg(
+              src = "assets/icons/ex-clock.svg",
+              class = desktop__widget-icon,
+            )
+            text(t("desktop.next_job"), class = desktop__widget-label)
             column(class = desktop__spacer)
             text("@desktop_next_job", class = desktop__widget-value)
           }
           row(class = desktop__summary-footer) {
-            svg(src = "assets/icons/ex-database.svg", class = desktop__widget-icon)
-            text("Último backup", class = desktop__widget-label)
+            svg(
+              src = "assets/icons/ex-database.svg",
+              class = desktop__widget-icon,
+            )
+            text(t("desktop.last_backup"), class = desktop__widget-label)
             column(class = desktop__spacer)
-            text("@desktop_last_backup", class = desktop__widget-value)
+            text(
+              "@desktop_last_backup",
+              if = @desktop_last_backup != "",
+              class = desktop__widget-value,
+            )
+            text(
+              t("desktop.no_backup"),
+              if = @desktop_last_backup == "",
+              class = desktop__widget-label,
+            )
           }
         }
         }
@@ -245,47 +491,29 @@ component {
         placement = top,
         align = start,
         panel_width = 320,
+        on_close = close_start_menu(),
       ) {
         button(
           class = [desktop__task-btn, desktop__task-btn--start],
           slot = anchor,
           on_click = noop(),
         ) {
-          svg(src = "assets/icons/rocket.svg", class = desktop__start-icon)
-        }
-        column(class = desktop__menu) {
-          // Cabeçalho: a marca e o alvo da sessão (daemon + servidor).
-          column(class = desktop__menu-head) {
-            row(spacing = 8, align_y = center) {
-              text("Rustploy OS", class = desktop__menu-title)
-              column(class = desktop__spacer)
-              text(@daemon_version, class = desktop__menu-version)
-            }
-            text(@connected_server, class = desktop__menu-server)
+          row(spacing = 4, align_y = center) {
+            svg(src = "assets/icons/rocket.svg", class = desktop__start-icon)
+            text("●", if = @update_is_available, class = desktop__start-dot)
           }
-          hr
-          text(t("desktop.menu_apps"), class = desktop__menu-section)
-          button(class = desktop__menu-item, on_click = open_explorer()) { svg(src = "assets/icons/ex-folder-open.svg", class = [desktop__menu-icon, desktop__menu-icon--blue]) text(t("desktop.menu_explorer"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_running()) { svg(src = "assets/icons/ex-activity.svg", class = [desktop__menu-icon, desktop__menu-icon--green]) text(t("desktop.menu_running"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_deployments()) { svg(src = "assets/icons/rocket.svg", class = [desktop__menu-icon, desktop__menu-icon--blue]) text(t("desktop.menu_deployments"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_engine()) { svg(src = "assets/icons/ex-layers.svg", class = [desktop__menu-icon, desktop__menu-icon--yellow]) text(t("desktop.menu_engine"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_monitoring()) { svg(src = "assets/icons/chart.svg", class = [desktop__menu-icon, desktop__menu-icon--gray]) text(t("desktop.menu_monitoring"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_jobs()) { svg(src = "assets/icons/ex-clock.svg", class = [desktop__menu-icon, desktop__menu-icon--yellow]) text(t("desktop.menu_jobs"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_ingress()) { svg(src = "assets/icons/ex-globe.svg", class = [desktop__menu-icon, desktop__menu-icon--blue]) text(t("desktop.menu_ingress"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_runtime()) { svg(src = "assets/icons/terminal.svg", class = [desktop__menu-icon, desktop__menu-icon--green]) text(t("desktop.menu_runtime"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_volumes()) { svg(src = "assets/icons/ex-hard-drive.svg", class = [desktop__menu-icon, desktop__menu-icon--blue]) text(t("desktop.menu_volumes"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_infra()) { svg(src = "assets/icons/ex-database.svg", class = [desktop__menu-icon, desktop__menu-icon--yellow]) text(t("desktop.menu_infra"), class = desktop__menu-label) }
-          text(t("desktop.menu_system"), class = desktop__menu-section)
-          button(class = desktop__menu-item, on_click = open_settings()) { svg(src = "assets/icons/settings.svg", class = [desktop__menu-icon, desktop__menu-icon--gray]) text(t("desktop.menu_settings"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_widgets()) { svg(src = "assets/icons/ex-grid.svg", class = [desktop__menu-icon, desktop__menu-icon--blue]) text(t("desktop.menu_widgets"), class = desktop__menu-label) }
-          button(class = desktop__menu-item, on_click = open_support()) { svg(src = "assets/icons/ex-link.svg", class = [desktop__menu-icon, desktop__menu-icon--gray]) text(t("desktop.menu_support"), class = desktop__menu-label) }
-          hr
-          button(class = [desktop__menu-item, desktop__menu-item--danger], on_click = disconnect()) { svg(src = "assets/icons/ex-log-out.svg", class = [desktop__menu-icon, desktop__menu-icon--red]) text(t("desktop.menu_disconnect"), class = desktop__menu-label--danger) }
         }
+        StartMenu(if = @desktop_start_menu != "")
       }
       column(class = desktop__divider)
-      button(class = [desktop__tray-btn, desktop__tray-btn--boxed], on_click = open_explorer()) {
-        svg(src = "assets/icons/ex-folder-open.svg", class = desktop__tray-icon)
+      button(
+        class = [desktop__tray-btn, desktop__tray-btn--boxed],
+        on_click = open_app("explorer"),
+      ) {
+        svg(
+          src = "assets/icons/ex-folder-open.svg",
+          class = desktop__tray-icon,
+        )
       }
       // Uma pill por janela de mini-app aberta; o clique no corpo é inócuo.
       each @desktop_windows as win {
@@ -294,7 +522,10 @@ component {
             svg(src = @win.icon, class = desktop__tray-icon)
             text("@win.title", class = desktop__tray-text)
           }
-          button(class = desktop__pill-close, on_click = close_mini_app(@win.id)) {
+          button(
+            class = desktop__pill-close,
+            on_click = close_mini_app(@win.id),
+          ) {
             container(class = u-center-fill) {
               text("✕", class = desktop__pill-close-text)
             }
@@ -310,24 +541,38 @@ component {
       ) {
         button(class = desktop__tray-btn, slot = anchor, on_click = noop()) {
           text("●", color = #3FB950)
-          text("Conectado", class = desktop__tray-text)
+          text(t("desktop.connected"), class = desktop__tray-text)
         }
         column(class = desktop__popover) {
-          text("Servidor conectado", class = desktop__popover-head)
+          text(t("desktop.connected_server"), class = desktop__popover-head)
           hr
-          text("Host: @connected_server", class = desktop__widget-value)
+          text(
+            "{t('desktop.host')}: @connected_server",
+            class = desktop__widget-value,
+          )
           text("Daemon: @daemon_version", class = desktop__widget-label)
         }
       }
-      button(class = [desktop__tray-btn, desktop__tray-btn--boxed], on_click = open_git_settings()) {
+      // Cinza: desligado. Verde: em dia. Amarelo com ponto: há um problema, e
+      // passar o mouse diz qual.
+      button(
+        class = [desktop__tray-btn, desktop__tray-btn--boxed],
+        :tooltip = @state_git_alert_message,
+        on_click = open_git_settings(),
+      ) {
         svg(src = "assets/icons/ex-layers.svg", class = desktop__tray-icon)
-        if @state_git_is_sync {
+        if @state_git_alert_message != "" {
+          text("Git ●", class = desktop__tray-text, color = #E3B341)
+        } else if @state_git_is_enabled {
           text("Git", class = desktop__tray-text, color = #3FB950)
         } else {
           text("Git", class = desktop__tray-text)
         }
       }
-      button(class = [desktop__tray-btn, desktop__tray-btn--boxed], on_click = open_engine()) {
+      button(
+        class = [desktop__tray-btn, desktop__tray-btn--boxed],
+        on_click = open_app("deploy_engine"),
+      ) {
         svg(src = "assets/icons/ex-activity.svg", class = desktop__tray-icon)
         text(@deploy_engine_active_count, class = desktop__tray-text)
       }
@@ -339,24 +584,44 @@ component {
       ) {
         button(class = desktop__tray-btn, slot = anchor, on_click = noop()) {
           svg(src = "assets/icons/ex-bell.svg", class = desktop__tray-icon)
-          text("@desktop_unread_count", if = @desktop_unread_count > 0, class = desktop__tray-text)
+          text(
+            "@desktop_unread_count",
+            if = @desktop_unread_count > 0,
+            class = desktop__tray-text,
+          )
         }
         column(class = desktop__popover) {
-          text("Notificações · @desktop_unread_count não lidas", class = desktop__popover-head)
+          text(
+            t("desktop.notifications", count = @desktop_unread_count),
+            class = desktop__popover-head,
+          )
           hr
           if @desktop_notification_total == 0 {
-            text("Nenhuma notificação.", class = desktop__widget-label)
+            text(t("desktop.no_notifications"), class = desktop__widget-label)
           } else {
             scrollable(class = desktop__notification-list) {
               column(spacing = 6) {
                 each @desktop_notifications as notification {
-                  button(class = desktop__notification, on_click = mark_notification_read(@notification.id)) {
+                  button(
+                    class = desktop__notification,
+                    on_click = open_notification(@notification.id),
+                  ) {
                     row(class = desktop__metric-head) {
-                      text("@notification.title", class = desktop__notification-title)
+                      text(
+                        "@notification.title",
+                        class = desktop__notification-title,
+                      )
                       column(class = desktop__spacer)
-                      text("Lida", if = @notification.read, class = desktop__notification-read)
+                      text(
+                        t("desktop.read"),
+                        if = @notification.read,
+                        class = desktop__notification-read,
+                      )
                     }
-                    text("@notification.body", class = desktop__notification-body)
+                    text(
+                      "@notification.body",
+                      class = desktop__notification-body,
+                    )
                   }
                 }
               }

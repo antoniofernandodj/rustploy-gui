@@ -113,7 +113,10 @@ function test_explorador__indice_por_caminho()
     local caminho = "projects/p:p_loja/e:p_loja_hml/s:s_api_hml"
     assert_not_nil(indice[caminho])
     assert_eq(indice[caminho].ref, "s_api_hml")
-    assert_eq(Tree.crumb(indice, caminho), "Projects › loja › homologação › api")
+    assert_eq(
+        Tree.crumb(indice, caminho),
+        "Projects › loja › homologação › api"
+    )
 end
 
 --- a lista da direita mostra a pasta do nó escolhido

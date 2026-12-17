@@ -2,10 +2,8 @@
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
-local Mod = require("../../scripts/handlers/projects/environments")
 local State = require("../../scripts/infra/state")
 local Stream = require("../../scripts/handlers/shell/stream")
-local Projects = require("../../scripts/handlers/projects/projects")
 
 function H.environment_destroy_cancel(): ()
     Stores.project_environments.set { environment_destroy_open = false }
@@ -28,8 +26,6 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         }
         return
     end
-    local destroyed_here = State.session.environment_destroy_project_id
-        == Stores.selection_project.selected_project_id
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
             project_id = State.session.environment_destroy_project_id,
@@ -46,15 +42,14 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         message = string.format(i18n.tr("ambiente %s destruído"), name),
         kind = "success",
     }
-    Stream.refresh_now()
-    if destroyed_here then
-        local origin_id = State.session.environment_origin_project_id or ""
-        if origin_id ~= "" then
-            Projects.open_project(origin_id)
-            return
-        end
+    broadcast("server_changed")
+    if Stores.navigation.view == "environment_compare" then
+        close_window()
+        return
     end
-    Mod.load()
+    -- O Explorador sobe sozinho quando o item da aba some.
+    Stream.refresh_now()
+    require("../../scripts/handlers/shell/explorer").publish()
 end
 
 return {

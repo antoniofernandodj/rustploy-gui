@@ -1,0 +1,9 @@
+// A janela única dos testes, com o script da janela principal.
+screen(title = Rustploy) {
+  resources {
+    script(src = "../../views/scripts/app.luau")
+    link(rel = import, href = "every_view.component.gv", as = EveryView)
+  }
+
+  EveryView
+}

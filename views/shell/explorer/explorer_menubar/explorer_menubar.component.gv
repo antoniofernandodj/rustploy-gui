@@ -7,44 +7,151 @@ component(scope = parent) {
         menuitem(:label = t("explorer.new_tab"), on_click = new_tab())
         menuitem(:label = t("explorer.new_window"), on_click = new_window())
         menuseparator
-        menuitem(:label = t("explorer.new_project"), on_click = menu("new_project", ""), if = @explorer_new_action == "new_project")
-        menuitem(:label = t("explorer.new_service"), on_click = menu("new_service", ""), if = @explorer_new_action == "new_service")
-        menuitem(:label = "@explorer_new_label", on_click = menu("new_infra", ""), if = @explorer_new_action == "new_infra")
-        menuitem(:label = t("explorer.properties"), on_click = menu("properties", ""), if = @explorer_can_properties)
-        menuitem(:label = t("explorer.properties"), disabled = true, if = !@explorer_can_properties)
+        menuitem(
+          :label = t("explorer.new_project"),
+          on_click = menu("new_project", ""),
+          if = @explorer_new_action == "new_project",
+        )
+        menuitem(
+          :label = t("explorer.new_service"),
+          on_click = menu("new_service", ""),
+          if = @explorer_new_action == "new_service",
+        )
+        menuitem(
+          :label = t("explorer.new_job"),
+          on_click = menu("new_job", ""),
+          if = @explorer_new_action == "new_service",
+        )
+        menuitem(
+          :label = t("explorer.new_environment"),
+          on_click = menu("new_environment", ""),
+          if = @explorer_can_new_environment,
+        )
+        menuitem(
+          :label = "@explorer_new_label",
+          on_click = menu("new_infra", ""),
+          if = @explorer_new_action == "new_infra",
+        )
+        menuitem(
+          :label = t("explorer.properties"),
+          on_click = menu("properties", ""),
+          if = @explorer_can_properties,
+        )
+        menuitem(
+          :label = t("explorer.properties"),
+          disabled = true,
+          if = !@explorer_can_properties,
+        )
         menuseparator
         menuitem(:label = t("explorer.close_tab"), on_click = close_tab(""))
       }
       menu(:label = t("explorer.edit")) {
-        menuitem(:label = t("explorer.undo"), on_click = menu("undo", ""), if = @explorer_can_undo)
-        menuitem(:label = t("explorer.undo"), disabled = true, if = !@explorer_can_undo)
-        menuitem(:label = t("explorer.redo"), on_click = menu("redo", ""), if = @explorer_can_redo)
-        menuitem(:label = t("explorer.redo"), disabled = true, if = !@explorer_can_redo)
+        menuitem(
+          :label = t("explorer.undo"),
+          on_click = menu("undo", ""),
+          if = @explorer_can_undo,
+        )
+        menuitem(
+          :label = t("explorer.undo"),
+          disabled = true,
+          if = !@explorer_can_undo,
+        )
+        menuitem(
+          :label = t("explorer.redo"),
+          on_click = menu("redo", ""),
+          if = @explorer_can_redo,
+        )
+        menuitem(
+          :label = t("explorer.redo"),
+          disabled = true,
+          if = !@explorer_can_redo,
+        )
         menuseparator
-        menuitem(:label = t("explorer.cut"), on_click = menu("cut_chosen", ""), if = @explorer_can_copy)
-        menuitem(:label = t("explorer.cut"), disabled = true, if = !@explorer_can_copy)
-        menuitem(:label = t("explorer.copy"), on_click = menu("copy_chosen", ""), if = @explorer_can_copy)
-        menuitem(:label = t("explorer.copy"), disabled = true, if = !@explorer_can_copy)
-        menuitem(:label = t("explorer.paste"), on_click = menu("paste_here", ""), if = @explorer_can_paste)
-        menuitem(:label = t("explorer.paste"), disabled = true, if = !@explorer_can_paste)
+        menuitem(
+          :label = t("explorer.cut"),
+          on_click = menu("cut_chosen", ""),
+          if = @explorer_can_copy,
+        )
+        menuitem(
+          :label = t("explorer.cut"),
+          disabled = true,
+          if = !@explorer_can_copy,
+        )
+        menuitem(
+          :label = t("explorer.copy"),
+          on_click = menu("copy_chosen", ""),
+          if = @explorer_can_copy,
+        )
+        menuitem(
+          :label = t("explorer.copy"),
+          disabled = true,
+          if = !@explorer_can_copy,
+        )
+        menuitem(
+          :label = t("explorer.paste"),
+          on_click = menu("paste_here", ""),
+          if = @explorer_can_paste,
+        )
+        menuitem(
+          :label = t("explorer.paste"),
+          disabled = true,
+          if = !@explorer_can_paste,
+        )
         menuseparator
-        menuitem(:label = t("explorer.menu_rename"), on_click = menu("rename", ""), if = @explorer_can_rename)
-        menuitem(:label = t("explorer.menu_rename"), disabled = true, if = !@explorer_can_rename)
+        menuitem(
+          :label = t("explorer.menu_rename"),
+          on_click = menu("rename", ""),
+          if = @explorer_can_rename,
+        )
+        menuitem(
+          :label = t("explorer.menu_rename"),
+          disabled = true,
+          if = !@explorer_can_rename,
+        )
         menuseparator
-        menuitem(:label = t("explorer.select_all"), on_click = menu("select_all", ""))
-        menuitem(:label = t("explorer.invert_selection"), on_click = menu("invert_selection", ""))
+        menuitem(:label = t("explorer.filter_menu"), on_click = start_filter())
+        menuitem(
+          :label = t("explorer.select_all"),
+          on_click = menu("select_all", ""),
+        )
+        menuitem(
+          :label = t("explorer.invert_selection"),
+          on_click = menu("invert_selection", ""),
+        )
       }
       menu(:label = t("explorer.view")) {
-        menuitem(:label = t("explorer.refresh"), on_click = menu("refresh", ""))
+        menuitem(
+          :label = t("explorer.refresh"),
+          on_click = menu("refresh", ""),
+        )
         menuseparator
-        menuitem(:label = "✓ {t('explorer.toolbar')}", on_click = toggle_toolbar(), if = @explorer_show_toolbar)
-        menuitem(:label = t("explorer.toolbar"), on_click = toggle_toolbar(), if = !@explorer_show_toolbar)
-        menuitem(:label = "✓ {t('explorer.status_bar')}", on_click = toggle_status(), if = @explorer_show_status)
-        menuitem(:label = t("explorer.status_bar"), on_click = toggle_status(), if = !@explorer_show_status)
+        menuitem(
+          :label = "✓ {t('explorer.toolbar')}",
+          on_click = toggle_toolbar(),
+          if = @explorer_show_toolbar,
+        )
+        menuitem(
+          :label = t("explorer.toolbar"),
+          on_click = toggle_toolbar(),
+          if = !@explorer_show_toolbar,
+        )
+        menuitem(
+          :label = "✓ {t('explorer.status_bar')}",
+          on_click = toggle_status(),
+          if = @explorer_show_status,
+        )
+        menuitem(
+          :label = t("explorer.status_bar"),
+          on_click = toggle_status(),
+          if = !@explorer_show_status,
+        )
         menuseparator
         menuitem(:label = t("explorer.as_icons"), on_click = set_mode("icons"))
         menuitem(:label = t("explorer.as_large"), on_click = set_mode("large"))
-        menuitem(:label = t("explorer.as_details"), on_click = set_mode("details"))
+        menuitem(
+          :label = t("explorer.as_details"),
+          on_click = set_mode("details"),
+        )
       }
     }
     shortcut(key = "alt+right", on_press = forward())
@@ -56,6 +163,7 @@ component(scope = parent) {
     shortcut(key = "ctrl+n", on_press = new_window())
     shortcut(key = "ctrl+w", on_press = close_tab(""))
     shortcut(key = "ctrl+l", on_press = edit_address())
+    shortcut(key = "ctrl+f", on_press = start_filter())
     shortcut(key = "ctrl+z", on_press = key("undo"))
     shortcut(key = "ctrl+y", on_press = key("redo"))
     shortcut(key = "ctrl+x", on_press = key("cut_chosen"))

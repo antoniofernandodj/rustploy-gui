@@ -27,14 +27,13 @@ local function nova(ctx_inicial)
     return tela
 end
 
---- a janela nasce no login, na visão de deployments, desconectada
-function test_init__a_janela_nasce_no_login_na_visao_de_deployments()
+--- a janela nasce no login, na área de trabalho, desconectada
+function test_init__a_janela_nasce_no_login_na_area_de_trabalho()
     local tela = nova()
     assert_eq(tela:get("screen"), "login")
-    assert_eq(tela:get("view"), "deployments")
+    assert_eq(tela:get("view"), "desktop")
     assert_eq(sessao(tela, "connected"), "false")
     assert_eq(tela:get("status_line"), "ready to connect")
-    assert_eq(tela:get("menu"), "true")
 
     assert_eq(tela:get("error"), "")
 end
@@ -48,7 +47,6 @@ function test_init__o_init_nao_pisa_no_que_ja_estava_no_contexto()
         status_line = "x",
     })
     assert_eq(tela:get("view"), "runtime")
-    assert_eq(tela:get("menu"), "false")
     assert_eq(tela:get("search"), "api")
     assert_eq(tela:get("status_line"), "x")
 end
@@ -60,7 +58,6 @@ function test_init__as_listas_nascem_como_e_nao_nil_o_for_each_nao_pode_ler()
         {
             "deployments",
             "running",
-            "project_services",
         }
     do
         assert_eq(tela:get(chave), "[]")
@@ -73,7 +70,6 @@ function test_init__os_contadores_nascem_e_nao_0_0_afirmaria_vazio_antes_do()
     local tela = nova()
     for _, chave in
         {
-            "projects_count",
             "services_count",
             "jobs_count",
             "runtime_images_count",
@@ -87,8 +83,8 @@ end
 
 --- o contador já publicado não é trocado por …
 function test_init__o_contador_ja_publicado_nao_e_trocado_por()
-    local tela = nova({ projects_count = 7 })
-    assert_eq(tela:get("projects_count"), "7")
+    local tela = nova({ jobs_count = 7 })
+    assert_eq(tela:get("jobs_count"), "7")
 end
 
 --- a coleção fixa que ainda é global (dias da semana) é JSON de {id,label}; as
@@ -189,7 +185,7 @@ function test_disconnect__apaga_o_contexto_da_sessao_e_volta_ao_login()
     tela:set("projeto_aberto", "loja")
     tela:set("screen", "shell")
     tela:eval([[ require("infra/state").session.connected = true ]])
-    tela:vm("Shell"):call("disconnect")
+    tela:eval([[ require("handlers/shell/connection").disconnect() ]])
     assert_eq(tela:get("screen"), "login")
     assert_eq(sessao(tela, "connected"), "false")
     assert_eq(tela:get("status_line"), "disconnected")
@@ -204,11 +200,11 @@ function test_disconnect__nao_enumera_chaves_o_init_semeia_os_defaults_de()
     tela:set("view", "runtime")
     tela:set("chave_de_uma_tela_nova", "x")
     tela:set("screen", "shell")
-    tela:vm("Shell"):call("disconnect")
-    assert_eq(tela:get("view"), "deployments")
+    tela:eval([[ require("handlers/shell/connection").disconnect() ]])
+    assert_eq(tela:get("view"), "desktop")
     assert_nil(tela:get("chave_de_uma_tela_nova"))
     assert_eq(tela:get("deployments"), "[]")
-    assert_eq(tela:get("projects_count"), "…")
+    assert_eq(tela:get("jobs_count"), "…")
 end
 
 --- "Esquecer este servidor" pede confirmação: recusar não apaga nada (o
@@ -227,7 +223,7 @@ function test_disconnect__o_login_volta_preenchido()
     local tela = nova()
     tela:vm("Login"):call("type_token", "rascunho")
     tela:set("screen", "shell")
-    tela:vm("Shell"):call("disconnect")
+    tela:eval([[ require("handlers/shell/connection").disconnect() ]])
     local login = tela:vm("Login")
     assert_eq(login:get("token"), CHAVE)
     assert_has(login:get("target"), "zz-teste.invalid:1")

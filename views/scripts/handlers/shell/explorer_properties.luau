@@ -1,11 +1,12 @@
 --!strict
 -- handlers/shell/explorer_properties.luau — o diálogo Propriedades de um
--- projeto: descrição, variáveis e secrets. Reaproveita os editores da tela do
--- projeto, que trabalham sobre o projeto selecionado.
+-- projeto: descrição, variáveis, secrets e bancos. Reaproveita os editores da
+-- tela do projeto, que trabalham sobre o projeto selecionado.
 
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Tree = require("../../presentation/explorer_tree")
+local ProjectDatabases = require("../projects/project_databases")
 local Stream = require("stream")
 
 local M = {}
@@ -25,6 +26,9 @@ end
 
 function M.tab(name: string): ()
     Stores.explorer.set { explorer_properties_tab = name }
+    if name == "databases" then
+        ProjectDatabases.load()
+    end
 end
 
 function M.close(): ()

@@ -3,6 +3,7 @@
 -- painel do Explorador: carrega o detalhe quando a aba chega nele e mantém o
 -- cabeçalho em dia a cada snapshot.
 
+local SnapshotTypes = require("../../types/snapshot")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Tree = require("../../presentation/explorer_tree")
@@ -32,11 +33,13 @@ end
 local function publish_overview(node: Tree.Node): ()
     local snap = State.snap
     for _, entry in ipairs(snap and snap.services or {}) do
-        if entry.service.id == node.ref then
+        local record: SnapshotTypes.SnapshotServiceRecord = entry.service
+        local service_id: string = record.id
+        if service_id == node.ref then
             Stores.service_overview.set(Overview.build {
-                record = entry.service,
+                record = record,
                 project_name = entry.project_name,
-                metrics = State.metrics_by_id[node.ref] :: any,
+                metrics = State.metrics_by_id[node.ref],
                 deployments = snap and snap.deployments,
             })
             break

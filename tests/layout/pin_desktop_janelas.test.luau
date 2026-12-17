@@ -11,7 +11,11 @@ local SEMEAR = [[
     local State = require("infra/state")
     State.snap = {
         projects = {
-            { id = "p_loja", name = "loja", created_at = "2026-01-01T00:00:00Z" },
+            {
+                id = "p_loja",
+                name = "loja",
+                created_at = "2026-01-01T00:00:00Z",
+            },
         },
         services = {
             {
@@ -45,7 +49,10 @@ local function principal()
 end
 
 local function explorador()
-    local tela = component("views/mini_app_window/apps/explorer.component.gv", {})
+    local tela = component(
+        "views/mini_app_window/apps/explorer.component.gv",
+        {}
+    )
     tela:eval(SEMEAR)
     return tela
 end
@@ -70,7 +77,10 @@ end
 
 function test_pin__do_mini_app_o_layout_fica_no_storage_da_janela()
     local janela = explorador()
-    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
+    janela:eval([[
+        local Explorer = require("handlers/shell/explorer")
+        Explorer.menu("pin_desktop", "projects/p:p_loja")
+    ]])
     local layout = json.decode(layout_da(janela))
     assert_eq(#layout.pins, 1)
     assert_eq(layout.pins[1].kind, "project")
@@ -79,14 +89,19 @@ end
 
 function test_pin__o_broadcast_leva_o_pin_a_janela_principal()
     local janela = explorador()
-    janela:eval([[ require("handlers/shell/explorer").menu("pin_desktop", "projects/p:p_loja") ]])
+    janela:eval([[
+        local Explorer = require("handlers/shell/explorer")
+        Explorer.menu("pin_desktop", "projects/p:p_loja")
+    ]])
     local payload = json.encode({
         server = SERVIDOR,
         layout = json.decode(layout_da(janela)),
     })
     local tela = principal()
     tela:eval(
-        "on_broadcast('desktop_layout_changed', json.decode([==[" .. payload .. "]==]))"
+        "on_broadcast('desktop_layout_changed', json.decode([==["
+            .. payload
+            .. "]==]))"
     )
     assert_eq(primeiro_slot(tela), "true:loja")
     local layout = json.decode(layout_da(tela))

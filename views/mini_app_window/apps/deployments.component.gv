@@ -2,22 +2,42 @@
 component {
   viewmodel(src = "../mini_app_window.vm.luau")
   resources {
-    link(rel = import, href = "../../components/window_frame/window_frame.component.gv", as = WindowFrame)
-    link(rel = import, href = "../../components/deploy_plan/deploy_plan.component.gv", as = DeployPlan)
-    link(rel = import, href = "../../shell/deployments/deployments.component.gv", as = DeploymentsView)
+    link(
+      rel = import,
+      href = "../../components/window_frame/window_frame.component.gv",
+      as = WindowFrame,
+    )
+    link(
+      rel = import,
+      href = "../../components/deploy_plan/deploy_plan.component.gv",
+      as = DeployPlan,
+    )
+    link(
+      rel = import,
+      href = "../../shell/deployments/deployments.component.gv",
+      as = DeploymentsView,
+    )
   }
   WindowFrame {
     DeployPlan
     row(class = titlebar) {
-      row(class = titlebar__drag, on_press = window.drag(), on_double_click = window.maximize()) {
+      row(
+        class = titlebar__drag,
+        on_press = window.drag(),
+        on_double_click = window.maximize(),
+      ) {
         text("●", class = titlebar__dot)
         text("@desktop_window_title", class = titlebar__title)
       }
       button("—", class = titlebar__btn, on_click = window.minimize())
       button("□", class = titlebar__btn, on_click = window.maximize())
-      button("✕", class = [titlebar__btn, titlebar__btn--close], on_click = close_mini_app())
+      button(
+        "✕",
+        class = [titlebar__btn, titlebar__btn--close],
+        on_click = close_mini_app(),
+      )
     }
-    column(class = content, width = fill, height = fill) {
+    column(width = fill, height = fill) {
       DeploymentsView
     }
   }

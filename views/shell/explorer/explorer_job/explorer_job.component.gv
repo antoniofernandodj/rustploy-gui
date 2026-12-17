@@ -1,11 +1,32 @@
 // O job aberto no Explorador: o cabeçalho, as ações e as abas.
 component {
-  viewmodel(src = "../../job/job.vm.luau")
+  viewmodel(src = "explorer_job.vm.luau")
   resources {
-    link(rel = import, href = "../../../components/job_description/job_description.component.gv", as = JobDescription)
-    link(rel = import, href = "../../../components/job_form/job_form.component.gv", as = JobForm)
-    link(rel = import, href = "../../../components/job_env_panel/job_env_panel.component.gv", as = JobEnvPanel)
-    link(rel = import, href = "../explorer_service/explorer_service_tab.component.gv", as = ItemTab)
+    link(
+      rel = import,
+      href = "../../../components/badge/badge.component.gv",
+      as = rp-badge
+    )
+    link(
+      rel = import,
+      href = "../../../components/job_description/job_description.component.gv",
+      as = JobDescription,
+    )
+    link(
+      rel = import,
+      href = "../../../components/job_form/job_form.component.gv",
+      as = JobForm,
+    )
+    link(
+      rel = import,
+      href = "../../../components/job_env_panel/job_env_panel.component.gv",
+      as = JobEnvPanel,
+    )
+    link(
+      rel = import,
+      href = "../explorer_service/explorer_service_tab.component.gv",
+      as = ItemTab,
+    )
   }
 
   column(class = item) {
@@ -23,21 +44,68 @@ component {
           text("@j.owner", class = item__subtitle)
         }
         row(class = item__actions) {
-          button(t("job_card.pause_schedule"), if = @j.has_recurrence && @j.enabled, class = [btn, btn--ghost], on_click = toggle(@j.id))
-          button(t("job_card.resume_schedule"), if = @j.has_recurrence && !@j.enabled, class = [btn, btn--ghost], on_click = toggle(@j.id))
-          button(t("job_actions.cancel_run"), if = @j.running, class = [btn, btn--danger], on_click = cancel_run(@j.last_run_id))
-          dropdownbutton(if = !@j.running, :label = t("job_actions.run_now"), on_click = run_now(@j.id), button_class = "btn btn--primary") {
+          button(
+            t("job_card.pause_schedule"),
+            if = @j.has_recurrence && @j.enabled,
+            class = [btn, btn--ghost],
+            on_click = toggle(@j.id),
+          )
+          button(
+            t("job_card.resume_schedule"),
+            if = @j.has_recurrence && !@j.enabled,
+            class = [btn, btn--ghost],
+            on_click = toggle(@j.id),
+          )
+          button(
+            t("job_actions.cancel_run"),
+            if = @j.running,
+            class = [btn, btn--danger],
+            on_click = cancel_run(@j.last_run_id),
+          )
+          dropdownbutton(
+            if = !@j.running,
+            :label = t("job_actions.run_now"),
+            on_click = run_now(@j.id),
+            button_class = "btn btn--primary",
+          ) {
             menuitem(:label = t("job_actions.warm"), on_click = warm(@j.id))
-            menuitem(:label = t("job_actions.rebuild_no_cache"), on_click = rebuild(@j.id))
+            menuitem(
+              :label = t("job_actions.rebuild_no_cache"),
+              on_click = rebuild(@j.id),
+            )
           }
         }
       }
-      JobDescription(owner = @selected_job, server = @job_description, revision = @header_revision)
+      JobDescription(
+        owner = @selected_job,
+        server = @job_description,
+        revision = @header_revision,
+      )
       row(class = item__tabs) {
-        ItemTab(:label = t("service.general"), current = @job_tab, target = general, action = tab("general"))
-        ItemTab(:label = t("job_screen.variables"), current = @job_tab, target = env, action = tab("env"))
-        ItemTab(:label = t("job_screen.runs"), current = @job_tab, target = runs, action = tab("runs"))
-        ItemTab(:label = t("service.advanced"), current = @job_tab, target = advanced, action = tab("advanced"))
+        ItemTab(
+          :label = t("service.general"),
+          current = @job_tab,
+          target = general,
+          action = tab("general"),
+        )
+        ItemTab(
+          :label = t("job_screen.variables"),
+          current = @job_tab,
+          target = env,
+          action = tab("env"),
+        )
+        ItemTab(
+          :label = t("job_screen.runs"),
+          current = @job_tab,
+          target = runs,
+          action = tab("runs"),
+        )
+        ItemTab(
+          :label = t("service.advanced"),
+          current = @job_tab,
+          target = advanced,
+          action = tab("advanced"),
+        )
       }
       container(class = explorer__line)
 
@@ -48,7 +116,11 @@ component {
               text(t("schedules.next_run"), class = u-label-cap)
               text("@j.next_run_at", class = u-muted)
             }
-            JobForm(mode = "edit", job_id = @selected_job, session = @job_form_session)
+            JobForm(
+              mode = "edit",
+              job_id = @selected_job,
+              session = @job_form_session,
+            )
           }
         }
       }
@@ -57,20 +129,35 @@ component {
       }
       if @job_tab == "runs" {
         column(class = kv-list) {
-          text(t("job_screen.no_runs"), class = u-muted, if = @job_runs == "[]")
+          text(
+            t("job_screen.no_runs"),
+            class = u-muted,
+            if = @job_runs == "[]",
+          )
           each @job_runs as run {
             row(class = kv-list__row) {
               rp-badge(color = @run.status_kind, label = @run.status_label)
               text("@run.started_at → @run.finished_at", class = u-fill)
-              text(t("job_screen.exit_code", code = @run.exit_code), class = u-muted)
-              button(t("job_actions.view_logs"), class = [btn, btn--ghost, btn--xs], on_click = open_logs(@run.id))
+              text(
+                t("job_screen.exit_code", code = @run.exit_code),
+                class = u-muted,
+              )
+              button(
+                t("job_actions.view_logs"),
+                class = [btn, btn--ghost, btn--xs],
+                on_click = open_logs(@run.id),
+              )
             }
           }
         }
       }
       if @job_tab == "advanced" {
         row(class = env__add) {
-          button(t("job_actions.remove"), class = [btn, btn--danger], on_click = delete(@j.id))
+          button(
+            t("job_actions.remove"),
+            class = [btn, btn--danger],
+            on_click = delete(@j.id),
+          )
         }
       }
     }

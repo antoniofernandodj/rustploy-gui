@@ -70,8 +70,10 @@ local function aberta()
         }
     ]])
     tela:set("screen", "shell")
-    tela:set("view", "projects")
-    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
+    tela:set("view", "job")
+    tela:eval([[
+        require("handlers/jobs/job_screen").load("job_1", "general")
+    ]])
     tela:eval([[ require("infra/state").enviados = {} ]])
     return tela
 end
@@ -84,23 +86,6 @@ function test_job_open__abre_a_tela_com_nome_e_fonte()
     local vm = formulario(tela)
     assert_eq(vm:get("compose"), "services: {}")
     assert_eq(vm:get("main_service"), "job")
-    assert_eq(tela:get("job_section"), "schedules")
-end
-
-function test_job_name__grava_so_o_nome()
-    local tela = aberta()
-    formulario(tela)
-    tela:vm("JobTitle"):call("change", "  novo  ")
-    tela:eval([[ require("handlers/jobs/job_screen").name_flush() ]])
-    assert_eq(enviados(tela), "JobRename")
-end
-
-function test_job_name__vazio_nao_grava()
-    local tela = aberta()
-    formulario(tela)
-    tela:vm("JobTitle"):call("change", "   ")
-    tela:eval([[ require("handlers/jobs/job_screen").name_flush() ]])
-    assert_eq(enviados(tela), "")
 end
 
 function test_job_description__grava_quando_muda()
@@ -123,8 +108,10 @@ local function com_job(campos)
         json.encode(campos)
     ))
     tela:set("screen", "shell")
-    tela:set("view", "projects")
-    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
+    tela:set("view", "job")
+    tela:eval([[
+        require("handlers/jobs/job_screen").load("job_1", "general")
+    ]])
     tela:eval([[ require("infra/state").enviados = {} ]])
     return tela, formulario(tela)
 end
@@ -168,18 +155,6 @@ function test_job_config_save__sem_main_service_nao_grava()
     vm:call("save")
     assert_eq(enviados(tela), "")
     assert_has(vm:get("failure"), "main_service")
-end
-
---- o destaque da barra lateral é de quem abriu o job
-function test_job_open__destaque_de_quem_abriu()
-    local tela = nova()
-    tela:set("view", "project_services")
-    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
-    assert_eq(tela:get("job_section"), "projects")
-    tela:set("view", "service")
-    tela:set("service_is_infra", true)
-    tela:eval([[ require("handlers/jobs/job_screen").open("job_1") ]])
-    assert_eq(tela:get("job_section"), "infra")
 end
 
 --- os botões do formulário (fonte e recorrência) funcionam na tela do job

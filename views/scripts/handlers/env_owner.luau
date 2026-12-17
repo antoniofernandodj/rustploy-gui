@@ -1,5 +1,6 @@
 --!strict
--- Quem guarda as variáveis e os secrets de cada escopo (projeto, serviço, job).
+-- Quem guarda as variáveis e os secrets de cada escopo (projeto, serviço,
+-- job).
 local M = {}
 
 function M.add_env(

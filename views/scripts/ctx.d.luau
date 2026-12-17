@@ -13,7 +13,6 @@ declare ctx: {
     action_message: string,
     api_token: string,
     api_url: string,
-    badge: boolean,
     branch: string,
     button_label: string,
     can_delete: boolean,
@@ -36,7 +35,6 @@ declare ctx: {
     default_user: string,
     description: string,
     description_popover_key: string,
-    description_short: string,
     description_truncated: boolean,
     description_whole: string,
     detail: string,
@@ -44,8 +42,6 @@ declare ctx: {
     domains_count: number,
     enabled: boolean,
     encrypt_default: boolean,
-    environment_label: string,
-    extra: boolean,
     fill: boolean,
     filler: boolean,
     flag: string,
@@ -55,8 +51,8 @@ declare ctx: {
     has_recurrence: boolean,
     has_warm: boolean,
     has_webhook: boolean,
-    icon: string,
     id: string,
+    in_environment: boolean,
     is_warm: boolean,
     job_id: string,
     kind: string,
@@ -91,7 +87,6 @@ declare ctx: {
     rule_number: string,
     run_args: string,
     running: boolean,
-    running_count: string,
     saved: { [any]: any },
     saved_branch: string,
     saved_email: string,
@@ -115,7 +110,6 @@ declare ctx: {
     server: boolean,
     server_message: string,
     servers_count: number,
-    service_count: string,
     service_id: string,
     service_name: string,
     service_spec: { [any]: any },
@@ -154,7 +148,7 @@ declare ctx: {
     t: any,
 }
 
--- 142 chave(s) em 141 vista(s) pelo scanner da árvore.
+-- 136 chave(s) em 135 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -367,16 +361,12 @@ export type ComponentsJobFormVm = {
     valid: (self: ComponentsJobFormVm, ...string) -> boolean,
 }
 
--- components/job_title/job_title.vm.luau
-export type ComponentsJobTitleVm = {
-    typed: string,
-    props: {
-        owner: string,
-        server: string,
-        revision: string,
-    },
-    reset: (self: ComponentsJobTitleVm, ...string) -> (),
-    valid: (self: ComponentsJobTitleVm, ...string) -> boolean,
+-- components/list_filter/list_filter.vm.luau
+export type ComponentsListFilterVm = {
+    query: string,
+    props: {},
+    reset: (self: ComponentsListFilterVm, ...string) -> (),
+    valid: (self: ComponentsListFilterVm, ...string) -> boolean,
 }
 
 -- components/manual_command/manual_command.vm.luau
@@ -426,38 +416,6 @@ export type ComponentsNewJobEnvRowVm = {
     valid: (self: ComponentsNewJobEnvRowVm, ...string) -> boolean,
 }
 
--- components/new_project_fields/new_project_fields.vm.luau
-export type ComponentsNewProjectFieldsVm = {
-    project_title: string,
-    summary: string,
-    title_failure: string,
-    new_project_busy: boolean,
-    new_project_error: string,
-    new_project_message: string,
-    props: {},
-    reset: (self: ComponentsNewProjectFieldsVm, ...string) -> (),
-    valid: (self: ComponentsNewProjectFieldsVm, ...string) -> boolean,
-}
-
--- components/project_card/project_card.vm.luau
-export type ComponentsProjectCardVm = {
-    props: {
-        id: string,
-        name: string,
-        service_count: string,
-        running_count: string,
-        description: string,
-        description_short: string,
-        description_truncated: boolean,
-        description_popover_key: string,
-        can_delete: boolean,
-        filler: boolean,
-        environment_label: string,
-    },
-    reset: (self: ComponentsProjectCardVm, ...string) -> (),
-    valid: (self: ComponentsProjectCardVm, ...string) -> boolean,
-}
-
 -- components/project_description/project_description.vm.luau
 export type ComponentsProjectDescriptionVm = {
     typed: string,
@@ -468,18 +426,6 @@ export type ComponentsProjectDescriptionVm = {
     },
     reset: (self: ComponentsProjectDescriptionVm, ...string) -> (),
     valid: (self: ComponentsProjectDescriptionVm, ...string) -> boolean,
-}
-
--- components/project_title/project_title.vm.luau
-export type ComponentsProjectTitleVm = {
-    typed: string,
-    props: {
-        owner: string,
-        server: string,
-        revision: string,
-    },
-    reset: (self: ComponentsProjectTitleVm, ...string) -> (),
-    valid: (self: ComponentsProjectTitleVm, ...string) -> boolean,
 }
 
 -- components/prune_bar/prune_bar.vm.luau
@@ -594,18 +540,6 @@ export type ComponentsServiceDescriptionVm = {
     valid: (self: ComponentsServiceDescriptionVm, ...string) -> boolean,
 }
 
--- components/service_title/service_title.vm.luau
-export type ComponentsServiceTitleVm = {
-    typed: string,
-    props: {
-        owner: string,
-        server: string,
-        revision: string,
-    },
-    reset: (self: ComponentsServiceTitleVm, ...string) -> (),
-    valid: (self: ComponentsServiceTitleVm, ...string) -> boolean,
-}
-
 -- components/table_link/table_link.vm.luau
 export type ComponentsTableLinkVm = {
     props: {
@@ -623,14 +557,6 @@ export type ComponentsTemplateSearchVm = {
     props: {},
     reset: (self: ComponentsTemplateSearchVm, ...string) -> (),
     valid: (self: ComponentsTemplateSearchVm, ...string) -> boolean,
-}
-
--- components/top_search/top_search.vm.luau
-export type ComponentsTopSearchVm = {
-    query: string,
-    props: {},
-    reset: (self: ComponentsTopSearchVm, ...string) -> (),
-    valid: (self: ComponentsTopSearchVm, ...string) -> boolean,
 }
 
 -- components/warm_toggle/warm_toggle.vm.luau
@@ -728,24 +654,23 @@ export type HomeDeployEngineVm = {
     valid: (self: HomeDeployEngineVm, ...string) -> boolean,
 }
 
--- home/desktop/desktop.vm.luau
-export type HomeDesktopVm = {
+-- home/desktop/start_menu/start_menu.vm.luau
+export type HomeDesktopStartMenuVm = {
     connected_server: string,
     daemon_version: string,
-    deploy_engine_active_count: string,
-    deploy_engine_failed_24h: string,
-    deploy_engine_success_24h: string,
-    deploy_engine_tab: string,
-    deploy_engine_total_24h: string,
-    deploy_engine_uptime: string,
+    desktop_apps: string,
     desktop_last_backup: string,
     desktop_next_job: string,
     desktop_notification_total: number,
     desktop_notifications: string,
+    desktop_search: string,
+    desktop_search_is_empty: boolean,
+    desktop_search_results: string,
     desktop_server_clock: string,
     desktop_shortcuts: string,
     desktop_sort_mode: string,
     desktop_start_menu: string,
+    desktop_system_apps: string,
     desktop_unread_count: number,
     desktop_widget_deploys: boolean,
     desktop_widget_server: boolean,
@@ -758,11 +683,53 @@ export type HomeDesktopVm = {
     host_load: string,
     host_memory: string,
     host_memory_percent: number,
-    job_section: string,
-    menu: boolean,
+    monitoring: string,
+    service_spec: string,
+    update_is_available: boolean,
+    props: {},
+    reset: (self: HomeDesktopStartMenuVm, ...string) -> (),
+    valid: (self: HomeDesktopStartMenuVm, ...string) -> boolean,
+}
+
+-- home/desktop/desktop.vm.luau
+export type HomeDesktopVm = {
+    connected_server: string,
+    daemon_version: string,
+    deploy_engine_active_count: string,
+    deploy_engine_failed_24h: string,
+    deploy_engine_success_24h: string,
+    deploy_engine_tab: string,
+    deploy_engine_total_24h: string,
+    deploy_engine_uptime: string,
+    desktop_apps: string,
+    desktop_last_backup: string,
+    desktop_next_job: string,
+    desktop_notification_total: number,
+    desktop_notifications: string,
+    desktop_search: string,
+    desktop_search_is_empty: boolean,
+    desktop_search_results: string,
+    desktop_server_clock: string,
+    desktop_shortcuts: string,
+    desktop_sort_mode: string,
+    desktop_start_menu: string,
+    desktop_system_apps: string,
+    desktop_unread_count: number,
+    desktop_widget_deploys: boolean,
+    desktop_widget_server: boolean,
+    desktop_window_seq: string,
+    desktop_windows: string,
+    host_cpu: string,
+    host_cpu_percent: number,
+    host_disk: string,
+    host_disk_percent: number,
+    host_load: string,
+    host_memory: string,
+    host_memory_percent: number,
     monitoring: string,
     service_spec: string,
     state_git_ahead_behind_label: string,
+    state_git_alert_message: string,
     state_git_audit: string,
     state_git_audit_count: number,
     state_git_form_branch: string,
@@ -787,6 +754,7 @@ export type HomeDesktopVm = {
     state_git_rejected_reason: string,
     state_git_removed: string,
     state_git_removed_count: number,
+    update_is_available: boolean,
     props: {},
     reset: (self: HomeDesktopVm, ...string) -> (),
     valid: (self: HomeDesktopVm, ...string) -> boolean,
@@ -794,14 +762,19 @@ export type HomeDesktopVm = {
 
 -- home/desktop/widgets.vm.luau
 export type HomeDesktopWidgetsVm = {
+    desktop_apps: string,
     desktop_last_backup: string,
     desktop_next_job: string,
     desktop_notification_total: number,
     desktop_notifications: string,
+    desktop_search: string,
+    desktop_search_is_empty: boolean,
+    desktop_search_results: string,
     desktop_server_clock: string,
     desktop_shortcuts: string,
     desktop_sort_mode: string,
     desktop_start_menu: string,
+    desktop_system_apps: string,
     desktop_unread_count: number,
     desktop_widget_deploys: boolean,
     desktop_widget_server: boolean,
@@ -1413,16 +1386,6 @@ export type HomeSettingsWebVm = {
     valid: (self: HomeSettingsWebVm, ...string) -> boolean,
 }
 
--- home/home.component.gv
-export type HomeVm = {
-    screen: string,
-    tab: string,
-    view: string,
-    props: {},
-    reset: (self: HomeVm, ...string) -> (),
-    valid: (self: HomeVm, ...string) -> boolean,
-}
-
 -- home/volumes/volumes.vm.luau
 export type HomeVolumesVm = {
     adopt_session: number,
@@ -1498,10 +1461,9 @@ export type MiniAppWindowVm = {
     daemon_version: string,
     desktop_window_id: string,
     desktop_window_layout: string,
+    desktop_window_target: string,
     desktop_window_title: string,
     desktop_window_view: string,
-    job_section: string,
-    menu: boolean,
     screen: string,
     service_spec: string,
     tab: string,
@@ -2128,9 +2090,9 @@ export type ServiceRuntimeVm = {
 export type ServiceVm = {
     api_token: string,
     daemon_uptime: string,
-    edit_service_name: string,
     header_revision: string,
     migration_default_database: string,
+    overview_containers: string,
     overview_cpu: string,
     overview_cpu_percent: number,
     overview_environment_count: number,
@@ -2150,7 +2112,6 @@ export type ServiceVm = {
     overview_tone: string,
     screen: string,
     selected_service: string,
-    service_action_color: string,
     service_action_message: string,
     service_can_migrate: boolean,
     service_databases_tab: boolean,
@@ -2168,8 +2129,6 @@ export type ServiceVm = {
     service_port_suggestions_count: string,
     service_project: string,
     service_project_id: string,
-    service_status_color: string,
-    service_status_label: string,
     service_warm_color: string,
     service_warm_label: string,
     service_warm_reason: string,
@@ -2202,17 +2161,6 @@ export type ServiceVolumeAttachVm = {
     },
     reset: (self: ServiceVolumeAttachVm, ...string) -> (),
     valid: (self: ServiceVolumeAttachVm, ...string) -> boolean,
-}
-
--- services_reorder_window/reorder_body/reorder_body.vm.luau
-export type ServicesReorderWindowReorderBodyVm = {
-    reorder_error: string,
-    reorder_rows: { [any]: any },
-    reorder_items: string,
-    reorder_project_id: string,
-    props: {},
-    reset: (self: ServicesReorderWindowReorderBodyVm, ...string) -> (),
-    valid: (self: ServicesReorderWindowReorderBodyVm, ...string) -> boolean,
 }
 
 -- shell/deployments/deployments.vm.luau
@@ -2252,16 +2200,47 @@ export type ShellDestroyEnvironmentVm = {
     valid: (self: ShellDestroyEnvironmentVm, ...string) -> boolean,
 }
 
+-- shell/environment_compare/environment_compare.vm.luau
+export type ShellEnvironmentCompareVm = {
+    environment_compare_title: string,
+    environment_destroy_name: string,
+    environment_destroy_open: boolean,
+    environment_destroy_session: string,
+    environment_only_label: string,
+    environment_pairs: string,
+    environment_project_env_count: string,
+    environment_project_env_rows: string,
+    props: {},
+    reset: (self: ShellEnvironmentCompareVm, ...string) -> (),
+    valid: (self: ShellEnvironmentCompareVm, ...string) -> boolean,
+}
+
+-- shell/explorer/explorer_job/explorer_job.vm.luau
+export type ShellExplorerExplorerJobVm = {
+    header_revision: string,
+    job_description: string,
+    job_detail: string,
+    job_form_session: string,
+    job_name: string,
+    job_runs: string,
+    job_tab: string,
+    selected_job: string,
+    props: {},
+    reset: (self: ShellExplorerExplorerJobVm, ...string) -> (),
+    valid: (self: ShellExplorerExplorerJobVm, ...string) -> boolean,
+}
+
 -- shell/explorer/explorer_properties/explorer_properties.vm.luau
 export type ShellExplorerExplorerPropertiesVm = {
     edit_project_description: string,
-    edit_project_name: string,
     explorer_address: string,
     explorer_address_editing: boolean,
     explorer_can_back: boolean,
+    explorer_can_compare: boolean,
     explorer_can_copy: boolean,
     explorer_can_forward: boolean,
     explorer_can_logs: boolean,
+    explorer_can_new_environment: boolean,
     explorer_can_paste: boolean,
     explorer_can_properties: boolean,
     explorer_can_redo: boolean,
@@ -2272,10 +2251,13 @@ export type ShellExplorerExplorerPropertiesVm = {
     explorer_crumb: string,
     explorer_deploy_action: string,
     explorer_deploy_label: string,
+    explorer_filter: string,
+    explorer_filtering: boolean,
     explorer_hint: string,
     explorer_location_icon: string,
     explorer_mode: string,
     explorer_new_action: string,
+    explorer_new_environment_of: string,
     explorer_new_label: string,
     explorer_new_project: boolean,
     explorer_new_project_name: string,
@@ -2301,15 +2283,9 @@ export type ShellExplorerExplorerPropertiesVm = {
     explorer_target: string,
     explorer_title: string,
     header_revision: string,
-    project_action_message: string,
-    project_can_delete: string,
     project_databases: string,
     project_databases_count: string,
-    project_env_count: string,
-    project_loading: boolean,
-    project_services: string,
     project_shared_servers_count: string,
-    project_tab: string,
     selected_project_id: string,
     props: {},
     reset: (self: ShellExplorerExplorerPropertiesVm, ...string) -> (),
@@ -2318,12 +2294,22 @@ export type ShellExplorerExplorerPropertiesVm = {
 
 -- shell/explorer/explorer.vm.luau
 export type ShellExplorerVm = {
+    environment_compare_title: string,
+    environment_destroy_name: string,
+    environment_destroy_open: boolean,
+    environment_destroy_session: string,
+    environment_only_label: string,
+    environment_pairs: string,
+    environment_project_env_count: string,
+    environment_project_env_rows: string,
     explorer_address: string,
     explorer_address_editing: boolean,
     explorer_can_back: boolean,
+    explorer_can_compare: boolean,
     explorer_can_copy: boolean,
     explorer_can_forward: boolean,
     explorer_can_logs: boolean,
+    explorer_can_new_environment: boolean,
     explorer_can_paste: boolean,
     explorer_can_properties: boolean,
     explorer_can_redo: boolean,
@@ -2334,10 +2320,13 @@ export type ShellExplorerVm = {
     explorer_crumb: string,
     explorer_deploy_action: string,
     explorer_deploy_label: string,
+    explorer_filter: string,
+    explorer_filtering: boolean,
     explorer_hint: string,
     explorer_location_icon: string,
     explorer_mode: string,
     explorer_new_action: string,
+    explorer_new_environment_of: string,
     explorer_new_label: string,
     explorer_new_project: boolean,
     explorer_new_project_name: string,
@@ -2368,30 +2357,6 @@ export type ShellExplorerVm = {
     },
     reset: (self: ShellExplorerVm, ...string) -> (),
     valid: (self: ShellExplorerVm, ...string) -> boolean,
-}
-
--- shell/job/job.vm.luau
-export type ShellJobVm = {
-    header_revision: string,
-    job_description: string,
-    job_detail: string,
-    job_form_session: string,
-    job_name: string,
-    job_name_readonly: boolean,
-    job_runs: string,
-    job_tab: string,
-    selected_job: string,
-    props: {},
-    reset: (self: ShellJobVm, ...string) -> (),
-    valid: (self: ShellJobVm, ...string) -> boolean,
-}
-
--- shell/new_environment/new_environment.vm.luau
-export type ShellNewEnvironmentVm = {
-    name: string,
-    props: {},
-    reset: (self: ShellNewEnvironmentVm, ...string) -> (),
-    valid: (self: ShellNewEnvironmentVm, ...string) -> boolean,
 }
 
 -- shell/project_databases/project_databases.vm.luau
@@ -2436,32 +2401,6 @@ export type ShellProjectEnvVm = {
     valid: (self: ShellProjectEnvVm, ...string) -> boolean,
 }
 
--- shell/project_environments/project_environments.vm.luau
-export type ShellProjectEnvironmentsVm = {
-    environment_compare_title: string,
-    environment_destroy_name: string,
-    environment_destroy_open: boolean,
-    environment_destroy_session: string,
-    environment_is_environment: boolean,
-    environment_list: string,
-    environment_only_label: string,
-    environment_pairs: string,
-    environment_project_env_count: string,
-    environment_project_env_rows: string,
-    props: {},
-    reset: (self: ShellProjectEnvironmentsVm, ...string) -> (),
-    valid: (self: ShellProjectEnvironmentsVm, ...string) -> boolean,
-}
-
--- shell/project_jobs/project_jobs.vm.luau
-export type ShellProjectJobsVm = {
-    project_jobs_count: string,
-    project_jobs_grid: string,
-    props: {},
-    reset: (self: ShellProjectJobsVm, ...string) -> (),
-    valid: (self: ShellProjectJobsVm, ...string) -> boolean,
-}
-
 -- shell/project_secrets/project_secrets.vm.luau
 export type ShellProjectSecretsVm = {
     has_move_target: boolean,
@@ -2472,57 +2411,4 @@ export type ShellProjectSecretsVm = {
     props: {},
     reset: (self: ShellProjectSecretsVm, ...string) -> (),
     valid: (self: ShellProjectSecretsVm, ...string) -> boolean,
-}
-
--- shell/project_services/project_services.vm.luau
-export type ShellProjectServicesVm = {
-    edit_project_description: string,
-    edit_project_name: string,
-    header_revision: string,
-    project_action_message: string,
-    project_can_delete: string,
-    project_databases: string,
-    project_databases_count: string,
-    project_env_count: string,
-    project_jobs_count: string,
-    project_loading: boolean,
-    project_secrets_count: string,
-    project_services: string,
-    project_shared_servers_count: string,
-    project_tab: string,
-    selected_project_id: string,
-    props: {},
-    reset: (self: ShellProjectServicesVm, ...string) -> (),
-    valid: (self: ShellProjectServicesVm, ...string) -> boolean,
-}
-
--- shell/projects/projects.vm.luau
-export type ShellProjectsVm = {
-    data_loading: boolean,
-    project_rows: string,
-    projects_count: string,
-    services_count: string,
-    props: {},
-    reset: (self: ShellProjectsVm, ...string) -> (),
-    valid: (self: ShellProjectsVm, ...string) -> boolean,
-}
-
--- shell/shell.vm.luau
-export type ShellVm = {
-    api_url: string,
-    connected_server: string,
-    daemon_version: string,
-    job_section: string,
-    menu: boolean,
-    projects_count: string,
-    screen: string,
-    service_is_infra: boolean,
-    service_spec: string,
-    state_git_alert_message: string,
-    tab: string,
-    update_is_available: boolean,
-    view: string,
-    props: {},
-    reset: (self: ShellVm, ...string) -> (),
-    valid: (self: ShellVm, ...string) -> boolean,
 }

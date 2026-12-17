@@ -1,4 +1,4 @@
-// Card de job (Sidebar → Jobs e aba Jobs do projeto), com a cara do card de
+// Card de job (mini-app Jobs e aba Jobs do serviço), com a cara do card de
 // serviço. `filler` é o espaço vazio que completa a fileira da grade.
 component {
   props {
@@ -25,6 +25,14 @@ component {
   }
 
   viewmodel(src = "job_card.vm.luau")
+
+  resources {
+    link(
+      rel = import,
+      href = "../badge/badge.component.gv",
+      as = rp-badge
+    )
+  }
 
   column(if = @filler, class = u-fill)
 

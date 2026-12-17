@@ -1,53 +1,28 @@
 --!strict
 --!nolint FunctionUnused
--- handlers/projects/projects.luau — grade de projetos: criar/editar/remover
--- projeto, variáveis de ambiente de projeto, ações de serviço a partir do card
--- do grid (parar/remover), e o "Stop All" de todo o cluster (topbar).
+-- handlers/projects/projects.luau — criar e remover projeto, a descrição e as
+-- variáveis dele, e as ações de serviço que os cartões e os menus do
+-- Explorador disparam (parar, remover, Deploy do projeto).
 
 local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
-local Revision = require("../../infra/revision")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
 local EnvRows = require("env_rows")
-local History = require("../shell/history")
 local ExplorerLinks = require("../shell/explorer_links")
-local ProjectDatabases = require("project_databases")
 
 local M = {}
 
--- Abrir a lista de serviços de um projeto (grade read-only via snapshot).
-function M.open_project(project_id: string, tab_name: string?): ()
-    if ExplorerLinks.follow("project", project_id, tab_name) then
-        return
-    end
-    History.push()
-    State.revealed_secrets = {}
-    Stores.selection_project.set("selected_project_id", project_id)
-    Stores.navigation.set { view = "project_services" }
-    Stores.project_services.set { project_tab = tab_name or "services" }
-    State.session.project_edit_pending = false
-    Stores.project_services.set { project_action_message = "" }
-    Stores.project_env.set { project_env_text_open = false }
-    Stores.project_services.set { project_loading = true }
-    Stream.update_open_project()
-    ProjectDatabases.load()
+--- Abre a pasta de um projeto no Explorador.
+function M.open_project(project_id: string): ()
+    ExplorerLinks.open("project", project_id)
 end
-
--- Voltar (history.luau) reabre o projeto pelo mesmo caminho do clique e
--- devolve a aba.
-History.register("project_services", function(snap)
-    M.open_project(snap.selected_project_id or "", snap.project_tab)
-end)
 
 -- ── Criar / remover projeto ──────────────────────────────────────────────
 
--- NOTA: create_project (formulário inline, removido da UI em favor da janela
--- acima) é mantido por ser reutilizável — um fluxo de criação embutido poderia
--- voltar a chamá-lo. Hoje não há call-site na UI. Devolve se criou, para quem
--- chama limpar o próprio formulário.
+--- Cria um projeto. Devolve se criou.
 function M.create_project(raw_name: string, raw_description: string): boolean
     local api = State.api
     if not api then
@@ -104,28 +79,16 @@ function M.delete_project(project_id: string): ()
     if not api or project_id == "" then
         return
     end
-    Stores.project_services.set {
-        project_action_message = i18n.tr("removendo…"),
-    }
     local project_delete_ok, project_delete_response =
         api:rpc_checked { ProjectDelete = { id = project_id } }
     if project_delete_ok then
-        History.drop("selected_project_id", project_id)
         Stores.selection_project.set { selected_project_id = "" }
-        -- O Explorador já volta à pasta de cima quando o item some.
-        if Stores.navigation.view ~= "explorer" then
-            Stores.navigation.set { view = "projects" }
-        end
         toast {
             message = tostring(i18n.tr("Projeto removido")),
             kind = "success",
         }
         Stream.refresh_now()
     else
-        Stores.project_services.set {
-            project_action_message = i18n.tr("erro: ")
-                .. project_delete_response,
-        }
         toast { message = tostring(project_delete_response), kind = "error" }
     end
 end
@@ -144,34 +107,24 @@ local PROJECT_TOAST_IDLE_MS = 2000
 local project_save_timer: any = nil
 local project_toast_timer: any = nil
 
-local typed_name: string? = nil
 local typed_description: string? = nil
 local function project_edit_save(): ()
     project_save_timer = nil
     local project_id = Stores.selection_project.selected_project_id or ""
     local api = State.api
-    local name =
-        Helpers.trim(typed_name or Stores.project_services.edit_project_name)
+    local name = State.session.project_name or ""
     local description = Helpers.trim(
         typed_description or Stores.project_services.edit_project_description
     )
-    -- Saiu do projeto no meio do debounce, nome vazio (nunca é gravado; o
-    -- campo volta ao nome real no próximo refresh) ou nada mudou: nada a
-    -- gravar.
+    -- Saiu do projeto no meio do debounce ou nada mudou: nada a gravar.
     if
         project_id == ""
         or not api
         or name == ""
-        or (
-            name == State.session.project_name
-            and description == (State.session.project_description or "")
-        )
+        or description == (State.session.project_description or "")
     then
         State.session.project_edit_pending = false
-        typed_name, typed_description = nil, nil
-        if name == "" then
-            Revision.bump()
-        end
+        typed_description = nil
         return
     end
     local project_update_ok, project_update_response = api:rpc_checked {
@@ -182,12 +135,9 @@ local function project_edit_save(): ()
         },
     }
     State.session.project_edit_pending = false
-    typed_name, typed_description = nil, nil
+    typed_description = nil
     if project_update_ok then
-        Stores.project_services.set("edit_project_name", name)
         Stores.project_services.set("edit_project_description", description)
-        Stores.project_services.set { project_action_message = "" }
-        State.session.project_name = name
         State.session.project_description = description
         if project_toast_timer then
             project_toast_timer:cancel()
@@ -197,10 +147,6 @@ local function project_edit_save(): ()
             toast { message = i18n.tr("Projeto salvo"), kind = "success" }
         end)
     else
-        Stores.project_services.set {
-            project_action_message = i18n.tr("erro: ")
-                .. project_update_response,
-        }
         toast {
             message = tostring(project_update_response),
             kind = "error",
@@ -216,13 +162,7 @@ local function project_edit_schedule(): ()
     project_save_timer = after(PROJECT_SAVE_DELAY_MS, project_edit_save)
 end
 
--- on_change do nome (título do cabeçalho).
-local function project_title_change(value: string): ()
-    typed_name = value
-    project_edit_schedule()
-end
-
--- on_change da descrição (subtítulo do cabeçalho).
+-- on_change da descrição (aba Geral das Propriedades).
 function M.project_description_change(value: string): ()
     typed_description = value
     project_edit_schedule()
@@ -282,9 +222,6 @@ function M.with_project_env(
                 project_env_record.env_comments
             )
         )
-        Stores.project_services.set {
-            project_env_count = #project_env_record.env_vars,
-        }
         -- Não sobrescrever o textarea enquanto o usuário edita (ver
         -- stream.luau).
         if not Helpers.is_true(Stores.project_env.project_env_text_open) then
@@ -394,17 +331,11 @@ function M.service_stop_id(service_id: string): ()
     if not api then
         return
     end
-    Stores.project_services.set {
-        project_action_message = i18n.tr("enviando…"),
-    }
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
-    Stores.project_services.set(
-        "project_action_message",
-        service_stop_ok and i18n.tr("serviço parado")
-            or ("erro: " .. service_stop_response)
-    )
-    if not service_stop_ok then
+    if service_stop_ok then
+        toast { message = i18n.tr("serviço parado"), kind = "success" }
+    else
         toast { message = tostring(service_stop_response), kind = "error" }
     end
     Stream.refresh_now()
@@ -448,17 +379,14 @@ function M.stop_delete_service(service_id: string): ()
     if not api then
         return
     end
-    Stores.project_services.set {
-        project_action_message = i18n.tr("removendo…"),
-    }
     local service_stop_ok, service_stop_response =
         api:rpc_checked { ServiceStop = { service_id = service_id } }
     if not service_stop_ok then
-        Stores.project_services.set {
-            project_action_message = i18n.tr("erro ao parar: ")
-                .. service_stop_response,
+        toast {
+            message = i18n.tr("erro ao parar: ")
+                .. tostring(service_stop_response),
+            kind = "error",
         }
-        toast { message = tostring(service_stop_response), kind = "error" }
         return
     end
     -- Segunda pergunta: os volumes (os dados) vão junto? Não = ficam no
@@ -505,13 +433,7 @@ function M.stop_delete_service(service_id: string): ()
             delete_external_volumes = delete_external == true,
         },
     }
-    Stores.project_services.set(
-        "project_action_message",
-        service_delete_ok and i18n.tr("serviço parado e removido")
-            or (i18n.tr("erro ao remover: ") .. service_delete_response)
-    )
     if service_delete_ok then
-        History.drop("selected_service", service_id)
         toast {
             message = tostring(i18n.tr("Serviço removido")),
             kind = "success",
@@ -570,12 +492,7 @@ function M.deploy_all(project_id: string): ()
     end
 end
 
--- ── Stop All (topbar) ────────────────────────────────────────────────────
-
--- Para os outros handlers abrirem um projeto pelo mesmo caminho do clique
--- (handlers/projects/environments.luau).
 M.add_env = add_env
-M.title_change = project_title_change
 M.description_change = M.project_description_change
 M.import_text = import_env_text
 M.cancel_text = cancel_env_text

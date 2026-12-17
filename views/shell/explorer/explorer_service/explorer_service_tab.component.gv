@@ -7,7 +7,11 @@ component(scope = parent) {
     prop(name = action, type = action)
   }
 
-  button(class = item__tab, :class.item__tab--on = @current == @target, on_click = @action) {
+  button(
+    class = item__tab,
+    :class.item__tab--on = @current == @target,
+    on_click = @action,
+  ) {
     row(class = item__tab-row) {
       text("@label", class = item__tab-text)
     }

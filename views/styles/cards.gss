@@ -1,4 +1,4 @@
-/* Os cartões de serviço, projeto e job. Folha global: as janelas dos mini-apps usam as
+/* Os cartões de serviço e job. Folha global: as janelas dos mini-apps usam as
    mesmas classes sem carregar a tela que as declarava. */
 .card__badges    { spacing: 12; }
 .card__stats     { width: fill; spacing: 12; }

@@ -1,8 +1,8 @@
 --!nonstrict
 -- Settings → Sincronização → "Limpar configuração" (`state_git_clear`) e o
--- projeto editado no lugar (`project_title_change`). O `State.api` é um falso
--- injetado na VM da tela com `tela:eval` (cada `component()` tem a sua VM);
--- ele guarda o último comando enviado ao daemon.
+-- projeto editado no lugar (`project_description_change`). O `State.api` é um
+-- falso injetado na VM da tela com `tela:eval` (cada `component()` tem a sua
+-- VM); ele guarda o último comando enviado ao daemon.
 --
 -- `confirm` suspende o handler: `tela:answer(true | false)` o retoma com o
 -- clique do usuário.
@@ -111,15 +111,15 @@ function test_state_git_clear__confirmar_desliga_e_limpa_o_formulario()
     assert_eq(tela:get("state_git_form_provider_id"), "")
 end
 
---- projeto: digitar o nome marca "pendente" (o stream não pisa no campo) e não
---- grava na hora
-function test_project_title__digitar_marca_pendente_sem_gravar_na_hora()
+--- projeto: digitar a descrição marca "pendente" (o stream não pisa no campo)
+--- e não grava na hora
+function test_project_description__digitar_marca_pendente_sem_gravar_na_hora()
     local tela = nova()
     com_api(tela)
     tela:set("selected_project_id", "prj_1")
     tela:set("project_name", "Antigo")
     tela:eval([[
-        require("handlers/projects/projects").title_change("Novo nome")
+        require("handlers/projects/projects").description_change("Nova")
     ]])
     assert_eq(sessao(tela, "project_edit_pending"), "true")
     assert_eq(enviados(tela), "")

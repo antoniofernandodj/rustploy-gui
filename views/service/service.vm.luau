@@ -162,9 +162,6 @@ return {
         tab = function(_vm: ServiceVm, tab_name: string)
             nav().tab(tab_name)
         end,
-        nav_infra = function(_vm: ServiceVm)
-            nav().nav_infra()
-        end,
         open_export_window = function(_vm: ServiceVm)
             bundle().open_export_window()
         end,
@@ -189,6 +186,13 @@ return {
         end,
         service_stop = function(_vm: ServiceVm)
             H.service_stop()
+        end,
+        copy_container = function(_vm: ServiceVm, value: string)
+            copy(value)
+            toast {
+                message = i18n.tr("Copiado para a área de transferência"),
+                kind = "success",
+            }
         end,
         service_warm = function(_vm: ServiceVm)
             H.service_warm()

@@ -10,6 +10,11 @@ component {
   resources {
     link(
       rel = import,
+      href = "../../../components/loading_row/loading_row.component.gv",
+      as = LoadingRow
+    )
+    link(
+      rel = import,
       href = "../../../components/state_cell/state_cell.component.gv",
       as = StateCell
     )

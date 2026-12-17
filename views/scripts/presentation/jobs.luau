@@ -1,6 +1,6 @@
 --!strict
 -- presentation/jobs.luau — formata Job/JobSummary/JobRun (tarefas one-shot via
--- docker-compose) pra exibição: tela global "Jobs" (sidebar) e aba
+-- docker-compose) pra exibição: tela global "Jobs" e aba
 -- "Jobs" do detalhe do projeto. Recorrência é estruturada (Interval/Daily/
 -- Weekly, ou nil = só manual) — resumida em texto curto pra tabela.
 

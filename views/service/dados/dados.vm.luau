@@ -127,13 +127,17 @@ function H.data_preview(): ()
         return
     end
     if path == "" then
-        Stores.dados.set { data_message = i18n.tr("escolha um pacote primeiro") }
+        Stores.dados.set {
+            data_message = i18n.tr("escolha um pacote primeiro"),
+        }
         return
     end
     Stores.dados.set { data_message = i18n.tr("conferindo…") }
     local ok, report = api:upload_service_data(service_id, path, false)
     if not ok then
-        Stores.dados.set { data_message = i18n.tr("erro: ") .. tostring(report) }
+        Stores.dados.set {
+            data_message = i18n.tr("erro: ") .. tostring(report),
+        }
         toast { message = tostring(report), kind = "error" }
         return
     end
@@ -166,7 +170,9 @@ function H.data_confirm(): ()
     Stores.dados.set { data_message = i18n.tr("importando…") }
     local ok, report = api:upload_service_data(service_id, path, true)
     if not ok then
-        Stores.dados.set { data_message = i18n.tr("erro: ") .. tostring(report) }
+        Stores.dados.set {
+            data_message = i18n.tr("erro: ") .. tostring(report),
+        }
         toast { message = tostring(report), kind = "error" }
         return
     end

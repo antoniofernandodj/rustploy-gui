@@ -116,7 +116,8 @@ export type State = {
     saved_daemon_settings: { email: string, registry_domain: string }?,
     api: Api.Client?, -- cliente Api conectado
     state_conn: any, -- handle do stream SSE
-    snap: SnapshotTypes.Snapshot?, -- último snapshot decodificado (para refiltrar)
+    -- O último snapshot decodificado, para refiltrar.
+    snap: SnapshotTypes.Snapshot?,
     last_pairs: { any }, -- serviços normalizados { svc, proj } do snapshot
     -- service_id → ContainerMetricsPoint (bus)
     metrics_by_id: { [string]: Protocol.ContainerMetricsPoint },

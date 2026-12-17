@@ -2,23 +2,52 @@
 // botões de ação da pasta aberta e do item escolhido.
 component(scope = parent) {
   row(class = explorer__bar) {
-    button(class = explorer__icon-btn, :disabled = !@explorer_can_back, on_click = back()) {
+    button(
+      class = explorer__icon-btn,
+      :disabled = !@explorer_can_back,
+      on_click = back(),
+    ) {
       container(class = u-center-fill) {
         svg(class = explorer-icon, src = "assets/icons/ex-arrow-left.svg")
       }
     }
-    button(class = explorer__icon-btn, :disabled = !@explorer_can_forward, on_click = forward()) {
+    button(
+      class = explorer__icon-btn,
+      :disabled = !@explorer_can_forward,
+      on_click = forward(),
+    ) {
       container(class = u-center-fill) {
         svg(class = explorer-icon, src = "assets/icons/ex-arrow-right.svg")
       }
     }
-    button(class = explorer__icon-btn, :disabled = !@explorer_can_up, on_click = up()) {
+    button(
+      class = explorer__icon-btn,
+      :disabled = !@explorer_can_up,
+      on_click = up(),
+    ) {
       container(class = u-center-fill) {
         svg(class = explorer-icon, src = "assets/icons/ex-up.svg")
       }
     }
 
-    if @explorer_address_editing {
+    if @explorer_filtering {
+      textinput(
+        class = explorer__address,
+        :placeholder = t("explorer.filter_hint"),
+        ::value = @explorer_filter,
+        on_change = type_filter(),
+        autofocus = true,
+      )
+      button(
+        class = explorer__icon-btn,
+        :tooltip = t("explorer.filter_clear"),
+        on_click = stop_filter(),
+      ) {
+        container(class = u-center-fill) {
+          text("✕", class = explorer__btn-text)
+        }
+      }
+    } else if @explorer_address_editing {
       form(on_submit = go_to_address(), class = u-fill) {
         textinput(
           class = explorer__address,
@@ -30,26 +59,84 @@ component(scope = parent) {
       }
       button(class = explorer__icon-btn, on_click = go_to_address()) {
         container(class = u-center-fill) {
-          svg(class = [explorer-icon, explorer-icon--accent], src = "assets/icons/ex-go.svg")
+          svg(
+            class = [explorer-icon, explorer-icon--accent],
+            src = "assets/icons/ex-go.svg",
+          )
         }
       }
     } else {
       button(class = explorer__crumb, on_click = edit_address()) {
         row(class = explorer__crumb-row) {
-          svg(class = [explorer-icon, explorer-icon--accent], src = @explorer_location_icon)
-          text("@explorer_crumb", if = @explorer_crumb != "", class = explorer__crumb-text)
-          text("Rustploy", if = @explorer_crumb == "", class = explorer__crumb-text)
+          svg(
+            class = [explorer-icon, explorer-icon--accent],
+            src = @explorer_location_icon,
+          )
+          text(
+            "@explorer_crumb",
+            if = @explorer_crumb != "",
+            class = explorer__crumb-text,
+          )
+          text(
+            "Rustploy",
+            if = @explorer_crumb == "",
+            class = explorer__crumb-text,
+          )
+        }
+      }
+      button(
+        if = @explorer_content == "folder",
+        class = explorer__icon-btn,
+        :tooltip = t("explorer.filter_hint"),
+        on_click = start_filter(),
+      ) {
+        container(class = u-center-fill) {
+          svg(class = explorer-icon, src = "assets/icons/ex-search.svg")
         }
       }
     }
 
-    button(if = @explorer_new_action != "", class = explorer__btn, on_click = menu(@explorer_new_action, @explorer_selected)) {
+    button(
+      if = @explorer_can_compare,
+      class = explorer__btn,
+      on_click = menu("compare", @explorer_selected),
+    ) {
+      row(class = explorer__btn-row) {
+        svg(class = explorer-icon, src = "assets/icons/ex-layers.svg")
+        text(t("explorer.compare"), class = explorer__btn-text)
+      }
+    }
+    dropdownbutton(
+      if = @explorer_new_action == "new_service",
+      label = "+ @explorer_new_label",
+      on_click = menu("new_service", @explorer_selected),
+      button_class = "explorer__btn explorer__btn--split explorer__btn-text",
+    ) {
+      menuitem(
+        :label = t("explorer.new_job"),
+        on_click = menu("new_job", @explorer_selected),
+      )
+      menuitem(
+        :label = t("explorer.new_environment"),
+        on_click = menu("new_environment", @explorer_selected),
+        if = @explorer_can_new_environment,
+      )
+    }
+    button(
+      if = @explorer_new_action != "" && @explorer_new_action != "new_service",
+      class = explorer__btn,
+      on_click = menu(@explorer_new_action, @explorer_selected),
+    ) {
       row(class = explorer__btn-row) {
         svg(class = explorer-icon, src = "assets/icons/ex-plus.svg")
         text("@explorer_new_label", class = explorer__btn-text)
       }
     }
-    button(if = @explorer_can_logs, class = explorer__btn, on_click = menu("logs", "")) {
+    button(
+      if = @explorer_can_logs,
+      class = explorer__btn,
+      on_click = menu("logs", ""),
+    ) {
       row(class = explorer__btn-row) {
         svg(class = explorer-icon, src = "assets/icons/terminal.svg")
         text(t("explorer.menu_logs"), class = explorer__btn-text)
@@ -61,8 +148,14 @@ component(scope = parent) {
       on_click = menu(@explorer_deploy_action, ""),
     ) {
       row(class = explorer__btn-row) {
-        svg(class = [explorer-icon, explorer__btn-icon--on], src = "assets/icons/rocket.svg")
-        text("@explorer_deploy_label", class = [explorer__btn-text, explorer__btn-text--on])
+        svg(
+          class = [explorer-icon, explorer__btn-icon--on],
+          src = "assets/icons/rocket.svg",
+        )
+        text(
+          "@explorer_deploy_label",
+          class = [explorer__btn-text, explorer__btn-text--on],
+        )
       }
     }
   }

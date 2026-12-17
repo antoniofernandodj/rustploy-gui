@@ -1,7 +1,6 @@
 --!strict
 -- service_card.vm.luau — os botões da tela; a lógica está nos handlers.
 
-local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
 local function projects()

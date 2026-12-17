@@ -21,7 +21,7 @@ function test_recover__sem_conexao_e_inerte()
     local aba = tela:vm("SettingsRecoverTab")
     aba:call("recover_run")
     aba:call("recover_cancel")
-    tela:eval([[ require("handlers/settings/recover").recover_refresh() ]])
+    tela:eval([[ require("handlers/settings/recover").load() ]])
     assert_eq(#tela:toasts(), 0)
 end
 

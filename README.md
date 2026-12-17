@@ -111,7 +111,7 @@ executável que rodou o comando (os arquivos vão embutidos no binário).
 Todo template, folha de estilo, ícone e logo de blueprint é referenciado por um
 caminho **relativo ao diretório corrente do processo** — tanto do Rust
 (`views/styles/app.gss`, `views/app.gv`, `assets/blueprint-logos/<id>/<logo>`)
-quanto de *dentro* dos próprios templates (`import … from="views/service.component.gv"`,
+quanto de *dentro* dos próprios templates (`import … from="views/login/login.component.gv"`,
 `theme "views/styles/theme.json"`, `Svg "assets/icons/…"`).
 
 Em vez de reescrever cada literal, a solução tem duas metades, uma por modo de
@@ -323,15 +323,15 @@ conforme o que cada runner enxerga:
   estilo resolvido na largura da janela. Usa a árvore avaliada (`tela:render()`,
   `texts()`, `buttons()`, `find`, `set_viewport`, `style`; `assert_renders`,
   `assert_has_text`, `assert_has_button`, glacier-ui 0.133). Cobre as visões do
-  shell, as abas, as janelas auxiliares, os jobs agendados, a sidebar, as ações do
-  serviço por largura, o item "Projects" aceso e a trava de ação em andamento.
+  área de trabalho, os mini-apps, as abas, as janelas auxiliares, os jobs agendados e a
+  trava de ação em andamento. As telas soltas são montadas por
+  `tests/fixtures/views.gv`, um app só de teste que mostra uma de cada vez.
   Uma view quebrada, mesmo uma que nenhum outro teste carrega, falha em
   `test_o_app_todo_carrega`. O logout zerando a sessão é de
   `tests/handlers/connection.test.luau`.
 - **`tests/app_manifest.rs`** (`cargo test --test app_manifest`): o que o Luau não
   alcança — título e tamanho das janelas e as fontes (`app(...)`), a casca de cada
-  `.gv`, a avaliação escopada, as regras do `<form>` de "Novo projeto", o `open` do
-  `<Reveal>` da gaveta e a **construção dos widgets do iced** de cada visão e janela.
+  `.gv`, a avaliação escopada e a **construção dos widgets do iced** de cada visão e janela.
   O Luau avalia o markup mas não desenha: um widget que o iced recusa só aparece aqui
   ou no `make run`.
 
@@ -346,7 +346,7 @@ resolverem; o `app.gv` já linka o `app.gss` (`<link rel="stylesheet">`, global
 desde o glacier-ui 0.23), então `register_component` o pega sem um
 `load_stylesheet` à parte.
 
-**Janelas à parte.** "Novo projeto", "Novo job", "Logs" e o wizard "Novo serviço"
+**Janelas à parte.** "Novo job", "Logs" e o wizard "Novo serviço"
 são, cada uma, um motor isolado aberto por `open_window`; não passam pelo `app.gv`,
 então cada teste as registra e renderiza por conta própria, **semeando** a conexão
 (e projetos/serviços já buscados) como `open_window({ data = … })` faria. O init do
@@ -355,13 +355,7 @@ dados que os passos esperam são semeados à mão. Chaves como `new_job_time` ("
 `<timeedit>`) e a coleção do `<radiogroup>` de dia da semana são semeadas pelo
 `init()` da janela real; o teste faz o papel dele.
 
-**Onda 1 da reforma** (glacier-ui 0.102+): o campo NOME de "Novo projeto" usa a
-validação declarada no `<form>`. Na árvore avaliada, o `form_control` `new_project_name` deve
-carregar `rules` com `required` e ter o `on_validation_error` do `<form>` propagado
-(`form_error_action`) — é o que garante que um envio vazio roteie para o
-`new_project_show_validation_errors` em vez do `submit_project`.
-
-**O teste que passa por todas as telas** (`all_screens_and_service_tabs_render`)
+**O teste que passa por todas as telas** (`every_screen_builds_iced_elements`)
 percorre: as views do shell; o Deploy Engine com a fila "NA FILA" (itens
 arrastáveis, estado pausado, botão de retomar); o Ingress com a tabela de portas TCP
 de host (separada das rotas de domínio); as **cinco sub-abas** do Docker (o laço de
@@ -381,23 +375,6 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
 
 **Contratos travados por testes próprios:**
 
-- **A sidebar é uma `<drawer>`** (Onda 2 da reforma,
-  `docs/arquivo/plano-reforma-gui-glacier-0.102.md`), não mais um trilho de ícones
-  colapsável por `@media`. O teste trava três coisas: (1) o `<drawer>` (um
-  `<Reveal axis="x">` após o eval) reflete `{menu}` no seu `open` — verdadeiro abre,
-  vazio fecha; (2) o gatilho ☰ da topbar dispara `drawer::toggle:menu`, a ação que o
-  builtin `Drawer` consome de qualquer lugar da tela; (3) abaixo de 900 px os
-  rótulos dos `NavItem` **não** são forçados a `hidden` por um `@media` — era o bug
-  antigo (o trilho sumia o rótulo; agora a gaveta inteira fecha pelo ☰ e, aberta,
-  cabe em 264 px). O teste usa uma largura estreita, a que reproduziu o bug de layout
-  original.
-- **Ações do serviço por largura.** As ações Deploy/Reload/Rebuild/Stop têm duas
-  fileiras que se alternam: acima de 1080 px vale a de texto; abaixo, a compacta
-  (ícone + tooltip) — senão os quatro rótulos por extenso não cabem e o título de
-  30 px transborda por baixo deles ("Deploy por cima do nome"). Ambas existem sempre
-  no AST; o que muda é qual está `hidden`. O rótulo de um botão é `Button { text }`,
-  não um nó `Text` filho; as quatro ações são as únicas a usar esses textos, então não
-  há colisão com os ícones da sidebar (que são nós `<text>`, não botões).
 - **Avaliação escopada** (glacier 0.38+): só a tela ativa é construída, não todo
   template registrado. Importa mais aqui que na média dos apps: o `app.gv` importa a
   árvore inteira de views, e avaliar um template inlina recursivamente tudo o que ele
@@ -415,18 +392,6 @@ sem webhook — e as sub-abas Git/Zip do provider e o editor de Compose).
   (`UiClick`, o mesmo caminho do botão Disconnect) com um estado de sessão
   conectada "do trivial ao sensível" e inspeciona o contexto — que deve voltar ao
   estado de boot, não ao da sessão.
-- **O item "Projects" não apaga nas sub-telas.** Regressão: ele perdia o fundo azul
-  ao entrar num projeto ou serviço, porque o `nav_item.component.gv` comparava `{view}` contra
-  um `target` de **uma** view só (`equals`) e `project_services`/`service` não são
-  `"projects"`. A correção usa `one_of` (glacier-ui 0.57.8): `target="projects
-  project_services service"` casa com qualquer das três. `nav-item--active` é a classe do
-  fundo azul, mas o widget `<button>` lê a propriedade `color:` do GSS para o fundo
-  (`background:` é ignorada em botões), então o campo que importa é o `color` de
-  `node.kind`, não o `node.background` genérico (esse é para containers/rows). O
-  `on_click` chega **namespaceado** pelo componente que o hospeda (`namespace_action`,
-  em `eval.rs` do glacier-ui): mesmo com o valor vindo de uma prop
-  (`action="nav_projects"` em `shell.component.gv`), o botão vive dentro do template do
-  `NavItem`, então o dispatch final é `NavItem::nav_projects`.
 - **Janela, título e tamanho** (glacier-ui 0.117). A janela **principal** é do
   `app(...)` (tamanho, mínimo, moldura, ícone); o título é da `screen` (acompanha a
   navegação); e o tamanho de cada janela **filha** vai na chamada
@@ -525,8 +490,8 @@ convenção está no `AGENTS.md` do agregador; a história da migração, em `do
 **Um script de entrada, um ViewModel por tela.** A entrada é o script que o `app.gv`
 carrega (`scripts/app.luau`, sucessor de `app/root.rs` + `app/net/*`): ele requer os
 módulos de `scripts/` (conexão, stream SSE, navegação) e define os ganchos globais que o
-motor chama pelo nome (`init`, `on_back`). Cada template importado (login, shell, home,
-service…) chama os comandos do **seu** ViewModel, que guarda o estado da tela e pede os
+motor chama pelo nome (`init`, `on_back`). Cada template importado (login, área de trabalho,
+mini-apps…) chama os comandos do **seu** ViewModel, que guarda o estado da tela e pede os
 módulos de `scripts/` com `require`, relativo ao arquivo que chama. As janelas auxiliares são a exceção: cada uma tem o próprio script e o próprio
 motor.
 
@@ -613,7 +578,7 @@ vem da camada GSS, nunca de hex vindos do Rust.
 ### 6.2 O manifesto (`views/app.gv`)
 
 A raiz do arquivo é o `app(...)` e as telas são filhas dele (glacier-ui 0.117+), todas por
-`src`: a principal em `main_window.screen.gv` (importa `Login` e `Shell`, carrega o
+`src`: a principal em `main_window.screen.gv` (mostra `Login` ou `Desktop`, carrega o
 `scripts/app.luau`, declara o diálogo `deploy_plan` e desenha a titlebar e as bordas de resize)
 e uma por janela auxiliar. O manifesto fica só com o que é do aplicativo. Os testes Luau
 continuam chamando `component("views/app.gv")`: o glacier-ui 0.173 acha o script na tela
@@ -642,8 +607,8 @@ inicial.
 - **Titlebar custom.** `titlebar_drag` (`width: fill`) é a alça de arraste e empurra os
   controles para a borda direita; as ações `on_press`/`on_click` `window:*` são tratadas
   no runtime contra o id da janela.
-- **As janelas auxiliares** (`log`, `new_job`, `new_service`, `new_project`,
-  `new_registry_token`): cada uma é um motor isolado que abre **só** a tela pedida
+- **As janelas auxiliares** (`log`, `new_job`, `new_service`,
+  `new_registry_token`, a de comparar ambientes e uma por mini-app): cada uma é um motor isolado que abre **só** a tela pedida
   (`open_window("log", …)`), com o próprio script — o `init` delas não roda na principal.
   Os tamanhos estão nos handlers.
 
@@ -686,51 +651,32 @@ todo lugar), `info-list`/`info-row` (rótulo → valor, linhas baixas) e `option
 (opção que só vale com a de cima marcada, recuada sob ela). O `text` do glacier ignora
 `padding`; por isso a caixa do `copy-row` é um `container` com o texto dentro.
 
-### 6.3 O shell (`views/shell.component.gv` e `views/shell/`)
+### 6.3 A área de trabalho (`views/home/desktop/`)
 
-O shell é a casca do app conectado: sidebar, topbar e as views de projeto (Deployments,
-Projects, serviços de um projeto, detalhe de serviço); delega as telas globais ao
-`home.component.gv`.
+A janela principal mostra o login ou a área de trabalho: ícones fixados, widgets, menu
+Iniciar e barra de tarefas. Tudo o mais abre em janela própria (6.3b). A barra lateral, a
+topbar e a navegação por telas saíram em 2026-12-16; o que elas faziam e para onde foi está
+em [`docs/plano-paridade-desktop.md`](docs/plano-paridade-desktop.md).
 
-- **A sidebar é uma `<drawer>`** (glacier-ui 0.92+, Onda 2 da reforma,
-  `docs/arquivo/plano-reforma-gui-glacier-0.102.md`). Largura, padding e spacing vêm das props do
-  `<drawer>` no markup; o CSS só dá a cor (o painel carrega `drawer-panel` + `sidebar`). A
-  gaveta **empurra** o conteúdo (não cobre) e não desenha gatilho: o ☰ mora na topbar e
-  `drawer::toggle:menu` funciona de qualquer lugar. O `init()` (`connection.luau`) semeia
-  `menu = true` para começar aberta.
-- **Responsivo** (glacier-ui 0.9.0+): em janela estreita a sidebar-gaveta **fecha** pelo ☰
-  (o motor anima a largura 264→0), em vez do antigo trilho de ícones. Sobra só o aperto da
-  própria topbar; abaixo de 560 px somem a busca e o status do daemon (baixa prioridade)
-  para o ☰, o *Stop All* e o *Disconnect* não serem cortados.
-- **`app:` no ☰.** O prefixo `app:` tira o prefixo de dono (`Shell::…`) que o motor poria
-  numa ação escrita dentro de um `<component>`; sem ele a ação não chegaria ao builtin
-  `drawer`. Sai `drawer::toggle:menu`, que o dispatch roteia para o `<drawer>` (o alias
-  minúsculo é um componente registrado).
-- **Detalhe de serviço e o wizard.** O wizard "Novo serviço" saiu do shell
-  (`view = new_service`): agora abre numa janela à parte (`new_service_window.screen.gv`),
-  disparada por `open_new_service_window`.
-- **Projects.** Criar projeto abre uma janela à parte (`new_project_form.screen.gv`, motor
-  Glacier próprio); ao concluir, ela envia um `broadcast("project_created")` que o
-  `on_broadcast` (`handlers/projects.luau`) recebe para atualizar a grade. Ver
-  `open_new_project_window`.
-- **Projeto aberto (`project_services.component.gv`).** Barra superior com *voltar* à esquerda e as
-  ações do projeto empurradas para a extremidade direita (`hspacer` = `width: fill`); em
-  modo de edição as ações somem (o form tem Salvar/Cancelar). A grade de serviços usa
-  `virtualize` = a altura de **uma** fileira de cartões: só as fileiras visíveis são
-  montadas e as de fora viram um vão do tamanho exato (glacier-ui 0.77, ver
-  `PRIMITIVAS.md`). O valor é a altura do card; o `spacing: 10` da `.grid` o motor soma
-  sozinho. Errar desalinha a barra de rolagem, não quebra.
-- **Aba Variáveis (`project_env.component.gv`).** No modo *secret* o campo valor passa a receber o
-  **nome** de um secret do projeto (a referência, não o conteúdo), que o daemon decifra no
-  deploy. Os comentários (`# …`) do `.env` são arrastáveis como as variáveis (ao soltar,
-  reancoram na variável seguinte da nova ordem), mas sem delete — removem-se editando o
-  `.env`. O editor `.env` é um bloco condicional com vários filhos.
-- **Aba Secrets.** É *write-only*: o daemon só devolve os nomes (o valor é cifrado com a
-  chave mestre do servidor), então não há coluna de valor nem edição — sobrescrever é salvar
-  de novo com o mesmo nome. Ver `handlers/secrets.luau` e `docs/secrets.md`.
+- **Variáveis do projeto (`project_env.component.gv`).** No modo *secret* o campo valor
+  recebe o **nome** de um secret do projeto, que o daemon decifra no deploy. Os comentários
+  (`# …`) do `.env` são arrastáveis como as variáveis, mas sem delete: removem-se editando o
+  `.env`.
+- **Secrets do projeto.** É *write-only*: o daemon só devolve os nomes, então não há coluna
+  de valor nem edição — sobrescrever é salvar de novo com o mesmo nome. Ver
+  `handlers/secrets.luau` e `docs/secrets.md`.
 
 ### 6.3b O Explorador e os mini-apps (`views/shell/explorer/`, `views/mini_app_window/`)
 
+- **Cada janela é um motor com memória própria.** Um store gravado na principal não chega ao
+  mini-app. Quem mostra um dado tem de buscá-lo: `nav.open_view` chama a carga de cada
+  mini-app (Configurações usa `handlers/settings/server_settings.luau`), e
+  `handlers/shell/seeds.luau` publica em toda janela o que não vem do servidor (abas
+  iniciais, dias da semana, comandos de atualização). Sem isso a tela abre vazia e sem erro.
+- **Ir de uma janela a um item** é sempre por `explorer_links.open(tipo, id, aba)`.
+- **O ícone e o nome têm cliques diferentes**: no ícone abre, no nome renomeia. Ações de um
+  item ficam no botão direito e, se forem a principal, também num botão visível.
+- **Avisos** (git, versão nova, fim de deploy) vão para o sino da barra de tarefas.
 - **Menus em arquivo próprio, com `component(scope = parent)`.** A ação de um componente inline sem ViewModel
   vai à tela raiz e some em silêncio: foi por isso que "Fixar na área de trabalho" (e o menu inteiro) não fazia
   nada. Trava: `context_menus_belong_to_a_view_model`.
@@ -760,9 +706,9 @@ Projects, serviços de um projeto, detalhe de serviço); delega as telas globais
   quando algo muda, então ele não serve de gatilho.
 - **Desfazer cobre só renomear.** Desfazer um "colar" apagaria um serviço no servidor.
 
-### 6.4 As telas globais (`views/home.component.gv` e `views/home/`)
+### 6.4 As telas globais (`views/home/`)
 
-Cada tela é uma seção por valor de `view`: Monitoring, Ingress, Deploy Engine, Docker (e
+Cada tela é o corpo de um mini-app: Monitoring, Ingress, Deploy Engine, Docker (e
 Registry), Settings, Schedules e Suporte.
 
 - **Monitoring.** Bloco com vários filhos condicionais: precisa de bloco `if`/`<template>`,
@@ -828,7 +774,7 @@ Registry), Settings, Schedules e Suporte.
     `docker_cleanup_time` é `"HH:MM"`; `format.hour_minute_join`/`format.hour_minute_split` fazem a ponte com o `{hour, minute}`
     que o daemon espera — o contrato HTTP não mudou.
 
-### 6.5 O detalhe do serviço (`views/service.component.gv` e `views/service/`)
+### 6.5 O detalhe do serviço (`explorer_service.component.gv` e `views/service/`)
 
 O cabeçalho tem as ações (deploy, stop, reload), e as abas são General (fonte), Connection,
 Domains, Environment, Deployments, Logs e Advanced (mais Databases, Migrar e Healthcheck
@@ -953,11 +899,6 @@ abrir está no `init` do ViewModel desse corpo. A `screen` é só conteúdo — 
     `new_job_create`.
   - *Recorrência diária:* os pares HORA/MINUTO de texto livre viraram um `<timeedit>` só (chave
     `new_job_time`, `"HH:MM"`) — a mesma troca e o mesmo motivo da limpeza automática (ver 6.4).
-- **Novo projeto (`new_project_form.screen.gv`).** Aberta por `handlers/projects.luau`
-  (`open_new_project_window`). Ao concluir, o ViewModel do formulário
-  (`components/new_project_fields/new_project_fields.vm.luau`) emite
-  `broadcast("project_created")` e chama `close_window()`. A validação é declarada no `<form>` (ver
-  6.1).
 - **Novo token do registry (`new_registry_token_window.screen.gv`).** Aberta por
   `handlers/registry.luau` (`registry_open_token_window`), que semeia a conexão + o host do
   registry. Fluxo: formulário (nome + escopo pull/push) → `RegistryTokenCreate` → o segredo
@@ -992,24 +933,6 @@ props.
   indicador é o `<spinner>` do motor (glacier-ui 0.66+): um anel girando de verdade, não o glifo
   `⟳` estático de antes; o diâmetro sai do `width`/`height` do nó (o `size:` do GSS é corpo de
   fonte e não vale aqui) e a cor cai no `color` da classe.
-- **`nav_item`** — item de navegação da sidebar: ícone + rótulo. Fica "ligado" (pílula azul)
-  quando a view atual (`{view}`) casa com `target` via **`one_of`** (glacier-ui 0.57.8), não
-  `equals`: `target` pode ser mais de uma view separada por espaço (ex.: `"projects
-  project_services service"`), para o item continuar aceso nas sub-telas dele; um `target` de uma
-  view só funciona igual (`one_of` com um token é comparação de igualdade). Antes da 0.57.8 isso
-  não dava para fazer sem inventar gramática de expressão, e o item "Projects" apagava assim que
-  se entrava num projeto. Histórico: era um botão-texto puro (`Button` com o rótulo em `text`),
-  mas até a 0.57.5 o botão não suportava filhos, então não dava para pôr ícone + texto lado a
-  lado; tinha virado uma `row` com `on_press` (o mesmo mecanismo de clique dos handles de
-  resize/drag — qualquer nó com `on_press`/cursor vira um `mouse_area`), hack removido na 0.57.6
-  (`<Button>` com filhos: um filho vira o conteúdo direto, mais de um vira uma `Row` implícita
-  respeitando `spacing`/`align_y` do próprio nó). O `tooltip="{label}"` (glacier-ui 0.37.5)
-  mostra o rótulo completo ao pairar o mouse; o *wrap* acontece depois do `mouse_area` em
-  `widget.rs`, então o hover funciona na linha inteira, não só no ícone. A prop `view` **não**
-  entra em `props`: ela vem do contexto global, não de quem instancia o item, e declarar só o
-  que é prop é o que mantém a leitura do contexto funcionando. Não há `@media` de colapso: a
-  sidebar virou `<drawer>` (ver 6.3); em janela estreita a gaveta fecha pelo ☰ e, aberta, tem
-  sempre 264 px e o rótulo cabe.
 - **`job_actions`** — o botão "⋯" de uma linha de job e o painel sobreposto com todas as ações dele
   (rodar ou cancelar, aquecer, ver logs, pausar ou ativar, editar, remover). A linha de job tinha
   seis botões e não cabia; agora ela mostra o estado de aquecimento e este botão. É um `<popup>`
@@ -1027,14 +950,13 @@ props.
   `docs/arquivo/plano-aquecer-job.md`), via `format.warm_status`.
 - **`picker_row`** — linha de escolha do wizard "Novo serviço": título + subtítulo à esquerda e
   um botão de ação à direita, usada nos passos de tipo, de banco e de template.
-- **`project_card` e `service_card`** — são templates **fragment** com dois nós de topo (o *slot*
+- **`service_card`** — é um template **fragment** com dois nós de topo (o *slot*
   vazio e o card): o glacier-ui (0.4.12+) embrulha múltiplas raízes num `Fragment` e aplica os
   filhos no pai, então o par `if`/`else` vira dois irmãos do grid, sem nó *wrapper*. Todas as
   props são obrigatórias, inclusive no modo `filler` (o card vazio que completa a fileira): quem
   chama passa o conjunto inteiro e o próprio template decide o que renderizar pelo `{filler}`. A
   descrição é sempre renderizada (mesmo vazia) para reservar a linha, mantendo os cards da
-  fileira mais próximos em altura mesmo quando só um tem descrição. O `service_card` é o análogo do
-  `project_card` na aba "Serviços" de um projeto, e o crachá de estado reaproveita o `rp-badge`.
+  fileira mais próximos em altura mesmo quando só um tem descrição. O crachá de estado reaproveita o `rp-badge`.
   As regras `.card_ctr_id`/`.card_ctr_extra` (cor `--text-3`) ficaram desativadas.
 - **`stat_card`** — tile de KPI do cabeçalho (STATUS/UPTIME/SERVICES/CPU/…). Com `accent = true` o
   número usa o realce verde (`stat-card__num--ok`); sem `accent`, o neutro. A prop é

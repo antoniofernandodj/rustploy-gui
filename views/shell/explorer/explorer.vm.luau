@@ -12,12 +12,17 @@ local function edit()
     return require("../../scripts/handlers/shell/explorer_edit")
 end
 
+local function actions()
+    return require("../../scripts/handlers/shell/explorer_actions")
+end
+
 -- Os atalhos de teclado atravessam um campo com o foco (Ctrl+C num texto é
 -- copiar o texto): só valem com a pasta na tela e nada em edição.
 local function key(action: string): ()
     local store = Stores.explorer
     if action == "cancel" then
         edit().cancel_rename()
+        explorer().stop_filter()
         explorer().press("close_dialog")
         return
     end
@@ -26,6 +31,7 @@ local function key(action: string): ()
         and store.explorer_renaming == ""
         and store.explorer_properties == ""
         and not store.explorer_new_project
+        and not Stores.project_environments.environment_destroy_open
         and not store.explorer_address_editing
     then
         explorer().menu(action, "")
@@ -33,7 +39,7 @@ local function key(action: string): ()
 end
 
 return {
-    store = Stores.of(Stores.explorer),
+    store = Stores.of(Stores.explorer, Stores.project_environments),
     state = {},
     commands = {
         menu = function(_vm: ShellExplorerVm, action: string, path: string)
@@ -41,6 +47,15 @@ return {
         end,
         key = function(_vm: ShellExplorerVm, action: string)
             key(action)
+        end,
+        start_filter = function(_vm: ShellExplorerVm)
+            explorer().start_filter()
+        end,
+        type_filter = function(_vm: ShellExplorerVm, text: string)
+            explorer().type_filter(text)
+        end,
+        stop_filter = function(_vm: ShellExplorerVm)
+            explorer().stop_filter()
         end,
         new_tab = function(_vm: ShellExplorerVm)
             explorer().new_tab()
@@ -52,7 +67,7 @@ return {
             Stores.explorer.set { explorer_new_project_name = text }
         end,
         create_project = function(_vm: ShellExplorerVm)
-            require("../../scripts/handlers/shell/explorer_actions").create_project()
+            actions().create_project()
         end,
         commit_rename = function(_vm: ShellExplorerVm)
             edit().commit_rename()
@@ -75,9 +90,6 @@ return {
         end,
         edit_address = function(_vm: ShellExplorerVm)
             explorer().edit_address()
-        end,
-        leave_address = function(_vm: ShellExplorerVm)
-            explorer().leave_address()
         end,
         go_to_address = function(_vm: ShellExplorerVm)
             explorer().go_to_address()
@@ -111,9 +123,6 @@ return {
         end,
         set_mode = function(_vm: ShellExplorerVm, mode: string)
             explorer().set_mode(mode)
-        end,
-        set_sort = function(_vm: ShellExplorerVm, mode: string)
-            explorer().set_sort(mode)
         end,
         type_address = function(_vm: ShellExplorerVm, text: string)
             explorer().type_address(text)

@@ -1,0 +1,12 @@
+// O filtro de uma lista (Em execução, Deployments, Runtime, Infra). O termo é
+// da janela: cada mini-app tem o seu.
+component {
+  viewmodel(src = "list_filter.vm.luau")
+
+  input(
+    class = list-filter,
+    ::value = @query,
+    on_change = type_query(),
+    :placeholder = t("shell.filter_list"),
+  )
+}

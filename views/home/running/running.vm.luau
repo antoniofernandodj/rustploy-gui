@@ -13,5 +13,8 @@ return {
         open_project = function(_vm: HomeRunningVm, arg: string)
             projects().open_project(arg)
         end,
+        stop_all = function(_vm: HomeRunningVm)
+            require("../../scripts/handlers/services/stop_all").run()
+        end,
     },
 }

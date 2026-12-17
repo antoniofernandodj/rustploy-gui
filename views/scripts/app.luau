@@ -37,6 +37,6 @@ function on_back(): ()
 end
 
 -- Mensagens das outras janelas (glacier `broadcast`).
-function on_broadcast(event: string, payload: any): ()
+function on_broadcast(event: string, payload: unknown): ()
     require("handlers/shell/broadcasts").handle(event, payload)
 end

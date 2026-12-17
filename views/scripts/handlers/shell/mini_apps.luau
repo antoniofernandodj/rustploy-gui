@@ -12,8 +12,8 @@ local M = {}
 export type Request = {
     view: string,
     title: string,
-    -- O que o Explorador mostra ao abrir: `tipo|id|aba` (ver
-    -- explorer.luau → open_target).
+    -- No que a janela abre: `tipo|id|aba` no Explorador (explorer.luau →
+    -- open_target), a aba em Configurações, o ambiente em Comparar.
     target: string?,
 }
 
@@ -32,6 +32,7 @@ local ICONS: { [string]: string } = {
     settings = "assets/icons/settings.svg",
     widgets = "assets/icons/ex-grid.svg",
     support = "assets/icons/ex-link.svg",
+    environment_compare = "assets/icons/ex-layers.svg",
     log = "assets/icons/terminal.svg",
 }
 
@@ -39,8 +40,9 @@ local ICONS: { [string]: string } = {
 local PILL_TITLE_LIMIT = 28
 
 export type Pill = { id: string, view: string, title: string }
+type Window = { id: string, view: string, title: string, icon: string }
 
-local function windows(): { any }
+local function windows(): { Window }
     local list = Stores.desktop.desktop_windows
     return if type(list) == "table" then list else {}
 end
@@ -58,7 +60,11 @@ local function window_size(view: string): string
 end
 
 local function add_pill(pill: Pill): ()
-    local list = windows()
+    -- Uma cópia: a lista lida pode ser a tabela padrão do store.
+    local list: { Window } = json.array({})
+    for _, window in ipairs(windows()) do
+        table.insert(list, window)
+    end
     table.insert(list, {
         id = pill.id,
         title = pill.title,
@@ -107,7 +113,8 @@ function M.forget(id: string): ()
     Stores.desktop.set("desktop_windows", kept)
 end
 
---- A janela deste mini-app está fechando, por qualquer caminho: avisa a principal.
+--- A janela deste mini-app está fechando, por qualquer caminho: avisa a
+--- principal.
 function M.say_goodbye(): ()
     local id = Stores.desktop_window.desktop_window_id or ""
     if id ~= "" then
@@ -150,17 +157,19 @@ function M.open(request: Request): ()
             ["store.navigation.screen"] = "shell",
             ["store.navigation.view"] = view,
             ["store.settings.settings_tab"] = if view == "settings"
-                and title == "Sincronização com Git"
-                then "gitsync"
+                    and request.target
+                then request.target
                 else "web",
             ["store.explorer.explorer_target"] = request.target or "",
+            ["store.desktop_window.desktop_window_target"] = request.target
+                or "",
             ["store.api.api_url"] = Stores.api.api_url or "",
             ["store.credential.api_token"] = Stores.credential.api_token or "",
         },
     }
 end
 
-export type LogWindow = { title: string, data: { [string]: any } }
+export type LogWindow = { title: string, data: { [string]: string | boolean } }
 
 --- Abre uma janela de logs, com pill na barra de tarefas. Qualquer janela
 --- pode abrir. Quem registra a pill é quem abre: o motor descarta um

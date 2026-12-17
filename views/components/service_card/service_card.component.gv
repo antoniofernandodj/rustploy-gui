@@ -29,6 +29,11 @@ component {
   }
 
   resources {
+    link(
+      rel = import,
+      href = "../badge/badge.component.gv",
+      as = rp-badge
+    )
   }
 
   column(if = @filler, class = u-fill)

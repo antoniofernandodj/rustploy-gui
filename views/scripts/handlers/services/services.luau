@@ -6,7 +6,6 @@
 -- (detail/hub.luau). `fetch_service_detail` continua exportada para
 -- handlers/shell/stream.luau reusar no desfecho de um deploy.
 
-require("detail/rename")
 require("detail/detail")
 require("detail/shared_database")
 require("detail/migration")

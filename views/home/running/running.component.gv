@@ -7,6 +7,11 @@ component {
   resources {
     link(
       rel = import,
+      href = "../../components/list_filter/list_filter.component.gv",
+      as = ListFilter,
+    )
+    link(
+      rel = import,
       href = "../../components/stat_card/stat_card.component.gv",
       as = StatCard,
     )
@@ -30,9 +35,17 @@ component {
       )
     }
 
+    ListFilter
+
     row(class = [page-head__stats, page-head__stats--hide-md]) {
       StatCard(:label = t("running.services_up"), value = @running_count)
     }
+
+    button(
+      t("running.stop_all"),
+      class = [btn, btn--danger],
+      on_click = stop_all(),
+    )
   }
 
   scrollable(direction = vertical, class = u-fill-all) {

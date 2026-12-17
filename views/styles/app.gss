@@ -54,7 +54,7 @@
 
 :root {
     --bg:      #0A0E14;   /* fundo do app */
-    --surface: #0D1117;   /* painéis / sidebar / inputs */
+    --surface: #0D1117;   /* painéis / inputs */
     --raised:  #161B22;   /* cards / cabeçalho de tabela / linha arrastada */
     --border:  #21262D;   /* bordas + botões ghost/sutis */
     --border-hover: #2D333B; /* o mesmo, com o ponteiro em cima */
@@ -145,7 +145,7 @@
 }
 .titlebar__icon    { width: 12; height: 12; color: var(--text); }
 
-/* ── Sidebar / top bar ────────────────────────────────────────────────── */
+/* ── Barra de topo ────────────────────────────────────────────────────── */
 /* O item de navegação (`.nav-item`) mora no style de nav_item.component.gv. O
    antigo `.nav_item` (botão-texto puro, sem ícone) ficou sem uso quando o
    componente passou a montar ícone+rótulo; mantido comentado, não removido (é
@@ -153,7 +153,6 @@
 /* .nav-item--text { width: fill; color: var(--surface); padding: 11 14; } */
 
 /* ── Tabs ─────────────────────────────────────────────────────────────── */
-/* sem uso desde 2026-12-14 (glacier check): .tabs               { width: fill; spacing: 4; } */
 .tabs__tab {
   background: var(--surface);
   padding: 7 14;
@@ -249,34 +248,14 @@
   padding: 18;
   spacing: 10;
 }
-/* sem uso desde 2026-12-14 (glacier check): .panel-pad {
-  width: fill;
-  background: var(--surface);
-  border_radius: 6;
-  border_width: 1;
-  border_color: var(--border);
-  padding: 18;
-  spacing: 8;
-} */
 
 /* ── Typography / cabeçalho de página ─────────────────────────────────── */
-.page-head           { width: fill; align_y: start; }
+.page-head           { width: fill; spacing: 14; align_y: start; }
 .page-head__titles   { width: fill; spacing: 6; }
 .page-head__title    { size: 30; bold: true; color: var(--text); }
 .page-head__subtitle { size: 13; color: var(--muted); }
 /* Nome do projeto editado no lugar (como o título do serviço): input sem
    borda. */
-.page-head__title-input {
-  width: fill;
-  size: 30;
-  bold: true;
-  color: var(--text);
-  background: transparent;
-  border_width: 0;
-  padding: 0 6;
-}
-.page-head__title-input:hover    { background: var(--surface); }
-.page-head__title-input:focus    { background: var(--surface); }
 /* Descrição do projeto: textarea de ~3 linhas (rola quando passa), com a
    mesma cara sem borda do título — a descrição longa não cabia numa linha. */
 .page-head__subtitle-textarea {
@@ -292,6 +271,7 @@
 .page-head__subtitle-textarea:hover { background: var(--surface); }
 .page-head__subtitle-textarea:focus { background: var(--surface); }
 .page-head__stats    { spacing: 14; }
+.list-filter         { width: 240; padding: 10 14; size: 13; }
 
 /* ── Table ────────────────────────────────────────────────────────────── */
 /* `tableview(header_class = "table__head table__head-cell", row_class =
@@ -385,7 +365,6 @@
    fica encostado no topo de um card de várias centenas de pixels. É uma ROW
    de propósito — `align-y` centraliza no eixo cruzado, e numa column esse
    eixo é o horizontal, então lá a regra não teria efeito nenhum. */
-/* sem uso desde 2026-12-14 (glacier check): .empty-state__wrap { width: fill; height: fill; align_y: center; } */
 /* Aviso de fila pausada: faixa com a cor de alerta, não um texto cinza que
    se confunde com o estado vazio logo abaixo. */
 
@@ -412,7 +391,6 @@
 /* Título da seção + o parágrafo que a explica: juntos, e o resto do painel
    (os grupos, a 20) bem separado deles. */
 .form-panel__head    { width: fill; spacing: 6; }
-/* sem uso desde 2026-12-14 (glacier check): .form-panel__title   { size: 12; bold: true; color: var(--text-2); } */
 .form-panel__actions { width: fill; spacing: 8; align_y: center; }
 /* Um trecho condicional do painel (só aparece num estado): o mesmo espaço
    entre grupos do painel em volta. */
@@ -454,7 +432,6 @@
 .form-panel--tight { spacing: 6; }
 /* Uma linha da lista + a linha extra de baixo (ex.: o valor revelado de um
    secret). */
-/* sem uso desde 2026-12-14 (glacier check): .kv-list__block { width: fill; height: shrink; } */
 /* Pilha de painéis dentro de um scrollable (que só aceita um filho). */
 .form-stack { width: fill; height: shrink; spacing: 14; }
 
@@ -477,7 +454,6 @@
 .grid__row     { width: fill; spacing: 16; }
 .card__head    { width: fill; align_y: center; }
 .card__badges  { spacing: 8; align_y: center; }
-.card__name    { width: fill; size: 16; bold: true; color: var(--text); }
 .badge         { spacing: 7; align_y: center; }
 .badge__label  { size: 12; bold: true; }
 /* Ações do card (projeto e serviço): um botão cheio, no tamanho da coluna. */
@@ -548,7 +524,7 @@
 .env--flow        { width: fill; spacing: 10; padding: 0 16 0 0; }
 .tabs__scroll     { width: fill; }
 .tabs__main       { width: shrink; spacing: 4; }
-.env__head        { width: fill; align_y: center; }
+.env__head        { width: fill; align_y: center; spacing: 8; }
 /* Barra de ferramentas de uma aba (texto + checkboxes + botão): sem espaço
    entre os itens, o rótulo de um checkbox encosta no box do seguinte. */
 .env__toolbar     { width: fill; align_y: center; spacing: 16; }
@@ -653,18 +629,10 @@
 /* Webhook (aba Deployments): a URL ocupa a linha inteira — é longa demais para
    dividir espaço com os botões, que ficam na linha de baixo. */
 .webhook          { width: fill; spacing: 24; align_y: center; }
-/* sem uso desde 2026-12-14 (glacier check): .webhook__url {
-  width: fill;
-  size: 13;
-  color: var(--text-2);
-  font: JetBrains Mono;
-} */
 .healthcheck__grid  { width: fill; spacing: 14; }
 .healthcheck__field { width: fill; spacing: 6; }
 
 /* ── Forms ────────────────────────────────────────────────────────────── */
-/* sem uso desde 2026-12-14 (glacier check): .field          { width: fill; spacing: 6; } */
-/* sem uso desde 2026-12-15 (glacier check): .field__label   { size: 11; bold: true; color: var(--muted); } */
 .field__input   { width: fill; padding: 10 12; size: 14; }
 
 /* O builtin `field` do glacier-ui (0.162) desenha rótulo, ajuda e erro com as
@@ -713,43 +681,22 @@
 /* ── Responsivo (glacier-ui 0.9.0+) ────────────────────────────────────────
    O motor só ajusta PROPRIEDADES (não reestrutura Row↔Column nem esconde),
    então "mobile" aqui = modo compacto: menos padding, colunas/fontes menores
-   conforme a largura da janela encolhe. A sidebar/topbar têm os deles no style
-   do shell. */
+   conforme a largura da janela encolhe. */
 
 /* StatCards ao lado do título (page-head): o Row não quebra linha nem clipa,
    então com muitos cards eles invadem o título bem antes dos 560 que escondem
    .page-head__stats abaixo. Cada view marca a sua página com o modificador do
    ponto em que ela deixa de caber, medido pela densidade: xl = 5 cards com
-   valor largo (Deploy Engine, ~1240px de janela com sidebar cheia), lg = 2
+   valor largo (Deploy Engine, ~1240px de janela), lg = 2
    cards largos (Deployments: STATUS + UPTIME "1d 11h 49m", ~950px), md = 4
-   cards compactos (Docker/Monitoring/Schedules, ~700px com sidebar colapsada).
+   cards compactos (Docker/Monitoring/Schedules, ~700px).
    Ingress (2 cards curtos) cabe até os 560 gerais e fica só com
    .page-head__stats. */
 @media (max-width: 1280) {
   .page-head__stats--hide-xl { display: none; }
 }
 
-/* Ações da tela de serviço (Deploy/Reload/Rebuild/Stop). Dois arranjos que se
-   alternam por largura (modificadores de `.service__actions`):
-     • >1240px  → `--full`: rótulos por extenso, À DIREITA do título
-                  (mesma linha — há espaço de sobra).
-     • ≤1240px  → `--compact`: ícones + tooltip, EMPILHADOS abaixo do
-                  título/status (dentro da coluna page-head__titles, ver
-                  service.component.gv).
-   O empilhamento (em vez de encolher na mesma linha) é o que garante que os
-   botões nunca dividam linha com o nome quando aperta — antes eles
-   transbordavam por cima de "Landing page"/"Running". Base: full visível,
-   compacta oculta; o @media inverte as duas. O limiar é medido na largura da
-   JANELA, mas o header vive dentro do shell com a sidebar comendo espaço
-   horizontal — 1240px dá a folga para os rótulos por extenso só aparecerem
-   quando realmente cabem. */
-.service__actions--full    { display: flex; }
-.service__actions--compact { display: none; }
-@media (max-width: 1240) {
-  .service__actions--full    { display: none; }
-  .service__actions--compact { display: flex; }
-}
-
+/* "Limpar" por extenso quando cabe; ícone quando a janela aperta. */
 .page-head__clear--full    { display: flex; }
 .page-head__clear--compact { display: none; }
 @media (max-width: 860) {

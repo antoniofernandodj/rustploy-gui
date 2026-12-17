@@ -1,5 +1,5 @@
 --!strict
--- handlers/jobs/jobs.luau — ações da tela global "Jobs" (sidebar) e da aba
+-- handlers/jobs/jobs.luau — ações do mini-app Jobs e da aba
 -- "Jobs" do projeto: rodar agora, aquecer, pausar/ativar, remover, abrir a
 -- janela "Novo job".
 
@@ -8,7 +8,6 @@ local Service = Stores.service
 local State = require("../../infra/state")
 local Stream = require("../shell/stream")
 local Util = require("../../presentation/util")
-local JobScreen = require("job_screen")
 local JobsApi = require("../../domain/jobs_api")
 
 local M = {}
@@ -16,7 +15,7 @@ local M = {}
 -- Bloqueia o botão IMEDIATAMENTE ao clicar (antes de qualquer resposta do
 -- backend chegar) e trava double-click: `State.jobs_inflight[id] = true` +
 -- os dois recomputos locais (sem RPC) fazem `j.running` virar `true` na
--- HORA em ambas as telas (sidebar Jobs e aba Jobs do projeto) — sem
+-- HORA no mini-app Jobs e na aba Jobs do serviço — sem
 -- isso o botão só desabilitava quando `refresh_now()` (rede) terminava,
 -- alguns segundos depois do click. Só desbloqueia em erro (na hora, sem
 -- esperar `refresh_now()`) ou depois que `refresh_now()` confirma o
@@ -168,8 +167,39 @@ function M.open_new_job_window(): ()
     open_new_job({})
 end
 
--- "+ Novo job" da aba Jobs do serviço. Os secrets são buscados aqui porque a
--- janela filha não busca no próprio init.
+type SecretScope = { service: string?, suffix: string }
+
+-- Os secrets que o job pode usar, em JSON. São buscados aqui porque a janela
+-- filha não busca no próprio init.
+local function secret_options(
+    project_id: string,
+    scopes: { SecretScope }
+): string
+    local api = State.api
+    local options = {}
+    local seen: { [string]: boolean } = {}
+    for _, scope in ipairs(scopes) do
+        local response = api
+            and api:fetch {
+                SecretList = {
+                    project_id = project_id,
+                    service_id = scope.service,
+                },
+            }
+        for _, name in ipairs(response and response.SecretNames or {}) do
+            if not seen[name] then
+                seen[name] = true
+                table.insert(
+                    options,
+                    { name = name, label = name .. scope.suffix }
+                )
+            end
+        end
+    end
+    return json.encode(json.array(options))
+end
+
+-- "+ Novo job" da aba Jobs do serviço.
 function M.open_new_job_for_service(): ()
     local api = State.api
     local service_id = Stores.selection_service.selected_service or ""
@@ -177,42 +207,30 @@ function M.open_new_job_for_service(): ()
     if not api or service_id == "" then
         return
     end
-    local options = {}
-    local seen: { [string]: boolean } = {}
-    for _, scope in
-        {
-            {
-                service = service_id :: string?,
-                suffix = i18n.tr(" (serviço)"),
-            },
-            { service = nil, suffix = i18n.tr(" (projeto)") },
-        }
-    do
-        local ok, response = api:rpc {
-            SecretList = {
-                project_id = project_id,
-                service_id = scope.service,
-            },
-        }
-        if ok and type(response) == "table" and response.SecretNames then
-            for _, name in ipairs(response.SecretNames) do
-                if not seen[name] then
-                    seen[name] = true
-                    table.insert(
-                        options,
-                        { name = name, label = name .. scope.suffix }
-                    )
-                end
-            end
-        end
-    end
+    local options = secret_options(project_id, {
+        { service = service_id :: string?, suffix = i18n.tr(" (serviço)") },
+        { service = nil, suffix = i18n.tr(" (projeto)") },
+    })
     local preset = "store.new_job_window.new_job_preset_"
     open_new_job {
         [preset .. "project_id"] = project_id,
         [preset .. "project_name"] = Service.service_project or "",
         [preset .. "service_id"] = service_id,
-        [preset .. "service_name"] = Service.edit_service_name or "",
-        [preset .. "secret_options"] = json.encode(json.array(options)),
+        [preset .. "service_name"] = Service.service_name or "",
+        [preset .. "secret_options"] = options,
+    }
+end
+
+--- "Novo job" da pasta de um projeto, no Explorador.
+function M.open_new_job_for_project(project_id: string, name: string): ()
+    local preset = "store.new_job_window.new_job_preset_"
+    open_new_job {
+        [preset .. "project_id"] = project_id,
+        [preset .. "project_name"] = name,
+        [preset .. "secret_options"] = secret_options(
+            project_id,
+            { { service = nil, suffix = i18n.tr(" (projeto)") } }
+        ),
     }
 end
 
@@ -286,12 +304,6 @@ function M.delete(job_id: string): ()
     local job_delete_ok, job_delete_response = JobsApi.delete(api, job_id)
     if job_delete_ok then
         toast { message = tostring(i18n.tr("Job removido")), kind = "success" }
-        if
-            Stores.navigation.view == "job"
-            and Stores.selection_job.selected_job == job_id
-        then
-            JobScreen.back()
-        end
     else
         toast { message = tostring(job_delete_response), kind = "error" }
     end

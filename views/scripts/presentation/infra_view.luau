@@ -100,7 +100,9 @@ local function publish_access(): ()
     Stores.infra_grant.set {
         infra_access_needs_name = item.resource_kind ~= "Instance",
     }
-    Stores.access.set { infra_access_is_bucket = item.resource_kind == "Bucket" }
+    Stores.access.set {
+        infra_access_is_bucket = item.resource_kind == "Bucket",
+    }
 end
 
 function M.publish(): ()
@@ -166,7 +168,9 @@ function M.load(): ()
     store.set_items((list_ok and list_response.Infra) or {})
     move_session += 1
     Stores.infra.set("infra_move_session", move_session)
-    Stores.infra.set { infra_plan_open = Stores.infra.infra_plan_open or false }
+    Stores.infra.set {
+        infra_plan_open = Stores.infra.infra_plan_open or false,
+    }
     M.publish()
 end
 

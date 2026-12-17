@@ -69,7 +69,11 @@ component {
         :label = t("environment.use_secret"),
       )
 
-      button(type = submit, class = [btn, btn--primary, btn--icon], :tooltip = t("common.add")) {
+      button(
+        type = submit,
+        class = [btn, btn--primary, btn--icon],
+        :tooltip = t("common.add"),
+      ) {
         svg(class = btn__icon, src = "assets/icons/ex-plus.svg")
       }
     }

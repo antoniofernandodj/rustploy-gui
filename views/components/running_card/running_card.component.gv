@@ -4,6 +4,14 @@
 component {
   viewmodel(src = "running_card.vm.luau")
 
+  resources {
+    link(
+      rel = import,
+      href = "../badge/badge.component.gv",
+      as = rp-badge
+    )
+  }
+
   props {
     prop(name = filler, type = bool)
     prop(name = id, type = string)

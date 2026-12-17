@@ -5,6 +5,11 @@ component {
   resources {
     link(
       rel = import,
+      href = "../../components/list_filter/list_filter.component.gv",
+      as = ListFilter,
+    )
+    link(
+      rel = import,
       href = "../../components/loading_row/loading_row.component.gv",
       as = LoadingRow,
     )
@@ -38,6 +43,8 @@ component {
           class = page-head__subtitle,
         )
       }
+
+      ListFilter
 
       row(class = [page-head__stats, page-head__stats--hide-lg]) {
         StatCard(

@@ -29,7 +29,7 @@ local function target_parts(token: string): (string, string)
         return "", ""
     end
     local host, port = string.match(decoded_key.address, "^(.+):(%d+)$")
-    if host then
+    if host and port then
         return host, port
     end
     return decoded_key.address, ""

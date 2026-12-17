@@ -9,6 +9,11 @@ component {
   resources {
     link(
       rel = import,
+      href = "../../../components/loading_row/loading_row.component.gv",
+      as = LoadingRow
+    )
+    link(
+      rel = import,
       href = "../../../components/filter_flag/filter_flag.component.gv",
       as = FilterFlag
     )

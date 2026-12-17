@@ -1,22 +1,17 @@
 --!strict
 --!nolint FunctionUnused
 -- handlers/shell/connection.luau — ciclo de vida da sessão: init (semeia o
--- contexto), login/logout, configurações do daemon buscadas uma vez na
--- conexão.
+-- contexto), login e logout.
 
 local Stores = require("../../infra/screen_stores")
-local SelectionProject = Stores.selection_project
-local SelectionService = Stores.selection_service
-local WebStore = Stores.web
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Api = require("../../infra/net/api")
-local format = require("../../presentation/format")
 local Stream = require("stream")
+local Seeds = require("seeds")
 local Settings = require("../settings/settings")
 local AccessKey = require("../../domain/access_key")
 local SavedServers = require("../../domain/saved_servers")
-local History = require("history")
 local Language = require("../settings/language")
 
 -- O login lembrado (lista de servidor/token no `storage`) é o Model
@@ -30,174 +25,13 @@ function init(): ()
     if Stores.login.status_line == "" then
         Stores.login.set { status_line = i18n.tr("pronto para conectar") }
     end
-    -- Sidebar-gaveta (<drawer> em shell.component.gv): começa aberta; o ☰ da
-    -- topbar alterna via `drawer::toggle:menu`. O widget e o retrato do
-    -- "voltar" (history.luau) leem a chave crua: o padrão do store tem de
-    -- estar gravado.
-    Stores.shell.set("menu", Stores.shell.menu)
-    Stores.navigation.set("view", Stores.navigation.view)
-    Stores.navigation.set("tab", Stores.navigation.tab)
-    Stores.general.set("provider_tab", Stores.general.provider_tab)
-    Stores.runtime_shared.set("runtime_tab", Stores.runtime_shared.runtime_tab)
-    Stores.ingress.set("ingress_tab", Stores.ingress.ingress_tab)
-    Stores.deploy_engine.set(
-        "deploy_engine_tab",
-        Stores.deploy_engine.deploy_engine_tab
-    )
-    Stores.project_services.set(
-        "project_tab",
-        Stores.project_services.project_tab
-    )
-    -- O spec do serviço vai por prop às abas, que o decodificam: tem de nascer
-    -- "{}".
-    Stores.shell.set("service_spec", Stores.shell.service_spec)
-    -- Checkboxes do Infra as Code (Settings → aba IaC): semeados aqui pra o
-    -- estado ser determinístico e o `do_import` nunca ler `nil`. Coleção fixa
-    -- do <radiogroup> de dia da semana (aba Manutenção). Semeada aqui, e não
-    -- no runtime_cleanup_apply_config, porque não depende da config carregada:
-    -- se o load falhasse, a lista sumiria e o grupo ficaria vazio.
-    Stores.job_form_shared.set("weekdays", format.weekdays())
-    -- Aba Sincronização (estado de infra ↔ git). Os valores reais vêm no
-    -- snapshot (handlers/shell/stream.luau); aqui só o formulário e os
-    -- defaults, para o markup nunca ler `nil`. Ver presentation/state_git.luau
-    -- e handlers/settings/state_git.luau. Aba Dados → Backup no S3: a lista
-    -- nasce vazia (o markup nunca lê `nil`);
-    -- handlers/services/service_backup.luau. Aba "Bancos compartilhados" do
-    -- projeto (handlers/projects/project_databases.luau).
-    require("../projects/project_databases").seed()
-    SelectionProject.set {
-        selected_project_id = SelectionProject.selected_project_id or "",
-    }
-    SelectionService.set {
-        selected_service = SelectionService.selected_service or "",
-    }
-    -- Lista "aquecer depois da limpeza" e o toggle do serviço
-    -- (handlers/settings/settings.luau::warm_targets_publish).
-    -- Aba Atualizações (Command::CheckUpdate). Semeadas aqui para o markup
-    -- nunca ler `nil`; `update_check` as preenche.
-    -- Atualização do APP (esta janela), ver
-    -- handlers/settings/settings.luau::update_app_check.
-    Stores.updates_shared.set(
-        "update_app_manual_command",
-        (
-            "curl -fsSL https://raw.githubusercontent.com/"
-            .. "antoniofernandodj/rustploy/main/install.sh | sudo sh -s -- gui"
-        )
-    )
-    if Stores.updates.update_app_apply_hint == "" then
-        Stores.updates.set {
-            update_app_apply_hint = i18n.tr(
-                "O app baixa a versão nova, pede a senha de administrador do "
-                    .. "sistema e a instala; só um pacote assinado pelo projeto é "
-                    .. "aceito. Depois ele reabre sozinho."
-            ),
-        }
-    end
-    Stores.updates.set {
-        update_install_command = "curl -fsSL "
-            .. "https://raw.githubusercontent.com/"
-            .. "antoniofernandodj/rustploy/main/install.sh "
-            .. "| sudo sh",
-    }
-    -- Editor de rota própria (tela Ingress) nasce fechado.
-    -- Tela Volumes e o "usar volume existente" do Compose nascem fechados.
+    Seeds.publish()
     -- Token de conexão do servidor mais usado por último (topo da lista): o
     -- login nasce pronto para conectar de novo sem escolher nada. Um valor já
     -- no contexto (teste, ou um login anterior) não é pisado.
     if Stores.login.access_key == "" then
         Stores.login.set("access_key", SavedServers.latest_key())
     end
-end
-
--- Configurações do daemon + provedores Git, buscados uma vez na conexão (não
--- entram no snapshot para não sobrescrever campos que o usuário edita).
-local function load_settings(): ()
-    local api = State.api
-    if not api then
-        return
-    end
-    State.saved_daemon_settings = nil
-    local get_daemon_settings_ok, get_daemon_settings_response =
-        api:rpc("GetDaemonSettings")
-    if
-        get_daemon_settings_ok and get_daemon_settings_response.DaemonSettings
-    then
-        -- Base pública derivada pelo daemon a partir de [api] domain/port — é
-        -- só-leitura (não há setter no protocolo), serve para exibir a base do
-        -- webhook e montar a redirect URI do OAuth.
-        local daemon_settings = get_daemon_settings_response.DaemonSettings
-        local base = daemon_settings.public_base_url or ""
-        Stores.settings_shared.set("server_settings_public_base", base)
-        WebStore.set { server_settings_email = daemon_settings.acme_email or "" }
-        local registry_domain = daemon_settings.registry_domain or ""
-        WebStore.set("server_settings_registry_domain", registry_domain)
-        State.saved_daemon_settings = {
-            email = daemon_settings.acme_email or "",
-            registry_domain = daemon_settings.registry_domain or "",
-        }
-    end
-    -- O token de conexão deste servidor, para Settings → Web Server → copiar.
-    -- Montado aqui (já temos url + token da sessão) em vez de pedida ao
-    -- daemon: assim ele é o que FUNCIONOU desta máquina, não o do
-    -- `public_base_url`.
-    State.session.server_access_key = if api.token
-        then AccessKey.encode(api.base_url, api.token)
-        else ""
-    -- O comando que liga o Claude Code ao MCP deste servidor, pronto para
-    -- colar num terminal: o token já resolvido, sem `curl /api/login` no meio.
-    WebStore.set {
-        server_mcp_command = "claude mcp add --transport http --scope "
-            .. "user "
-            .. "rustploy "
-            .. api.base_url
-            .. "/mcp"
-            .. (
-                if api.token
-                    then ' --header "Authorization: Bearer ' .. api.token .. '"'
-                    else ""
-            ),
-    }
-    -- Codex lê MCP HTTP do ~/.codex/config.toml: o cabeçalho vai num bloco
-    -- TOML.
-    WebStore.set {
-        server_mcp_command_codex = '[mcp_servers.rustploy]\nurl = "'
-            .. api.base_url
-            .. '/mcp"'
-            .. (
-                if api.token
-                    then '\nhttp_headers = { Authorization = "Bearer '
-                        .. api.token
-                        .. '" }'
-                    else ""
-            ),
-    }
-    WebStore.set {
-        server_mcp_command_gemini = "gemini mcp add --transport http "
-            .. "--scope "
-            .. "user "
-            .. (if api.token
-                then '--header "Authorization: Bearer ' .. api.token .. '" '
-                else "")
-            .. "rustploy "
-            .. api.base_url
-            .. "/mcp",
-    }
-    WebStore.set(
-        "server_access_key_short",
-        if api.token
-            then string.sub(State.session.server_access_key, 1, 12)
-                .. "…"
-                .. string.sub(State.session.server_access_key, -6)
-            else i18n.tr("— (daemon sem token)")
-    )
-    local git_provider_list_ok, git_provider_list_response =
-        api:rpc("GitProviderList")
-    if git_provider_list_ok and git_provider_list_response.GitProviders then
-        Stores.settings.set {
-            gitea_count = #git_provider_list_response.GitProviders,
-        }
-    end
-    Settings.runtime_cleanup_load()
 end
 
 -- O esquema de um `host:porta`: o token de conexão não o carrega. Sonda `GET
@@ -273,8 +107,7 @@ local function connect(access_key: string): string?
 
     Stores.api.set("api_url", base)
     Stores.credential.set("api_token", token)
-    -- Topbar: a qual servidor esta janela está ligada (host:porta, sem
-    -- esquema).
+    -- A qual servidor esta janela está ligada (host:porta, sem esquema).
     Stores.shell.set(
         "connected_server",
         string.match(base, "^%a[%w+.-]*://(.+)$") or base
@@ -294,12 +127,10 @@ local function connect(access_key: string): string?
     -- com URL/token errados não deve virar entrada salva.
     SavedServers.remember(base, token)
 
-    History.clear()
     State.session.connected = true
     Stores.login.set { status_line = i18n.tr("conectado") }
     Stores.navigation.set { screen = "shell" }
 
-    load_settings()
     Stream.open_stream()
     -- Depois do stream: se o daemon não alcançar o GitHub, a consulta leva até
     -- ~15 s, e o painel ao vivo não pode esperar por isso.
@@ -323,7 +154,6 @@ function M.disconnect(): ()
         end)
         State.state_conn = nil
     end
-    History.clear()
     State.api = nil
     State.snap = nil
     State.revealed_secrets = {}

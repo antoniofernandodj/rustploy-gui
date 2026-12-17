@@ -19,7 +19,9 @@ function M.seed(): ()
             project_databases = json.array({}),
             project_databases_count = 0,
         }
-        Stores.project_databases.set { project_shared_servers = json.array({}) }
+        Stores.project_databases.set {
+            project_shared_servers = json.array({}),
+        }
         Stores.project_services.set { project_shared_servers_count = 0 }
     end
 end

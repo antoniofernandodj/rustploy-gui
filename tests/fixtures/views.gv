@@ -1,0 +1,14 @@
+// O app dos testes: os estilos do app de verdade e uma janela só, que mostra a
+// tela da visão pedida (no app, cada uma é a janela de um mini-app).
+app(id = rustploy_tests, size = [1280, 820], busy_buttons = true) {
+  resources {
+    link(rel = theme, href = "views/styles/theme.json")
+    link(rel = stylesheet, href = "views/styles/app.gss")
+    link(rel = stylesheet, href = "views/styles/service.gss")
+    link(rel = stylesheet, href = "views/styles/cards.gss")
+    link(rel = stylesheet, href = "views/styles/home.gss")
+    link(rel = stylesheet, href = "views/styles/explorer.gss")
+  }
+
+  screen(name = app, initial = true, src = "views.screen.gv")
+}

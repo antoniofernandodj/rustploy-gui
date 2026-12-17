@@ -7,31 +7,26 @@ local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Tree = require("../../presentation/explorer_tree")
+local ExplorerApi = require("explorer_api")
 local Edit = require("explorer_edit")
+local Properties = require("explorer_properties")
+local Stream = require("stream")
+local MiniApps = require("mini_apps")
+local DesktopLayout = require("desktop_layout")
+local Projects = require("../projects/projects")
+local Environments = require("../projects/environments")
+local Services = require("../services/services")
+local Bundle = require("../services/bundle")
+local Wizard = require("../services/wizard")
+local ExecutionLogs = require("../services/detail/execution_logs")
+local Jobs = require("../jobs/jobs")
+local Infra = require("../../presentation/infra_view")
 
 local M = {}
 
 type Action = (node: Tree.Node) -> ()
 
-local function explorer()
-    return require("explorer")
-end
-
-local function projects()
-    return require("../projects/projects")
-end
-
-local function services()
-    return require("../services/services")
-end
-
-local function jobs()
-    return require("../jobs/jobs")
-end
-
-local function wizard()
-    return require("../services/wizard")
-end
+local explorer = ExplorerApi.get
 
 local function changed(): ()
     explorer().publish()
@@ -50,7 +45,7 @@ local function reload_service(node: Tree.Node): ()
     else
         toast { message = tostring(response), kind = "error" }
     end
-    require("stream").refresh_now()
+    Stream.refresh_now()
 end
 
 local function open_logs(node: Tree.Node): ()
@@ -62,10 +57,10 @@ local function open_logs(node: Tree.Node): ()
             }
             return
         end
-        jobs().open_logs_window(node.last_run_id)
+        Jobs.open_logs_window(node.last_run_id)
         return
     end
-    require("../services/detail/execution_logs").open_live {
+    ExecutionLogs.open_live {
         service_id = node.ref,
         service_name = node.name,
         api_url = tostring(Stores.api.api_url or ""),
@@ -77,16 +72,58 @@ local function new_project(): ()
     Stores.explorer.set {
         explorer_new_project = true,
         explorer_new_project_name = "",
+        explorer_new_environment_of = "",
     }
 end
 
---- Cria o projeto com o nome digitado (Enter ou o botão). Vazio não faz nada.
+-- O projeto ou ambiente onde se clicou, senão o que está aberto.
+local function project_folder(node: Tree.Node): Tree.Node?
+    for _, folder in { node, explorer().current() or node } do
+        if folder.kind == "project" or folder.kind == "environment" then
+            return folder
+        end
+    end
+    return nil
+end
+
+local function new_environment(node: Tree.Node): ()
+    local folder = project_folder(node)
+    if folder and folder.kind == "project" then
+        Stores.explorer.set {
+            explorer_new_project = true,
+            explorer_new_project_name = "",
+            explorer_new_environment_of = folder.ref,
+        }
+    end
+end
+
+local function create_environment(project_id: string, name: string): ()
+    local environment_id = Environments.create(project_id, name)
+    if not environment_id then
+        return
+    end
+    Stores.explorer.set { explorer_new_project = false }
+    Stream.refresh_now()
+    changed()
+    local node = explorer().find("environment", environment_id)
+    if node then
+        explorer().navigate(node.parent, node.path)
+    end
+end
+
+--- Cria o projeto (ou o ambiente) com o nome digitado (Enter ou o botão).
+--- Vazio não faz nada.
 function M.create_project(): ()
     local name = Helpers.trim(Stores.explorer.explorer_new_project_name)
     if name == "" then
         return
     end
-    if projects().create_project(name, "") then
+    local origin_id = Stores.explorer.explorer_new_environment_of or ""
+    if origin_id ~= "" then
+        create_environment(origin_id, name)
+        return
+    end
+    if Projects.create_project(name, "") then
         Stores.explorer.set { explorer_new_project = false }
         changed()
     end
@@ -94,17 +131,39 @@ end
 
 -- Vale para a pasta de projeto onde se clicou ou para a que está aberta.
 local function new_service(node: Tree.Node): ()
-    local folder = if node.kind == "project" or node.kind == "environment"
-        then node
-        else explorer().current()
-    if
-        not folder
-        or (folder.kind ~= "project" and folder.kind ~= "environment")
-    then
+    local folder = project_folder(node)
+    if not folder then
         return
     end
     State.session.project_name = folder.name
-    wizard().open_wizard(folder.ref, "", false)
+    Wizard.open_wizard(folder.ref, "", false)
+end
+
+local function new_job(node: Tree.Node): ()
+    local folder = project_folder(node)
+    if folder then
+        Jobs.open_new_job_for_project(folder.ref, folder.name)
+    end
+end
+
+-- O ambiente comparado com a origem, numa janela própria.
+local function compare(node: Tree.Node): ()
+    if node.kind ~= "environment" then
+        return
+    end
+    local origin = explorer().node(node.parent)
+    MiniApps.open {
+        view = "environment_compare",
+        title = node.name .. " ↔ " .. (if origin then origin.name else ""),
+        target = node.ref,
+    }
+end
+
+local function carry(node: Tree.Node, direction: string): ()
+    local environment = explorer().node(node.parent)
+    if environment and environment.kind == "environment" then
+        Environments.promote_service(environment.ref, node.ref, direction)
+    end
 end
 
 -- A categoria da Infra limita o wizard ao que ela guarda.
@@ -114,7 +173,7 @@ local function new_infra(node: Tree.Node): ()
         else explorer().current()
     if folder and folder.kind == "infra_category" then
         State.session.project_name = "Infra"
-        wizard().open_wizard("", string.lower(folder.ref), true)
+        Wizard.open_wizard("", string.lower(folder.ref), true)
     end
 end
 
@@ -128,13 +187,13 @@ local function delete_project(node: Tree.Node): ()
         }
         return
     end
-    projects().delete_project(node.ref)
+    Projects.delete_project(node.ref)
     changed()
 end
 
 local function properties(node: Tree.Node): ()
     if node.kind == "project" or node.kind == "environment" then
-        require("explorer_properties").open(node)
+        Properties.open(node)
     else
         explorer().navigate(node.path)
     end
@@ -148,10 +207,10 @@ local ACTIONS: { [string]: Action } = {
         explorer().new_tab(node.path)
     end,
     open_window = function(node)
-        require("mini_apps").open_explorer(node.kind .. "|" .. node.ref .. "|")
+        MiniApps.open_explorer(node.kind .. "|" .. node.ref .. "|")
     end,
     pin_desktop = function(node)
-        require("desktop_layout").pin(node.kind, node.ref)
+        DesktopLayout.pin(node.kind, node.ref)
         toast {
             message = i18n.tr("Atalho fixado na área de trabalho."),
             kind = "success",
@@ -182,25 +241,40 @@ local ACTIONS: { [string]: Action } = {
     end,
     new_service = new_service,
     new_infra = new_infra,
+    new_job = new_job,
+    new_environment = new_environment,
+    compare = compare,
+    open_origin = function(node)
+        explorer().navigate(node.parent)
+    end,
+    destroy_environment = function(node)
+        Environments.open_destroy(node.ref, node.name)
+    end,
+    promote = function(node)
+        carry(node, "origin")
+    end,
+    bring = function(node)
+        carry(node, "environment")
+    end,
     deploy_all = function(node)
-        projects().deploy_all(node.ref)
+        Projects.deploy_all(node.ref)
     end,
     delete_project = delete_project,
     deploy = function(node)
-        services().start_deploy(node.ref)
+        Services.start_deploy(node.ref)
     end,
     reload = reload_service,
     stop = function(node)
-        projects().service_stop_id(node.ref)
+        Projects.service_stop_id(node.ref)
     end,
     logs = open_logs,
     export = function(node)
-        require("../services/bundle").open_export_window(node.ref)
+        Bundle.open_export_window(node.ref)
     end,
     delete_service = function(node)
-        projects().stop_delete_service(node.ref)
+        Projects.stop_delete_service(node.ref)
         if node.kind == "infra_item" then
-            require("../../presentation/infra_view").load()
+            Infra.load()
         end
         changed()
     end,
@@ -208,13 +282,13 @@ local ACTIONS: { [string]: Action } = {
         explorer().open_ref("infra_item", node.ref, "access")
     end,
     run_now = function(node)
-        jobs().run_now(node.ref)
+        Jobs.run_now(node.ref)
     end,
     toggle_job = function(node)
-        jobs().toggle(node.ref)
+        Jobs.toggle(node.ref)
     end,
     delete_job = function(node)
-        jobs().delete(node.ref)
+        Jobs.delete(node.ref)
         changed()
     end,
 }
@@ -260,7 +334,9 @@ function M.run(action: string, path: string): ()
         return
     end
     local item_action = ACTIONS[action]
-    local node = if path ~= "" then explorer().node(path) else explorer().target()
+    local node = if path ~= ""
+        then explorer().node(path)
+        else explorer().target()
     if item_action and node then
         item_action(node)
     end

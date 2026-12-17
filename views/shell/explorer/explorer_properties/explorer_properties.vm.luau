@@ -3,13 +3,14 @@
 -- em handlers/shell/explorer_properties.luau.
 
 local Stores = require("../../../scripts/infra/screen_stores")
+local of = require("../../../scripts/infra/screen_stores").of
 
 local function properties()
     return require("../../../scripts/handlers/shell/explorer_properties")
 end
 
 return {
-    store = Stores.of(
+    store = of(
         Stores.explorer,
         Stores.selection_project,
         Stores.project_services,

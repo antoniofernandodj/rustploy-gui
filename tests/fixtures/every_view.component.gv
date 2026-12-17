@@ -1,0 +1,150 @@
+// A tela de cada visão, pela chave `view` do store. Os testes a pedem no lugar
+// de abrir a janela do mini-app.
+component {
+  viewmodel {
+    local Stores = require("../../views/scripts/infra/screen_stores")
+    return {
+      store = Stores.of(
+        Stores.navigation,
+        Stores.login,
+        Stores.shell,
+        Stores.api
+      ),
+    }
+  }
+
+  resources {
+    link(
+      rel = import,
+      href = "../../views/login/login.component.gv",
+      as = Login
+    )
+    link(
+      rel = import,
+      href = "../../views/home/desktop/desktop.component.gv",
+      as = Desktop
+    )
+    link(
+      rel = import,
+      href = "../../views/home/running/running.component.gv",
+      as = HomeRunning
+    )
+    link(
+      rel = import,
+      href = "../../views/home/monitoring/monitoring.component.gv",
+      as = HomeMonitoring
+    )
+    link(
+      rel = import,
+      href = "../../views/home/ingress/ingress.component.gv",
+      as = HomeIngress
+    )
+    link(
+      rel = import,
+      href = "../../views/home/deploy_engine/deploy_engine.component.gv",
+      as = HomeDeployEngine
+    )
+    link(
+      rel = import,
+      href = "../../views/home/runtime/runtime.component.gv",
+      as = HomeRuntime
+    )
+    link(
+      rel = import,
+      href = "../../views/home/volumes/volumes.component.gv",
+      as = HomeVolumes
+    )
+    link(
+      rel = import,
+      href = "../../views/home/infra/infra.component.gv",
+      as = HomeInfra
+    )
+    link(
+      rel = import,
+      href = "../../views/home/settings/settings.component.gv",
+      as = HomeSettings
+    )
+    link(
+      rel = import,
+      href = "../../views/home/schedules/schedules.component.gv",
+      as = HomeSchedules
+    )
+    link(
+      rel = import,
+      href = "../../views/shell/deployments/deployments.component.gv",
+      as = DeploymentsView
+    )
+    link(
+      rel = import,
+      href = "../../views/shell/explorer/explorer.component.gv",
+      as = Explorer
+    )
+    link(
+      rel = import,
+      href = "../../views/shell/explorer/explorer_properties/explorer_properties.component.gv",
+      as = ProjectProperties
+    )
+    link(
+      rel = import,
+      href = "../../views/shell/explorer/explorer_service/explorer_service.component.gv",
+      as = ServiceDetail
+    )
+    link(
+      rel = import,
+      href = "../../views/shell/explorer/explorer_job/explorer_job.component.gv",
+      as = JobScreen
+    )
+  }
+
+  column(class = content, width = fill, height = fill) {
+    if @screen != "shell" {
+      Login
+    } else {
+      if @view == "desktop" {
+        Desktop
+      }
+      if @view == "running" {
+        HomeRunning
+      }
+      if @view == "monitoring" {
+        HomeMonitoring
+      }
+      if @view == "ingress" {
+        HomeIngress
+      }
+      if @view == "deploy_engine" {
+        HomeDeployEngine
+      }
+      if @view == "runtime" {
+        HomeRuntime
+      }
+      if @view == "volumes" {
+        HomeVolumes
+      }
+      if @view == "infra" {
+        HomeInfra
+      }
+      if @view == "settings" {
+        HomeSettings
+      }
+      if @view == "schedules" {
+        HomeSchedules
+      }
+      if @view == "deployments" {
+        DeploymentsView
+      }
+      if @view == "explorer" {
+        Explorer
+      }
+      if @view == "project_services" {
+        ProjectProperties
+      }
+      if @view == "service" {
+        ServiceDetail(spec = @service_spec, api_url = @api_url)
+      }
+      if @view == "job" {
+        JobScreen
+      }
+    }
+  }
+}

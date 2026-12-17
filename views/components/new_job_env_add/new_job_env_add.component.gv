@@ -37,7 +37,11 @@ component {
         :label = t("environment.use_secret"),
       )
       column(class = u-fill)
-      button(class = [btn, btn--primary, btn--icon], on_click = add(), :tooltip = t("common.add")) {
+      button(
+        class = [btn, btn--primary, btn--icon],
+        on_click = add(),
+        :tooltip = t("common.add"),
+      ) {
         svg(class = btn__icon, src = "assets/icons/ex-plus.svg")
       }
     }

@@ -16,10 +16,36 @@ local VALUE_LIMIT = 46
 local REASON_LIMIT = 240
 
 type Row = { label: string, value: string }
+type ContainerRow = {
+    id: string,
+    short_id: string,
+    name: string,
+    state: string,
+    tone: string,
+}
 type Metrics = {
     cpu_percent: number?,
     mem_used_bytes: number?,
     mem_limit_bytes: number?,
+}
+
+export type Overview = {
+    overview_name: string,
+    overview_status: string,
+    overview_subtitle: string,
+    overview_notice: string,
+    overview_notice_detail: string,
+    overview_provider: { Row },
+    overview_runtime: { Row },
+    overview_containers: { ContainerRow },
+    overview_cpu: string,
+    overview_cpu_percent: number,
+    overview_memory: string,
+    overview_memory_percent: number,
+    overview_memory_limit: string,
+    overview_replicas: string,
+    overview_replicas_note: string,
+    overview_environment_count: number,
 }
 
 export type Input = {
@@ -90,6 +116,24 @@ local function subtitle(input: Input): string
     return table.concat(parts, " · ")
 end
 
+-- Um cartão por container: o serviço pode ter réplicas, e uma stack Compose,
+-- vários.
+local function container_rows(
+    record: SnapshotTypes.SnapshotServiceRecord
+): { ContainerRow }
+    local rows: { ContainerRow } = {}
+    for _, container in ipairs(record.containers or {}) do
+        table.insert(rows, {
+            id = container.id,
+            short_id = string.sub(container.id, 1, 12),
+            name = container.name,
+            state = container.state,
+            tone = if container.state == "running" then "ok" else "muted",
+        })
+    end
+    return rows
+end
+
 local function provider_rows(spec: Protocol.ServiceSpec): { Row }
     local source = spec.source
     if source.Git then
@@ -139,7 +183,7 @@ local function failure(
     record: SnapshotTypes.SnapshotServiceRecord,
     deployment: Protocol.Deployment?
 ): string
-    local status: any = record.status
+    local status = record.status
     if type(status) == "table" and status.Error then
         return Util.short_reason(status.Error, REASON_LIMIT)
     end
@@ -147,7 +191,7 @@ local function failure(
         return ""
     end
     local log = deployment.states_log or {}
-    local last: any = log[#log]
+    local last = log[#log]
     return Util.short_reason(last and last.message or "", REASON_LIMIT)
 end
 
@@ -159,7 +203,7 @@ local function percent(used: number, total: number): number
 end
 
 --- Os campos do store `service_overview`.
-function M.build(input: Input): { [string]: any }
+function M.build(input: Input): Overview
     local record = input.record
     local spec = record.spec
     local deployment = last_deployment(input)
@@ -185,6 +229,7 @@ function M.build(input: Input): { [string]: any }
             else "",
         overview_provider = json.array(provider_rows(spec)),
         overview_runtime = json.array(runtime_rows(record, deployment)),
+        overview_containers = json.array(container_rows(record)),
         overview_cpu = if input.metrics
             then string.format("%.1f%%", cpu)
             else "—",
@@ -196,9 +241,9 @@ function M.build(input: Input): { [string]: any }
         overview_memory_limit = if limit > 0
             then i18n.tr("limite ") .. Time.format_bytes(limit)
             else i18n.tr("sem limite"),
-        overview_replicas = tostring(running)
-            .. " / "
-            .. tostring(spec.replicas or 1),
+        overview_replicas = tostring(running) .. " / " .. tostring(
+            spec.replicas or 1
+        ),
         overview_replicas_note = i18n.tr("containers no ar"),
         overview_environment_count = #(spec.env_vars or {}),
     }

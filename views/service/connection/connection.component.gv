@@ -9,6 +9,11 @@ component {
   }
 
   resources {
+    link(
+      rel = import,
+      href = "../../components/badge/badge.component.gv",
+      as = rp-badge
+    )
     // Estado vazio da lista de containers (`fallback` do <foreach>).
     component(name = SemContainers) {
       text(t("connection.no_container_running"), class = u-muted)

@@ -2,24 +2,55 @@ component {
   viewmodel(src = "widgets.vm.luau")
   resources {
     style {
-      .widget-config { width: fill; height: fill; padding: 24; spacing: 14; background: #0D1117; }
+      .widget-config {
+        width: fill;
+        height: fill;
+        padding: 24;
+        spacing: 14;
+        background: #0D1117;
+      }
       .widget-config__title { size: 18; bold: true; color: #E6EDF3; }
       .widget-config__hint { size: 12; color: #8B949E; }
-      .widget-config__option { width: fill; padding: 12; spacing: 8; border_width: 1; border_color: #30363D; border_radius: 5; background: #161B22; }
+      .widget-config__option {
+        width: fill;
+        padding: 12;
+        spacing: 8;
+        border_width: 1;
+        border_color: #30363D;
+        border_radius: 5;
+        background: #161B22;
+      }
       .widget-config__option-desc { size: 11; color: #8B949E; }
     }
   }
   column(class = widget-config) {
-    text("Widgets da área de trabalho", class = widget-config__title)
-    text("Escolha quais painéis aparecem no desktop. A preferência fica salva neste cliente para este servidor.", class = widget-config__hint)
+    text(t("desktop.menu_widgets"), class = widget-config__title)
+    text(
+      t("desktop.widgets_hint"),
+      class = widget-config__hint,
+    )
     hr
     column(class = widget-config__option) {
-      checkbox(::checked = @desktop_widget_server, on_toggle = set_widget("server"), label = "Servidor e recursos")
-      text("Host, CPU, memória RAM e disco.", class = widget-config__option-desc)
+      checkbox(
+        ::checked = @desktop_widget_server,
+        on_toggle = set_widget("server"),
+        :label = t("desktop.server"),
+      )
+      text(
+        t("desktop.server_hint"),
+        class = widget-config__option-desc,
+      )
     }
     column(class = widget-config__option) {
-      checkbox(::checked = @desktop_widget_deploys, on_toggle = set_widget("deploys"), label = "Resumo de deploys")
-      text("Sucessos, falhas, próximo job e último backup.", class = widget-config__option-desc)
+      checkbox(
+        ::checked = @desktop_widget_deploys,
+        on_toggle = set_widget("deploys"),
+        :label = t("desktop.deploys"),
+      )
+      text(
+        t("desktop.deploys_hint"),
+        class = widget-config__option-desc,
+      )
     }
   }
 }

@@ -1,10 +1,11 @@
 --!strict
--- types/snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE), com
--- os tipos gerados do daemon (types/protocol.luau). Escrito à mão porque o
--- daemon o monta juntando respostas (`api/http/snapshot.rs`, `build_sections`):
--- cada seção é a carga de uma variante da `Response`, mais dois acréscimos — os
--- nomes dos secrets em cada projeto e os containers em cada serviço. Uma seção
--- falta quando o comando que a alimenta falhou; o SSE manda só as que mudaram.
+-- types/snapshot.luau — o snapshot do painel (`Command::Snapshot` e o SSE),
+-- com os tipos gerados do daemon (types/protocol.luau). Escrito à mão porque o
+-- daemon o monta juntando respostas (`api/http/snapshot.rs`,
+-- `build_sections`): cada seção é a carga de uma variante da `Response`, mais
+-- dois acréscimos — os nomes dos secrets em cada projeto e os containers em
+-- cada serviço. Uma seção falta quando o comando que a alimenta falhou; o SSE
+-- manda só as que mudaram.
 
 local Protocol = require("protocol")
 

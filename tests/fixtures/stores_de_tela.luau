@@ -11,11 +11,6 @@ local CAMPOS = {
         "store.service_export_window.export_service_id",
         "",
     },
-    reorder_project_id = {
-        "store.services_reorder_window.reorder_project_id",
-        "",
-    },
-    reorder_items = { "store.services_reorder_window.reorder_items", "[]" },
     new_service_project_name = {
         "store.new_service_window.new_service_project_name",
         "",
@@ -98,7 +93,7 @@ local CAMPOS = {
     runtime_tab = { "store.runtime_shared.runtime_tab", "containers" },
     ingress_tab = { "store.ingress.ingress_tab", "domains" },
     deploy_engine_tab = { "store.deploy_engine.deploy_engine_tab", "fila" },
-    project_tab = { "store.project_services.project_tab", "services" },
+    project_tab = { "store.explorer.explorer_properties_tab", "general" },
     custom_routes = { "store.ingress.custom_routes", "[]" },
     custom_routes_count = { "store.ingress.custom_routes_count", "…" },
     route_form_rules = { "store.route_editor.route_form_rules", "[]" },
@@ -284,8 +279,6 @@ local CAMPOS = {
         "store.project_services.edit_project_description",
         "",
     },
-    edit_project_name = { "store.project_services.edit_project_name", "" },
-    edit_service_name = { "store.service.edit_service_name", "" },
     env_text_open = { "store.environment.env_text_open", "false" },
     environment_compare_title = {
         "store.project_environments.environment_compare_title",
@@ -311,11 +304,6 @@ local CAMPOS = {
         "store.destroy_environment.environment_destroy_title",
         "",
     },
-    environment_is_environment = {
-        "store.project_environments.environment_is_environment",
-        "false",
-    },
-    environment_list = { "store.project_environments.environment_list", "[]" },
     environment_only_label = {
         "store.project_environments.environment_only_label",
         "",
@@ -382,15 +370,12 @@ local CAMPOS = {
     job_env_text_open = { "store.job_env_panel.job_env_text_open", "false" },
     job_form_session = { "store.job.job_form_session", "" },
     job_name = { "store.job.job_name", "" },
-    job_name_readonly = { "store.job.job_name_readonly", "false" },
     job_runs = { "store.job.job_runs", "[]" },
     job_secrets = { "store.job_env_panel.job_secrets", "[]" },
     job_secrets_count = { "store.job_env_panel.job_secrets_count", "" },
-    job_section = { "store.shell.job_section", "" },
     job_tab = { "store.job.job_tab", "" },
     jobs_count = { "store.schedules.jobs_count", "…" },
     jobs_grid = { "store.schedules.jobs_grid", "[]" },
-    menu = { "store.shell.menu", "true" },
     migration_can_finish = { "store.migrar.migration_can_finish", "false" },
     migration_default_database = {
         "store.service.migration_default_database",
@@ -408,15 +393,6 @@ local CAMPOS = {
         "",
     },
     new_job_env_stamp = { "store.job_form.new_job_env_stamp", "" },
-    new_project_busy = {
-        "store.new_project_fields.new_project_busy",
-        "false",
-    },
-    new_project_error = { "store.new_project_fields.new_project_error", "" },
-    new_project_message = {
-        "store.new_project_fields.new_project_message",
-        "",
-    },
     new_registry_token_busy = {
         "store.registry_token_steps.new_registry_token_busy",
         "false",
@@ -492,30 +468,17 @@ local CAMPOS = {
     pre_deploy_available_jobs = { "store.jobs.pre_deploy_available_jobs", "" },
     pre_deploy_checks = { "store.jobs.pre_deploy_checks", "[]" },
     pre_deploy_checks_count = { "store.jobs.pre_deploy_checks_count", "" },
-    project_action_message = {
-        "store.project_services.project_action_message",
-        "",
-    },
-    project_can_delete = { "store.project_services.project_can_delete", "" },
     project_databases = { "store.project_services.project_databases", "" },
     project_databases_count = {
         "store.project_services.project_databases_count",
         "",
     },
     project_env = { "store.project_env.project_env", "[]" },
-    project_env_count = { "store.project_services.project_env_count", "…" },
     project_env_text = { "store.project_env.project_env_text", "" },
     project_env_text_open = {
         "store.project_env.project_env_text_open",
         "false",
     },
-    project_jobs_count = {
-        "store.project_jobs_shared.project_jobs_count",
-        "…",
-    },
-    project_jobs_grid = { "store.project_jobs.project_jobs_grid", "[]" },
-    project_loading = { "store.project_services.project_loading", "false" },
-    project_rows = { "store.projects.project_rows", "[]" },
     project_secrets = { "store.add_env_form_shared.project_secrets", "[]" },
     project_secrets_count = {
         "store.project_secrets_shared.project_secrets_count",
@@ -525,7 +488,6 @@ local CAMPOS = {
         "store.move_target_picker.project_service_options",
         "[]",
     },
-    project_services = { "store.project_services.project_services", "[]" },
     project_shared_servers = {
         "store.project_databases.project_shared_servers",
         "",
@@ -534,7 +496,6 @@ local CAMPOS = {
         "store.project_services.project_shared_servers_count",
         "",
     },
-    projects_count = { "store.projects_shared.projects_count", "…" },
     recovery_key_configured = {
         "store.recoverykey.recovery_key_configured",
         "false",
@@ -645,7 +606,6 @@ local CAMPOS = {
         "store.web.server_settings_registry_domain",
         "",
     },
-    service_action_color = { "store.service.service_action_color", "" },
     service_action_message = {
         "store.advanced_shared_2.service_action_message",
         "",
@@ -709,8 +669,6 @@ local CAMPOS = {
         "",
     },
     service_source_kind = { "store.advanced_shared.service_source_kind", "" },
-    service_status_color = { "store.service.service_status_color", "" },
-    service_status_label = { "store.service.service_status_label", "" },
     service_volume_count = { "store.dados.service_volume_count", "" },
     service_volume_options = {
         "store.volume_attach.service_volume_options",
@@ -905,6 +863,11 @@ function M.wrap(component)
                     traduzida[DUPLOS[chave]] = valor
                 end
             end
+        end
+        -- As telas moram em janelas de mini-app; nos testes, uma janela só
+        -- mostra a da visão pedida.
+        if caminho == "views/app.gv" then
+            caminho = "tests/fixtures/views.gv"
         end
         return adapta(component(caminho, traduzida, ...))
     end

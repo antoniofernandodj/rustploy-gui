@@ -13,26 +13,16 @@ local Time = require("time")
 local Jobs = require("jobs")
 local Util = require("util")
 local StateGit = require("state_git")
-local Stores = require("../infra/screen_stores")
 
 local M = {}
 
--- Nº de colunas da grade de cards (services/projects). glacier não reestrutura
--- Row↔Column via @media, então o número de colunas tem que ser decidido aqui
--- (recalculado a cada snapshot, ~2s). O que importa é a largura que SOBRA para
--- a grade, não a da janela: a sidebar-gaveta (264) come espaço enquanto está
--- aberta (`Stores.shell.menu`, o ☰ da topbar) e o `.content` tem padding
--- lateral — contar só a janela dava 3 colunas de ~235px numa janela de 1100px,
--- e o card era esmagado (o `name:`/`id:` do container quebrava em várias
--- linhas). Cada card precisa de CARD_MIN px; cabem os que couberem, entre 1 e
--- 3.
+-- Nº de colunas da grade de cards (serviços e jobs). O glacier não reestrutura
+-- Row↔Column via @media, então o número é decidido aqui, a cada snapshot
+-- (~2s). Cada card precisa de CARD_MIN px; cabem os que couberem, entre 1 e 3.
 local CARD_MIN = 350
-local SIDEBAR = 264
 local CARD_GAP = 16
-local function grid_metrics(): (number, number, number)
+local function grid_cols(): number
     local viewport_width = viewport().width
-    local menu = Stores.shell.menu
-    local sidebar = if menu == true then SIDEBAR else 0
     -- Mesmos breakpoints do app.gss: padding lateral do `.content` e vão entre
     -- cards.
     local horizontal_padding, card_gap = 64, CARD_GAP
@@ -41,15 +31,10 @@ local function grid_metrics(): (number, number, number)
     elseif viewport_width < 900 then
         horizontal_padding, card_gap = 36, 10
     end
-    local available_width = viewport_width - sidebar - horizontal_padding
+    local available_width = viewport_width - horizontal_padding
     local columns =
         math.floor((available_width + card_gap) / (CARD_MIN + card_gap))
-    return math.max(1, math.min(3, columns)), available_width, card_gap
-end
-
-local function grid_cols(): number
-    local columns = grid_metrics()
-    return columns
+    return math.max(1, math.min(3, columns))
 end
 
 -- Um card VAZIO que preenche a fileira do grid. Os campos vão como string
@@ -78,15 +63,11 @@ local FILLER: GridCard = {
     container_name_full = "",
     container_id_full = "",
     container_extra = "",
-    -- project_card.component.gv
     description = "",
     description_short = "",
     description_whole = "",
     description_truncated = false,
     description_popover_key = "",
-    service_count = "",
-    running_count = "",
-    can_delete = false,
 }
 
 -- Deployments (aba Deployments). `list` = Vec<DeploymentSummary>. Nomes
@@ -359,134 +340,6 @@ function M.job_grid(rows_json: string, show_owner: boolean): string
             end
         end
         table.insert(rows, { cards = cards })
-    end
-    return Util.encode_array(rows)
-end
-
--- Card de projeto, agregando contagem de serviços de `pairs_`.
--- Um ambiente aparece logo depois do projeto de origem (os demais, na ordem
--- de antes).
-local function order_with_environments(projects: { any }?): { any }
-    local list = projects or {}
-    local ordered = {}
-    local placed = {}
-    for _, origin in ipairs(list) do
-        if origin.environment == nil then
-            table.insert(ordered, origin)
-            placed[origin.id] = true
-            for _, environment in ipairs(list) do
-                if
-                    environment.environment ~= nil
-                    and environment.environment.origin_project_id
-                        == origin.id
-                then
-                    table.insert(ordered, environment)
-                    placed[environment.id] = true
-                end
-            end
-        end
-    end
-    for _, project in ipairs(list) do
-        if not placed[project.id] then
-            table.insert(ordered, project)
-        end
-    end
-    return ordered
-end
-
--- Descrição do card de projeto: o `text` do glacier não corta por linhas nem o
--- Row clipa, então o corte é por caractere — e o orçamento vem da largura real
--- do card (a mesma conta de `grid_metrics`), para caber em DESCRIPTION_LINES
--- linhas em qualquer janela. O texto inteiro fica no popover.
-local DESCRIPTION_LINES = 2
-local DESCRIPTION_CHAR_PX = 7 -- largura média de um glifo na sans de 13 px
-local CARD_HORIZONTAL_PADDING = 36
-local function description_budget(): number
-    local columns, available_width, card_gap = grid_metrics()
-    local card_width = (available_width - card_gap * (columns - 1)) / columns
-    local chars_per_line = math.floor(
-        (card_width - CARD_HORIZONTAL_PADDING) / DESCRIPTION_CHAR_PX
-    )
-    return math.max(DESCRIPTION_LINES * 10, chars_per_line * DESCRIPTION_LINES)
-end
-
-local function project_card(project: any, service_pairs: { ServicePair })
-    local count, running = 0, 0
-    for _, pair in ipairs(service_pairs) do
-        if pair.svc.spec.project_id == project.id then
-            count = count + 1
-            if pair.svc.status == "Running" then
-                running = running + 1
-            end
-        end
-    end
-    local description = project.description or ""
-    local budget = description_budget()
-    return {
-        filler = false,
-        id = project.id,
-        name = project.name,
-        description = description,
-        -- O card mostra só o começo (o `text` do glacier não corta por
-        -- linhas); quando cortou, clicar abre um popover com o texto inteiro.
-        description_short = Util.ellipsis(description, budget),
-        description_truncated = (utf8.len(description) or 0) > budget,
-        description_popover_key = "project_description_open_" .. project.id,
-        service_count = tostring(count),
-        running_count = tostring(running),
-        can_delete = count == 0,
-        environment_label = project.environment and string.format(
-            i18n.tr("ambiente: %s"),
-            project.environment.name
-        ) or "",
-    }
-end
-
-function M.projects(
-    projects: { any }?,
-    service_pairs: { ServicePair },
-    term: string?
-): string
-    local rows = {}
-    for _, project in ipairs(order_with_environments(projects)) do
-        if
-            not project.infra_host
-            and Util.matches(term, { project.name, project.description or "" })
-        then
-            table.insert(rows, project_card(project, service_pairs))
-        end
-    end
-    return Util.encode_array(rows)
-end
-
-function M.project_rows(
-    projects: { any }?,
-    service_pairs: { ServicePair },
-    term: string?
-): string
-    local filtered: { GridCard } = {}
-    for _, project in ipairs(order_with_environments(projects)) do
-        if
-            not project.infra_host
-            and Util.matches(term, { project.name, project.description or "" })
-        then
-            table.insert(filtered, project_card(project, service_pairs))
-        end
-    end
-    local columns = grid_cols()
-    local rows = {}
-    local row_start = 1
-    while row_start <= #filtered do
-        local cards = {}
-        local last_card = math.min(row_start + columns - 1, #filtered)
-        for card_index = row_start, last_card do
-            table.insert(cards, filtered[card_index])
-        end
-        while #cards < columns do
-            table.insert(cards, FILLER)
-        end
-        table.insert(rows, { cards = cards })
-        row_start = row_start + columns
     end
     return Util.encode_array(rows)
 end

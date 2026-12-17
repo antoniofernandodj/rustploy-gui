@@ -72,7 +72,12 @@
 .explorer-node__label:hover  { background: #1C2128; }
 .explorer-node__label--on    { background: #18283E; }
 .explorer-node__label--on:hover { background: #18283E; }
-.explorer-node__row  { width: fill; height: fill; spacing: 8; align_y: center; }
+.explorer-node__row {
+  width: fill;
+  height: fill;
+  spacing: 8;
+  align_y: center;
+}
 .explorer-node__name { size: 13; color: #E6EDF3; }
 .explorer-node__name--strong { bold: true; }
 .explorer-node__dot  { size: 9; }
@@ -121,6 +126,8 @@
   border_color: #1F6FEB;
   background: #1F6FEB;
 }
+/* Um botão com menu: o motor não centra o texto na altura, o padding sim. */
+.explorer__btn--split { padding: 7 12; }
 .explorer__btn--primary:hover { background: #388BFD; }
 .explorer__btn-row  { height: fill; spacing: 8; align_y: center; }
 .explorer__btn-text { size: 13; bold: true; color: #E6EDF3; }
@@ -326,7 +333,12 @@
 .explorer-tile__hit:hover { background: #21262D; }
 .explorer-tile--on .explorer-tile__hit { background: #18283E; }
 .explorer-tile--on .explorer-tile__hit:hover { background: #21395A; }
-.explorer-tile__label { size: 13; bold: true; color: #E6EDF3; text_align: center; }
+.explorer-tile__label {
+  size: 13;
+  bold: true;
+  color: #E6EDF3;
+  text_align: center;
+}
 .explorer__row-hit {
   padding: 2 4;
   border_radius: 4;
@@ -413,7 +425,12 @@
   background: #2A1618;
 }
 .item__notice-title { size: 13; bold: true; color: #F85149; }
-.item__notice-text { width: fill; size: 12; color: #E6EDF3; font: JetBrains Mono; }
+.item__notice-text {
+  width: fill;
+  size: 12;
+  color: #E6EDF3;
+  font: JetBrains Mono;
+}
 
 /* ── propriedades do projeto ────────────────────────────────────────── */
 .properties__backdrop {

@@ -7,6 +7,11 @@ component {
   resources {
     link(
       rel = import,
+      href = "../../../components/loading_row/loading_row.component.gv",
+      as = LoadingRow
+    )
+    link(
+      rel = import,
       href = "../retention_form/retention_form.component.gv",
       as = RetentionForm
     )

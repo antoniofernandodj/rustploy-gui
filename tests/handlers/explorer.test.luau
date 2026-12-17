@@ -207,16 +207,20 @@ function test_explorador__barra_de_endereco()
     chama(tela, "E.type_address(\"rp://loja/api\") E.go_to_address()")
     assert_eq(campo(tela, "explorer_selected"), SERVICO)
     assert_false(campo(tela, "explorer_address_editing"))
-    chama(tela, "E.edit_address() E.type_address(\"rp://x\") E.go_to_address()")
+    chama(
+        tela,
+        "E.edit_address() E.type_address('rp://x') E.go_to_address()"
+    )
     assert_eq(campo(tela, "explorer_selected"), SERVICO)
-    chama(tela, "E.leave_address()")
-    assert_eq(campo(tela, "explorer_address"), "rp://loja/api")
 end
 
 --- cada aba tem lugar, vista e histórico próprios
 function test_explorador__abas_independentes()
     local tela = nova()
-    chama(tela, string.format("E.navigate(%q) E.set_mode(\"details\")", PROJETO))
+    chama(
+        tela,
+        string.format("E.navigate(%q) E.set_mode('details')", PROJETO)
+    )
     chama(tela, "E.new_tab(\"projects\") E.set_mode(\"large\")")
     assert_eq(campo(tela, "explorer_tabs[2].active"), true)
     assert_eq(campo(tela, "explorer_selected"), "projects")
@@ -254,7 +258,10 @@ end
 --- segundo clique no nome renomeia; desfazer volta o nome
 function test_explorador__renomear_e_desfazer()
     local tela = nova()
-    chama(tela, string.format("E.navigate(\"projects\") E.name_click(%q)", PROJETO))
+    chama(
+        tela,
+        string.format("E.navigate('projects') E.name_click(%q)", PROJETO)
+    )
     assert_eq(campo(tela, "explorer_renaming"), "")
     chama(tela, string.format("E.name_click(%q)", PROJETO))
     assert_eq(campo(tela, "explorer_renaming"), PROJETO)
@@ -285,13 +292,19 @@ function test_menu__copiar_e_colar_job()
     assert_eq(enviados(tela), "JobCreate")
 end
 
+local function escolhidos(tela)
+    return tela:eval([[
+        return #require("infra/screen_stores").explorer.explorer_selection
+    ]])
+end
+
 --- selecionar todos e inverter
 function test_explorador__selecao()
     local tela = nova()
     chama(tela, string.format("E.navigate(%q) E.select_all()", PROJETO))
-    assert_eq(tela:eval("return #require(\"infra/screen_stores\").explorer.explorer_selection"), 2)
+    assert_eq(escolhidos(tela), 2)
     chama(tela, "E.invert_selection()")
-    assert_eq(tela:eval("return #require(\"infra/screen_stores\").explorer.explorer_selection"), 0)
+    assert_eq(escolhidos(tela), 0)
 end
 
 --- os botões do topo seguem o item escolhido: logs e deploy num serviço,
@@ -321,11 +334,14 @@ function test_explorador__modo_da_vista()
     assert_eq(campo(tela, "explorer_mode"), "details")
 end
 
---- aberto por um atalho da área de trabalho, o projeto não tem para onde voltar, mas sobe até Projetos
+--- aberto por um atalho da área de trabalho, o projeto não tem para onde
+--- voltar, mas sobe até Projetos
 function test_explorador__aberto_por_atalho_sobe_um_nivel()
     local tela = nova()
     tela:eval([[
-        require("infra/screen_stores").explorer.set { explorer_target = "project|p_loja|" }
+        require("infra/screen_stores").explorer.set {
+            explorer_target = "project|p_loja|",
+        }
         require("handlers/shell/explorer").publish()
     ]])
     assert_eq(campo(tela, "explorer_selected"), PROJETO)
@@ -334,4 +350,93 @@ function test_explorador__aberto_por_atalho_sobe_um_nivel()
     chama(tela, "E.up()")
     assert_eq(campo(tela, "explorer_selected"), "projects")
     assert_eq(campo(tela, "explorer_row"), PROJETO)
+end
+
+-- ── Ordem dos serviços (gravada no servidor) ─────────────────────────────
+
+-- Três serviços e um job; `recusa` faz o daemon negar a gravação.
+local function com_tres_servicos(recusa)
+    local tela = nova()
+    tela:eval(string.format([[
+        local State = require("infra/state")
+        local function servico(id, nome)
+            return {
+                project_name = "loja",
+                service = {
+                    id = id,
+                    status = "Running",
+                    spec = {
+                        name = nome,
+                        project_id = "p_loja",
+                        source = { Registry = { image = "nginx" } },
+                    },
+                },
+            }
+        end
+        State.snap.services = {
+            servico("s_worker", "worker"),
+            servico("s_api", "api"),
+            servico("s_db", "db"),
+        }
+        State.api = {
+            fetch = require("infra/net/api").fetch,
+            rpc_checked = function(_self, comando)
+                local pedido = comando.ProjectServicesReorder
+                if pedido then
+                    State.ordem = table.concat(pedido.service_ids, ",")
+                    if %s then
+                        return false, "recusado"
+                    end
+                end
+                return true, {}
+            end,
+            rpc = function() return false, "sem daemon no teste" end,
+        }
+        require("handlers/shell/explorer").publish()
+        require("handlers/shell/explorer").navigate("projects/p:p_loja")
+        require("handlers/shell/explorer").set_sort("free")
+    ]], tostring(recusa == true)))
+    return tela
+end
+
+local function nomes(tela)
+    return tela:eval([[
+        local nomes = {}
+        local linhas = require("infra/screen_stores").explorer.explorer_rows
+        for _, linha in linhas do
+            table.insert(nomes, linha.name)
+        end
+        return table.concat(nomes, ",")
+    ]])
+end
+
+local function ordem_enviada(tela)
+    return tela:eval([[ return require("infra/state").ordem ]])
+end
+
+--- na ordem livre, os serviços seguem o servidor e vêm antes do resto
+function test_ordem__livre_segue_o_servidor()
+    local tela = com_tres_servicos()
+    assert_eq(nomes(tela), "worker,api,db,limpeza")
+end
+
+--- mover um serviço manda a ordem inteira do projeto
+function test_ordem__mover_servico_grava_no_servidor()
+    local tela = com_tres_servicos()
+    menu(tela, "move_up", "projects/p:p_loja/s:s_db")
+    assert_eq(ordem_enviada(tela), "s_worker,s_db,s_api")
+end
+
+--- na ponta da lista não há o que gravar
+function test_ordem__na_ponta_nao_grava()
+    local tela = com_tres_servicos()
+    menu(tela, "move_up", "projects/p:p_loja/s:s_worker")
+    assert_nil(ordem_enviada(tela))
+end
+
+--- se o servidor recusa, a linha fica onde estava
+function test_ordem__recusa_mantem_a_ordem()
+    local tela = com_tres_servicos(true)
+    menu(tela, "move_down", "projects/p:p_loja/s:s_worker")
+    assert_eq(nomes(tela), "worker,api,db,limpeza")
 end

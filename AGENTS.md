@@ -58,3 +58,68 @@ arquivo:
 
 O contexto desses dois lugares vem **antes** de qualquer edição: eles definem
 as convenções que este repo segue e a sintaxe que o `views/` aceita.
+
+## Guia de estilo dos `.gv`, `.gss` e `.luau`
+
+### Largura
+
+**Nenhuma linha passa de 79 colunas**, comentários inclusive. Trava:
+`cargo test --test columns`. Ficam de fora só os arquivos gerados
+(`ctx.d.luau`, `glacier.d.luau`, `types/protocol.luau`) e a linha que é só o
+`href = "…"` de um import, que a linguagem não deixa quebrar.
+
+- `.luau`: rode `stylua views`. Ele não quebra comentário nem texto: um texto
+  longo vira `"…" .. "…"`.
+- `.gv`: um atributo por linha, com vírgula no fim, e o `)` sozinho.
+- `.gss`: uma propriedade por linha quando a regra não couber em uma.
+- Se a linha só cabe com muito recuo, o bloco está fundo demais: extraia uma
+  função ou um componente.
+
+### Tipos no Luau
+
+- Todo arquivo começa com `--!strict` (testes: `--!nonstrict`).
+- Toda função declara o tipo dos parâmetros e do retorno, inclusive `(): ()`.
+- **`any` não entra em código novo.** Dado cru (prop, JSON, resposta) é
+  `unknown` e passa por `Helpers.fields`/`Helpers.text_field` ou por um
+  `type(x) == "table"`. A contagem por pasta só pode descer.
+- Tipo de outro módulo se usa pelo `require` dele (`Protocol.ServiceSpec`).
+  Não copie a definição.
+- Todo ViewModel anota `vm: <Caminho>Vm`. O tipo é **gerado** e global, não se
+  importa: se o editor não o acha, rode `glacier check --tipos` e faça o
+  commit do `ctx.d.luau`.
+- `require` circular vira `any` sem avisar. Peça o módulo dentro da função
+  (`local function actions() return require("…") end`).
+
+### `.gv`
+
+- Componente importa tudo o que usa. Não conte com o import da janela.
+- Texto visível sempre por `t("…")`, com a chave em `locales/en.json` e
+  `locales/pt-BR.json`. No Luau, `i18n.t`/`i18n.tr`.
+- Toda prop tem `type =`. Conta ou condição repetida vira campo do ViewModel.
+- Comentário de uma linha. O porquê vai no `README.md`.
+
+### `.gss`
+
+- Classes em BEM, em inglês e por extenso: `bloco__parte--variante`.
+- Cor só por variável (`var(--border)`), nunca o hexadecimal no componente.
+- Classe usada por mais de uma janela mora em `views/styles/`.
+- `text` ignora `padding`: ponha o texto numa `row` com o espaçamento.
+
+### Luau
+
+- Nomes por extenso, em inglês. Um único argumento tabela vai sem parênteses:
+  `f{ … }` (o `stylua` escreve `f { … }`).
+- Store só se grava por `Stores.<store>.set`. Removeu um campo? Procure todas
+  as gravações: gravar em campo não declarado só falha ao rodar.
+- **Cada janela tem memória própria**: quem mostra um dado o busca (README,
+  6.3b).
+
+### Antes de dar por pronto
+
+```bash
+stylua views && glacier check --tipos
+glacier test && cargo test --no-fail-fast
+../tools/check-gui.sh
+```
+
+E abra a tela: um campo removido ou uma janela sem dados passa nos testes.

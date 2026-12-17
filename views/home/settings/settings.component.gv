@@ -35,17 +35,17 @@ component {
       /* Dois arranjos que se alternam por largura, como o service__actions
        (o motor não troca row↔column via @media, então os dois navs existem e
        um some):
-         • >1100px → menu vertical à esquerda (settings__nav);
-         • ≤1100px → abas acima da seção (settings__tabs), com rolagem
+         • >840px → menu vertical à esquerda (settings__nav);
+         • ≤840px → abas acima da seção (settings__tabs), com rolagem
            horizontal se não couberem.
-       Com a gaveta aberta (264) e o padding do .content, 1100px de janela
+       Com o padding do .content, 840px de janela
        deixam ~530px para o formulário ao lado do menu de 220; abaixo disso
        ele era esmagado (campos quebrando em várias linhas). */
       .settings__tabs     { display: none; }
       /* A barra de rolagem horizontal fica logo abaixo das abas e encostava
        nelas: um respiro embaixo. */
       .settings__tabs-row { padding: 0 0 10 0; }
-      @media (max-width: 1100) {
+      @media (max-width: 840) {
         .settings__tabs { display: flex; }
         .settings__nav  { display: none; }
         .settings__split { spacing: 0; }

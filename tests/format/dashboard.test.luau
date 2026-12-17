@@ -1,21 +1,6 @@
 --!nonstrict
 local Dashboard = require("presentation/dashboard")
 local Util = require("presentation/util")
-local Stores = require("infra/screen_stores")
-
-local env = _G :: any
-
--- grid_cols lê `Stores.shell.menu` (a gaveta lateral come largura da
--- grade).
-local function com_menu(aberto)
-    Stores.shell.set { menu = aberto == true }
-end
-
--- O orçamento da descrição sai da largura da janela; o teste fixa a sua para o
--- corte ser determinístico.
-local function com_largura(largura)
-    env.__glacier_viewport.width = largura
-end
 
 local function par(nome, projeto, extras)
     local svc = {
@@ -181,7 +166,6 @@ end
 
 --- 1 a 3 colunas, todas as fileiras com a mesma largura
 function test_grade__1_a_3_colunas_todas_as_fileiras_com_a_mesma_largura()
-    com_menu(false)
     local linhas = linhas_para(7)
     local colunas = #linhas[1].cards
     assert_eq(colunas >= 1 and colunas <= 3, true)
@@ -192,7 +176,6 @@ end
 
 --- a última fileira é completada com cards vazios (a grade não tem grid)
 function test_grade__a_ultima_fileira_e_completada_com_cards_vazios_a_grade()
-    com_menu(false)
     local linhas = linhas_para(7)
     local colunas = #linhas[1].cards
     assert_eq(#linhas, math.ceil(7 / colunas))
@@ -210,9 +193,8 @@ function test_grade__a_ultima_fileira_e_completada_com_cards_vazios_a_grade()
     assert_eq(vazios, #linhas * colunas - 7)
 end
 
---- o card vazio carrega os campos dos dois contratos, como texto
-function test_grade__o_card_vazio_carrega_os_campos_dos_dois_contratos_como()
-    com_menu(false)
+--- o card vazio carrega os campos do cartão, como texto
+function test_grade__o_card_vazio_carrega_os_campos_do_cartao_como_texto()
     local linhas = linhas_para(1)
     local vazio
     for _, card in linhas[1].cards do
@@ -234,8 +216,6 @@ function test_grade__o_card_vazio_carrega_os_campos_dos_dois_contratos_como()
                 "description_short",
                 "description_whole",
                 "description_popover_key",
-                "service_count",
-                "can_delete",
             }
         do
             assert_eq(vazio[campo], "")
@@ -243,114 +223,9 @@ function test_grade__o_card_vazio_carrega_os_campos_dos_dois_contratos_como()
     end
 end
 
---- a gaveta aberta nunca dá mais colunas que a fechada
-function test_grade__a_gaveta_aberta_nunca_da_mais_colunas_que_a_fechada()
-    com_menu(false)
-    local fechada = #linhas_para(9)[1].cards
-    com_menu(true)
-    local aberta = #linhas_para(9)[1].cards
-    assert_eq(aberta <= fechada, true)
-    assert_eq(aberta >= 1, true)
-end
-
 --- sem serviços não há fileiras
 function test_grade__sem_servicos_nao_ha_fileiras()
-    com_menu(false)
     assert_eq(Dashboard.service_rows({}, nil, ""), "[]")
-end
-
---- project_rows segue a mesma regra de grade
-function test_grade__project_rows_segue_a_mesma_regra_de_grade()
-    com_menu(false)
-    local projetos = {}
-    for i = 1, 4 do
-        table.insert(projetos, { id = "p" .. i, name = "proj" .. i })
-    end
-    local linhas = json.decode(Dashboard.project_rows(projetos, {}, ""))
-    local colunas = #linhas[1].cards
-    for _, linha in linhas do
-        assert_eq(#linha.cards, colunas)
-    end
-    assert_eq(#linhas, math.ceil(4 / colunas))
-end
-
---- conta serviços e os que estão rodando, e só deixa apagar projeto vazio
-function test_projetos__conta_servicos_e_os_que_estao_rodando_e_so_deixa()
-    local pares = {
-        par("a", "x"), -- project_id "p-x"
-        par("b", "x", { status = "Stopped" }),
-    }
-    local projetos = {
-        { id = "p-x", name = "x", description = "meu projeto" },
-        { id = "p-y", name = "y" },
-    }
-    local cartoes = json.decode(Dashboard.projects(projetos, pares, ""))
-    assert_eq(cartoes[1].service_count, "2")
-    assert_eq(cartoes[1].running_count, "1")
-    assert_eq(cartoes[1].can_delete, false)
-    assert_eq(cartoes[1].description, "meu projeto")
-    assert_eq(cartoes[2].service_count, "0")
-    assert_eq(cartoes[2].can_delete, true)
-    assert_eq(cartoes[2].description, "")
-end
-
---- descrição longa: o card leva o começo cortado e a chave do popover
-function test_projetos__descricao_longa_vem_cortada_com_popover()
-    com_menu(false)
-    com_largura(1200)
-    -- 1200px sem gaveta → 3 colunas de ~368px → 2 linhas de 47 caracteres.
-    local cartoes = json.decode(Dashboard.projects({
-        {
-            id = "p-1",
-            name = "longo",
-            description = string.rep("palavra ", 40),
-        },
-        { id = "p-2", name = "curto", description = "curta" },
-    }, {}, ""))
-    assert_eq(cartoes[1].description, string.rep("palavra ", 40))
-    assert_eq(cartoes[1].description_truncated, true)
-    assert_eq(utf8.len(cartoes[1].description_short), 95)
-    assert_eq(string.sub(cartoes[1].description_short, -3), "…")
-    assert_eq(
-        cartoes[1].description_popover_key,
-        "project_description_open_p-1"
-    )
-    assert_eq(cartoes[2].description_truncated, false)
-    assert_eq(cartoes[2].description_short, "curta")
-end
-
---- o corte são 2 linhas na largura do card: coluna mais larga cabe mais texto
-function test_projetos__orcamento_da_descricao_segue_a_largura_do_card()
-    com_menu(false)
-    local description = string.rep("palavra ", 40)
-    com_largura(1200)
-    local estreito = json.decode(Dashboard.projects({
-        { id = "p", name = "p", description = description },
-    }, {}, ""))[1]
-    -- mesma grade de 3 colunas, com cards ~66px mais largos
-    com_largura(1400)
-    local largo = json.decode(Dashboard.projects({
-        { id = "p", name = "p", description = description },
-    }, {}, ""))[1]
-    assert_true(
-        utf8.len(largo.description_short)
-            > utf8.len(estreito.description_short),
-        "com a grade mais larga o card deve caber mais caracteres"
-    )
-    -- nos dois o texto que sobra vai para o popover
-    assert_eq(estreito.description_truncated, true)
-    assert_eq(largo.description_truncated, true)
-end
-
---- a busca olha nome e descrição
-function test_projetos__a_busca_olha_nome_e_descricao()
-    local projetos = {
-        { id = "1", name = "loja", description = "vendas" },
-        { id = "2", name = "blog" },
-    }
-    assert_eq(#json.decode(Dashboard.projects(projetos, {}, "vend")), 1)
-    assert_eq(#json.decode(Dashboard.projects(projetos, {}, "blog")), 1)
-    assert_eq(Dashboard.projects(nil, {}, ""), "[]")
 end
 
 --- runtime_rows ordena por nome e resume a imagem

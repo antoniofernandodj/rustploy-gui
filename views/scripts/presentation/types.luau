@@ -62,7 +62,8 @@ export type Service = {
     containers: { ManagedContainer }?,
 }
 
--- O último ponto de métricas de cada serviço (o bus manda `ContainerMetricsPoint`).
+-- O último ponto de métricas de cada serviço (o bus manda
+-- `ContainerMetricsPoint`).
 export type MetricEntry = Protocol.ContainerMetricsPoint
 
 export type ServicePair = {

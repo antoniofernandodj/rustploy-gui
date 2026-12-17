@@ -58,6 +58,4 @@ return {
     split_registry_image = split_registry_image,
     service_releases_by_id = service_releases_by_id,
     SHAREABLE = SHAREABLE,
-    -- Os dois timers do título editável (rename.luau grava; detail.luau lê).
-    title_timers = { save = nil :: any, toast = nil :: any },
 }

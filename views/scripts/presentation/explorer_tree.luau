@@ -26,15 +26,13 @@ export type Kind =
     | "infra_root"
     | "infra_category"
     | "infra_item"
-    | "system"
 
 export type Node = {
     id: string,
     path: string,
     parent: string,
     kind: Kind,
-    -- O id do objeto no daemon (projeto, serviço, job) ou, numa pasta do
-    -- sistema, a visão do shell que ela abre.
+    -- O id do objeto no daemon (projeto, serviço, job).
     ref: string,
     name: string,
     -- O glifo do item: vai na frente do rótulo da árvore e no ícone da lista.
@@ -49,6 +47,8 @@ export type Node = {
     last_run_id: string,
     children: { Node },
     is_folder: boolean,
+    -- Um serviço dentro de um ambiente: pode ser levado para a origem.
+    in_environment: boolean,
 }
 
 export type Index = { [string]: Node }
@@ -59,10 +59,6 @@ export type Input = {
     jobs: { Protocol.JobSummary }?,
     infra: { Protocol.InfraItem }?,
 }
-
--- As telas globais são acessadas por outros pontos da interface, não como
--- pastas especiais no Explorador.
-M.SYSTEM_FOLDERS = {}
 
 -- A pasta raiz que reúne os projetos.
 M.PROJECTS_PATH = "projects"
@@ -140,6 +136,7 @@ local function node(
         last_run_id = "",
         children = {},
         is_folder = false,
+        in_environment = false,
     }
 end
 
@@ -167,32 +164,25 @@ local function file(child: Node, icon: string): Node
     return child
 end
 
-local function service_icon(spec: any): string
-    local product = lower(tostring(spec and spec.product or ""))
+local function service_icon(spec: Protocol.ServiceSpec): string
+    local product = lower(spec.product or "")
     return if DATABASE_PRODUCTS[product] then "🛢" else "📄"
 end
 
-local function service_type(spec: any): string
-    local product = tostring(spec and spec.product or "")
+local function service_type(spec: Protocol.ServiceSpec): string
+    local product = spec.product or ""
     if product ~= "" then
         return product
     end
     return i18n.tr("serviço")
 end
 
-local function service_detail(spec: any): string
-    local domains = spec and spec.domains
-    if type(domains) == "table" and domains[1] and domains[1].domain then
-        return tostring(domains[1].domain)
-    end
-    local domain = spec and spec.domain
-    if type(domain) == "string" and domain ~= "" then
-        return domain
-    end
-    return ""
+local function service_detail(spec: Protocol.ServiceSpec): string
+    local first = spec.domains and spec.domains[1]
+    return if first then first.domain else spec.domain or ""
 end
 
-local function fill_service(child: Node, record: any): Node
+local function fill_service(child: Node, record: Protocol.Service): Node
     child.modified_at = record.updated_at or ""
     local label, _ = Util.status_label_color(record.status)
     child.status_label = label
@@ -264,11 +254,12 @@ function M.build(input: Input): ({ Node }, Index)
     -- Origens primeiro; os ambientes entram depois, sob a origem (um ambiente
     -- cuja origem sumiu fica em Projetos, para não desaparecer).
     local origins: { Node } = {}
-    local environments: { SnapshotTypes.SnapshotProject } = {}
+    local environments: { Protocol.Project } = {}
     for _, project in ipairs(projects) do
+        local is_environment = project.environment ~= nil
         if project.infra_host then
             infra_host[project.id] = true
-        elseif project.environment then
+        elseif is_environment then
             table.insert(environments, project)
         else
             local child = folder(
@@ -290,7 +281,9 @@ function M.build(input: Input): ({ Node }, Index)
     table.sort(origins, by_name)
 
     -- Serviços na ordem do snapshot (a que o usuário arrumou no projeto).
-    local services_of: { [string]: { any } } = {}
+    local services_of: {
+        [string]: { Protocol.Service },
+    } = {}
     for _, entry in ipairs(services) do
         local record = entry.service
         local project_id = record.spec.project_id
@@ -317,19 +310,18 @@ function M.build(input: Input): ({ Node }, Index)
     -- Infra e jobs.
     local function fill_project(parent: Node, project_id: string): ()
         for _, record in ipairs(services_of[project_id] or {}) do
-            fill_service(
-                add(
+            local child = add(
+                parent,
+                node(
                     parent,
-                    node(
-                        parent,
-                        "s:" .. safe(record.id),
-                        "service",
-                        record.id,
-                        record.spec.name
-                    )
-                ),
-                record
+                    "s:" .. safe(record.id),
+                    "service",
+                    record.id,
+                    record.spec.name
+                )
             )
+            child.in_environment = parent.kind == "environment"
+            fill_service(child, record)
         end
         local links = links_of[project_id] or {}
         table.sort(links, function(left, right)
@@ -473,20 +465,6 @@ function M.build(input: Input): ({ Node }, Index)
     end
     table.insert(roots, infra_root)
 
-    for _, system in ipairs(M.SYSTEM_FOLDERS) do
-        local child = node(
-            nil,
-            "sys:" .. system.view,
-            "system",
-            system.view,
-            i18n.t(system.label)
-        )
-        child.icon = "⚙"
-        child.label = "⚙ " .. child.name
-        child.type_label = i18n.tr("pasta do sistema")
-        table.insert(roots, child)
-    end
-
     local index: Index = {}
     local function walk(list: { Node }): ()
         for _, item in ipairs(list) do
@@ -505,7 +483,7 @@ function M.folder_of(index: Index, path: string): Node?
     if not chosen then
         return nil
     end
-    if chosen.is_folder or chosen.kind == "system" then
+    if chosen.is_folder then
         return chosen
     end
     return index[chosen.parent]
@@ -518,7 +496,7 @@ function M.tone(item: Node): string
 end
 
 -- Os ícones monocromáticos (assets/icons/ex-*.svg), pelo glifo do rótulo da
--- árvore; as pastas do sistema têm um por tela.
+-- árvore.
 local SVG_OF_ICON: { [string]: string } = {
     ["📁"] = "folder",
     ["📄"] = "file",
@@ -529,22 +507,8 @@ local SVG_OF_ICON: { [string]: string } = {
     ["🗄"] = "server",
 }
 
-local SVG_OF_VIEW: { [string]: string } = {
-    deploy_engine = "layers",
-    running = "activity",
-    deployments = "box",
-    monitoring = "activity",
-    schedules = "clock",
-    volumes = "hard-drive",
-    runtime = "cpu",
-    ingress = "globe",
-    settings = "box",
-}
-
 local function svg_name(item: Node, opened: boolean?): string
-    local name = if item.kind == "system"
-        then SVG_OF_VIEW[item.ref] or "layers"
-        else SVG_OF_ICON[item.icon] or "file"
+    local name = SVG_OF_ICON[item.icon] or "file"
     if name == "folder" and opened then
         name = "folder-open"
     end
@@ -580,15 +544,54 @@ local function caption(item: Node): string
     return item.type_label .. " · " .. extra
 end
 
+--- Um nó visível, como a árvore da esquerda o desenha.
+export type TreeRow = {
+    id: string,
+    kind: Kind,
+    name: string,
+    has_content: boolean,
+    in_environment: boolean,
+    svg: string,
+    hue: string,
+    tone: string,
+    depth: number,
+    chevron: string,
+    selected: boolean,
+    strong: boolean,
+    sep: boolean,
+}
+
+--- Um item da pasta aberta, na grade ou na tabela.
+export type FolderRow = {
+    id: string,
+    kind: Kind,
+    name: string,
+    short_name: string,
+    tile_name: string,
+    short_detail: string,
+    detail_tip: string,
+    has_content: boolean,
+    in_environment: boolean,
+    icon: string,
+    hue: string,
+    type: string,
+    status: string,
+    tone: string,
+    detail: string,
+    caption: string,
+    modified_at: string,
+    selected: boolean,
+}
+
 --- A árvore como a tela a desenha: só os nós visíveis (os pais abertos), na
 --- ordem, cada um com a profundidade, a seta de abrir e se é o escolhido. A
---- Infra e as pastas do sistema abrem um grupo novo (`sep`), com a linha
+--- Infra abre um grupo novo (`sep`), com a linha
 --- divisória antes.
 function M.flat(
     roots: { Node },
     opened: { [string]: boolean },
     selected: string
-): { any }
+): { TreeRow }
     local out = {}
     local function walk(list: { Node }, depth: number): ()
         for position, item in ipairs(list) do
@@ -596,18 +599,13 @@ function M.flat(
             local is_open = has_children and opened[item.path] == true
             local sep = depth == 0
                 and position > 1
-                and (
-                    item.kind == "infra_root"
-                    or (
-                        item.kind == "system"
-                        and list[position - 1].kind ~= "system"
-                    )
-                )
+                and item.kind == "infra_root"
             table.insert(out, {
                 id = item.path,
                 kind = item.kind,
                 name = item.name,
                 has_content = M.has_content(item),
+                in_environment = item.in_environment,
                 svg = svg_name(item, is_open),
                 hue = hue(item),
                 tone = M.tone(item),
@@ -641,8 +639,8 @@ function M.has_content(item: Node): boolean
 end
 
 --- As linhas de uma lista de nós (a pasta aberta, ou as raízes).
-function M.rows_of(list: { Node }): { any }
-    local out = {}
+function M.rows_of(list: { Node }): { FolderRow }
+    local out: { FolderRow } = {}
     for _, child in ipairs(list) do
         table.insert(out, {
             id = child.path,
@@ -658,6 +656,7 @@ function M.rows_of(list: { Node }): { any }
                 then child.detail
                 else "",
             has_content = M.has_content(child),
+            in_environment = child.in_environment,
             icon = svg_name(child),
             hue = hue(child),
             type = child.type_label,
@@ -666,13 +665,14 @@ function M.rows_of(list: { Node }): { any }
             detail = child.detail,
             caption = caption(child),
             modified_at = child.modified_at,
+            selected = false,
         })
     end
     return out
 end
 
 --- As linhas da lista da direita: os filhos da pasta, na ordem da árvore.
-function M.rows(folder_node: Node?): { any }
+function M.rows(folder_node: Node?): { FolderRow }
     if not folder_node then
         return {}
     end

@@ -19,28 +19,32 @@ fn read_catalog(name: &str) -> BTreeMap<String, String> {
         .unwrap_or_else(|error| panic!("{}: JSON inválido: {error}", path.display()))
 }
 
-fn gv_files(directory: &Path, out: &mut Vec<PathBuf>) {
+fn view_files(directory: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(directory).expect("ler views/").flatten() {
         let path = entry.path();
         if path.is_dir() {
-            gv_files(&path, out);
-        } else if path.extension().is_some_and(|extension| extension == "gv") {
+            view_files(&path, out);
+        } else if path
+            .extension()
+            .is_some_and(|extension| extension == "gv" || extension == "luau")
+        {
             out.push(path);
         }
     }
 }
 
 /// Toda chave de `t("chave"…)` (glacier-ui 0.169) ou `{t('chave'…)}` escrita
-/// nas views.
+/// nas views, e de `i18n.t("chave")` nos scripts. Uma que termina em `_` é só
+/// o começo de uma chave montada.
 fn keys_used_in_views() -> BTreeSet<String> {
     let mut files = Vec::new();
-    gv_files(
+    view_files(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("views"),
         &mut files,
     );
     let mut keys = BTreeSet::new();
     for file in files {
-        let text = std::fs::read_to_string(&file).expect("ler .gv");
+        let text = std::fs::read_to_string(&file).expect("ler a view");
         let mut from = 0;
         while let Some(found) = text[from..].find("t(") {
             let start = from + found;
@@ -57,7 +61,10 @@ fn keys_used_in_views() -> BTreeSet<String> {
                 continue;
             };
             if let Some(end) = rest[1..].find(close) {
-                keys.insert(rest[1..1 + end].to_string());
+                let key = &rest[1..1 + end];
+                if !key.ends_with('_') {
+                    keys.insert(key.to_string());
+                }
             }
         }
     }
