@@ -35,6 +35,28 @@ export type Viewport = {
 }
 declare function viewport(): Viewport
 
+-- Uma faixa do `@breakpoints` do `.gss`. `max` ausente = vai até o infinito.
+-- glacier-ui 0.187+: viewport e faixas nomeadas chegam ao script por `media`, a
+-- MESMA fonte do `@media` do `.gv` (só leitura). Não há `media.portrait`: derive de
+-- `media.height > media.width`. Nome de breakpoint não declarado é `false`.
+export type Breakpoint = { name: string, min: number, max: number? }
+export type Media = {
+    width: number,
+    height: number,
+    platform: "desktop" | "web" | "android",
+    breakpoints: { Breakpoint },
+    is: (nome: string) -> boolean,
+}
+declare media: Media
+
+-- `app.emit("evento", payload?)` entrega a ESTA janela: um componente escuta com
+-- `on_app_event = acao()` no markup (ou `function on_app_event(evento, carga)`) e
+-- mexe no próprio `state` — é assim que um handler global alcança o estado de uma
+-- instância sem o pai escrever nas chaves dela. Para as OUTRAS janelas, `broadcast`.
+declare app: {
+    emit: (event: string, payload: any?) -> (),
+}
+
 -- HTTP, ou leitura de arquivo local quando a URL começa com `file://`
 -- (glacier-ui 0.49+): devolve o mesmo FetchResult, com o conteúdo no `body`.
 -- `opts`: method, headers, body, body_base64, body_file (caminho: o corpo é o
