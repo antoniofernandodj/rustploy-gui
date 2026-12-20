@@ -34,7 +34,16 @@ local FIRST_STEP: { [string]: string } = {
     storage = "pick_storage",
 }
 
-function M.open_wizard(project_id: string, start: string, infra: boolean): ()
+-- `preset` é um pacote já em mãos (Exportar para cá, da pasta Rede): o passo
+-- Importar começa analisando-o, em vez de pedir o arquivo.
+export type ImportPreset = { yaml: string, file: string }
+
+function M.open_wizard(
+    project_id: string,
+    start: string,
+    infra: boolean,
+    preset: ImportPreset?
+): ()
     local api = State.api
     if not api then
         return
@@ -73,6 +82,12 @@ function M.open_wizard(project_id: string, start: string, infra: boolean): ()
             [window .. "new_service_brokers"] = brokers,
             [window .. "new_service_storages"] = storages,
             [window .. "new_service_templates"] = templates,
+            [window .. "import_preset_yaml"] = if preset
+                then preset.yaml
+                else "",
+            [window .. "import_preset_file"] = if preset
+                then preset.file
+                else "",
         } :: { [string]: unknown },
     }
 end

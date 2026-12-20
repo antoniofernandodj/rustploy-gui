@@ -1,0 +1,122 @@
+// O serviço de outro servidor rustploy, aberto na pasta Rede: só mostra
+// o que o ServiceList remoto trouxe. Deployar lá, exportar para cá e
+// conectar a um serviço local são ações explícitas.
+component {
+  viewmodel(src = "explorer_remote_service.vm.luau")
+
+  column(class = item) {
+    row(class = item__head) {
+      container(class = item__box) {
+        svg(class = item__icon, src = "assets/icons/ex-globe.svg")
+      }
+      column(class = item__titles) {
+        row(class = item__title-row) {
+          text("@network_service_name", class = item__title)
+          row(
+            class = "explorer-badge explorer-badge--@network_service_tone"
+          ) {
+            text("●", class = explorer-badge__dot)
+            text("@network_service_status", class = explorer-badge__text)
+          }
+        }
+        text(
+          t(
+            "network.service_subtitle",
+            kind = @network_service_type,
+            project = @network_project_name,
+            server = @network_server_name
+          ),
+          class = item__subtitle,
+        )
+        text(
+          "@network_message",
+          if = @network_message != "",
+          class = u-muted,
+        )
+      }
+      row(class = item__actions) {
+        button(
+          t("network.deploy_there"),
+          class = [btn, btn--primary],
+          on_click = deploy_there(),
+        )
+      }
+    }
+
+    scrollable(direction = vertical, class = u-fill-all) {
+      column(class = [item__body, item__body--scroll]) {
+        row(class = item__notice, if = @network_server_warning != "") {
+          text("@network_server_warning", class = item__notice-text)
+        }
+
+        text(t("network.read_only"), class = u-muted)
+
+        column(class = item__card) {
+          text(t("network.addresses"), class = item__card-title)
+          text(
+            t("network.no_addresses"),
+            class = u-muted,
+            if = @network_service_pairs is empty,
+          )
+          each @network_service_pairs as pair {
+            row(class = item__pair) {
+              text("@pair.label", class = item__pair-label)
+              text("@pair.value", class = item__pair-value)
+            }
+          }
+        }
+
+        column(class = item__card) {
+          text(t("network.bring_here"), class = item__card-title)
+          text(t("network.bring_here_hint"), class = u-muted)
+
+          field(
+            :label = t("network.local_project"),
+            label_class = u-label-cap
+          ) {
+            select(
+              class = form-select,
+              :options = @network_local_projects,
+              :value = @network_local_project_id,
+              on_change = pick_project(),
+              :placeholder = t("network.choose_project"),
+              label_field = name,
+              value_field = id,
+            )
+          }
+
+          row(class = form-panel__actions) {
+            button(
+              t("network.export_here"),
+              class = [btn, btn--ghost],
+              on_click = export_here(),
+            )
+          }
+
+          field(
+            :label = t("network.local_service"),
+            label_class = u-label-cap
+          ) {
+            select(
+              class = form-select,
+              :options = @network_local_services,
+              :value = @network_local_service_id,
+              on_change = pick_service(),
+              :placeholder = t("network.choose_service"),
+              label_field = name,
+              value_field = id,
+            )
+          }
+
+          row(class = form-panel__actions) {
+            button(
+              t("network.connect_local"),
+              class = [btn, btn--ghost],
+              on_click = connect_local(),
+            )
+          }
+        }
+      }
+    }
+  }
+}

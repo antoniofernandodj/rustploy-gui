@@ -44,6 +44,11 @@ component {
     )
     link(
       rel = import,
+      href = "explorer_remote_service/explorer_remote_service.component.gv",
+      as = ExplorerRemoteService,
+    )
+    link(
+      rel = import,
       href = "explorer_properties/explorer_properties.component.gv",
       as = ExplorerProperties,
     )
@@ -80,6 +85,9 @@ component {
             }
             "job" {
               ExplorerJob
+            }
+            "remote_service" {
+              ExplorerRemoteService
             }
             else {
               ExplorerFolder

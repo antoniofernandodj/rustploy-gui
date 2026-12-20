@@ -175,6 +175,7 @@ function test_atualizacoes__o_init_semeia_as_chaves_e_a_aba()
         "backups",
         "recoverykey",
         "recover",
+        "servers",
         "updates",
         "language",
     })

@@ -11,6 +11,7 @@ local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Tree = require("../../presentation/explorer_tree")
 local InfraStore = require("../../domain/infra_store")
+local RemoteNetwork = require("../../domain/remote_network")
 local Search = require("../../presentation/explorer_search")
 local Tabs = require("explorer_tabs")
 local Detail = require("explorer_detail")
@@ -341,11 +342,34 @@ local function shown_rows(): { Row }
     return rows
 end
 
+-- A pasta Rede vazia ensina onde cadastrar; um servidor que falhou diz por
+-- quê.
+local function network_hint(shown: Tree.Node?): string?
+    if not shown then
+        return nil
+    elseif shown.kind == "network_root" then
+        return i18n.tr(
+            "Nenhum servidor cadastrado. Cadastre outro servidor rustploy "
+                .. "em Settings → Servidores."
+        )
+    elseif shown.kind == "remote_server" then
+        local known = RemoteNetwork.contents()[shown.server_ref]
+        if known and known.error ~= "" then
+            return known.error
+        end
+        return i18n.tr("Nenhum projeto neste servidor.")
+    end
+    return nil
+end
+
 local function empty_hint(): string
-    return if Stores.explorer.explorer_filtering
-            and Stores.explorer.explorer_filter ~= ""
-        then i18n.tr("Nada encontrado aqui nem nas subpastas.")
-        else i18n.tr("Pasta vazia.")
+    if
+        Stores.explorer.explorer_filtering
+        and Stores.explorer.explorer_filter ~= ""
+    then
+        return i18n.tr("Nada encontrado aqui nem nas subpastas.")
+    end
+    return network_hint(M.current()) or i18n.tr("Pasta vazia.")
 end
 
 local function publish_folder(shown: Tree.Node?): ()
@@ -419,7 +443,40 @@ local function original(path: string): string
     return path
 end
 
+local function build_tree(): ()
+    local snap = State.snap
+    roots, index = Tree.build {
+        projects = snap and snap.projects,
+        services = snap and snap.services,
+        jobs = snap and snap.jobs,
+        infra = InfraStore.items(),
+        network = {
+            servers = RemoteNetwork.servers(),
+            contents = RemoteNetwork.contents(),
+        },
+    }
+end
+
+-- Abrir um servidor da Rede busca, na primeira vez, o que ele tem: um
+-- RemoteRpc por projeto, que não cabe no snapshot. Uma falha vira aviso e a
+-- pasta fica vazia (F5 tenta de novo).
+local function load_remote(path: string): ()
+    local node = index[path]
+    if not node or node.kind ~= "remote_server" then
+        return
+    end
+    if RemoteNetwork.is_loaded(node.server_ref) or not State.api then
+        return
+    end
+    local problem = RemoteNetwork.load(node.server_ref)
+    if problem then
+        toast { message = node.name .. ": " .. problem, kind = "warning" }
+    end
+    build_tree()
+end
+
 local function go(path: string, row: string?): ()
+    load_remote(path)
     Stores.explorer.set {
         explorer_address_editing = false,
         explorer_renaming = "",
@@ -551,13 +608,7 @@ end
 
 --- Refaz a árvore a partir do último snapshot e do último InfraList.
 function M.publish(): ()
-    local snap = State.snap
-    roots, index = Tree.build {
-        projects = snap and snap.projects,
-        services = snap and snap.services,
-        jobs = snap and snap.jobs,
-        infra = InfraStore.items(),
-    }
+    build_tree()
     Stores.explorer.set {
         -- O default do store não chega ao `splitter` sem um `set`: sem a
         -- chave, os dois painéis repartem a largura ao meio. Regravar o valor
@@ -595,6 +646,7 @@ function M.enter(): ()
     if State.api then
         -- Infra.load republica a tela Infra e enche o InfraStore.
         Infra.load()
+        RemoteNetwork.refresh_servers()
         M.publish()
     end
 end
@@ -605,6 +657,11 @@ function M.refresh(): ()
     Detail.forget()
     if State.api then
         Infra.load()
+        RemoteNetwork.refresh_servers()
+        local node = M.current()
+        if node and node.server_ref ~= "" then
+            RemoteNetwork.load(node.server_ref)
+        end
         Stream.refresh_now()
     end
     M.publish()
@@ -641,6 +698,7 @@ function M.toggle(path: string): ()
     if opened[path] then
         opened[path] = nil
     else
+        load_remote(path)
         opened[path] = true
     end
     save_open(opened)

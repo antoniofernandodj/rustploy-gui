@@ -85,6 +85,11 @@ component {
     )
     link(
       rel = import,
+      href = "servers/servers.component.gv",
+      as = SettingsServersTab
+    )
+    link(
+      rel = import,
       href = "language/language.component.gv",
       as = SettingsLanguageTab
     )
@@ -179,6 +184,10 @@ component {
 
         if @settings_tab == "recover" {
           SettingsRecoverTab(rev = @recover_rev)
+        }
+
+        if @settings_tab == "servers" {
+          SettingsServersTab
         }
 
         if @settings_tab == "updates" {

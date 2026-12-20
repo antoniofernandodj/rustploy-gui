@@ -27,6 +27,7 @@ return {
             { id = "backups", label = i18n.tr("Backups") },
             { id = "recoverykey", label = i18n.tr("Chave de recuperação") },
             { id = "recover", label = i18n.tr("Recuperar") },
+            { id = "servers", label = i18n.tr("Servidores") },
             { id = "updates", label = i18n.tr("Atualizações") },
             { id = "language", label = i18n.tr("Idioma") },
         })

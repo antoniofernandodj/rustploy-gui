@@ -1320,6 +1320,20 @@ export type HomeSettingsRecoverykeyVm = {
     valid: (self: HomeSettingsRecoverykeyVm, ...string) -> boolean,
 }
 
+-- home/settings/servers/servers.vm.luau
+export type HomeSettingsServersVm = {
+    remote_access_key: string,
+    rename_to: string,
+    renaming: string,
+    server_name: string,
+    remote_servers_count: string,
+    remote_servers_message: string,
+    remote_servers_rows: string,
+    props: {},
+    reset: (self: HomeSettingsServersVm, ...string) -> (),
+    valid: (self: HomeSettingsServersVm, ...string) -> boolean,
+}
+
 -- home/settings/updates/updates.vm.luau
 export type HomeSettingsUpdatesVm = {
     update_app_apply_hint: string,
@@ -1559,6 +1573,8 @@ export type NewServiceImportFormVm = {
     service_title: string,
     service_values_text: string,
     yaml_text: string,
+    import_preset_file: string,
+    import_preset_yaml: string,
     infra_category: string,
     infra_mode: boolean,
     new_service_brokers: string,
@@ -1600,6 +1616,8 @@ export type NewServiceTemplateVarVm = {
 
 -- new_service/new_service.vm.luau
 export type NewServiceVm = {
+    import_preset_file: string,
+    import_preset_yaml: string,
     infra_category: string,
     infra_mode: boolean,
     new_service_brokers: string,
@@ -2064,6 +2082,36 @@ export type ServicePickAndAddVm = {
     valid: (self: ServicePickAndAddVm, ...string) -> boolean,
 }
 
+-- service/remote_links/remote_links.vm.luau
+export type ServiceRemoteLinksVm = {
+    allow_plain: boolean,
+    endpoint_id: string,
+    endpoint_options: { [any]: any },
+    env_prefix: string,
+    generate: boolean,
+    local_secret_exists: boolean,
+    plan_ready: boolean,
+    preview_rows: { [any]: any },
+    project_id: string,
+    project_options: { [any]: any },
+    remote_service_id: string,
+    replace: boolean,
+    secret_name: string,
+    server_id: string,
+    server_options: { [any]: any },
+    service_options: { [any]: any },
+    steps: string,
+    warnings: string,
+    links: unknown,
+    links_count: unknown,
+    props: {
+        session: { [string]: any },
+        spec: { [string]: any },
+    },
+    reset: (self: ServiceRemoteLinksVm, ...string) -> (),
+    valid: (self: ServiceRemoteLinksVm, ...string) -> boolean,
+}
+
 -- service/runtime/runtime.vm.luau
 export type ServiceRuntimeVm = {
     autostart: boolean,
@@ -2290,6 +2338,29 @@ export type ShellExplorerExplorerPropertiesVm = {
     props: {},
     reset: (self: ShellExplorerExplorerPropertiesVm, ...string) -> (),
     valid: (self: ShellExplorerExplorerPropertiesVm, ...string) -> boolean,
+}
+
+-- shell/explorer/explorer_remote_service/explorer_remote_service.vm.luau
+export type ShellExplorerExplorerRemoteServiceVm = {
+    network_local_project_id: string,
+    network_local_projects: string,
+    network_local_service_id: string,
+    network_local_services: string,
+    network_message: string,
+    network_project_id: string,
+    network_project_name: string,
+    network_server_id: string,
+    network_server_name: string,
+    network_server_warning: string,
+    network_service_id: string,
+    network_service_name: string,
+    network_service_pairs: string,
+    network_service_status: string,
+    network_service_tone: string,
+    network_service_type: string,
+    props: {},
+    reset: (self: ShellExplorerExplorerRemoteServiceVm, ...string) -> (),
+    valid: (self: ShellExplorerExplorerRemoteServiceVm, ...string) -> boolean,
 }
 
 -- shell/explorer/explorer.vm.luau

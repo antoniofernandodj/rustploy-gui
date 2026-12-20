@@ -26,6 +26,10 @@ export type Kind =
     | "infra_root"
     | "infra_category"
     | "infra_item"
+    | "network_root"
+    | "remote_server"
+    | "remote_project"
+    | "remote_service"
 
 export type Node = {
     id: string,
@@ -49,19 +53,38 @@ export type Node = {
     is_folder: boolean,
     -- Um serviço dentro de um ambiente: pode ser levado para a origem.
     in_environment: boolean,
+    -- Um nó da pasta Rede: o id do servidor remoto onde o objeto mora.
+    server_ref: string,
 }
 
 export type Index = { [string]: Node }
+
+-- O que se sabe de um servidor remoto: os projetos e os serviços de cada um,
+-- buscados pelo RemoteRpc quando a pessoa abre o servidor
+-- (handlers/network/network.luau).
+export type RemoteContents = {
+    projects: { Protocol.Project },
+    services: { [string]: { Protocol.Service } },
+    error: string,
+}
+
+export type NetworkInput = {
+    servers: { Protocol.RemoteServer },
+    contents: { [string]: RemoteContents },
+}
 
 export type Input = {
     projects: { SnapshotTypes.SnapshotProject }?,
     services: { SnapshotTypes.SnapshotService }?,
     jobs: { Protocol.JobSummary }?,
     infra: { Protocol.InfraItem }?,
+    network: NetworkInput?,
 }
 
 -- A pasta raiz que reúne os projetos.
 M.PROJECTS_PATH = "projects"
+-- A pasta da rede entre servidores (docs/plano-rede-entre-servidores.md).
+M.NETWORK_PATH = "network"
 M.ADDRESS_SCHEME = "rp://"
 
 -- Quanto cabe numa linha da coluna Detalhe e sob um ícone da grade: o motor
@@ -137,6 +160,7 @@ local function node(
         children = {},
         is_folder = false,
         in_environment = false,
+        server_ref = "",
     }
 end
 
@@ -229,6 +253,113 @@ end
 
 --- Monta a árvore. Devolve as raízes (na ordem da tela) e o índice por
 --- caminho.
+-- O estado da última verificação de um servidor remoto: (rótulo, tom).
+local REMOTE_STATUS: { [string]: { string } } = {
+    Reachable = { "conectado", "ok" },
+    Unreachable = { "sem resposta", "bad" },
+    Unauthorized = { "token recusado", "bad" },
+    Unsupported = { "versão sem rede de servidores", "warn" },
+}
+
+function M.remote_status(server: Protocol.RemoteServer): (string, string)
+    local entry = REMOTE_STATUS[server.last_status or ""]
+    if not entry then
+        return i18n.tr("não verificado"), "muted"
+    end
+    return i18n.tr(entry[1]), entry[2]
+end
+
+local function fill_remote_project(
+    project_node: Node,
+    project: Protocol.Project,
+    services: { Protocol.Service }
+): ()
+    table.sort(services, function(left, right)
+        return lower(left.spec.name) < lower(right.spec.name)
+    end)
+    for _, record in ipairs(services) do
+        local child = add(
+            project_node,
+            node(
+                project_node,
+                "rs:" .. safe(record.id),
+                "remote_service",
+                record.id,
+                record.spec.name
+            )
+        )
+        child.server_ref = project_node.server_ref
+        fill_service(child, record)
+    end
+    project_node.detail =
+        string.format(i18n.tr("%d item(ns)"), #project_node.children)
+end
+
+-- A pasta Rede: um servidor remoto por subpasta e, depois de aberto, os
+-- projetos e serviços dele. Só leitura: mudar algo lá é ação explícita.
+local function network_root(network: NetworkInput?): Node
+    local root = folder(
+        node(nil, M.NETWORK_PATH, "network_root", "network", i18n.tr("Rede")),
+        "🌐"
+    )
+    root.type_label = i18n.tr("pasta do sistema")
+    local servers: { Protocol.RemoteServer } = if network
+        then table.clone(network.servers)
+        else {}
+    table.sort(servers, function(left, right)
+        return lower(left.name) < lower(right.name)
+    end)
+    for _, server in ipairs(servers) do
+        local server_node = add(
+            root,
+            node(
+                root,
+                "r:" .. safe(server.id),
+                "remote_server",
+                server.id,
+                server.name
+            )
+        )
+        server_node.server_ref = server.id
+        server_node.type_label = i18n.tr("servidor")
+        server_node.status_label, server_node.status_kind =
+            M.remote_status(server)
+        server_node.detail = server.address
+        folder(server_node, "🖥")
+        local contents = network and network.contents[server.id]
+        if contents then
+            local projects = table.clone(contents.projects)
+            table.sort(projects, function(left, right)
+                return lower(left.name) < lower(right.name)
+            end)
+            for _, project in ipairs(projects) do
+                local project_node = folder(
+                    add(
+                        server_node,
+                        node(
+                            server_node,
+                            "rp:" .. safe(project.id),
+                            "remote_project",
+                            project.id,
+                            project.name
+                        )
+                    ),
+                    "📁"
+                )
+                project_node.server_ref = server.id
+                project_node.type_label = i18n.tr("projeto")
+                fill_remote_project(
+                    project_node,
+                    project,
+                    table.clone(contents.services[project.id] or {})
+                )
+            end
+        end
+    end
+    root.detail = string.format(i18n.tr("%d item(ns)"), #servers)
+    return root
+end
+
 function M.build(input: Input): ({ Node }, Index)
     local projects = input.projects or {}
     local services = input.services or {}
@@ -464,6 +595,7 @@ function M.build(input: Input): ({ Node }, Index)
         end
     end
     table.insert(roots, infra_root)
+    table.insert(roots, network_root(input.network))
 
     local index: Index = {}
     local function walk(list: { Node }): ()
@@ -505,6 +637,8 @@ local SVG_OF_ICON: { [string]: string } = {
     ["⏱"] = "clock",
     ["↗"] = "link",
     ["🗄"] = "server",
+    ["🌐"] = "globe",
+    ["🖥"] = "server",
 }
 
 local function svg_name(item: Node, opened: boolean?): string
@@ -526,6 +660,8 @@ local function hue(item: Node): string
         or kind == "infra_link"
     then
         return "green"
+    elseif kind == "network_root" or kind == "remote_server" then
+        return "accent"
     end
     return "muted"
 end
@@ -599,7 +735,7 @@ function M.flat(
             local is_open = has_children and opened[item.path] == true
             local sep = depth == 0
                 and position > 1
-                and item.kind == "infra_root"
+                and (item.kind == "infra_root" or item.kind == "network_root")
             table.insert(out, {
                 id = item.path,
                 kind = item.kind,

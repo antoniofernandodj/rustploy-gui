@@ -401,9 +401,30 @@ function H.create(form: NewServiceImportFormVm): ()
     close_window()
 end
 
+-- O pacote que veio com a janela (Exportar para cá): analisa uma vez e
+-- esquece, para "Trocar pacote" voltar ao arquivo.
+function H.use_preset(form: NewServiceImportFormVm): ()
+    local yaml = Stores.new_service_window.import_preset_yaml or ""
+    if yaml == "" then
+        return
+    end
+    local file = Stores.new_service_window.import_preset_file or ""
+    Stores.new_service_window.set {
+        import_preset_yaml = "",
+        import_preset_file = "",
+    }
+    form.yaml_text = yaml
+    form.import_file = file
+    form.service_title = ""
+    H.analyze_core(form)
+end
+
 return {
     -- O nome do projeto-alvo, no texto de cima.
     store = Stores.new_service_window,
+    init = function(vm: NewServiceImportFormVm)
+        H.use_preset(vm)
+    end,
     state = {
         import_busy = false,
         import_conflict = false,

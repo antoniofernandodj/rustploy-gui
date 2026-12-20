@@ -76,14 +76,15 @@ local function nomes(lista)
     return table.concat(out, ",")
 end
 
---- os projetos comuns ficam na pasta Projetos, em ordem; a Infra vem
---- depois
+--- os projetos comuns ficam na pasta Projetos, em ordem; a Infra e a Rede
+--- vêm depois
 function test_explorador__raiz()
     local raizes = Tree.build(entrada())
     assert_eq(raizes[1].kind, "projects_root")
     assert_eq(nomes(raizes[1].children), "blog,loja")
     assert_eq(raizes[2].kind, "infra_root")
-    assert_eq(#raizes, 2)
+    assert_eq(raizes[3].kind, "network_root")
+    assert_eq(#raizes, 3)
     -- o projeto que hospeda a Infra não aparece como projeto comum
     for _, no in raizes[1].children do
         assert_ne(no.name, "infra")
@@ -163,7 +164,8 @@ function test_explorador__arvore_achatada()
     assert_eq(fechada[1].chevron, "assets/icons/ex-chevron-right.svg")
     assert_eq(fechada[2].id, "infra")
     assert_true(fechada[2].sep)
-    assert_eq(#fechada, 2)
+    assert_eq(fechada[3].id, Tree.NETWORK_PATH)
+    assert_eq(#fechada, 3)
     local aberta = Tree.flat(
         raizes,
         { ["projects"] = true, ["projects/p:p_loja"] = true },
@@ -215,4 +217,75 @@ function test_explorador__detalhe_longo_cortado()
     local linha = Tree.rows(indice["projects/p:p_loja"])[1]
     assert_true(#linha.short_detail < 60)
     assert_eq(linha.detail_tip, linha.detail)
+end
+
+-- A pasta Rede (docs/plano-rede-entre-servidores.md): um servidor remoto
+-- por subpasta; os projetos e serviços dele só depois de buscados.
+local function com_rede()
+    local dados = entrada()
+    dados.network = {
+        servers = {
+            {
+                id = "rs_b",
+                name = "servidor-b",
+                address = "b.exemplo.com:7700",
+                created_at = "",
+                last_status = "Reachable",
+            },
+            {
+                id = "rs_a",
+                name = "servidor-a",
+                address = "a.exemplo.com:7700",
+                created_at = "",
+                last_status = "Unauthorized",
+            },
+        },
+        contents = {
+            rs_b = {
+                projects = { { id = "rp_1", name = "pagamentos" } },
+                services = {
+                    rp_1 = {
+                        {
+                            id = "rsv_z",
+                            spec = { name = "service-z", domains = {} },
+                            status = "Running",
+                        },
+                    },
+                },
+                error = "",
+            },
+        },
+    }
+    return dados
+end
+
+--- sem servidor cadastrado a pasta existe e fica vazia
+function test_explorador__rede_vazia()
+    local raizes = Tree.build(entrada())
+    local rede = raizes[3]
+    assert_eq(rede.path, Tree.NETWORK_PATH)
+    assert_eq(#rede.children, 0)
+end
+
+--- os servidores em ordem de nome, com o estado da última verificação; só
+--- o servidor buscado tem projetos, e o serviço remoto sabe onde mora
+function test_explorador__rede_servidores_e_servicos()
+    local raizes, indice = Tree.build(com_rede())
+    local rede = raizes[3]
+    assert_eq(nomes(rede.children), "servidor-a,servidor-b")
+    local a, b = rede.children[1], rede.children[2]
+    assert_eq(a.kind, "remote_server")
+    assert_eq(a.status_kind, "bad")
+    assert_eq(#a.children, 0)
+    assert_eq(b.status_kind, "ok")
+    assert_eq(nomes(b.children), "pagamentos")
+    local projeto = b.children[1]
+    assert_eq(projeto.kind, "remote_project")
+    local servico_remoto = projeto.children[1]
+    assert_eq(servico_remoto.kind, "remote_service")
+    assert_eq(servico_remoto.ref, "rsv_z")
+    assert_eq(servico_remoto.server_ref, "rs_b")
+    assert_eq(indice[servico_remoto.path], servico_remoto)
+    -- um serviço remoto não é confundido com um daqui
+    assert_eq(Tree.find(indice, "service", "rsv_z"), nil)
 end

@@ -23,6 +23,11 @@ component {
     link(rel = import, href = "../links/links.component.gv", as = LinkPanel)
     link(
       rel = import,
+      href = "../remote_links/remote_links.component.gv",
+      as = RemoteLinkPanel,
+    )
+    link(
+      rel = import,
       href = "../runtime/runtime.component.gv",
       as = AdvancedRuntimeForm
     )
@@ -87,6 +92,9 @@ component {
       }
 
       LinkPanel(session = @spec, spec = @spec, service_id = @service_id)
+
+      // Os serviços de outros servidores rustploy que este usa.
+      RemoteLinkPanel(session = @spec, spec = @spec)
 
       // Quem usa este serviço: a mesma edição, do lado de quem é usado.
       column(class = form-panel) {

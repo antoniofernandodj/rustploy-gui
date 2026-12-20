@@ -723,6 +723,74 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
     DeployQueuePause: {
         paused: boolean,
     },
+} | "RemoteServerList" | {
+    RemoteServerSave: {
+        access_key: string?,
+        id: string?,
+        name: string?,
+        scheme: RemoteServerScheme?,
+    },
+} | {
+    RemoteServerDelete: {
+        id: string,
+    },
+} | {
+    RemoteServerTest: {
+        id: string,
+    },
+} | {
+    RemoteRpc: {
+        command: Command,
+        remote_server_id: string,
+    },
+} | "SecretsPublicKey" | {
+    SecretSealedExport: {
+        name: string,
+        project_id: string,
+        recipient_public_key: string,
+        service_id: string?,
+    },
+} | {
+    SecretSealedSet: {
+        envelope: string,
+        name: string,
+        on_exists: SecretOnExists?,
+        project_id: string,
+        service_id: string?,
+    },
+} | {
+    RemoteSecretCopy: {
+        destination: RemoteSecretLocation,
+        destination_name: string?,
+        generate_if_missing: boolean?,
+        kind: SecretKind?,
+        name: string,
+        on_exists: SecretOnExists?,
+        source: RemoteSecretLocation,
+    },
+} | {
+    RemoteLinkPlan: {
+        endpoint: RemoteEndpoint?,
+        env_names: { [string]: string }?,
+        env_prefix: string?,
+        remote_project_id: string,
+        remote_server_id: string,
+        remote_service_id: string,
+        secret_name: string?,
+        service_id: string,
+    },
+} | {
+    RemoteLinkSet: {
+        allow_plain: boolean?,
+        link: RemoteLink,
+        service_id: string,
+    },
+} | {
+    RemoteLinkDelete: {
+        remote_server_id: string,
+        remote_service_id: string,
+        service_id: string,
+    },
 }
 
 export type ComposeSource = {
@@ -1377,6 +1445,77 @@ export type ReleaseDiff = {
 
 export type ReleaseImageStatus = "Local" | "Pullable" | "Missing" | "NotApplicable"
 
+export type RemoteEndpoint = {
+    host: string,
+    kind: RemoteEndpointKind,
+    port: number,
+}
+
+export type RemoteEndpointKind = "HttpsDomain" | "HttpsHostPort" | "PlainHostPort"
+
+export type RemoteLink = {
+    endpoint: RemoteEndpoint,
+    env_names: { [string]: string }?,
+    env_prefix: string,
+    last_fingerprint: string?,
+    remote_project_id: string,
+    remote_server_id: string,
+    remote_service_id: string,
+    remote_service_name: string?,
+    secret_name: string?,
+}
+
+export type RemoteLinkEnvPreview = {
+    name: string,
+    secret_name: string?,
+    suffix: string,
+    value: string?,
+}
+
+export type RemoteLinkPlan = {
+    endpoint_options: { RemoteEndpoint },
+    env: { RemoteLinkEnvPreview },
+    link: RemoteLink,
+    local_secret_exists: boolean,
+    remote_project_name: string,
+    remote_server_name: string,
+    remote_service_name: string,
+    warnings: { string }?,
+}
+
+export type RemoteSecretCopyResult = {
+    created: boolean,
+    fingerprint: string,
+    generated_at_source: boolean,
+    length: number,
+    name: string,
+    steps: { string },
+}
+
+export type RemoteSecretLocation = {
+    project_id: string,
+    remote_server_id: string?,
+    service_id: string?,
+}
+
+export type RemoteServer = {
+    address: string,
+    created_at: string,
+    daemon_version: string?,
+    id: string,
+    last_checked_at: string?,
+    last_error: string?,
+    last_status: RemoteServerStatus?,
+    name: string,
+    scheme: RemoteServerScheme?,
+    secrets_public_key: string?,
+    supports_remote_network: boolean?,
+}
+
+export type RemoteServerScheme = "https" | "http"
+
+export type RemoteServerStatus = "Unknown" | "Reachable" | "Unreachable" | "Unauthorized" | "Unsupported"
+
 export type ResourceLimits = {
     cpu_shares: number,
     mem_limit_bytes: number,
@@ -1486,6 +1625,25 @@ export type Response = "Ok" | {
         length: number,
         name: string,
     },
+} | {
+    RemoteServers: { RemoteServer },
+} | {
+    RemoteServer: RemoteServer,
+} | {
+    SecretsPublicKey: {
+        public_key: string,
+    },
+} | {
+    SecretSealed: {
+        envelope: string,
+        fingerprint: string,
+        length: number,
+        name: string,
+    },
+} | {
+    RemoteSecretCopied: RemoteSecretCopyResult,
+} | {
+    RemoteLinkPlan: RemoteLinkPlan,
 } | {
     StateGit: StateGitStatus,
 } | {
@@ -1837,6 +1995,7 @@ export type ServiceSpec = {
     product: string?,
     project_id: string,
     registry_auto_deploy: boolean?,
+    remote_links: { RemoteLink }?,
     replicas: number,
     resources: ResourceLimits,
     run_args: { string }?,
@@ -2127,6 +2286,10 @@ export type ResponseFields = {
     RegistryTokens: { RegistryTokenInfo }?,
     ReleaseDiff: ReleaseDiff?,
     Releases: { Release }?,
+    RemoteLinkPlan: RemoteLinkPlan?,
+    RemoteSecretCopied: RemoteSecretCopyResult?,
+    RemoteServer: RemoteServer?,
+    RemoteServers: { RemoteServer }?,
     Route: Route?,
     Routes: { Route }?,
     RuntimeCleanupConfig: ({
@@ -2144,7 +2307,16 @@ export type ResponseFields = {
         name: string,
     })?,
     SecretNames: { string }?,
+    SecretSealed: ({
+        envelope: string,
+        fingerprint: string,
+        length: number,
+        name: string,
+    })?,
     SecretValue: string?,
+    SecretsPublicKey: ({
+        public_key: string,
+    })?,
     ServerRecover: ServerRecoverInfo?,
     Service: Service?,
     ServiceBackups: ServiceBackups?,

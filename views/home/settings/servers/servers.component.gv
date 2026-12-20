@@ -1,0 +1,129 @@
+// Servidores: os outros servidores rustploy que este controla
+// (docs/plano-rede-entre-servidores.md). O token fica cifrado no daemon e
+// nunca volta para a tela.
+component {
+  viewmodel(src = "servers.vm.luau")
+
+  resources {
+    component(name = NoServers) {
+      text(t("settings_servers.none"), class = u-muted)
+    }
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = form-stack) {
+      column(class = [form-panel, form-panel--grouped]) {
+        column(class = form-panel__head) {
+          text(t("settings_servers.add_title"), class = u-label-cap)
+          text(t("settings_servers.hint"), class = u-muted)
+        }
+
+        field(
+          :label = t("settings_servers.access_key"),
+          label_class = u-label-cap,
+          :description = t("settings_servers.access_key_hint"),
+        ) {
+          input(
+            class = field__input,
+            ::value = @remote_access_key,
+            secure = true,
+            :placeholder = t("settings_servers.access_key_placeholder"),
+          )
+        }
+
+        field(
+          :label = t("settings_servers.name"),
+          label_class = u-label-cap
+        ) {
+          input(
+            class = field__input,
+            ::value = @server_name,
+            :placeholder = t("settings_servers.name_placeholder"),
+          )
+        }
+
+        row(class = form-panel__actions) {
+          button(
+            t("settings_servers.test_and_add"),
+            class = [btn, btn--primary],
+            on_click = save(),
+          )
+          text("@remote_servers_message", class = u-muted)
+        }
+      }
+
+      column(class = [form-panel, form-panel--grouped]) {
+        text(
+          t("settings_servers.registered", count = @remote_servers_count),
+          class = u-label-cap,
+        )
+
+        column(class = kv-list, height = shrink) {
+          each @remote_servers_rows as server (fallback = NoServers) {
+            column(class = kv-list__row) {
+              row(class = info-row) {
+                column(width = fill) {
+                  text(
+                    "@server.name",
+                    class = [kv-list__val, kv-list__val--compact],
+                  )
+                  text("@server.address", class = u-muted)
+                }
+                row(class = "explorer-badge explorer-badge--@server.tone") {
+                  text("●", class = explorer-badge__dot)
+                  text("@server.status", class = explorer-badge__text)
+                }
+              }
+
+              text(
+                t(
+                  "settings_servers.details",
+                  version = @server.version,
+                  checked = @server.checked
+                ),
+                class = u-muted,
+              )
+              text(
+                "@server.error",
+                class = u-error,
+                if = @server.error != "",
+              )
+
+              row(class = env__add, if = @renaming == @server.id) {
+                input(class = field__input, ::value = @rename_to)
+                button(
+                  t("common.save"),
+                  class = [btn, btn--primary, btn--xs],
+                  on_click = rename_save(),
+                )
+                button(
+                  t("common.cancel"),
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = rename_cancel(),
+                )
+              }
+
+              row(class = env__add, else) {
+                button(
+                  t("settings_servers.test"),
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = test(@server.id),
+                )
+                button(
+                  t("settings_servers.rename"),
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = rename_start(@server.id, @server.name),
+                )
+                button(
+                  t("settings_servers.remove"),
+                  class = [btn, btn--danger, btn--xs],
+                  on_click = remove(@server.id),
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

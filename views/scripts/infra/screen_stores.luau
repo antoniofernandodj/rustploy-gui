@@ -491,6 +491,10 @@ M.new_service_window = app_store("new_service_window", {
     new_service_brokers = json.array({}),
     new_service_storages = json.array({}),
     new_service_templates = json.array({}),
+    -- Um pacote já em mãos (Exportar para cá, da pasta Rede): o passo
+    -- Importar começa analisando-o.
+    import_preset_yaml = "",
+    import_preset_file = "",
 })
 
 -- Janela "Exportar serviço" (motor próprio): o plano (JSON do
@@ -712,6 +716,40 @@ M.web = app_store("web", {
     server_access_key_short = "",
     server_settings_email = "",
     server_settings_registry_domain = "",
+})
+
+-- A rede entre servidores (docs/plano-rede-entre-servidores.md): a aba
+-- Settings → Servidores, o serviço remoto aberto no Explorador e o
+-- formulário "Conectar serviço remoto" da aba Avançado.
+M.remote_servers = app_store("remote_servers", {
+    remote_servers_rows = json.array({}),
+    remote_servers_count = "0",
+    remote_servers_message = "",
+})
+
+M.network = app_store("network", {
+    network_server_id = "",
+    network_service_id = "",
+    network_project_id = "",
+    network_server_name = "",
+    network_project_name = "",
+    network_service_name = "",
+    network_service_type = "",
+    network_service_status = "",
+    network_service_tone = "muted",
+    network_service_pairs = json.array({}),
+    network_server_warning = "",
+    network_local_projects = json.array({}),
+    network_local_project_id = "",
+    network_local_services = json.array({}),
+    network_local_service_id = "",
+    network_message = "",
+})
+
+-- O remoto que "Conectar a serviço local" deixa escolhido para o formulário
+-- da aba Avançado do serviço daqui (`servidor|projeto|serviço`).
+M.remote_link_prefill = app_store("remote_link_prefill", {
+    remote_link_prefill = "",
 })
 
 M.containers_shared_2 = app_store("containers_shared_2", {

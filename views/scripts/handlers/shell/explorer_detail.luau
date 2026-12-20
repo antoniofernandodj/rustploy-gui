@@ -16,10 +16,12 @@ local M = {}
 -- por janela, então trocar de aba do Explorador recarrega.
 local loaded = ""
 
---- O painel que um nó pede: folder | service | job.
+--- O painel que um nó pede: folder | service | job | remote_service.
 function M.content_of(node: Tree.Node?): string
     if not node then
         return "folder"
+    elseif node.kind == "remote_service" then
+        return "remote_service"
     elseif
         node.kind == "service"
         or node.kind == "infra_item"
@@ -75,6 +77,13 @@ function M.sync(node: Tree.Node?): ()
     end
     if content == "service" then
         publish_overview(node)
+    elseif content == "remote_service" then
+        -- O serviço de outro servidor: só o que o ServiceList trouxe.
+        require("../network/remote_service").show_service(
+            node.server_ref,
+            node.ref
+        )
+        return
     end
     local tab = Tabs.current()
     local key = tab.id .. ":" .. content .. ":" .. node.ref
