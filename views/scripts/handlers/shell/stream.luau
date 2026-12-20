@@ -380,6 +380,21 @@ local function apply_snapshot(
     snapshot: SnapshotTypes.Snapshot,
     changed: { [string]: boolean }?
 ): ()
+    -- O projeto que hospeda a Infra é do sistema: sai da lista aqui, na
+    -- entrada, para nenhuma tela (árvore, seletores, menus) o oferecer.
+    if changed == nil or changed.projects then
+        local hosts: { [string]: boolean } = {}
+        local visible = {}
+        for _, project in ipairs(snapshot.projects or {}) do
+            if project.infra_host then
+                hosts[project.id] = true
+            else
+                table.insert(visible, project)
+            end
+        end
+        snapshot.projects = json.array(visible)
+        State.infra_hosts = hosts
+    end
     State.snap = snapshot
     DesktopLayout.refresh()
     if changed ~= nil and only_light_sections(changed) then

@@ -10,6 +10,11 @@ component(scope = parent) {
         on_change = type_project_name(),
         autofocus = true,
       )
+      text(
+        @explorer_new_project_problem,
+        if = @explorer_new_project_problem != "",
+        class = explorer-dialog__problem,
+      )
     }
     row(class = explorer-dialog__actions) {
       button(

@@ -298,6 +298,7 @@ M.explorer = app_store("explorer", {
     -- O diálogo "Novo projeto" e o nome digitado.
     explorer_new_project = false,
     explorer_new_project_name = "",
+    explorer_new_project_problem = "",
     -- O projeto de que se cria um ambiente; vazio = o diálogo cria um projeto.
     explorer_new_environment_of = "",
     explorer_can_new_environment = false,

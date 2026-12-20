@@ -118,6 +118,9 @@ export type State = {
     state_conn: any, -- handle do stream SSE
     -- O último snapshot decodificado, para refiltrar.
     snap: SnapshotTypes.Snapshot?,
+    -- Os projetos que hospedam a Infra: tirados de `snap.projects` na
+    -- entrada (handlers/shell/stream.luau).
+    infra_hosts: { [string]: boolean },
     last_pairs: { any }, -- serviços normalizados { svc, proj } do snapshot
     -- service_id → ContainerMetricsPoint (bus)
     metrics_by_id: { [string]: Protocol.ContainerMetricsPoint },
@@ -185,6 +188,7 @@ local shared_state: State = {
     api = nil,
     state_conn = nil,
     snap = nil,
+    infra_hosts = {},
     last_pairs = {},
     metrics_by_id = {},
     search_term = "",

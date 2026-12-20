@@ -6,6 +6,7 @@
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
+local ProjectName = require("../../domain/project_name")
 local Tree = require("../../presentation/explorer_tree")
 local ExplorerApi = require("explorer_api")
 local Edit = require("explorer_edit")
@@ -74,6 +75,7 @@ local function new_project(): ()
     Stores.explorer.set {
         explorer_new_project = true,
         explorer_new_project_name = "",
+        explorer_new_project_problem = "",
         explorer_new_environment_of = "",
     }
 end
@@ -94,6 +96,7 @@ local function new_environment(node: Tree.Node): ()
         Stores.explorer.set {
             explorer_new_project = true,
             explorer_new_project_name = "",
+            explorer_new_project_problem = "",
             explorer_new_environment_of = folder.ref,
         }
     end
@@ -113,6 +116,19 @@ local function create_environment(project_id: string, name: string): ()
     end
 end
 
+--- O nome digitado no diálogo: o aviso do nome reservado aparece na hora
+--- (um ambiente vira "loja (nome)", que nunca é o reservado).
+function M.type_project_name(text: string): ()
+    local is_environment = (Stores.explorer.explorer_new_environment_of or "")
+        ~= ""
+    Stores.explorer.set {
+        explorer_new_project_name = text,
+        explorer_new_project_problem = if is_environment
+            then ""
+            else ProjectName.problem(text) or "",
+    }
+end
+
 --- Cria o projeto (ou o ambiente) com o nome digitado (Enter ou o botão).
 --- Vazio não faz nada.
 function M.create_project(): ()
@@ -122,6 +138,9 @@ function M.create_project(): ()
     end
     local origin_id = Stores.explorer.explorer_new_environment_of or ""
     if Stores.explorer.explorer_dialog_is_busy then
+        return
+    end
+    if origin_id == "" and ProjectName.problem(name) then
         return
     end
     Stores.explorer.set { explorer_dialog_is_busy = true }

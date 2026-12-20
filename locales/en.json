@@ -1932,5 +1932,7 @@
   "Este projeto tem mais de um recurso aqui: escolha qual na aba Acessos.": "This project has more than one resource here: pick one in the Access tab.",
   "Excluir %s, de %s?": "Delete %s, from %s?",
   "Excluir recurso": "Delete resource",
-  "common.try_again": "Try again"
+  "common.try_again": "Try again",
+  "\"Infra\" é um nome reservado do sistema. Escolha outro nome.": "\"Infra\" is a reserved system name. Choose another name.",
+  "Cancelar": "Cancel"
 }

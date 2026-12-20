@@ -8,6 +8,7 @@ local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
+local ProjectName = require("../../domain/project_name")
 local format = require("../../presentation/format")
 local Stream = require("../shell/stream")
 local EnvRows = require("env_rows")
@@ -30,6 +31,11 @@ function M.create_project(raw_name: string, raw_description: string): boolean
     end
     local name = Helpers.trim(raw_name)
     if name == "" then
+        return false
+    end
+    local reserved = ProjectName.problem(name)
+    if reserved then
+        toast { message = reserved, kind = "error" }
         return false
     end
     local description = Helpers.trim(raw_description)

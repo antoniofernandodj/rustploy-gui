@@ -93,12 +93,7 @@ function M.is_infra(service_id: string): boolean
             return true
         end
     end
-    local hosts: { [string]: boolean } = {}
-    for _, project in ipairs(projects()) do
-        if project.infra_host then
-            hosts[project.id] = true
-        end
-    end
+    local hosts = State.infra_hosts
     for _, entry in ipairs(services()) do
         local record = entry.service
         if record and record.id == service_id then

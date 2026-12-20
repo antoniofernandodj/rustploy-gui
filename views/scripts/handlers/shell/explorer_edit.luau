@@ -7,6 +7,7 @@ local Protocol = require("../../types/protocol")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
+local ProjectName = require("../../domain/project_name")
 local Tree = require("../../presentation/explorer_tree")
 local Selection = require("../../presentation/explorer_selection")
 local ExplorerApi = require("explorer_api")
@@ -98,6 +99,10 @@ end
 -- ── Renomear ─────────────────────────────────────────────────────────────
 
 local function rename_project(id: string, name: string): (boolean, string)
+    local reserved = ProjectName.problem(name)
+    if reserved then
+        return false, reserved
+    end
     local api = State.api
     for _, project in ipairs(State.snap and State.snap.projects or {}) do
         if project.id == id and api then

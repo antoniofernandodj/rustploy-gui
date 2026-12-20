@@ -223,6 +223,43 @@
 .btn--blue:disabled    { background: var(--border); }
 .btn--ghost:disabled   { background: var(--surface); }
 
+/* ── Diálogos do motor (confirm, prompt, open_dialog) ─────────────────── */
+/* As classes reservadas do glacier-ui 0.189: o cartão de toda confirmação tem
+   a cara dos diálogos do Explorador (explorer.gss, `.explorer-dialog`) — fundo
+   escuro, cartão no alto, título em negrito sem glifo e os botões do app. */
+.dialog__backdrop { background: #0D1117CC; padding: 72 0; align_y: start; }
+.dialog {
+  width: 460;
+  padding: 20;
+  spacing: 16;
+  border_radius: 6;
+  border_width: 1;
+  border_color: #30363D;
+  background: var(--raised);
+}
+.dialog__icon    { hidden: true; }
+.dialog__title   { size: 18; bold: true; color: var(--text); }
+.dialog__message { size: 13; color: var(--muted); }
+.dialog__detail  { background: var(--surface); color: var(--muted); }
+.dialog__button {
+  padding: 8 15;
+  border_radius: 5;
+  size: 13;
+  color: var(--text);
+}
+.dialog__button--neutral { background: var(--border); padding: 8 14; }
+.dialog__button--neutral:hover { background: var(--border-hover); }
+.dialog__button--accept {
+  background: var(--green);
+  gradient: var(--green-a) var(--green-b);
+}
+.dialog__button--accept:hover { background: var(--green-a); }
+.dialog__button--destructive {
+  background: var(--danger);
+  gradient: var(--danger-a) var(--danger-b);
+}
+.dialog__button--destructive:hover { background: var(--danger-a); }
+
 /* ── Panels & cards ───────────────────────────────────────────────────── */
 /* Idem: `--bg` é a cor do tema, e o `.content` fica dentro do `.screen`, que
    já está sobre ela. Era a terceira camada da mesma cor nos mesmos pixels. */

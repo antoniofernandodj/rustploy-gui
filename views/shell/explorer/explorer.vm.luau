@@ -76,7 +76,7 @@ return {
             edit().type_name(text)
         end,
         type_project_name = function(_vm: ShellExplorerVm, text: string)
-            Stores.explorer.set { explorer_new_project_name = text }
+            actions().type_project_name(text)
         end,
         create_project = function(_vm: ShellExplorerVm)
             actions().create_project()
