@@ -769,6 +769,13 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
         source: RemoteSecretLocation,
     },
 } | {
+    RemoteServiceSecretsCopy: {
+        on_exists: SecretOnExists?,
+        project_id: string,
+        remote_server_id: string,
+        remote_service_id: string,
+    },
+} | {
     RemoteLinkPlan: {
         endpoint: RemoteEndpoint?,
         env_names: { [string]: string }?,
@@ -1516,6 +1523,14 @@ export type RemoteServerScheme = "https" | "http"
 
 export type RemoteServerStatus = "Unknown" | "Reachable" | "Unreachable" | "Unauthorized" | "Unsupported"
 
+export type RemoteServiceSecretCopy = {
+    created: boolean?,
+    error: string?,
+    fingerprint: string?,
+    name: string,
+    source_scope: string,
+}
+
 export type ResourceLimits = {
     cpu_shares: number,
     mem_limit_bytes: number,
@@ -1642,6 +1657,8 @@ export type Response = "Ok" | {
     },
 } | {
     RemoteSecretCopied: RemoteSecretCopyResult,
+} | {
+    RemoteServiceSecretsCopied: { RemoteServiceSecretCopy },
 } | {
     RemoteLinkPlan: RemoteLinkPlan,
 } | {
@@ -2290,6 +2307,7 @@ export type ResponseFields = {
     RemoteSecretCopied: RemoteSecretCopyResult?,
     RemoteServer: RemoteServer?,
     RemoteServers: { RemoteServer }?,
+    RemoteServiceSecretsCopied: { RemoteServiceSecretCopy }?,
     Route: Route?,
     Routes: { Route }?,
     RuntimeCleanupConfig: ({

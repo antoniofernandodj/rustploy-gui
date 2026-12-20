@@ -176,9 +176,58 @@ function M.deploy_there(): ()
     }
 end
 
+--- Os secrets que o serviço remoto usa vão selados para o projeto daqui
+--- (RemoteServiceSecretsCopy: o valor não passa pelo cliente). Um que já
+--- exista aqui com outro valor fica como está e vira aviso; falhar não
+--- impede o import.
+local function copy_secrets_here(
+    server_id: string,
+    service_id: string,
+    project_id: string
+): ()
+    local response, problem = RemoteNetwork.call {
+        RemoteServiceSecretsCopy = {
+            remote_server_id = server_id,
+            remote_service_id = service_id,
+            project_id = project_id,
+        },
+    }
+    local items = response and response.RemoteServiceSecretsCopied
+    if not items then
+        toast {
+            message = i18n.tr("Secrets não copiados: ")
+                .. (problem or i18n.tr("resposta inválida do daemon")),
+            kind = "warning",
+        }
+        return
+    end
+    local copied, failed = {}, {}
+    for _, item in ipairs(items) do
+        if item.error then
+            table.insert(failed, `{item.name} ({item.error})`)
+        else
+            table.insert(copied, item.name)
+        end
+    end
+    if #copied > 0 then
+        toast {
+            message = i18n.tr("Secrets copiados para o projeto: ")
+                .. table.concat(copied, ", "),
+            kind = "success",
+        }
+    end
+    if #failed > 0 then
+        toast {
+            message = i18n.tr("Secrets não copiados: ")
+                .. table.concat(failed, "; "),
+            kind = "warning",
+        }
+    end
+end
+
 --- Exportar para cá: o pacote do serviço remoto, sem valores, vai para o
---- passo "Importar" do assistente de novo serviço, no projeto escolhido. A
---- pessoa revê antes de criar.
+--- passo "Importar" do assistente de novo serviço, no projeto escolhido,
+--- e os secrets que ele usa vêm selados. A pessoa revê antes de criar.
 function M.export_here(): ()
     local store = Stores.network
     local server_id = store.network_server_id or ""
@@ -204,6 +253,7 @@ function M.export_here(): ()
         }
         return
     end
+    copy_secrets_here(server_id, service_id, project_id)
     local snap = State.snap
     for _, project in ipairs(if snap then snap.projects else {}) do
         if project.id == project_id then
