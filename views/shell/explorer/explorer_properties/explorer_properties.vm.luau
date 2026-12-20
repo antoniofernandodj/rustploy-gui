@@ -21,6 +21,9 @@ return {
         tab = function(_vm: ShellExplorerExplorerPropertiesVm, name: string)
             properties().tab(name)
         end,
+        enter = function(_vm: ShellExplorerExplorerPropertiesVm)
+            properties().enter()
+        end,
         close = function(_vm: ShellExplorerExplorerPropertiesVm)
             properties().close()
         end,

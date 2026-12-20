@@ -134,12 +134,18 @@
 .explorer__btn-text--on { color: #FFFFFF; }
 .explorer__btn-icon--on { color: #FFFFFF; }
 
-.explorer__body { width: fill; height: fill; padding: 20; spacing: 16; }
-.explorer__head { width: fill; spacing: 12; align_y: center; }
+/* A margem dos lados é da grade: o laço pode começar nela. */
+.explorer__body { width: fill; height: fill; padding: 20 0 0 0; spacing: 8; }
+.explorer__head {
+  width: fill;
+  padding: 0 20;
+  spacing: 12;
+  align_y: center;
+}
 .explorer__title   { size: 22; bold: true; color: #E6EDF3; }
 .explorer__summary { size: 13; color: #8B949E; }
 .explorer__mono    { size: 12; color: #8B949E; font: JetBrains Mono; }
-.explorer__hint    { size: 13; color: #8B949E; }
+.explorer__hint    { padding: 0 20; size: 13; color: #8B949E; }
 .explorer__modes {
   padding: 2;
   spacing: 2;
@@ -161,10 +167,11 @@
 .explorer__mode-text { size: 12; color: #8B949E; }
 .explorer__mode-text--on { color: #58A6FF; }
 /* ── vista de ícones ────────────────────────────────────────────── */
-.explorer__grid { width: fill; }
+/* O tamanho é o da célula da grade (explorer_cell_width/height). */
 .explorer-tile {
-  width: 156;
-  padding: 12;
+  width: fill;
+  height: fill;
+  padding: 10;
   border_radius: 4;
   border_width: 1;
   border_color: #0D1117;
@@ -173,7 +180,7 @@
   spacing: 4;
 }
 .explorer-tile:hover { background: #1C2128; border_color: #1C2128; }
-.explorer-tile--large { width: 208; padding: 16; }
+.explorer-tile--large { padding: 14; }
 .explorer-tile--on,
 .explorer-tile--on:hover { background: #18283E; border_color: #58A6FF; }
 .explorer-tile__box {
@@ -187,8 +194,8 @@
   background: #161B22;
 }
 .explorer-tile--large .explorer-tile__box { width: 72; height: 72; }
-.explorer-tile__icon { width: 26; height: 26; }
-.explorer-tile--large .explorer-tile__icon { width: 38; height: 38; }
+.explorer-tile__svg { width: 26; height: 26; }
+.explorer-tile--large .explorer-tile__svg { width: 38; height: 38; }
 .explorer-tile__meta { spacing: 6; align_y: center; }
 .explorer-tile__dot  { size: 8; }
 .explorer-tile__caption {
@@ -199,6 +206,7 @@
 .explorer-tile__caption--bad { color: #F85149; }
 
 /* ── vista de detalhes ──────────────────────────────────────────── */
+.explorer__table-area { width: fill; height: fill; padding: 8 20 20 20; }
 .explorer__table {
   width: fill;
   height: fill;
@@ -216,11 +224,13 @@
 .explorer__thead-cell { size: 12; color: #8B949E; }
 .explorer__trow {
   width: fill;
-  padding: 9 16;
+  height: fill;
+  padding: 0 16;
   spacing: 0;
   align_y: center;
   border_color: #30363D;
 }
+.explorer__trow--on { background: #18283E; }
 .explorer__name { spacing: 8; align_y: center; }
 .explorer__name-text { size: 14; color: #E6EDF3; }
 .explorer__cell { size: 13; color: #8B949E; }
@@ -432,17 +442,16 @@
   font: JetBrains Mono;
 }
 
-/* ── propriedades do projeto ────────────────────────────────────────── */
-.properties__backdrop {
+/* ── diálogos ───────────────────────────────────────────────────────── */
+.explorer-dialog__layer {
   width: fill;
   height: fill;
   align_x: center;
-  padding: 80 0;
+  padding: 72 0;
   background: #0D1117CC;
 }
-.properties {
-  width: 760;
-  height: 560;
+.explorer-dialog {
+  width: 460;
   padding: 20;
   spacing: 16;
   border_radius: 6;
@@ -450,16 +459,59 @@
   border_color: #30363D;
   background: #161B22;
 }
-.properties__head { width: fill; spacing: 12; align_y: center; }
-.properties__body { width: fill; height: fill; }
+.explorer-dialog--wide { width: 780; height: 600; }
+.explorer-dialog__head     { width: fill; spacing: 4; }
+.explorer-dialog__title    { size: 18; bold: true; color: #E6EDF3; }
+.explorer-dialog__subtitle { size: 13; color: #8B949E; }
+.explorer-dialog__problem  { size: 13; color: #F85149; }
+.explorer-dialog__body     { width: fill; spacing: 16; }
+.explorer-dialog__fields   { width: fill; spacing: 8; }
+.explorer-dialog__columns  { width: fill; spacing: 12; }
+.explorer-dialog__label    { size: 12; color: #8B949E; }
+.explorer-dialog__hint     { size: 13; color: #8B949E; }
+.explorer-dialog__pair {
+  width: fill;
+  padding: 10 12;
+  spacing: 8;
+  align_y: center;
+  border_radius: 4;
+  border_width: 1;
+  border_color: #30363D;
+  background: #0D1117;
+}
+.explorer-dialog__pair > .explorer-dialog__label { width: 80; }
+.explorer-dialog__pair--strong { border_color: #2F81F7; }
+.explorer-dialog__value { size: 13; bold: true; color: #E6EDF3; }
+.explorer-dialog__notice {
+  width: fill;
+  padding: 8 12;
+  spacing: 8;
+  align_y: center;
+  border_radius: 4;
+  background: #2D220B;
+}
+.explorer-dialog__actions {
+  width: fill;
+  padding: 4 0 0 0;
+  spacing: 8;
+  align_x: end;
+}
 
-.new-project {
-  width: 420;
-  padding: 20;
-  spacing: 16;
-  border_radius: 6;
+/* ── propriedades do projeto ────────────────────────────────────────── */
+.properties           { width: fill; height: fill; spacing: 16; }
+.properties__body     { width: fill; height: fill; }
+.properties__sections { width: fill; height: fill; spacing: 16; }
+.properties__section {
+  width: fill;
+  padding: 16;
+  spacing: 12;
+  border_radius: 4;
   border_width: 1;
   border_color: #30363D;
-  background: #161B22;
+  background: #0D1117;
 }
-.new-project__actions { width: fill; spacing: 8; align_x: end; }
+.properties__section-title { size: 13; bold: true; color: #E6EDF3; }
+.properties__pairs { width: fill; spacing: 8; }
+.properties__pair  { width: fill; spacing: 12; align_y: center; }
+.properties__label { width: 160; size: 13; color: #8B949E; }
+.properties__value { size: 13; color: #E6EDF3; }

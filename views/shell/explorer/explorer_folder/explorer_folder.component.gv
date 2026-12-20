@@ -8,6 +8,11 @@ component(scope = parent) {
     )
     link(
       rel = import,
+      href = "../explorer_drag/explorer_drag.component.gv",
+      as = ExplorerDrag,
+    )
+    link(
+      rel = import,
       href = "../explorer_folder_menu/explorer_folder_menu.component.gv",
       as = ExplorerFolderMenu,
     )
@@ -78,181 +83,209 @@ component(scope = parent) {
 
       text("@explorer_hint", if = @explorer_hint != "", class = explorer__hint)
 
-      match @explorer_mode {
-        "details" {
-          column(class = explorer__table) {
-            tableview(
-              ::items = @explorer_rows,
-              ::value = @explorer_row,
-              on_select = select_row(),
-              var = r,
-              row_key = id,
-              header_class = "explorer__thead explorer__thead-cell",
-              row_class = "explorer__trow explorer__cell table__row--divided",
-              class = u-fill-all,
-            ) {
-              tablecolumn(
-                key = name,
-                :label = t("explorer.col_name"),
-                class = explorer__col-name,
-              ) {
-                ExplorerMenu(
-                  kind = @r.kind,
-                  id = @r.id,
-                  has_content = @r.has_content,
-                  in_environment = @r.in_environment,
+      // O fundo da pasta de um projeto também recebe um item da Infra.
+      dropzone(
+        :accepts = @explorer_drop_accepts,
+        on_drop = drop_infra(@explorer_drop_target),
+      ) {
+        if @explorer_mode == "details" {
+          column(class = explorer__table-area) {
+            column(class = explorer__table) {
+              row(class = explorer__thead) {
+                text(
+                  t("explorer.col_name"),
+                  class = [explorer__thead-cell, explorer__col-name],
+                )
+                text(
+                  t("explorer.col_type"),
+                  class = [explorer__thead-cell, explorer__col-type],
+                )
+                text(
+                  t("explorer.col_state"),
+                  class = [explorer__thead-cell, explorer__col-state],
+                )
+                text(
+                  t("explorer.col_detail"),
+                  class = [explorer__thead-cell, explorer__col-detail],
+                )
+              }
+              scrollable(width = fill, height = fill) {
+                surface(
+                  ::items = @explorer_rows,
+                  columns = 1,
+                  cell_width = 0,
+                  cell_height = 40,
+                  on_select = select_items(),
                 ) {
-                  row(class = [explorer__name, u-fill]) {
-                    button(
-                      class = explorer__row-hit,
-                      :class.explorer__row-hit--on = @r.selected,
-                      on_click = tile(@r.id),
+                  each @explorer_rows as r (key = id) {
+                    ExplorerDrag(
+                      kind = @r.kind,
+                      id = @r.id,
+                      name = @r.name,
+                      whole = true,
                     ) {
-                      svg(
-                        class = "explorer-icon explorer-icon--@r.hue",
-                        src = @r.icon,
-                      )
-                    }
-                    if @r.id == @explorer_renaming {
-                      form(on_submit = commit_rename(), class = u-fill) {
-                        textinput(
-                          class = explorer__rename,
-                          ::value = @explorer_rename_text,
-                          on_change = type_name(),
-                          autofocus = true,
-                        )
-                      }
-                    } else {
-                      button(
-                        class = explorer__row-hit,
-                        :class.explorer__row-hit--on = @r.selected,
-                        on_click = name_click(@r.id),
+                      ExplorerMenu(
+                        kind = @r.kind,
+                        id = @r.id,
+                        has_content = @r.has_content,
+                        in_environment = @r.in_environment,
+                        has_access = @r.has_access,
+                        has_resource = @r.has_resource,
+                        grouped = @r.grouped,
+                        whole = true,
                       ) {
-                        text("@r.short_name", class = explorer__name-text)
+                        row(
+                          class = [explorer__trow, table__row--divided],
+                          :class.explorer__trow--on = @r.selected,
+                        ) {
+                          row(class = [explorer__name, explorer__col-name]) {
+                            button(
+                              class = explorer__row-hit,
+                              :class.explorer__row-hit--on = @r.selected,
+                              on_click = tile(@r.id),
+                            ) {
+                              svg(
+                                class = "explorer-icon explorer-icon--@r.hue",
+                                src = @r.icon,
+                              )
+                            }
+                            if @r.id == @explorer_renaming {
+                              form(
+                                on_submit = commit_rename(),
+                                class = u-fill,
+                              ) {
+                                textinput(
+                                  class = explorer__rename,
+                                  ::value = @explorer_rename_text,
+                                  on_change = type_name(),
+                                  autofocus = true,
+                                  commit_on_blur = true,
+                                )
+                              }
+                            } else {
+                              button(
+                                class = explorer__row-hit,
+                                :class.explorer__row-hit--on = @r.selected,
+                                on_click = name_click(@r.id),
+                              ) {
+                                text(
+                                  "@r.short_name",
+                                  class = explorer__name-text,
+                                )
+                              }
+                            }
+                          }
+                          text(
+                            "@r.type",
+                            class = [explorer__cell, explorer__col-type],
+                          )
+                          row(class = explorer__col-state) {
+                            row(
+                              if = @r.status != "",
+                              class = "explorer-badge explorer-badge--@r.tone",
+                            ) {
+                              text(
+                                "●",
+                                if = @r.tone != "none",
+                                class = explorer-badge__dot,
+                              )
+                              text("@r.status", class = explorer-badge__text)
+                            }
+                          }
+                          text(
+                            "@r.short_detail",
+                            class = [
+                              explorer__cell,
+                              explorer__cell--mono,
+                              explorer__col-detail,
+                            ],
+                            tooltip = "@r.detail_tip",
+                          )
+                        }
                       }
                     }
                   }
-                }
-              }
-              tablecolumn(
-                key = type,
-                :label = t("explorer.col_type"),
-                class = explorer__col-type,
-              ) {
-                ExplorerMenu(
-                  kind = @r.kind,
-                  id = @r.id,
-                  has_content = @r.has_content,
-                  in_environment = @r.in_environment,
-                ) {
-                  text("@r.type", class = [explorer__cell, u-fill])
-                }
-              }
-              tablecolumn(
-                key = status,
-                :label = t("explorer.col_state"),
-                class = explorer__col-state,
-              ) {
-                ExplorerMenu(
-                  kind = @r.kind,
-                  id = @r.id,
-                  has_content = @r.has_content,
-                  in_environment = @r.in_environment,
-                ) {
-                  row(class = u-fill) {
-                    row(
-                      if = @r.status != "",
-                      class = "explorer-badge explorer-badge--@r.tone",
-                    ) {
-                      text(
-                        "●",
-                        if = @r.tone != "none",
-                        class = explorer-badge__dot,
-                      )
-                      text("@r.status", class = explorer-badge__text)
-                    }
-                  }
-                }
-              }
-              tablecolumn(
-                key = detail,
-                :label = t("explorer.col_detail"),
-                class = explorer__col-detail,
-              ) {
-                ExplorerMenu(
-                  kind = @r.kind,
-                  id = @r.id,
-                  has_content = @r.has_content,
-                  in_environment = @r.in_environment,
-                ) {
-                  text(
-                    "@r.short_detail",
-                    class = [explorer__cell, explorer__cell--mono, u-fill],
-                    tooltip = "@r.detail_tip",
-                  )
                 }
               }
             }
           }
-        }
-        else {
+        } else {
           scrollable(width = fill, height = fill) {
-            flow(spacing = 12, row_spacing = 12, class = explorer__grid) {
+            surface(
+              ::items = @explorer_rows,
+              :cell_width = @explorer_cell_width,
+              :cell_height = @explorer_cell_height,
+              spacing = 12,
+              padding = 16,
+              on_select = select_items(),
+              on_move = move_item(),
+            ) {
               each @explorer_rows as r (key = id) {
-                ExplorerMenu(
+                ExplorerDrag(
                   kind = @r.kind,
                   id = @r.id,
-                  has_content = @r.has_content,
-                  in_environment = @r.in_environment,
-                  fill = false,
+                  name = @r.name,
+                  whole = true,
                 ) {
-                  column(
-                    class = explorer-tile,
-                    :class.explorer-tile--large = @explorer_mode == "large",
-                    :class.explorer-tile--on = @r.selected,
+                  ExplorerMenu(
+                    kind = @r.kind,
+                    id = @r.id,
+                    has_content = @r.has_content,
+                    in_environment = @r.in_environment,
+                    has_access = @r.has_access,
+                    has_resource = @r.has_resource,
+                    grouped = @r.grouped,
+                    whole = true,
                   ) {
-                    button(
-                      class = explorer-tile__hit,
-                      on_click = tile(@r.id),
+                    column(
+                      class = explorer-tile,
+                      :class.explorer-tile--large = @explorer_mode == "large",
+                      :class.explorer-tile--on = @r.selected,
                     ) {
-                      container(class = explorer-tile__box) {
-                        svg(
-                          class = "explorer-tile__icon explorer-icon--@r.hue",
-                          :class.explorer-icon--on = @r.selected,
-                          src = @r.icon,
-                        )
-                      }
-                    }
-                    if @r.id == @explorer_renaming {
-                      form(on_submit = commit_rename(), class = u-fill) {
-                        textinput(
-                          class = explorer__rename,
-                          ::value = @explorer_rename_text,
-                          on_change = type_name(),
-                          autofocus = true,
-                        )
-                      }
-                    } else {
                       button(
                         class = explorer-tile__hit,
-                        on_click = name_click(@r.id),
+                        on_click = tile(@r.id),
                       ) {
-                        text("@r.tile_name", class = explorer-tile__label)
+                        container(class = explorer-tile__box) {
+                          svg(
+                            class = "explorer-tile__svg explorer-icon--@r.hue",
+                            :class.explorer-icon--on = @r.selected,
+                            src = @r.icon,
+                          )
+                        }
                       }
-                    }
-                    row(class = explorer-tile__meta) {
-                      text(
-                        "●",
-                        if = @r.tone != "none",
-                        class = "explorer-tile__dot explorer-dot--@r.tone",
-                      )
-                      text(
-                        "@r.caption",
-                        class = [
-                    explorer-tile__caption,
-                    "explorer-tile__caption--@r.tone",
-                  ],
-                      )
+                      if @r.id == @explorer_renaming {
+                        form(on_submit = commit_rename(), class = u-fill) {
+                          textinput(
+                            class = explorer__rename,
+                            ::value = @explorer_rename_text,
+                            on_change = type_name(),
+                            autofocus = true,
+                            commit_on_blur = true,
+                          )
+                        }
+                      } else {
+                        button(
+                          class = explorer-tile__hit,
+                          on_click = name_click(@r.id),
+                        ) {
+                          text("@r.tile_name", class = explorer-tile__label)
+                        }
+                      }
+                      row(class = explorer-tile__meta) {
+                        text(
+                          "●",
+                          if = @r.tone != "none",
+                          class = "explorer-tile__dot explorer-dot--@r.tone",
+                        )
+                        text(
+                          "@r.caption",
+                          class = [
+                            explorer-tile__caption,
+                            "explorer-tile__caption--@r.tone",
+                          ],
+                        )
+                      }
                     }
                   }
                 }

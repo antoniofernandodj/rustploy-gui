@@ -36,7 +36,7 @@ function H.environment_destroy_here(): ()
 end
 
 return {
-    store = Stores.project_environments,
+    store = Stores.of(Stores.project_environments, Stores.destroy_environment),
     state = {},
     commands = {
         environment_open_origin = function(_vm: ShellEnvironmentCompareVm)

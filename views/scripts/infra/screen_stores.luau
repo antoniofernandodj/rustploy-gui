@@ -97,7 +97,8 @@ M.dados = app_store("dados", {
 
 -- Estado transitório da barra de tarefas do desktop.
 M.desktop = app_store("desktop", {
-    desktop_shortcuts = json.array({}),
+    -- Os atalhos e os widgets da grade (handlers/shell/desktop_layout.luau).
+    desktop_items = json.array({}),
     desktop_sort_mode = "free",
     desktop_next_job = "—",
     desktop_last_backup = "",
@@ -244,6 +245,16 @@ M.explorer = app_store("explorer", {
     explorer_open = "",
     explorer_sizes = "300 fill",
     explorer_rows = json.array({}),
+    -- O menu de botão direito com mais de um item escolhido: as ações que
+    -- valem para todos e se o grupo é misto (explorer_group.luau).
+    explorer_group_actions = json.array({}),
+    explorer_group_is_mixed = false,
+    -- A pasta aberta, quando ela aceita um item da Infra solto nela.
+    explorer_drop_target = "",
+    explorer_drop_accepts = "nothing",
+    -- A célula da grade, na vista de ícones e na de ícones grandes.
+    explorer_cell_width = 156,
+    explorer_cell_height = 168,
     -- O item escolhido na pasta; com mais de um, `explorer_selection`.
     explorer_row = "",
     explorer_selection = json.array({}),
@@ -295,6 +306,11 @@ M.explorer = app_store("explorer", {
     explorer_properties = "",
     explorer_properties_name = "",
     explorer_properties_tab = "general",
+    -- O que o projeto é, em pares rótulo/valor, e o tipo dele no subtítulo.
+    explorer_properties_kind = "",
+    explorer_properties_summary = json.array({}),
+    -- Algo em andamento num diálogo: ele não fecha até a resposta.
+    explorer_dialog_is_busy = false,
 })
 
 -- O cabeçalho e a aba "Geral" do serviço aberto no Explorador
@@ -348,6 +364,26 @@ M.infra = app_store("infra", {
     infra_plan_open = false,
     infra_plan_unchanged = "",
     infra_storage_rows = json.array({}),
+})
+
+-- O diálogo "Dar acesso" do Explorador (handlers/shell/explorer_grant.luau).
+M.explorer_grant = app_store("explorer_grant", {
+    grant_is_open = false,
+    -- Sobe a cada abertura: é o que limpa os campos.
+    grant_session = 0,
+    grant_item_id = "",
+    grant_item_name = "",
+    grant_project_id = "",
+    grant_project_path = "",
+    grant_project_name = "",
+    -- Database | Vhost | Bucket | Instance.
+    grant_resource_kind = "",
+    grant_suggested_name = "",
+    -- O que o projeto já tem neste item, em texto ("" = nada).
+    grant_existing = "",
+    grant_can_create = true,
+    grant_problem = "",
+    grant_is_busy = false,
 })
 
 M.infra_grant = app_store("infra_grant", {
@@ -650,6 +686,10 @@ M.shell = app_store("shell", {
     service_spec = "{}",
     connected_server = "",
     daemon_version = "",
+    -- A área de trabalho, carregada depois do login (shell_loader.luau).
+    shell_component = "Desktop",
+    shell_is_ready = false,
+    shell_error_message = "",
 })
 
 -- A ordenação de cada tabela ("coluna asc" | "coluna desc"): a própria tabela

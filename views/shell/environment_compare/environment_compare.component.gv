@@ -12,11 +12,19 @@ component {
 
   scrollable(direction = vertical, class = u-fill-all) {
     column(class = environments) {
-      DestroyEnvironmentForm(
-        if = @environment_destroy_open,
-        session = @environment_destroy_session,
-        name_hint = @environment_destroy_name
-      )
+      column(class = explorer-dialog, if = @environment_destroy_open) {
+        column(class = explorer-dialog__head) {
+          text("@environment_destroy_title", class = explorer-dialog__title)
+          text(
+            "@environment_destroy_hint",
+            class = explorer-dialog__subtitle,
+          )
+        }
+        DestroyEnvironmentForm(
+          session = @environment_destroy_session,
+          name_hint = @environment_destroy_name
+        )
+      }
 
       column(class = environments__block) {
         row(class = env__head) {

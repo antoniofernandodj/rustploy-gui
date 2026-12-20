@@ -49,10 +49,8 @@ local function principal()
 end
 
 local function explorador()
-    local tela = component(
-        "views/mini_app_window/apps/explorer.component.gv",
-        {}
-    )
+    local tela =
+        component("views/mini_app_window/apps/explorer.component.gv", {})
     tela:eval(SEMEAR)
     return tela
 end
@@ -63,15 +61,16 @@ local function layout_da(tela)
     ]])
 end
 
-local function primeiro_slot(tela)
+local function atalhos(tela)
     return tela:eval([[
         local Stores = require("infra/screen_stores")
-        local atalhos = Stores.desktop.desktop_shortcuts or {}
-        if type(atalhos) ~= "table" or #atalhos == 0 then
-            return "sem-slots"
+        local nomes = {}
+        for _, item in ipairs(Stores.desktop.desktop_items) do
+            if not item.is_widget then
+                table.insert(nomes, item.name)
+            end
         end
-        local primeiro = atalhos[1]
-        return tostring(primeiro.has_item) .. ":" .. primeiro.name
+        return table.concat(nomes, ",")
     ]])
 end
 
@@ -103,7 +102,7 @@ function test_pin__o_broadcast_leva_o_pin_a_janela_principal()
             .. payload
             .. "]==]))"
     )
-    assert_eq(primeiro_slot(tela), "true:loja")
+    assert_eq(atalhos(tela), "loja")
     local layout = json.decode(layout_da(tela))
     assert_eq(#layout.pins, 1)
 end

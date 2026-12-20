@@ -6,10 +6,29 @@ component(scope = parent) {
     prop(name = id, type = string, default = "")
     prop(name = has_content, type = bool, default = false)
     prop(name = in_environment, type = bool, default = false)
-    prop(name = fill, type = bool, default = true)
+    prop(name = has_access, type = bool, default = false)
+    prop(name = has_resource, type = bool, default = false)
+    prop(name = grouped, type = bool, default = false)
+    prop(name = whole, type = bool, default = false)
   }
 
-  column(:class.u-fill = @fill) {
+  column(:class.u-fill-all = @whole, :class.u-fill = !@whole) {
+    if @grouped {
+      // Vários escolhidos: só o que vale para todos (explorer_group.luau).
+      contextmenu {
+        slot
+        menuitem(
+          :label = t("explorer.mixed_selection"),
+          disabled = true,
+          if = @explorer_group_is_mixed,
+        )
+        menuseparator(if = @explorer_group_is_mixed)
+        each @explorer_group_actions as entry {
+          menuseparator(if = @entry.separated)
+          menuitem(label = "@entry.label", on_click = menu(@entry.id, ""))
+        }
+      }
+    } else {
     match @kind {
       "projects_root" {
         contextmenu {
@@ -74,12 +93,14 @@ component(scope = parent) {
           menuitem(
             :label = t("explorer.menu_move_up"),
             on_click = menu("move_up", @id),
+            if = @explorer_mode == "details",
           )
           menuitem(
             :label = t("explorer.menu_move_down"),
             on_click = menu("move_down", @id),
+            if = @explorer_mode == "details",
           )
-          menuseparator
+          menuseparator(if = @explorer_mode == "details")
           menuitem(
             :label = t("explorer.menu_rename"),
             on_click = menu("rename", @id),
@@ -142,12 +163,14 @@ component(scope = parent) {
           menuitem(
             :label = t("explorer.menu_move_up"),
             on_click = menu("move_up", @id),
+            if = @explorer_mode == "details",
           )
           menuitem(
             :label = t("explorer.menu_move_down"),
             on_click = menu("move_down", @id),
+            if = @explorer_mode == "details",
           )
-          menuseparator
+          menuseparator(if = @explorer_mode == "details")
           menuitem(
             :label = t("explorer.menu_compare"),
             on_click = menu("compare", @id),
@@ -230,10 +253,12 @@ component(scope = parent) {
           menuitem(
             :label = t("explorer.menu_move_up"),
             on_click = menu("move_up", @id),
+            if = @explorer_mode == "details",
           )
           menuitem(
             :label = t("explorer.menu_move_down"),
             on_click = menu("move_down", @id),
+            if = @explorer_mode == "details",
           )
           menuseparator
           menuitem(
@@ -256,6 +281,17 @@ component(scope = parent) {
           menuitem(
             :label = t("explorer.menu_logs"),
             on_click = menu("logs", @id),
+          )
+          menuseparator(if = @has_access || @has_resource)
+          menuitem(
+            :label = t("explorer.menu_revoke_access"),
+            on_click = menu("revoke_access", @id),
+            if = @has_access,
+          )
+          menuitem(
+            :label = t("explorer.menu_delete_resource"),
+            on_click = menu("delete_resource", @id),
+            if = @has_resource,
           )
         }
       }
@@ -301,10 +337,12 @@ component(scope = parent) {
           menuitem(
             :label = t("explorer.menu_move_up"),
             on_click = menu("move_up", @id),
+            if = @explorer_mode == "details",
           )
           menuitem(
             :label = t("explorer.menu_move_down"),
             on_click = menu("move_down", @id),
+            if = @explorer_mode == "details",
           )
           menuseparator
           menuitem(
@@ -344,6 +382,7 @@ component(scope = parent) {
           )
         }
       }
+    }
     }
   }
 }

@@ -3,6 +3,7 @@
 -- própria, com o destino e a sessão conectada semeados na abertura.
 local Stores = require("../../scripts/infra/screen_stores")
 local Layout = require("../../scripts/handlers/shell/desktop_layout")
+local Grid = require("../../scripts/presentation/grid_layout")
 local Notifications = require("../../scripts/domain/desktop_notifications")
 local MiniApps = require("../../scripts/handlers/shell/mini_apps")
 local StartMenu = require("../../scripts/handlers/shell/start_menu")
@@ -56,8 +57,8 @@ return {
         set_shortcut_sort = function(_vm: HomeDesktopVm, mode: string)
             Layout.set_sort(mode)
         end,
-        reorder_shortcuts = function(_vm: HomeDesktopVm, order_json: string?)
-            Layout.reorder(order_json or "")
+        move_item = function(_vm: HomeDesktopVm, move: Grid.Move)
+            Layout.move_item(move)
         end,
         -- O ✕ de uma pill da barra de tarefas fecha a janela à distância: a
         -- janela alvo recebe o broadcast e fecha a si mesma. A pill sai daqui

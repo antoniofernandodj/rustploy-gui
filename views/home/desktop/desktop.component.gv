@@ -4,39 +4,20 @@ component {
   resources {
     style(global = true) {
       .desktop { width: fill; height: fill; background: var(--surface); }
-      .desktop__body { width: fill; height: fill; padding: 24; spacing: 24; }
-      .desktop__shortcuts { width: fill; height: fill; spacing: 12; }
-      .desktop__grid { width: fill; spacing: 10; }
+      .desktop__body { width: fill; height: fill; }
       /* Atalho estilo área de trabalho: ícone em caixinha + LED de estado +
          nome embaixo. O fundo vai inline no markup (sem `color`/`background`
          na classe: um `button` sem fundo cai no primário azul do tema e o
          check de contraste compararia fundo com fundo). */
-      .desktop__shortcut { width: 96; height: 104; border_radius: 4; }
+      .desktop__shortcut { width: fill; height: fill; border_radius: 4; }
       .desktop__shortcut:hover { background: #161B22; }
-      .desktop__shortcut--dragging {
-        border_width: 2;
-        border_color: #58A6FF;
-        background: #18283E;
-      }
-      .desktop__shortcut--drop {
-        width: 96;
-        height: 104;
-        border_width: 1;
-        border_color: transparent;
-      }
-      .desktop__shortcut--selected {
-        background: #18283E;
-        border_width: 1;
-        border_color: #2F81F7;
-      }
       .desktop__shortcut-body {
         width: fill;
         height: fill;
+        padding: 10 0 0 0;
         spacing: 4;
         align_x: center;
-        align_y: center;
       }
-      .desktop__drag-handle { size: 9; color: #30363D; }
       .desktop__shortcut-icon {
         width: 46; height: 46; padding: 8 8 1 8;
         align_x: center; align_y: center;
@@ -45,21 +26,21 @@ component {
       }
       .desktop__pin-icon { width: 26; height: 26; color: var(--accent); }
       .desktop__pin-status { width: fill; align_x: end; align_y: center; }
-      .desktop__pin-dot { size: 7; }
-      .desktop__pin-dot--ok { color: #3FB950; }
-      .desktop__pin-dot--bad { color: #F85149; }
-      .desktop__pin-dot--warn { color: #D29922; }
-      .desktop__pin-dot--muted { color: #6E7681; }
+      .desktop__dot { size: 7; }
+      .desktop__dot--ok { color: #3FB950; }
+      .desktop__dot--bad { color: #F85149; }
+      .desktop__dot--warn { color: #D29922; }
+      .desktop__dot--muted { color: #6E7681; }
       .desktop__label {
         width: fill;
         size: 11;
         color: var(--text);
         text_align: center;
       }
-      .desktop__widgets { width: 340; spacing: 10; }
-      .desktop__widgets-head { width: fill; align_y: center; }
+      /* O tamanho vem da grade: quantas células o widget ocupa. */
       .desktop__widget {
         width: fill;
+        height: fill;
         padding: 12;
         spacing: 9;
         background: #161B22;
@@ -289,201 +270,193 @@ component {
   column(class = desktop) {
     shortcut(key = "ctrl+k", on_press = open_start_menu())
     DesktopContext {
-      row(class = desktop__body) {
-      column(class = desktop__shortcuts) {
-        flow(class = desktop__grid) {
-          each @desktop_shortcuts as shortcut (
-            on_reorder = reorder_shortcuts(),
-            reorder_key = slot_id,
-          ) {
-            if @shortcut.has_item {
-              ShortcutContext(
-                kind = @shortcut.kind,
-                target_id = @shortcut.ref,
-              ) {
-                button(
-                  class = desktop__shortcut,
-                  background = "#0D1117",
-                  :class.desktop__shortcut--dragging = @shortcut.__dragging,
-                  on_click = open_shortcut(@shortcut.kind, @shortcut.ref),
-                ) {
-                  column(class = desktop__shortcut-body) {
-                    text(
-                      "⋮⋮",
-                      drag_handle = true,
-                      cursor = grab,
-                      class = desktop__drag-handle,
+      scrollable(class = desktop__body) {
+        // Atalhos e widgets numa grade só: arrastar um empurra os vizinhos
+        // (handlers/shell/desktop_layout.luau).
+        surface(
+          ::items = @desktop_items,
+          cell_width = 96,
+          cell_height = 106,
+          spacing = 10,
+          padding = 16,
+          on_move = move_item(),
+        ) {
+          each @desktop_items as item (key = key) {
+            match @item.kind {
+              "server" {
+                column(class = desktop__widget) {
+                  row(class = desktop__widget-header) {
+                    svg(
+                      src = "assets/icons/ex-server.svg",
+                      class = desktop__widget-icon,
                     )
-                    column(class = desktop__shortcut-icon) {
-                      svg(src = @shortcut.icon, class = desktop__pin-icon)
-                      row(class = desktop__pin-status) {
-                        text(
-                          "●",
-                          if = @shortcut.tone == "ok",
-                          class = [desktop__pin-dot, desktop__pin-dot--ok],
-                        )
-                        text(
-                          "●",
-                          if = @shortcut.tone == "bad",
-                          class = [desktop__pin-dot, desktop__pin-dot--bad],
-                        )
-                        text(
-                          "●",
-                          if = @shortcut.tone == "warn",
-                          class = [desktop__pin-dot, desktop__pin-dot--warn],
-                        )
-                        text(
-                          "●",
-                          if = @shortcut.tone == "muted",
-                          class = [desktop__pin-dot, desktop__pin-dot--muted],
-                        )
-                      }
+                    text(t("desktop.server"), class = desktop__widget-title)
+                    column(class = desktop__spacer)
+                    text("● online", class = desktop__widget-value--ok)
+                  }
+                  hr
+                  row(class = desktop__metric-head) {
+                    text(t("desktop.host"), class = desktop__widget-label)
+                    column(class = desktop__spacer)
+                    text(@connected_server, class = desktop__widget-value)
+                  }
+                  column(class = desktop__metric) {
+                    row(class = desktop__metric-head) {
+                      text("CPU", class = desktop__widget-label)
+                      column(class = desktop__spacer)
+                      text(
+                        @host_cpu,
+                        if = @host_cpu != "",
+                        class = desktop__widget-value,
+                      )
+                      text(
+                        "—",
+                        if = @host_cpu == "",
+                        class = desktop__widget-value,
+                      )
                     }
-                    text("@shortcut.name", class = desktop__label)
+                    progressbar(
+                      class = desktop__meter,
+                      ::value = @host_cpu_percent,
+                    )
+                  }
+                  column(class = desktop__metric) {
+                    row(class = desktop__metric-head) {
+                      text(t("desktop.memory"), class = desktop__widget-label)
+                      column(class = desktop__spacer)
+                      text(
+                        @host_memory,
+                        if = @host_memory != "",
+                        class = desktop__widget-value,
+                      )
+                      text(
+                        t("desktop.waiting"),
+                        if = @host_memory == "",
+                        class = desktop__widget-label,
+                      )
+                    }
+                    progressbar(
+                      class = desktop__meter,
+                      ::value = @host_memory_percent,
+                    )
+                  }
+                  column(class = desktop__metric) {
+                    row(class = desktop__metric-head) {
+                      text(t("desktop.disk"), class = desktop__widget-label)
+                      column(class = desktop__spacer)
+                      text(
+                        @host_disk,
+                        if = @host_disk != "",
+                        class = desktop__widget-value,
+                      )
+                      text(
+                        t("desktop.waiting"),
+                        if = @host_disk == "",
+                        class = desktop__widget-label,
+                      )
+                    }
+                    progressbar(
+                      class = desktop__meter,
+                      ::value = @host_disk_percent,
+                    )
                   }
                 }
               }
-            } else {
-              container(
-                class = desktop__shortcut--drop,
-                :class.desktop__shortcut--dragging = @shortcut.__dragging,
-              )
+              "deploys" {
+                column(class = desktop__widget) {
+                  row(class = desktop__widget-header) {
+                    svg(
+                      src = "assets/icons/rocket.svg",
+                      class = desktop__widget-icon,
+                    )
+                    text(t("desktop.deploys"), class = desktop__widget-title)
+                    column(class = desktop__spacer)
+                    text(
+                      "@deploy_engine_total_24h · 24 h",
+                      class = desktop__widget-value,
+                    )
+                  }
+                  hr
+                  row(class = desktop__summary-cells) {
+                    row(class = desktop__summary-cell) {
+                      text(
+                        t("desktop.succeeded"),
+                        class = desktop__widget-label,
+                      )
+                      column(class = desktop__spacer)
+                      text(
+                        "@deploy_engine_success_24h",
+                        class = desktop__widget-value--ok,
+                      )
+                    }
+                    row(class = desktop__summary-cell) {
+                      text(t("desktop.failed"), class = desktop__widget-label)
+                      column(class = desktop__spacer)
+                      text(
+                        "@deploy_engine_failed_24h",
+                        class = desktop__widget-value--bad,
+                      )
+                    }
+                  }
+                  row(class = desktop__summary-footer) {
+                    svg(
+                      src = "assets/icons/ex-clock.svg",
+                      class = desktop__widget-icon,
+                    )
+                    text(t("desktop.next_job"), class = desktop__widget-label)
+                    column(class = desktop__spacer)
+                    text("@desktop_next_job", class = desktop__widget-value)
+                  }
+                  row(class = desktop__summary-footer) {
+                    svg(
+                      src = "assets/icons/ex-database.svg",
+                      class = desktop__widget-icon,
+                    )
+                    text(
+                      t("desktop.last_backup"),
+                      class = desktop__widget-label,
+                    )
+                    column(class = desktop__spacer)
+                    text(
+                      "@desktop_last_backup",
+                      if = @desktop_last_backup != "",
+                      class = desktop__widget-value,
+                    )
+                    text(
+                      t("desktop.no_backup"),
+                      if = @desktop_last_backup == "",
+                      class = desktop__widget-label,
+                    )
+                  }
+                }
+              }
+              else {
+                ShortcutContext(kind = @item.kind, target_id = @item.ref) {
+                  button(
+                    class = desktop__shortcut,
+                    background = "#0D1117",
+                    on_click = open_shortcut(@item.kind, @item.ref),
+                  ) {
+                    column(class = desktop__shortcut-body) {
+                      column(class = desktop__shortcut-icon) {
+                        svg(src = @item.icon, class = desktop__pin-icon)
+                        row(class = desktop__pin-status) {
+                          text(
+                            "●",
+                            if = @item.tone != "none",
+                            class = "desktop__dot desktop__dot--@item.tone",
+                          )
+                        }
+                      }
+                      text("@item.name", class = desktop__label)
+                    }
+                  }
+                }
+              }
             }
           }
         }
       }
-      column(class = desktop__widgets) {
-        row(class = desktop__widgets-head) {
-          text(t("desktop.widgets"), class = desktop__widget-label)
-          column(class = desktop__spacer)
-        }
-        if @desktop_widget_server {
-        column(class = desktop__widget) {
-          row(class = desktop__widget-header) {
-            svg(
-              src = "assets/icons/ex-server.svg",
-              class = desktop__widget-icon,
-            )
-            text(t("desktop.server"), class = desktop__widget-title)
-            column(class = desktop__spacer)
-            text("● online", class = desktop__widget-value--ok)
-          }
-          hr
-          row(class = desktop__metric-head) {
-            text(t("desktop.host"), class = desktop__widget-label)
-            column(class = desktop__spacer)
-            text(@connected_server, class = desktop__widget-value)
-          }
-          column(class = desktop__metric) {
-            row(class = desktop__metric-head) {
-              text("CPU", class = desktop__widget-label)
-              column(class = desktop__spacer)
-              text(
-                @host_cpu,
-                if = @host_cpu != "",
-                class = desktop__widget-value,
-              )
-              text("—", if = @host_cpu == "", class = desktop__widget-value)
-            }
-            progressbar(class = desktop__meter, ::value = @host_cpu_percent)
-          }
-          column(class = desktop__metric) {
-            row(class = desktop__metric-head) {
-              text(t("desktop.memory"), class = desktop__widget-label)
-              column(class = desktop__spacer)
-              text(
-                @host_memory,
-                if = @host_memory != "",
-                class = desktop__widget-value,
-              )
-              text(
-                t("desktop.waiting"),
-                if = @host_memory == "",
-                class = desktop__widget-label,
-              )
-            }
-            progressbar(class = desktop__meter, ::value = @host_memory_percent)
-          }
-          column(class = desktop__metric) {
-            row(class = desktop__metric-head) {
-              text(t("desktop.disk"), class = desktop__widget-label)
-              column(class = desktop__spacer)
-              text(
-                @host_disk,
-                if = @host_disk != "",
-                class = desktop__widget-value,
-              )
-              text(
-                t("desktop.waiting"),
-                if = @host_disk == "",
-                class = desktop__widget-label,
-              )
-            }
-            progressbar(class = desktop__meter, ::value = @host_disk_percent)
-          }
-        }
-        }
-        if @desktop_widget_deploys {
-        column(class = desktop__widget) {
-          row(class = desktop__widget-header) {
-            svg(src = "assets/icons/rocket.svg", class = desktop__widget-icon)
-            text(t("desktop.deploys"), class = desktop__widget-title)
-            column(class = desktop__spacer)
-            text(
-              "@deploy_engine_total_24h · 24 h",
-              class = desktop__widget-value,
-            )
-          }
-          hr
-          row(class = desktop__summary-cells) {
-            row(class = desktop__summary-cell) {
-              text(t("desktop.succeeded"), class = desktop__widget-label)
-              column(class = desktop__spacer)
-              text(
-                "@deploy_engine_success_24h",
-                class = desktop__widget-value--ok,
-              )
-            }
-            row(class = desktop__summary-cell) {
-              text(t("desktop.failed"), class = desktop__widget-label)
-              column(class = desktop__spacer)
-              text(
-                "@deploy_engine_failed_24h",
-                class = desktop__widget-value--bad,
-              )
-            }
-          }
-          row(class = desktop__summary-footer) {
-            svg(
-              src = "assets/icons/ex-clock.svg",
-              class = desktop__widget-icon,
-            )
-            text(t("desktop.next_job"), class = desktop__widget-label)
-            column(class = desktop__spacer)
-            text("@desktop_next_job", class = desktop__widget-value)
-          }
-          row(class = desktop__summary-footer) {
-            svg(
-              src = "assets/icons/ex-database.svg",
-              class = desktop__widget-icon,
-            )
-            text(t("desktop.last_backup"), class = desktop__widget-label)
-            column(class = desktop__spacer)
-            text(
-              "@desktop_last_backup",
-              if = @desktop_last_backup != "",
-              class = desktop__widget-value,
-            )
-            text(
-              t("desktop.no_backup"),
-              if = @desktop_last_backup == "",
-              class = desktop__widget-label,
-            )
-          }
-        }
-        }
-      }
-    }
     }
     row(class = desktop__taskbar) {
       popover(

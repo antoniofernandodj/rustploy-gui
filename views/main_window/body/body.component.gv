@@ -2,16 +2,24 @@
 // store `navigation`. Fica num componente porque a `screen` não leva
 // ViewModel. "shell" na condição: antes de o store chegar a tela vale "", e o
 // que aparece é o login (o padrão), não a área de trabalho.
+//
+// A área de trabalho só é lida depois do login (shell_loader.luau).
 component {
   viewmodel {
     local Stores = require("../../scripts/infra/screen_stores")
-    return { store = Stores.of(Stores.navigation, Stores.login) }
+    return {
+      store = Stores.of(Stores.navigation, Stores.login, Stores.shell),
+      commands = {
+        load_shell = function(_vm: MainWindowBodyVm)
+          require("../../scripts/handlers/shell/shell_loader").load()
+        end,
+      },
+    }
   }
 
   resources {
     link(rel = import, href = "../../login/login.component.gv", as = Login)
-    link(
-      rel = import,
+    lazy_import(
       href = "../../home/desktop/desktop.component.gv",
       as = Desktop,
     )
@@ -19,7 +27,18 @@ component {
 
   column(width = fill, height = fill) {
     if @screen == "shell" {
-      Desktop
+      if @shell_is_ready {
+        render(component = @shell_component)
+      } else if @shell_error_message != "" {
+        column(class = u-center-fill, spacing = 12) {
+          text("@shell_error_message", class = u-error)
+          button(
+            t("common.try_again"),
+            class = [btn, btn--primary],
+            on_click = load_shell(),
+          )
+        }
+      }
     } else {
       Login
     }

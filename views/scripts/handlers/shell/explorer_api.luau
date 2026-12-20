@@ -21,6 +21,7 @@ export type Explorer = {
     open_ref: (kind: string, ref: string, tab_name: string?) -> (),
     move_row: (path: string, direction: number) -> (),
     set_sort: (mode: string) -> (),
+    select_row: (path: string) -> (),
     select_all: () -> (),
     invert_selection: () -> (),
 }

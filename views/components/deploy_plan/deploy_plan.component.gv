@@ -17,6 +17,22 @@ component {
         choice(t("deploy_plan.accept"), value = aceitar)
       }
     }
+    // Vários serviços de uma vez (explorer_group.luau): a ordem somada, com a
+    // marca de quem foi escolhido e de quem veio como dependência.
+    dialog(
+      name = deploy_group,
+      :title = t("deploy_plan.group_title"),
+      icon = question,
+    ) {
+      column(spacing = 8, width = fill) {
+        text(t("deploy_plan.order"), class = u-label-cap)
+        text("{__dialog.message}")
+      }
+      actions {
+        button(t("deploy_plan.reject"))
+        choice(t("deploy_plan.accept"), value = accept)
+      }
+    }
   }
 
   column

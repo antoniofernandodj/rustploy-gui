@@ -1,0 +1,29 @@
+// O arrasto com significado do Explorador, na árvore e na pasta: um item da
+// Infra se leva a um projeto ou ambiente, que o recebe. Os outros itens ficam
+// como estão.
+component(scope = parent) {
+  props {
+    prop(name = kind, type = string, default = "")
+    prop(name = id, type = string, default = "")
+    prop(name = name, type = string, default = "")
+    prop(name = whole, type = bool, default = false)
+  }
+
+  column(:class.u-fill-all = @whole, :class.u-fill = !@whole) {
+    match @kind {
+      "infra_item" {
+        draggable(kind = infra_item, data = @id, label = @name) {
+          slot
+        }
+      }
+      "project", "environment" {
+        dropzone(accepts = infra_item, on_drop = drop_infra(@id)) {
+          slot
+        }
+      }
+      else {
+        slot
+      }
+    }
+  }
+}

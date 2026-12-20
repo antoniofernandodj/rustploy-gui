@@ -1,0 +1,36 @@
+// A casca de todo diálogo do Explorador: o fundo que prende o clique, o
+// cartão, o título, o subtítulo e o erro. O corpo e os botões
+// (`explorer-dialog__actions`) vêm de quem a usa. O clique fora e o Esc
+// fecham, menos com algo em andamento (explorer.luau::press).
+component(scope = parent) {
+  props {
+    prop(name = title, type = string)
+    prop(name = subtitle, type = string, default = "")
+    prop(name = problem, type = string, default = "")
+    prop(name = is_wide, type = bool, default = false)
+  }
+
+  column(class = explorer-dialog__layer, on_press = press("close_dialog")) {
+    column(on_press = press("keep")) {
+      column(
+        class = explorer-dialog,
+        :class.explorer-dialog--wide = @is_wide,
+      ) {
+        column(class = explorer-dialog__head) {
+          text("@title", class = explorer-dialog__title)
+          text(
+            "@subtitle",
+            if = @subtitle != "",
+            class = explorer-dialog__subtitle,
+          )
+        }
+        slot
+        text(
+          "@problem",
+          if = @problem != "",
+          class = explorer-dialog__problem,
+        )
+      }
+    }
+  }
+}

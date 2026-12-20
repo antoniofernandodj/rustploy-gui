@@ -255,7 +255,7 @@ function M.export_here(): ()
     end
     copy_secrets_here(server_id, service_id, project_id)
     local snap = State.snap
-    for _, project in ipairs(if snap then snap.projects else {}) do
+    for _, project in ipairs((snap and snap.projects) or {}) do
         if project.id == project_id then
             State.session.project_name = project.name
         end

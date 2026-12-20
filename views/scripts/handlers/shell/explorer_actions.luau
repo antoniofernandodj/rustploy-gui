@@ -9,6 +9,8 @@ local Helpers = require("../../support/helpers")
 local Tree = require("../../presentation/explorer_tree")
 local ExplorerApi = require("explorer_api")
 local Edit = require("explorer_edit")
+local Group = require("explorer_group")
+local Grant = require("explorer_grant")
 local Properties = require("explorer_properties")
 local Stream = require("stream")
 local MiniApps = require("mini_apps")
@@ -119,14 +121,17 @@ function M.create_project(): ()
         return
     end
     local origin_id = Stores.explorer.explorer_new_environment_of or ""
-    if origin_id ~= "" then
-        create_environment(origin_id, name)
+    if Stores.explorer.explorer_dialog_is_busy then
         return
     end
-    if Projects.create_project(name, "") then
+    Stores.explorer.set { explorer_dialog_is_busy = true }
+    if origin_id ~= "" then
+        create_environment(origin_id, name)
+    elseif Projects.create_project(name, "") then
         Stores.explorer.set { explorer_new_project = false }
         changed()
     end
+    Stores.explorer.set { explorer_dialog_is_busy = false }
 end
 
 -- Vale para a pasta de projeto onde se clicou ou para a que está aberta.
@@ -281,6 +286,8 @@ local ACTIONS: { [string]: Action } = {
     access = function(node)
         explorer().open_ref("infra_item", node.ref, "access")
     end,
+    revoke_access = Grant.revoke,
+    delete_resource = Grant.delete_resource,
     run_now = function(node)
         Jobs.run_now(node.ref)
     end,
@@ -334,6 +341,14 @@ function M.run(action: string, path: string): ()
         return
     end
     local item_action = ACTIONS[action]
+    local chosen = explorer().chosen()
+    -- Sem caminho, a ação é dos escolhidos. As de criar ("new_…") são da
+    -- pasta aberta, seja o que for que esteja escolhido.
+    local is_creation = string.sub(action, 1, 4) == "new_"
+    if path == "" and #chosen > 1 and not is_creation then
+        Group.run(action, chosen)
+        return
+    end
     local node = if path ~= ""
         then explorer().node(path)
         else explorer().target()

@@ -8,6 +8,7 @@ local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
 local Tree = require("../../presentation/explorer_tree")
+local Selection = require("../../presentation/explorer_selection")
 local ExplorerApi = require("explorer_api")
 local ServiceSpec = require("../../domain/service_spec")
 local Stream = require("stream")
@@ -73,14 +74,15 @@ end
 
 --- O que os menus habilitam para o item escolhido.
 function M.publish(chosen: Tree.Node?): ()
-    local copyable = false
+    local items: { Selection.Item } = {}
     for _, node in ipairs(chosen_or_target()) do
-        copyable = copyable or can_copy(node)
+        table.insert(items, { kind = node.kind :: string, enabled = true })
     end
-    local kind = if chosen then chosen.kind else ""
+    local is_group = #items > 1
+    local kind = if chosen and not is_group then chosen.kind else ""
     Stores.explorer.set {
-        explorer_can_rename = can_rename(chosen),
-        explorer_can_copy = copyable,
+        explorer_can_rename = not is_group and can_rename(chosen),
+        explorer_can_copy = Selection.blocked_reason("copy", items) == nil,
         explorer_can_paste = #clipboard > 0 and paste_folder() ~= nil,
         explorer_can_properties = kind == "project"
             or kind == "environment"

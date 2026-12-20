@@ -26,6 +26,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
         }
         return
     end
+    Stores.explorer.set { explorer_dialog_is_busy = true }
     local destroy_ok, destroy_response = api:rpc_checked {
         EnvironmentDestroy = {
             project_id = State.session.environment_destroy_project_id,
@@ -33,6 +34,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
             delete_volumes = delete_volumes,
         },
     }
+    Stores.explorer.set { explorer_dialog_is_busy = false }
     if not destroy_ok then
         toast { message = tostring(destroy_response), kind = "error" }
         return
@@ -53,7 +55,7 @@ function H.destroy(typed_text: string, delete_volumes: boolean): ()
 end
 
 return {
-    store = Stores.destroy_environment,
+    store = Stores.of(Stores.destroy_environment, Stores.explorer),
     state = {
         typed = "",
         delete_volumes = false,

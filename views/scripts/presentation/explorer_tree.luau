@@ -55,6 +55,10 @@ export type Node = {
     in_environment: boolean,
     -- Um nó da pasta Rede: o id do servidor remoto onde o objeto mora.
     server_ref: string,
+    -- Um atalho da Infra: se o projeto tem acesso à instância e os recursos
+    -- (database, vhost, bucket) que ele tem nela.
+    has_access: boolean,
+    resources: { Protocol.InfraResource },
 }
 
 export type Index = { [string]: Node }
@@ -161,6 +165,8 @@ local function node(
         is_folder = false,
         in_environment = false,
         server_ref = "",
+        has_access = false,
+        resources = {},
     }
 end
 
@@ -251,8 +257,19 @@ local function infra_projects(item: Protocol.InfraItem): { [string]: boolean }
     return out
 end
 
---- Monta a árvore. Devolve as raízes (na ordem da tela) e o índice por
---- caminho.
+-- O que o atalho diz na pasta: os recursos do projeto, senão de onde ele vem.
+local function link_detail(resources: { Protocol.InfraResource }): string
+    if #resources == 0 then
+        return i18n.tr("da Infra")
+    end
+    local names = {}
+    for _, resource in ipairs(resources) do
+        table.insert(names, resource.name)
+    end
+    table.sort(names)
+    return table.concat(names, ", ")
+end
+
 -- O estado da última verificação de um servidor remoto: (rótulo, tom).
 local REMOTE_STATUS: { [string]: { string } } = {
     Reachable = { "conectado", "ok" },
@@ -370,6 +387,8 @@ local function network_root(network: NetworkInput?): Node
     return root
 end
 
+--- Monta a árvore. Devolve as raízes (na ordem da tela) e o índice por
+--- caminho.
 function M.build(input: Input): ({ Node }, Index)
     local projects = input.projects or {}
     local services = input.services or {}
@@ -482,7 +501,14 @@ function M.build(input: Input): ({ Node }, Index)
             child.type_label = item.product
             child.status_kind = Util.status_kind(item.status)
             child.status_label = (Util.status_label_color(item.status))
-            child.detail = i18n.tr("da Infra")
+            child.has_access = table.find(item.project_ids or {}, project_id)
+                ~= nil
+            for _, resource in ipairs(item.resources or {}) do
+                if resource.project_id == project_id then
+                    table.insert(child.resources, resource)
+                end
+            end
+            child.detail = link_detail(child.resources)
             file(child, "↗")
         end
         local project_jobs = jobs_of[project_id] or {}
@@ -705,6 +731,8 @@ export type TreeRow = {
     selected: boolean,
     strong: boolean,
     sep: boolean,
+    has_access: boolean,
+    has_resource: boolean,
 }
 
 --- Um item da pasta aberta, na grade ou na tabela.
@@ -727,6 +755,16 @@ export type FolderRow = {
     caption: string,
     modified_at: string,
     selected: boolean,
+    -- Escolhido junto com outros: o botão direito mostra o menu do grupo.
+    grouped: boolean,
+    has_access: boolean,
+    has_resource: boolean,
+    -- O que a `surface` lê: a chave, a célula gravada e se arrastar rearranja
+    -- (um item da Infra é levado a um projeto em vez disso).
+    key: string,
+    movable: boolean,
+    column: number?,
+    row: number?,
 }
 
 --- A árvore como a tela a desenha: só os nós visíveis (os pais abertos), na
@@ -763,6 +801,8 @@ function M.flat(
                 selected = item.path == selected,
                 strong = depth == 0 and item.is_folder,
                 sep = sep,
+                has_access = item.has_access,
+                has_resource = #item.resources > 0,
             })
             if is_open then
                 walk(item.children, depth + 1)
@@ -812,6 +852,11 @@ function M.rows_of(list: { Node }): { FolderRow }
             caption = caption(child),
             modified_at = child.modified_at,
             selected = false,
+            grouped = false,
+            has_access = child.has_access,
+            has_resource = #child.resources > 0,
+            key = child.path,
+            movable = child.kind ~= "infra_item",
         })
     end
     return out

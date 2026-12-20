@@ -185,10 +185,9 @@ function test_explorador_renderiza()
     assert_has_text(tela, "Running")
 end
 
---- o botão direito numa linha da lista traz o menu do tipo dela: cada uma
---- das quatro células de texto leva o menu (o botão direito vale na linha
---- inteira). A árvore de teste não expõe rótulo nem ação de um item de menu;
---- o que cada ação faz está em tests/handlers/explorer.test.luau.
+--- o botão direito numa linha da lista ou num ícone traz o menu do tipo
+--- dele, um por item. A árvore de teste não expõe rótulo nem ação de um item
+--- de menu; o que cada ação faz está em tests/handlers/explorer.test.luau.
 function test_explorador_menu_de_botao_direito()
     local function conta(linhas, modo)
         local tela = app("explorer")
@@ -223,9 +222,8 @@ function test_explorador_menu_de_botao_direito()
                 caption = "",
             },
         }, modo)
-        -- detalhes: um menu em cada uma das quatro células; ícones: um só.
         menus -= menus_vazia
-        assert_eq(menus, if modo == "icons" then 1 else 4)
+        assert_eq(menus, 1)
         return (itens - itens_vazia) / menus
     end
     local esperado = {
@@ -239,7 +237,9 @@ function test_explorador_menu_de_botao_direito()
     }
     for tipo, quantos in esperado do
         assert_eq(itens_de_menu(tipo), quantos)
-        assert_eq(itens_de_menu(tipo, "icons"), quantos)
+        -- "mover para cima/baixo" só existe na lista: na grade, arrasta-se
+        local mover = if quantos > 3 then 2 else 0
+        assert_eq(itens_de_menu(tipo, "icons"), quantos - mover)
     end
 end
 

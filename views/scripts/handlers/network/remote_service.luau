@@ -47,7 +47,7 @@ end
 local function local_projects(): { { id: string, name: string } }
     local out = json.array({})
     local snap = State.snap
-    for _, project in ipairs(if snap then snap.projects else {}) do
+    for _, project in ipairs((snap and snap.projects) or {}) do
         table.insert(out, { id = project.id, name = project.name })
     end
     return out
@@ -58,7 +58,7 @@ local function local_services(
 ): { { id: string, name: string } }
     local out = json.array({})
     local snap = State.snap
-    for _, entry in ipairs(if snap then snap.services else {}) do
+    for _, entry in ipairs((snap and snap.services) or {}) do
         local record = entry.service
         if record.spec.project_id == project_id then
             table.insert(out, { id = record.id, name = record.spec.name })

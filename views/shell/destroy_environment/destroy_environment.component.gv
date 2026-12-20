@@ -1,5 +1,5 @@
-// Destruir ambiente: o nome digitado é a confirmação, com a escolha de apagar
-// os dados.
+// O corpo de "Destruir ambiente": o nome digitado é a confirmação, com a
+// escolha de apagar os dados. O título vem de quem o mostra.
 component {
   props {
     prop(name = session, type = string)
@@ -8,30 +8,29 @@ component {
 
   viewmodel(src = "destroy_environment.vm.luau")
 
-  column(class = route-editor) {
-    text("@environment_destroy_title", class = u-label-cap)
-    text("@environment_destroy_hint", class = u-muted)
-    row(class = route-editor__row) {
-      input(
-        ::value = @typed,
-        placeholder = @name_hint,
-        class = form-input,
-      )
-    }
+  column(class = explorer-dialog__body) {
+    textinput(
+      ::value = @typed,
+      placeholder = @name_hint,
+      class = field__input,
+    )
     checkbox(
+      size = 16,
+      text_size = 13,
       ::checked = @delete_volumes,
       :label = t("project_environments.also_delete_the_data"),
     )
-    row(class = route-editor__row) {
-      column(class = u-fill)
+    row(class = explorer-dialog__actions) {
       button(
         t("common.cancel"),
-        class = [btn, btn--ghost, btn--sm],
+        class = [btn, btn--ghost],
+        :disabled = @explorer_dialog_is_busy,
         on_click = environment_destroy_cancel()
       )
       button(
         t("project_environments.destroy_environment"),
-        class = [btn, btn--danger, btn--sm],
+        class = [btn, btn--danger],
+        :disabled = @explorer_dialog_is_busy,
         on_click = confirm_destroy()
       )
     }

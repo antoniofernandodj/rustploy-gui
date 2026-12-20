@@ -1,0 +1,140 @@
+// O corpo do diálogo "Dar acesso", aberto ao soltar um item da Infra num
+// projeto. O tipo do item escolhe os campos.
+component {
+  props {
+    prop(name = session, type = number, default = 0)
+  }
+  viewmodel(src = "explorer_grant.vm.luau")
+
+  column(class = explorer-dialog__body) {
+    row(class = explorer-dialog__pair) {
+      text(t("explorer_grant.item"), class = explorer-dialog__label)
+      svg(
+        class = [explorer-icon, explorer-icon--green],
+        src = "assets/icons/ex-database.svg",
+      )
+      text("@grant_item_name", class = explorer-dialog__value)
+    }
+    row(class = [explorer-dialog__pair, explorer-dialog__pair--strong]) {
+      text(t("explorer_grant.project"), class = explorer-dialog__label)
+      svg(
+        class = [explorer-icon, explorer-icon--accent],
+        src = "assets/icons/ex-folder.svg",
+      )
+      text("@grant_project_name", class = explorer-dialog__value)
+    }
+
+    if @grant_existing != "" {
+      row(class = explorer-dialog__notice) {
+        text("@grant_existing", class = [explorer-dialog__hint, u-fill])
+        button(
+          t("explorer.menu_open"),
+          class = [btn, btn--ghost, btn--sm],
+          :disabled = @grant_is_busy,
+          on_click = open_existing(),
+        )
+      }
+    }
+
+    if @grant_resource_kind == "Instance" {
+      text(
+        t("explorer_grant.instance_hint"),
+        if = @grant_can_create,
+        class = explorer-dialog__hint,
+      )
+    } else {
+      form(on_submit = submit(), class = explorer-dialog__fields) {
+        text(
+          t("explorer_grant.database_name"),
+          if = @grant_resource_kind == "Database",
+          class = explorer-dialog__label,
+        )
+        text(
+          t("explorer_grant.vhost_name"),
+          if = @grant_resource_kind == "Vhost",
+          class = explorer-dialog__label,
+        )
+        text(
+          t("explorer_grant.bucket_name"),
+          if = @grant_resource_kind == "Bucket",
+          class = explorer-dialog__label,
+        )
+        textinput(
+          class = field__input,
+          :placeholder = @grant_suggested_name,
+          ::value = @name,
+          autofocus = true,
+        )
+      }
+      text(
+        t("explorer_grant.delivered_hint"),
+        if = @grant_resource_kind != "Database",
+        class = explorer-dialog__hint,
+      )
+    }
+
+    if @grant_resource_kind == "Database" {
+      column(class = explorer-dialog__fields) {
+        text(t("explorer_grant.env_var"), class = explorer-dialog__label)
+        textinput(
+          class = field__input,
+          :placeholder = t("databases.env_var_default_database_url"),
+          :disabled = @skip_env,
+          ::value = @env,
+        )
+        checkbox(
+          size = 16,
+          text_size = 13,
+          ::checked = @overwrite,
+          :label = t("explorer_grant.overwrite_env"),
+        )
+        checkbox(
+          size = 16,
+          text_size = 13,
+          ::checked = @skip_env,
+          :label = t("explorer_grant.skip_env"),
+        )
+      }
+      row(class = explorer-dialog__columns) {
+        column(class = explorer-dialog__fields) {
+          text(
+            t("explorer_grant.connection_limit"),
+            class = explorer-dialog__label,
+          )
+          textinput(
+            class = field__input,
+            :placeholder = t("explorer_grant.no_limit"),
+            ::value = @limit,
+          )
+        }
+        column(class = explorer-dialog__fields) {
+          text(
+            t("explorer_grant.statement_timeout"),
+            class = explorer-dialog__label,
+          )
+          textinput(
+            class = field__input,
+            :placeholder = t("explorer_grant.no_limit"),
+            ::value = @timeout,
+          )
+        }
+      }
+    }
+
+    row(class = explorer-dialog__actions) {
+      button(
+        t("common.cancel"),
+        class = [btn, btn--ghost],
+        :disabled = @grant_is_busy,
+        on_click = cancel(),
+      )
+      button(
+        t("explorer_grant.submit"),
+        if = @grant_can_create,
+        class = [btn, btn--primary],
+        :disabled = @grant_is_busy,
+        on_click = submit(),
+      )
+    }
+  }
+}

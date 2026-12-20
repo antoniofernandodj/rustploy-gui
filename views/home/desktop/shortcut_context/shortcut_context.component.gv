@@ -4,7 +4,7 @@ component(scope = parent) {
     prop(name = kind, type = string)
     prop(name = target_id, type = string)
   }
-  column {
+  column(class = u-fill-all) {
     contextmenu {
       slot
       menuitem(

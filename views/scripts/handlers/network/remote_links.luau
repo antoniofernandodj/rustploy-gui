@@ -213,7 +213,7 @@ end
 local function project_of(service_id: string): string
     local State = require("../../infra/state")
     local snap = State.snap
-    for _, entry in ipairs(if snap then snap.services else {}) do
+    for _, entry in ipairs((snap and snap.services) or {}) do
         if entry.service.id == service_id then
             return entry.service.spec.project_id
         end

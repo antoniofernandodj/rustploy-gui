@@ -130,6 +130,7 @@ local function connect(access_key: string): string?
     State.session.connected = true
     Stores.login.set { status_line = i18n.tr("conectado") }
     Stores.navigation.set { screen = "shell" }
+    require("shell_loader").load()
 
     Stream.open_stream()
     -- Depois do stream: se o daemon não alcançar o GitHub, a consulta leva até

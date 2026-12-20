@@ -59,6 +59,16 @@ component {
     )
     link(
       rel = import,
+      href = "explorer_dialog/explorer_dialog.component.gv",
+      as = ExplorerDialog,
+    )
+    link(
+      rel = import,
+      href = "explorer_grant/explorer_grant.component.gv",
+      as = ExplorerGrant,
+    )
+    link(
+      rel = import,
       href = "../destroy_environment/destroy_environment.component.gv",
       as = DestroyEnvironmentForm,
     )
@@ -109,28 +119,47 @@ component {
       }
     }
     if @explorer_new_project {
-      column(class = properties__backdrop, on_press = press("close_dialog")) {
-        column(on_press = press("keep")) {
+      if @explorer_new_environment_of == "" {
+        ExplorerDialog(:title = t("explorer.new_project")) {
+          ExplorerNewProject
+        }
+      } else {
+        ExplorerDialog(
+          :title = t("explorer.new_environment"),
+          :subtitle = t("explorer.new_environment_hint"),
+        ) {
           ExplorerNewProject
         }
       }
     }
     if @environment_destroy_open {
-      column(class = properties__backdrop, on_press = press("close_dialog")) {
-        column(on_press = press("keep"), class = new-project) {
-          DestroyEnvironmentForm(
-            session = @environment_destroy_session,
-            name_hint = @environment_destroy_name,
-          )
-        }
+      ExplorerDialog(
+        title = @environment_destroy_title,
+        subtitle = @environment_destroy_hint,
+      ) {
+        DestroyEnvironmentForm(
+          session = @environment_destroy_session,
+          name_hint = @environment_destroy_name,
+        )
       }
     }
-    // O diálogo, numa camada por cima: o fundo prende o clique.
+    if @grant_is_open {
+      ExplorerDialog(
+        :title = t("explorer_grant.title"),
+        :subtitle = t("explorer_grant.subtitle"),
+        problem = @grant_problem,
+      ) {
+        ExplorerGrant(session = @grant_session)
+      }
+    }
+    // Uma camada por cima: o fundo prende o clique.
     if @explorer_properties != "" {
-      column(class = properties__backdrop, on_press = press("close_dialog")) {
-        column(on_press = press("keep")) {
-          ExplorerProperties
-        }
+      ExplorerDialog(
+        title = @explorer_properties_name,
+        subtitle = @explorer_properties_kind,
+        is_wide = true,
+      ) {
+        ExplorerProperties
       }
     }
   }

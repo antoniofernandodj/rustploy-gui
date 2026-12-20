@@ -13,12 +13,17 @@ local Tree = require("../../presentation/explorer_tree")
 local InfraStore = require("../../domain/infra_store")
 local RemoteNetwork = require("../../domain/remote_network")
 local Search = require("../../presentation/explorer_search")
+local Selection = require("../../presentation/explorer_selection")
+local Grid = require("../../presentation/grid_layout")
 local Tabs = require("explorer_tabs")
 local Detail = require("explorer_detail")
 local Links = require("explorer_links")
 local ExplorerApi = require("explorer_api")
 local Actions = require("explorer_actions")
 local Edit = require("explorer_edit")
+local Group = require("explorer_group")
+local Layout = require("explorer_layout")
+local Grant = require("explorer_grant")
 local Properties = require("explorer_properties")
 local MiniApps = require("mini_apps")
 local Stream = require("stream")
@@ -28,6 +33,13 @@ local M = {}
 
 local roots: { Tree.Node } = {}
 local index: Tree.Index = {}
+
+-- De onde parte um Shift+clique.
+local anchor = ""
+-- O item que já era o único escolhido quando o mouse desceu nele: só aí o
+-- clique abre (ou renomeia). A `surface` escolhe no aperto e o botão de dentro
+-- só avisa ao soltar, quando todo item clicado já está escolhido.
+local armed = ""
 
 type Row = Tree.FolderRow
 -- O que a barra de ferramentas mostra para o item escolhido e a pasta aberta.
@@ -207,10 +219,11 @@ local function summary(shown: Tree.Node?, count: number): string
         .. items
 end
 
--- A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`.
-local function status_line(chosen: Tree.Node?, count: number): string
-    if count > 1 then
-        return string.format(i18n.tr("%d itens escolhidos"), count)
+-- A barra de status do rodapé: o item escolhido, `worker · serviço · falhou`,
+-- ou quantos e de que grupo.
+local function status_line(chosen: Tree.Node?, group: { Tree.Node }): string
+    if #group > 1 then
+        return Group.summary(group)
     end
     if not chosen then
         return ""
@@ -249,6 +262,18 @@ local function item_buttons(chosen: Tree.Node?): ItemButtons
         explorer_deploy_label = if deploy == ""
             then ""
             else i18n.t("explorer.menu_" .. deploy),
+    }
+end
+
+-- Os mesmos botões para vários: só o que vale para todos.
+local function group_buttons(chosen: { Tree.Node }): ItemButtons
+    local action = Selection.main_action(Group.items(chosen))
+    return {
+        explorer_can_logs = false,
+        explorer_deploy_action = action,
+        explorer_deploy_label = if action == ""
+            then ""
+            else Group.label(action, #chosen),
     }
 end
 
@@ -372,6 +397,35 @@ local function empty_hint(): string
     return network_hint(M.current()) or i18n.tr("Pasta vazia.")
 end
 
+-- A célula gravada de cada item, na ordem livre. Sem ela (um item novo, ou a
+-- pasta em ordem de nome ou data), a `surface` usa a primeira livre.
+local function apply_cells(rows: { Row }): ()
+    local is_free = Stores.explorer.explorer_sort_mode == "free"
+        and Stores.explorer.explorer_mode ~= "details"
+        and not Stores.explorer.explorer_filtering
+    if not is_free then
+        return
+    end
+    local cells = Layout.cells(location())
+    for _, row in ipairs(rows) do
+        local node = index[row.id]
+        local cell = node and cells[node.id]
+        if cell then
+            row.column, row.row = cell.column, cell.row
+        end
+    end
+end
+
+-- Um projeto ou ambiente aberto aceita um item da Infra solto no fundo dele.
+local function publish_drop_target(shown: Tree.Node?): ()
+    local accepts = shown ~= nil
+        and (shown.kind == "project" or shown.kind == "environment")
+    Stores.explorer.set {
+        explorer_drop_target = if shown and accepts then shown.path else "",
+        explorer_drop_accepts = if accepts then "infra_item" else "nothing",
+    }
+end
+
 local function publish_folder(shown: Tree.Node?): ()
     local rows = shown_rows()
     local visible: { [string]: boolean } = {}
@@ -389,9 +443,15 @@ local function publish_folder(shown: Tree.Node?): ()
     choose(kept)
     for _, row in ipairs(rows) do
         row.selected = is_chosen[row.id] == true
+        row.grouped = row.selected and #kept > 1
     end
+    apply_cells(rows)
+    publish_drop_target(shown)
+    local is_large = Stores.explorer.explorer_mode == "large"
     Stores.explorer.set {
         explorer_rows = json.array(rows),
+        explorer_cell_width = if is_large then 208 else 156,
+        explorer_cell_height = if is_large then 200 else 168,
         explorer_summary = summary(shown, #rows),
         explorer_hint = if #rows == 0 then empty_hint() else "",
     }
@@ -405,17 +465,28 @@ local function publish_panel(): ()
         publish_folder(shown)
     else
         choose({})
-        Stores.explorer.set { explorer_summary = "", explorer_hint = "" }
+        Stores.explorer.set {
+            explorer_summary = "",
+            explorer_hint = "",
+        }
+        publish_drop_target(nil)
     end
     local chosen = M.target()
-    local count = #selection()
+    local group = M.chosen()
+    local is_group = #group > 1
+    local entries = if is_group then Group.entries(group) else {}
     Stores.explorer.set {
-        explorer_status = status_line(chosen, count),
-        explorer_status_tone = if chosen and count < 2
+        explorer_status = status_line(chosen, group),
+        explorer_status_tone = if chosen and not is_group
             then Tree.tone(chosen)
             else "none",
+        explorer_group_actions = json.array(entries),
+        explorer_group_is_mixed = is_group
+            and Selection.group(Group.items(group)) == "mixed",
     }
-    Stores.explorer.set(item_buttons(chosen))
+    Stores.explorer.set(
+        if is_group then group_buttons(group) else item_buttons(chosen)
+    )
     -- A árvore da esquerda: acende o item escolhido na lista, senão o lugar.
     local row = Stores.explorer.explorer_row or ""
     Stores.explorer.set {
@@ -485,6 +556,7 @@ local function go(path: string, row: string?): ()
         explorer_filter = "",
     }
     choose(if row and row ~= "" then { row } else {})
+    anchor, armed = row or "", ""
     local opened = open_set()
     for _, ancestor in ipairs(Tree.ancestors(path)) do
         opened[ancestor] = true
@@ -709,7 +781,56 @@ end
 function M.select_row(path: string): ()
     leave_edit()
     choose(if index[path] then { path } else {})
+    anchor, armed = path, ""
     publish_panel()
+end
+
+--- Um gesto na pasta (clique, Ctrl, Shift, laço ou o vazio): a `surface` diz
+--- o que foi tocado e a regra diz o que fica escolhido.
+function M.select_items(gesture: Selection.Gesture): ()
+    local first = gesture.keys[1] or ""
+    -- Clicar dentro do campo do nome é mexer no texto, não escolher.
+    if first ~= "" and first == Stores.explorer.explorer_renaming then
+        return
+    end
+    leave_edit()
+    local before = Stores.explorer.explorer_row
+    local paths, next_anchor = Selection.apply(gesture, selection(), anchor)
+    choose(paths)
+    anchor = next_anchor
+    local is_plain = gesture.source == "click"
+        and not gesture.ctrl
+        and not gesture.shift
+    armed = if is_plain and before == first then first else ""
+    publish_panel()
+end
+
+--- Um item foi solto noutra célula: quem estava ali é empurrado, e a pasta
+--- passa à ordem livre.
+function M.move_item(move: Grid.Move): ()
+    if Stores.explorer.explorer_filtering then
+        return
+    end
+    local blocks: { Grid.Block } = {}
+    for _, path in ipairs(move.order) do
+        table.insert(blocks, { key = path, width = 1, height = 1 })
+    end
+    local after = Grid.drop(
+        blocks,
+        Grid.read(move.positions),
+        move.key,
+        { column = move.column, row = move.row },
+        math.max(move.columns, 1)
+    )
+    local cells: Grid.Positions = {}
+    for path, cell in pairs(after) do
+        local node = index[path]
+        if node then
+            cells[node.id] = cell
+        end
+    end
+    Layout.save(location(), cells)
+    M.set_sort("free")
 end
 
 --- O aperto fora de um controle (o `on_press` das views).
@@ -718,6 +839,10 @@ function M.press(action: string): ()
     if action == "clear_selection" then
         M.select_row("")
     elseif action == "close_dialog" then
+        if Stores.explorer.explorer_dialog_is_busy then
+            return
+        end
+        Grant.close()
         Stores.explorer.set {
             explorer_address_editing = false,
             explorer_new_project = false,
@@ -729,22 +854,32 @@ function M.press(action: string): ()
     end
 end
 
+-- Se este clique é o segundo no item. O primeiro só o escolhe (a `surface` já
+-- fez isso, quando há uma) e arma o próximo.
+local function is_second_click(path: string): boolean
+    if path ~= "" and armed == path then
+        armed = ""
+        return true
+    end
+    if Stores.explorer.explorer_row ~= path then
+        M.select_row(path)
+    end
+    armed = path
+    return false
+end
+
 --- Clique no ícone de um item: o primeiro escolhe, o segundo abre.
 function M.tile(path: string): ()
-    if path ~= "" and Stores.explorer.explorer_row == path then
+    if is_second_click(path) then
         M.enter_row(path)
-        return
     end
-    M.select_row(path)
 end
 
 --- Clique no nome de um item: o primeiro escolhe, o segundo renomeia.
 function M.name_click(path: string): ()
-    if path ~= "" and Stores.explorer.explorer_row == path then
+    if is_second_click(path) then
         Edit.start_rename(path)
-        return
     end
-    M.select_row(path)
 end
 
 --- Abre um item da pasta: entra na subpasta, no serviço ou no job.
@@ -886,6 +1021,7 @@ end
 function M.set_mode(mode: string): ()
     if mode == "icons" or mode == "large" or mode == "details" then
         Stores.explorer.set { explorer_mode = mode }
+        publish_panel()
     end
 end
 
@@ -982,6 +1118,10 @@ end
 
 --- Outra janela mudou a ordem de uma pasta.
 function M.receive_layout(payload: unknown): ()
+    if Layout.receive(payload) then
+        publish_panel()
+        return
+    end
     local sent = Helpers.fields(payload)
     if
         type(sent.order) ~= "table"

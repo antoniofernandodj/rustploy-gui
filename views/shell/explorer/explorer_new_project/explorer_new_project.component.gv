@@ -1,33 +1,27 @@
-// O diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter cria.
+// O corpo do diálogo "Novo projeto" (ou "Novo ambiente"): só o nome; Enter
+// cria.
 component(scope = parent) {
-  column(class = new-project) {
-    text(
-      t("explorer.new_project"),
-      if = @explorer_new_environment_of == "",
-      class = explorer__title,
-    )
-    if @explorer_new_environment_of != "" {
-      text(t("explorer.new_environment"), class = explorer__title)
-      text(t("explorer.new_environment_hint"), class = explorer__summary)
-    }
-    form(on_submit = create_project(), class = u-fill) {
+  column(class = explorer-dialog__body) {
+    form(on_submit = create_project(), class = explorer-dialog__fields) {
+      text(t("explorer.name"), class = explorer-dialog__label)
       textinput(
-        class = explorer__address,
-        :placeholder = t("explorer.name"),
+        class = field__input,
         ::value = @explorer_new_project_name,
         on_change = type_project_name(),
         autofocus = true,
       )
     }
-    row(class = new-project__actions) {
+    row(class = explorer-dialog__actions) {
       button(
         t("common.cancel"),
         class = [btn, btn--ghost],
+        :disabled = @explorer_dialog_is_busy,
         on_click = key("cancel"),
       )
       button(
         t("explorer.create"),
         class = [btn, btn--primary],
+        :disabled = @explorer_dialog_is_busy,
         on_click = create_project(),
       )
     }

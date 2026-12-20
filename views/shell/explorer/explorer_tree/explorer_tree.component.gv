@@ -8,6 +8,11 @@ component(scope = parent) {
     )
     link(
       rel = import,
+      href = "../explorer_drag/explorer_drag.component.gv",
+      as = ExplorerDrag,
+    )
+    link(
+      rel = import,
       href = "../explorer_folder_menu/explorer_folder_menu.component.gv",
       as = ExplorerFolderMenu,
     )
@@ -36,11 +41,14 @@ component(scope = parent) {
                   svg(class = explorer-node__chev-icon, src = @n.chevron)
                 }
                 container(class = explorer-node__gap, if = @n.chevron == "")
+                ExplorerDrag(kind = @n.kind, id = @n.id, name = @n.name) {
                 ExplorerMenu(
                   kind = @n.kind,
                   id = @n.id,
                   has_content = @n.has_content,
                   in_environment = @n.in_environment,
+                  has_access = @n.has_access,
+                  has_resource = @n.has_resource,
                 ) {
                   button(
                     class = explorer-node__label,
@@ -66,6 +74,7 @@ component(scope = parent) {
                       )
                     }
                   }
+                }
                 }
               }
             }

@@ -1,4 +1,5 @@
-// O diálogo Propriedades de um projeto: descrição, variáveis e secrets.
+// O corpo do diálogo Propriedades de um projeto ou ambiente: o resumo e a
+// descrição, as variáveis, os secrets e os bancos, uma aba cada.
 component {
   viewmodel(src = "explorer_properties.vm.luau")
   resources {
@@ -30,16 +31,9 @@ component {
   }
 
   column(class = properties) {
-    row(class = properties__head) {
-      text(
-        "{t('explorer.properties')} · @explorer_properties_name",
-        class = [explorer__title, u-fill],
-      )
-      button(t("common.close"), class = [btn, btn--ghost], on_click = close())
-    }
     row(class = tabs__main) {
       TabButton(
-        :label = t("explorer.description"),
+        :label = t("explorer.general"),
         current = @explorer_properties_tab,
         target = general,
         action = tab("general"),
@@ -65,11 +59,27 @@ component {
     }
     column(class = properties__body) {
       if @explorer_properties_tab == "general" {
-        ProjectDescription(
-          owner = @selected_project_id,
-          server = @edit_project_description,
-          revision = @header_revision,
-        )
+        column(class = properties__sections) {
+          column(class = properties__section) {
+            text(t("explorer.summary"), class = properties__section-title)
+            column(class = properties__pairs) {
+              each @explorer_properties_summary as pair {
+                row(class = properties__pair) {
+                  text("@pair.label", class = properties__label)
+                  text("@pair.value", class = properties__value)
+                }
+              }
+            }
+          }
+          column(class = properties__section) {
+            text(t("explorer.description"), class = properties__section-title)
+            ProjectDescription(
+              owner = @selected_project_id,
+              server = @edit_project_description,
+              revision = @header_revision,
+            )
+          }
+        }
       }
       if @explorer_properties_tab == "env" {
         ProjectEnvTab
@@ -85,6 +95,18 @@ component {
           servers_count = @project_shared_servers_count,
         )
       }
+    }
+    row(class = explorer-dialog__actions) {
+      button(
+        t("explorer.menu_open"),
+        class = [btn, btn--ghost],
+        on_click = enter(),
+      )
+      button(
+        t("common.close"),
+        class = [btn, btn--primary],
+        on_click = close(),
+      )
     }
   }
 }
