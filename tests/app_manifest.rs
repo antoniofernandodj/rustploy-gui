@@ -106,22 +106,34 @@ fn every_screen_builds_iced_elements() {
 
 /// A avaliação do glacier é **escopada** (0.38+): só a tela ativa é construída,
 /// não todo template registrado.
+///
+/// Desde a glacier-ui 0.187 o componente importado por `link` é registrado como
+/// `Alias@caminho-resolvido-do-arquivo-importado`, e o nome curto não existe mais
+/// no registro do app. Conferido na 0.187: `Login` → não registrado;
+/// `Login@views/login/login.component.gv` → registrado e `NotEvaluated`. Se
+/// `views/login/login.component.gv` mudar de lugar, é só a chave que muda.
 #[test]
 fn only_the_active_screen_is_evaluated() {
+    const LOGIN: &str = "Login@views/login/login.component.gv";
     let m = boot();
-    for importado in ["Login", "Desktop"] {
-        assert!(
-            m.is_registered(importado),
-            "{importado} deveria ter sido importado por app.gv"
-        );
-    }
     assert!(m.render("app").is_ok(), "a tela ativa renderiza");
+    // Registrado (o `app.gv` alcança `Login` via main_window → body), mas fora de
+    // uso: o motor tem o template parseado, não a árvore avaliada.
+    assert!(m.is_registered(LOGIN), "{LOGIN} deveria estar registrado");
     assert!(
         matches!(
-            m.render("Login"),
+            m.render(LOGIN),
             Err(glacier_ui::GlacierError::NotEvaluated(_))
         ),
-        "uma view importada não deve ficar avaliada como raiz por conta própria"
+        "um template registrado e inativo não deve ser avaliado como raiz própria"
+    );
+    // O vazamento que a 0.187 fechou: `Login` nunca foi importado pelo `app.gv` —
+    // quem o importa é `body.component.gv` —, e ainda assim era alcançável pelo
+    // nome curto enquanto o import era global. Era isso que a asserção antiga
+    // media, sem dizer.
+    assert!(
+        !m.is_registered("Login"),
+        "import local não registra pelo nome curto"
     );
 }
 
@@ -513,3 +525,4 @@ fn child_windows_can_be_resized() {
     }
     visit(std::path::Path::new("views"));
 }
+
