@@ -27,6 +27,9 @@ fn view_files(directory: &Path, out: &mut Vec<PathBuf>) {
         } else if path
             .extension()
             .is_some_and(|extension| extension == "gv" || extension == "luau")
+            // As declarações geradas (`glacier.d.luau`, `ctx.d.luau`) citam
+            // `t("…")` na documentação: não são chaves do app.
+            && !path.to_string_lossy().ends_with(".d.luau")
         {
             out.push(path);
         }
