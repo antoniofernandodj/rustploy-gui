@@ -42,7 +42,7 @@ component {
     }
 
     text(t("remote_links.connect"), class = u-label-cap)
-    row(class = env__add, if = @server_options is empty) {
+    row(class = env__add, if = @server_options == "[]") {
       text(t("remote_links.no_servers"), class = [u-muted, u-fill])
       button(
         t("remote_links.refresh_servers"),
@@ -57,8 +57,8 @@ component {
     ) {
       select(
         class = form-select,
-        :options = @server_options,
-        :value = @server_id,
+        ::options = @server_options,
+        ::value = @server_id,
         on_change = pick_server(),
         :placeholder = t("remote_links.choose_server"),
         label_field = name,
@@ -73,8 +73,8 @@ component {
     ) {
       select(
         class = form-select,
-        :options = @project_options,
-        :value = @project_id,
+        ::options = @project_options,
+        ::value = @project_id,
         on_change = pick_project(),
         :placeholder = t("remote_links.choose_project"),
         label_field = name,
@@ -89,8 +89,8 @@ component {
     ) {
       select(
         class = form-select,
-        :options = @service_options,
-        :value = @remote_service_id,
+        ::options = @service_options,
+        ::value = @remote_service_id,
         on_change = pick_service(),
         :placeholder = t("remote_links.choose_service"),
         label_field = name,

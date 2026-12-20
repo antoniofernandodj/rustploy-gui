@@ -85,6 +85,7 @@ function M.show_service(server_id: string, service_id: string): ()
     if not still_there then
         chosen_project = if projects[1] then projects[1].id else ""
     end
+    local addresses = service_pairs(record)
     local reachable = server.last_status == nil
         or server.last_status == "Reachable"
     Stores.network.set {
@@ -97,7 +98,8 @@ function M.show_service(server_id: string, service_id: string): ()
         network_service_type = record.spec.product or i18n.tr("serviço"),
         network_service_status = status,
         network_service_tone = Util.status_kind(record.status),
-        network_service_pairs = service_pairs(record),
+        network_service_pairs = addresses,
+        network_has_addresses = #addresses > 0,
         network_server_warning = if reachable
             then ""
             else i18n.tr(
@@ -105,9 +107,10 @@ function M.show_service(server_id: string, service_id: string): ()
                     .. "aparece pode estar velho. Teste de novo em Settings "
                     .. "→ Servidores."
             ),
-        network_local_projects = projects,
+        -- O `select` lê as opções como texto JSON.
+        network_local_projects = json.encode(projects),
         network_local_project_id = chosen_project,
-        network_local_services = local_services(chosen_project),
+        network_local_services = json.encode(local_services(chosen_project)),
         network_local_service_id = "",
         network_message = "",
     }
@@ -116,7 +119,7 @@ end
 function M.pick_local_project(project_id: string): ()
     Stores.network.set {
         network_local_project_id = project_id,
-        network_local_services = local_services(project_id),
+        network_local_services = json.encode(local_services(project_id)),
         network_local_service_id = "",
     }
 end

@@ -61,9 +61,9 @@ end
 local function forget_plan(form: Form): ()
     plan = nil
     form.plan_ready = false
-    form.endpoint_options = json.array({})
+    form.endpoint_options = "[]"
     form.endpoint_id = ""
-    form.preview_rows = json.array({})
+    form.preview_rows = "[]"
     form.warnings = ""
     form.steps = ""
 end
@@ -74,14 +74,14 @@ function M.refresh_servers(form: Form): ()
     if problem then
         toast { message = problem, kind = "error" }
     end
-    form.server_options = M.server_options()
+    form.server_options = json.encode(M.server_options())
 end
 
 --- Volta ao começo, com a lista de servidores que o Explorador ou o
 --- Settings já buscaram (abrir a aba não chama a rede). Se a pasta Rede
 --- deixou um remoto escolhido (Conectar a serviço local), já o aponta.
 function M.start(form: Form): ()
-    form.server_options = M.server_options()
+    form.server_options = json.encode(M.server_options())
     local prefill = Stores.remote_link_prefill.remote_link_prefill or ""
     if prefill == "" then
         return
@@ -97,10 +97,10 @@ function M.pick_server(form: Form, server_id: string): ()
     form.server_id = server_id
     form.project_id = ""
     form.remote_service_id = ""
-    form.service_options = json.array({})
+    form.service_options = "[]"
     forget_plan(form)
     if server_id == "" then
-        form.project_options = json.array({})
+        form.project_options = "[]"
         return
     end
     if not RemoteNetwork.is_loaded(server_id) then
@@ -109,14 +109,15 @@ function M.pick_server(form: Form, server_id: string): ()
             toast { message = problem, kind = "warning" }
         end
     end
-    form.project_options = project_options(server_id)
+    form.project_options = json.encode(project_options(server_id))
 end
 
 function M.pick_project(form: Form, project_id: string): ()
     form.project_id = project_id
     form.remote_service_id = ""
     forget_plan(form)
-    form.service_options = service_options(form.server_id, project_id)
+    form.service_options =
+        json.encode(service_options(form.server_id, project_id))
 end
 
 function M.pick_service(form: Form, service_id: string): ()
@@ -156,7 +157,7 @@ local function show_plan(form: Form, shown: Protocol.RemoteLinkPlan): ()
             chosen = tostring(position)
         end
     end
-    form.endpoint_options = options
+    form.endpoint_options = json.encode(options)
     form.endpoint_id = chosen
     if Helpers.trim(form.env_prefix) == "" then
         form.env_prefix = shown.link.env_prefix
@@ -173,7 +174,7 @@ local function show_plan(form: Form, shown: Protocol.RemoteLinkPlan): ()
                 else entry.value or "",
         })
     end
-    form.preview_rows = rows
+    form.preview_rows = json.encode(rows)
     form.warnings = table.concat(shown.warnings or {}, "\n")
     form.local_secret_exists = shown.local_secret_exists
     form.plan_ready = true
@@ -231,7 +232,19 @@ function M.save(form: Form): boolean
         return false
     end
     local service_id = this_service()
-    local link: Protocol.RemoteLink = table.clone(shown.link)
+    -- Montado campo a campo: `table.clone` recusa o que vem do json.decode.
+    local planned = shown.link
+    local link: Protocol.RemoteLink = {
+        remote_server_id = planned.remote_server_id,
+        remote_project_id = planned.remote_project_id,
+        remote_service_id = planned.remote_service_id,
+        remote_service_name = planned.remote_service_name,
+        endpoint = planned.endpoint,
+        env_prefix = planned.env_prefix,
+        env_names = planned.env_names,
+        secret_name = planned.secret_name,
+        last_fingerprint = planned.last_fingerprint,
+    }
     link.endpoint = chosen_endpoint(form) or link.endpoint
     if (link.secret_name or "") ~= "" then
         local response, problem = RemoteNetwork.call {

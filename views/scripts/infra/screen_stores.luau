@@ -738,10 +738,12 @@ M.network = app_store("network", {
     network_service_status = "",
     network_service_tone = "muted",
     network_service_pairs = json.array({}),
+    network_has_addresses = false,
     network_server_warning = "",
-    network_local_projects = json.array({}),
+    -- Opções de `select`: texto JSON, que é o que o widget lê.
+    network_local_projects = "[]",
     network_local_project_id = "",
-    network_local_services = json.array({}),
+    network_local_services = "[]",
     network_local_service_id = "",
     network_message = "",
 })

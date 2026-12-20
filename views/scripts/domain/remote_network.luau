@@ -21,6 +21,12 @@ export type Contents = {
 
 local servers: { Protocol.RemoteServer } = {}
 local contents: { [string]: Contents } = {}
+-- Se alguma lista já chegou nesta janela (cada janela tem memória própria).
+local fetched = false
+
+function M.is_fetched(): boolean
+    return fetched
+end
 
 function M.servers(): { Protocol.RemoteServer }
     return servers
@@ -97,6 +103,7 @@ function M.refresh_servers(): string?
         return problem
     end
     servers = response.RemoteServers or {}
+    fetched = true
     local kept: { [string]: Contents } = {}
     for _, server in ipairs(servers) do
         kept[server.id] = contents[server.id]
@@ -199,6 +206,7 @@ end
 function M.reset(): ()
     servers = {}
     contents = {}
+    fetched = false
 end
 
 return M

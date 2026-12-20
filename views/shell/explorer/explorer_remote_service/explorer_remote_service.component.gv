@@ -56,7 +56,7 @@ component {
           text(
             t("network.no_addresses"),
             class = u-muted,
-            if = @network_service_pairs is empty,
+            if = !@network_has_addresses,
           )
           each @network_service_pairs as pair {
             row(class = item__pair) {
@@ -76,8 +76,8 @@ component {
           ) {
             select(
               class = form-select,
-              :options = @network_local_projects,
-              :value = @network_local_project_id,
+              ::options = @network_local_projects,
+              ::value = @network_local_project_id,
               on_change = pick_project(),
               :placeholder = t("network.choose_project"),
               label_field = name,
@@ -99,8 +99,8 @@ component {
           ) {
             select(
               class = form-select,
-              :options = @network_local_services,
-              :value = @network_local_service_id,
+              ::options = @network_local_services,
+              ::value = @network_local_service_id,
               on_change = pick_service(),
               :placeholder = t("network.choose_service"),
               label_field = name,

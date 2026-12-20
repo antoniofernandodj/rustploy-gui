@@ -20,14 +20,16 @@ local function links_of(vm: ServiceRemoteLinksVm): { Protocol.RemoteLink }
 end
 
 return {
+    -- As listas são texto JSON: é o que o `select` lê, e uma tabela nova a
+    -- cada passada não estabiliza.
     state = {
-        server_options = json.array({}),
+        server_options = "[]",
         server_id = "",
-        project_options = json.array({}),
+        project_options = "[]",
         project_id = "",
-        service_options = json.array({}),
+        service_options = "[]",
         remote_service_id = "",
-        endpoint_options = json.array({}),
+        endpoint_options = "[]",
         endpoint_id = "",
         env_prefix = "",
         secret_name = "",
@@ -36,7 +38,7 @@ return {
         allow_plain = false,
         plan_ready = false,
         local_secret_exists = false,
-        preview_rows = json.array({}),
+        preview_rows = "[]",
         warnings = "",
         steps = "",
     },

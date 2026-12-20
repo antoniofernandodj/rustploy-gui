@@ -2086,20 +2086,20 @@ export type ServicePickAndAddVm = {
 export type ServiceRemoteLinksVm = {
     allow_plain: boolean,
     endpoint_id: string,
-    endpoint_options: { [any]: any },
+    endpoint_options: string,
     env_prefix: string,
     generate: boolean,
     local_secret_exists: boolean,
     plan_ready: boolean,
-    preview_rows: { [any]: any },
+    preview_rows: string,
     project_id: string,
-    project_options: { [any]: any },
+    project_options: string,
     remote_service_id: string,
     replace: boolean,
     secret_name: string,
     server_id: string,
-    server_options: { [any]: any },
-    service_options: { [any]: any },
+    server_options: string,
+    service_options: string,
     steps: string,
     warnings: string,
     links: unknown,
@@ -2342,6 +2342,7 @@ export type ShellExplorerExplorerPropertiesVm = {
 
 -- shell/explorer/explorer_remote_service/explorer_remote_service.vm.luau
 export type ShellExplorerExplorerRemoteServiceVm = {
+    network_has_addresses: boolean,
     network_local_project_id: string,
     network_local_projects: string,
     network_local_service_id: string,

@@ -223,7 +223,9 @@ end
 -- por subpasta; os projetos e serviços dele só depois de buscados.
 local function com_rede()
     local dados = entrada()
-    dados.network = {
+    -- Passa pelo JSON como os dados do daemon: listas decodificadas não
+    -- aceitam `table.clone`.
+    dados.network = json.decode(json.encode {
         servers = {
             {
                 id = "rs_b",
@@ -255,7 +257,7 @@ local function com_rede()
                 error = "",
             },
         },
-    }
+    })
     return dados
 end
 

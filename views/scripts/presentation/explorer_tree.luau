@@ -269,6 +269,16 @@ function M.remote_status(server: Protocol.RemoteServer): (string, string)
     return i18n.tr(entry[1]), entry[2]
 end
 
+-- Cópia rasa de uma lista. `table.clone` recusa as que vêm do `json.decode`
+-- (metatable protegida), que é como os dados do daemon chegam.
+local function copy<T>(list: { T }): { T }
+    local out = {}
+    for _, item in ipairs(list) do
+        table.insert(out, item)
+    end
+    return out
+end
+
 local function fill_remote_project(
     project_node: Node,
     project: Protocol.Project,
@@ -304,7 +314,7 @@ local function network_root(network: NetworkInput?): Node
     )
     root.type_label = i18n.tr("pasta do sistema")
     local servers: { Protocol.RemoteServer } = if network
-        then table.clone(network.servers)
+        then copy(network.servers)
         else {}
     table.sort(servers, function(left, right)
         return lower(left.name) < lower(right.name)
@@ -328,7 +338,7 @@ local function network_root(network: NetworkInput?): Node
         folder(server_node, "🖥")
         local contents = network and network.contents[server.id]
         if contents then
-            local projects = table.clone(contents.projects)
+            local projects = copy(contents.projects)
             table.sort(projects, function(left, right)
                 return lower(left.name) < lower(right.name)
             end)
@@ -351,7 +361,7 @@ local function network_root(network: NetworkInput?): Node
                 fill_remote_project(
                     project_node,
                     project,
-                    table.clone(contents.services[project.id] or {})
+                    copy(contents.services[project.id] or {})
                 )
             end
         end
