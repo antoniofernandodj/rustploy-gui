@@ -460,6 +460,38 @@ export type ComponentsRegistryTokenStepsVm = {
     valid: (self: ComponentsRegistryTokenStepsVm, ...string) -> boolean,
 }
 
+-- components/remote_env_import/remote_env_import.vm.luau
+export type ComponentsRemoteEnvImportVm = {
+    destination_project_id: string,
+    destination_projects: { [any]: any },
+    destination_service_id: string,
+    destination_services: { [any]: any },
+    no_servers: boolean,
+    open: boolean,
+    plan_title: string,
+    problem: string,
+    projects: { [any]: any },
+    replace: boolean,
+    result: { [any]: any },
+    secrets: { [any]: any },
+    secrets_empty: boolean,
+    server_id: string,
+    servers: { [any]: any },
+    services: { [any]: any },
+    source_project_id: string,
+    source_service_id: string,
+    step: string,
+    variables: { [any]: any },
+    variables_empty: boolean,
+    props: {
+        scope: string,
+        project_id: string,
+        service_id: string,
+    },
+    reset: (self: ComponentsRemoteEnvImportVm, ...string) -> (),
+    valid: (self: ComponentsRemoteEnvImportVm, ...string) -> boolean,
+}
+
 -- components/running_card/running_card.vm.luau
 export type ComponentsRunningCardVm = {
     props: {

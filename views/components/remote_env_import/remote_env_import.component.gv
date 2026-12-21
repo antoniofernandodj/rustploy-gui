@@ -1,0 +1,193 @@
+// "Importar de outro servidor": variáveis e secrets de um projeto ou serviço
+// de um servidor da Rede para o projeto ou serviço daqui. Abre dentro da aba
+// (sem diálogo por cima das Propriedades). Plano:
+// docs/plano-importar-env-e-secrets-entre-servidores.md (no agregador).
+component {
+  viewmodel(src = "remote_env_import.vm.luau")
+
+  props {
+    prop(name = scope, type = string, default = "project")
+    prop(name = project_id, type = string, default = "")
+    prop(name = service_id, type = string, default = "")
+  }
+
+  column(class = remote-import) {
+    if @open {
+      column(class = remote-import__panel) {
+        row(class = remote-import__head) {
+          text(t("remote_import.title"), class = remote-import__title)
+          text(" ", class = u-fill)
+          button(
+            "✕",
+            class = [btn, btn--ghost, btn--sm],
+            on_click = close_wizard(),
+          )
+        }
+
+        if @step == "source" {
+          text(t("remote_import.from"), class = remote-import__label)
+          text(
+            t("remote_import.no_servers"),
+            class = u-muted,
+            if = @no_servers,
+          )
+          row(class = remote-import__fields) {
+            select(
+              class = form-select,
+              ::options = @servers,
+              ::value = @server_id,
+              on_change = pick_server(),
+              :placeholder = t("remote_import.server"),
+              label_field = name,
+              value_field = id,
+            )
+            select(
+              class = form-select,
+              ::options = @projects,
+              ::value = @source_project_id,
+              on_change = pick_source_project(),
+              :placeholder = t("remote_import.project"),
+              label_field = name,
+              value_field = id,
+            )
+            select(
+              class = form-select,
+              ::options = @services,
+              ::value = @source_service_id,
+              :placeholder = t("remote_import.whole_project"),
+              label_field = name,
+              value_field = id,
+            )
+          }
+
+          text(t("remote_import.to"), class = remote-import__label)
+          row(class = remote-import__fields) {
+            select(
+              class = form-select,
+              ::options = @destination_projects,
+              ::value = @destination_project_id,
+              on_change = pick_destination_project(),
+              :placeholder = t("remote_import.project"),
+              label_field = name,
+              value_field = id,
+            )
+            select(
+              class = form-select,
+              ::options = @destination_services,
+              ::value = @destination_service_id,
+              :placeholder = t("remote_import.whole_project"),
+              label_field = name,
+              value_field = id,
+            )
+          }
+
+          row(class = remote-import__actions) {
+            button(
+              t("remote_import.see_what"),
+              class = [btn, btn--primary],
+              on_click = load_plan(),
+            )
+          }
+        }
+
+        if @step == "choose" {
+          row(class = remote-import__actions) {
+            text("@plan_title", class = [u-muted, u-fill])
+            button(
+              t("remote_import.all"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_all(),
+            )
+            button(
+              t("remote_import.none"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_none(),
+            )
+          }
+
+          text(t("remote_import.variables"), class = remote-import__label)
+          text(
+            t("remote_import.no_variables"),
+            class = u-muted,
+            if = @variables_empty,
+          )
+          each @variables as v {
+            row(class = remote-import__row) {
+              checkbox(
+                ::checked = @v.chosen,
+                on_toggle = toggle_variable(@v.key),
+                label = @v.key,
+              )
+              text("@v.value_label", class = remote-import__value)
+              text("@v.here_label", class = remote-import__here)
+            }
+          }
+
+          text(t("remote_import.secrets"), class = remote-import__label)
+          text(
+            t("remote_import.no_secrets"),
+            class = u-muted,
+            if = @secrets_empty,
+          )
+          each @secrets as s {
+            row(class = remote-import__row) {
+              checkbox(
+                ::checked = @s.chosen,
+                on_toggle = toggle_secret(@s.name),
+                label = @s.name,
+              )
+              text("@s.scope_label", class = remote-import__value)
+              text("@s.here_label", class = remote-import__here)
+            }
+          }
+
+          checkbox(
+            ::checked = @replace,
+            :label = t("remote_import.replace"),
+          )
+
+          row(class = remote-import__actions) {
+            button(
+              t("remote_import.back"),
+              class = [btn, btn--ghost],
+              on_click = back(),
+            )
+            button(
+              t("remote_import.import"),
+              class = [btn, btn--primary],
+              on_click = import(),
+            )
+          }
+        }
+
+        if @step == "done" {
+          each @result as r {
+            text("@r.line", class = remote-import__result)
+          }
+          row(class = remote-import__actions) {
+            button(
+              t("remote_import.more"),
+              class = [btn, btn--ghost],
+              on_click = back(),
+            )
+            button(
+              t("common.close"),
+              class = [btn, btn--primary],
+              on_click = close_wizard(),
+            )
+          }
+        }
+
+        text("@problem", class = remote-import__problem, if = @problem != "")
+      }
+    } else {
+      row(class = remote-import__closed) {
+        button(
+          t("remote_import.open"),
+          class = [btn, btn--ghost],
+          on_click = open_wizard(),
+        )
+      }
+    }
+  }
+}

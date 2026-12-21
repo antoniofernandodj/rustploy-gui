@@ -776,6 +776,19 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
         remote_service_id: string,
     },
 } | {
+    RemoteEnvImportPlan: {
+        destination: RemoteSecretLocation,
+        source: RemoteSecretLocation,
+    },
+} | {
+    RemoteEnvImport: {
+        destination: RemoteSecretLocation,
+        on_exists: SecretOnExists?,
+        secrets: { string }?,
+        source: RemoteSecretLocation,
+        variables: { string }?,
+    },
+} | {
     RemoteLinkPlan: {
         endpoint: RemoteEndpoint?,
         env_names: { [string]: string }?,
@@ -1460,6 +1473,34 @@ export type RemoteEndpoint = {
 
 export type RemoteEndpointKind = "HttpsDomain" | "HttpsHostPort" | "PlainHostPort"
 
+export type RemoteEnvHere = "absent" | "same" | "different"
+
+export type RemoteEnvImportItem = {
+    error: string?,
+    kind: string,
+    name: string,
+    outcome: RemoteEnvImportOutcome,
+}
+
+export type RemoteEnvImportOutcome = "imported" | "replaced" | "kept" | "failed"
+
+export type RemoteEnvImportPlan = {
+    secrets: { RemoteEnvImportSecret },
+    variables: { RemoteEnvImportVariable },
+}
+
+export type RemoteEnvImportSecret = {
+    exists_here: boolean,
+    name: string,
+    source_scope: string,
+}
+
+export type RemoteEnvImportVariable = {
+    here: RemoteEnvHere,
+    key: string,
+    value: EnvVarValue,
+}
+
 export type RemoteLink = {
     endpoint: RemoteEndpoint,
     env_names: { [string]: string }?,
@@ -1659,6 +1700,10 @@ export type Response = "Ok" | {
     RemoteSecretCopied: RemoteSecretCopyResult,
 } | {
     RemoteServiceSecretsCopied: { RemoteServiceSecretCopy },
+} | {
+    RemoteEnvImportPlan: RemoteEnvImportPlan,
+} | {
+    RemoteEnvImported: { RemoteEnvImportItem },
 } | {
     RemoteLinkPlan: RemoteLinkPlan,
 } | {
@@ -2303,6 +2348,8 @@ export type ResponseFields = {
     RegistryTokens: { RegistryTokenInfo }?,
     ReleaseDiff: ReleaseDiff?,
     Releases: { Release }?,
+    RemoteEnvImportPlan: RemoteEnvImportPlan?,
+    RemoteEnvImported: { RemoteEnvImportItem }?,
     RemoteLinkPlan: RemoteLinkPlan?,
     RemoteSecretCopied: RemoteSecretCopyResult?,
     RemoteServer: RemoteServer?,

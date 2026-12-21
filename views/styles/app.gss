@@ -853,3 +853,26 @@
 
 /* seletor de idioma: no login e nas Configurações */
 .login__language { spacing: 4; }
+
+/* ── Importar de outro servidor (components/remote_env_import) ─────────── */
+.remote-import          { width: fill; }
+.remote-import__closed  { width: fill; }
+.remote-import__panel {
+  width: fill;
+  spacing: 10;
+  padding: 14 16;
+  background: var(--surface);
+  border_radius: 6;
+  border_width: 1;
+  border_color: var(--border);
+}
+.remote-import__head    { width: fill; align_y: center; }
+.remote-import__title   { size: 15; }
+.remote-import__label   { size: 13; color: var(--muted); }
+.remote-import__fields  { width: fill; spacing: 8; }
+.remote-import__actions { width: fill; spacing: 8; align_y: center; }
+.remote-import__row     { width: fill; spacing: 12; align_y: center; }
+.remote-import__value   { width: fill; size: 13; color: var(--muted); }
+.remote-import__here    { size: 12; color: var(--muted); }
+.remote-import__result  { size: 13; }
+.remote-import__problem { size: 13; color: var(--error); }
