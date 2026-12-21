@@ -81,7 +81,11 @@ component(scope = parent) {
         }
       }
 
-      text("@explorer_hint", if = @explorer_hint != "", class = explorer__hint)
+      // O `text` não tem padding próprio: a margem do aviso mora numa caixa,
+      // na mesma coluna do título da pasta.
+      container(if = @explorer_hint != "", class = explorer__hint-box) {
+        text("@explorer_hint", class = explorer__hint)
+      }
 
       // O fundo da pasta de um projeto também recebe um item da Infra.
       dropzone(

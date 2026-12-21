@@ -145,7 +145,8 @@
 .explorer__title   { size: 22; bold: true; color: #E6EDF3; }
 .explorer__summary { size: 13; color: #8B949E; }
 .explorer__mono    { size: 12; color: #8B949E; font: JetBrains Mono; }
-.explorer__hint    { padding: 0 20; size: 13; color: #8B949E; }
+.explorer__hint-box { width: fill; padding: 4 20; }
+.explorer__hint    { size: 13; color: #8B949E; }
 .explorer__modes {
   padding: 2;
   spacing: 2;
