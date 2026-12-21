@@ -525,4 +525,3 @@ fn child_windows_can_be_resized() {
     }
     visit(std::path::Path::new("views"));
 }
-
