@@ -78,6 +78,93 @@ local function location(): string
     return Stores.explorer.explorer_selected or ""
 end
 
+-- ── Preferências de exibição ─────────────────────────────────────────────
+--
+-- A vista de cada pasta (icons/large/details) fica guardada neste
+-- computador, por servidor, porque os caminhos são de um servidor. A pasta
+-- que nunca teve vista escolhida abre na última escolhida em qualquer pasta.
+-- A barra de ferramentas, a de status e a largura da árvore são do
+-- computador: valem para todo servidor.
+
+local VIEW_MODES = { icons = true, large = true, details = true }
+
+local function folder_modes_key(): string
+    return server_key("explorer_folder_modes")
+end
+
+local function saved_folder_modes(): { [string]: string }
+    local modes: { [string]: string } = {}
+    for path, mode in Helpers.fields(storage.get(folder_modes_key())) do
+        if type(mode) == "string" then
+            modes[path] = mode
+        end
+    end
+    return modes
+end
+
+local function default_mode(): string
+    local saved = storage.get("explorer_view:mode")
+    return if type(saved) == "string" and VIEW_MODES[saved]
+        then saved
+        else "icons"
+end
+
+local function mode_for(path: string): string
+    local saved = saved_folder_modes()[path]
+    return if type(saved) == "string" and VIEW_MODES[saved]
+        then saved
+        else default_mode()
+end
+
+-- A pasta cuja vista já foi aplicada: entrar em outra (navegar, voltar,
+-- trocar de aba) troca a vista para a dela.
+local mode_location: string? = nil
+
+local function apply_folder_mode(): ()
+    local here = location()
+    if here == mode_location then
+        return
+    end
+    mode_location = here
+    local mode = mode_for(here)
+    if Stores.explorer.explorer_mode ~= mode then
+        Stores.explorer.set { explorer_mode = mode }
+    end
+end
+
+local saved_sizes: string? = nil
+
+local function load_view_preferences(): ()
+    local toolbar = storage.get("explorer_view:toolbar")
+    local status = storage.get("explorer_view:status")
+    local sizes = storage.get("explorer_view:sizes")
+    Stores.explorer.set {
+        explorer_show_toolbar = if type(toolbar) == "boolean"
+            then toolbar
+            else Stores.explorer.explorer_show_toolbar,
+        explorer_show_status = if type(status) == "boolean"
+            then status
+            else Stores.explorer.explorer_show_status,
+        explorer_sizes = if type(sizes) == "string" and sizes ~= ""
+            then sizes
+            else Stores.explorer.explorer_sizes,
+    }
+    saved_sizes = if type(sizes) == "string" then sizes else nil
+    -- Força reaplicar a vista da pasta com o que está guardado.
+    mode_location = nil
+end
+
+-- O `splitter` não avisa quando é arrastado: a largura é guardada quando a
+-- tela republica (a cada snapshot), e só se mudou. O `storage` lê o arquivo a
+-- cada `get`: a última largura gravada fica aqui.
+local function remember_sizes(): ()
+    local sizes = Stores.explorer.explorer_sizes
+    if type(sizes) == "string" and sizes ~= "" and sizes ~= saved_sizes then
+        saved_sizes = sizes
+        storage.set("explorer_view:sizes", sizes)
+    end
+end
+
 local function selection(): { string }
     local list = Stores.explorer.explorer_selection
     return if type(list) == "table" then list else {}
@@ -458,6 +545,7 @@ local function publish_folder(shown: Tree.Node?): ()
 end
 
 local function publish_panel(): ()
+    apply_folder_mode()
     local shown = index[location()]
     local content = Detail.content_of(shown)
     publish_location(shown)
@@ -690,6 +778,7 @@ function M.publish(): ()
         explorer_show_toolbar = Stores.explorer.explorer_show_toolbar,
         explorer_show_status = Stores.explorer.explorer_show_status,
     }
+    remember_sizes()
     leave_missing_location()
     publish_panel()
     Detail.sync(M.current())
@@ -706,6 +795,7 @@ end
 
 --- Ao entrar na visão: busca a Infra (não vem no snapshot) e publica.
 function M.enter(): ()
+    load_view_preferences()
     local saved_mode = storage.get(sort_mode_key())
     if saved_mode == "modified" or saved_mode == "free" then
         Stores.explorer.set { explorer_sort_mode = saved_mode }
@@ -1019,22 +1109,28 @@ end
 
 --- A vista da lista: `icons`, `large` ou `details`.
 function M.set_mode(mode: string): ()
-    if mode == "icons" or mode == "large" or mode == "details" then
+    if VIEW_MODES[mode] then
+        local here = location()
+        local modes = saved_folder_modes()
+        modes[here] = mode
+        storage.set(folder_modes_key(), modes)
+        storage.set("explorer_view:mode", mode)
+        mode_location = here
         Stores.explorer.set { explorer_mode = mode }
         publish_panel()
     end
 end
 
 function M.toggle_toolbar(): ()
-    Stores.explorer.set {
-        explorer_show_toolbar = not Stores.explorer.explorer_show_toolbar,
-    }
+    local shown = not Stores.explorer.explorer_show_toolbar
+    storage.set("explorer_view:toolbar", shown)
+    Stores.explorer.set { explorer_show_toolbar = shown }
 end
 
 function M.toggle_status(): ()
-    Stores.explorer.set {
-        explorer_show_status = not Stores.explorer.explorer_show_status,
-    }
+    local shown = not Stores.explorer.explorer_show_status
+    storage.set("explorer_view:status", shown)
+    Stores.explorer.set { explorer_show_status = shown }
 end
 
 function M.set_sort(mode: string): ()
