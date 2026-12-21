@@ -448,7 +448,7 @@
   width: fill;
   height: fill;
   align_x: center;
-  padding: 72 0;
+  padding: 72 32;
   background: #0D1117CC;
 }
 .explorer-dialog {
@@ -460,7 +460,17 @@
   border_color: #30363D;
   background: #161B22;
 }
-.explorer-dialog--wide { width: 780; height: 600; }
+/* O largo (Propriedades) acompanha a janela, com teto: fixo em 780 a lista de
+   secrets da aba Variáveis ficava curta demais para ler o nome inteiro. */
+.explorer-dialog--wide { width: fill; height: fill; }
+/* O teto fica na moldura (filha da camada, que centraliza), não no cartão: no
+   cartão, o limite alinhava à esquerda dentro da moldura. */
+.explorer-dialog__frame--wide {
+  width: fill;
+  max_width: 1100;
+  height: fill;
+  max_height: 820;
+}
 .explorer-dialog__head     { width: fill; spacing: 4; }
 .explorer-dialog__title    { size: 18; bold: true; color: #E6EDF3; }
 .explorer-dialog__subtitle { size: 13; color: #8B949E; }

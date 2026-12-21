@@ -11,7 +11,10 @@ component(scope = parent) {
   }
 
   column(class = explorer-dialog__layer, on_press = press("close_dialog")) {
-    column(on_press = press("keep")) {
+    column(
+      on_press = press("keep"),
+      :class.explorer-dialog__frame--wide = @is_wide,
+    ) {
       column(
         class = explorer-dialog,
         :class.explorer-dialog--wide = @is_wide,
