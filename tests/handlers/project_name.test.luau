@@ -78,7 +78,9 @@ function test_infra__nome_reservado()
         tela:eval([[
             local Name = require("domain/project_name")
             local out = {}
-            for _, nome in { "Infra", " infra ", "INFRA", "Infraestrutura", "loja" } do
+            local nomes =
+                { "Infra", " infra ", "INFRA", "Infraestrutura", "loja" }
+            for _, nome in nomes do
                 table.insert(out, tostring(Name.problem(nome) ~= nil))
             end
             return table.concat(out, ",")
@@ -97,7 +99,8 @@ function test_infra__criar_com_o_nome_reservado()
     ]])
     assert_ne(
         tela:eval([[
-            return require("infra/screen_stores").explorer.explorer_new_project_problem
+            local Stores = require("infra/screen_stores")
+            return Stores.explorer.explorer_new_project_problem
         ]]),
         ""
     )
@@ -109,7 +112,8 @@ function test_infra__criar_com_o_nome_reservado()
     ]])
     assert_eq(
         tela:eval([[
-            return require("infra/screen_stores").explorer.explorer_new_project_problem
+            local Stores = require("infra/screen_stores")
+            return Stores.explorer.explorer_new_project_problem
         ]]),
         ""
     )
@@ -127,7 +131,8 @@ function test_infra__ambiente_pode_se_chamar_infra()
     ]])
     assert_eq(
         tela:eval([[
-            return require("infra/screen_stores").explorer.explorer_new_project_problem
+            local Stores = require("infra/screen_stores")
+            return Stores.explorer.explorer_new_project_problem
         ]]),
         ""
     )

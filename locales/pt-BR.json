@@ -1945,5 +1945,7 @@
   "Este projeto tem mais de um recurso aqui: escolha qual na aba Acessos.": "Este projeto tem mais de um recurso aqui: escolha qual na aba Acessos.",
   "Excluir %s, de %s?": "Excluir %s, de %s?",
   "Excluir recurso": "Excluir recurso",
-  "common.try_again": "Tentar de novo"
+  "common.try_again": "Tentar de novo",
+  "\"Infra\" é um nome reservado do sistema. Escolha outro nome.": "\"Infra\" é um nome reservado do sistema. Escolha outro nome.",
+  "Cancelar": "Cancelar"
 }

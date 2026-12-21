@@ -84,7 +84,8 @@ function test_barras_e_largura_sobrevivem_a_reabrir()
         local E = require("handlers/shell/explorer")
         E.toggle_toolbar()
         E.toggle_status()
-        require("infra/screen_stores").explorer.set { explorer_sizes = "420 fill" }
+        local Stores = require("infra/screen_stores")
+        Stores.explorer.set { explorer_sizes = "420 fill" }
         E.publish()
     ]])
 
