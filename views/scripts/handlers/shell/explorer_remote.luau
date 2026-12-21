@@ -19,6 +19,18 @@ local ExplorerApi = require("explorer_api")
 local M = {}
 
 type Pair = { label: string, value: string }
+type VariableRow = { key: string, value_label: string, chosen: boolean }
+type SecretRow = { name: string, chosen: boolean }
+
+--- A origem e o que já foi marcado, para o assistente (a mesma forma que o
+--- ViewModel dele lê).
+export type Seed = {
+    server_id: string,
+    project_id: string,
+    service_id: string,
+    variables: { string },
+    secrets: { string },
+}
 
 -- Uma variável de lá como o diálogo a mostra (o valor de um secret não existe
 -- aqui: só o nome dele).
@@ -95,8 +107,8 @@ local function summary(node: Tree.Node, variables: number, secrets: number)
 end
 
 local function publish_rows(
-    variables: { { key: string, value_label: string, chosen: boolean } },
-    secrets: { { name: string, chosen: boolean } }
+    variables: { VariableRow },
+    secrets: { SecretRow }
 )
     Stores.explorer.set {
         explorer_remote_vars = json.array(variables),
@@ -138,12 +150,10 @@ function M.tab(name: string): ()
     Stores.explorer.set { explorer_remote_tab = name }
 end
 
-local function current_rows(): (
-    { { key: string, value_label: string, chosen: boolean } },
-    { { name: string, chosen: boolean } }
-)
-    return (Stores.explorer.explorer_remote_vars :: unknown) :: any,
-        (Stores.explorer.explorer_remote_secrets :: unknown) :: any
+local function current_rows(): ({ VariableRow }, { SecretRow })
+    local variables = (Stores.explorer.explorer_remote_vars :: unknown)
+    local secrets = (Stores.explorer.explorer_remote_secrets :: unknown)
+    return variables :: { VariableRow }, secrets :: { SecretRow }
 end
 
 function M.toggle_variable(key: string, value: boolean | string): ()
@@ -181,7 +191,7 @@ end
 
 --- O assistente. `seed` é a origem e o que já foi marcado (das
 --- Propriedades); sem ele, começa em "De onde".
-function M.open_import(seed: { [string]: any }?): ()
+function M.open_import(seed: Seed?): ()
     Stores.explorer.set {
         explorer_import_seed = if seed then json.encode(seed) else "",
         explorer_import_session = Stores.explorer.explorer_import_session + 1,

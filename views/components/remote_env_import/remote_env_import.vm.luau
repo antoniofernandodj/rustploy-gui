@@ -96,15 +96,6 @@ local function local_services(project_id: string): { Option }
     return options
 end
 
-local function project_of_service(service_id: string): string
-    for _, entry in ipairs((State.snap and State.snap.services) or {}) do
-        if entry.service.id == service_id then
-            return entry.service.spec.project_id
-        end
-    end
-    return ""
-end
-
 -- "servidor › projeto › serviço", do que a pasta Rede já buscou.
 local function source_label(
     server_id: string,
@@ -364,16 +355,18 @@ return {
                 vm.problem = problem or i18n.tr("resposta inválida do daemon")
                 return
             end
+            local pre_variables = (vm.pre_variables :: unknown) :: { string }
+            local pre_secrets = (vm.pre_secrets :: unknown) :: { string }
             local variables = Import.variable_rows(plan)
             local secrets = Import.secret_rows(plan)
             -- O que já estava marcado nas Propriedades de onde se veio.
             for _, row in ipairs(variables) do
-                if contains(vm.pre_variables :: any, row.key) then
+                if contains(pre_variables, row.key) then
                     Import.toggle_variable(variables, secrets, row.key, true)
                 end
             end
             for _, row in ipairs(secrets) do
-                if contains(vm.pre_secrets :: any, row.name) then
+                if contains(pre_secrets, row.name) then
                     Import.toggle_secret(secrets, row.name, true)
                 end
             end
