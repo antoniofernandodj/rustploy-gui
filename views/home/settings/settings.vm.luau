@@ -20,16 +20,56 @@ return {
     state = { tabs = json.array({}) },
     init = function(vm: HomeSettingsVm)
         vm.tabs = json.array({
-            { id = "web", label = "Web Server" },
-            { id = "git", label = "Git" },
-            { id = "maintenance", label = i18n.tr("Manutenção") },
-            { id = "gitsync", label = i18n.tr("Sincronização") },
-            { id = "backups", label = i18n.tr("Backups") },
-            { id = "recoverykey", label = i18n.tr("Chave de recuperação") },
-            { id = "recover", label = i18n.tr("Recuperar") },
-            { id = "servers", label = i18n.tr("Servidores") },
-            { id = "updates", label = i18n.tr("Atualizações") },
-            { id = "language", label = i18n.tr("Idioma") },
+            {
+                id = "web",
+                label = "Web Server",
+                icon = "assets/icons/ex-globe.svg",
+            },
+            {
+                id = "git",
+                label = "Git",
+                icon = "assets/icons/ex-link.svg",
+            },
+            {
+                id = "maintenance",
+                label = i18n.tr("Manutenção"),
+                icon = "assets/icons/settings.svg",
+            },
+            {
+                id = "gitsync",
+                label = i18n.tr("Sincronização"),
+                icon = "assets/icons/ex-go.svg",
+            },
+            {
+                id = "backups",
+                label = i18n.tr("Backups"),
+                icon = "assets/icons/ex-archive.svg",
+            },
+            {
+                id = "recoverykey",
+                label = i18n.tr("Chave de recuperação"),
+                icon = "assets/icons/ex-key.svg",
+            },
+            {
+                id = "recover",
+                label = i18n.tr("Recuperar"),
+                icon = "assets/icons/ex-arrow-left.svg",
+            },
+            {
+                id = "servers",
+                label = i18n.tr("Servidores"),
+                icon = "assets/icons/ex-server.svg",
+            },
+            {
+                id = "updates",
+                label = i18n.tr("Atualizações"),
+                icon = "assets/icons/ex-up.svg",
+            },
+            {
+                id = "language",
+                label = i18n.tr("Idioma"),
+                icon = "assets/icons/ex-list.svg",
+            },
         })
     end,
     commands = {

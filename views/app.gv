@@ -21,6 +21,7 @@ app(
     link(rel = stylesheet, href = "views/styles/cards.gss")
     link(rel = stylesheet, href = "views/styles/home.gss")
     link(rel = stylesheet, href = "views/styles/explorer.gss")
+    link(rel = stylesheet, href = "views/styles/workspace.gss")
 
     // JetBrains Mono (src/embedded.rs): só para código e valores (`u-mono`);
     // a interface usa a sans do sistema, a mesma em que o `bold` cai.

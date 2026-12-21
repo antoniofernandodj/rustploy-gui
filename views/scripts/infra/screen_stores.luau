@@ -440,13 +440,6 @@ M.jobs = app_store("jobs", {
     service_jobs_linked_count = 0,
 })
 
--- Qual dos dois botões de idioma está marcado
--- (handlers/settings/language.luau).
-M.language = app_store("language", {
-    language_english_class = "",
-    language_portuguese_class = "",
-})
-
 M.login = app_store("login", {
     -- O token que o login mostra ao abrir: o do servidor usado por último.
     access_key = "",

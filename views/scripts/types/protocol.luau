@@ -830,6 +830,7 @@ export type ContainerMetricsPoint = {
 }
 
 export type DaemonStatus = {
+    server_time: string,
     services_running: number,
     services_total: number,
     uptime_secs: number,
@@ -2153,6 +2154,7 @@ export type SystemMetricsPoint = {
     load_avg_5: number,
     mem_total_bytes: number,
     mem_used_bytes: number,
+    server_time: string,
     timestamp: string,
 }
 

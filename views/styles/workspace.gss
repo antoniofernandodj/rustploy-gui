@@ -1,0 +1,130 @@
+/* ── Janelas de ferramenta com a cara do Explorador ───────────────────────
+   Settings, Runtime, Ingress e Gerenciador de tarefas. Tudo aqui é prefixado
+   por `.ws` (posto no `.content` da janela em mini_app_window/apps), então
+   só repinta essas janelas. A paleta é a de explorer.gss: fundo #0D1117,
+   superfície #161B22, linha #30363D, escolhido #18283E com texto #58A6FF. */
+
+.content.ws { padding: 16 20; spacing: 14; background: #0D1117; }
+
+/* Cabeçalho baixo, como a barra do Explorador. */
+.ws .page-head__title    { size: 18; bold: true; color: #E6EDF3; }
+.ws .page-head__titles   { spacing: 2; }
+.ws .page-head__subtitle { size: 12; color: #8B949E; }
+.ws .page-head__stats    { spacing: 8; }
+.ws .stat-card {
+  padding: 6 12;
+  spacing: 2;
+  border_radius: 4;
+  border_color: #30363D;
+  background: #161B22;
+}
+.ws .stat-card__num { size: 15; }
+.ws .list-filter {
+  padding: 7 12;
+  border_width: 1;
+  border_color: #30363D;
+  border_radius: 4;
+  background: #0D1117;
+}
+
+/* Abas: a escolhida é a pílula azul-escura. */
+.ws .tabs__tab {
+  padding: 8 12;
+  border_radius: 4;
+  background: #0D1117;
+  color: #8B949E;
+}
+.ws .tabs__tab:hover { background: #1C2128; }
+.ws .tabs__tab--active {
+  background: #18283E;
+  color: #58A6FF;
+  bold: true;
+}
+.ws .tabs__tab--active:hover { background: #18283E; }
+
+/* Tabelas e painéis. */
+.ws .panel {
+  background: #0D1117;
+  border_color: #30363D;
+  border_radius: 4;
+  padding: 1;
+}
+.ws .table__head {
+  padding: 10 14;
+  border_radius: 0;
+  background: #161B22;
+}
+.ws .table__head-cell { size: 12; bold: false; color: #8B949E; }
+.ws .table__row { padding: 9 14; }
+.ws .table__row--divided { border_color: #30363D; }
+.ws .table__cell { color: #8B949E; }
+.ws .table__cell--key { color: #E6EDF3; }
+
+/* Barra de ações de uma aba: o respiro que a afasta das bordas. */
+.ws .env__head    { padding: 8 12; spacing: 12; }
+.ws .env__toolbar { padding: 8 12; spacing: 16; }
+.ws .panel > .u-muted { padding: 6 14; }
+/* Sem o prefixo `.ws`: o conteúdo vazio de uma `tableview` e o miolo de um
+   componente não herdam o ancestral. */
+.empty-note    { width: fill; padding: 14; }
+.ws .custom-routes { padding: 4 14; }
+.ws .custom-routes .env__head { padding: 4 0; }
+.ws .custom-routes > .u-muted { padding: 6 0; }
+
+/* Botões chapados. O gradiente de duas paradas iguais anula o global. */
+.ws .btn {
+  padding: 7 12;
+  size: 12;
+  border_radius: 4;
+  border_width: 1;
+  border_color: #30363D;
+  background: #21262D;
+}
+.ws .btn:hover { background: #30363D; }
+.ws .btn--primary {
+  border_color: #1F6FEB;
+  background: #1F6FEB;
+  gradient: #1F6FEB #1F6FEB;
+  color: #FFFFFF;
+}
+.ws .btn--primary:hover { background: #388BFD; gradient: #388BFD #388BFD; }
+.ws .btn--danger {
+  background: #0D1117;
+  gradient: #0D1117 #0D1117;
+  color: #F85149;
+}
+.ws .btn--danger:hover { background: #2A1618; gradient: #2A1618 #2A1618; }
+.ws .btn--xs { padding: 4 9; }
+.ws .btn:disabled { color: #6E7681; }
+
+/* Formulários (Settings). */
+.ws .form-panel {
+  padding: 16;
+  border_radius: 4;
+  border_color: #30363D;
+  background: #161B22;
+}
+.ws .copy-row__value { background: #0D1117; border_color: #30363D; }
+
+/* Menu lateral de Settings, como a árvore do Explorador. */
+.ws .settings__nav {
+  padding: 8;
+  border_radius: 4;
+  background: #161B22;
+}
+.ws .settings__nav-item {
+  height: 32;
+  padding: 0 10;
+  border_radius: 4;
+  background: #161B22;
+}
+.ws .settings__nav-item:hover { background: #1C2128; }
+.ws .settings__nav-item--active {
+  background: #18283E;
+  gradient: #18283E #18283E;
+}
+.ws .settings__nav-item--active:hover { background: #18283E; }
+.settings__nav-row  { height: fill; spacing: 8; align_y: center; }
+.settings__nav-icon { width: 16; height: 16; color: #8B949E; }
+.ws .settings__nav-item--active .settings__nav-icon  { color: #58A6FF; }
+.ws .settings__nav-item--active .settings__nav-label { color: #58A6FF; }

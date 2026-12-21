@@ -19,7 +19,9 @@ component {
       as = StateCell
     )
     component(name = SemContainersRuntime) {
-      text(t("runtime_containers.no_containers"), class = u-muted)
+      container(class = empty-note) {
+        text(t("runtime_containers.no_containers"), class = u-muted)
+      }
     }
   }
 

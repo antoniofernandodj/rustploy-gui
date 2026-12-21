@@ -30,10 +30,9 @@ component {
       as = TableLink,
     )
     component(name = SemPortasDeHost) {
-      text(
-        t("ingress.no_service_has_a_host"),
-        class = u-muted,
-      )
+      container(class = empty-note) {
+        text(t("ingress.no_service_has_a_host"), class = u-muted)
+      }
     }
   }
 

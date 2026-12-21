@@ -86,6 +86,11 @@ local HANDLERS: { [string]: (payload: unknown) -> () } = {
             require("explorer").receive_layout(payload)
         end
     end,
+    language_changed = function(payload)
+        if not MiniApps.is_mini_app() then
+            require("../settings/language").remember(field(payload, "locale"))
+        end
+    end,
     mini_app_open = function(payload)
         if not MiniApps.is_mini_app() and type(payload) == "table" then
             MiniApps.open {

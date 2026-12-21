@@ -44,7 +44,7 @@ local function refresh(vm: LoginVm): ()
 end
 
 return {
-    store = Stores.of(Stores.login, Stores.updates_shared, Stores.language),
+    store = Stores.of(Stores.login, Stores.updates_shared),
     state = {
         token = "",
         server_choice = "",

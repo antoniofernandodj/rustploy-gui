@@ -29,7 +29,9 @@ component {
       as = StateCell
     )
     component(name = SemVolumes) {
-      text(t("runtime_volumes.no_volumes"), class = u-muted)
+      container(class = empty-note) {
+        text(t("runtime_volumes.no_volumes"), class = u-muted)
+      }
     }
   }
 

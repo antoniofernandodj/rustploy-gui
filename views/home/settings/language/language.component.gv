@@ -15,12 +15,26 @@ component {
 
       row(class = login__language) {
         button(
-          class = "{@language_english_class}",
+          class = [btn, btn--primary, btn--xs],
+          if = @__locale == "en",
           on_click = language_select_english(),
           text = English
         )
         button(
-          class = "{@language_portuguese_class}",
+          class = [btn, btn--ghost, btn--xs],
+          else,
+          on_click = language_select_english(),
+          text = English
+        )
+        button(
+          class = [btn, btn--primary, btn--xs],
+          if = @__locale != "en",
+          on_click = language_select_portuguese(),
+          text = Português
+        )
+        button(
+          class = [btn, btn--ghost, btn--xs],
+          else,
           on_click = language_select_portuguese(),
           text = Português
         )

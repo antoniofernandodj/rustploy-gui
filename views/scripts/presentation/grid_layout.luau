@@ -15,6 +15,8 @@ export type Positions = { [string]: Cell }
 --- célula, quantas colunas a grade tem e onde cada um está agora.
 export type Move = {
     key: string,
+    -- Quem foi arrastado junto (glacier-ui 0.192): só `key`, fora de um grupo.
+    keys: { string }?,
     column: number,
     row: number,
     columns: number,
@@ -153,39 +155,37 @@ local function pushed_to(
     )
 end
 
---- Solta `key` em `target`. Quem estava ali vai para a célula seguinte, à
---- direita e depois na linha de baixo, e empurra quem encontrar do mesmo
---- jeito, até uma célula livre. `positions` diz onde cada um está agora.
-function M.drop(
+-- Põe cada item de `targets` na célula pedida; quem estava ali vai para a
+-- célula seguinte, à direita e depois na linha de baixo, e empurra quem
+-- encontrar do mesmo jeito, até uma célula livre.
+local function drop_all(
     blocks: { Block },
     positions: Positions,
-    key: string,
-    target: Cell,
+    targets: Positions,
     columns: number
 ): Positions
     local now = M.place(blocks, positions, columns)
     local resting: { [string]: Placed } = {}
-    local moved: Placed? = nil
+    local settled: { Placed } = {}
+    local out: Positions = {}
     for _, original in ipairs(blocks) do
         local block = fit(original, columns)
-        if block.key == key then
+        local target = targets[block.key]
+        if target then
             local last = math.max(columns - block.width + 1, 1)
-            moved = {
-                block = block,
-                at = {
-                    column = math.clamp(target.column, 1, last),
-                    row = math.max(target.row, 1),
-                },
+            local at = {
+                column = math.clamp(target.column, 1, last),
+                row = math.max(target.row, 1),
             }
+            table.insert(settled, { block = block, at = at })
+            out[block.key] = at
         else
             resting[block.key] = { block = block, at = now[block.key] }
         end
     end
-    if not moved then
+    if #settled == 0 then
         return now
     end
-    local settled: { Placed } = { moved }
-    local out: Positions = { [key] = moved.at }
     -- Cada volta acomoda quem bate no último que se acomodou; um item entra
     -- em `settled` uma vez só, então isto termina.
     local position = 1
@@ -207,6 +207,39 @@ function M.drop(
         out[other_key] = other.at
     end
     return out
+end
+
+--- Solta `key` em `target`. `positions` diz onde cada um está agora.
+function M.drop(
+    blocks: { Block },
+    positions: Positions,
+    key: string,
+    target: Cell,
+    columns: number
+): Positions
+    return drop_all(blocks, positions, { [key] = target }, columns)
+end
+
+--- O que a `surface` avisou: o item solto e, num arrasto em grupo, os demais
+--- de `keys`, todos andando o mesmo tanto que ele.
+function M.drop_move(blocks: { Block }, move: Move): Positions
+    local positions = M.read(move.positions)
+    local columns = math.max(move.columns, 1)
+    local held = positions[move.key]
+    local targets: Positions =
+        { [move.key] = { column = move.column, row = move.row } }
+    if held then
+        for _, key in ipairs(move.keys or {}) do
+            local from = positions[key]
+            if from and key ~= move.key then
+                targets[key] = {
+                    column = from.column + move.column - held.column,
+                    row = from.row + move.row - held.row,
+                }
+            end
+        end
+    end
+    return drop_all(blocks, positions, targets, columns)
 end
 
 --- As posições que se leem do `storage`: só as células válidas. Um número é

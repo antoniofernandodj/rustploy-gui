@@ -960,7 +960,10 @@ local function apply_bus_event(bus_event: any): ()
             ),
         }
         Stores.desktop.set {
-            desktop_server_clock = format.time_hms(system_metrics.timestamp),
+            desktop_server_clock = format.server_clock(
+                system_metrics.server_time,
+                system_metrics.timestamp
+            ),
         }
         Stores.monitoring.set {
             host_cpu = string.format(

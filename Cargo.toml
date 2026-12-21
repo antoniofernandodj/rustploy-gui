@@ -1,6 +1,6 @@
 [package]
 name = "rustploy-gui"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 default-run = "rustploy-gui"
 description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
@@ -63,7 +63,7 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # `Alias@caminho` e não mais pelo nome curto (era o vazamento entre janelas); e o
 # viewport da janela chega ao motor antes da primeira pintura, não só no primeiro
 # resize. Ver glacier-ui/docs/PLANO_LAYOUT_RESPONSIVO.md.
-glacier-ui = { version = "0.191.0", features = ["tray"] }
+glacier-ui = { version = "0.192.1", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }

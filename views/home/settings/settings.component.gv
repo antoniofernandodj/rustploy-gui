@@ -140,7 +140,10 @@ component {
             if = @settings_tab == @secao.id,
             on_click = settings_tab_pick(@secao.id),
           ) {
-            text("@secao.label", class = settings__nav-label)
+            row(class = settings__nav-row) {
+              svg(class = settings__nav-icon, src = @secao.icon)
+              text("@secao.label", class = settings__nav-label)
+            }
           }
 
           button(
@@ -148,7 +151,10 @@ component {
             else,
             on_click = settings_tab_pick(@secao.id)
           ) {
-            text("@secao.label", class = settings__nav-label)
+            row(class = settings__nav-row) {
+              svg(class = settings__nav-icon, src = @secao.icon)
+              text("@secao.label", class = settings__nav-label)
+            }
           }
         }
       }

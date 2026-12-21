@@ -20,6 +20,7 @@ local M = {}
 
 -- Tempo / números (presentation/time.luau)
 M.time_hms = Time.time_hms
+M.server_clock = Time.server_clock
 M.date_time_full = Time.date_time_full
 M.date_day_month_hour_minute = Time.date_day_month_hour_minute
 M.date_day_month_hour_minute_second = Time.date_day_month_hour_minute_second

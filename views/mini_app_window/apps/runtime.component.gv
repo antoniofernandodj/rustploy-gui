@@ -31,7 +31,7 @@ component {
         on_click = close_mini_app(),
       )
     }
-    column(class = content, width = fill, height = fill) {
+    column(class = [content, ws], width = fill, height = fill) {
       RuntimeView
     }
   }

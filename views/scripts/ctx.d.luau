@@ -150,10 +150,11 @@ declare ctx: {
     webhook_shown: string,
     whole: boolean,
     -- lidas no markup, escritas por caminho nenhum que o scanner visse
+    __locale: any,
     t: any,
 }
 
--- 141 chave(s) em 140 vista(s) pelo scanner da árvore.
+-- 142 chave(s) em 140 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -1238,8 +1239,6 @@ export type HomeSettingsGitsyncVm = {
 
 -- home/settings/language/language.vm.luau
 export type HomeSettingsLanguageVm = {
-    language_english_class: string,
-    language_portuguese_class: string,
     props: {},
     reset: (self: HomeSettingsLanguageVm, ...string) -> (),
     valid: (self: HomeSettingsLanguageVm, ...string) -> boolean,
@@ -1483,8 +1482,6 @@ export type LoginVm = {
     token_error: string,
     access_key: string,
     error: string,
-    language_english_class: string,
-    language_portuguese_class: string,
     status_line: string,
     update_app_can_update: boolean,
     update_app_is_available: boolean,

@@ -21,10 +21,9 @@ component {
     )
     // Vazio das listas Docker/Monitoring e dos repositórios do registry.
     component(name = SemMetricas) {
-      text(
-        t("monitoring.no_metrics_yet_waiting_for_the"),
-        class = u-muted,
-      )
+      container(class = empty-note) {
+        text(t("monitoring.no_metrics_yet_waiting_for_the"), class = u-muted)
+      }
     }
   }
 

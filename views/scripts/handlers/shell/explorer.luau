@@ -905,13 +905,7 @@ function M.move_item(move: Grid.Move): ()
     for _, path in ipairs(move.order) do
         table.insert(blocks, { key = path, width = 1, height = 1 })
     end
-    local after = Grid.drop(
-        blocks,
-        Grid.read(move.positions),
-        move.key,
-        { column = move.column, row = move.row },
-        math.max(move.columns, 1)
-    )
+    local after = Grid.drop_move(blocks, move)
     local cells: Grid.Positions = {}
     for path, cell in pairs(after) do
         local node = index[path]

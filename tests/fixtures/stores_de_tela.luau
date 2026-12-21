@@ -107,11 +107,6 @@ local CAMPOS = {
     server_mcp_command = { "store.web.server_mcp_command", "" },
     server_mcp_command_codex = { "store.web.server_mcp_command_codex", "" },
     server_mcp_command_gemini = { "store.web.server_mcp_command_gemini", "" },
-    language_english_class = { "store.language.language_english_class", "" },
-    language_portuguese_class = {
-        "store.language.language_portuguese_class",
-        "",
-    },
     project_env_secret_options = {
         "store.env_secret_options.project_env_secret_options",
         "[]",

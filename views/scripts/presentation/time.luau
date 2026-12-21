@@ -30,6 +30,16 @@ function M.time_hms(iso_timestamp: string?): string
     return date.format(date.to_local(iso_timestamp), "HH:mm:SS") or ""
 end
 
+-- "HH:MM:SS" do relógio do servidor, no fuso **dele**: é o trecho de hora
+-- do RFC 3339 que o daemon manda. Um daemon anterior não manda
+-- `server_time`; aí vale o instante da amostra no fuso local, como era.
+function M.server_clock(server_time: string?, iso_timestamp: string?): string
+    local clock = if server_time
+        then string.match(server_time, "T(%d%d:%d%d:%d%d)")
+        else nil
+    return clock or M.time_hms(iso_timestamp)
+end
+
 -- "dd/mm HH:MM" local.
 function M.date_day_month_hour_minute(iso_timestamp: string?): string
     return date.format(date.to_local(iso_timestamp), i18n.tr("DD/MM HH:mm"))
