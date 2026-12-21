@@ -27,6 +27,9 @@ local MiniApps = require("mini_apps")
 local DesktopNotifications = require("../../domain/desktop_notifications")
 
 local MoveTarget = require("../projects/move_target")
+local ProjectName = require("../../domain/project_name")
+local InfraStore = require("../../domain/infra_store")
+local ExplorerApi = require("explorer_api")
 
 local M = {}
 
@@ -374,6 +377,85 @@ local function only_light_sections(changed: { [string]: boolean }): boolean
     return true
 end
 
+local function is_infra_item(record: Protocol.Service): boolean
+    local shared = record.spec.shared
+    return shared ~= nil and shared.infra == true
+end
+
+-- Hospedeiro sem a marca: servidores antigos (Chiquitos) têm um projeto
+-- "Infra" de antes do `infra_host`. Conta como do sistema quando todos os
+-- serviços dele são itens da Infra; com qualquer outro serviço, continua à
+-- vista (não se esconde trabalho de ninguém).
+local function legacy_hosts(
+    snapshot: SnapshotTypes.Snapshot
+): { [string]: boolean }
+    local items: { [string]: number } = {}
+    local others: { [string]: boolean } = {}
+    for _, entry in ipairs(snapshot.services or {}) do
+        local record: Protocol.Service = entry.service
+        local project_id = record.spec.project_id
+        if is_infra_item(record) then
+            items[project_id] = (items[project_id] or 0) + 1
+        else
+            others[project_id] = true
+        end
+    end
+    local hosts: { [string]: boolean } = {}
+    for _, project in ipairs(snapshot.projects or {}) do
+        if
+            ProjectName.is_reserved(project.name)
+            and (items[project.id] or 0) > 0
+            and not others[project.id]
+        then
+            hosts[project.id] = true
+        end
+    end
+    return hosts
+end
+
+-- O que da lista de serviços muda o que a Infra mostra: quem existe, o estado
+-- e quem é item. Mudou, a lista da Infra (InfraList) é buscada de novo — sem
+-- isso, um item excluído (aqui, em outra janela ou na webui) seguia como
+-- atalho nos projetos até reconectar.
+local last_services_signature: string? = nil
+
+local function services_signature(snapshot: SnapshotTypes.Snapshot): string
+    local parts: { string } = {}
+    for _, entry in ipairs(snapshot.services or {}) do
+        local record: Protocol.Service = entry.service
+        table.insert(
+            parts,
+            record.id
+                .. "="
+                .. tostring(record.status)
+                .. (if is_infra_item(record) then "*" else "")
+        )
+    end
+    table.sort(parts)
+    return table.concat(parts, ";")
+end
+
+local function refresh_infra_if_services_changed(
+    snapshot: SnapshotTypes.Snapshot
+): ()
+    if snapshot.services == nil then
+        return
+    end
+    local signature = services_signature(snapshot)
+    local previous = last_services_signature
+    last_services_signature = signature
+    if previous == nil or previous == signature then
+        return
+    end
+    if not InfraStore.is_loaded() or not State.api then
+        return
+    end
+    Infra.load()
+    if Stores.navigation.view == "explorer" then
+        ExplorerApi.get().publish()
+    end
+end
+
 -- `changed`: as seções que um `snapshot_patch` trouxe (nil = snapshot
 -- inteiro).
 local function apply_snapshot(
@@ -383,10 +465,10 @@ local function apply_snapshot(
     -- O projeto que hospeda a Infra é do sistema: sai da lista aqui, na
     -- entrada, para nenhuma tela (árvore, seletores, menus) o oferecer.
     if changed == nil or changed.projects then
-        local hosts: { [string]: boolean } = {}
+        local hosts = legacy_hosts(snapshot)
         local visible = {}
         for _, project in ipairs(snapshot.projects or {}) do
-            if project.infra_host then
+            if project.infra_host or hosts[project.id] then
                 hosts[project.id] = true
             else
                 table.insert(visible, project)
@@ -397,6 +479,9 @@ local function apply_snapshot(
     end
     State.snap = snapshot
     DesktopLayout.refresh()
+    if changed == nil or changed.services then
+        refresh_infra_if_services_changed(snapshot)
+    end
     if changed ~= nil and only_light_sections(changed) then
         apply_status_section(snapshot.status)
         apply_engine_section(snapshot.engine)
