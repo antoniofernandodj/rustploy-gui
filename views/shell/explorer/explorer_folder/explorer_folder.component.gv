@@ -3,6 +3,11 @@ component(scope = parent) {
   resources {
     link(
       rel = import,
+      href = "../../../components/remote_env_import/remote_env_import.component.gv",
+      as = RemoteEnvImport,
+    )
+    link(
+      rel = import,
       href = "../explorer_menu/explorer_menu.component.gv",
       as = ExplorerMenu,
     )
@@ -79,6 +84,17 @@ component(scope = parent) {
             }
           }
         }
+      }
+
+      // Projeto de outro servidor: importar as variáveis e os secrets dele.
+      container(
+        if = @explorer_remote_server != "",
+        class = explorer__hint-box,
+      ) {
+        RemoteEnvImport(
+          from_server_id = @explorer_remote_server,
+          from_project_id = @explorer_remote_project,
+        )
       }
 
       // O `text` não tem padding próprio: a margem do aviso mora numa caixa,

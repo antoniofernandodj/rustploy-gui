@@ -108,3 +108,34 @@ function test_abrir__sem_destino()
     local tela = nova("antiga")
     assert_nil(roda(tela, [[ N.add("b", "x", "y") return N.mark_read("b") ]]))
 end
+
+--- ao abrir, só as não lidas vêm do armazenamento; a lida não volta
+function test_reabrir__so_traz_as_nao_lidas()
+    local tela = nova("reabrir")
+    roda(tela, [[
+        N.add("a", "lida", "x")
+        N.add("b", "nova", "y")
+        N.mark_read("a")
+        -- a interface abre de novo: a lista vem do armazenamento
+        N.refresh()
+    ]])
+    assert_eq(total(tela), 1)
+    local titulos = tela:eval([[
+        local lista = require("infra/screen_stores").desktop
+            .desktop_notifications
+        return #lista .. ":" .. lista[1].title
+    ]])
+    assert_eq(titulos, "1:nova")
+end
+
+--- a lida continua gravada: o mesmo evento não avisa de novo
+function test_reabrir__lida_nao_e_avisada_outra_vez()
+    local tela = nova("repete")
+    local de_novo = roda(tela, [[
+        N.add("a", "x", "y")
+        N.mark_read("a")
+        return N.add("a", "x", "y")
+    ]])
+    assert_false(de_novo)
+    assert_eq(total(tela), 0)
+end

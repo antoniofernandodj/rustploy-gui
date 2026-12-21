@@ -75,6 +75,28 @@ local function project_of_service(service_id: string): string
     return ""
 end
 
+-- "servidor › projeto › serviço", do que a pasta Rede já buscou.
+local function source_label(
+    server_id: string,
+    project_id: string,
+    service_id: string
+): string
+    local server = RemoteNetwork.server(server_id)
+    local parts = { if server then server.name else server_id }
+    local known = RemoteNetwork.contents()[server_id]
+    for _, project in ipairs(if known then known.projects else {}) do
+        if project.id == project_id then
+            table.insert(parts, project.name)
+            for _, record in ipairs(known.services[project.id] or {}) do
+                if record.id == service_id then
+                    table.insert(parts, record.spec.name)
+                end
+            end
+        end
+    end
+    return table.concat(parts, " › ")
+end
+
 local function reset(vm: ComponentsRemoteEnvImportVm)
     vm.step = "source"
     vm.problem = ""
@@ -194,6 +216,7 @@ return {
         destination_project_id = "",
         destination_services = json.array({}),
         destination_service_id = WHOLE,
+        source_label = "",
         plan_title = "",
         variables = json.array({}),
         variables_empty = true,
@@ -206,6 +229,27 @@ return {
     commands = {
         open_wizard = function(vm: ComponentsRemoteEnvImportVm)
             reset(vm)
+            -- Aberto no painel de outro servidor: a origem é a dele, o destino
+            -- fica em branco para a pessoa escolher.
+            if vm.props.from_server_id ~= "" then
+                vm.server_id = vm.props.from_server_id
+                vm.source_project_id = vm.props.from_project_id
+                vm.source_service_id = if vm.props.from_service_id ~= ""
+                    then vm.props.from_service_id
+                    else WHOLE
+                vm.source_label = source_label(
+                    vm.server_id,
+                    vm.source_project_id,
+                    vm.props.from_service_id
+                )
+                vm.destination_projects = json.array(local_projects())
+                vm.destination_project_id = ""
+                vm.destination_services = json.array({ whole_option() })
+                vm.destination_service_id = WHOLE
+                vm.no_servers = false
+                vm.open = true
+                return
+            end
             local project_id = vm.props.project_id
             local service_id = vm.props.service_id
             if project_id == "" and service_id ~= "" then

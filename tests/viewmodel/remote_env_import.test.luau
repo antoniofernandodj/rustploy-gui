@@ -132,3 +132,53 @@ function test_substituir_confirmado_manda_Replace()
     tela:answer(true)
     assert_true(string.find(ultimo(tela), '"on_exists":"Replace"', 1, true))
 end
+
+-- Aberto no painel de um projeto/serviço de OUTRO servidor: a origem vem
+-- dada e só o destino é escolhido.
+local function da_origem()
+    local tela = nova()
+    tela:set("view", "explorer")
+    tela:eval([[
+        local Stores = require("infra/screen_stores")
+        Stores.explorer.set { explorer_content = "remote_service" }
+        Stores.network.set {
+            network_server_id = "srv_1",
+            network_project_id = "rp1",
+            network_service_id = "rs1",
+        }
+    ]])
+    tela:render()
+    local vm = tela:vm("RemoteEnvImport")
+    vm:call("open_wizard")
+    return tela, vm
+end
+
+function test_da_origem_a_origem_vem_dada_e_o_destino_em_branco()
+    local _, vm = da_origem()
+    assert_eq(vm:get("open"), true)
+    assert_eq(vm:get("server_id"), "srv_1")
+    assert_eq(vm:get("source_project_id"), "rp1")
+    assert_eq(vm:get("source_service_id"), "rs1")
+    assert_eq(vm:get("destination_project_id"), "")
+    assert_eq(#vm:get("destination_projects"), 1)
+end
+
+function test_da_origem_sem_destino_nao_pede_a_previa()
+    local tela, vm = da_origem()
+    vm:call("load_plan")
+    assert_eq(vm:get("step"), "source")
+    assert_true(vm:get("problem") ~= "")
+    local enviado = ultimo(tela) or ""
+    assert_false(string.find(enviado, "RemoteEnvImportPlan", 1, true))
+end
+
+function test_da_origem_manda_a_origem_e_o_destino_escolhido()
+    local tela, vm = da_origem()
+    vm:call("pick_destination_project", "p1")
+    vm:call("load_plan")
+    assert_eq(vm:get("step"), "choose")
+    local plano = ultimo(tela)
+    assert_true(string.find(plano, '"service_id":"rs1"', 1, true))
+    assert_true(string.find(plano, '"remote_server_id":"srv_1"', 1, true))
+    assert_true(string.find(plano, '"project_id":"p1"', 1, true))
+end

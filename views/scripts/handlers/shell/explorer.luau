@@ -541,6 +541,14 @@ local function publish_folder(shown: Tree.Node?): ()
         explorer_cell_height = if is_large then 200 else 168,
         explorer_summary = summary(shown, #rows),
         explorer_hint = if #rows == 0 then empty_hint() else "",
+        -- Num projeto de outro servidor, o painel oferece "Importar para
+        -- um projeto daqui…" com a origem já dada.
+        explorer_remote_server = if shown and shown.kind == "remote_project"
+            then shown.server_ref
+            else "",
+        explorer_remote_project = if shown and shown.kind == "remote_project"
+            then shown.ref
+            else "",
     }
 end
 

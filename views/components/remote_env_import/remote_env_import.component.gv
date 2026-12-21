@@ -9,13 +9,28 @@ component {
     prop(name = scope, type = string, default = "project")
     prop(name = project_id, type = string, default = "")
     prop(name = service_id, type = string, default = "")
+    // Aberto no painel de um projeto ou serviço de OUTRO servidor: a origem
+    // já está dada (servidor, projeto e, se for o caso, serviço) e a pessoa
+    // só escolhe para onde trazer.
+    prop(name = from_server_id, type = string, default = "")
+    prop(name = from_project_id, type = string, default = "")
+    prop(name = from_service_id, type = string, default = "")
   }
 
   column(class = remote-import) {
     if @open {
       column(class = remote-import__panel) {
         row(class = remote-import__head) {
-          text(t("remote_import.title"), class = remote-import__title)
+          text(
+            t("remote_import.title"),
+            class = remote-import__title,
+            if = @from_server_id == "",
+          )
+          text(
+            t("remote_import.open_from"),
+            class = remote-import__title,
+            if = @from_server_id != "",
+          )
           text(" ", class = u-fill)
           button(
             "✕",
@@ -27,11 +42,16 @@ component {
         if @step == "source" {
           text(t("remote_import.from"), class = remote-import__label)
           text(
+            "@source_label",
+            class = remote-import__fixed,
+            if = @from_server_id != "",
+          )
+          text(
             t("remote_import.no_servers"),
             class = u-muted,
             if = @no_servers,
           )
-          row(class = remote-import__fields) {
+          row(class = remote-import__fields, if = @from_server_id == "") {
             select(
               class = form-select,
               ::options = @servers,
@@ -60,7 +80,16 @@ component {
             )
           }
 
-          text(t("remote_import.to"), class = remote-import__label)
+          text(
+            t("remote_import.to"),
+            class = remote-import__label,
+            if = @from_server_id == "",
+          )
+          text(
+            t("remote_import.to_pick"),
+            class = remote-import__label,
+            if = @from_server_id != "",
+          )
           row(class = remote-import__fields) {
             select(
               class = form-select,
@@ -186,6 +215,13 @@ component {
           t("remote_import.open"),
           class = [btn, btn--ghost],
           on_click = open_wizard(),
+          if = @from_server_id == "",
+        )
+        button(
+          t("remote_import.open_from"),
+          class = [btn, btn--ghost],
+          on_click = open_wizard(),
+          if = @from_server_id != "",
         )
       }
     }

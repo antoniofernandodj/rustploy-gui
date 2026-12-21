@@ -36,18 +36,20 @@ local function save(saved: { Notification }): ()
     M.refresh()
 end
 
+--- Publica só as **não lidas**: ao abrir a interface, o que já foi lido não
+--- volta. As lidas continuam gravadas (o `add` usa o id delas para não
+--- avisar de novo do mesmo evento), mas não aparecem.
 function M.refresh(): ()
-    local saved = records()
-    local unread = 0
-    for _, item in ipairs(saved) do
+    local unread: { Notification } = {}
+    for _, item in ipairs(records()) do
         if item.read ~= true then
-            unread += 1
+            table.insert(unread, item)
         end
     end
     Stores.desktop.set {
-        desktop_notifications = json.array(saved),
-        desktop_unread_count = unread,
-        desktop_notification_total = #saved,
+        desktop_notifications = json.array(unread),
+        desktop_unread_count = #unread,
+        desktop_notification_total = #unread,
     }
 end
 

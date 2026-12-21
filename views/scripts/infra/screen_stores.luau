@@ -260,6 +260,9 @@ M.explorer = app_store("explorer", {
     explorer_selection = json.array({}),
     explorer_title = "",
     explorer_hint = "",
+    -- O projeto de outro servidor aberto na pasta Rede ("" nas demais).
+    explorer_remote_server = "",
+    explorer_remote_project = "",
     -- A barra de endereço: o crachá (`explorer_crumb`) vira campo ao clicar.
     explorer_crumb = "",
     explorer_location_icon = "assets/icons/ex-server.svg",

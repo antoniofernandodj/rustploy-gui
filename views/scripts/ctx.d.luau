@@ -44,7 +44,10 @@ declare ctx: {
     encrypt_default: boolean,
     filler: boolean,
     flag: string,
+    from_project_id: string,
     from_secret: boolean,
+    from_server_id: string,
+    from_service_id: string,
     grouped: boolean,
     has_access: boolean,
     has_content: boolean,
@@ -154,7 +157,7 @@ declare ctx: {
     t: any,
 }
 
--- 142 chave(s) em 140 vista(s) pelo scanner da árvore.
+-- 145 chave(s) em 143 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -479,6 +482,7 @@ export type ComponentsRemoteEnvImportVm = {
     server_id: string,
     servers: { [any]: any },
     services: { [any]: any },
+    source_label: string,
     source_project_id: string,
     source_service_id: string,
     step: string,
@@ -488,6 +492,9 @@ export type ComponentsRemoteEnvImportVm = {
         scope: string,
         project_id: string,
         service_id: string,
+        from_server_id: string,
+        from_project_id: string,
+        from_service_id: string,
     },
     reset: (self: ComponentsRemoteEnvImportVm, ...string) -> (),
     valid: (self: ComponentsRemoteEnvImportVm, ...string) -> boolean,
@@ -2332,6 +2339,8 @@ export type ShellDestroyEnvironmentVm = {
     explorer_properties_name: string,
     explorer_properties_summary: string,
     explorer_properties_tab: string,
+    explorer_remote_project: string,
+    explorer_remote_server: string,
     explorer_rename_text: string,
     explorer_renaming: string,
     explorer_row: string,
@@ -2462,6 +2471,8 @@ export type ShellExplorerExplorerPropertiesVm = {
     explorer_properties_name: string,
     explorer_properties_summary: string,
     explorer_properties_tab: string,
+    explorer_remote_project: string,
+    explorer_remote_server: string,
     explorer_rename_text: string,
     explorer_renaming: string,
     explorer_row: string,
@@ -2567,6 +2578,8 @@ export type ShellExplorerVm = {
     explorer_properties_name: string,
     explorer_properties_summary: string,
     explorer_properties_tab: string,
+    explorer_remote_project: string,
+    explorer_remote_server: string,
     explorer_rename_text: string,
     explorer_renaming: string,
     explorer_row: string,

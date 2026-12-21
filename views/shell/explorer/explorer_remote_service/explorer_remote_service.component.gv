@@ -4,6 +4,14 @@
 component {
   viewmodel(src = "explorer_remote_service.vm.luau")
 
+  resources {
+    link(
+      rel = import,
+      href = "../../../components/remote_env_import/remote_env_import.component.gv",
+      as = RemoteEnvImport,
+    )
+  }
+
   column(class = item) {
     row(class = item__head) {
       container(class = item__box) {
@@ -64,6 +72,16 @@ component {
               text("@pair.value", class = item__pair-value)
             }
           }
+        }
+
+        column(class = item__card) {
+          text(t("network.env_title"), class = item__card-title)
+          text(t("network.env_hint"), class = u-muted)
+          RemoteEnvImport(
+            from_server_id = @network_server_id,
+            from_project_id = @network_project_id,
+            from_service_id = @network_service_id,
+          )
         }
 
         column(class = item__card) {

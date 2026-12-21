@@ -42,7 +42,13 @@ component(scope = parent) {
           on_click = menu("paste_here", ""),
           if = @explorer_can_paste,
         )
-        menuseparator
+        // Sem nenhum item acima (pasta de sistema), o separador ficaria
+        // sozinho no topo.
+        menuseparator(
+          if = @explorer_new_action != ""
+            || @explorer_can_new_environment
+            || @explorer_can_paste,
+        )
         menuitem(
           :label = t("explorer.sort_name"),
           on_click = menu("sort_name", ""),
