@@ -43,6 +43,11 @@ component(scope = parent) {
           if = !@explorer_can_properties,
         )
         menuseparator
+        menuitem(
+          :label = t("explorer.import_remote"),
+          on_click = menu("import_remote", ""),
+        )
+        menuseparator
         menuitem(:label = t("explorer.close_tab"), on_click = close_tab(""))
       }
       menu(:label = t("explorer.edit")) {

@@ -54,6 +54,16 @@ component {
     )
     link(
       rel = import,
+      href = "explorer_remote_properties/explorer_remote_properties.component.gv",
+      as = ExplorerRemoteProperties,
+    )
+    link(
+      rel = import,
+      href = "../../components/remote_env_import/remote_env_import.component.gv",
+      as = RemoteEnvImport,
+    )
+    link(
+      rel = import,
       href = "explorer_new_project/explorer_new_project.component.gv",
       as = ExplorerNewProject,
     )
@@ -150,6 +160,24 @@ component {
         problem = @grant_problem,
       ) {
         ExplorerGrant(session = @grant_session)
+      }
+    }
+    if @explorer_remote_properties != "" {
+      ExplorerDialog(
+        title = @explorer_remote_name,
+        subtitle = @explorer_remote_kind,
+        is_wide = true,
+      ) {
+        ExplorerRemoteProperties
+      }
+    }
+    if @explorer_import {
+      ExplorerDialog(
+        :title = t("remote_import.title"),
+        :subtitle = t("remote_import.subtitle"),
+        is_wide = true,
+      ) {
+        RemoteEnvImport(session = @explorer_import_session)
       }
     }
     // Uma camada por cima: o fundo prende o clique.

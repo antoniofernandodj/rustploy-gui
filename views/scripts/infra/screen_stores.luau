@@ -261,8 +261,20 @@ M.explorer = app_store("explorer", {
     explorer_title = "",
     explorer_hint = "",
     -- O projeto de outro servidor aberto na pasta Rede ("" nas demais).
-    explorer_remote_server = "",
-    explorer_remote_project = "",
+    -- Propriedades de um projeto ou serviço de outro servidor e o assistente
+    -- "Importar de outro servidor" (handlers/shell/explorer_remote.luau).
+    explorer_remote_properties = "",
+    explorer_remote_name = "",
+    explorer_remote_kind = "",
+    explorer_remote_tab = "general",
+    explorer_remote_summary = json.array({}),
+    explorer_remote_vars = json.array({}),
+    explorer_remote_secrets = json.array({}),
+    explorer_remote_vars_empty = true,
+    explorer_remote_secrets_empty = true,
+    explorer_import = false,
+    explorer_import_session = 0,
+    explorer_import_seed = "",
     -- A barra de endereço: o crachá (`explorer_crumb`) vira campo ao clicar.
     explorer_crumb = "",
     explorer_location_icon = "assets/icons/ex-server.svg",

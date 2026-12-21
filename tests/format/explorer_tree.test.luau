@@ -291,3 +291,90 @@ function test_explorador__rede_servidores_e_servicos()
     -- um serviço remoto não é confundido com um daqui
     assert_eq(Tree.find(indice, "service", "rsv_z"), nil)
 end
+
+-- A Infra de outro servidor (docs/plano-importar-env-e-secrets-entre-
+-- servidores.md, "v0.1.148"): o projeto hospedeiro some da lista de
+-- projetos de lá e a Infra vira uma pasta do sistema, como aqui.
+local function com_infra_remota(hospedeiro, outros)
+    local dados = entrada()
+    local servicos = {
+        rp_loja = {
+            { id = "rsv_a", spec = { name = "api", domains = {} },
+              status = "Running" },
+        },
+        rp_host = {
+            { id = "rsv_pg", spec = { name = "pg", domains = {},
+              shared = { infra = true } }, status = "Running" },
+        },
+    }
+    if outros then
+        table.insert(servicos.rp_host, {
+            id = "rsv_x", spec = { name = "web", domains = {} },
+            status = "Running",
+        })
+    end
+    dados.network = json.decode(json.encode {
+        servers = { { id = "rs_c", name = "c", address = "c:1",
+                      created_at = "", last_status = "Reachable" } },
+        contents = {
+            rs_c = {
+                projects = {
+                    { id = "rp_loja", name = "loja" },
+                    { id = "rp_host", name = "Infra",
+                      infra_host = hospedeiro },
+                },
+                services = servicos,
+                infra = { {
+                    category = "Database", name = "pg-prod",
+                    product = "postgres",
+                    service_id = "rsv_pg", status = "Running",
+                    project_ids = {},
+                    resources = {}, project_id = "rp_host",
+                    resource_kind = "Database",
+                } },
+                error = "",
+            },
+        },
+    })
+    return dados
+end
+
+local function filhos_do_servidor(dados)
+    local raizes = Tree.build(dados)
+    return raizes[3].children[1].children
+end
+
+--- o hospedeiro marcado some dos projetos e a pasta Infra aparece
+function test_explorador__rede_infra_remota_marcada()
+    local filhos = filhos_do_servidor(com_infra_remota(true, false))
+    assert_eq(nomes(filhos), "loja,Infra")
+    local infra = filhos[2]
+    assert_eq(infra.kind, "remote_infra")
+    assert_eq(infra.server_ref, "rs_c")
+    local categoria = infra.children[1]
+    assert_eq(categoria.kind, "remote_infra_category")
+    assert_eq(categoria.children[1].kind, "remote_infra_item")
+    assert_eq(categoria.children[1].name, "pg-prod")
+end
+
+--- um hospedeiro antigo (sem a marca) só com itens da Infra também some
+function test_explorador__rede_infra_remota_antiga()
+    local filhos = filhos_do_servidor(com_infra_remota(false, false))
+    assert_eq(#filhos, 2)
+    assert_eq(filhos[1].kind, "remote_project")
+    assert_eq(filhos[2].kind, "remote_infra")
+end
+
+--- com outro serviço dentro, o projeto continua à vista
+function test_explorador__rede_projeto_infra_com_servico_comum_fica()
+    local filhos = filhos_do_servidor(com_infra_remota(false, true))
+    assert_eq(#filhos, 3)
+end
+
+--- servidor velho (sem InfraList): nada de pasta Infra
+function test_explorador__rede_sem_infra_remota_sem_pasta()
+    local raizes = Tree.build(com_rede())
+    local filhos = raizes[3].children[2].children
+    assert_eq(#filhos, 1)
+    assert_eq(filhos[1].kind, "remote_project")
+end

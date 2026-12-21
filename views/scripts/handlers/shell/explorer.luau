@@ -25,6 +25,7 @@ local Group = require("explorer_group")
 local Layout = require("explorer_layout")
 local Grant = require("explorer_grant")
 local Properties = require("explorer_properties")
+local Remote = require("explorer_remote")
 local MiniApps = require("mini_apps")
 local Stream = require("stream")
 local Infra = require("../../presentation/infra_view")
@@ -470,6 +471,11 @@ local function network_hint(shown: Tree.Node?): string?
             return known.error
         end
         return i18n.tr("Nenhum projeto neste servidor.")
+    elseif shown.kind == "remote_infra_item" then
+        return i18n.tr(
+            "Só leitura: este item se gerencia no servidor dele (a Infra "
+                .. "de lá)."
+        )
     end
     return nil
 end
@@ -541,14 +547,6 @@ local function publish_folder(shown: Tree.Node?): ()
         explorer_cell_height = if is_large then 200 else 168,
         explorer_summary = summary(shown, #rows),
         explorer_hint = if #rows == 0 then empty_hint() else "",
-        -- Num projeto de outro servidor, o painel oferece "Importar para
-        -- um projeto daqui…" com a origem já dada.
-        explorer_remote_server = if shown and shown.kind == "remote_project"
-            then shown.server_ref
-            else "",
-        explorer_remote_project = if shown and shown.kind == "remote_project"
-            then shown.ref
-            else "",
     }
 end
 
@@ -942,6 +940,12 @@ function M.press(action: string): ()
         Stores.project_environments.set { environment_destroy_open = false }
         if Stores.explorer.explorer_properties ~= "" then
             Properties.close()
+        end
+        if Stores.explorer.explorer_remote_properties ~= "" then
+            Remote.close_properties()
+        end
+        if Stores.explorer.explorer_import then
+            Remote.close_import()
         end
     end
 end

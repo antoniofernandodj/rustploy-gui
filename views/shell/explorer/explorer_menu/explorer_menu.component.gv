@@ -369,6 +369,24 @@ component(scope = parent) {
           )
         }
       }
+      "remote_project", "remote_service" {
+        contextmenu {
+          slot
+          menuitem(
+            :label = t("explorer.menu_open"),
+            on_click = menu("open", @id),
+          )
+          menuitem(
+            :label = t("explorer.menu_open_tab"),
+            on_click = menu("open_tab", @id),
+          )
+          menuseparator
+          menuitem(
+            :label = t("explorer.properties"),
+            on_click = menu("properties", @id),
+          )
+        }
+      }
       else {
         contextmenu {
           slot

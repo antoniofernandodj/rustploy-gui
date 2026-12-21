@@ -1,0 +1,139 @@
+// O corpo do diálogo Propriedades de um projeto ou serviço de OUTRO servidor:
+// o resumo e, só para ler, as variáveis e os secrets (o valor de um secret
+// nunca vem). "Importar…" abre o assistente com este item como origem e com
+// o que foi marcado.
+component {
+  viewmodel(src = "explorer_remote_properties.vm.luau")
+  resources {
+    link(
+      rel = import,
+      href = "../../../components/tab_button/tab_button.component.gv",
+      as = TabButton,
+    )
+  }
+
+  column(class = properties) {
+    row(class = tabs__main) {
+      TabButton(
+        :label = t("explorer.general"),
+        current = @explorer_remote_tab,
+        target = general,
+        action = tab("general"),
+      )
+      TabButton(
+        :label = t("job_screen.variables"),
+        current = @explorer_remote_tab,
+        target = env,
+        action = tab("env"),
+      )
+      TabButton(
+        :label = "Secrets",
+        current = @explorer_remote_tab,
+        target = secrets,
+        action = tab("secrets"),
+      )
+    }
+    column(class = properties__body) {
+      if @explorer_remote_tab == "general" {
+        column(class = properties__sections) {
+          column(class = properties__section) {
+            text(t("explorer.summary"), class = properties__section-title)
+            column(class = properties__pairs) {
+              each @explorer_remote_summary as pair {
+                row(class = properties__pair) {
+                  text("@pair.label", class = properties__label)
+                  text("@pair.value", class = properties__value)
+                }
+              }
+            }
+            text(t("network.read_only"), class = u-muted)
+          }
+        }
+      }
+      if @explorer_remote_tab == "env" {
+        column(class = properties__sections) {
+          row(class = remote-import__actions) {
+            text(t("network.import_hint"), class = [u-muted, u-fill])
+            button(
+              t("remote_import.all"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_all(),
+            )
+            button(
+              t("remote_import.none"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_none(),
+            )
+          }
+          scrollable(class = remote-import__list) {
+            column(class = remote-import__rows) {
+              text(
+                t("remote_import.no_variables"),
+                class = u-muted,
+                if = @explorer_remote_vars_empty,
+              )
+              each @explorer_remote_vars as v {
+                row(class = remote-import__row) {
+                  checkbox(
+                    ::checked = @v.chosen,
+                    on_toggle = toggle_variable(@v.key),
+                    label = @v.key,
+                  )
+                  text("@v.value_label", class = remote-import__value)
+                }
+              }
+            }
+          }
+        }
+      }
+      if @explorer_remote_tab == "secrets" {
+        column(class = properties__sections) {
+          row(class = remote-import__actions) {
+            text(t("network.import_secrets_hint"), class = [u-muted, u-fill])
+            button(
+              t("remote_import.all"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_all(),
+            )
+            button(
+              t("remote_import.none"),
+              class = [btn, btn--ghost, btn--sm],
+              on_click = choose_none(),
+            )
+          }
+          scrollable(class = remote-import__list) {
+            column(class = remote-import__rows) {
+              text(
+                t("remote_import.no_secrets"),
+                class = u-muted,
+                if = @explorer_remote_secrets_empty,
+              )
+              each @explorer_remote_secrets as s {
+                row(class = remote-import__row) {
+                  checkbox(
+                    ::checked = @s.chosen,
+                    on_toggle = toggle_secret(@s.name),
+                    label = @s.name,
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    row(class = explorer-dialog__actions) {
+      button(
+        t("remote_import.open_from"),
+        class = [btn, btn--primary],
+        on_click = import_selected(),
+        if = @explorer_remote_tab != "general",
+      )
+      button(
+        t("common.close"),
+        class = [btn, btn--ghost],
+        on_click = close(),
+      )
+    }
+  }
+}

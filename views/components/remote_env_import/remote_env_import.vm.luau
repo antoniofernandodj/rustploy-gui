@@ -9,6 +9,36 @@ local Protocol = require("../../scripts/types/protocol")
 local State = require("../../scripts/infra/state")
 local RemoteNetwork = require("../../scripts/domain/remote_network")
 local Import = require("../../scripts/domain/remote_env_import")
+local Stores = require("../../scripts/infra/screen_stores")
+
+-- O que abriu o assistente (handlers/shell/explorer_remote.luau): a origem,
+-- quando já se sabe (aberto nas Propriedades de um projeto ou serviço de
+-- outro servidor), e o que a pessoa já marcou lá.
+type Seed = {
+    server_id: string?,
+    project_id: string?,
+    service_id: string?,
+    variables: { string }?,
+    secrets: { string }?,
+}
+
+local function read_seed(): Seed
+    local raw = Stores.explorer.explorer_import_seed
+    if raw == nil or raw == "" then
+        return {}
+    end
+    local decoded = json.decode(raw)
+    return if type(decoded) == "table" then decoded else {}
+end
+
+local function contains(list: { string }?, value: string): boolean
+    for _, item in ipairs(list or {}) do
+        if item == value then
+            return true
+        end
+    end
+    return false
+end
 
 type Option = { id: string, name: string }
 
@@ -99,6 +129,7 @@ end
 
 local function reset(vm: ComponentsRemoteEnvImportVm)
     vm.step = "source"
+    vm.step_number = 1
     vm.problem = ""
     publish_rows(vm, {}, {})
     vm.result = json.array({})
@@ -200,10 +231,47 @@ local function refresh_screens(vm: ComponentsRemoteEnvImportVm)
     Stream.update_open_project()
 end
 
+local function start(vm: ComponentsRemoteEnvImportVm)
+    reset(vm)
+    local seed = read_seed()
+    vm.pre_variables = json.array(seed.variables or {})
+    vm.pre_secrets = json.array(seed.secrets or {})
+    vm.destination_projects = json.array(local_projects())
+    vm.destination_project_id = ""
+    vm.destination_services = json.array({ whole_option() })
+    vm.destination_service_id = WHOLE
+    if seed.server_id and seed.server_id ~= "" then
+        -- Aberto nas Propriedades de um projeto ou serviço de outro
+        -- servidor: a origem é dele, só falta dizer para onde.
+        vm.fixed_source = true
+        vm.server_id = seed.server_id
+        vm.source_project_id = seed.project_id or ""
+        vm.source_service_id = seed.service_id or WHOLE
+        vm.source_label = source_label(
+            vm.server_id,
+            vm.source_project_id,
+            service_or_nil(vm.source_service_id) or ""
+        )
+        vm.no_servers = false
+        vm.step = "destination"
+        vm.step_number = 2
+        return
+    end
+    vm.fixed_source = false
+    load_servers(vm)
+end
+
 return {
+    init = function(vm: ComponentsRemoteEnvImportVm)
+        start(vm)
+    end,
+    reset_on = { "session" },
     state = {
-        open = false,
         step = "source",
+        step_number = 1,
+        fixed_source = false,
+        pre_variables = json.array({}),
+        pre_secrets = json.array({}),
         problem = "",
         servers = json.array({}),
         no_servers = false,
@@ -228,45 +296,30 @@ return {
 
     commands = {
         open_wizard = function(vm: ComponentsRemoteEnvImportVm)
-            reset(vm)
-            -- Aberto no painel de outro servidor: a origem é a dele, o destino
-            -- fica em branco para a pessoa escolher.
-            if vm.props.from_server_id ~= "" then
-                vm.server_id = vm.props.from_server_id
-                vm.source_project_id = vm.props.from_project_id
-                vm.source_service_id = if vm.props.from_service_id ~= ""
-                    then vm.props.from_service_id
-                    else WHOLE
-                vm.source_label = source_label(
-                    vm.server_id,
-                    vm.source_project_id,
-                    vm.props.from_service_id
-                )
-                vm.destination_projects = json.array(local_projects())
-                vm.destination_project_id = ""
-                vm.destination_services = json.array({ whole_option() })
-                vm.destination_service_id = WHOLE
-                vm.no_servers = false
-                vm.open = true
-                return
-            end
-            local project_id = vm.props.project_id
-            local service_id = vm.props.service_id
-            if project_id == "" and service_id ~= "" then
-                project_id = project_of_service(service_id)
-            end
-            vm.destination_projects = json.array(local_projects())
-            vm.destination_project_id = project_id
-            vm.destination_services = json.array(local_services(project_id))
-            vm.destination_service_id = if service_id ~= ""
-                then service_id
-                else WHOLE
-            load_servers(vm)
-            vm.open = true
+            start(vm)
         end,
         close_wizard = function(vm: ComponentsRemoteEnvImportVm)
-            vm.open = false
             reset(vm)
+            local remote = require(
+                "../../scripts/handlers/shell/explorer_remote"
+            )
+            remote.close_import()
+        end,
+        -- Do passo "De onde" para o "Para onde".
+        to_destination = function(vm: ComponentsRemoteEnvImportVm)
+            if vm.server_id == "" or vm.source_project_id == "" then
+                vm.problem =
+                    i18n.tr("escolha o servidor e o projeto de origem")
+                return
+            end
+            vm.source_label = source_label(
+                vm.server_id,
+                vm.source_project_id,
+                service_or_nil(vm.source_service_id) or ""
+            )
+            vm.problem = ""
+            vm.step = "destination"
+            vm.step_number = 2
         end,
         pick_server = function(
             vm: ComponentsRemoteEnvImportVm,
@@ -311,11 +364,20 @@ return {
                 vm.problem = problem or i18n.tr("resposta inválida do daemon")
                 return
             end
-            publish_rows(
-                vm,
-                Import.variable_rows(plan),
-                Import.secret_rows(plan)
-            )
+            local variables = Import.variable_rows(plan)
+            local secrets = Import.secret_rows(plan)
+            -- O que já estava marcado nas Propriedades de onde se veio.
+            for _, row in ipairs(variables) do
+                if contains(vm.pre_variables :: any, row.key) then
+                    Import.toggle_variable(variables, secrets, row.key, true)
+                end
+            end
+            for _, row in ipairs(secrets) do
+                if contains(vm.pre_secrets :: any, row.name) then
+                    Import.toggle_secret(secrets, row.name, true)
+                end
+            end
+            publish_rows(vm, variables, secrets)
             vm.plan_title = string.format(
                 i18n.tr("%d variável(is) e %d secret(s) na origem"),
                 #(plan.variables or {}),
@@ -323,6 +385,7 @@ return {
             )
             vm.problem = ""
             vm.step = "choose"
+            vm.step_number = 3
         end,
         toggle_variable = function(
             vm: ComponentsRemoteEnvImportVm,
@@ -362,8 +425,14 @@ return {
             publish_rows(vm, variables, secrets)
         end,
         back = function(vm: ComponentsRemoteEnvImportVm)
-            vm.step = "source"
             vm.problem = ""
+            if vm.step == "destination" and not vm.fixed_source then
+                vm.step = "source"
+                vm.step_number = 1
+            else
+                vm.step = "destination"
+                vm.step_number = 2
+            end
         end,
         import = function(vm: ComponentsRemoteEnvImportVm)
             local variables, secrets = variables_of(vm), secrets_of(vm)
@@ -412,6 +481,7 @@ return {
             vm.result = json.array(rows)
             vm.problem = ""
             vm.step = "done"
+            vm.step_number = 4
             toast {
                 message = if failed == 0
                     then i18n.tr("Importação concluída")

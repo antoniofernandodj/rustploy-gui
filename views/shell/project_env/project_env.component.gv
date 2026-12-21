@@ -11,11 +11,6 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/remote_env_import/remote_env_import.component.gv",
-      as = RemoteEnvImport,
-    )
-    link(
-      rel = import,
       href = "../../components/move_target_picker/move_target_picker.component.gv",
       as = MoveTargetPicker,
     )
@@ -77,7 +72,6 @@ component {
 
       AddEnvForm(scope = "project", owner = @selected_project_id)
 
-      RemoteEnvImport(scope = "project", project_id = @selected_project_id)
 
 
       column(class = env--flow) {

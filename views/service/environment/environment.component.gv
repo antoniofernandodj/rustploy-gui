@@ -9,11 +9,6 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/remote_env_import/remote_env_import.component.gv",
-      as = RemoteEnvImport,
-    )
-    link(
-      rel = import,
       href = "../../components/secret_name/secret_name.component.gv",
       as = SecretName,
     )
@@ -71,7 +66,6 @@ component {
 
     AddEnvForm(scope = "service", owner = @selected_service)
 
-    RemoteEnvImport(scope = "service", service_id = @selected_service)
 
     text(
       t("environment.for_a_sensitive_value_use_a"),

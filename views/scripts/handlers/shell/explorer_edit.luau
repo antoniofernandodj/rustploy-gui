@@ -90,6 +90,8 @@ function M.publish(chosen: Tree.Node?): ()
             or kind == "service"
             or kind == "infra_item"
             or kind == "infra_link"
+            or kind == "remote_project"
+            or kind == "remote_service"
             or kind == "job",
         explorer_can_undo = #undo_stack > 0,
         explorer_can_redo = #redo_stack > 0,

@@ -13,6 +13,7 @@ local Edit = require("explorer_edit")
 local Group = require("explorer_group")
 local Grant = require("explorer_grant")
 local Properties = require("explorer_properties")
+local Remote = require("explorer_remote")
 local Stream = require("stream")
 local MiniApps = require("mini_apps")
 local DesktopLayout = require("desktop_layout")
@@ -218,6 +219,8 @@ end
 local function properties(node: Tree.Node): ()
     if node.kind == "project" or node.kind == "environment" then
         Properties.open(node)
+    elseif node.kind == "remote_project" or node.kind == "remote_service" then
+        Remote.open_properties(node)
     else
         explorer().navigate(node.path)
     end
@@ -321,6 +324,10 @@ local ACTIONS: { [string]: Action } = {
 
 local FOLDER_ACTIONS: { [string]: () -> () } = {
     new_project = new_project,
+    -- Arquivo → Importar…: o assistente, do começo.
+    import_remote = function()
+        Remote.open_import(nil)
+    end,
     sort_name = function()
         explorer().set_sort("name")
     end,

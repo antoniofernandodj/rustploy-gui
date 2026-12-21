@@ -16,6 +16,8 @@ local M = {}
 export type Contents = {
     projects: { Protocol.Project },
     services: { [string]: { Protocol.Service } },
+    -- Os itens da Infra de lá (InfraList); nil se o servidor não respondeu.
+    infra: { Protocol.InfraItem }?,
     error: string,
 }
 
@@ -176,6 +178,7 @@ function M.load(server_id: string): string?
         contents[server_id] = {
             projects = if known then known.projects else {},
             services = if known then known.services else {},
+            infra = if known then known.infra else nil,
             error = problem or "",
         }
         return problem
@@ -194,6 +197,10 @@ function M.load(server_id: string): string?
             loaded.error = failure or ""
         end
     end
+    -- A pasta Infra de lá. Um servidor que não responde ao InfraList só fica
+    -- sem ela (não é erro do servidor).
+    local infra = M.rpc(server_id, "InfraList")
+    loaded.infra = if infra then infra.Infra or {} else nil
     contents[server_id] = loaded
     return if loaded.error ~= "" then loaded.error else nil
 end

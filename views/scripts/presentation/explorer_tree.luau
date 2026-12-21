@@ -30,6 +30,9 @@ export type Kind =
     | "remote_server"
     | "remote_project"
     | "remote_service"
+    | "remote_infra"
+    | "remote_infra_category"
+    | "remote_infra_item"
 
 export type Node = {
     id: string,
@@ -69,6 +72,8 @@ export type Index = { [string]: Node }
 export type RemoteContents = {
     projects: { Protocol.Project },
     services: { [string]: { Protocol.Service } },
+    -- Os itens da Infra de lá (InfraList). Falta quando o servidor é velho.
+    infra: { Protocol.InfraItem }?,
     error: string,
 }
 
@@ -322,6 +327,106 @@ local function fill_remote_project(
         string.format(i18n.tr("%d item(ns)"), #project_node.children)
 end
 
+--- O projeto que hospeda a Infra de um servidor: o marcado `infra_host` ou, em
+--- servidor antigo (o "Infra" do Chiquitos), o que só tem itens da Infra.
+--- Com qualquer outro serviço, continua à vista: não se esconde trabalho de
+--- ninguém.
+function M.is_infra_host(
+    project: Protocol.Project,
+    services: { [string]: { Protocol.Service } }
+): boolean
+    if project.infra_host then
+        return true
+    end
+    local listed = services[project.id] or {}
+    if #listed == 0 then
+        return false
+    end
+    for _, record in ipairs(listed) do
+        local shared = record.spec.shared
+        if not (shared ~= nil and shared.infra == true) then
+            return false
+        end
+    end
+    return true
+end
+
+-- A Infra de um servidor remoto, como a daqui: uma pasta do sistema com uma
+-- subpasta por categoria. Só leitura (o item se gerencia no servidor dele).
+local function fill_remote_infra(
+    server_node: Node,
+    items_of_server: { Protocol.InfraItem }
+): ()
+    local infra_node = folder(
+        add(
+            server_node,
+            node(
+                server_node,
+                "ri:" .. safe(server_node.server_ref),
+                "remote_infra",
+                "infra",
+                "Infra"
+            )
+        ),
+        "🗄"
+    )
+    infra_node.server_ref = server_node.server_ref
+    infra_node.type_label = i18n.tr("pasta do sistema")
+    local total = 0
+    for _, category in ipairs(INFRA_CATEGORIES) do
+        local items: { Protocol.InfraItem } = {}
+        for _, item in ipairs(items_of_server) do
+            if item.category == category.category then
+                table.insert(items, item)
+            end
+        end
+        table.sort(items, function(left, right)
+            return lower(left.name) < lower(right.name)
+        end)
+        local category_node = folder(
+            add(
+                infra_node,
+                node(
+                    infra_node,
+                    "ric:"
+                        .. safe(server_node.server_ref)
+                        .. ":"
+                        .. category.category,
+                    "remote_infra_category",
+                    category.category,
+                    i18n.t(category.label)
+                )
+            ),
+            "📁"
+        )
+        category_node.server_ref = server_node.server_ref
+        category_node.type_label = i18n.tr("categoria")
+        category_node.detail = string.format(i18n.tr("%d item(ns)"), #items)
+        for _, item in ipairs(items) do
+            local child = add(
+                category_node,
+                node(
+                    category_node,
+                    "rii:" .. safe(item.service_id),
+                    "remote_infra_item",
+                    item.service_id,
+                    item.name
+                )
+            )
+            child.server_ref = server_node.server_ref
+            child.type_label = item.product
+            child.status_kind = Util.status_kind(item.status)
+            child.status_label = (Util.status_label_color(item.status))
+            file(
+                child,
+                if category.category == "Storage" then "🪣" else "🛢"
+            )
+            total += 1
+        end
+    end
+    infra_node.detail = string.format(i18n.tr("%d item(ns)"), total)
+end
+
 -- A pasta Rede: um servidor remoto por subpasta e, depois de aberto, os
 -- projetos e serviços dele. Só leitura: mudar algo lá é ação explícita.
 local function network_root(network: NetworkInput?): Node
@@ -355,7 +460,14 @@ local function network_root(network: NetworkInput?): Node
         folder(server_node, "🖥")
         local contents = network and network.contents[server.id]
         if contents then
-            local projects = copy(contents.projects)
+            local projects = {}
+            for _, project in ipairs(contents.projects) do
+                -- O hospedeiro da Infra de lá não é projeto de ninguém: vira
+                -- a pasta Infra, como aqui.
+                if not M.is_infra_host(project, contents.services) then
+                    table.insert(projects, project)
+                end
+            end
             table.sort(projects, function(left, right)
                 return lower(left.name) < lower(right.name)
             end)
@@ -380,6 +492,9 @@ local function network_root(network: NetworkInput?): Node
                     project,
                     copy(contents.services[project.id] or {})
                 )
+            end
+            if contents.infra then
+                fill_remote_infra(server_node, contents.infra)
             end
         end
     end
@@ -694,6 +809,8 @@ local function hue(item: Node): string
         kind == "infra_root"
         or kind == "infra_item"
         or kind == "infra_link"
+        or kind == "remote_infra"
+        or kind == "remote_infra_item"
     then
         return "green"
     elseif kind == "network_root" or kind == "remote_server" then
