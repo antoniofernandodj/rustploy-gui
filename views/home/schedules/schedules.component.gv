@@ -4,7 +4,7 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/stat_card/stat_card.component.gv",
+      href = "@rustploy-ui/stat_card.gv",
       as = StatCard,
     )
     link(

@@ -1,0 +1,7 @@
+# Escrito por `glacier add` e `glacier deps sync`. Commite este arquivo.
+
+[[lib]]
+name = "rustploy-ui"
+source = "github:antoniofernandodj/rustploy-ui"
+requested = "v0.1.0"
+commit = "52892a0ca5d2ea32f593db89cdd74446d7aedfdc"

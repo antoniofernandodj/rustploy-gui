@@ -11,7 +11,7 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/badge/badge.component.gv",
+      href = "@rustploy-ui/badge.gv",
       as = rp-badge
     )
     // Estado vazio da lista de containers (`fallback` do <foreach>).

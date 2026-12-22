@@ -4,7 +4,7 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/window_frame/window_frame.component.gv",
+      href = "@rustploy-ui/window_frame.gv",
       as = WindowFrame,
     )
     link(

@@ -10,7 +10,7 @@ component {
     )
     link(
       rel = import,
-      href = "../../../components/state_cell/state_cell.component.gv",
+      href = "@rustploy-ui/state_cell.gv",
       as = StateCell,
     )
     component(name = SemDeployRecente) {

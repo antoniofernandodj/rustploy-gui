@@ -9,17 +9,14 @@
 -- não conheceu é erro do luau-lsp.
 declare ctx: {
     -- props declaradas (`props { prop(type = …) }`)
-    accent: boolean,
     action_message: string,
     api_token: string,
     api_url: string,
     branch: string,
-    button_label: string,
     can_delete: boolean,
     caption: string,
     checks: string,
     choices: { [any]: any },
-    color: string,
     container_extra: string,
     container_id: string,
     container_id_full: string,
@@ -72,7 +69,6 @@ declare ctx: {
     name: string,
     name_hint: string,
     next_run_at: string,
-    note: string,
     owner: string,
     part: string,
     port: string,
@@ -154,7 +150,7 @@ declare ctx: {
     t: any,
 }
 
--- 142 chave(s) em 140 vista(s) pelo scanner da árvore.
+-- 138 chave(s) em 136 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo

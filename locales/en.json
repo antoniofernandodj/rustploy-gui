@@ -664,7 +664,6 @@
   "linha %d: falta o '=' (%s)": "line %d: missing the '=' (%s)",
   "linha %d: falta o nome antes do '='": "line %d: missing the name before the '='",
   "linha %d: nome inválido \"%s\"": "line %d: invalid name \"%s\"",
-  "loading_row.loading_data": "Loading data…",
   "log_window.copy_all": "Copy all",
   "log_window.go_to_bottom": "Go to bottom",
   "log_window.go_to_top": "Go to top",

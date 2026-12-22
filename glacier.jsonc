@@ -41,5 +41,8 @@
         }
       }
     }
+  },
+  "deps": {
+    "rustploy-ui": "github:antoniofernandodj/rustploy-ui@v0.1.0"
   }
 }

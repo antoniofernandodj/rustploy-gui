@@ -10,7 +10,7 @@ component {
     )
     link(
       rel = import,
-      href = "../../../components/tab_button/tab_button.component.gv",
+      href = "@rustploy-ui/tab_button.gv",
       as = TabButton,
     )
     link(

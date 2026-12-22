@@ -3,13 +3,14 @@
 use glacier_ui::{EmbeddedDirs, embed_dirs};
 
 /// Cada pasta sob o prefixo lógico que o markup usa: `views/` (templates `.gv`,
-/// estilos e scripts Luau), `assets/icons/` (`<svg src=…>`), `assets/fonts/`
+/// estilos e scripts Luau), `.glacier/libs/` (a `rustploy-ui`, os `@rustploy-ui/…`), `assets/icons/` (`<svg src=…>`), `assets/fonts/`
 /// (`font(src = …)`), os logos dos blueprints (preparados pelo `build.rs` em
 /// `$OUT_DIR`, via o `{logo}` do catálogo do daemon) e `packaging/` (`.desktop` e
 /// ícones do `--install-desktop`).
 pub fn assets() -> EmbeddedDirs {
     embed_dirs! {
         "views/" => "$CARGO_MANIFEST_DIR/views",
+        ".glacier/libs/" => "$CARGO_MANIFEST_DIR/.glacier/libs",
         "assets/icons/" => "$CARGO_MANIFEST_DIR/assets/icons",
         "assets/fonts/" => "$CARGO_MANIFEST_DIR/assets/fonts",
         "assets/blueprint-logos/" => "$OUT_DIR/blueprint_logos",
@@ -30,6 +31,7 @@ mod tests {
         let a = assets();
         for p in [
             "views/app.gv",
+            ".glacier/libs/rustploy-ui/components/window_frame.gv",
             "views/styles/app.gss",
             "views/styles/theme.json",
             "views/scripts/app.luau",

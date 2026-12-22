@@ -690,7 +690,7 @@ em [`docs/plano-paridade-desktop.md`](docs/plano-paridade-desktop.md).
   redimensionamento e é com ela que encaixa os menus.
 - **O fechamento avisa pelo `on_destroy`** (glacier-ui 0.185.2). Vale para o ✕, a pill e o Alt+F4: o ViewModel
   do mini-app emite `mini_app_closed` e a principal tira a pill da barra.
-- **Toda janela filha usa a `WindowFrame`** (`views/components/window_frame/`): sem decoração do sistema, são as
+- **Toda janela filha usa a `WindowFrame`** (`@rustploy-ui/window_frame.gv`): sem decoração do sistema, são as
   bordas dela que redimensionam. O tamanho mínimo é o
   `min_size` da `screen` de cada uma (o inicial vai no `open_window`). Travas: `child_windows_can_be_resized` e
   `child_windows_declare_a_minimum_size`.
@@ -924,6 +924,14 @@ abrir está no `init` do ViewModel desse corpo. A `screen` é só conteúdo — 
 Os componentes de `views/components/` são pequenos e sem estado próprio; o que mudam vem por
 props.
 
+Os que não sabem nada do Rustploy moram na biblioteca
+[`rustploy-ui`](https://github.com/antoniofernandodj/rustploy-ui): `StatCard`, `rp-badge`,
+`StateCell`, `LoadingRow`, `TabButton`, `PickerRow` e `WindowFrame`. Entram por
+`link(rel = import, href = "@rustploy-ui/stat_card.gv", as = StatCard)`, e a cópia fica em
+`.glacier/libs/`, versionada: **não a edite aqui**. Mude no repositório dela, crie a tag e rode
+`glacier add antoniofernandodj/rustploy-ui.git`. As cores vêm do `:root` do `app.gss`, e uma folha
+do app ajusta um componente pela classe dele (`.ws .stat-card`, em `workspace.gss`).
+
 - **`badge`** — variante da célula de estado (mesmo ponto + rótulo, com o espaçamento e o estilo
   de crachá, `badge_lbl`). Usada no card de serviço e no cabeçalho/aside do detalhe do serviço.
 - **`loading_row`** — linha "Carregando dados…" com spinner. A **condição** de exibição fica no
@@ -966,11 +974,10 @@ props.
   `type = bool` com `default = false`.
 - **`state_cell`** — a célula de estado das tabelas: o ponto colorido "●" + o rótulo, ambos na
   mesma cor. Usada em Deployments, Docker (containers/images/volumes/networks) e na lista de
-  deployments do serviço. A cor vem da camada GSS: `kind` é um token semântico
-  (`ok`/`bad`/`info`/`warn`/`muted`) e a classe `state_<kind>` define a cor (ver `.state_*` em
-  `app.gss`), de modo que a paleta fica centralizada no estilo. A largura vem de `.col_state`
-  (`app.gss`), junto com a coluna ESTADO do `thead` — inclusive os ajustes de `@media`
-  (170/130/110); antes era 170 fixo aqui e a célula desalinhava do cabeçalho em janela estreita.
+  deployments do serviço. `kind` é um token semântico (`ok`/`bad`/`info`/`warn`/`muted`). A
+  largura é de quem usa: numa `tablecolumn`, a da coluna; fora dela, uma
+  `row(class = table__col-state)` em volta, que segue o cabeçalho nos ajustes de `@media`
+  (170/130/110).
 - **`tab_button`** — botão de aba genérico: "ligado" (`tab_on`) quando o valor atual da aba
   (`{current}`, passado pelo chamador, ex.: `"{docker_tab}"`) é igual ao `target` desta aba;
   caso contrário neutro (`tab`). O `equals` é interpolado, então compara os dois valores

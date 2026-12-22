@@ -40,7 +40,7 @@
    filhos, em vez de cada filho carregar o seu par de classes de estado.
      nav_item.component.gv    .nav-item--active > .nav-item__icon
                               (era *_on / *_off ×3)
-     state_cell.component.gv  .state-cell--ok > text
+     @rustploy-ui/state_cell.gv  .state-cell--ok > text
                               (a cor de ponto + rótulo)
    Onde NÃO ajuda, e fica seletor simples de propósito: bloco cujo único estado
    é uma propriedade do próprio nó (`.btn--primary`, `.service__actions--full`)
@@ -480,10 +480,6 @@
 .form--gap-10 { spacing: 10; }
 .form--gap-14 { spacing: 14; }
 .form--gap-16 { spacing: 16; }
-/* Ponto colorido do state-cell/rp-badge — compartilhado; o rótulo e a paleta
-   (`state-cell--<kind>`) moram no style do state_cell.component.gv. */
-.status-dot { size: 11; }
-
 /* ── Projects / service grid ──────────────────────────────────────────── */
 .grid          { width: fill; spacing: 16; }
 .running__head { width: fill; align_y: center; spacing: 12; }
@@ -491,7 +487,6 @@
 .grid__row     { width: fill; spacing: 16; }
 .card__head    { width: fill; align_y: center; }
 .card__badges  { spacing: 8; align_y: center; }
-.badge         { spacing: 7; align_y: center; }
 .badge__label  { size: 12; bold: true; }
 /* Ações do card (projeto e serviço): um botão cheio, no tamanho da coluna. */
 .card__action {
@@ -705,7 +700,6 @@
 /* Janelas auxiliares (novo projeto/job/serviço/token, exportar): a casca de
    tela e o corpo rolável são os mesmos; o resto mora no style de cada
    janela. */
-.dialog__screen  { width: fill; height: fill; }
 .dialog__body    { width: fill; height: fill; }
 .dialog__input   { width: fill; }
 .dialog__actions { width: fill; spacing: 10; align_y: center; }

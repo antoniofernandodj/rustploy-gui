@@ -1,0 +1,50 @@
+// Moldura de uma janela sem decoração: as bordas e os cantos redimensionam, e
+// o conteúdo vai no meio.
+component {
+  resources {
+    style {
+      .window-frame       { width: fill; height: fill; }
+      .window-frame__edge { width: fill; height: 6; }
+      .window-frame__mid  { width: fill; height: fill; }
+      .window-frame__body { width: fill; height: fill; }
+      .window-frame__h    { width: fill; height: fill; cursor: resize-v; }
+      .window-frame__v    { width: 6; height: fill; cursor: resize-h; }
+
+      .window-frame__corner     { width: 6; height: fill; }
+      .window-frame__corner--nw { cursor: resize-nw; }
+      .window-frame__corner--ne { cursor: resize-ne; }
+      .window-frame__corner--sw { cursor: resize-sw; }
+      .window-frame__corner--se { cursor: resize-se; }
+    }
+  }
+
+  column(class = window-frame) {
+    row(class = window-frame__edge) {
+      column(
+        class = [window-frame__corner, window-frame__corner--nw],
+        on_press = window.resize("nw"),
+      )
+      column(class = window-frame__h, on_press = window.resize("n"))
+      column(
+        class = [window-frame__corner, window-frame__corner--ne],
+        on_press = window.resize("ne"),
+      )
+    }
+    row(class = window-frame__mid) {
+      column(class = window-frame__v, on_press = window.resize("w"))
+      column(class = window-frame__body) { slot }
+      column(class = window-frame__v, on_press = window.resize("e"))
+    }
+    row(class = window-frame__edge) {
+      column(
+        class = [window-frame__corner, window-frame__corner--sw],
+        on_press = window.resize("sw"),
+      )
+      column(class = window-frame__h, on_press = window.resize("s"))
+      column(
+        class = [window-frame__corner, window-frame__corner--se],
+        on_press = window.resize("se"),
+      )
+    }
+  }
+}

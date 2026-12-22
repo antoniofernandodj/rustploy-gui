@@ -1,0 +1,20 @@
+// Ponto e rótulo na cor que o app manda.
+component {
+  props {
+    prop(name = color, type = string)
+    prop(name = label, type = string)
+  }
+
+  resources {
+    style {
+      .badge        { spacing: 7; align_y: center; }
+      .badge__dot   { size: 11; }
+      .badge__label { size: 12; bold: true; }
+    }
+  }
+
+  row(class = badge) {
+    text("●", class = badge__dot, color = @color)
+    text(@label, class = badge__label, color = @color)
+  }
+}

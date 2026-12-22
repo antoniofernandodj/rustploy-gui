@@ -8,7 +8,7 @@ component {
 
     link(
       rel = import,
-      href = "../../components/picker_row/picker_row.component.gv",
+      href = "@rustploy-ui/picker_row.gv",
       as = PickerRow
     )
     link(

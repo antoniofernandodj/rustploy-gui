@@ -8,7 +8,7 @@ screen(
   resources {
     link(
       rel = import,
-      href = "../components/window_frame/window_frame.component.gv",
+      href = "@rustploy-ui/window_frame.gv",
       as = WindowFrame,
     )
     link(
@@ -21,7 +21,7 @@ screen(
     // importava; num motor isolado precisamos reimportá-los).
     link(
       rel = import,
-      href = "../components/picker_row/picker_row.component.gv",
+      href = "@rustploy-ui/picker_row.gv",
       as = PickerRow
     )
     link(

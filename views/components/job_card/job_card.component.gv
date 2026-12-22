@@ -29,7 +29,7 @@ component {
   resources {
     link(
       rel = import,
-      href = "../badge/badge.component.gv",
+      href = "@rustploy-ui/badge.gv",
       as = rp-badge
     )
   }

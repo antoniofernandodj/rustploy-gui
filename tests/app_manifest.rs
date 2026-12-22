@@ -428,7 +428,8 @@ fn mini_apps_import_the_shared_components_they_use() {
         let text = std::fs::read_to_string(&file).unwrap();
         for piece in text.split("href = \"").skip(1) {
             let target = piece.split('"').next().unwrap();
-            if target.ends_with(".gv") {
+            // Os `@rustploy-ui/…` são de fora e não importam nada do app.
+            if target.ends_with(".gv") && !target.starts_with('@') {
                 reach(file.parent().unwrap().join(target), seen);
             }
         }

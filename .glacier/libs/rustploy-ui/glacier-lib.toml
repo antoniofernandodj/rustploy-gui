@@ -1,0 +1,6 @@
+name = "rustploy-ui"
+version = "0.1.0"
+glacier = ">=0.192.1"
+components = "components"
+locales = "locales"
+styles = "styles"

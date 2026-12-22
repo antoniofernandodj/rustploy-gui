@@ -10,7 +10,7 @@ component {
     )
     link(
       rel = import,
-      href = "../../components/state_cell/state_cell.component.gv",
+      href = "@rustploy-ui/state_cell.gv",
       as = StateCell,
     )
     component(name = SemDeploysDoServico) {
@@ -127,7 +127,9 @@ component {
                   "@d.id",
                   class = [table__cell, table__cell--key, table__col-dep-id]
                 )
-                StateCell(kind = @d.state_kind, label = @d.state_label)
+                row(class = table__col-state) {
+                  StateCell(kind = @d.state_kind, label = @d.state_label)
+                }
                 text("@d.duration", class = [table__cell, table__col-dur])
                 text("@d.start", class = [u-muted, table__col-dep-start])
 

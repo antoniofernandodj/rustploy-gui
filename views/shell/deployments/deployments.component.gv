@@ -10,12 +10,12 @@ component {
     )
     link(
       rel = import,
-      href = "../../components/loading_row/loading_row.component.gv",
+      href = "@rustploy-ui/loading_row.gv",
       as = LoadingRow,
     )
     link(
       rel = import,
-      href = "../../components/stat_card/stat_card.component.gv",
+      href = "@rustploy-ui/stat_card.gv",
       as = StatCard,
     )
     link(
@@ -25,7 +25,7 @@ component {
     )
     link(
       rel = import,
-      href = "../../components/state_cell/state_cell.component.gv",
+      href = "@rustploy-ui/state_cell.gv",
       as = StateCell,
     )
     component(name = SemDeployments) {

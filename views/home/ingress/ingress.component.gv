@@ -6,7 +6,7 @@ component {
   resources {
     link(
       rel = import,
-      href = "../../components/loading_row/loading_row.component.gv",
+      href = "@rustploy-ui/loading_row.gv",
       as = LoadingRow
     )
     link(
@@ -16,12 +16,12 @@ component {
     )
     link(
       rel = import,
-      href = "../../components/stat_card/stat_card.component.gv",
+      href = "@rustploy-ui/stat_card.gv",
       as = StatCard,
     )
     link(
       rel = import,
-      href = "../../components/tab_button/tab_button.component.gv",
+      href = "@rustploy-ui/tab_button.gv",
       as = TabButton,
     )
     link(

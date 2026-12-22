@@ -1,0 +1,18 @@
+/* As cores padrão. O app troca qualquer uma no `:root` dele. */
+:root {
+  --surface: #0D1117;
+  --raised: #161B22;
+  --border: #21262D;
+  --accent: #58A6FF;
+  --blue: #1F6FEB;
+  --blue-hover: #4A8CF5;
+  --spin: #2F81F7;
+  --green: #238636;
+  --green-a: #2A9142;
+  --green-b: #1E7A30;
+  --muted: #8B949E;
+  --faint: #6E7681;
+  --ok: #3FB950;
+  --warn: #D29922;
+  --error: #F85149;
+}
