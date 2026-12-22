@@ -1,6 +1,6 @@
 [package]
 name = "rustploy-gui"
-version = "0.2.7"
+version = "0.2.8"
 edition = "2024"
 default-run = "rustploy-gui"
 description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
