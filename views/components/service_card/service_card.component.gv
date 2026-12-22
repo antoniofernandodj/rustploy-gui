@@ -48,7 +48,7 @@ component {
       row(class = [card__badges, u-align-y-end]) {
         rp-badge(
           if = @has_pending,
-          color = warn,
+          color = "#D29922",
           label = "◆ {t('service_card.change_pending_deploy')}"
         )
         rp-badge(

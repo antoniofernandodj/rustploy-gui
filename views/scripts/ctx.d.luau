@@ -59,8 +59,8 @@ declare ctx: {
     kind: string,
     kind_label: string,
     label: string,
+    last_run_color: string,
     last_run_id: string,
-    last_run_kind: string,
     last_run_label: string,
     locked: boolean,
     logo: string,
@@ -140,7 +140,6 @@ declare ctx: {
     var_number: string,
     warm_checked: boolean,
     warm_color: string,
-    warm_kind: string,
     warm_label: string,
     warm_locked: boolean,
     warm_locked_reason: string,
@@ -154,7 +153,7 @@ declare ctx: {
     t: any,
 }
 
--- 142 chave(s) em 140 vista(s) pelo scanner da árvore.
+-- 141 chave(s) em 139 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -290,9 +289,9 @@ export type ComponentsJobCardVm = {
         running: boolean,
         last_run_id: string,
         last_run_label: string,
-        last_run_kind: string,
+        last_run_color: string,
         warm_label: string,
-        warm_kind: string,
+        warm_color: string,
         warm_reason: string,
         is_warm: boolean,
         has_repo_problem: boolean,
@@ -590,6 +589,7 @@ export type ComponentsTableLinkVm = {
         kind: string,
         id: string,
         label: string,
+        is_warm: boolean,
     },
     reset: (self: ComponentsTableLinkVm, ...string) -> (),
     valid: (self: ComponentsTableLinkVm, ...string) -> boolean,

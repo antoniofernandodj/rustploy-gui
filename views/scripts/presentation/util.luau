@@ -144,6 +144,16 @@ function M.status_label_color(status: any): (string, string)
     return i18n.tr("Error"), "#F85149"
 end
 
+-- A cor de cada estado, para quem recebe a cor e não o nome dele (`rp-badge`).
+-- Os mesmos tons do `:root` de `styles/app.gss`.
+M.KIND_COLORS = {
+    ok = "#3FB950",
+    bad = "#F85149",
+    info = "#58A6FF",
+    warn = "#D29922",
+    muted = "#8B949E",
+}
+
 function M.status_kind(status: any): string
     if type(status) == "table" and status.Error ~= nil then
         return "bad"

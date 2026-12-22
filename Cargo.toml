@@ -1,6 +1,6 @@
 [package]
 name = "rustploy-gui"
-version = "0.2.9"
+version = "0.2.10"
 edition = "2024"
 default-run = "rustploy-gui"
 description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
@@ -98,7 +98,7 @@ path = "src/bin/rustploy-gui-update/main.rs"
 # viewport da janela chega ao motor antes da primeira pintura, não só no primeiro
 # resize. Ver glacier-ui/docs/PLANO_LAYOUT_RESPONSIVO.md.
 # 0.193: lê as bibliotecas de `.glacier/libs/` (`@rustploy-ui/…`).
-glacier-ui = { version = "0.193.0", features = ["tray"] }
+glacier-ui = { version = "0.193.1", features = ["tray"] }
 
 # GUI — features must stay compatible with glacier-ui's iced.
 iced = { version = "0.14", features = ["image", "svg", "tokio"] }
@@ -117,12 +117,22 @@ serde_json = "1"
 update-core = { package = "rustploy-update-core", version = "0.3.4" }
 libc = "0.2"
 
-# Errors / Time
+# Errors
 anyhow = "1"
-chrono = { version = "0.4", features = ["serde"] }
 
 # O helper do Windows (`rustploy-gui-update.exe`) extrai o zip da release.
 zip = { version = "8.6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# A partida segura do Windows (`src/startup/`).
+[target.'cfg(windows)'.dependencies]
+chrono = "0.4"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Kernel",
+    "Win32_System_SystemInformation",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [dev-dependencies]
 tempfile = "3"

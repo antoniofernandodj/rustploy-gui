@@ -75,6 +75,8 @@
     --danger-a: #E5413E;  --danger-b: #C42E2B;
     --error:   #F85149;   /* texto de erro */
     --warn:    #D29922;   /* estado de alerta */
+    --warm:    #F0883E;   /* cache de build quente, ou aquecendo */
+    --cold:    #79C0FF;   /* cache de build frio */
 }
 
 /* ── Utilitários (u-*) ────────────────────────────────────────────────── */
@@ -88,6 +90,8 @@
 .u-error       { color: var(--error); }
 .u-ok          { color: var(--ok); }
 .u-warn        { color: var(--warn); }
+.u-warm        { color: var(--warm); }
+.u-cold        { color: var(--cold); }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
 /* Sem `background`: o tema já pinta `--bg` (#0A0E14 em theme.json) na janela
@@ -502,6 +506,7 @@
 .card__action--icon   { padding: 7 0; }
 .card__action--danger { background: var(--danger); }
 .card__action--deploy { background: var(--green); }
+.card__action--warm   { color: var(--warm); }
 
 /* ── Service detail (compartilhado) ───────────────────────────────────── */
 .kv-list {

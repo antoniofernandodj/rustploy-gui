@@ -44,7 +44,7 @@ component(scope = parent) {
         text(
           t("service.cold", service_warm_reason = @service_warm_reason),
           if = @service_warm_reason != "",
-          class = u-muted,
+          class = u-cold,
         )
       }
       row(class = item__cards) {

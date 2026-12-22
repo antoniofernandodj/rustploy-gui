@@ -189,7 +189,7 @@ local function service_card(
     end
     local container_name, container_id, container_extra, name_full, id_full =
         primary_container(service)
-    local warm_label, warm_color = "", "muted"
+    local warm_label, warm_color = "", ""
     if warm ~= nil then
         warm_label, warm_color = Jobs.warm_status(warm)
     end
@@ -329,9 +329,9 @@ function M.job_grid(rows_json: string, show_owner: boolean): string
                     running = job.running,
                     last_run_id = job.last_run_id,
                     last_run_label = job.last_run_label,
-                    last_run_kind = job.last_run_kind,
+                    last_run_color = job.last_run_color,
                     warm_label = job.warm_label,
-                    warm_kind = job.warm_kind,
+                    warm_color = job.warm_color,
                     warm_reason = job.warm_reason,
                     has_repo_problem = job.has_repo_problem,
                     repo_label = job.repo_label,
@@ -876,6 +876,7 @@ function M.deploy_engine_active(
         end
         table.insert(rows, {
             service = item_label(info, column_budgets.svc),
+            is_warm = info.kind == "Warm",
             is_deploy = is_deploy,
             project = Util.ellipsis(info.project_name, column_budgets.proj),
             project_id = project_by_service[info.service_id] or "",
@@ -906,6 +907,7 @@ function M.deploy_engine_queued(
             pos = tostring(index),
             service_id = info.service_id,
             service = item_label(info, column_budgets.svc),
+            is_warm = info.kind == "Warm",
             project = Util.ellipsis(info.project_name, column_budgets.proj),
             project_id = project_by_service[info.service_id] or "",
         })
@@ -933,6 +935,7 @@ function M.deploy_engine_recent(
             icon = icon,
             service_id = info.service_id,
             service = item_label(info, column_budgets.svc),
+            is_warm = info.kind == "Warm",
             project = Util.ellipsis(info.project_name, column_budgets.proj),
             project_id = project_by_service[info.service_id] or "",
             state_label = label,

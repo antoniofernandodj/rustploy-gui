@@ -98,7 +98,7 @@ function M.running(
             if project_matches or matches(term, { service.name }) then
                 local metrics_point = metrics and metrics[service.service_id]
                 local warm = service.warm
-                local warm_label, warm_color = "", "muted"
+                local warm_label, warm_color = "", ""
                 if warm ~= nil then
                     warm_label, warm_color = Jobs.warm_status(warm)
                 end

@@ -42,19 +42,24 @@ function M.recurrence_label(recurrence: any): string
 end
 
 -- Rótulo/cor (mesmo esquema de StateCell) da última execução de um job.
+-- O `rp-badge` recebe a cor pronta, não o nome do estado: com "ok" ou "muted"
+-- o selo sai sem cor nenhuma.
+M.WARM_COLOR = "#F0883E"
+M.COLD_COLOR = "#79C0FF"
+
 -- `run == nil` (nunca rodou) / `run.success == nil` (rodando agora) /
 -- `true`/`false` (ok/falhou).
 function M.run_status(run: any): (string, string)
     if run == nil then
-        return i18n.tr("nunca rodou"), "muted"
+        return i18n.tr("nunca rodou"), Util.KIND_COLORS.muted
     end
     if run.success == nil then
-        return i18n.tr("rodando…"), "warn"
+        return i18n.tr("rodando…"), Util.KIND_COLORS.warn
     end
     if run.success then
-        return "ok", "ok"
+        return "ok", Util.KIND_COLORS.ok
     end
-    return i18n.tr("falhou"), "bad"
+    return i18n.tr("falhou"), Util.KIND_COLORS.bad
 end
 
 local FIXED_WARM_REASONS = {
@@ -96,22 +101,22 @@ end
 -- build, sem selo. Mesmas cores do job.
 function M.service_warm_status(warm: any): (string, string)
     if warm == nil then
-        return "", "muted"
+        return "", M.COLD_COLOR
     end
     return M.warm_status(warm)
 end
 
--- Rótulo/cor (mesmo esquema de StateCell) do aquecimento de um job. `warm` é o
+-- Rótulo/cor do aquecimento de um job. `warm` é o
 -- `JobWarmStatus` do daemon (fonte única da verdade): aqui só se formata,
 -- nunca se deduz. `nil` (daemon antigo, sem o campo) conta como frio.
 function M.warm_status(warm: any): (string, string)
     if warm ~= nil and warm.warming then
-        return i18n.tr("aquecendo…"), "warn"
+        return i18n.tr("aquecendo…"), M.WARM_COLOR
     end
     if warm ~= nil and warm.warm then
-        return i18n.tr("quente"), "ok"
+        return i18n.tr("quente"), M.WARM_COLOR
     end
-    return i18n.tr("frio"), "muted"
+    return i18n.tr("frio"), M.COLD_COLOR
 end
 
 -- Primeira linha não vazia da descrição, para as listas.
@@ -133,10 +138,11 @@ function M.summaries(
     local rows = {}
     for _, job_summary in ipairs(job_summaries or {}) do
         local job = job_summary.job
-        local status_label, status_kind = M.run_status(job_summary.last_run)
+        local last_run = job_summary.last_run
+        local status_label, status_color = M.run_status(last_run)
         local warm = job_summary.warm
         local repo = RepoRefs.view((repo_refs or {})[job.id])
-        local warm_label, warm_kind = M.warm_status(warm)
+        local warm_label, warm_color = M.warm_status(warm)
         table.insert(rows, {
             id = job.id,
             name = Util.ellipsis(job.name, column_budgets.svc),
@@ -165,12 +171,12 @@ function M.summaries(
             enabled_label = job.enabled and i18n.tr("Pausar")
                 or i18n.tr("Ativar"),
             last_run_label = status_label,
-            last_run_kind = status_kind,
+            last_run_color = status_color,
             -- `running`: usado pra desativar/trocar o botão "Rodar agora"
-            -- enquanto o job_run em voo não termina. `status_kind == "warn"`
+            -- enquanto o job_run em voo não termina. `success == nil`
             -- é o estado CONFIRMADO pelo servidor; `inflight[job.id]` cobre o
             -- intervalo entre o click e essa confirmação chegar.
-            running = status_kind == "warn"
+            running = (last_run ~= nil and last_run.success == nil)
                 or (inflight ~= nil and inflight[job.id] == true),
             last_run_id = job_summary.last_run and job_summary.last_run.id
                 or "",
@@ -184,7 +190,7 @@ function M.summaries(
             is_warm = warm ~= nil and warm.warm == true,
             is_warming = warm ~= nil and warm.warming == true,
             warm_label = warm_label,
-            warm_kind = warm_kind,
+            warm_color = warm_color,
             warm_reason = warm ~= nil and M.warm_reason(warm.reason) or "",
             warmed_at_label = warm ~= nil
                     and warm.warmed_at
@@ -251,7 +257,7 @@ end
 function M.runs(runs: { any }?): string
     local rows = {}
     for _, run in ipairs(runs or {}) do
-        local label, kind = M.run_status(run)
+        local label, color = M.run_status(run)
         table.insert(rows, {
             id = run.id,
             started_at = Time.date_day_month_hour_minute_second(
@@ -263,7 +269,7 @@ function M.runs(runs: { any }?): string
             exit_code = run.exit_code ~= nil and tostring(run.exit_code)
                 or "—",
             status_label = label,
-            status_kind = kind,
+            status_color = color,
         })
     end
     return Util.encode_array(rows)

@@ -10,6 +10,7 @@ component {
     prop(name = kind, type = string)
     prop(name = id, type = string)
     prop(name = label, type = string)
+    prop(name = is_warm, type = bool, default = false)
   }
 
   resources {
@@ -22,15 +23,21 @@ component {
         color: var(--accent);
       }
       .table-link:hover { color: #A5D6FF; }
+      /* Um aquecimento na fila de deploys: laranja como o selo "quente". */
+      .table-link--warm { color: var(--warm); }
+      .table-link--warm:hover { color: #FFA657; }
     }
   }
 
-  button(
-    "@label",
-    if = @kind == "service",
-    class = table-link,
-    on_click = open_service(@id)
-  )
-
-  button("@label", else, class = table-link, on_click = open_project(@id))
+  if @kind == "service" && @is_warm {
+    button(
+      "@label",
+      class = [table-link, table-link--warm],
+      on_click = open_service(@id)
+    )
+  } else if @kind == "service" {
+    button("@label", class = table-link, on_click = open_service(@id))
+  } else {
+    button("@label", class = table-link, on_click = open_project(@id))
+  }
 }

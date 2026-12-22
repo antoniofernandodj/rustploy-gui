@@ -62,7 +62,12 @@ component {
             text("⋮", class = env__drag-handle, drag_handle = true)
             row(class = table__col-svc, spacing = 6) {
               text("@q.pos.", class = [table__cell, table__cell--key])
-              TableLink(kind = service, id = @q.service_id, label = @q.service)
+              TableLink(
+                kind = service,
+                id = @q.service_id,
+                label = @q.service,
+                is_warm = @q.is_warm
+              )
             }
             row(class = table__col-start) {
               TableLink(kind = project, id = @q.project_id, label = @q.project)

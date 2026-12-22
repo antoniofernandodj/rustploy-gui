@@ -67,7 +67,8 @@ component {
             TableLink(
               kind = service,
               id = @r.service_id,
-              label = @r.service
+              label = @r.service,
+              is_warm = @r.is_warm
             )
           }
 

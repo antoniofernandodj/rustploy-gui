@@ -17,9 +17,9 @@ component {
     prop(name = running, type = bool, default = false)
     prop(name = last_run_id, type = string, default = "")
     prop(name = last_run_label, type = string, default = "")
-    prop(name = last_run_kind, type = string, default = "muted")
+    prop(name = last_run_color, type = string, default = "#8B949E")
     prop(name = warm_label, type = string, default = "")
-    prop(name = warm_kind, type = string, default = "muted")
+    prop(name = warm_color, type = string, default = "#79C0FF")
     prop(name = warm_reason, type = string, default = "")
     prop(name = is_warm, type = bool, default = false)
     prop(name = has_repo_problem, type = bool, default = false)
@@ -50,8 +50,8 @@ component {
           color = @repo_color,
           label = "⚠ @repo_label"
         )
-        rp-badge(color = @warm_kind, label = "◐ @warm_label")
-        rp-badge(color = @last_run_kind, label = @last_run_label)
+        rp-badge(color = @warm_color, label = "◐ @warm_label")
+        rp-badge(color = @last_run_color, label = @last_run_label)
       }
     }
 
@@ -79,7 +79,7 @@ component {
 
     text("@owner", class = u-muted, if = @owner != "")
     text("@repo_reason", class = u-muted, if = @repo_reason != "")
-    text("@warm_reason", class = u-muted, if = @warm_reason != "")
+    text("@warm_reason", class = u-cold, if = @warm_reason != "")
 
     hr
 
@@ -140,7 +140,7 @@ component {
 
       button(
         "◐",
-        class = [card__action, card__action--icon],
+        class = [card__action, card__action--icon, card__action--warm],
         on_click = warm(@id),
         :tooltip = t("job_actions.warm"),
         tooltip_delay = "500ms",

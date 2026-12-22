@@ -38,13 +38,13 @@ component {
         column(class = item__titles) {
           row(class = item__title-row) {
             text("@job_name", class = item__title)
-            rp-badge(color = @j.last_run_kind, label = @j.last_run_label)
+            rp-badge(color = @j.last_run_color, label = @j.last_run_label)
             rp-badge(
               if = @j.has_repo_problem,
               color = @j.repo_color,
               label = "⚠ @j.repo_label",
             )
-            rp-badge(color = @j.warm_kind, label = "◐ @j.warm_label")
+            rp-badge(color = @j.warm_color, label = "◐ @j.warm_label")
           }
           text("@j.owner", class = item__subtitle)
           text(
@@ -146,7 +146,7 @@ component {
           )
           each @job_runs as run {
             row(class = kv-list__row) {
-              rp-badge(color = @run.status_kind, label = @run.status_label)
+              rp-badge(color = @run.status_color, label = @run.status_label)
               text("@run.started_at → @run.finished_at", class = u-fill)
               text(
                 t("job_screen.exit_code", code = @run.exit_code),

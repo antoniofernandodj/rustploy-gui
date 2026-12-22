@@ -9,6 +9,7 @@
 mod app;
 #[cfg(not(debug_assertions))]
 mod embedded;
+mod startup;
 
 fn main() -> iced::Result {
     limit_malloc_arenas();
@@ -18,7 +19,7 @@ fn main() -> iced::Result {
             ("views/app.gv", "RUSTPLOY_UI_ASSETS", "/usr/share/rustploy");
         glacier_ui::locate_assets_and_chdir(view_file, assets_env_var, Some(installed_assets_dir));
     }
-    app::run()
+    startup::run(app::run)
 }
 
 /// Limita o malloc do glibc a 2 arenas (o mesmo que `MALLOC_ARENA_MAX=2`), antes de subir

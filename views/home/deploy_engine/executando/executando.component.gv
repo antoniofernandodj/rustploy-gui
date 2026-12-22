@@ -80,7 +80,8 @@ component {
                   TableLink(
                     kind = service,
                     id = @a.service_id,
-                    label = @a.service
+                    label = @a.service,
+                    is_warm = @a.is_warm
                   )
                 }
                 row(class = table__col-proj) {
