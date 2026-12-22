@@ -5,10 +5,44 @@ edition = "2024"
 default-run = "rustploy-gui"
 description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
 license = "MIT"
-authors = ["Antonio Fernando <antoniofernando2723@gmail.com>"]
 repository = "https://github.com/antoniofernandodj/rustploy-gui"
 keywords = ["paas", "deploy", "gui", "iced"]
 categories = ["gui"]
+
+# ── Debian package (cargo deb -p rustploy-gui) ───────────────────────────────────
+# Installs the binary to /usr/bin, all runtime assets under /usr/share/rustploy
+# preserving the `views/`/`assets/` prefixes the templates reference (the app chdir's here
+# at startup — see glacier_ui::locate_assets_and_chdir), plus the .desktop entry and hicolor icons so
+# the app shows up in the applications menu and the dock/taskbar.
+[package.metadata.deb]
+name                 = "rustploy-gui"
+maintainer           = "Antonio Fernando <antoniofernando2723@gmail.com>"
+copyright            = "2026, Antonio Fernando"
+extended-description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
+section              = "admin"
+priority             = "optional"
+# `$auto` = libs detectadas do binário (libc, etc.). O ícone de bandeja usa
+# libappindicator+GTK em runtime (ver src/tray.rs na glacier), então garantimos
+# as libs de sistema para o tray subir no desktop do usuário.
+depends              = "$auto, libgtk-3-0, libayatana-appindicator3-1"
+# `pkexec` abre o diálogo de senha do "Atualizar app". Sem ele o botão some e fica o comando manual.
+recommends           = "pkexec | policykit-1"
+maintainer-scripts   = "packaging"
+assets = [
+    ["target/release/rustploy-gui", "usr/bin/rustploy-gui", "755"],
+
+    # Os assets de runtime (views/estilos/scripts/ícones/logos) são EMBUTIDOS no
+    # binário de release (ver src/embedded.rs), então não são mais copiados para
+    # /usr/share — o executável é standalone. Só a integração com o desktop fica.
+
+    # Desktop integration.
+    ["packaging/rustploy-gui.desktop", "usr/share/applications/", "644"],
+    ["packaging/icons/hicolor/**/*",         "usr/share/icons/hicolor/", "644"],
+
+    # "Atualizar app": o helper que ganha root (só via pkexec) e a política do polkit que o autoriza.
+    ["target/release/rustploy-gui-update", "usr/libexec/rustploy-gui-update", "755"],
+    ["packaging/br.com.rustploy.gui-update.policy", "usr/share/polkit-1/actions/", "644"],
+]
 
 [[bin]]
 name = "rustploy-gui"
@@ -96,41 +130,6 @@ tempfile = "3"
 [build-dependencies]
 # Helpers de build.rs (logos reduzidos, .desktop no cargo install, recursos do .exe).
 glacier-build = "0.1"
-
-# ── Debian package (cargo deb -p rustploy-gui) ───────────────────────────────────
-# Installs the binary to /usr/bin, all runtime assets under /usr/share/rustploy
-# preserving the `views/`/`assets/` prefixes the templates reference (the app chdir's here
-# at startup — see glacier_ui::locate_assets_and_chdir), plus the .desktop entry and hicolor icons so
-# the app shows up in the applications menu and the dock/taskbar.
-[package.metadata.deb]
-name                 = "rustploy-gui"
-maintainer           = "Antonio Fernando <antoniofernando2723@gmail.com>"
-copyright            = "2026, Antonio Fernando"
-extended-description = "Rustploy — desktop client (glacier-ui) for the Rustploy PaaS daemon"
-section              = "admin"
-priority             = "optional"
-# `$auto` = libs detectadas do binário (libc, etc.). O ícone de bandeja usa
-# libappindicator+GTK em runtime (ver src/tray.rs na glacier), então garantimos
-# as libs de sistema para o tray subir no desktop do usuário.
-depends              = "$auto, libgtk-3-0, libayatana-appindicator3-1"
-# `pkexec` abre o diálogo de senha do "Atualizar app". Sem ele o botão some e fica o comando manual.
-recommends           = "pkexec | policykit-1"
-maintainer-scripts   = "packaging"
-assets = [
-    ["target/release/rustploy-gui", "usr/bin/rustploy-gui", "755"],
-
-    # Os assets de runtime (views/estilos/scripts/ícones/logos) são EMBUTIDOS no
-    # binário de release (ver src/embedded.rs), então não são mais copiados para
-    # /usr/share — o executável é standalone. Só a integração com o desktop fica.
-
-    # Desktop integration.
-    ["packaging/rustploy-gui.desktop", "usr/share/applications/", "644"],
-    ["packaging/icons/hicolor/**/*",         "usr/share/icons/hicolor/", "644"],
-
-    # "Atualizar app": o helper que ganha root (só via pkexec) e a política do polkit que o autoriza.
-    ["target/release/rustploy-gui-update", "usr/libexec/rustploy-gui-update", "755"],
-    ["packaging/br.com.rustploy.gui-update.policy", "usr/share/polkit-1/actions/", "644"],
-]
 
 # Perfil de release. NÃO use `panic = "abort"`: o `mlua` EXIGE `panic = "unwind"`
 # (o Luau é C++ e propaga erro de Lua desenrolando a pilha por frames Rust do
