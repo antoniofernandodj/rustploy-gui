@@ -39,9 +39,19 @@ component {
           row(class = item__title-row) {
             text("@job_name", class = item__title)
             rp-badge(color = @j.last_run_kind, label = @j.last_run_label)
+            rp-badge(
+              if = @j.has_repo_problem,
+              color = @j.repo_color,
+              label = "⚠ @j.repo_label",
+            )
             rp-badge(color = @j.warm_kind, label = "◐ @j.warm_label")
           }
           text("@j.owner", class = item__subtitle)
+          text(
+            "@j.repo_reason",
+            if = @j.repo_reason != "",
+            class = item__subtitle,
+          )
         }
         row(class = item__actions) {
           button(

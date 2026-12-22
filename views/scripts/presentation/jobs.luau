@@ -6,6 +6,7 @@
 
 local Time = require("time")
 local Util = require("util")
+local RepoRefs = require("./repo_refs")
 
 local M = {}
 
@@ -125,7 +126,8 @@ end
 -- pelo daemon, deixando o botão clicável durante todo o round-trip da RPC.
 function M.summaries(
     job_summaries: { any }?,
-    inflight: { [string]: boolean }?
+    inflight: { [string]: boolean }?,
+    repo_refs: RepoRefs.ById?
 ): (string, number)
     local column_budgets = Util.column_budgets()
     local rows = {}
@@ -133,6 +135,7 @@ function M.summaries(
         local job = job_summary.job
         local status_label, status_kind = M.run_status(job_summary.last_run)
         local warm = job_summary.warm
+        local repo = RepoRefs.view((repo_refs or {})[job.id])
         local warm_label, warm_kind = M.warm_status(warm)
         table.insert(rows, {
             id = job.id,
@@ -174,6 +177,10 @@ function M.summaries(
             next_run_at = job.next_run_at and Time.date_day_month_hour_minute(
                 job.next_run_at
             ) or "—",
+            has_repo_problem = repo.has_problem,
+            repo_label = repo.label,
+            repo_color = repo.color,
+            repo_reason = repo.reason,
             is_warm = warm ~= nil and warm.warm == true,
             is_warming = warm ~= nil and warm.warming == true,
             warm_label = warm_label,

@@ -139,3 +139,26 @@ function test_reabrir__lida_nao_e_avisada_outra_vez()
     assert_false(de_novo)
     assert_eq(total(tela), 0)
 end
+
+--- repositório inacessível avisa uma vez, a lista vazia de um daemon recém
+--- iniciado não apaga isso, e resolvido ele pode avisar de novo
+function test_repositorio__avisa_uma_vez_e_esquece_quando_resolve()
+    local tela = nova("repo")
+    local chama = [[
+        N.track_repo_problems({ {
+            id = "s1", target = "service|s1|", body = "p/s: motivo",
+            broken = %s, settled = %s,
+        } })
+    ]]
+    local guardado = [[
+        return (storage.get("desktop_repo_problems:repo") or {}).s1
+    ]]
+    roda(tela, string.format(chama, "true", "true"))
+    roda(tela, [[ N.track_repo_problems({}) ]])
+    roda(tela, string.format(chama, "false", "false"))
+    roda(tela, string.format(chama, "true", "true"))
+    assert_eq(total(tela), 1)
+    assert_eq(tela:eval(guardado), true)
+    roda(tela, string.format(chama, "false", "true"))
+    assert_nil(tela:eval(guardado))
+end

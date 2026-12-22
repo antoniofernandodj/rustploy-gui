@@ -30,7 +30,11 @@ function M.update(): ()
             table.insert(linked, job)
         end
     end
-    local summaries, count = format.job_summaries(linked, State.jobs_inflight)
+    local summaries, count = format.job_summaries(
+        linked,
+        State.jobs_inflight,
+        State.repo_refs_by_id
+    )
     Stores.jobs.set("service_jobs_grid", format.job_grid(summaries, false))
     Stores.jobs.set("service_jobs_linked_count", count)
     Stores.service.set(

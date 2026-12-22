@@ -333,6 +333,10 @@ function M.job_grid(rows_json: string, show_owner: boolean): string
                     warm_label = job.warm_label,
                     warm_kind = job.warm_kind,
                     warm_reason = job.warm_reason,
+                    has_repo_problem = job.has_repo_problem,
+                    repo_label = job.repo_label,
+                    repo_color = job.repo_color,
+                    repo_reason = job.repo_reason,
                     is_warm = job.is_warm,
                 })
             else

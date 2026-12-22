@@ -22,6 +22,10 @@ component {
     prop(name = warm_kind, type = string, default = "muted")
     prop(name = warm_reason, type = string, default = "")
     prop(name = is_warm, type = bool, default = false)
+    prop(name = has_repo_problem, type = bool, default = false)
+    prop(name = repo_label, type = string, default = "")
+    prop(name = repo_color, type = string, default = "#8B949E")
+    prop(name = repo_reason, type = string, default = "")
   }
 
   viewmodel(src = "job_card.vm.luau")
@@ -41,6 +45,11 @@ component {
       text("@name", class = [card__title, u-fill])
 
       row(class = [card__badges, u-align-y-end]) {
+        rp-badge(
+          if = @has_repo_problem,
+          color = @repo_color,
+          label = "⚠ @repo_label"
+        )
         rp-badge(color = @warm_kind, label = "◐ @warm_label")
         rp-badge(color = @last_run_kind, label = @last_run_label)
       }
@@ -69,6 +78,7 @@ component {
     }
 
     text("@owner", class = u-muted, if = @owner != "")
+    text("@repo_reason", class = u-muted, if = @repo_reason != "")
     text("@warm_reason", class = u-muted, if = @warm_reason != "")
 
     hr

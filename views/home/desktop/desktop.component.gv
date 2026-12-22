@@ -582,22 +582,26 @@ component {
                     class = desktop__notification,
                     on_click = open_notification(@notification.id),
                   ) {
-                    row(class = desktop__metric-head) {
+                    // Um filho só: com dois, o botão os põe lado a lado e um
+                    // corpo longo espreme o título.
+                    column(width = fill, spacing = 4) {
+                      row(class = desktop__metric-head) {
+                        text(
+                          "@notification.title",
+                          class = desktop__notification-title,
+                        )
+                        column(class = desktop__spacer)
+                        text(
+                          t("desktop.read"),
+                          if = @notification.read,
+                          class = desktop__notification-read,
+                        )
+                      }
                       text(
-                        "@notification.title",
-                        class = desktop__notification-title,
-                      )
-                      column(class = desktop__spacer)
-                      text(
-                        t("desktop.read"),
-                        if = @notification.read,
-                        class = desktop__notification-read,
+                        "@notification.body",
+                        class = desktop__notification-body,
                       )
                     }
-                    text(
-                      "@notification.body",
-                      class = desktop__notification-body,
-                    )
                   }
                 }
               }

@@ -9,6 +9,7 @@ local SnapshotTypes = require("../types/snapshot")
 local Util = require("./util")
 local Time = require("./time")
 local ServiceDetail = require("./service_detail")
+local RepoRefs = require("./repo_refs")
 
 local M = {}
 
@@ -53,6 +54,7 @@ export type Input = {
     project_name: string,
     metrics: Metrics?,
     deployments: { Protocol.DeploymentSummary }?,
+    repo_ref: RepoRefs.RepoRef?,
 }
 
 local function row(label: string, value: string?): Row
@@ -134,15 +136,24 @@ local function container_rows(
     return rows
 end
 
-local function provider_rows(spec: Protocol.ServiceSpec): { Row }
+local function provider_rows(
+    spec: Protocol.ServiceSpec,
+    repo_ref: RepoRefs.RepoRef?
+): { Row }
     local source = spec.source
     if source.Git then
-        return {
+        local rows = {
             row(i18n.tr("Repositório"), source.Git.url),
             row(i18n.tr("Branch"), source.Git.branch),
             row(i18n.tr("Dockerfile"), source.Git.dockerfile_path),
             row(i18n.tr("Contexto do build"), source.Git.build_context),
         }
+        -- Sem conferência (daemon antigo ou recém-iniciado): nada a dizer.
+        local reference = RepoRefs.view(repo_ref).reference
+        if reference ~= "" then
+            table.insert(rows, 2, row(i18n.tr("Referência"), reference))
+        end
+        return rows
     end
     local kind, detail, build = ServiceDetail.source_summary_parts(source)
     return {
@@ -227,7 +238,7 @@ function M.build(input: Input): Overview
         overview_notice_detail = if failed
             then failure(record, deployment)
             else "",
-        overview_provider = json.array(provider_rows(spec)),
+        overview_provider = json.array(provider_rows(spec, input.repo_ref)),
         overview_runtime = json.array(runtime_rows(record, deployment)),
         overview_containers = json.array(container_rows(record)),
         overview_cpu = if input.metrics

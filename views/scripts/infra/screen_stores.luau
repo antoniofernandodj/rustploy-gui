@@ -675,6 +675,10 @@ M.service = app_store("service", {
     service_warm_label = "",
     service_warm_reason = "",
     service_warm_visible = false,
+    service_repo_problem = false,
+    service_repo_label = "",
+    service_repo_color = "#8B949E",
+    service_repo_reason = "",
 })
 
 M.service_shared = app_store("service_shared", {

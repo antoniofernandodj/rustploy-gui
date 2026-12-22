@@ -43,6 +43,7 @@ local function publish_overview(node: Tree.Node): ()
                 project_name = entry.project_name,
                 metrics = State.metrics_by_id[node.ref],
                 deployments = snap and snap.deployments,
+                repo_ref = State.repo_refs_by_id[node.ref],
             })
             break
         end

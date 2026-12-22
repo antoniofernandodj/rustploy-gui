@@ -134,6 +134,46 @@ function M.track_git_problem(problem: string): ()
     )
 end
 
+--- A situação de um repositório Git (`RepoRefs.notices`).
+export type RepoNotice = {
+    id: string,
+    target: string,
+    body: string,
+    broken: boolean,
+    settled: boolean,
+}
+
+--- Repositórios que o próximo deploy não vai conseguir clonar. Avisa uma vez
+--- por serviço ou job, e de novo se o problema voltar depois de resolvido.
+--- Quem não veio na lista (o daemon acabou de subir) ou ficou sem resposta do
+--- provedor continua como estava.
+function M.track_repo_problems(notices: { RepoNotice }): ()
+    local storage_key = key("desktop_repo_problems")
+    local saved = storage.get(storage_key)
+    local alerted: { [string]: boolean } = if type(saved) == "table"
+        then saved
+        else {}
+    local changed = false
+    for _, notice in ipairs(notices) do
+        if notice.broken and not alerted[notice.id] then
+            alerted[notice.id] = true
+            changed = true
+            M.alert(
+                "repo:" .. notice.id .. ":" .. date.now(true),
+                i18n.tr("Repositório inacessível"),
+                notice.body,
+                { view = "explorer", target = notice.target }
+            )
+        elseif not notice.broken and notice.settled and alerted[notice.id] then
+            alerted[notice.id] = nil
+            changed = true
+        end
+    end
+    if changed then
+        storage.set(storage_key, alerted)
+    end
+end
+
 --- Uma versão nova do Rustploy: um aviso por versão.
 function M.track_update(version: string): ()
     local storage_key = key("desktop_update_alerted")

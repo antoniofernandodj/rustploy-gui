@@ -37,6 +37,11 @@ component(scope = parent) {
           class = u-muted,
         )
         text(
+          "@service_repo_reason",
+          if = @service_repo_reason != "",
+          class = u-muted,
+        )
+        text(
           t("service.cold", service_warm_reason = @service_warm_reason),
           if = @service_warm_reason != "",
           class = u-muted,

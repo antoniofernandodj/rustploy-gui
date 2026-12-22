@@ -25,6 +25,7 @@ local EnvRows = require("../projects/env_rows")
 local DesktopLayout = require("desktop_layout")
 local MiniApps = require("mini_apps")
 local DesktopNotifications = require("../../domain/desktop_notifications")
+local RepoRefs = require("../../presentation/repo_refs")
 
 local MoveTarget = require("../projects/move_target")
 local ProjectName = require("../../domain/project_name")
@@ -205,8 +206,11 @@ local function refresh_jobs_summary_local(): ()
     if not snap then
         return
     end
-    local jobs_summary, jobs_count =
-        format.job_summaries(snap.jobs, State.jobs_inflight)
+    local jobs_summary, jobs_count = format.job_summaries(
+        snap.jobs,
+        State.jobs_inflight,
+        State.repo_refs_by_id
+    )
     Stores.schedules.set("jobs_grid", format.job_grid(jobs_summary, true))
     Stores.schedules.set("jobs_count", jobs_count)
     Stores.job.set(
@@ -495,6 +499,13 @@ local function apply_snapshot(
         warm_by_id[warm.service_id] = warm
     end
     State.service_warm_by_id = warm_by_id
+    State.repo_refs_by_id = RepoRefs.by_id(snapshot.repo_refs)
+    -- Ausente num daemon antigo: aí não há o que avisar nem o que esquecer.
+    if snapshot.repo_refs ~= nil and not MiniApps.is_mini_app() then
+        DesktopNotifications.track_repo_problems(
+            RepoRefs.notices(snapshot.repo_refs)
+        )
+    end
     -- Sincronização do estado com o git: serviços com "mudança pendente de
     -- deploy" (um commit externo mudou o declarado) e o resto da situação
     -- (aviso do topo, tela Settings → Sync, órfãos). Ver
@@ -537,6 +548,14 @@ local function apply_snapshot(
         }
         State.session.state_git_form_loaded = true
     end
+    local open_repo =
+        RepoRefs.view(State.repo_refs_by_id[State.loaded_service_id])
+    Service.set {
+        service_repo_problem = open_repo.has_problem,
+        service_repo_label = open_repo.label,
+        service_repo_color = open_repo.color,
+        service_repo_reason = open_repo.reason,
+    }
     -- Detalhe do serviço aberto: o selo acompanha o snapshot.
     local open_warm = warm_by_id[State.loaded_service_id]
     local open_warm_label, open_warm_color =
@@ -627,8 +646,11 @@ local function apply_snapshot(
         jobs_by_id[job.job.id] = job.job
     end
     State.jobs_by_id = jobs_by_id
-    local jobs_summary, jobs_count =
-        format.job_summaries(snapshot.jobs, State.jobs_inflight)
+    local jobs_summary, jobs_count = format.job_summaries(
+        snapshot.jobs,
+        State.jobs_inflight,
+        State.repo_refs_by_id
+    )
     Stores.schedules.set("jobs_grid", format.job_grid(jobs_summary, true))
     Stores.schedules.set("jobs_count", jobs_count)
     Stores.job.set(

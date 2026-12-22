@@ -47,6 +47,7 @@ declare ctx: {
     has_content: boolean,
     has_pending: boolean,
     has_recurrence: boolean,
+    has_repo_problem: boolean,
     has_resource: boolean,
     has_warm: boolean,
     has_webhook: boolean,
@@ -79,6 +80,9 @@ declare ctx: {
     public_base: string,
     recurrence: string,
     removable: boolean,
+    repo_color: string,
+    repo_label: string,
+    repo_reason: string,
     rev: number,
     reveal_label: string,
     revision: string,
@@ -150,7 +154,7 @@ declare ctx: {
     t: any,
 }
 
--- 138 chave(s) em 136 vista(s) pelo scanner da árvore.
+-- 142 chave(s) em 140 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -291,6 +295,10 @@ export type ComponentsJobCardVm = {
         warm_kind: string,
         warm_reason: string,
         is_warm: boolean,
+        has_repo_problem: boolean,
+        repo_label: string,
+        repo_color: string,
+        repo_reason: string,
     },
     reset: (self: ComponentsJobCardVm, ...string) -> (),
     valid: (self: ComponentsJobCardVm, ...string) -> boolean,
@@ -2224,6 +2232,10 @@ export type ServiceVm = {
     service_port_suggestions_count: string,
     service_project: string,
     service_project_id: string,
+    service_repo_color: string,
+    service_repo_label: string,
+    service_repo_problem: boolean,
+    service_repo_reason: string,
     service_warm_color: string,
     service_warm_label: string,
     service_warm_reason: string,

@@ -148,6 +148,8 @@ export type State = {
     env_secret_options: { [string]: { any } },
     -- service_id → ServiceWarmStatus (snapshot)
     service_warm_by_id: { [string]: Protocol.ServiceWarmStatus },
+    -- service_id ou job_id → situação do repositório Git (snapshot)
+    repo_refs_by_id: { [string]: Protocol.GitRepoRef },
     -- job_id → Job cru (do snapshot) — job_toggle precisa do
     -- compose/name/main_service completos pra reenviar o JobUpdate.
     jobs_by_id: { [string]: Protocol.Job },
@@ -204,6 +206,7 @@ local shared_state: State = {
     env_rows_raw = {},
     env_secret_options = {},
     service_warm_by_id = {},
+    repo_refs_by_id = {},
     jobs_by_id = {},
     loaded_service_id = "",
     job_env_raw = nil,

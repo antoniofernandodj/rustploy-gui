@@ -30,6 +30,7 @@ export type Snapshot = {
     update: Protocol.UpdateInfo?,
     dashboard: { Protocol.DashboardProject }?,
     service_warm: { Protocol.ServiceWarmStatus }?,
+    repo_refs: { Protocol.GitRepoRef }?,
     runtime_images: { Protocol.RuntimeImageInfo }?,
     runtime_volumes: { Protocol.RuntimeVolumeInfo }?,
     runtime_networks: { Protocol.RuntimeNetworkInfo }?,

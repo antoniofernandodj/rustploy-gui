@@ -1097,8 +1097,10 @@ export type GitRepoPinResult = {
 }
 
 export type GitRepoRef = {
+    checked_at: string?,
     detail: string?,
     full_name: string?,
+    health: GitRepoRefHealth?,
     id: string,
     is_job: boolean,
     name: string,
@@ -1106,6 +1108,8 @@ export type GitRepoRef = {
     status: GitRepoRefStatus,
     url: string,
 }
+
+export type GitRepoRefHealth = "Ok" | "Attention" | "Broken"
 
 export type GitRepoRefStatus = "NotFound" | "Pinned" | "Renamed" | "Ready" | "UrlOnly" | "Unavailable"
 
