@@ -106,6 +106,7 @@ function M.fetch_service_detail(service_id: string): ()
     -- Campos editáveis da aba General (source).
     local source_fields = {
         repo_url = "",
+        repo_id = "",
         branch = "",
         username = "",
         credentials = "",
@@ -121,6 +122,7 @@ function M.fetch_service_detail(service_id: string): ()
     if spec.source.Git then
         local git_source = spec.source.Git
         source_fields.repo_url = git_source.url or ""
+        source_fields.repo_id = git_source.repo_id or ""
         source_fields.branch = git_source.branch or ""
         source_fields.username = git_source.username or ""
         source_fields.credentials = git_source.credentials or ""
@@ -249,6 +251,7 @@ function M.fetch_service_detail(service_id: string): ()
         service_id = service_id,
         compose = State.session.service_compose_original,
         repo_url = source_fields.repo_url,
+        repo_id = source_fields.repo_id,
         branch = source_fields.branch,
         username = source_fields.username,
         credentials = source_fields.credentials,

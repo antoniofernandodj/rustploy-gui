@@ -190,7 +190,9 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
     end
     form.git_repos = H.as_list(format.git_repos(repo_response.GitRepos))
     for _, repo in ipairs(repo_response.GitRepos) do
-        if repo.clone_url == git.url then
+        if format.is_same_repo(repo, git.url, git.repo_id) then
+            -- Renomeado: o daemon já gravou o endereço novo ao listar.
+            git.url = repo.clone_url
             form.git_repo = repo.full_name
             local branch_ok, branch_response = api:rpc {
                 GitBranchList = {

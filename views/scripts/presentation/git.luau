@@ -62,6 +62,19 @@ export type GitRepoRow = {
     private: string,
 }
 
+-- A linha da lista do provedor é o repositório gravado? Pelo ID, quando há: a
+-- URL gravada pode ser de antes de um rename.
+function M.is_same_repo(
+    repository: { id: string?, clone_url: string },
+    url: string?,
+    repo_id: string?
+): boolean
+    if repo_id and repo_id ~= "" and repository.id then
+        return repository.id == repo_id
+    end
+    return repository.clone_url == url
+end
+
 export type GitBranchRow = { name: string }
 
 function M.git_repos(repositories: { any }?): { GitRepoRow }

@@ -84,7 +84,11 @@ end
 -- branches do repositório ligado.
 function H.gitea_preload(
     vm: ServiceGeneralVm,
-    seed: { account: string?, repo_url: string? }
+    seed: {
+        account: string?,
+        repo_url: string?,
+        repo_id: string?,
+    }
 ): ()
     local api = State.api
     local provider_id = seed.account or ""
@@ -101,8 +105,13 @@ function H.gitea_preload(
         .. i18n.tr(" repositório(s)")
     local full
     for _, git_repo in ipairs(repo_response.GitRepos) do
-        if git_repo.clone_url == seed.repo_url then
+        if format.is_same_repo(git_repo, seed.repo_url, seed.repo_id) then
             full = git_repo.full_name
+            -- Renomeado: mostra o endereço novo, sem atropelar o que a pessoa
+            -- já digitou enquanto a lista carregava.
+            if vm.repo_url == seed.repo_url then
+                vm.repo_url = git_repo.clone_url
+            end
             break
         end
     end

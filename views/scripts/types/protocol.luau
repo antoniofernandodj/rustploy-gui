@@ -679,6 +679,10 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
         provider_id: string,
         repo_full_name: string,
     },
+} | "GitRepoRefList" | {
+    GitRepoRefPin: {
+        pins: { GitRepoPin },
+    },
 } | {
     WizardCatalog: {
         search: string,
@@ -1076,8 +1080,34 @@ export type GitRepo = {
     clone_url: string,
     default_branch: string,
     full_name: string,
+    id: string?,
     private: boolean,
 }
+
+export type GitRepoPin = {
+    id: string,
+    is_job: boolean?,
+    repo_id: string,
+}
+
+export type GitRepoPinResult = {
+    error: string?,
+    id: string,
+    is_job: boolean,
+}
+
+export type GitRepoRef = {
+    detail: string?,
+    full_name: string?,
+    id: string,
+    is_job: boolean,
+    name: string,
+    repo_id: string?,
+    status: GitRepoRefStatus,
+    url: string,
+}
+
+export type GitRepoRefStatus = "NotFound" | "Pinned" | "Renamed" | "Ready" | "UrlOnly" | "Unavailable"
 
 export type GitSource = {
     branch: string,
@@ -1086,6 +1116,7 @@ export type GitSource = {
     credentials: string?,
     dockerfile_path: string,
     provider_id: string?,
+    repo_id: string?,
     root_path: string,
     submodules: boolean,
     url: string,
@@ -1195,6 +1226,7 @@ export type JobGitSource = {
     compose_path: string,
     credentials: string?,
     provider_id: string?,
+    repo_id: string?,
     url: string,
     username: string?,
 }
@@ -1745,6 +1777,10 @@ export type Response = "Ok" | {
 } | {
     GitBranches: { GitBranch },
 } | {
+    GitRepoRefs: { GitRepoRef },
+} | {
+    GitRepoPins: { GitRepoPinResult },
+} | {
     PruneResult: {
         count: number,
         reclaimed_bytes: number,
@@ -2284,6 +2320,8 @@ export type ResponseFields = {
     GitBranches: { GitBranch }?,
     GitProviderInfo: GitProvider?,
     GitProviders: { GitProvider }?,
+    GitRepoPins: { GitRepoPinResult }?,
+    GitRepoRefs: { GitRepoRef }?,
     GitRepos: { GitRepo }?,
     Infra: { InfraItem }?,
     InfraAdoptPlan: InfraAdoptPlan?,

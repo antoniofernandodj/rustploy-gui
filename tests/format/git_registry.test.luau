@@ -69,6 +69,18 @@ function test_repositorios_marcam_private_public_e_branches_so_carregam_o()
     assert_nil(branches[1].extra)
 end
 
+--- repositório renomeado é reconhecido pelo ID, e sem ID vale a URL
+function test_repositorio_renomeado_e_reconhecido_pelo_id()
+    local novo = { id = "7", full_name = "a/novo", clone_url = "novo" }
+    assert_true(Git.is_same_repo(novo, "antigo", "7"))
+    assert_false(Git.is_same_repo(novo, "novo", "8"))
+    assert_true(Git.is_same_repo(novo, "novo", nil))
+    assert_true(Git.is_same_repo(novo, "novo", ""))
+    assert_false(Git.is_same_repo(novo, "antigo", nil))
+    -- daemon de antes do campo: a lista vem sem ID
+    assert_true(Git.is_same_repo({ clone_url = "u" }, "u", "7"))
+end
+
 --- repos filtra pelo termo e formata contagem e tamanho
 function test_format_registry__repos_filtra_pelo_termo_e_formata_contagem_e()
     local rows = json.decode(Registry.repos({

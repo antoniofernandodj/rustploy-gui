@@ -103,6 +103,7 @@ M.containers = ServiceDetail.containers
 -- Git providers/repos/branches (presentation/git.luau)
 M.git_providers = Git.git_providers
 M.git_repos = Git.git_repos
+M.is_same_repo = Git.is_same_repo
 M.git_branches = Git.git_branches
 
 -- Jobs one-shot (presentation/jobs.luau)
