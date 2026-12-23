@@ -8,6 +8,7 @@ mod updater;
 /// Sobe o daemon multi-janela e roda o loop do iced até a última janela fechar.
 pub(crate) fn run() -> iced::Result {
     let daemon = GlacierDaemon::new()
+        .compiled_views(glacier_ui::compiled_views!())
         .locale_json("en", include_str!("../../locales/en.json"))
         .locale_json("pt-BR", include_str!("../../locales/pt-BR.json"))
         .default_locale("en")

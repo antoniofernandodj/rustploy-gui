@@ -1654,26 +1654,34 @@ dependencies = [
 
 [[package]]
 name = "glacier-build"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ead81fb37179abf28c91406cd0763edf9f4ffb431817e99c19fbc0437fdbf7ee"
+version = "0.2.0"
+source = "git+https://github.com/antoniofernandodj/glacier-ui.git?branch=claude%2Fexciting-galileo-7wu00u#0a15618f7c5408e0ac93110a1ed5bc91ff00df57"
 dependencies = [
  "embed-resource",
  "glacier-deps",
+ "glacier-markup",
  "image",
 ]
 
 [[package]]
 name = "glacier-deps"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccc4967ac4db99b9c37c7d5745c8c80b59b3836a16d2eb994c140f76d439eff5"
+source = "git+https://github.com/antoniofernandodj/glacier-ui.git?branch=claude%2Fexciting-galileo-7wu00u#0a15618f7c5408e0ac93110a1ed5bc91ff00df57"
+
+[[package]]
+name = "glacier-markup"
+version = "0.1.0"
+source = "git+https://github.com/antoniofernandodj/glacier-ui.git?branch=claude%2Fexciting-galileo-7wu00u#0a15618f7c5408e0ac93110a1ed5bc91ff00df57"
+dependencies = [
+ "regex",
+ "roxmltree 0.21.1",
+ "serde_json",
+]
 
 [[package]]
 name = "glacier-ui"
-version = "0.194.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9a0b3abe28d8c7975cba50097f284edcb5f95e92876129b4660d140d58bc91f"
+version = "0.196.0"
+source = "git+https://github.com/antoniofernandodj/glacier-ui.git?branch=claude%2Fexciting-galileo-7wu00u#0a15618f7c5408e0ac93110a1ed5bc91ff00df57"
 dependencies = [
  "base64",
  "console_error_panic_hook",
@@ -1681,6 +1689,7 @@ dependencies = [
  "dirs",
  "flate2",
  "futures",
+ "glacier-markup",
  "gtk",
  "http-body-util",
  "hyper",
