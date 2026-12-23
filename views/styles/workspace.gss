@@ -176,7 +176,12 @@
   background: #0D1117;
   border_color: #21262D;
 }
-.dependencies__card-body { width: fill; spacing: 10; align_y: center; }
+.dependencies__card-body {
+  width: fill;
+  height: fill;
+  spacing: 10;
+  align_y: center;
+}
 .dependencies__card-icon {
   width: 20;
   height: 20;
@@ -185,6 +190,43 @@
 .dependencies__card-text   { width: fill; spacing: 2; }
 .dependencies__card-name   { size: 13; color: var(--text); }
 .dependencies__card-detail { size: 11; color: var(--muted); }
+/* A árvore: as linhas do Explorador, com o motivo da ligação ao lado. */
+.dependencies__bar {
+  width: fill;
+  height: 36;
+  spacing: 4;
+  align_y: center;
+}
+.dependencies__filter { width: 240; padding: 8 12; size: 13; }
+.dependencies__tree   { width: fill; padding: 8; spacing: 2; }
+.dependencies__branch { width: fill; height: 32; align_y: center; }
+.dependencies__chevron {
+  width: 20;
+  height: 32;
+  padding: 0;
+  align_x: center;
+  align_y: center;
+  background: #0D1117;
+  border_radius: 4;
+}
+.dependencies__chevron:hover { background: #1C2128; }
+.dependencies__branch-label {
+  width: fill;
+  height: 32;
+  padding: 0 8;
+  border_radius: 4;
+  background: #0D1117;
+}
+.dependencies__branch-label:hover { background: #1C2128; }
+.dependencies__branch--selected   { background: #18283E; }
+.dependencies__branch--selected:hover { background: #18283E; }
+.dependencies__branch-body {
+  width: fill;
+  height: fill;
+  spacing: 8;
+  align_y: center;
+}
+.dependencies__branch-icon { width: 16; height: 16; color: var(--accent); }
 .dependencies__isolated { width: fill; spacing: 8; }
 .dependencies__panel {
   width: 320;

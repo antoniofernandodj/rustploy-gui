@@ -1,5 +1,6 @@
-// Mapa de dependências entre os projetos: um cartão por projeto, os usados à
-// esquerda de quem os usa, e o painel com o detalhe do projeto escolhido.
+// Dependências, em três exibições: plana (um cartão por projeto, os usados à
+// esquerda de quem os usa), árvore e grafo (os serviços). À direita, o painel
+// com o detalhe do escolhido.
 component {
   viewmodel(src = "dependencies.vm.luau")
 
@@ -40,7 +41,21 @@ component {
     row(class = page-head) {
       column(class = page-head__titles) {
         text(t("dependencies.title"), class = page-head__title)
-        text(t("dependencies.subtitle"), class = page-head__subtitle)
+        text(
+          t("dependencies.subtitle"),
+          if = @display == "flat",
+          class = page-head__subtitle,
+        )
+        text(
+          t("dependencies.subtitle_tree"),
+          if = @display == "tree",
+          class = page-head__subtitle,
+        )
+        text(
+          t("dependencies.subtitle_graph"),
+          if = @display == "graph",
+          class = page-head__subtitle,
+        )
       }
       button(
         t("dependencies.refresh"),
@@ -49,12 +64,86 @@ component {
       )
     }
 
+    row(class = dependencies__bar) {
+      button(
+        t("dependencies.flat"),
+        class = tabs__tab,
+        :class.tabs__tab--active = @display == "flat",
+        on_click = show("flat"),
+      )
+      button(
+        t("dependencies.tree"),
+        class = tabs__tab,
+        :class.tabs__tab--active = @display == "tree",
+        on_click = show("tree"),
+      )
+      button(
+        t("dependencies.graph"),
+        class = tabs__tab,
+        :class.tabs__tab--active = @display == "graph",
+        on_click = show("graph"),
+      )
+      container(width = fill)
+      select(
+        if = @display != "flat",
+        class = [form-select, dependencies__filter],
+        ::options = @filter_options,
+        ::value = @selected,
+        on_change = filter_project(),
+        :placeholder = t("dependencies.all_projects"),
+        label_field = name,
+        value_field = id,
+      )
+    }
+
     text("@load_problem", if = @load_problem != "", class = u-warn)
 
     row(class = dependencies__main) {
       column(class = dependencies) {
         container(class = dependencies__map) {
-          if @map_width == 0 {
+          if @display == "tree" && !(@branches is empty) {
+            scroll(class = u-fill-all) {
+              column(class = dependencies__tree) {
+                each @branches as row {
+                  row(class = dependencies__branch) {
+                    container(width = @row.indent, height = 32)
+                    button(
+                      class = dependencies__chevron,
+                      if = @row.chevron != "",
+                      on_click = toggle_branch(@row.id),
+                    ) {
+                      svg(class = explorer-node__chev-icon, src = @row.chevron)
+                    }
+                    container(
+                      class = explorer-node__gap,
+                      if = @row.chevron == "",
+                    )
+                    button(
+                      class = "dependencies__branch-label @row.tone",
+                      on_click = pick_branch(@row.id),
+                    ) {
+                      row(class = dependencies__branch-body) {
+                        svg(
+                          class = dependencies__branch-icon,
+                          src = @row.icon,
+                        )
+                        text("@row.name", class = dependencies__card-name)
+                        text(
+                          "●",
+                          if = @row.dot != "",
+                          class = "explorer-node__dot explorer-dot--@row.dot",
+                        )
+                        text(
+                          "@row.detail",
+                          class = [dependencies__card-detail, u-fill],
+                        )
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } else if @display == "tree" || @map_width == 0 {
             column(class = dependencies__empty) {
               text(
                 t("dependencies.loading"),
@@ -63,7 +152,12 @@ component {
               )
               text(
                 t("dependencies.nothing_linked"),
-                if = !@is_loading,
+                if = !@is_loading && @display == "flat",
+                class = u-muted,
+              )
+              text(
+                t("dependencies.no_service_linked"),
+                if = !@is_loading && @display != "flat",
                 class = u-muted,
               )
             }
@@ -82,7 +176,7 @@ component {
                     x = @card.x,
                     y = @card.y,
                     class = "dependencies__card @card.tone",
-                    on_click = pick_project(@card.id),
+                    on_click = pick_card(@card.id),
                   ) {
                     ProjectCard(
                       title = @card.name,
@@ -96,6 +190,11 @@ component {
           }
         }
 
+        text(
+          "@unlinked",
+          if = @display != "flat" && @unlinked != "",
+          class = u-muted,
+        )
         column(class = dependencies__isolated, if = !(@isolated is empty)) {
           text(t("dependencies.isolated"), class = u-label-cap)
           flow(spacing = 8) {
@@ -119,14 +218,33 @@ component {
         column(class = dependencies__panel-body) {
           if @selected_name == "" {
             text(t("dependencies.how_to_read"), class = u-label-cap)
-            text(t("dependencies.how_to_read_text"), class = u-muted)
+            text(
+              t("dependencies.how_to_read_text"),
+              if = @display == "flat",
+              class = u-muted,
+            )
+            text(
+              t("dependencies.how_to_read_tree"),
+              if = @display == "tree",
+              class = u-muted,
+            )
+            text(
+              t("dependencies.how_to_read_graph"),
+              if = @display == "graph",
+              class = u-muted,
+            )
           } else {
             text("@selected_name", class = page-head__title)
+            text(
+              "@selected_detail",
+              if = @selected_detail != "",
+              class = u-muted,
+            )
             row(spacing = 8) {
               button(
                 t("dependencies.open"),
                 class = [btn, btn--primary, btn--xs],
-                on_click = open_project(),
+                on_click = open_selected(),
               )
               button(
                 t("dependencies.clear"),
@@ -145,7 +263,16 @@ component {
                 )
               }
               if @needs is empty {
-                text(t("dependencies.needs_nothing"), class = u-muted)
+                text(
+                  t("dependencies.needs_nothing"),
+                  if = @display == "flat",
+                  class = u-muted,
+                )
+                text(
+                  t("dependencies.no_service"),
+                  if = @display != "flat",
+                  class = u-muted,
+                )
               }
             }
 
@@ -159,11 +286,20 @@ component {
                 )
               }
               if @used_by is empty {
-                text(t("dependencies.used_by_nobody"), class = u-muted)
+                text(
+                  t("dependencies.used_by_nobody"),
+                  if = @display == "flat",
+                  class = u-muted,
+                )
+                text(
+                  t("dependencies.no_service"),
+                  if = @display != "flat",
+                  class = u-muted,
+                )
               }
             }
 
-            column(class = dependencies__group) {
+            column(class = dependencies__group, if = @display == "flat") {
               text(t("dependencies.inside"), class = u-label-cap)
               each @inside as relation {
                 Relation(

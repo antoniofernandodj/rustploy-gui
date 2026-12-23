@@ -168,6 +168,8 @@ M.deploy_engine_shared_2 = app_store("deploy_engine_shared_2", {
 M.dependencies = app_store("dependencies", {
     dependencies_rev = 0,
     dependencies_selected = "",
+    dependencies_display = "flat",
+    dependencies_service = "",
 })
 
 -- O diálogo do plano de deploy (handlers/services/deploy_plan.luau).
