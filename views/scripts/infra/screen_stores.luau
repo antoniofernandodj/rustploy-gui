@@ -163,6 +163,18 @@ M.deploy_engine_shared_2 = app_store("deploy_engine_shared_2", {
     deploy_engine_recent_count = "…",
 })
 
+-- O mapa de dependências. `dependencies_rev` muda quando outra janela mexe no
+-- servidor: a tela busca o grafo de novo e mantém a escolha.
+M.dependencies = app_store("dependencies", {
+    dependencies_rev = 0,
+    dependencies_selected = "",
+})
+
+-- O diálogo do plano de deploy (handlers/services/deploy_plan.luau).
+M.deploy_plan = app_store("deploy_plan", {
+    deploy_plan_rows = json.array({}),
+})
+
 M.deployments = app_store("deployments", {
     release_diff_can_rollback = "",
     release_diff_groups = json.array({}),

@@ -1,0 +1,184 @@
+// Mapa de dependências entre os projetos: um cartão por projeto, os usados à
+// esquerda de quem os usa, e o painel com o detalhe do projeto escolhido.
+component {
+  viewmodel(src = "dependencies.vm.luau")
+
+  props {
+    prop(name = rev, type = number, default = 0)
+  }
+
+  resources {
+    // O miolo de um cartão, no mapa e na lista dos sem ligação.
+    component(name = ProjectCard) {
+      props {
+        prop(name = title, type = string, default = "")
+        prop(name = detail, type = string, default = "")
+        prop(name = icon, type = string, default = "")
+      }
+      row(class = dependencies__card-body) {
+        svg(class = dependencies__card-icon, src = @icon)
+        column(class = dependencies__card-text) {
+          text("@title", class = dependencies__card-name)
+          text("@detail", class = dependencies__card-detail)
+        }
+      }
+    }
+    component(name = Relation) {
+      props {
+        prop(name = from, type = string, default = "")
+        prop(name = to, type = string, default = "")
+        prop(name = reason, type = string, default = "")
+      }
+      column(class = dependencies__relation) {
+        text("@from → @to", class = dependencies__relation-text)
+        text("@reason", class = dependencies__relation-why)
+      }
+    }
+  }
+
+  column(class = dependencies) {
+    row(class = page-head) {
+      column(class = page-head__titles) {
+        text(t("dependencies.title"), class = page-head__title)
+        text(t("dependencies.subtitle"), class = page-head__subtitle)
+      }
+      button(
+        t("dependencies.refresh"),
+        class = [btn, btn--ghost],
+        on_click = refresh()
+      )
+    }
+
+    text("@load_problem", if = @load_problem != "", class = u-warn)
+
+    row(class = dependencies__main) {
+      column(class = dependencies) {
+        container(class = dependencies__map) {
+          if @map_width == 0 {
+            column(class = dependencies__empty) {
+              text(
+                t("dependencies.loading"),
+                if = @is_loading,
+                class = u-muted,
+              )
+              text(
+                t("dependencies.nothing_linked"),
+                if = !@is_loading,
+                class = u-muted,
+              )
+            }
+          } else {
+            scroll(direction = both, class = u-fill-all) {
+              stack(width = @map_width, height = @map_height) {
+                canvas(width = @map_width, height = @map_height) {
+                  path(d = @faint_lines, class = dependencies__line--faint)
+                  path(d = @lines, class = dependencies__line)
+                  path(d = @arrows, class = dependencies__arrow)
+                  path(d = @strong_lines, class = dependencies__line--strong)
+                  path(d = @strong_arrows, class = dependencies__arrow--strong)
+                }
+                each @cards as card {
+                  button(
+                    x = @card.x,
+                    y = @card.y,
+                    class = "dependencies__card @card.tone",
+                    on_click = pick_project(@card.id),
+                  ) {
+                    ProjectCard(
+                      title = @card.name,
+                      detail = @card.detail,
+                      icon = @card.icon,
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        column(class = dependencies__isolated, if = !(@isolated is empty)) {
+          text(t("dependencies.isolated"), class = u-label-cap)
+          flow(spacing = 8) {
+            each @isolated as card {
+              button(
+                class = "dependencies__card @card.tone",
+                on_click = pick_project(@card.id),
+              ) {
+                ProjectCard(
+                  title = @card.name,
+                  detail = @card.detail,
+                  icon = @card.icon,
+                )
+              }
+            }
+          }
+        }
+      }
+
+      scroll(class = dependencies__panel) {
+        column(class = dependencies__panel-body) {
+          if @selected_name == "" {
+            text(t("dependencies.how_to_read"), class = u-label-cap)
+            text(t("dependencies.how_to_read_text"), class = u-muted)
+          } else {
+            text("@selected_name", class = page-head__title)
+            row(spacing = 8) {
+              button(
+                t("dependencies.open"),
+                class = [btn, btn--primary, btn--xs],
+                on_click = open_project(),
+              )
+              button(
+                t("dependencies.clear"),
+                class = [btn, btn--ghost, btn--xs],
+                on_click = clear_selection(),
+              )
+            }
+
+            column(class = dependencies__group) {
+              text(t("dependencies.needs"), class = u-label-cap)
+              each @needs as relation {
+                Relation(
+                  from = @relation.from,
+                  to = @relation.to,
+                  reason = @relation.reason,
+                )
+              }
+              if @needs is empty {
+                text(t("dependencies.needs_nothing"), class = u-muted)
+              }
+            }
+
+            column(class = dependencies__group) {
+              text(t("dependencies.used_by"), class = u-label-cap)
+              each @used_by as relation {
+                Relation(
+                  from = @relation.from,
+                  to = @relation.to,
+                  reason = @relation.reason,
+                )
+              }
+              if @used_by is empty {
+                text(t("dependencies.used_by_nobody"), class = u-muted)
+              }
+            }
+
+            column(class = dependencies__group) {
+              text(t("dependencies.inside"), class = u-label-cap)
+              each @inside as relation {
+                Relation(
+                  from = @relation.from,
+                  to = @relation.to,
+                  reason = @relation.reason,
+                )
+              }
+              if @inside is empty {
+                text(t("dependencies.inside_none"), class = u-muted)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

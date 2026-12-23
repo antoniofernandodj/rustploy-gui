@@ -77,6 +77,12 @@ local function apps(): { App }
             "blue"
         ),
         app("infra", i18n.t("desktop.menu_infra"), "ex-database", "yellow"),
+        app(
+            "dependencies",
+            i18n.t("desktop.menu_dependencies"),
+            "ex-network",
+            "green"
+        ),
     }
 end
 

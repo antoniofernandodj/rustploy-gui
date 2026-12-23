@@ -25,6 +25,7 @@ end
 
 return {
     store = Stores.of(
+        Stores.dependencies,
         Stores.desktop_window,
         Stores.navigation,
         Stores.shell,
@@ -50,9 +51,7 @@ return {
         Stream.open_stream()
         Nav.open_view(view)
         local target = Stores.desktop_window.desktop_window_target or ""
-        if view == "settings" and target ~= "" then
-            Stores.settings.set("settings_tab", target)
-        elseif view == "environment_compare" then
+        if view == "environment_compare" then
             Stores.selection_project.set("selected_project_id", target)
         end
         -- A janela é isolada e não herda o snapshot do desktop. Busca o estado

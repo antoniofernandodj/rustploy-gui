@@ -29,6 +29,7 @@ local ICONS: { [string]: string } = {
     runtime = "assets/icons/terminal.svg",
     volumes = "assets/icons/ex-hard-drive.svg",
     infra = "assets/icons/ex-database.svg",
+    dependencies = "assets/icons/ex-network.svg",
     settings = "assets/icons/settings.svg",
     widgets = "assets/icons/ex-grid.svg",
     support = "assets/icons/ex-link.svg",
@@ -164,10 +165,11 @@ function M.open(request: Request): ()
             ),
             ["store.navigation.screen"] = "shell",
             ["store.navigation.view"] = view,
+            -- Semeada aqui, a janela já nasce na seção pedida; sem alvo,
+            -- nenhuma seção abre até a pessoa escolher.
             ["store.settings.settings_tab"] = if view == "settings"
-                    and request.target
-                then request.target
-                else "web",
+                then request.target or ""
+                else "",
             ["store.explorer.explorer_target"] = request.target or "",
             ["store.desktop_window.desktop_window_target"] = request.target
                 or "",

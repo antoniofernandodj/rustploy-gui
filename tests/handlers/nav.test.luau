@@ -25,7 +25,8 @@ function test_visoes__cada_mini_app_mostra_a_sua()
     end
 end
 
---- o Deploy Engine, o Ingress e as Configurações abrem na primeira aba
+--- o Deploy Engine e o Ingress abrem na primeira aba; as Configurações, sem
+--- seção nenhuma, até a pessoa escolher
 function test_visoes__abrem_na_primeira_aba()
     local tela = nova()
     abre(tela, "deploy_engine")
@@ -35,7 +36,7 @@ function test_visoes__abrem_na_primeira_aba()
     tela:vm("HomeIngress"):call("ingress_tab", "custom")
     assert_eq(tela:get("ingress_tab"), "custom")
     abre(tela, "settings")
-    assert_eq(tela:get("settings_tab"), "web")
+    assert_eq(tela:get("settings_tab"), "")
 end
 
 --- cada aba grava a sua chave

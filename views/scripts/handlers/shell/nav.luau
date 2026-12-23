@@ -16,7 +16,6 @@ function M.open_view(view: string): ()
     elseif view == "volumes" then
         require("../services/volumes").load()
     elseif view == "settings" then
-        Stores.settings.set { settings_tab = "web" }
         -- Mesma ação do botão "Refresh git list": a aba Sync precisa da lista
         -- já carregada.
         require("../settings/settings").git_provider_refresh_list()

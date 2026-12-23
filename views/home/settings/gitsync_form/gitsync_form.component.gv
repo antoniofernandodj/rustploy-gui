@@ -42,18 +42,6 @@ component {
 
     if @mode == "sync" {
       field(
-        :label = t("settings_gitsync.repository"),
-        label_class = u-label-cap
-      ) {
-        input(
-          :placeholder = t("settings_gitsync.repository_placeholder"),
-          class = [field__input, u-mono],
-          ::value = @remote,
-          on_submit = save(),
-        )
-      }
-
-      field(
         :label = t("settings_gitsync.git_account"),
         label_class = u-label-cap,
         :description = t("settings_gitsync.connect_accounts_hint"),
@@ -62,21 +50,42 @@ component {
           class = form-select,
           ::options = @gitea_providers,
           ::value = @provider_id,
+          on_change = pick_account(),
           :placeholder = t("common.select_the_account"),
           label_field = display,
           value_field = id,
         )
       }
-    }
 
-    if @state_git_is_enabled {
-      field(:label = t("common.branch"), label_class = u-label-cap) {
-        input(
-          placeholder = "main",
-          class = [field__input, u-mono],
-          ::value = @branch,
-          on_submit = save(),
+      field(
+        :label = t("settings_gitsync.repository"),
+        label_class = u-label-cap,
+        :description = t("settings_gitsync.repository_hint"),
+      ) {
+        autocomplete(
+          class = form-input,
+          ::items = @repos,
+          ::value = @repo_query,
+          on_select = pick_repo(),
+          :placeholder = t("common.filter_repositories"),
+          max_items = 12,
         )
+      }
+
+      field(:label = t("common.branch"), label_class = u-label-cap) {
+        select(
+          class = form-select,
+          ::options = @branches,
+          ::value = @branch,
+          :placeholder = t("common.select_the_branch"),
+          label_field = name,
+          value_field = name,
+        )
+      }
+
+      row(class = busy-row, if = @git_message != "") {
+        spinner(class = busy-row__spin, if = @git_busy)
+        text("@git_message", class = u-muted)
       }
     }
 

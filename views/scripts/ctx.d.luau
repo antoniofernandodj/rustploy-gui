@@ -41,6 +41,7 @@ declare ctx: {
     encrypt_default: boolean,
     filler: boolean,
     flag: string,
+    from: string,
     from_secret: boolean,
     grouped: boolean,
     has_access: boolean,
@@ -51,6 +52,7 @@ declare ctx: {
     has_resource: boolean,
     has_warm: boolean,
     has_webhook: boolean,
+    icon: string,
     id: string,
     in_environment: boolean,
     is_warm: boolean,
@@ -78,6 +80,7 @@ declare ctx: {
     providers: { [any]: any },
     providers_count: number,
     public_base: string,
+    reason: string,
     recurrence: string,
     removable: boolean,
     repo_color: string,
@@ -131,6 +134,7 @@ declare ctx: {
     tcp_ports: { [any]: any },
     tcp_ports_count: number,
     title: string,
+    to: string,
     tree: boolean,
     trigger_service_id: string,
     url: string,
@@ -153,7 +157,7 @@ declare ctx: {
     t: any,
 }
 
--- 141 chave(s) em 139 vista(s) pelo scanner da árvore.
+-- 145 chave(s) em 143 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -347,6 +351,7 @@ export type ComponentsJobFormVm = {
     hours: string,
     main_service: string,
     new_name: string,
+    repo_query: string,
     schedule_kind: string,
     source_kind: string,
     status_text: string,
@@ -637,6 +642,39 @@ export type HomeAdoptVolumeVm = {
     },
     reset: (self: HomeAdoptVolumeVm, ...string) -> (),
     valid: (self: HomeAdoptVolumeVm, ...string) -> boolean,
+}
+
+-- home/dependencies/dependencies.vm.luau
+export type HomeDependenciesVm = {
+    arrows: string,
+    cards: { [any]: any },
+    faint_lines: string,
+    inside: { [any]: any },
+    is_loading: boolean,
+    isolated: { [any]: any },
+    lines: string,
+    load_problem: string,
+    map_height: number,
+    map_width: number,
+    needs: { [any]: any },
+    selected: string,
+    selected_name: string,
+    strong_arrows: string,
+    strong_lines: string,
+    used_by: { [any]: any },
+    dependencies_rev: number,
+    dependencies_selected: string,
+    props: {
+        rev: number,
+        title: string,
+        detail: string,
+        icon: string,
+        from: string,
+        to: string,
+        reason: string,
+    },
+    reset: (self: HomeDependenciesVm, ...string) -> (),
+    valid: (self: HomeDependenciesVm, ...string) -> boolean,
 }
 
 -- home/deploy_engine/executando/executando.vm.luau
@@ -1170,10 +1208,16 @@ export type HomeSettingsGitVm = {
 -- home/settings/gitsync_form/gitsync_form.vm.luau
 export type HomeSettingsGitsyncFormVm = {
     branch: string,
+    branches: { [any]: any },
+    git_busy: boolean,
+    git_message: string,
     mode: string,
     modes: { [any]: any },
     provider_id: string,
     remote: string,
+    repo_label: string,
+    repo_query: string,
+    repos: { [any]: any },
     gitea_providers: string,
     state_git_ahead_behind_label: string,
     state_git_audit: string,
@@ -1525,6 +1569,8 @@ export type MiniAppWindowVm = {
     api_url: string,
     connected_server: string,
     daemon_version: string,
+    dependencies_rev: number,
+    dependencies_selected: string,
     desktop_window_id: string,
     desktop_window_layout: string,
     desktop_window_target: string,
@@ -1960,6 +2006,7 @@ export type ServiceGeneralVm = {
     image_repo: string,
     image_tag: string,
     loaded_id: string,
+    repo_query: string,
     repo_url: string,
     service_port: string,
     submodules: boolean,

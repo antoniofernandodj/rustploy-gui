@@ -107,6 +107,10 @@ app(
     name = mini_volumes,
     src = "mini_app_window/screens/volumes.screen.gv",
   )
+  screen(
+    name = mini_dependencies,
+    src = "mini_app_window/screens/dependencies.screen.gv",
+  )
   screen(name = mini_infra, src = "mini_app_window/screens/infra.screen.gv")
   screen(
     name = mini_settings,

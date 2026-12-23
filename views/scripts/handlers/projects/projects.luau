@@ -480,20 +480,23 @@ function M.deploy_all(project_id: string): ()
         }
         return
     end
-    local accepted = confirm {
-        title = i18n.tr("Deploy do projeto"),
-        message = i18n.tr("Ordem em que entram na fila:") .. "\n" .. require(
-            "../services/services"
-        ).plan_order_text(plan_response.DeployBatch),
-        confirm_label = i18n.tr("Aceitar"),
-        cancel_label = i18n.tr("Rejeitar"),
+    local DeployPlan = require("../services/deploy_plan")
+    local choice, skipped = DeployPlan.ask(
+        "deploy_group",
+        plan_response.DeployBatch,
+        { title = i18n.tr("Deploy do projeto"), message = "" }
+    )
+    if choice ~= "accept" then
+        return
+    end
+    local request = {
+        project_id = project_id,
+        skip_running = false,
+        skip = skipped,
     }
-    if accepted then
+    if DeployPlan.can_skip({ ProjectDeployPlan = request }, skipped) then
         require("../services/services").run_batch {
-            ProjectDeploy = {
-                project_id = project_id,
-                skip_running = false,
-            },
+            ProjectDeploy = request,
         }
     end
 end

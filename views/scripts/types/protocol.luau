@@ -169,21 +169,25 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
 } | {
     DeployWithDependencies: {
         service_id: string,
+        skip: { string }?,
         skip_running: boolean?,
     },
 } | {
     ProjectDeploy: {
         project_id: string,
+        skip: { string }?,
         skip_running: boolean?,
     },
 } | {
     DeployWithDependenciesPlan: {
         service_id: string,
+        skip: { string }?,
         skip_running: boolean?,
     },
 } | {
     ProjectDeployPlan: {
         project_id: string,
+        skip: { string }?,
         skip_running: boolean?,
     },
 } | {
@@ -289,7 +293,7 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
         project_id: string,
         server_service_id: string,
     },
-} | "InfraList" | {
+} | "InfraList" | "DependencyGraph" | {
     InfraCreate: WizardCreateReq,
 } | {
     InfraAdoptPlan: {
@@ -873,6 +877,34 @@ export type DataPart = {
     kind: string,
     name: string,
     size_bytes: number?,
+}
+
+export type DependencyEdge = {
+    from_project: string,
+    from_service: string?,
+    kind: DependencyKind,
+    to_project: string,
+    to_service: string,
+}
+
+export type DependencyGraph = {
+    edges: { DependencyEdge },
+    projects: { DependencyProject },
+}
+
+export type DependencyKind = "Link" | "DependsOn" | "Uses" | "Access"
+
+export type DependencyProject = {
+    id: string,
+    infra_host: boolean,
+    name: string,
+    services: { DependencyService },
+}
+
+export type DependencyService = {
+    id: string,
+    is_running: boolean,
+    name: string,
 }
 
 export type DeployBatchItem = {
@@ -1689,6 +1721,8 @@ export type Response = "Ok" | {
 } | {
     Infra: { InfraItem },
 } | {
+    DependencyGraph: DependencyGraph,
+} | {
     InfraAdoptPlan: InfraAdoptPlan,
 } | {
     InfraDeliveredEnv: { InfraDeliveredEnv },
@@ -2309,6 +2343,7 @@ export type ResponseFields = {
         registry_domain: string?,
     })?,
     DaemonStatus: DaemonStatus?,
+    DependencyGraph: DependencyGraph?,
     DeployBatch: { DeployBatchItem }?,
     DeployEngineStatus: DeployEngineSummary?,
     Deployment: Deployment?,

@@ -1,7 +1,7 @@
 --!nonstrict
--- "Infra" é do sistema: o projeto que hospeda a seção não aparece em lista
--- nenhuma, e nenhum projeto da pessoa pode ter o nome — nem ao criar, nem ao
--- renomear.
+-- "Infra" e "Projects"/"Projetos" são pastas do sistema: nenhum projeto da
+-- pessoa pode ter esses nomes, nem ao criar, nem ao renomear. E o projeto que
+-- hospeda a Infra não aparece em lista nenhuma.
 
 local component = require("stores_de_tela").wrap(component)
 
@@ -78,14 +78,21 @@ function test_infra__nome_reservado()
         tela:eval([[
             local Name = require("domain/project_name")
             local out = {}
-            local nomes =
-                { "Infra", " infra ", "INFRA", "Infraestrutura", "loja" }
+            local nomes = {
+                "Infra",
+                " infra ",
+                "PROJECTS",
+                "projetos",
+                "Infraestrutura",
+                "projeto",
+                "loja",
+            }
             for _, nome in nomes do
                 table.insert(out, tostring(Name.problem(nome) ~= nil))
             end
             return table.concat(out, ",")
         ]]),
-        "true,true,true,false,false"
+        "true,true,true,true,false,false,false"
     )
 end
 

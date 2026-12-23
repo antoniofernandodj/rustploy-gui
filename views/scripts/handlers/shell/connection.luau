@@ -163,7 +163,7 @@ function M.disconnect(): ()
     State.jobs_by_id = {}
     State.new_service_templates_all = {}
     State.search_term = ""
-    State.restart_notice = ""
+    State.restart_deadline = 0
     State.session = State.new_session()
     State.loaded_service_id = ""
     State.deploy_track =

@@ -175,11 +175,10 @@ export type State = {
     -- snapshot só reescreve a aba quando há consulta nova (ver
     -- handlers/shell/stream.luau::apply_update_info).
     update_checked_at: string,
-    -- Aviso deixado por "Atualizar daemon"/"Reverter" para a tela de login: o
-    -- daemon reinicia, o stream cai e a janela volta ao login antes de dar
-    -- tempo de ler a mensagem da aba (ver
-    -- handlers/shell/stream.luau::on_close). Vazio = nada.
-    restart_notice: string,
+    -- Até quando (`os.time()`) a queda da conexão é esperada, porque o daemon
+    -- está se atualizando: o stream insiste em vez de voltar ao login
+    -- (handlers/settings/daemon_restart.luau). 0 = nenhuma.
+    restart_deadline: number,
     session: Session,
     new_session: () -> Session,
 }
@@ -215,7 +214,7 @@ local shared_state: State = {
     warm_targets = nil,
     warm_targets_pending = {},
     update_checked_at = "",
-    restart_notice = "",
+    restart_deadline = 0,
 }
 
 return shared_state

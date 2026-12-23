@@ -84,14 +84,13 @@ component(scope = parent) {
         }
 
         field(:label = t("common.repository")) {
-          select(
-            class = form-select,
-            ::options = @git_repos,
-            ::value = @git_repo,
-            on_change = pick_repo(),
-            :placeholder = t("common.select_the_repository"),
-            label_field = full_name,
-            value_field = full_name,
+          autocomplete(
+            class = form-input,
+            ::items = @git_repos,
+            ::value = @repo_query,
+            on_select = pick_repo(),
+            :placeholder = t("common.filter_repositories"),
+            max_items = 12,
           )
         }
 

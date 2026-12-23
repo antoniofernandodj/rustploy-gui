@@ -4,6 +4,7 @@
 -- serviço.
 
 local Util = require("util")
+local Helpers = require("../support/helpers")
 
 -- Rótulo amigável do tipo de provedor a partir do enum do wire
 -- (GitProviderKind).
@@ -55,7 +56,10 @@ function M.git_providers(providers: { any }?): string
     return Util.encode_array(rows)
 end
 
+-- `id` e `label` são o que o campo com filtro (autocomplete) lê.
 export type GitRepoRow = {
+    id: string,
+    label: string,
     full_name: string,
     clone_url: string,
     default_branch: string,
@@ -81,6 +85,8 @@ function M.git_repos(repositories: { any }?): { GitRepoRow }
     local rows: { GitRepoRow } = {}
     for _, repository in ipairs(repositories or {}) do
         table.insert(rows, {
+            id = repository.full_name,
+            label = repository.full_name,
             full_name = repository.full_name,
             clone_url = repository.clone_url,
             default_branch = repository.default_branch,
@@ -90,12 +96,25 @@ function M.git_repos(repositories: { any }?): { GitRepoRow }
     return json.array(rows)
 end
 
-function M.git_branches(branches: { any }?): { GitBranchRow }
+--- As branches da lista. `chosen` (a gravada) entra mesmo se o provedor não a
+--- devolver: sem ela a lista apareceria vazia e salvar trocaria a branch.
+function M.git_branches(branches: { any }?, chosen: string?): { GitBranchRow }
     local rows: { GitBranchRow } = {}
+    local has_chosen = chosen == nil or chosen == ""
     for _, branch in ipairs(branches or {}) do
+        has_chosen = has_chosen or branch.name == chosen
         table.insert(rows, { name = branch.name })
     end
+    if not has_chosen then
+        table.insert(rows, 1, { name = tostring(chosen) })
+    end
     return json.array(rows)
+end
+
+--- O texto do campo com filtro ainda é o do repositório escolhido? Se não, a
+--- pessoa digitou e não escolheu nada da lista.
+function M.is_repo_chosen(typed: string, chosen: string): boolean
+    return chosen ~= "" and Helpers.trim(typed) == chosen
 end
 
 return M

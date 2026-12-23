@@ -128,3 +128,86 @@
 .settings__nav-icon { width: 16; height: 16; color: #8B949E; }
 .ws .settings__nav-item--active .settings__nav-icon  { color: #58A6FF; }
 .ws .settings__nav-item--active .settings__nav-label { color: #58A6FF; }
+
+/* O diálogo do plano de deploy: o serviço à esquerda, "Pular" à direita. */
+.deploy-plan__row  { width: fill; spacing: 12; align_y: center; }
+.deploy-plan__name { width: fill; size: 13; }
+
+/* ── Mapa de dependências (views/home/dependencies) ───────────────────────
+   Aqui, e não na tela: os componentes internos dela (o miolo do cartão, a
+   linha do painel) não enxergam o `style` de quem os usa. */
+.dependencies       { width: fill; height: fill; spacing: 14; }
+.dependencies__main { width: fill; height: fill; spacing: 14; }
+.dependencies__map {
+  width: fill;
+  height: fill;
+  background: #0D1117;
+  border_width: 1;
+  border_color: #30363D;
+  border_radius: 4;
+}
+.dependencies__line        { stroke: #6E7681; stroke_width: 1.5; }
+.dependencies__arrow       { fill: #6E7681; }
+.dependencies__line--strong {
+  stroke: var(--accent);
+  stroke_width: 2.5;
+}
+.dependencies__arrow--strong { fill: var(--accent); }
+.dependencies__line--faint { stroke: #21262D; stroke_width: 1; }
+.dependencies__card {
+  width: 210;
+  height: 62;
+  padding: 10 12;
+  background: #161B22;
+  border_width: 1;
+  border_color: #30363D;
+  border_radius: 4;
+  cursor: pointer;
+}
+.dependencies__card:hover { background: #1C2128; }
+.dependencies__card--selected {
+  background: #18283E;
+  border_width: 2;
+  border_color: var(--accent);
+}
+.dependencies__card--selected:hover { background: #18283E; }
+.dependencies__card--linked { border_color: var(--accent); }
+.dependencies__card--dimmed {
+  background: #0D1117;
+  border_color: #21262D;
+}
+.dependencies__card-body { width: fill; spacing: 10; align_y: center; }
+.dependencies__card-icon {
+  width: 20;
+  height: 20;
+  color: var(--accent);
+}
+.dependencies__card-text   { width: fill; spacing: 2; }
+.dependencies__card-name   { size: 13; color: var(--text); }
+.dependencies__card-detail { size: 11; color: var(--muted); }
+.dependencies__isolated { width: fill; spacing: 8; }
+.dependencies__panel {
+  width: 320;
+  height: fill;
+  background: #161B22;
+  border_width: 1;
+  border_color: #30363D;
+  border_radius: 4;
+}
+.dependencies__panel-body { width: fill; padding: 14; spacing: 14; }
+.dependencies__group      { width: fill; spacing: 8; }
+.dependencies__relation   { width: fill; spacing: 2; }
+.dependencies__relation-text { size: 13; color: var(--text); }
+.dependencies__relation-why  { size: 11; color: var(--muted); }
+.dependencies__empty {
+  width: fill;
+  height: fill;
+  spacing: 10;
+  padding: 30;
+  align_x: center;
+  align_y: center;
+}
+/* Janela estreita: o painel cede lugar ao mapa. */
+@media (max-width: 900) {
+  .dependencies__panel { width: 240; }
+}

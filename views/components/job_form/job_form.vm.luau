@@ -8,6 +8,7 @@ local format = require("../../scripts/presentation/format")
 local Api = require("../../scripts/infra/net/api")
 local Helpers = require("../../scripts/support/helpers")
 local Draft = require("../../scripts/domain/job_draft_env")
+local Git = require("../../scripts/presentation/git")
 
 function H.create(form: ComponentsJobFormVm): ()
     local url = form.props.api_url or ""
@@ -170,6 +171,10 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
     form.source_kind = "git"
     form.git_provider_id = git.provider_id or ""
     form.git_branch = git.branch or ""
+    form.git_branches = format.git_branches({}, git.branch)
+    -- Até a lista chegar (e se ela não trouxer o gravado), vale o endereço.
+    form.git_repo = git.url
+    form.repo_query = git.url
     form.compose_path = git.compose_path or "docker-compose.yml"
     local api = Mod.client()
     if not api then
@@ -194,6 +199,7 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
             -- Renomeado: o daemon já gravou o endereço novo ao listar.
             git.url = repo.clone_url
             form.git_repo = repo.full_name
+            form.repo_query = repo.full_name
             local branch_ok, branch_response = api:rpc {
                 GitBranchList = {
                     provider_id = git.provider_id,
@@ -201,8 +207,12 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
                 },
             }
             if branch_ok and branch_response.GitBranches then
-                form.git_branches =
-                    H.as_list(format.git_branches(branch_response.GitBranches))
+                form.git_branches = H.as_list(
+                    format.git_branches(
+                        branch_response.GitBranches,
+                        git.branch
+                    )
+                )
             end
             break
         end
@@ -237,6 +247,7 @@ end
 function H.provider_picked(form: ComponentsJobFormVm, provider_id: string): ()
     form.git_provider_id = provider_id or ""
     form.git_repo = ""
+    form.repo_query = ""
     form.git_repos = json.array({})
     form.git_branches = json.array({})
     local api = Mod.client()
@@ -264,6 +275,7 @@ function H.repo_picked(form: ComponentsJobFormVm, full_name: string): ()
         return
     end
     form.git_repo = full_name
+    form.repo_query = full_name
     local json_decode_ok, repos = Helpers.decode_list(form.git_repos)
     if json_decode_ok and type(repos) == "table" then
         for _, repo in ipairs(repos) do
@@ -294,7 +306,10 @@ function H.repo_picked(form: ComponentsJobFormVm, full_name: string): ()
     form.git_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
         form.git_branches = H.as_list(
-            format.git_branches(git_branch_list_response.GitBranches)
+            format.git_branches(
+                git_branch_list_response.GitBranches,
+                form.git_branch
+            )
         )
         form.git_message = ""
     else
@@ -316,7 +331,10 @@ function H.collect(form: ComponentsJobFormVm): JobConfig?
     local git_source: Protocol.JobGitSource? = nil
     if form.source_kind == "git" then
         local branch = Helpers.trim(form.git_branch)
-        if form.git_repo == "" or branch == "" then
+        if
+            not Git.is_repo_chosen(form.repo_query, form.git_repo)
+            or branch == ""
+        then
             form.failure = i18n.tr("selecione repositório e branch")
             return nil
         end
@@ -335,6 +353,9 @@ function H.collect(form: ComponentsJobFormVm): JobConfig?
                     break
                 end
             end
+        end
+        if url == "" and saved_git and saved_git.url == form.git_repo then
+            url = saved_git.url
         end
         if url == "" then
             form.failure = i18n.tr(
@@ -409,6 +430,7 @@ return {
         git_provider_id = "",
         git_repos = json.array({}),
         git_repo = "",
+        repo_query = "",
         git_branches = json.array({}),
         git_branch = "",
         compose_path = "docker-compose.yml",

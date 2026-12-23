@@ -27,6 +27,12 @@ function M.prune_volumes(
     return api:fetch { PruneVolumes = { all = all } }
 end
 
+function M.prune_build_cache(
+    api: Api.Client
+): (Protocol.ResponseFields?, string?)
+    return api:fetch("PruneBuildCache")
+end
+
 function M.prune_networks(api: Api.Client): (Protocol.ResponseFields?, string?)
     return api:fetch("PruneNetworks")
 end

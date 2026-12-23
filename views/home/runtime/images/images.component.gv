@@ -56,6 +56,12 @@ component {
         kind = "images",
         :caption = t("runtime_images.a_clean_everything_not_just"),
       )
+
+      button(
+        t("runtime_images.clean_build_cache"),
+        class = [btn, btn--danger],
+        on_click = clean_build_cache(),
+      )
     }
 
     text(

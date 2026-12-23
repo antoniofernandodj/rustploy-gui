@@ -407,7 +407,7 @@ local function legacy_hosts(
     local hosts: { [string]: boolean } = {}
     for _, project in ipairs(snapshot.projects or {}) do
         if
-            ProjectName.is_reserved(project.name)
+            ProjectName.reserved(project.name) == "Infra"
             and (items[project.id] or 0) > 0
             and not others[project.id]
         then
@@ -1165,10 +1165,10 @@ M.apply_bus_event = apply_bus_event
 -- ao login. Quando o stream cai com a sessão aberta, tenta de novo com espera
 -- crescente (1, 2, 4, 8, 16 s); o daemon manda um snapshot ao reconectar, que
 -- ressincroniza a tela. Esgotadas as tentativas, vale o caminho antigo
--- ("conexão encerrada" + login). Um aviso de reinício (`restart_notice`, de
--- "Atualizar daemon") não reconecta: o daemon vai demorar e o aviso é do
--- login.
+-- ("conexão encerrada" + login). Com o daemon se atualizando
+-- (`restart_deadline`), as tentativas são a cada 5 s e só param no prazo.
 local RECONNECT_DELAYS_MS = { 1000, 2000, 4000, 8000, 16000 }
+local RESTART_DELAY_MS = 5000
 local reconnect_attempts = 0
 
 function M.open_stream(): ()
@@ -1234,13 +1234,27 @@ function M.open_stream(): ()
                 return
             end
 
-            local delay = RECONNECT_DELAYS_MS[reconnect_attempts + 1]
-            if State.restart_notice == "" and delay ~= nil then
-                reconnect_attempts += 1
-                Stores.login.set {
-                    status_line = `conexão perdida — reconectando `
-                        .. `({reconnect_attempts}/{#RECONNECT_DELAYS_MS})…`,
-                }
+            local restarting = os.time() < State.restart_deadline
+            local delay = if restarting
+                then RESTART_DELAY_MS
+                else RECONNECT_DELAYS_MS[reconnect_attempts + 1]
+            if delay ~= nil then
+                if restarting then
+                    Stores.login.set {
+                        status_line = i18n.tr("Reiniciando o daemon…"),
+                    }
+                else
+                    reconnect_attempts += 1
+                    Stores.login.set {
+                        status_line = string.format(
+                            i18n.tr(
+                                "conexão perdida — reconectando (%d/%d)…"
+                            ),
+                            reconnect_attempts,
+                            #RECONNECT_DELAYS_MS
+                        ),
+                    }
+                end
                 after(delay, function(): ()
                     if
                         Helpers.is_true(State.session.connected)
@@ -1254,12 +1268,7 @@ function M.open_stream(): ()
             end
 
             reconnect_attempts = 0
-            if State.restart_notice ~= "" then
-                Stores.login.set("status_line", State.restart_notice)
-                State.restart_notice = ""
-            else
-                Stores.login.set { status_line = i18n.tr("conexão encerrada") }
-            end
+            Stores.login.set { status_line = i18n.tr("conexão encerrada") }
             State.session.connected = false
             Stores.navigation.set { screen = "login" }
         end,

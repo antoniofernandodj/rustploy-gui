@@ -34,9 +34,9 @@ function H.update_apply(): ()
             .. Stores.updates.update_latest_version
             .. i18n.tr(
                 ", confere a assinatura e a instala. Ele reinicia (os "
-                    .. "containers dos serviços continuam rodando) e esta "
-                    .. "janela volta ao login. Um snapshot do banco é "
-                    .. "guardado antes."
+                    .. "containers dos serviços continuam rodando) e o app "
+                    .. "reconecta sozinho. Um snapshot do banco é guardado "
+                    .. "antes."
             ),
         confirm_label = i18n.tr("Atualizar"),
         destructive = true,
@@ -78,16 +78,11 @@ function H.update_apply(): ()
     end
     Stores.updates.set {
         update_progress_message = i18n.tr(
-            "Atualizando… o daemon vai reiniciar e esta janela volta ao "
-                .. "login. Entre de novo em cerca de um minuto."
+            "Atualizando… o daemon vai reiniciar; esta tela mostra a versão "
+                .. "nova sozinha."
         ),
     }
-    State.restart_notice = i18n.tr("Atualizando o daemon para a ")
-        .. Stores.updates.update_latest_version
-        .. i18n.tr(
-            ": ele reiniciou e você voltou ao login. Entre de novo em cerca "
-                .. "de um minuto."
-        )
+    require("../../../scripts/handlers/settings/daemon_restart").follow()
     toast { message = i18n.tr("Atualização iniciada"), kind = "success" }
 end
 
@@ -123,14 +118,11 @@ function H.update_rollback(): ()
     end
     Stores.updates.set {
         update_progress_message = i18n.tr(
-            "Revertendo… o daemon vai reiniciar e esta janela volta ao login. "
-                .. "Entre de novo em cerca de um minuto."
+            "Revertendo… o daemon vai reiniciar; esta tela mostra a versão "
+                .. "de volta sozinha."
         ),
     }
-    State.restart_notice = i18n.tr(
-        "Revertendo o daemon para a versão anterior: ele reiniciou e você "
-            .. "voltou ao login. Entre de novo em cerca de um minuto."
-    )
+    require("../../../scripts/handlers/settings/daemon_restart").follow()
     toast { message = i18n.tr("Reversão iniciada"), kind = "success" }
 end
 

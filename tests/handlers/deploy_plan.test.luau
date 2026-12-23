@@ -50,11 +50,39 @@ end
 
 local PLANO_3 = [[{
     DeployWithDependenciesPlan = { DeployBatch = {
-        { service_name = "db", status = "Queued" },
-        { service_name = "api", status = "Queued" },
-        { service_name = "worker", status = "Queued" },
+        { service_id = "db", service_name = "db", status = "Queued" },
+        { service_id = "api", service_name = "api", status = "Queued" },
+        { service_id = "wk", service_name = "worker", status = "Queued" },
     } },
 }]]
+
+-- As linhas do diálogo, "ordem. nome" (+ "*" nas que não dá para pular).
+local function linhas(tela)
+    return tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local rows = Stores.deploy_plan.deploy_plan_rows
+        local out = {}
+        for _, row in ipairs(rows) do
+            table.insert(out, row.label .. (if row.can_skip then "" else "*"))
+        end
+        return table.concat(out, "\n")
+    ]])
+end
+
+-- Marca "Pular" nas linhas dadas, como a caixa da tela faz.
+local function pular(tela, ids)
+    tela:eval([[
+        local Stores = require("infra/screen_stores")
+        local rows = json.decode(json.encode(
+            Stores.deploy_plan.deploy_plan_rows
+        ))
+        for _, row in ipairs(rows) do
+            row.is_skipped = string.find("]] .. ids .. [[", row.id, 1, true)
+                ~= nil
+        end
+        Stores.deploy_plan.set { deploy_plan_rows = json.array(rows) }
+    ]])
+end
 
 --- sem conexão, pedir o deploy não prepara dialog nenhum (nem toast)
 function test_deploy_plan__sem_conexao_o_deploy_e_inerte()
@@ -80,7 +108,7 @@ function test_deploy_plan__com_dependencias_semeia_o_plano_e_espera_a_escolha()
         require("handlers/services/detail/lifecycle").start_deploy("svc_1")
     ]])
     assert_eq(enviados(tela), "DeployWithDependenciesPlan")
-    assert_eq(tela:get("__dialog.message"), "1. db\n2. api\n3. worker")
+    assert_eq(linhas(tela), "1. db\n2. api\n3. worker")
     assert_eq(#tela:toasts(), 0)
 end
 
@@ -99,7 +127,7 @@ function test_deploy_plan__ordem_indica_o_que_nao_entra_na_fila()
     tela:eval([[
         require("handlers/services/detail/lifecycle").start_deploy("svc_1")
     ]])
-    assert_eq(tela:get("__dialog.message"), "1. db (running)\n2. api")
+    assert_eq(linhas(tela), "1. db (not queued)*\n2. api")
 end
 
 --- sem dependências (plano de um item só): o deploy simples de sempre, sem
@@ -210,6 +238,76 @@ function test_deploy_plan__so_o_servico_faz_o_deploy_simples()
     ]]),
         "svc_1"
     )
+end
+
+-- O daemon do teste: `sabe_pular` = devolve os marcados fora da fila.
+local function daemon_que_pula(tela, sabe_pular)
+    com_api(tela, PLANO_3)
+    tela:eval([[
+        local State = require("infra/state")
+        local original = State.api.rpc_checked
+        State.api.rpc_checked = function(self, comando)
+            local nome = next(comando)
+            local pedido = comando[nome]
+            State.skip = table.concat(pedido.skip or {}, ",")
+            local ok, resposta = original(self, comando)
+            if nome == "DeployWithDependencies" then
+                return true, { DeployBatch = { { status = "Queued" } } }
+            end
+            local sabe_pular = ]] .. tostring(sabe_pular) .. [[
+
+            if sabe_pular and #(pedido.skip or {}) > 0 then
+                local lote = json.decode(json.encode(resposta.DeployBatch))
+                for _, item in ipairs(lote) do
+                    if table.find(pedido.skip, item.service_id) then
+                        item.status = "Skipped"
+                    end
+                end
+                return true, { DeployBatch = lote }
+            end
+            return ok, resposta
+        end
+    ]])
+    tela:eval([[
+        require("handlers/services/detail/lifecycle").start_deploy("wk")
+    ]])
+end
+
+--- marcar "Pular" manda os marcados em `skip` no deploy
+function test_deploy_plan__pular_manda_os_marcados()
+    local tela = nova()
+    daemon_que_pula(tela, true)
+    pular(tela, "db")
+    tela:answer("aceitar")
+    assert_eq(
+        enviados(tela),
+        "DeployWithDependenciesPlan,DeployWithDependenciesPlan,"
+            .. "DeployWithDependencies"
+    )
+    assert_eq(tela:eval([[ return require("infra/state").skip ]]), "db")
+end
+
+--- um daemon antigo ignora `skip`: avisa e não faz deploy de nada
+function test_deploy_plan__daemon_antigo_nao_deploya_o_que_se_mandou_pular()
+    local tela = nova()
+    daemon_que_pula(tela, false)
+    pular(tela, "db")
+    tela:answer("aceitar")
+    assert_eq(
+        enviados(tela),
+        "DeployWithDependenciesPlan,DeployWithDependenciesPlan"
+    )
+    assert_has(tela:toasts()[1].message, "cannot skip services yet")
+end
+
+--- pular todos não manda nada
+function test_deploy_plan__pular_todos_nao_deploya()
+    local tela = nova()
+    daemon_que_pula(tela, true)
+    pular(tela, "db,api,wk")
+    tela:answer("aceitar")
+    assert_eq(enviados(tela), "DeployWithDependenciesPlan")
+    assert_has(tela:toasts()[1].message, "every service was skipped")
 end
 
 --- Rejeitar (ou fechar o diálogo): nada mais é enviado ao daemon, nem toast

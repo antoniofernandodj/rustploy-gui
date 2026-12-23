@@ -29,6 +29,14 @@ local function refresh_infra(): ()
     end
 end
 
+local function refresh_dependencies(): ()
+    if Stores.navigation.view == "dependencies" then
+        Stores.dependencies.set {
+            dependencies_rev = Stores.dependencies.dependencies_rev + 1,
+        }
+    end
+end
+
 local function publish_explorer(): ()
     if Stores.navigation.view == "explorer" then
         require("explorer").publish()
@@ -43,6 +51,7 @@ local HANDLERS: { [string]: (payload: unknown) -> () } = {
                 .. i18n.tr('" criado')
         )
         refresh_infra()
+        refresh_dependencies()
         Stream.refresh_now()
         publish_explorer()
     end,
@@ -75,8 +84,18 @@ local HANDLERS: { [string]: (payload: unknown) -> () } = {
     -- Outra janela mudou algo no servidor: não espera o próximo tick do SSE.
     server_changed = function()
         refresh_infra()
+        refresh_dependencies()
         Stream.refresh_now()
         publish_explorer()
+    end,
+    -- Quem pediu a atualização acompanha; aqui só não se volta ao login.
+    daemon_restarting = function()
+        require("../settings/daemon_restart").expect()
+    end,
+    daemon_restarted = function(payload)
+        require("../settings/daemon_restart").refresh(
+            field(payload, "version")
+        )
     end,
     desktop_layout_changed = function(payload)
         Layout.receive(payload)

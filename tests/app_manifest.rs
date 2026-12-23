@@ -88,6 +88,7 @@ fn every_screen_builds_iced_elements() {
         "mini_runtime",
         "mini_volumes",
         "mini_infra",
+        "mini_dependencies",
         "mini_settings",
         "mini_support",
         "mini_widgets",

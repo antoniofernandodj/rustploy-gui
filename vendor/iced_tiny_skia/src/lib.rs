@@ -132,8 +132,10 @@ impl Renderer {
                     let render_span = debug::render(debug::Primitive::Triangle);
 
                     for group in &layer.primitives {
+                        // RUSTPLOY (4): `clip_bounds` já vem transformado
+                        // (ver `Layer::draw_primitive_group`). Correção da
+                        // 0.14.1; ver vendor/README.md.
                         let Some(group_bounds) = (group.clip_bounds()
-                            * group.transformation()
                             * scale_factor)
                             .intersection(&layer_bounds)
                         else {
@@ -145,8 +147,8 @@ impl Renderer {
                         for primitive in group.as_slice() {
                             self.engine.draw_primitive(
                                 primitive,
-                                group.transformation()
-                                    * Transformation::scale(scale_factor),
+                                Transformation::scale(scale_factor)
+                                    * group.transformation(),
                                 pixels,
                                 clip_mask,
                                 group_bounds,
@@ -182,8 +184,8 @@ impl Renderer {
                         for text in group.as_slice() {
                             self.engine.draw_text(
                                 text,
-                                group.transformation()
-                                    * Transformation::scale(scale_factor),
+                                Transformation::scale(scale_factor)
+                                    * group.transformation(),
                                 pixels,
                                 clip_mask,
                                 layer_bounds,

@@ -32,14 +32,13 @@ component(scope = parent) {
   )
 
   field(:label = t("common.repository"), label_class = u-label-cap) {
-    select(
-      class = form-select,
-      ::options = @gitea_repos,
-      ::value = @account_repo,
-      on_change = pick_repo(),
-      :placeholder = t("common.select_the_repository"),
-      label_field = full_name,
-      value_field = full_name,
+    autocomplete(
+      class = form-input,
+      ::items = @gitea_repos,
+      ::value = @repo_query,
+      on_select = pick_repo(),
+      :placeholder = t("common.filter_repositories"),
+      max_items = 12,
     )
   }
 

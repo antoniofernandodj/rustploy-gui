@@ -32,6 +32,14 @@ component {
         color: var(--text);
       }
       .settings__body     { width: fill; height: fill; }
+      .settings__empty {
+        width: fill;
+        height: fill;
+        spacing: 12;
+        align_x: center;
+        align_y: center;
+      }
+      .settings__empty-icon { width: 40; height: 40; color: var(--border); }
       /* Dois arranjos que se alternam por largura, como o service__actions
        (o motor não troca row↔column via @media, então os dois navs existem e
        um some):
@@ -160,6 +168,16 @@ component {
       }
 
       column(class = settings__body) {
+        if @settings_tab == "" {
+          column(class = settings__empty) {
+            svg(
+              class = settings__empty-icon,
+              src = "assets/icons/settings.svg"
+            )
+            text(t("settings.pick_a_section"), class = u-muted)
+          }
+        }
+
         if @settings_tab == "web" {
           SettingsWebTab
         }

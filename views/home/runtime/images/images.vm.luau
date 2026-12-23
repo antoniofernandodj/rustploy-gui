@@ -39,6 +39,46 @@ local function removed(response: Protocol.ResponseFields?, problem: string?)
     end
 end
 
+-- O cache de build inteiro que nenhum build em andamento usa: imagens e
+-- containers ficam.
+local function clean_build_cache(): ()
+    if
+        not confirmed(
+            i18n.tr("Limpar o cache de build?"),
+            i18n.tr(
+                "O próximo build de cada serviço e job começa do zero e "
+                    .. "demora mais. Imagens, containers e volumes não são "
+                    .. "tocados."
+            ),
+            i18n.tr("Limpar")
+        )
+    then
+        return
+    end
+    local client = api()
+    if not client then
+        return
+    end
+    Stores.containers_shared.set {
+        runtime_message = i18n.tr("limpando o cache de build…"),
+    }
+    local response, problem = runtime_api().prune_build_cache(client)
+    if response and response.PruneResult then
+        Stores.containers_shared.set {
+            runtime_message = i18n.tr("cache de build limpo: ") .. require(
+                "../../../scripts/presentation/format"
+            ).format_bytes(response.PruneResult.reclaimed_bytes) .. i18n.tr(
+                " liberados"
+            ),
+        }
+        require("../../../scripts/handlers/shell/stream").refresh_now()
+    else
+        Stores.containers_shared.set {
+            runtime_message = i18n.tr("erro: ") .. tostring(problem),
+        }
+    end
+end
+
 local State = require("../../../scripts/infra/state")
 local format = require("../../../scripts/presentation/format")
 local Filters = require("../../../scripts/support/filters")
@@ -70,6 +110,9 @@ return {
         vm.runtime_images = rows()
     end,
     commands = {
+        clean_build_cache = function(_vm: HomeRuntimeImagesVm)
+            clean_build_cache()
+        end,
         runtime_remove_image = function(
             _vm: HomeRuntimeImagesVm,
             image_id: string

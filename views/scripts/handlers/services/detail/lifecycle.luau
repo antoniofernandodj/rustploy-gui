@@ -8,6 +8,7 @@
 local Stores = require("../../../infra/screen_stores")
 local State = require("../../../infra/state")
 local M = require("hub")
+local DeployPlan = require("../deploy_plan")
 
 -- Deploy de um serviço (a partir de um card / detalhe). Arma deploy_track para
 -- o timer decorrido (atualizado pelo snapshot de 2s, via engine.active) e o
@@ -77,23 +78,6 @@ local function deploy_single(requested_service_id: string?): ()
     end
 end
 
--- Texto da ordem do plano: "1. db  2. api" (uma linha por serviço, na ordem
--- em que entram na fila).
-function M.plan_order_text(items: { any }): string
-    local lines = {}
-    for index, item in ipairs(items) do
-        local suffix = ""
-        if item.status ~= "Queued" then
-            suffix = " (" .. tostring(item.status):lower() .. ")"
-        end
-        table.insert(
-            lines,
-            tostring(index) .. ". " .. tostring(item.service_name) .. suffix
-        )
-    end
-    return table.concat(lines, "\n")
-end
-
 -- Executa um comando em lote (DeployWithDependencies/ProjectDeploy) e avisa
 -- quantos serviços entraram na fila.
 function M.run_batch(command: any): boolean
@@ -149,19 +133,23 @@ function M.start_deploy(requested_service_id: string?): ()
         deploy_single(service_id)
         return
     end
-    -- O plano vai (2º argumento) para o corpo do `dialog` declarado em app.gv,
-    -- que o lê como {__dialog.message}; `open_dialog` espera o clique e
-    -- devolve o `value` do `choice` escolhido ("aceitar" | "so"), ou nil se
-    -- rejeitou/fechou.
-    local message = M.plan_order_text(plan_response.DeployBatch)
-    local choice = open_dialog("deploy_plan", { message = message })
+    local choice, skipped =
+        DeployPlan.ask("deploy_plan", plan_response.DeployBatch)
     if choice == "aceitar" then
-        M.run_batch {
-            DeployWithDependencies = {
-                service_id = service_id,
-                skip_running = false,
-            },
+        local request = {
+            service_id = service_id,
+            skip_running = false,
+            skip = skipped,
         }
+        if
+            not DeployPlan.can_skip(
+                { DeployWithDependenciesPlan = request },
+                skipped
+            )
+        then
+            return
+        end
+        M.run_batch { DeployWithDependencies = request }
         if Stores.selection_service.selected_service == service_id then
             M.fetch_service_detail(service_id)
         end

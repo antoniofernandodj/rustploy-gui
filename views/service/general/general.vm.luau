@@ -70,8 +70,10 @@ function H.gitea_repo_picked(
     }
     vm.gitea_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
-        vm.gitea_branches =
-            format.git_branches(git_branch_list_response.GitBranches)
+        vm.gitea_branches = format.git_branches(
+            git_branch_list_response.GitBranches,
+            default_branch
+        )
         vm.gitea_message = tostring(#git_branch_list_response.GitBranches)
             .. " branch(es)"
     else
@@ -107,6 +109,8 @@ function H.gitea_preload(
     for _, git_repo in ipairs(repo_response.GitRepos) do
         if format.is_same_repo(git_repo, seed.repo_url, seed.repo_id) then
             full = git_repo.full_name
+            vm.account_repo = full
+            vm.repo_query = full
             -- Renomeado: mostra o endereço novo, sem atropelar o que a pessoa
             -- já digitou enquanto a lista carregava.
             if vm.repo_url == seed.repo_url then
@@ -122,7 +126,8 @@ function H.gitea_preload(
         GitBranchList = { provider_id = provider_id, repo_full_name = full },
     }
     if branch_ok and branch_response.GitBranches then
-        vm.gitea_branches = format.git_branches(branch_response.GitBranches)
+        vm.gitea_branches =
+            format.git_branches(branch_response.GitBranches, vm.git_branch)
     end
 end
 
@@ -139,6 +144,16 @@ function H.save_general(form: ServiceGeneralVm): ()
     -- Formulário que não carregou ESTE serviço não grava: salvaria vazio por
     -- cima da origem dele.
     if form.loaded_id ~= Stores.selection_service.selected_service then
+        return
+    end
+    if
+        Stores.general.provider_tab == "gitea"
+        and Helpers.trim(form.repo_query) ~= form.account_repo
+    then
+        toast {
+            message = i18n.tr("Escolha um repositório da lista."),
+            kind = "error",
+        }
         return
     end
     Mod.with_spec(function(spec: Protocol.ServiceSpec): ()
@@ -349,6 +364,7 @@ return {
         compose_text = "",
         git_account = "",
         account_repo = "",
+        repo_query = "",
         image_repo = "",
         image_tag = "",
         volume_choice = "",
@@ -381,6 +397,8 @@ return {
         vm.compose_text = seed.compose or ""
         vm.git_account = seed.account or ""
         vm.account_repo = seed.account_repo or ""
+        vm.repo_query = vm.account_repo
+        vm.gitea_branches = format.git_branches({}, seed.branch)
         vm.image_repo = seed.image_repo or ""
         vm.image_tag = seed.image_tag or ""
         vm.repo_url = seed.repo_url or ""
@@ -427,6 +445,7 @@ return {
         pick_account = function(vm: ServiceGeneralVm, provider_id: string)
             vm.git_account = provider_id
             vm.account_repo = ""
+            vm.repo_query = ""
             H.gitea_account_picked(vm, provider_id)
         end,
         pick_image_repo = function(vm: ServiceGeneralVm, repo: string)
@@ -440,6 +459,7 @@ return {
         end,
         pick_repo = function(vm: ServiceGeneralVm, full_name: string)
             vm.account_repo = full_name
+            vm.repo_query = full_name
             local url, branch =
                 H.gitea_repo_picked(vm, vm.git_account, full_name)
             vm.repo_url = url or vm.repo_url

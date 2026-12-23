@@ -427,12 +427,10 @@ local function update_progress_text(update_progress: any): string
     elseif stage == "Installing" then
         return i18n.tr("Instalando")
             .. (target and (" " .. target) or "")
-            .. i18n.tr(
-                "… o daemon vai reiniciar e esta janela volta ao login."
-            )
+            .. i18n.tr("… o daemon vai reiniciar e o app reconecta sozinho.")
     elseif stage == "RollingBack" then
         return i18n.tr(
-            "Revertendo… o daemon vai reiniciar e esta janela volta ao login."
+            "Revertendo… o daemon vai reiniciar e o app reconecta sozinho."
         )
     elseif stage == "Succeeded" then
         return i18n.tr("Atualizado")
@@ -446,17 +444,18 @@ local function update_progress_text(update_progress: any): string
     return ""
 end
 
-function M.update_load_progress(): ()
+--- Mostra o ponto em que a atualização está e o devolve (nil: sem resposta).
+function M.update_load_progress(): string?
     local api = State.api
     if not api then
-        return
+        return nil
     end
     local update_status_ok, update_status_response = api:rpc("UpdateStatus")
     local update_progress = update_status_ok
             and update_status_response.UpdateProgress
         or nil
     if not update_progress then
-        return
+        return nil
     end
     Updates.set {
         update_is_helper_available = update_progress.is_helper_available
@@ -467,6 +466,7 @@ function M.update_load_progress(): ()
         "update_progress_message",
         update_progress_text(update_progress)
     )
+    return update_progress.stage
 end
 
 return M

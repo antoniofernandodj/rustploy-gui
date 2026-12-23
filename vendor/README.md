@@ -1,6 +1,6 @@
 # vendor/
 
-## iced_tiny_skia (0.14.0, patch de 3 trechos)
+## iced_tiny_skia (0.14.0, patch de 4 trechos)
 
 Cópia do `iced_tiny_skia` 0.14.0 com dois ajustes em `src/engine.rs`, ambos marcados
 `RUSTPLOY`. (2) No arm `Text::Cached` (`fill_text`: o placeholder de um campo de texto, por
@@ -22,6 +22,11 @@ centro da máscara: o `Rect::round` do tiny-skia dá no mínimo 1 px e pintava l
 da região (fios de linha por cima do cabeçalho fixo). Não é correção de bug, é
 desempenho: ao migrar para o iced 0.15+, conferir se o upstream já tem algo
 equivalente antes de jogar a pasta fora.
+
+(4) O recorte de um `canvas` (`src/lib.rs` e `src/layer.rs`): a 0.14.0 aplica a posição do
+desenho duas vezes, e a parte de cima ou da esquerda some quando ele não está no canto da
+janela (visto nas linhas do mapa de dependências, v0.1.152). É a correção que saiu na
+0.14.1, trazida linha por linha.
 
 Ativado por `[patch.crates-io]` no `Cargo.toml` da raiz. O app cai no tiny-skia
 quando o wgpu/GL não sobe (ex.: Intel Ivy Bridge, `WGPU_BACKEND=gl`).

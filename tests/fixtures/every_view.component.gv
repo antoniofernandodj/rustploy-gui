@@ -36,6 +36,11 @@ component {
     )
     link(
       rel = import,
+      href = "../../views/home/dependencies/dependencies.component.gv",
+      as = HomeDependencies
+    )
+    link(
+      rel = import,
       href = "../../views/home/ingress/ingress.component.gv",
       as = HomeIngress
     )
@@ -108,6 +113,9 @@ component {
       }
       if @view == "monitoring" {
         HomeMonitoring
+      }
+      if @view == "dependencies" {
+        HomeDependencies
       }
       if @view == "ingress" {
         HomeIngress

@@ -15,6 +15,7 @@ local Stream = require("stream")
 local DesktopLayout = require("desktop_layout")
 local Bundle = require("../services/bundle")
 local Volumes = require("../services/volumes")
+local DeployPlan = require("../services/deploy_plan")
 local Infra = require("../../presentation/infra_view")
 
 local M = {}
@@ -349,24 +350,19 @@ function M.merge_plans(
     return steps
 end
 
-local function plan_text(steps: { Step }): string
-    local lines = {}
-    for position, step in ipairs(steps) do
-        local line = tostring(position)
-            .. ". "
-            .. step.name
-            .. " · "
-            .. (
-                if step.chosen
-                    then i18n.tr("escolhido")
-                    else i18n.tr("dependência")
-            )
-        if step.status ~= "Queued" then
-            line ..= " (" .. string.lower(step.status) .. ")"
-        end
-        table.insert(lines, line)
+local function plan_steps(steps: { Step }): { DeployPlan.Step }
+    local list: { DeployPlan.Step } = {}
+    for _, step in ipairs(steps) do
+        table.insert(list, {
+            service_id = step.service_id,
+            service_name = step.name,
+            status = step.status,
+            note = if step.chosen
+                then i18n.tr("escolhido")
+                else i18n.tr("dependência"),
+        })
     end
-    return table.concat(lines, "\n")
+    return list
 end
 
 local function deploy(nodes: Nodes): ()
@@ -399,25 +395,40 @@ local function deploy(nodes: Nodes): ()
         report("", 0, failures)
         return
     end
-    local message = plan_text(steps)
-    if #failures > 0 then
-        message ..= "\n\n" .. i18n.tr("Ficam de fora: ") .. table.concat(
-            failures,
-            "; "
-        )
-    end
-    if open_dialog("deploy_group", { message = message }) ~= "accept" then
+    local problems = if #failures > 0
+        then i18n.tr("Ficam de fora: ") .. table.concat(failures, "; ")
+        else ""
+    local choice, skipped = DeployPlan.ask("deploy_group", plan_steps(steps), {
+        title = i18n.t("deploy_plan.group_title"),
+        message = problems,
+    })
+    if choice ~= "accept" then
         return
+    end
+    for _, step in ipairs(steps) do
+        if
+            step.chosen
+            and not DeployPlan.can_skip({
+                DeployWithDependenciesPlan = {
+                    service_id = step.service_id,
+                    skip_running = true,
+                    skip = skipped,
+                },
+            }, skipped)
+        then
+            return
+        end
     end
     -- Na ordem do plano, um pedido por escolhido. O daemon não repete o que já
     -- está na fila nem a dependência que já está no ar.
     local queued = 0
     for _, step in ipairs(steps) do
-        if step.chosen then
+        if step.chosen and not table.find(skipped, step.service_id) then
             local ok, response = api:rpc_checked {
                 DeployWithDependencies = {
                     service_id = step.service_id,
                     skip_running = true,
+                    skip = skipped,
                 },
             }
             if ok and response.DeployBatch then

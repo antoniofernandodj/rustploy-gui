@@ -295,9 +295,22 @@ function test_novo_job_criar_so_ate_a_validacao_recusar__git_com_repositorio()
         new_name = "migrar",
         main_service = "app",
         git_repo = "a/b",
+        repo_query = "a/b",
         git_branch = "main",
     }, "git")
     assert_has(erro, "could not resolve the repository URL")
+end
+
+--- texto digitado que não virou escolha não vale como repositório
+function test_novo_job_criar_so_ate_a_validacao_recusar__repo_so_digitado()
+    local erro = erro_ao_criar({
+        new_name = "migrar",
+        main_service = "app",
+        git_repo = "a/b",
+        repo_query = "a/outr",
+        git_branch = "main",
+    }, "git")
+    assert_eq(erro, "select repository and branch")
 end
 
 --- o formulário recusado não deixa o botão travado

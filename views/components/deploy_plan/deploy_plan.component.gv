@@ -1,5 +1,6 @@
-// O plano de "Deploy com dependências": aberto por start_deploy, devolve `so`
-// ou `aceitar`; o Rejeitar só fecha.
+// O plano de um deploy, com a caixa "Pular" ao lado de cada serviço
+// (handlers/services/deploy_plan.luau). `deploy_plan`, de um serviço com
+// dependências, devolve `so` ou `aceitar`; o Rejeitar só fecha.
 component {
   resources {
     dialog(
@@ -9,7 +10,17 @@ component {
     ) {
       column(spacing = 8, width = fill) {
         text(t("deploy_plan.order"), class = u-label-cap)
-        text("{__dialog.message}")
+        each @store.deploy_plan.deploy_plan_rows as step {
+          row(class = deploy-plan__row) {
+            text("@step.label", class = deploy-plan__name)
+            checkbox(
+              ::checked = @step.is_skipped,
+              if = @step.can_skip,
+              :label = t("deploy_plan.skip"),
+            )
+          }
+        }
+        text(t("deploy_plan.skip_hint"), class = u-muted)
       }
       actions {
         button(t("deploy_plan.reject"))
@@ -17,16 +28,27 @@ component {
         choice(t("deploy_plan.accept"), value = aceitar)
       }
     }
-    // Vários serviços de uma vez (explorer_group.luau): a ordem somada, com a
-    // marca de quem foi escolhido e de quem veio como dependência.
+    // Vários serviços de uma vez: o projeto inteiro (projects.luau) ou os
+    // escolhidos no Explorador (explorer_group.luau).
     dialog(
       name = deploy_group,
-      :title = t("deploy_plan.group_title"),
+      title = "{__dialog.title}",
       icon = question,
     ) {
       column(spacing = 8, width = fill) {
         text(t("deploy_plan.order"), class = u-label-cap)
-        text("{__dialog.message}")
+        each @store.deploy_plan.deploy_plan_rows as step {
+          row(class = deploy-plan__row) {
+            text("@step.label", class = deploy-plan__name)
+            checkbox(
+              ::checked = @step.is_skipped,
+              if = @step.can_skip,
+              :label = t("deploy_plan.skip"),
+            )
+          }
+        }
+        text(t("deploy_plan.skip_hint"), class = u-muted)
+        text("{__dialog.message}", if = @__dialog.message != "")
       }
       actions {
         button(t("deploy_plan.reject"))
