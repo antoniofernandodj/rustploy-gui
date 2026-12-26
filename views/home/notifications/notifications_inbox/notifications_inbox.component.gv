@@ -1,0 +1,129 @@
+// A caixa de entrada: o que o daemon avisou, lido e não lido, com a situação
+// de cada e-mail.
+component {
+  viewmodel(src = "notifications_inbox.vm.luau")
+
+  resources {
+    style {
+      .notice {
+        width: fill;
+        padding: 10 12;
+        spacing: 10;
+        align_y: start;
+        background: var(--raised);
+        border_radius: 6;
+      }
+      .notice__content { width: fill; spacing: 5; }
+      .notice__head    { width: fill; spacing: 10; align_y: center; }
+      .notice__heading { size: 14; bold: true; color: var(--text); }
+      .notice__heading--read { bold: false; color: var(--muted); }
+      .notice__detail  { width: fill; size: 12; color: var(--muted); }
+      .notice__actions { width: fill; spacing: 8; padding: 4 0 0 0; }
+      .notice__dot {
+        width: 26;
+        height: 26;
+        padding: 4 0 0 0;
+        size: 13;
+        text_align: center;
+        color: var(--accent);
+        background: var(--raised);
+        border_radius: 13;
+      }
+      .notice__dot:hover  { background: var(--border-hover); }
+      .notice__dot--warn  { color: var(--warn); }
+      .notice__dot--bad   { color: var(--error); }
+      .notice__dot--space { width: 26; }
+    }
+    component(name = NoNotices) {
+      text(t("notifications.empty"), class = u-muted)
+    }
+  }
+
+  column(width = fill, height = fill, spacing = 12) {
+    row(class = env__toolbar) {
+      checkbox(
+        ::checked = @notifications_unread_only,
+        on_toggle = filter_unread(),
+        :label = t("notifications.unread_only"),
+      )
+      column(class = u-fill)
+      button(
+        t("notifications.mark_all_as_read"),
+        if = @notifications_has_unread,
+        class = [btn, btn--ghost, btn--sm],
+        on_click = mark_all_read(),
+      )
+    }
+
+    text(
+      "@notifications_failure",
+      if = @notifications_failure != "",
+      class = u-error,
+    )
+
+    scrollable(direction = vertical, class = u-fill-all) {
+      column(class = custom-routes) {
+        each @notifications_rows as n (fallback = NoNotices, key = id) {
+          row(class = notice) {
+            button(
+              "●",
+              if = !@n.read,
+              class = "notice__dot notice__dot--@n.tone",
+              :tooltip = t("notifications.mark_as_read"),
+              on_click = mark_read(@n.id),
+            )
+            column(class = notice__dot--space, else)
+
+            column(class = notice__content) {
+              row(class = notice__head) {
+                text("@n.heading", if = !@n.read, class = notice__heading)
+                text(
+                  "@n.heading",
+                  else,
+                  class = [notice__heading, notice__heading--read],
+                )
+                column(class = u-fill)
+                text("@n.at", class = notice__detail, width = shrink)
+              }
+              text("@n.due", if = @n.due != "", class = notice__detail)
+              text("@n.body", if = @n.body != "", class = notice__detail)
+              text("@n.link", if = @n.link != "", class = notice__detail)
+              text(
+                "@n.deliveries",
+                if = @n.deliveries != "",
+                class = notice__detail,
+              )
+              row(class = notice__actions) {
+                button(
+                  t("notifications.mark_handled"),
+                  if = @n.can_handle,
+                  class = [btn, btn--primary, btn--xs],
+                  on_click = mark_handled(@n.reminder_id, @n.due_at),
+                )
+                button(
+                  t("notifications.copy_link"),
+                  if = @n.link != "",
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = copy_link(@n.link),
+                )
+                button(
+                  t("notifications.send_again"),
+                  if = @n.can_retry,
+                  class = [btn, btn--ghost, btn--xs],
+                  on_click = send_again(@n.id),
+                )
+              }
+            }
+          }
+        }
+
+        button(
+          t("notifications.load_more"),
+          if = @notifications_has_more,
+          class = [btn, btn--ghost, btn--sm],
+          on_click = load_more(),
+        )
+      }
+    }
+  }
+}

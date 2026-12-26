@@ -1,0 +1,93 @@
+// Os modelos de e-mail, com a prévia montada pelo daemon.
+component {
+  viewmodel(src = "email_templates.vm.luau")
+
+  resources {
+    style {
+      .email-template__preview {
+        width: fill;
+        padding: 12;
+        spacing: 6;
+        background: var(--bg);
+        border_width: 1;
+        border_color: var(--border);
+        border_radius: 6;
+      }
+    }
+  }
+
+  column(class = [form-panel, form-panel--grouped]) {
+    column(class = form-panel__head) {
+      text(t("settings_email.templates"), class = u-label-cap)
+      text(t("settings_email.templates_hint"), class = u-muted)
+    }
+
+    column(class = form, spacing = 8) {
+      each @template_rows as m (key = id) {
+        row(class = info-row) {
+          text("@m.name", class = [kv-list__val, kv-list__val--compact])
+          text("@m.subject", class = u-muted)
+          column(class = u-fill)
+          button(
+            t("settings_email.template_edit"),
+            if = @m.id != "",
+            class = [btn, btn--ghost, btn--xs],
+            on_click = edit(@m.id),
+          )
+          button(
+            t("common.remove"),
+            if = @m.id != "",
+            class = [btn, btn--danger, btn--xs],
+            on_click = remove(@m.id, @m.name),
+          )
+        }
+      }
+    }
+
+    row(class = form-panel__actions, if = !@is_editing) {
+      button(
+        t("settings_email.template_create"),
+        class = [btn, btn--ghost],
+        on_click = create(),
+      )
+    }
+
+    if @is_editing {
+      field(:label = t("settings_email.name")) {
+        input(class = field__input, ::value = @template_name)
+      }
+      field(:label = t("settings_email.template_subject")) {
+        input(class = field__input, ::value = @subject)
+      }
+      field(
+        :label = t("settings_email.template_body"),
+        :description = t("settings_email.template_variables"),
+      ) {
+        textarea(class = env__editor, ::value = @content)
+      }
+
+      column(class = email-template__preview, if = @preview_subject != "") {
+        text("@preview_subject", class = [kv-list__val, kv-list__val--compact])
+        text("@preview_text", class = u-muted)
+      }
+
+      row(class = form-panel__actions) {
+        button(
+          t("common.save"),
+          class = [btn, btn--primary],
+          on_click = save(),
+        )
+        button(
+          t("settings_email.template_preview"),
+          class = [btn, btn--ghost],
+          on_click = preview(),
+        )
+        button(
+          t("common.cancel"),
+          class = [btn, btn--ghost],
+          on_click = cancel(),
+        )
+      }
+    }
+  }
+}

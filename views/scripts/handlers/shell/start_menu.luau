@@ -89,6 +89,12 @@ end
 local function system_apps(): { App }
     return json.array {
         app("settings", i18n.t("desktop.menu_settings"), "settings", "gray"),
+        app(
+            "notifications",
+            i18n.t("desktop.menu_notifications"),
+            "ex-bell",
+            "yellow"
+        ),
         app("widgets", i18n.t("desktop.menu_widgets"), "ex-grid", "blue"),
         app("support", i18n.t("desktop.menu_support"), "ex-link", "gray"),
     }

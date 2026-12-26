@@ -41,6 +41,11 @@ return {
                 icon = "assets/icons/ex-go.svg",
             },
             {
+                id = "email",
+                label = i18n.tr("E-mail"),
+                icon = "assets/icons/ex-mail.svg",
+            },
+            {
                 id = "backups",
                 label = i18n.tr("Backups"),
                 icon = "assets/icons/ex-archive.svg",

@@ -9,6 +9,16 @@ local MiniApps = require("../../scripts/handlers/shell/mini_apps")
 local StartMenu = require("../../scripts/handlers/shell/start_menu")
 local of = require("../../scripts/infra/screen_stores").of
 
+-- O título da janela que cada notificação abre.
+local function title_of(view: string): string
+    return if view == "explorer"
+        then i18n.t("desktop.menu_explorer")
+        elseif view == "notifications" then i18n.t(
+            "desktop.menu_notifications"
+        )
+        else i18n.t("desktop.menu_settings")
+end
+
 return {
     store = of(
         Stores.shell,
@@ -71,17 +81,23 @@ return {
             broadcast("mini_app_close", { id = id })
             MiniApps.forget(tostring(id))
         end,
+        -- O card: abre a janela do assunto e marca como lida.
         open_notification = function(_vm: HomeDesktopVm, id: string)
             local destination = Notifications.mark_read(id)
             if destination then
                 MiniApps.open {
                     view = destination.view,
-                    title = if destination.view == "explorer"
-                        then i18n.t("desktop.menu_explorer")
-                        else i18n.t("desktop.menu_settings"),
+                    title = title_of(destination.view),
                     target = destination.target,
                 }
             end
+        end,
+        -- A bolinha: só marca como lida.
+        mark_notification_read = function(_vm: HomeDesktopVm, id: string)
+            Notifications.mark_read(id)
+        end,
+        mark_all_notifications_read = function()
+            Notifications.mark_all_read()
         end,
         open_app = function(_vm: HomeDesktopVm, view: string)
             StartMenu.open_app(view)

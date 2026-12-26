@@ -468,6 +468,30 @@ bandeja (`tray`) **não** são traduzidos (o menu nativo é montado uma vez na s
 **Os testes** comparam o texto em inglês. Para um texto novo: ponha a chave nos dois `.json`
 (ou o `i18n.tr` no Luau), rode `glacier test` e `cargo test --test locales`.
 
+## 5c. Notificações: duas origens, um sininho
+
+`views/scripts/domain/desktop_notifications.luau` junta duas famílias que parecem iguais na tela:
+
+- **as que nascem no app** (deploy, git, repositório inacessível, versão nova): o app é o dono e guarda no
+  `storage` se foram lidas;
+- **as que nascem no daemon** (lembretes, certificado, teste do e-mail): chegam na seção `notifications` do
+  snapshot. O daemon é o dono da leitura, para que ler no desktop as tire também da web UI. Aqui só se guarda o
+  **id do que já foi exibido**, por servidor, para não apitar de novo a cada snapshot. Id que sai do snapshot sai
+  da lista, que assim não cresce.
+
+**A bolinha e o card são dois botões, um ao lado do outro**, e não um dentro do outro: a bolinha
+(`mark_notification_read`) só marca como lida; o card (`open_notification`) marca e abre a janela. A do daemon some
+na hora do clique e volta se ele recusar.
+
+**Só a janela principal avisa** (`MiniApps.is_mini_app()`): os mini-apps recebem o mesmo snapshot. Com mais de três
+avisos novos de uma vez sai um só, resumido.
+
+**"Resolvido" não é "lido".** Ele encerra o vencimento do lembrete (`ReminderMarkHandled`), e por isso segue disponível
+na notificação já lida enquanto aquele vencimento for o que está em aberto (`Presentation.open_dues`).
+
+**`dateedit` com `calendar_popup` precisa de `width`:** a largura natural do widget não conta o botão do calendário,
+que fica cortado (`reminder_form.component.gv`). E `format` só aceita literal, daí os dois ramos `if @is_day_first`.
+
 ## 6. Os templates `.gv` por dentro
 
 Os templates descrevem a interface; o comportamento mora em Luau (`views/scripts/`).

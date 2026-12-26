@@ -63,6 +63,11 @@ component {
     link(rel = import, href = "git/git.component.gv", as = SettingsGitTab)
     link(
       rel = import,
+      href = "email/email.component.gv",
+      as = SettingsEmailTab
+    )
+    link(
+      rel = import,
       href = "maintenance/maintenance.component.gv",
       as = SettingsMaintenanceTab
     )
@@ -196,6 +201,10 @@ component {
 
         if @settings_tab == "gitsync" {
           SettingsGitSyncTab
+        }
+
+        if @settings_tab == "email" {
+          SettingsEmailTab
         }
 
         if @settings_tab == "backups" {

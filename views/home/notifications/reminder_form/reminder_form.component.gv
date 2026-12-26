@@ -1,0 +1,314 @@
+// O formulário de um lembrete (`reminder_id = "new"` cria): vencimento,
+// repetição, antecedências, e-mail e a conferência das datas.
+component {
+  viewmodel(src = "reminder_form.vm.luau")
+
+  props {
+    prop(name = reminder_id, type = string, default = "new")
+  }
+
+  resources {
+    style {
+      .reminder__chips { width: fill; spacing: 8; }
+      .reminder__chip {
+        padding: 5 6 5 12;
+        spacing: 6;
+        align_y: center;
+        background: var(--border);
+        border_radius: 14;
+      }
+      .reminder__chip-text { size: 12; color: var(--text-2); }
+      .reminder__chip-remove {
+        width: 20;
+        height: 20;
+        padding: 0;
+        size: 11;
+        text_align: center;
+        color: var(--muted);
+        background: var(--border);
+        border_radius: 10;
+      }
+      .reminder__chip-remove:hover { background: var(--border-hover); }
+      .reminder__line { width: fill; spacing: 8; align_y: center; }
+      .reminder__unit { width: 140; }
+      .reminder__preview {
+        width: fill;
+        padding: 12;
+        spacing: 6;
+        background: var(--bg);
+        border_width: 1;
+        border_color: var(--border);
+        border_radius: 6;
+      }
+    }
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = form-stack) {
+      column(class = [form-panel, form-panel--grouped]) {
+        text(
+          t("reminder_form.create"),
+          if = @reminder_id == "new",
+          class = u-label-cap,
+        )
+        text(t("reminder_form.edit"), else, class = u-label-cap)
+
+        field(:label = t("reminder_form.heading")) {
+          input(
+            class = field__input,
+            ::value = @heading,
+            :placeholder = t("reminder_form.heading_example"),
+          )
+        }
+
+        field(
+          :label = t("reminder_form.due"),
+          :description = t("reminder_form.due_hint"),
+        ) {
+          row(class = reminder__line) {
+            if @is_day_first {
+              dateedit(
+                ::value = @due_day,
+                on_change = pick_day(),
+                calendar_popup = true,
+                width = 172,
+                format = br,
+                :today = @today,
+              )
+            } else {
+              dateedit(
+                ::value = @due_day,
+                on_change = pick_day(),
+                calendar_popup = true,
+                width = 172,
+                :today = @today,
+              )
+            }
+            timeedit(::value = @due_clock, on_change = pick_clock())
+            button(
+              t("reminder_form.in_1_month"),
+              class = [btn, btn--ghost, btn--xs],
+              on_click = due_in(1),
+            )
+            button(
+              t("reminder_form.in_11_months"),
+              class = [btn, btn--ghost, btn--xs],
+              on_click = due_in(11),
+            )
+            button(
+              t("reminder_form.in_1_year"),
+              class = [btn, btn--ghost, btn--xs],
+              on_click = due_in(12),
+            )
+          }
+        }
+
+        field(:label = t("reminder_form.repeats")) {
+          row(class = reminder__line) {
+            toggle(
+              ::checked = @is_recurring,
+              on_toggle = toggle_recurring(),
+              :label = t("reminder_form.every"),
+            )
+            spinbox(
+              if = @is_recurring,
+              field_class = field__spin,
+              ::value = @every_months,
+              min = 1,
+              max = 120,
+              width = 80,
+              placeholder = 12,
+            )
+            text(
+              t("reminder_form.months"),
+              if = @is_recurring,
+              class = u-muted,
+            )
+          }
+        }
+
+        field(
+          :label = t("reminder_form.advances"),
+          :description = t("reminder_form.advances_hint"),
+        ) {
+          column(class = form, spacing = 10) {
+            flow(class = reminder__chips) {
+              each @advances as a {
+                row(class = reminder__chip) {
+                  text("@a.caption", class = reminder__chip-text)
+                  button(
+                    "✕",
+                    class = reminder__chip-remove,
+                    on_click = remove_advance(@a.index),
+                  )
+                }
+              }
+            }
+            row(class = reminder__line) {
+              spinbox(
+                field_class = field__spin,
+                ::value = @advance_amount,
+                min = 0,
+                max = 1000,
+                width = 80,
+                placeholder = 7,
+              )
+              select(
+                class = [form-select, reminder__unit],
+                ::options = @unit_options,
+                ::value = @advance_unit,
+              )
+              button(
+                t("reminder_form.add_advance"),
+                class = [btn, btn--ghost, btn--sm],
+                on_click = add_advance(),
+              )
+              column(class = u-fill)
+              if @is_day_first {
+                dateedit(
+                  ::value = @advance_day,
+                  calendar_popup = true,
+                  width = 172,
+                  format = br,
+                  :today = @today,
+                )
+              } else {
+                dateedit(
+                  ::value = @advance_day,
+                  calendar_popup = true,
+                  width = 172,
+                  :today = @today,
+                )
+              }
+              button(
+                t("reminder_form.add_day"),
+                class = [btn, btn--ghost, btn--sm],
+                on_click = add_advance_day(),
+              )
+            }
+          }
+        }
+
+        field(:label = t("reminder_form.description")) {
+          textarea(
+            class = env__editor,
+            ::value = @summary,
+            :placeholder = t("reminder_form.description_example"),
+          )
+        }
+
+        field(:label = t("reminder_form.link")) {
+          input(
+            class = field__input,
+            ::value = @link_address,
+            placeholder = "https://",
+          )
+        }
+      }
+
+      column(class = [form-panel, form-panel--grouped]) {
+        column(class = form-panel__head) {
+          text(t("reminder_form.email"), class = u-label-cap)
+          text(
+            t("reminder_form.email_missing"),
+            if = !@is_email_ready,
+            class = u-muted,
+          )
+          text(t("reminder_form.email_hint"), else, class = u-muted)
+        }
+
+        each @recipients as r (key = id) {
+          checkbox(
+            ::checked = @r.chosen,
+            on_toggle = toggle_recipient(@r.id),
+            label = @r.caption,
+          )
+        }
+
+        if @has_recipients {
+          field(:label = t("reminder_form.template")) {
+            select(
+              class = form-select,
+              ::options = @template_options,
+              ::value = @template_choice,
+              on_change = pick_template(),
+            )
+          }
+
+          field(
+            :label = t("reminder_form.variables"),
+            :description = t("reminder_form.variables_hint"),
+          ) {
+            column(class = form, spacing = 8) {
+              each @variables as v (key = key) {
+                row(class = reminder__line) {
+                  text("@v.key", class = env__key)
+                  text("@v.value", class = u-muted)
+                  column(class = u-fill)
+                  button(
+                    "✕",
+                    class = env__del,
+                    on_click = remove_variable(@v.key),
+                  )
+                }
+              }
+              row(class = reminder__line) {
+                input(
+                  class = field__input,
+                  ::value = @variable_key,
+                  :placeholder = t("reminder_form.variable_name"),
+                )
+                input(
+                  class = field__input,
+                  ::value = @variable_value,
+                  :placeholder = t("reminder_form.variable_value"),
+                )
+                button(
+                  t("common.add"),
+                  class = [btn, btn--ghost, btn--sm],
+                  on_click = add_variable(),
+                )
+              }
+            }
+          }
+        }
+      }
+
+      column(class = [form-panel, form-panel--grouped]) {
+        column(class = form-panel__head) {
+          text(t("reminder_form.alerts"), class = u-label-cap)
+          text("@alerts_text", if = @alerts_text != "", class = u-ok)
+          text("@preview_problem", if = @preview_problem != "", class = u-warn)
+        }
+
+        column(class = reminder__preview, if = @is_email_shown) {
+          text("@email_subject", class = [kv-list__val, kv-list__val--compact])
+          text("@email_text", class = u-muted)
+        }
+
+        toggle(::checked = @is_active, :label = t("reminder_form.active"))
+
+        text("@failure", if = @failure != "", class = u-error)
+
+        row(class = form-panel__actions) {
+          button(
+            t("common.save"),
+            class = [btn, btn--primary],
+            on_click = save(),
+          )
+          button(
+            t("common.cancel"),
+            class = [btn, btn--ghost],
+            on_click = cancel(),
+          )
+          button(
+            t("reminder_form.see_email"),
+            if = @has_recipients,
+            class = [btn, btn--ghost],
+            on_click = show_email(),
+          )
+        }
+      }
+    }
+  }
+}

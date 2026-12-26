@@ -207,7 +207,7 @@ component {
          hover acende a linha. */
       .desktop__menu-item {
         width: fill;
-        padding: 6 10;
+        padding: 5 10;
         spacing: 10;
         align_y: center;
         border_radius: 4;
@@ -240,15 +240,48 @@ component {
       .desktop__notification-list { width: fill; height: 280; }
       .desktop__notification {
         width: fill;
-        padding: 8;
-        spacing: 4;
+        spacing: 2;
+        align_y: start;
         border_radius: 4;
         background: #1C2128;
       }
-      .desktop__notification:hover { background: #21262D; }
+      .desktop__notification-card {
+        width: fill;
+        padding: 8;
+        border_radius: 4;
+        background: #1C2128;
+      }
+      .desktop__notification-card:hover { background: #2D333B; }
+      .desktop__notification-dot {
+        width: 30;
+        height: 30;
+        padding: 6 0 0 0;
+        size: 13;
+        color: #58A6FF;
+        text_align: center;
+        border_radius: 15;
+        background: #1C2128;
+      }
+      .desktop__notification-dot:hover {
+        color: #E6EDF3;
+        background: #2D333B;
+      }
+      .desktop__popover--wide { width: 320; }
+      .desktop__popover-actions {
+        width: fill;
+        spacing: 8;
+        align_y: center;
+      }
+      .desktop__popover-action {
+        padding: 4 8;
+        size: 11;
+        color: #58A6FF;
+        border_radius: 4;
+        background: #161B22;
+      }
+      .desktop__popover-action:hover { background: #21262D; }
       .desktop__notification-title { size: 11; bold: true; color: #E6EDF3; }
       .desktop__notification-body { size: 10; color: #8B949E; }
-      .desktop__notification-read { size: 10; color: #3FB950; }
       .desktop__spacer { width: fill; }
     }
     link(
@@ -566,7 +599,7 @@ component {
             class = desktop__tray-text,
           )
         }
-        column(class = desktop__popover) {
+        column(class = [desktop__popover, desktop__popover--wide]) {
           text(
             t("desktop.notifications", count = @desktop_unread_count),
             class = desktop__popover-head,
@@ -578,34 +611,50 @@ component {
             scrollable(class = desktop__notification-list) {
               column(spacing = 6) {
                 each @desktop_notifications as notification {
-                  button(
-                    class = desktop__notification,
-                    on_click = open_notification(@notification.id),
-                  ) {
-                    // Um filho só: com dois, o botão os põe lado a lado e um
-                    // corpo longo espreme o título.
-                    column(width = fill, spacing = 4) {
-                      row(class = desktop__metric-head) {
+                  // A bolinha só marca como lida; o card abre a janela.
+                  row(class = desktop__notification) {
+                    button(
+                      "●",
+                      class = desktop__notification-dot,
+                      :tooltip = t("desktop.mark_as_read"),
+                      on_click = mark_notification_read(@notification.id),
+                    )
+                    button(
+                      class = desktop__notification-card,
+                      on_click = open_notification(@notification.id),
+                    ) {
+                      // Um filho só: com dois, o botão os põe lado a lado e um
+                      // corpo longo espreme o título.
+                      column(width = fill, spacing = 4) {
                         text(
                           "@notification.title",
                           class = desktop__notification-title,
                         )
-                        column(class = desktop__spacer)
                         text(
-                          t("desktop.read"),
-                          if = @notification.read,
-                          class = desktop__notification-read,
+                          "@notification.body",
+                          class = desktop__notification-body,
                         )
                       }
-                      text(
-                        "@notification.body",
-                        class = desktop__notification-body,
-                      )
                     }
                   }
                 }
               }
             }
+          }
+          hr
+          row(class = desktop__popover-actions) {
+            button(
+              t("desktop.all_notifications"),
+              class = desktop__popover-action,
+              on_click = open_app("notifications"),
+            )
+            column(class = desktop__spacer)
+            button(
+              t("desktop.mark_all_as_read"),
+              if = @desktop_notification_total > 0,
+              class = desktop__popover-action,
+              on_click = mark_all_notifications_read(),
+            )
           }
         }
       }

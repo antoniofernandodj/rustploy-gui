@@ -884,6 +884,21 @@ M.new_shared_database = app_store("new_shared_database", {
     service_shared_database_projects = json.array({}),
 })
 
+-- A tela Notificações: a aba, o formulário de lembrete aberto (um id, "new" ou
+-- "") e as listas, refeitas quando algo muda no daemon
+-- (handlers/notifications/notifications.luau).
+M.notifications = app_store("notifications", {
+    notifications_tab = "inbox",
+    notifications_editing = "",
+    notifications_unread_only = false,
+    notifications_rows = json.array({}),
+    notifications_has_unread = false,
+    notifications_has_more = false,
+    notifications_failure = "",
+    reminders_rows = json.array({}),
+    reminders_failure = "",
+})
+
 M.project_databases = app_store("project_databases", {
     project_shared_servers = json.array({}),
 })

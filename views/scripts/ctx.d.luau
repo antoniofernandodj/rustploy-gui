@@ -82,6 +82,7 @@ declare ctx: {
     public_base: string,
     reason: string,
     recurrence: string,
+    reminder_id: string,
     removable: boolean,
     repo_color: string,
     repo_label: string,
@@ -116,6 +117,7 @@ declare ctx: {
     secret: string,
     server: boolean,
     server_message: string,
+    server_ready: boolean,
     servers_count: number,
     service_id: string,
     service_name: string,
@@ -157,7 +159,7 @@ declare ctx: {
     t: any,
 }
 
--- 145 chave(s) em 143 vista(s) pelo scanner da árvore.
+-- 147 chave(s) em 145 vista(s) pelo scanner da árvore.
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -956,6 +958,93 @@ export type HomeMonitoringVm = {
     valid: (self: HomeMonitoringVm, ...string) -> boolean,
 }
 
+-- home/notifications/notifications_inbox/notifications_inbox.vm.luau
+export type HomeNotificationsNotificationsInboxVm = {
+    notifications_editing: string,
+    notifications_failure: string,
+    notifications_has_more: boolean,
+    notifications_has_unread: boolean,
+    notifications_rows: string,
+    notifications_tab: string,
+    notifications_unread_only: boolean,
+    reminders_failure: string,
+    reminders_rows: string,
+    props: {},
+    reset: (self: HomeNotificationsNotificationsInboxVm, ...string) -> (),
+    valid: (self: HomeNotificationsNotificationsInboxVm, ...string) -> boolean,
+}
+
+-- home/notifications/reminder_form/reminder_form.vm.luau
+export type HomeNotificationsReminderFormVm = {
+    advance_amount: string,
+    advance_day: string,
+    advance_unit: string,
+    advances: { [any]: any },
+    alerts_text: string,
+    due_clock: string,
+    due_day: string,
+    email_subject: string,
+    email_text: string,
+    every_months: string,
+    failure: string,
+    has_recipients: boolean,
+    heading: string,
+    is_active: boolean,
+    is_day_first: boolean,
+    is_email_ready: boolean,
+    is_email_shown: boolean,
+    is_recurring: boolean,
+    link_address: string,
+    preview_problem: string,
+    recipients: { [any]: any },
+    saved_due_at: string,
+    summary: string,
+    template_choice: string,
+    template_options: { [any]: any },
+    today: string,
+    unit_options: { [any]: any },
+    variable_key: string,
+    variable_value: string,
+    variables: { [any]: any },
+    props: {
+        reminder_id: string,
+    },
+    reset: (self: HomeNotificationsReminderFormVm, ...string) -> (),
+    valid: (self: HomeNotificationsReminderFormVm, ...string) -> boolean,
+}
+
+-- home/notifications/reminders/reminders.vm.luau
+export type HomeNotificationsRemindersVm = {
+    notifications_editing: string,
+    notifications_failure: string,
+    notifications_has_more: boolean,
+    notifications_has_unread: boolean,
+    notifications_rows: string,
+    notifications_tab: string,
+    notifications_unread_only: boolean,
+    reminders_failure: string,
+    reminders_rows: string,
+    props: {},
+    reset: (self: HomeNotificationsRemindersVm, ...string) -> (),
+    valid: (self: HomeNotificationsRemindersVm, ...string) -> boolean,
+}
+
+-- home/notifications/notifications.vm.luau
+export type HomeNotificationsVm = {
+    notifications_editing: string,
+    notifications_failure: string,
+    notifications_has_more: boolean,
+    notifications_has_unread: boolean,
+    notifications_rows: string,
+    notifications_tab: string,
+    notifications_unread_only: boolean,
+    reminders_failure: string,
+    reminders_rows: string,
+    props: {},
+    reset: (self: HomeNotificationsVm, ...string) -> (),
+    valid: (self: HomeNotificationsVm, ...string) -> boolean,
+}
+
 -- home/route_editor/route_editor.vm.luau
 export type HomeRouteEditorVm = {
     auth_on: boolean,
@@ -1188,6 +1277,63 @@ export type HomeSettingsBackupsVm = {
     props: {},
     reset: (self: HomeSettingsBackupsVm, ...string) -> (),
     valid: (self: HomeSettingsBackupsVm, ...string) -> boolean,
+}
+
+-- home/settings/email_recipients/email_recipients.vm.luau
+export type HomeSettingsEmailRecipientsVm = {
+    mailbox: string,
+    person: string,
+    recipient_rows: { [any]: any },
+    props: {
+        server_ready: boolean,
+    },
+    reset: (self: HomeSettingsEmailRecipientsVm, ...string) -> (),
+    valid: (self: HomeSettingsEmailRecipientsVm, ...string) -> boolean,
+}
+
+-- home/settings/email_templates/email_templates.vm.luau
+export type HomeSettingsEmailTemplatesVm = {
+    content: string,
+    is_editing: boolean,
+    preview_subject: string,
+    preview_text: string,
+    subject: string,
+    template_id: string,
+    template_name: string,
+    template_rows: { [any]: any },
+    props: {},
+    reset: (self: HomeSettingsEmailTemplatesVm, ...string) -> (),
+    valid: (self: HomeSettingsEmailTemplatesVm, ...string) -> boolean,
+}
+
+-- home/settings/email/email.vm.luau
+export type HomeSettingsEmailVm = {
+    check_clock: string,
+    check_days: string,
+    check_failed: boolean,
+    check_offset: string,
+    check_recipient: string,
+    check_result: string,
+    check_sends: boolean,
+    failure: string,
+    from_address: string,
+    from_name: string,
+    is_check_on: boolean,
+    is_configured: boolean,
+    is_sending: boolean,
+    language_options: { any },
+    message_language: string,
+    password_hint: string,
+    progress: string,
+    security_options: { [any]: any },
+    smtp_host: string,
+    smtp_password: string,
+    smtp_port: string,
+    smtp_security: string,
+    smtp_username: string,
+    props: {},
+    reset: (self: HomeSettingsEmailVm, ...string) -> (),
+    valid: (self: HomeSettingsEmailVm, ...string) -> boolean,
 }
 
 -- home/settings/git/git.vm.luau

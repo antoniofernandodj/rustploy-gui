@@ -88,6 +88,10 @@ local HANDLERS: { [string]: (payload: unknown) -> () } = {
         Stream.refresh_now()
         publish_explorer()
     end,
+    -- Leram, criaram ou encerraram algo em Notificações, em outra janela.
+    notifications_changed = function()
+        require("../notifications/notifications").refresh()
+    end,
     -- Quem pediu a atualização acompanha; aqui só não se volta ao login.
     daemon_restarting = function()
         require("../settings/daemon_restart").expect()

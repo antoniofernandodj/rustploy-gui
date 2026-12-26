@@ -1,0 +1,201 @@
+// Settings → E-mail: o servidor que envia os avisos, o teste automático, os
+// destinatários e os modelos. A senha nunca volta do daemon: o campo fica
+// vazio e, vazio, mantém a que já está gravada.
+component {
+  viewmodel(src = "email.vm.luau")
+
+  resources {
+    style {
+      .email__line   { width: fill; spacing: 10; align_y: center; }
+      .email__port   { width: 110; spacing: 6; }
+      .email__choice { width: 260; spacing: 6; }
+    }
+    link(
+      rel = import,
+      href = "../email_recipients/email_recipients.component.gv",
+      as = EmailRecipients,
+    )
+    link(
+      rel = import,
+      href = "../email_templates/email_templates.component.gv",
+      as = EmailTemplates,
+    )
+  }
+
+  scrollable(direction = vertical, class = u-fill-all) {
+    column(class = form-stack) {
+      column(class = [form-panel, form-panel--grouped]) {
+        column(class = form-panel__head) {
+          text(t("settings_email.server"), class = u-label-cap)
+          text(t("settings_email.server_hint"), class = u-muted)
+        }
+
+        row(class = healthcheck__grid) {
+          column(class = healthcheck__field) {
+            field(:label = t("settings_email.host")) {
+              input(
+                class = field__input,
+                placeholder = "smtp.exemplo.com",
+                ::value = @smtp_host,
+              )
+            }
+          }
+          column(class = email__port) {
+            field(:label = t("settings_email.port")) {
+              input(class = field__input, ::value = @smtp_port)
+            }
+          }
+          column(class = email__choice) {
+            field(:label = t("settings_email.security")) {
+              select(
+                class = form-select,
+                ::options = @security_options,
+                ::value = @smtp_security,
+                on_change = pick_security(),
+              )
+            }
+          }
+        }
+
+        row(class = healthcheck__grid) {
+          column(class = healthcheck__field) {
+            field(:label = t("settings_email.username")) {
+              input(
+                class = field__input,
+                :placeholder = t("settings_email.address_example"),
+                ::value = @smtp_username,
+              )
+            }
+          }
+          column(class = healthcheck__field) {
+            field(
+              :label = t("settings_email.password"),
+              :description = @password_hint,
+            ) {
+              input(
+                class = field__input,
+                secure = true,
+                ::value = @smtp_password,
+              )
+            }
+          }
+        }
+
+        row(class = healthcheck__grid) {
+          column(class = healthcheck__field) {
+            field(:label = t("settings_email.from_address")) {
+              input(
+                class = field__input,
+                :placeholder = t("settings_email.address_example"),
+                ::value = @from_address,
+              )
+            }
+          }
+          column(class = healthcheck__field) {
+            field(:label = t("settings_email.from_name")) {
+              input(
+                class = field__input,
+                placeholder = "Rustploy",
+                ::value = @from_name,
+              )
+            }
+          }
+          column(class = email__choice) {
+            field(:label = t("settings_email.language")) {
+              select(
+                class = form-select,
+                ::options = @language_options,
+                ::value = @message_language,
+              )
+            }
+          }
+        }
+
+        toggle(
+          ::checked = @is_sending,
+          :label = t("settings_email.is_sending"),
+        )
+
+        text(
+          "@failure",
+          if = @failure != "",
+          class = u-error,
+        )
+
+        row(class = form-panel__actions) {
+          button(
+            t("common.save"),
+            class = [btn, btn--primary],
+            on_click = save(),
+          )
+          button(
+            t("settings_email.try_connection"),
+            class = [btn, btn--ghost],
+            on_click = try_connection(),
+          )
+          button(
+            t("common.remove"),
+            if = @is_configured,
+            class = [btn, btn--danger],
+            on_click = clear(),
+          )
+          text("@progress", class = u-muted)
+        }
+      }
+
+      EmailRecipients(server_ready = @is_configured)
+
+      column(
+        class = [form-panel, form-panel--grouped],
+        if = @is_configured,
+      ) {
+        column(class = form-panel__head) {
+          text(t("settings_email.check"), class = u-label-cap)
+          text(t("settings_email.check_hint"), class = u-muted)
+        }
+
+        row(class = email__line) {
+          toggle(
+            ::checked = @is_check_on,
+            :label = t("settings_email.check_every"),
+          )
+          spinbox(
+            field_class = field__spin,
+            ::value = @check_days,
+            min = 1,
+            max = 30,
+            width = 70,
+            placeholder = 1,
+          )
+          text(t("settings_email.check_days_at"), class = u-muted)
+          timeedit(::value = @check_clock)
+        }
+
+        field(:description = t("settings_email.check_sends_hint")) {
+          toggle(
+            ::checked = @check_sends,
+            :label = t("settings_email.check_sends"),
+          )
+        }
+
+        text("@check_result", if = @check_failed, class = u-error)
+        text("@check_result", else, class = u-muted)
+
+        row(class = form-panel__actions) {
+          button(
+            t("common.save"),
+            class = [btn, btn--primary],
+            on_click = save(),
+          )
+          button(
+            t("settings_email.check_now"),
+            class = [btn, btn--ghost],
+            on_click = check_now(),
+          )
+        }
+      }
+
+      EmailTemplates
+    }
+  }
+}

@@ -31,6 +31,7 @@ local ICONS: { [string]: string } = {
     infra = "assets/icons/ex-database.svg",
     dependencies = "assets/icons/ex-network.svg",
     settings = "assets/icons/settings.svg",
+    notifications = "assets/icons/ex-bell.svg",
     widgets = "assets/icons/ex-grid.svg",
     support = "assets/icons/ex-link.svg",
     environment_compare = "assets/icons/ex-layers.svg",
@@ -170,6 +171,11 @@ function M.open(request: Request): ()
             ["store.settings.settings_tab"] = if view == "settings"
                 then request.target or ""
                 else "",
+            ["store.notifications.notifications_tab"] = if view
+                        == "notifications"
+                    and (request.target or "") ~= ""
+                then request.target or ""
+                else "inbox",
             ["store.explorer.explorer_target"] = request.target or "",
             ["store.desktop_window.desktop_window_target"] = request.target
                 or "",

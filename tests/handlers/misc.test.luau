@@ -172,6 +172,7 @@ function test_atualizacoes__o_init_semeia_as_chaves_e_a_aba()
         "git",
         "maintenance",
         "gitsync",
+        "email",
         "backups",
         "recoverykey",
         "recover",

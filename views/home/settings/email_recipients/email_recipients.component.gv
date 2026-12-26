@@ -1,0 +1,57 @@
+// Quem recebe os e-mails. Só uma pessoa cadastra: o agente escolhe entre eles.
+component {
+  viewmodel(src = "email_recipients.vm.luau")
+
+  props {
+    prop(name = server_ready, type = bool, default = false)
+  }
+
+  resources {
+    component(name = NoRecipients) {
+      text(t("settings_email.no_recipients"), class = u-muted)
+    }
+  }
+
+  column(class = [form-panel, form-panel--grouped]) {
+    text(t("settings_email.recipients"), class = u-label-cap)
+
+    column(class = form, spacing = 8) {
+      each @recipient_rows as r (fallback = NoRecipients, key = id) {
+        row(class = info-row) {
+          text("@r.name", class = [kv-list__val, kv-list__val--compact])
+          text("@r.address", class = u-muted)
+          column(class = u-fill)
+          button(
+            t("settings_email.send_test"),
+            if = @server_ready,
+            class = [btn, btn--ghost, btn--xs],
+            on_click = send_test(@r.id, @r.address),
+          )
+          button(
+            t("common.remove"),
+            class = [btn, btn--danger, btn--xs],
+            on_click = remove(@r.id, @r.address),
+          )
+        }
+      }
+    }
+
+    row(class = env__add) {
+      input(
+        class = field__input,
+        ::value = @person,
+        :placeholder = t("settings_email.name"),
+      )
+      input(
+        class = field__input,
+        ::value = @mailbox,
+        :placeholder = t("settings_email.address_example"),
+      )
+      button(
+        t("common.add"),
+        class = [btn, btn--primary, btn--sm],
+        on_click = add(),
+      )
+    }
+  }
+}

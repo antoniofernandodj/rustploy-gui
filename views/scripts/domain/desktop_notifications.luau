@@ -1,6 +1,11 @@
 --!strict
--- Notificações visíveis no desktop, persistidas localmente por servidor.
+-- As notificações do sininho. As que nascem no app (deploy, git, versão nova)
+-- ficam gravadas aqui, por servidor. As do daemon (lembretes, certificado,
+-- e-mail) são dele: chegam no snapshot, e o app só guarda o que já exibiu.
 local Stores = require("../infra/screen_stores")
+local State = require("../infra/state")
+local Protocol = require("../types/protocol")
+local SnapshotTypes = require("../types/snapshot")
 
 local M = {}
 
@@ -36,9 +41,21 @@ local function save(saved: { Notification }): ()
     M.refresh()
 end
 
---- Publica só as **não lidas**: ao abrir a interface, o que já foi lido não
---- volta. As lidas continuam gravadas (o `add` usa o id delas para não
---- avisar de novo do mesmo evento), mas não aparecem.
+-- As não lidas do daemon, do último snapshot. `address` impede que as de um
+-- servidor apareçam no sininho de outro.
+type ServerInbox = { address: string, items: { Notification }, count: number }
+local server: ServerInbox = { address = "", items = {}, count = 0 }
+
+local function server_inbox(): ServerInbox
+    return if server.address == Stores.api.api_url
+        then server
+        else { address = "", items = {}, count = 0 }
+end
+
+--- Publica só as **não lidas**, locais e do daemon, da mais nova para a mais
+--- antiga: ao abrir a interface, o que já foi lido não volta. As locais lidas
+--- continuam gravadas (o `add` usa o id delas para não avisar de novo do mesmo
+--- evento), mas não aparecem.
 function M.refresh(): ()
     local unread: { Notification } = {}
     for _, item in ipairs(records()) do
@@ -46,10 +63,21 @@ function M.refresh(): ()
             table.insert(unread, item)
         end
     end
+    local inbox = server_inbox()
+    local total = #unread + inbox.count
+    for _, item in ipairs(inbox.items) do
+        table.insert(unread, item)
+    end
+    table.sort(unread, function(left: Notification, right: Notification)
+        if left.at == right.at then
+            return left.id > right.id
+        end
+        return left.at > right.at
+    end)
     Stores.desktop.set {
         desktop_notifications = json.array(unread),
-        desktop_unread_count = #unread,
-        desktop_notification_total = #unread,
+        desktop_unread_count = total,
+        desktop_notification_total = total,
     }
 end
 
@@ -81,6 +109,15 @@ function M.add(
     return true
 end
 
+local function show(title: string, body: string): ()
+    notify {
+        title = title,
+        body = body,
+        app_name = "Rustploy",
+        icon = "rustploy-gui",
+    }
+end
+
 --- `add`, e também um aviso do sistema operacional quando ela é nova.
 function M.alert(
     id: string,
@@ -89,17 +126,68 @@ function M.alert(
     destination: Destination?
 ): ()
     if M.add(id, title, body, destination) then
-        notify {
-            title = title,
-            body = body,
-            app_name = "Rustploy",
-            icon = "rustploy-gui",
-        }
+        show(title, body)
+    end
+end
+
+--- Pede ao daemon para marcar como lidas. Elas somem na hora, com o que sobra
+--- em `remaining`, e voltam se ele recusar.
+local function mark_read_on_server(
+    command: Protocol.Command,
+    remaining: ServerInbox
+): ()
+    local before = server
+    server = remaining
+    M.refresh()
+    local api = State.api
+    if not api then
+        return
+    end
+    local _, problem = api:fetch(command)
+    if problem ~= nil then
+        if server == remaining then
+            server = before
+            M.refresh()
+        end
+        toast { message = problem, kind = "error" }
+        return
+    end
+    broadcast("notifications_changed")
+end
+
+--- Marca todas como lidas, as locais e as do daemon.
+function M.mark_all_read(): ()
+    local saved = records()
+    for _, item in ipairs(saved) do
+        item.read = true
+    end
+    save(saved)
+    if server_inbox().count > 0 then
+        mark_read_on_server(
+            "NotificationMarkAllRead",
+            { address = server.address, items = {}, count = 0 }
+        )
     end
 end
 
 --- Marca como lida e devolve o destino, se ela tiver um.
 function M.mark_read(id: string): Destination?
+    local inbox = server_inbox()
+    for index, item in ipairs(inbox.items) do
+        if item.id == id then
+            local items = table.clone(inbox.items)
+            table.remove(items, index)
+            mark_read_on_server(
+                { NotificationMarkRead = { ids = json.array { id } } },
+                {
+                    address = inbox.address,
+                    items = items,
+                    count = inbox.count - 1,
+                }
+            )
+            return item.destination
+        end
+    end
     local saved = records()
     for _, item in ipairs(saved) do
         if item.id == id then
@@ -109,6 +197,92 @@ function M.mark_read(id: string): Destination?
         end
     end
     return nil
+end
+
+-- Onde se resolve o que a notificação do daemon diz.
+local function server_destination(
+    notification: Protocol.Notification
+): Destination
+    if
+        notification.source == "email"
+        and notification.source_id == "check"
+    then
+        return { view = "settings", target = "email" }
+    end
+    return { view = "notifications", target = "inbox" }
+end
+
+local function server_body(notification: Protocol.Notification): string
+    if not notification.due_at then
+        return notification.body
+    end
+    local due = date.format(
+        date.to_local(notification.due_at),
+        i18n.tr("DD/MM/YYYY HH:mm")
+    ) or ""
+    local deadline = i18n.tr("Vence em ") .. due .. "."
+    return if notification.body == ""
+        then deadline
+        else deadline .. " " .. notification.body
+end
+
+--- Com mais avisos novos que isto de uma vez, sai um só, resumido.
+local SUMMARY_ABOVE = 3
+
+--- As não lidas do daemon, a cada snapshot. Mostra uma vez cada id que este
+--- app ainda não exibiu. Um daemon antigo não manda a seção.
+function M.track_server(inbox: SnapshotTypes.NotificationInbox?): ()
+    if inbox == nil then
+        return
+    end
+    local storage_key = key("desktop_server_shown")
+    local saved = storage.get(storage_key)
+    local shown: { [string]: boolean } = if type(saved) == "table"
+        then saved
+        else {}
+    -- Só quem ainda está no snapshot continua lembrado. Com a lista cortada,
+    -- quem ficou de fora ainda pode voltar.
+    local is_cut = inbox.unread_count > #inbox.unread
+    local kept: { [string]: boolean } = if is_cut
+        then table.clone(shown)
+        else {}
+    local items: { Notification } = {}
+    local fresh: { Notification } = {}
+    for _, notification in ipairs(inbox.unread) do
+        local item: Notification = {
+            id = notification.id,
+            title = notification.title,
+            body = server_body(notification),
+            at = date.format(
+                date.to_local(notification.created_at),
+                "YYYY-MM-DD HH:mm"
+            ) or "",
+            read = false,
+            destination = server_destination(notification),
+        }
+        table.insert(items, item)
+        kept[item.id] = true
+        if not shown[item.id] then
+            table.insert(fresh, item)
+        end
+    end
+    server = {
+        address = Stores.api.api_url,
+        items = items,
+        count = math.max(inbox.unread_count, #items),
+    }
+    storage.set(storage_key, kept)
+    M.refresh()
+    if #fresh > SUMMARY_ABOVE then
+        show(
+            "Rustploy",
+            string.format(i18n.tr("Você tem %d avisos novos."), #fresh)
+        )
+        return
+    end
+    for index = #fresh, 1, -1 do
+        show(fresh[index].title, fresh[index].body)
+    end
 end
 
 --- O problema do git, a cada snapshot ("" = nenhum). Avisa quando ele começa,

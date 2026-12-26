@@ -370,7 +370,7 @@ end
 
 -- Seções que mudam a todo tick e não afetam as listas: um patch só com elas
 -- atualiza esses campos e para por aí (sem decodificar/refazer o resto).
-local LIGHT_SECTIONS = { status = true, engine = true }
+local LIGHT_SECTIONS = { status = true, engine = true, notifications = true }
 
 local function only_light_sections(changed: { [string]: boolean }): boolean
     for name in pairs(changed) do
@@ -485,6 +485,15 @@ local function apply_snapshot(
     DesktopLayout.refresh()
     if changed == nil or changed.services then
         refresh_infra_if_services_changed(snapshot)
+    end
+    if changed == nil or changed.notifications then
+        -- Só a janela principal avisa e tem o sininho; as outras recebem o
+        -- mesmo snapshot.
+        if not MiniApps.is_mini_app() then
+            DesktopNotifications.track_server(snapshot.notifications)
+        elseif Stores.navigation.view == "notifications" then
+            require("../notifications/notifications").refresh()
+        end
     end
     if changed ~= nil and only_light_sections(changed) then
         apply_status_section(snapshot.status)

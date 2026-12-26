@@ -36,6 +36,11 @@ component {
     )
     link(
       rel = import,
+      href = "../../views/home/notifications/notifications.component.gv",
+      as = HomeNotifications
+    )
+    link(
+      rel = import,
       href = "../../views/home/dependencies/dependencies.component.gv",
       as = HomeDependencies
     )
@@ -111,6 +116,10 @@ component {
       if @view == "running" {
         HomeRunning
       }
+      if @view == "notifications" {
+        HomeNotifications
+      }
+
       if @view == "monitoring" {
         HomeMonitoring
       }

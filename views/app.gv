@@ -117,6 +117,10 @@ app(
     src = "mini_app_window/screens/settings.screen.gv",
   )
   screen(
+    name = mini_notifications,
+    src = "mini_app_window/screens/notifications.screen.gv",
+  )
+  screen(
     name = mini_support,
     src = "mini_app_window/screens/support.screen.gv",
   )

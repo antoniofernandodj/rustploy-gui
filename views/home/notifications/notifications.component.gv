@@ -1,0 +1,60 @@
+// Notificações: a caixa de entrada do daemon e os lembretes com data. A webui
+// faz o mesmo em `webui/screens/notifications.js`.
+component {
+  viewmodel(src = "notifications.vm.luau")
+
+  resources {
+    link(rel = import, href = "@rustploy-ui/tab_button.gv", as = TabButton)
+    link(
+      rel = import,
+      href = "notifications_inbox/notifications_inbox.component.gv",
+      as = NotificationsInbox,
+    )
+    link(
+      rel = import,
+      href = "reminders/reminders.component.gv",
+      as = Reminders,
+    )
+    link(
+      rel = import,
+      href = "reminder_form/reminder_form.component.gv",
+      as = ReminderForm,
+    )
+  }
+
+  column(width = fill, height = fill, spacing = 12) {
+    row(class = page-head) {
+      column(class = page-head__titles) {
+        text(t("notifications.heading"), class = page-head__title)
+        text(t("notifications.subtitle"), class = page-head__subtitle)
+      }
+    }
+
+    row(class = tabs__main) {
+      TabButton(
+        :label = t("notifications.inbox"),
+        current = @notifications_tab,
+        target = inbox,
+        action = pick_tab("inbox"),
+      )
+      TabButton(
+        :label = t("notifications.reminders"),
+        current = @notifications_tab,
+        target = reminders,
+        action = pick_tab("reminders"),
+      )
+    }
+
+    if @notifications_tab == "inbox" {
+      NotificationsInbox
+    }
+
+    if @notifications_tab == "reminders" {
+      if @notifications_editing == "" {
+        Reminders
+      } else {
+        ReminderForm(reminder_id = @notifications_editing)
+      }
+    }
+  }
+}

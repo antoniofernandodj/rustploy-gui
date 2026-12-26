@@ -22,6 +22,13 @@ export type SnapshotService = {
     service: SnapshotServiceRecord,
 }
 
+-- As não lidas do daemon (domain/notification.rs, NotificationInbox): só anda
+-- no snapshot, então não está nos tipos gerados.
+export type NotificationInbox = {
+    unread: { Protocol.Notification },
+    unread_count: number,
+}
+
 export type Snapshot = {
     status: Protocol.DaemonStatus?,
     deployments: { Protocol.DeploymentSummary }?,
@@ -41,6 +48,7 @@ export type Snapshot = {
     registry_repos: { Protocol.RegistryRepoInfo }?,
     infra_audit: { Protocol.PlaintextFinding }?,
     state_git: Protocol.StateGitStatus?,
+    notifications: NotificationInbox?,
 }
 
 return nil

@@ -17,6 +17,8 @@ export type ActiveDeployInfo = {
     states: { StateTransition }?,
 }
 
+export type AdvanceUnit = "hours" | "days" | "weeks" | "months"
+
 export type ArchiveSource = {
     archive_id: string,
     build_context: string,
@@ -477,6 +479,72 @@ export type Command = "ProjectList" | "GetDaemonSettings" | "PruneContainers" | 
         destination: BackupDestination?,
     },
 } | {
+    NotificationList: {
+        before: string?,
+        limit: number?,
+        unread_only: boolean?,
+    },
+} | {
+    NotificationMarkRead: {
+        ids: { string },
+    },
+} | "NotificationMarkAllRead" | {
+    NotificationEmailRetry: {
+        id: string,
+    },
+} | "ReminderList" | {
+    ReminderPreview: {
+        reminder: ReminderInput,
+        template: NotificationTemplate?,
+    },
+} | {
+    ReminderCalendar: {
+        id: string,
+    },
+} | {
+    ReminderCreate: {
+        reminder: ReminderInput,
+    },
+} | {
+    ReminderUpdate: {
+        id: string,
+        reminder: ReminderInput,
+    },
+} | {
+    ReminderDelete: {
+        id: string,
+    },
+} | {
+    ReminderMarkHandled: {
+        due_at: string,
+        id: string,
+    },
+} | "NotificationTemplateList" | {
+    NotificationTemplateSave: {
+        template: NotificationTemplate,
+    },
+} | {
+    NotificationTemplateDelete: {
+        id: string,
+    },
+} | "EmailSettingsGet" | {
+    EmailSettingsSet: {
+        settings: EmailSettings,
+    },
+} | {
+    EmailSettingsTest: {
+        recipient_id: string?,
+        settings: EmailSettings?,
+    },
+} | "EmailSettingsClear" | {
+    EmailRecipientSave: {
+        recipient: EmailRecipient,
+    },
+} | {
+    EmailRecipientDelete: {
+        id: string,
+    },
+} | {
     ServiceBackupList: {
         service_id: string,
     },
@@ -879,6 +947,8 @@ export type DataPart = {
     size_bytes: number?,
 }
 
+export type DeliveryStatus = "pending" | "sent" | "failed" | "canceled"
+
 export type DependencyEdge = {
     from_project: string,
     from_service: string?,
@@ -952,6 +1022,49 @@ export type DomainRoute = {
     domain: string,
     port: number?,
     tls: boolean?,
+}
+
+export type EmailCheck = {
+    at: string,
+    enabled: boolean,
+    every_days: number,
+    recipient_id: string?,
+    send_message: boolean?,
+}
+
+export type EmailCheckResult = {
+    at: string,
+    message: string?,
+    succeeded: boolean,
+}
+
+export type EmailRecipient = {
+    address: string,
+    id: string,
+    name: string,
+}
+
+export type EmailSecurity = "starttls" | "tls" | "none"
+
+export type EmailSettings = {
+    check: EmailCheck?,
+    enabled: boolean?,
+    from_address: string,
+    from_name: string?,
+    host: string,
+    language: NotificationLanguage?,
+    password: string?,
+    port: number,
+    security: EmailSecurity?,
+    username: string?,
+}
+
+export type EmailSettingsView = {
+    last_check: EmailCheckResult?,
+    next_check_at: string?,
+    password_set: boolean,
+    recipients: { EmailRecipient },
+    settings: EmailSettings?,
 }
 
 export type EnvComment = {
@@ -1391,6 +1504,42 @@ export type MigrationStep = {
     state: string,
 }
 
+export type Notification = {
+    body: string,
+    created_at: string,
+    deliveries: { NotificationDelivery }?,
+    due_at: string?,
+    id: string,
+    link: string?,
+    read_at: string?,
+    severity: NotificationSeverity,
+    source: NotificationSource,
+    source_id: string?,
+    title: string,
+}
+
+export type NotificationDelivery = {
+    attempts: number,
+    last_error: string?,
+    next_attempt_at: string?,
+    recipient: string,
+    sent_at: string?,
+    status: DeliveryStatus,
+}
+
+export type NotificationLanguage = "pt-BR" | "en"
+
+export type NotificationSeverity = "info" | "warning" | "critical"
+
+export type NotificationSource = "reminder" | "certificate" | "email"
+
+export type NotificationTemplate = {
+    body: string,
+    id: string?,
+    name: string,
+    subject: string,
+}
+
 export type PathRule = {
     path_prefix: string,
     port: number?,
@@ -1533,6 +1682,55 @@ export type ReleaseDiff = {
 }
 
 export type ReleaseImageStatus = "Local" | "Pullable" | "Missing" | "NotApplicable"
+
+export type Reminder = {
+    advances: { ReminderAdvance },
+    description: string?,
+    due_at: string,
+    enabled: boolean?,
+    every_months: number?,
+    handled_through: string?,
+    id: string,
+    link: string?,
+    recipient_ids: { string }?,
+    since: string,
+    template_id: string?,
+    title: string,
+    variables: { [string]: string }?,
+}
+
+export type ReminderAdvance = {
+    amount: number,
+    unit: AdvanceUnit,
+}
+
+export type ReminderInput = {
+    advances: { ReminderAdvance },
+    description: string?,
+    due_at: string,
+    enabled: boolean?,
+    every_months: number?,
+    link: string?,
+    recipient_ids: { string }?,
+    template_id: string?,
+    title: string,
+    variables: { [string]: string }?,
+}
+
+export type ReminderPreview = {
+    html: string,
+    missing_variables: { string },
+    subject: string,
+    text: string,
+    upcoming_alerts: { string },
+}
+
+export type ReminderView = {
+    next_due_at: string?,
+    overdue_at: string?,
+    reminder: Reminder,
+    upcoming_alerts: { string },
+}
 
 export type RemoteEndpoint = {
     host: string,
@@ -1798,6 +1996,27 @@ export type Response = "Ok" | {
     ServicePortSuggestions: { PortSuggestion },
 } | {
     BackupDestination: BackupDestinationView,
+} | {
+    Notifications: { Notification },
+} | {
+    Reminders: { ReminderView },
+} | {
+    Reminder: ReminderView,
+} | {
+    ReminderPreview: ReminderPreview,
+} | {
+    ReminderCalendar: {
+        content: string,
+        filename: string,
+    },
+} | {
+    NotificationTemplates: { NotificationTemplate },
+} | {
+    NotificationTemplate: NotificationTemplate,
+} | {
+    EmailSettings: EmailSettingsView,
+} | {
+    EmailRecipient: EmailRecipient,
 } | {
     ServiceBackups: ServiceBackups,
 } | {
@@ -2349,6 +2568,8 @@ export type ResponseFields = {
     Deployment: Deployment?,
     DeploymentSummaries: { DeploymentSummary }?,
     Deployments: { Deployment }?,
+    EmailRecipient: EmailRecipient?,
+    EmailSettings: EmailSettingsView?,
     EnvBackupSnapshots: { string }?,
     EnvironmentComparison: EnvironmentComparison?,
     Environments: { EnvironmentSummary }?,
@@ -2391,6 +2612,9 @@ export type ResponseFields = {
     ManagedDatabases: { ManagedDatabase }?,
     Migration: Migration?,
     Migrations: { Migration }?,
+    NotificationTemplate: NotificationTemplate?,
+    NotificationTemplates: { NotificationTemplate }?,
+    Notifications: { Notification }?,
     OAuthUrl: string?,
     Ok: boolean?,
     Pong: ({
@@ -2427,6 +2651,13 @@ export type ResponseFields = {
     RegistryTokens: { RegistryTokenInfo }?,
     ReleaseDiff: ReleaseDiff?,
     Releases: { Release }?,
+    Reminder: ReminderView?,
+    ReminderCalendar: ({
+        content: string,
+        filename: string,
+    })?,
+    ReminderPreview: ReminderPreview?,
+    Reminders: { ReminderView }?,
     RemoteEnvImportPlan: RemoteEnvImportPlan?,
     RemoteEnvImported: { RemoteEnvImportItem }?,
     RemoteLinkPlan: RemoteLinkPlan?,
