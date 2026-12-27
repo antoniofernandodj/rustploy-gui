@@ -780,6 +780,7 @@ M.web = app_store("web", {
     server_mcp_command = "",
     server_mcp_command_codex = "",
     server_mcp_command_gemini = "",
+    server_mcp_https_url = "",
     server_access_key_short = "",
     server_settings_email = "",
     server_settings_registry_domain = "",

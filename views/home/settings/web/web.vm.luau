@@ -19,5 +19,11 @@ return {
         copy_access_key = function(_vm: HomeSettingsWebVm)
             copy().copy_value(State.session.server_access_key)
         end,
+        -- O token da API sozinho, para o formulário do claude.ai: o token de
+        -- conexão (endereço + token) não serve ali.
+        copy_api_token = function(_vm: HomeSettingsWebVm)
+            local api = State.api
+            copy().copy_value(if api and api.token then api.token else "")
+        end,
     },
 }

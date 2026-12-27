@@ -1938,6 +1938,7 @@ export type Response = "Ok" | {
 } | {
     DaemonSettings: {
         acme_email: string?,
+        mcp_https_url: string?,
         public_base_url: string,
         registry_domain: string?,
     },
@@ -2558,6 +2559,7 @@ export type ResponseFields = {
     })?,
     DaemonSettings: ({
         acme_email: string?,
+        mcp_https_url: string?,
         public_base_url: string,
         registry_domain: string?,
     })?,

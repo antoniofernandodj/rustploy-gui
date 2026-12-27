@@ -1638,6 +1638,7 @@ export type HomeSettingsWebVm = {
     server_mcp_command: string,
     server_mcp_command_codex: string,
     server_mcp_command_gemini: string,
+    server_mcp_https_url: string,
     server_settings_email: string,
     server_settings_public_base: string,
     server_settings_registry_domain: string,

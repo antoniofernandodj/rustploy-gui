@@ -31,6 +31,9 @@ function M.load(): ()
         Stores.settings_shared.set("server_settings_public_base", base)
         WebStore.set {
             server_settings_email = daemon_settings.acme_email or "",
+            -- Vazio = o daemon não publica o MCP na 443 (ou é antigo e não
+            -- conhece o campo): a tela diz o que falta.
+            server_mcp_https_url = daemon_settings.mcp_https_url or "",
         }
         local registry_domain = daemon_settings.registry_domain or ""
         WebStore.set("server_settings_registry_domain", registry_domain)

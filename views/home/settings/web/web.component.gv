@@ -128,6 +128,63 @@ component {
             }
           }
         }
+
+        column(class = [form-panel, form-panel--grouped]) {
+          column(class = form-panel__head) {
+            text(
+              t("settings_web.claude_on_phone_and_web"),
+              class = u-label-cap
+            )
+            text(
+              t("settings_web.add_a_custom_connector_in_claude"),
+              class = u-muted,
+            )
+          }
+
+          if @server_mcp_https_url == "" {
+            text(
+              t("settings_web.mcp_is_not_published_on_443"),
+              class = u-muted,
+            )
+          }
+
+          if @server_mcp_https_url != "" {
+            field(
+              :label = t("settings_web.connector_url"),
+              label_class = u-label-cap
+            ) {
+              row(class = copy-row) {
+                container(class = copy-row__value) {
+                  text("@server_mcp_https_url", class = copy-row__text)
+                }
+
+                button(
+                  t("common.copy"),
+                  class = [btn, btn--ghost, btn--sm],
+                  on_click = copy_value(@server_mcp_https_url)
+                )
+              }
+            }
+
+            field(
+              :label = t("settings_web.api_token"),
+              label_class = u-label-cap,
+              :description = t("settings_web.gives_control_of_the_server"),
+            ) {
+              row(class = copy-row) {
+                container(class = copy-row__value) {
+                  text("••••••••", class = copy-row__text)
+                }
+
+                button(
+                  t("common.copy"),
+                  class = [btn, btn--ghost, btn--sm],
+                  on_click = copy_api_token()
+                )
+              }
+            }
+          }
+        }
       }
     }
   }
