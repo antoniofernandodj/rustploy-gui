@@ -1054,7 +1054,7 @@
   "settings_web.gemini_mcp_add_rustploy_mcp": "gemini mcp add … rustploy …/mcp",
   "settings_web.gives_control_of_the_server": "It is not the connection token. It gives control of the server: do not paste it anywhere public.",
   "settings_web.let_s_encrypt_email_automatic": "LET'S ENCRYPT EMAIL (AUTOMATIC HTTPS)",
-  "settings_web.mcp_is_not_published_on_443": "Not available on this server: the connector only accepts port 443. In the daemon config, [api] needs domain, token and a public bind_address, and mcp_on_https must not be false. Then restart the daemon.",
+  "settings_web.mcp_is_not_published_on_443": "Not published on this server: the connector only accepts port 443. In the daemon config, under [api], set mcp_on_https = true; domain, token and a public bind_address are also needed. Then restart the daemon.",
   "settings_web.mcp_servers_rustploy_url_mcp": "[mcp_servers.rustploy] url = …/mcp",
   "settings_web.public_api_url": "PUBLIC API URL",
   "settings_web.registry_domain_public_exposure": "REGISTRY DOMAIN (PUBLIC EXPOSURE)",
