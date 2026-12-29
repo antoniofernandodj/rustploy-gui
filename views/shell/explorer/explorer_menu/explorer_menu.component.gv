@@ -1,8 +1,10 @@
 // O menu de botão direito de um item (na árvore e na pasta): o conteúdo
 // escrito dentro da tag fica na tela e o tipo do item escolhe as entradas.
+type Kind from "../../../scripts/presentation/explorer_tree.luau"
+
 component(scope = parent) {
   props {
-    kind: string = ""
+    kind: Kind
     id: string = ""
     has_content: bool = false
     in_environment: bool = false

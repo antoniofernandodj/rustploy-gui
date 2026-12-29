@@ -7,6 +7,15 @@ local H = {}
 local State = require("../../scripts/infra/state")
 local Helpers = require("../../scripts/support/helpers")
 
+type Warning = { text: string }
+type ProviderRow = { id: string, label: string, mark: string }
+type ProjectEnvRow = {
+    key: string,
+    info: string,
+    can_choose: boolean,
+    choice: string,
+}
+
 -- Escolhas e valores digitados sobrevivem às re-análises (o relatório muda,
 -- as decisões do usuário não).
 local choices: { [string]: Protocol.ProjectEnvChoice } = {}
@@ -438,11 +447,11 @@ return {
         import_has_warnings = false,
         import_message = "",
         import_missing_provider = "",
-        import_project_env = json.array({}),
+        import_project_env = json.array({}) :: { ProjectEnvRow },
         import_provider_id = "",
-        import_providers = json.array({}),
+        import_providers = json.array({}) :: { ProviderRow },
         import_report = false,
-        import_warnings = json.array({}),
+        import_warnings = json.array({}) :: { Warning },
         yaml_text = "",
         service_title = "",
         service_values_text = "",

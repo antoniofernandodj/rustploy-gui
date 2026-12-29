@@ -7,6 +7,7 @@
 -- da limpeza" e o último resultado.
 
 local Protocol = require("../../../scripts/types/protocol")
+local Rows = require("../../../scripts/types/rows")
 local Stores = require("../../../scripts/infra/screen_stores")
 local RuntimeCleanup = require("../../../scripts/domain/runtime_cleanup")
 
@@ -114,7 +115,7 @@ end
 return {
     store = Stores.of(Stores.maintenance, Stores.job_form_shared),
     state = {
-        kinds = json.array({}),
+        kinds = json.array({}) :: { Rows.Option },
         enabled = false,
         kind = "daily",
         hours = "6",

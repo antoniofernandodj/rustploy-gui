@@ -15,6 +15,7 @@
 -- não gravado mora em `drafts` (por escopo e nome): o snapshot que chega a
 -- cada segundo republica a lista sem apagar o que a pessoa está digitando.
 
+local Kinds = require("../../types/kinds")
 local Helpers = require("../../support/helpers")
 local Revision = require("../../infra/revision")
 
@@ -25,11 +26,11 @@ local SAVE_DELAY_MS = 500
 local drafts: { [string]: string } = {}
 local timers: { [string]: any } = {}
 
-local function draft_id(scope: string, name: string): string
+local function draft_id(scope: Kinds.EnvScope, name: string): string
     return scope .. "\0" .. name
 end
 
-function M.draft(scope: string, name: string): string
+function M.draft(scope: Kinds.EnvScope, name: string): string
     return drafts[draft_id(scope, name)] or name
 end
 
@@ -37,7 +38,7 @@ end
 -- `rename(from, to)` faz o SecretRename do escopo e devolve se deu certo —
 -- quem chama recarrega a lista.
 function M.change(
-    scope: string,
+    scope: Kinds.EnvScope,
     name: string,
     value: string,
     rename: (from: string, to: string) -> boolean

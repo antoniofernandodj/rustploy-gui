@@ -1,5 +1,6 @@
 --!strict
 local Stores = require("../../../scripts/infra/screen_stores")
+local Rows = require("../../../scripts/types/rows")
 local Mod = require("../../../scripts/handlers/settings/state_git")
 local State = require("../../../scripts/infra/state")
 local Helpers = require("../../../scripts/support/helpers")
@@ -179,13 +180,13 @@ return {
         remote = "",
         branch = "main",
         provider_id = "",
-        modes = json.array({}),
+        modes = json.array({}) :: { Rows.Option },
         -- `remote` é o endereço gravado; `repo_label`, como o repositório
         -- escolhido aparece; `repo_query`, o que está escrito no campo.
         repo_label = "",
         repo_query = "",
-        repos = json.array({}),
-        branches = json.array({}),
+        repos = json.array({}) :: { Git.GitRepoRow },
+        branches = json.array({}) :: { Git.GitBranchRow },
         git_message = "",
         git_busy = false,
     },

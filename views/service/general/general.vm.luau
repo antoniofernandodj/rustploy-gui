@@ -1,5 +1,6 @@
 --!strict
 local Protocol = require("../../scripts/types/protocol")
+local Git = require("../../scripts/presentation/git")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -380,8 +381,8 @@ return {
         build_stage = "",
         service_port = "",
         archive_path = "",
-        gitea_repos = json.array({}),
-        gitea_branches = json.array({}),
+        gitea_repos = json.array({}) :: { Git.GitRepoRow },
+        gitea_branches = json.array({}) :: { Git.GitBranchRow },
         gitea_message = "",
         gitea_busy = false,
         archive_upload_active = false,

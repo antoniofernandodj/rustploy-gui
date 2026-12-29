@@ -1,7 +1,9 @@
 // Configuração do Git Sync: modo, repositório, conta e branch.
+type GitSyncMode from "../../../scripts/types/kinds.luau"
+
 component {
   props {
-    saved_mode: string
+    saved_mode: GitSyncMode
     saved_remote: string
     saved_branch: string
     saved_provider_id: string

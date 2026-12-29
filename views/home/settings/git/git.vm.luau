@@ -4,6 +4,7 @@
 -- contas e a remoção continuam nos handlers de Settings.
 
 local Helpers = require("../../../scripts/support/helpers")
+local Rows = require("../../../scripts/types/rows")
 local GitProvider = require("../../../scripts/domain/git_provider")
 
 local function settings()
@@ -115,7 +116,7 @@ return {
         pat = "",
         message = "",
         oauth_url = "",
-        modes = json.array({}),
+        modes = json.array({}) :: { Rows.Option },
     },
     init = function(vm: HomeSettingsGitVm)
         vm.modes = json.array({

@@ -115,7 +115,7 @@ local HourMinute = require("../../scripts/support/hour_minute")
 -- não mudar.
 local saved_git: Protocol.JobGitSource? = nil
 
-function H.as_list(value: unknown): { unknown }
+function H.provider_rows(value: unknown): { Git.GitProviderRow }
     local ok, list = Helpers.decode_list(value)
     return json.array(ok and list or {})
 end
@@ -183,7 +183,7 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
     local ok, response = api:rpc("GitProviderList")
     if ok and response.GitProviders then
         form.git_providers =
-            H.as_list(format.git_providers(response.GitProviders))
+            H.provider_rows(format.git_providers(response.GitProviders))
     end
     if not git.provider_id then
         return
@@ -193,7 +193,7 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
     if not (repo_ok and repo_response.GitRepos) then
         return
     end
-    form.git_repos = H.as_list(format.git_repos(repo_response.GitRepos))
+    form.git_repos = format.git_repos(repo_response.GitRepos)
     for _, repo in ipairs(repo_response.GitRepos) do
         if format.is_same_repo(repo, git.url, git.repo_id) then
             -- Renomeado: o daemon já gravou o endereço novo ao listar.
@@ -207,11 +207,9 @@ function H.load(form: ComponentsJobFormVm, job: Protocol.Job?): ()
                 },
             }
             if branch_ok and branch_response.GitBranches then
-                form.git_branches = H.as_list(
-                    format.git_branches(
-                        branch_response.GitBranches,
-                        git.branch
-                    )
+                form.git_branches = format.git_branches(
+                    branch_response.GitBranches,
+                    git.branch
                 )
             end
             break
@@ -234,7 +232,7 @@ function H.source_picked(form: ComponentsJobFormVm, kind: string): ()
         if
             git_provider_list_ok and git_provider_list_response.GitProviders
         then
-            form.git_providers = H.as_list(
+            form.git_providers = H.provider_rows(
                 format.git_providers(git_provider_list_response.GitProviders)
             )
             form.git_message = ""
@@ -261,8 +259,7 @@ function H.provider_picked(form: ComponentsJobFormVm, provider_id: string): ()
     }
     form.git_busy = false
     if git_repo_list_ok and git_repo_list_response.GitRepos then
-        form.git_repos =
-            H.as_list(format.git_repos(git_repo_list_response.GitRepos))
+        form.git_repos = format.git_repos(git_repo_list_response.GitRepos)
         form.git_message = tostring(#git_repo_list_response.GitRepos)
             .. i18n.tr(" repositório(s)")
     else
@@ -305,11 +302,9 @@ function H.repo_picked(form: ComponentsJobFormVm, full_name: string): ()
     }
     form.git_busy = false
     if git_branch_list_ok and git_branch_list_response.GitBranches then
-        form.git_branches = H.as_list(
-            format.git_branches(
-                git_branch_list_response.GitBranches,
-                form.git_branch
-            )
+        form.git_branches = format.git_branches(
+            git_branch_list_response.GitBranches,
+            form.git_branch
         )
         form.git_message = ""
     else
@@ -426,12 +421,12 @@ return {
         source_kind = "compose",
         compose = "",
         main_service = "",
-        git_providers = json.array({}),
+        git_providers = json.array({}) :: { Git.GitProviderRow },
         git_provider_id = "",
-        git_repos = json.array({}),
+        git_repos = json.array({}) :: { Git.GitRepoRow },
         git_repo = "",
         repo_query = "",
-        git_branches = json.array({}),
+        git_branches = json.array({}) :: { Git.GitBranchRow },
         git_branch = "",
         compose_path = "docker-compose.yml",
         git_message = "",

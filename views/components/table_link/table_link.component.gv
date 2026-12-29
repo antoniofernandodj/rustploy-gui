@@ -7,7 +7,7 @@ component {
   viewmodel(src = "table_link.vm.luau")
 
   props {
-    kind: string
+    kind: "service" | "project"
     id: string
     label: string
     is_warm: bool = false

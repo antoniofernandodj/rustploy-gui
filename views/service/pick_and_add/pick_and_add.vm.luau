@@ -1,5 +1,6 @@
 --!strict
 local Protocol = require("../../scripts/types/protocol")
+local Rows = require("../../scripts/types/rows")
 local Stores = require("../../scripts/infra/screen_stores")
 local H = {}
 
@@ -88,7 +89,7 @@ end
 return {
     -- `options` é `state` porque o select não enxerga lista ligada a uma prop:
     -- o `init` a copia de `choices`, e roda de novo quando `choices` muda.
-    state = { picked = "", options = json.array({}) },
+    state = { picked = "", options = json.array({}) :: { Rows.NamedOption } },
     -- a contagem muda quando o item entra: o campo volta ao vazio
     reset_on = { "service_id", "count", "choices" },
     init = function(vm: ServicePickAndAddVm)

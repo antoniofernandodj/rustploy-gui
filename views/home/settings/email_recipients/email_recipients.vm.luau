@@ -21,7 +21,11 @@ function H.load(vm: Vm): ()
 end
 
 return {
-    state = { recipient_rows = json.array({}), person = "", mailbox = "" },
+    state = {
+        recipient_rows = json.array({}) :: { Protocol.EmailRecipient },
+        person = "",
+        mailbox = "",
+    },
     init = function(vm: Vm)
         H.load(vm)
     end,

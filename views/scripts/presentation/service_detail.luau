@@ -3,6 +3,8 @@
 -- (source, healthcheck, env vars, logs, deployments, domains, connection
 -- URLs). Equivalente às partes de view.rs usadas por services.rs.
 
+local Kinds = require("../types/kinds")
+local Rows = require("../types/rows")
 local Types = require("types")
 type EnvVar = Types.EnvVar
 type EnvComment = Types.EnvComment
@@ -42,7 +44,9 @@ end
 local is_terminal = Util.deploy_state_terminal
 
 -- ServiceSource → (kind, detail, build_engine) — source_summary().
-function M.source_summary_parts(source: any): (string, string, string)
+function M.source_summary_parts(
+    source: any
+): (Kinds.SourceKind, string, string)
     if type(source) ~= "table" then
         return "—", "—", "—"
     end
@@ -713,8 +717,8 @@ end
 function M.log_execution_rows(
     executions: { any }?,
     selected: { [string]: boolean? }?
-): { any }
-    local rows: { any } = {}
+): { Rows.LogExecutionRow }
+    local rows: { Rows.LogExecutionRow } = {}
     for _, execution in ipairs(executions or {}) do
         local key = tostring((execution.container_ids or {})[1] or "")
         local label, color = execution_outcome(execution.outcome)

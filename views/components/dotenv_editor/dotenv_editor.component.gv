@@ -1,10 +1,12 @@
 // O editor .env em texto (projeto, serviço e job). `server` é o texto
 // publicado; `revision` sobe a cada abertura do editor.
+type EnvScope from "../../scripts/types/kinds.luau"
+
 component {
   viewmodel(src = "dotenv_editor.vm.luau")
 
   props {
-    scope: string = ""
+    scope: EnvScope
     owner: string = ""
     server: string = ""
     revision: string = ""

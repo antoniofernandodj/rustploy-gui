@@ -4,7 +4,7 @@ component {
   viewmodel(src = "prune_bar.vm.luau")
 
   props {
-    kind: string = ""
+    kind: "images" | "volumes"
     caption: string = ""
   }
 

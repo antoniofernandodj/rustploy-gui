@@ -22,7 +22,7 @@ component {
   }
 
   props {
-    mode: string
+    mode: "new" | "edit"
     job_id: string
     session: number
     project_id: string = ""

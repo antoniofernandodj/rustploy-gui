@@ -73,7 +73,7 @@ return {
         projects = 0,
         destination_error = "",
         message = "",
-        services = json.array({}),
+        services = json.array({}) :: { Mod.ServiceRow },
         services_count = 0,
     },
     -- `rev` avança quando o handler recebe do daemon um estado novo.

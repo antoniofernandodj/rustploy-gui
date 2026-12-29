@@ -6,6 +6,7 @@
 -- domain/registry_api; o refresh do snapshot vem de handlers/shell/stream.
 
 local Stores = require("../../../scripts/infra/screen_stores")
+local Registry = require("../../../scripts/presentation/registry")
 local Credential = Stores.credential
 local RegistryStore = Stores.registry
 local function api()
@@ -71,7 +72,7 @@ return {
     ),
     state = {
         selected_repo = "",
-        tags = json.array({}),
+        tags = json.array({}) :: { Registry.RegistryTagRow },
         tags_count = 0,
         tags_loading = false,
         message = "",

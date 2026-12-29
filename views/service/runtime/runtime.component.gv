@@ -1,6 +1,8 @@
 // O formulário de execução da aba Avançado: réplicas, comando de execução,
 // autostart e auto-deploy pelo registry. Os campos são do ViewModel
 // (runtime.vm.luau); o resto da aba continua em advanced.component.gv.
+type SourceKind from "../../scripts/types/kinds.luau"
+
 component {
   resources {
     link(
@@ -13,7 +15,7 @@ component {
   props {
     service_id: string
     saved: { [string]: any }
-    source_kind: string = ""
+    source_kind: SourceKind
     run_args: string = ""
     warm_present: bool = false
     warm_checked: bool = false

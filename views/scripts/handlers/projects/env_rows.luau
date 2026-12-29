@@ -18,6 +18,7 @@
 -- crua do escopo e a lista de secrets, e tem as contas puras (o que mudou, a
 -- confirmação) que o ViewModel da linha usa.
 
+local Kinds = require("../../types/kinds")
 local Stores = require("../../infra/screen_stores")
 local State = require("../../infra/state")
 local Helpers = require("../../support/helpers")
@@ -43,7 +44,11 @@ export type Draft = {
 }
 
 -- A lista que o ForEach de cada escopo lê, e a de secrets do select.
-local function publish_lists(scope: string, rows: string, options: string): ()
+local function publish_lists(
+    scope: Kinds.EnvScope,
+    rows: string,
+    options: string
+): ()
     if scope == "project" then
         Stores.project_env.set("project_env", rows)
         Stores.env_secret_options.set("project_env_secret_options", options)
@@ -73,7 +78,7 @@ end
 
 -- As linhas cruas do escopo (as de format.env_json_with_comments),
 -- decodificadas.
-local function raw_rows(scope: string): { any }
+local function raw_rows(scope: Kinds.EnvScope): { any }
     local ok, rows = Helpers.decode_list(State.env_rows_raw[scope])
     if ok and type(rows) == "table" then
         return rows
@@ -82,7 +87,7 @@ local function raw_rows(scope: string): { any }
 end
 
 -- A linha crua da variável `key` (nil se ela não existe mais).
-function M.row(scope: string, key: string): any?
+function M.row(scope: Kinds.EnvScope, key: string): any?
     for _, row in ipairs(raw_rows(scope)) do
         if row.kind ~= "comment" and row.key == key then
             return row
@@ -96,7 +101,7 @@ end
 -- stream/services/projects chamam); sem, só reaplica as opções. O que se
 -- digita numa linha é do ViewModel dela (components/env_row.vm.luau), não
 -- daqui.
-function M.publish(scope: string, rows_json: string?): ()
+function M.publish(scope: Kinds.EnvScope, rows_json: string?): ()
     if rows_json ~= nil then
         State.env_rows_raw[scope] = rows_json
     end
@@ -128,7 +133,7 @@ end
 
 -- Os secrets que uma variável do escopo pode usar ({name, label}); republica a
 -- lista.
-function M.set_secret_options(scope: string, options: { any }): ()
+function M.set_secret_options(scope: Kinds.EnvScope, options: { any }): ()
     State.env_secret_options[scope] = options
     M.publish(scope)
 end

@@ -18,6 +18,13 @@ local M = {}
 local POLL_MS = 3000
 local poll_timer: any = nil
 
+export type ServiceRow = {
+    kind: string,
+    who: string,
+    backup: string,
+    step: string,
+}
+
 local STEP_LABELS: { [string]: string } = {
     pending = "aguardando",
     restoring = "restaurando dados",
@@ -39,7 +46,7 @@ end
 
 --- A linha de um serviço na tela, a partir do que o daemon devolveu. Pura
 --- (recebe o rótulo de cada coisa).
-function M.service_row(service: any): { [string]: string }
+function M.service_row(service: any): ServiceRow
     local backup = if service.latest_backup ~= nil
         then i18n.tr("backup de ") .. tostring(service.latest_backup)
         else i18n.tr("sem backup: sobe vazio")
@@ -60,11 +67,11 @@ M.current = {
     projects = 0,
     destination_error = "",
     message = "",
-    services = {} :: { { [string]: string } },
+    services = {} :: { ServiceRow },
 }
 
 function M.apply(info: any): ()
-    local rows: { { [string]: string } } = {}
+    local rows: { ServiceRow } = {}
     for _, service in ipairs(info.services or {}) do
         table.insert(rows, M.service_row(service))
     end

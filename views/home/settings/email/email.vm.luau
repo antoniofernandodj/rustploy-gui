@@ -3,6 +3,7 @@
 -- senha nunca volta do daemon; em branco, vale a gravada.
 
 local Protocol = require("../../../scripts/types/protocol")
+local Rows = require("../../../scripts/types/rows")
 local Helpers = require("../../../scripts/support/helpers")
 local Notifications =
     require("../../../scripts/handlers/notifications/notifications")
@@ -110,7 +111,7 @@ return {
         smtp_host = "",
         smtp_port = "587",
         smtp_security = "starttls",
-        security_options = json.array({}),
+        security_options = json.array({}) :: { Rows.ValueOption },
         smtp_username = "",
         smtp_password = "",
         password_hint = "",

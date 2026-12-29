@@ -1,9 +1,11 @@
 // O arrasto com significado do Explorador, na árvore e na pasta: um item da
 // Infra se leva a um projeto ou ambiente, que o recebe. Os outros itens ficam
 // como estão.
+type Kind from "../../../scripts/presentation/explorer_tree.luau"
+
 component(scope = parent) {
   props {
-    kind: string = ""
+    kind: Kind
     id: string = ""
     name: string = ""
     whole: bool = false

@@ -1,10 +1,12 @@
 // "Nova variável" do projeto, do serviço ou do job. `scope` diz quem grava;
 // `owner` é o id do dono e zera o rascunho quando muda.
+type EnvScope from "../../scripts/types/kinds.luau"
+
 component {
   viewmodel(src = "add_env_form.vm.luau")
 
   props {
-    scope: string = "project"
+    scope: EnvScope
     owner: string = ""
   }
 

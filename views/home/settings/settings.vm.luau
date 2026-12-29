@@ -2,6 +2,8 @@
 -- settings.vm.luau — os botões da tela; a lógica está nos handlers.
 
 local Stores = require("../../scripts/infra/screen_stores")
+
+type Tab = { id: string, label: string, icon: string }
 local H = {}
 
 -- Item do menu vertical de Settings (home/settings.component.gv): abre a
@@ -17,7 +19,7 @@ return {
         Stores.settings_shared
     ),
     -- Itens fixos das abas ({id,label}); montados no `init` para o i18n valer.
-    state = { tabs = json.array({}) },
+    state = { tabs = json.array({}) :: { Tab } },
     init = function(vm: HomeSettingsVm)
         vm.tabs = json.array({
             {

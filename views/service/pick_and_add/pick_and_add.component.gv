@@ -1,11 +1,13 @@
 // Escolher um item e adicioná-lo: dependência, consumidor ou job de
 // pré-deploy.
+type NamedOption from "../../scripts/types/rows.luau"
+
 component {
   props {
-    kind: string
+    kind: "dependency" | "consumer" | "pre_deploy"
     service_id: string
     count: number
-    choices: {any} = []
+    choices: {NamedOption} = []
     label: string
   }
 

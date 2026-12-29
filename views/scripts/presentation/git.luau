@@ -19,8 +19,20 @@ end
 
 local M = {}
 
+export type GitProviderRow = {
+    id: string,
+    name: string,
+    kind: string,
+    display: string,
+    base_url: string,
+    auth_mode: string,
+    account: string,
+    account_login: string,
+    connected: boolean,
+}
+
 function M.git_providers(providers: { any }?): string
-    local rows = {}
+    local rows: { GitProviderRow } = {}
     for _, provider in ipairs(providers or {}) do
         local login = provider.account and provider.account.login or nil
         local connected = login ~= nil

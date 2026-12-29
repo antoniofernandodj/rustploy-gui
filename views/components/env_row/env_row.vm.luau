@@ -6,6 +6,7 @@
 -- cada segundo não apaga o que se digita. As contas puras vêm de
 -- handlers/projects/env_rows.luau; quem grava é o módulo do escopo.
 
+local Kinds = require("../../scripts/types/kinds")
 local Protocol = require("../../scripts/types/protocol")
 local Stores = require("../../scripts/infra/screen_stores")
 local EnvRows = require("../../scripts/handlers/projects/env_rows")
@@ -41,7 +42,7 @@ end
 
 -- Quem grava: o job tem o seu (job_env_core), projeto e serviço dividem um.
 local function write(
-    scope: string,
+    scope: Kinds.EnvScope,
     key: string,
     rename_to: string?,
     new_value: Protocol.EnvVarValue?
@@ -70,7 +71,7 @@ local Services = require("../../scripts/handlers/services/services")
 
 -- Devolve se gravou tudo (numa recusa o toast já foi mostrado).
 function H.row_apply(
-    scope: string,
+    scope: Kinds.EnvScope,
     key: string,
     rename_to: string?,
     new_value: Protocol.EnvVarValue?

@@ -4,6 +4,7 @@
 -- handlers/services/detail/execution_logs.luau, que não toca em store.
 
 local Protocol = require("../../scripts/types/protocol")
+local Rows = require("../../scripts/types/rows")
 local Logs = require("../../scripts/handlers/services/detail/execution_logs")
 local format = require("../../scripts/presentation/format")
 
@@ -59,7 +60,7 @@ end
 
 return {
     state = {
-        executions = json.array({}),
+        executions = json.array({}) :: { Rows.LogExecutionRow },
         executions_visible = false,
         selected_none = true,
         selected_label = "",

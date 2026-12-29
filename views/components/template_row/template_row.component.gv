@@ -6,7 +6,7 @@ component(scope = parent) {
     name: string
     description: string
     logo: string
-    logo_kind: string
+    logo_kind: "svg" | "img" | "none"
     action: action
   }
 

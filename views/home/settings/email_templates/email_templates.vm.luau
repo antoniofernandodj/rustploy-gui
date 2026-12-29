@@ -53,7 +53,7 @@ end
 
 return {
     state = {
-        template_rows = json.array({}),
+        template_rows = json.array({}) :: { Protocol.NotificationTemplate },
         is_editing = false,
         template_id = "",
         template_name = "",

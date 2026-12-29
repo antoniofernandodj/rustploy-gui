@@ -1,5 +1,6 @@
 --!strict
 local Stores = require("../../scripts/infra/screen_stores")
+local Rows = require("../../scripts/types/rows")
 local H = {}
 
 local Mod = require("../../scripts/handlers/services/service_backup")
@@ -31,7 +32,7 @@ end
 return {
     store = Stores.of(Stores.backup_policy, Stores.job_form_shared),
     state = {
-        kinds = json.array({}),
+        kinds = json.array({}) :: { Rows.Option },
         enabled = false,
         kind = "daily",
         hours = "6",

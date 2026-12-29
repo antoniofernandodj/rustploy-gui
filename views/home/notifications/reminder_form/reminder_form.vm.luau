@@ -3,6 +3,7 @@
 -- e-mail vêm do daemon (`ReminderPreview`), com a mesma função que dispara.
 
 local Protocol = require("../../../scripts/types/protocol")
+local Rows = require("../../../scripts/types/rows")
 local Stores = require("../../../scripts/infra/screen_stores")
 local Helpers = require("../../../scripts/support/helpers")
 local Notifications =
@@ -217,18 +218,18 @@ return {
         is_day_first = false,
         is_recurring = false,
         every_months = "12",
-        advances = json.array({}),
+        advances = json.array({}) :: { Texts.AdvanceRow },
         advance_amount = "15",
         advance_unit = "days",
         advance_day = "",
-        unit_options = json.array({}),
+        unit_options = json.array({}) :: { Rows.ValueOption },
         link_address = "",
-        recipients = json.array({}),
+        recipients = json.array({}) :: { RecipientRow },
         has_recipients = false,
         is_email_ready = false,
-        template_options = json.array({}),
+        template_options = json.array({}) :: { Rows.ValueOption },
         template_choice = DEFAULT_TEMPLATE,
-        variables = json.array({}),
+        variables = json.array({}) :: { VariableRow },
         variable_key = "",
         variable_value = "",
         is_active = true,

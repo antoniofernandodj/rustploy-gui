@@ -41,6 +41,7 @@ local function contains(list: { string }?, value: string): boolean
 end
 
 type Option = { id: string, name: string }
+type ResultLine = { line: string }
 
 -- A opção "o projeto inteiro" das listas de serviço (o select não guarda "").
 local WHOLE = "*"
@@ -261,28 +262,28 @@ return {
         step = "source",
         step_number = 1,
         fixed_source = false,
-        pre_variables = json.array({}),
-        pre_secrets = json.array({}),
+        pre_variables = json.array({}) :: { string },
+        pre_secrets = json.array({}) :: { string },
         problem = "",
-        servers = json.array({}),
+        servers = json.array({}) :: { Option },
         no_servers = false,
         server_id = "",
-        projects = json.array({}),
+        projects = json.array({}) :: { Option },
         source_project_id = "",
-        services = json.array({}),
+        services = json.array({}) :: { Option },
         source_service_id = WHOLE,
-        destination_projects = json.array({}),
+        destination_projects = json.array({}) :: { Option },
         destination_project_id = "",
-        destination_services = json.array({}),
+        destination_services = json.array({}) :: { Option },
         destination_service_id = WHOLE,
         source_label = "",
         plan_title = "",
-        variables = json.array({}),
+        variables = json.array({}) :: { Import.VariableRow },
         variables_empty = true,
-        secrets = json.array({}),
+        secrets = json.array({}) :: { Import.SecretRow },
         secrets_empty = true,
         replace = false,
-        result = json.array({}),
+        result = json.array({}) :: { ResultLine },
     },
 
     commands = {
@@ -291,9 +292,8 @@ return {
         end,
         close_wizard = function(vm: ComponentsRemoteEnvImportVm)
             reset(vm)
-            local remote = require(
-                "../../scripts/handlers/shell/explorer_remote"
-            )
+            local remote =
+                require("../../scripts/handlers/shell/explorer_remote")
             remote.close_import()
         end,
         -- Do passo "De onde" para o "Para onde".

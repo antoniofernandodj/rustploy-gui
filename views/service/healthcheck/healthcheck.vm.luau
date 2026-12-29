@@ -5,6 +5,7 @@
 -- a ele.
 
 local Protocol = require("../../scripts/types/protocol")
+local Rows = require("../../scripts/types/rows")
 local Stores = require("../../scripts/infra/screen_stores")
 local Healthcheck = require("../../scripts/domain/healthcheck")
 
@@ -22,7 +23,7 @@ end
 return {
     store = Stores.advanced_shared_2,
     state = {
-        kinds = json.array({}),
+        kinds = json.array({}) :: { Rows.Option },
         kind = "tcp",
         path = "",
         status = "",

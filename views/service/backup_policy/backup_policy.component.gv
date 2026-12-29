@@ -1,10 +1,12 @@
 // Política de backup no S3: liga, frequência, horário (UTC), cópias e parar o
 // serviço.
+type Frequency from "../../scripts/types/kinds.luau"
+
 component {
   props {
     session: string
     saved_enabled: bool
-    saved_kind: string
+    saved_kind: Frequency
     saved_hours: string
     saved_time: string
     saved_weekday: string

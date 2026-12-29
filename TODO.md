@@ -6,11 +6,15 @@ nome para o leitor de tela. Requer o `glacier-cli` 0.47.0.
 
 ## Tipar as telas
 
-As props já usam a forma enxuta, e as listas percorridas na tela têm tipo.
+As props usam a forma enxuta, com união nas de valor fixo, e as listas do
+`state` dos ViewModels têm tipo (`views/scripts/types/rows.luau` e `kinds.luau`
+guardam os que mais de um arquivo usa).
 
-- [ ] Uniões de texto onde a prop só aceita alguns valores (`kind`, `scope`).
-- [ ] Anotar as listas vazias do `state` dos ViewModels
-      (`json.array({}) :: { Linha }`), para o `check` conferir os `each`.
+- [ ] Listas dos `app_store` (`infra/screen_stores.luau`): 61 dos 91
+      `each` leem delas, e a 0.199 só entende anotação no `state`. Depende de
+      mudança na `glacier-ui`.
+- [ ] Oito listas do `state` guardadas como texto JSON (`"[]"`): passar a tabela
+      e anotar.
 
 ## Consultas (`queries`)
 
