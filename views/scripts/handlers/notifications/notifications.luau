@@ -16,13 +16,14 @@ local PAGE = 50
 
 --- Só busca: devolve a resposta, ou `nil` e o motivo.
 function M.fetch(
-    command: Protocol.Command
+    command: Protocol.Command,
+    signal: AbortController?
 ): (Protocol.ResponseFields?, string?)
     local api = State.api
     if not api then
         return nil, i18n.tr("sem conexão")
     end
-    return api:fetch(command)
+    return api:fetch(command, signal)
 end
 
 local function notice_rows(): { Presentation.NoticeRow }

@@ -28,8 +28,8 @@ component(scope = parent) {
       container(class = explorer__line)
 
       scrollable(width = fill, height = fill) {
-        column(class = explorer__nodes) {
-          each @explorer_nodes as n {
+        column(class = explorer__nodes, virtualize = 32) {
+          each @explorer_nodes as n (key = id) {
             column(class = explorer-node-wrap) {
               container(class = explorer__sep, if = @n.sep)
               row(class = "explorer-node explorer-node--d@n.depth") {

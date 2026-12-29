@@ -95,7 +95,7 @@ function test_abrir_do_menu_comeca_em_de_onde_e_lista_os_servidores()
     assert_eq(vm:get("problem"), "")
     assert_eq(vm:get("step"), "source")
     assert_eq(vm:get("fixed_source"), false)
-    assert_eq(#vm:get("servers"), 1)
+    assert_eq(#vm:get("servers").data, 1)
     assert_eq(#vm:get("destination_projects"), 1)
 end
 
@@ -211,4 +211,18 @@ function test_reabrir_recomeca_do_passo_um()
     local novo = tela:vm("RemoteEnvImport")
     assert_eq(novo:get("step"), "source")
     assert_eq(novo:get("source_project_id"), "")
+end
+
+-- Trocar de servidor busca os projetos dele; a falha aparece e dá para tentar
+-- de novo.
+function test_os_projetos_seguem_o_servidor_escolhido()
+    local _, vm = nova()
+    assert_eq(#vm:get("projects").data, 0)
+    vm:call("pick_server", "srv_1")
+    assert_eq(vm:get("projects").data[1].name, "remoto")
+    vm:reject("projects", "fora do ar")
+    assert_eq(vm:get("load_problem"), "fora do ar")
+    vm:call("retry_load")
+    assert_eq(vm:get("load_problem"), "")
+    assert_eq(#vm:get("projects").data, 1)
 end

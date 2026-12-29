@@ -243,7 +243,7 @@ component {
           t(
             "runtime_registry.tag_s",
             registry_selected_repo = @selected_repo,
-            registry_tags_count = @tags_count
+            registry_tags_count = len(@tags.data)
           ),
           class = [u-muted, u-fill],
         )
@@ -255,8 +255,20 @@ component {
         )
       }
 
+      row(
+        class = env__head,
+        if = @tags.status == "error",
+      ) {
+        text("@tags.error", class = [u-error, u-fill])
+        button(
+          t("common.try_again"),
+          class = [btn, btn--ghost, btn--xs],
+          on_click = tags.reload(),
+        )
+      }
+
       tableview(
-        ::items = @tags,
+        ::items = @tags.data,
         ::sort = @registry_tags_sort,
         var = t,
         header_class = "table__head table__head-cell",
@@ -309,7 +321,7 @@ component {
           )
         }
 
-        if @tags_loading {
+        if @tags.status == "loading" || @tags.refreshing {
           LoadingRow
         }
       }

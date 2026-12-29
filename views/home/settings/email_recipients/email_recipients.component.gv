@@ -16,22 +16,37 @@ component {
     text(t("settings_email.recipients"), class = u-label-cap)
 
     column(class = form, spacing = 8) {
-      each @recipient_rows as r (fallback = NoRecipients, key = id) {
-        row(class = info-row) {
-          text("@r.name", class = [kv-list__val, kv-list__val--compact])
-          text("@r.address", class = u-muted)
-          column(class = u-fill)
+      match @recipients.status {
+        "loading" {
+          text(t("common.loading"), class = u-muted)
+        }
+        "error" {
+          text("@recipients.error", class = u-error)
           button(
-            t("settings_email.send_test"),
-            if = @server_ready,
+            t("common.try_again"),
             class = [btn, btn--ghost, btn--xs],
-            on_click = send_test(@r.id, @r.address),
+            on_click = recipients.reload(),
           )
-          button(
-            t("common.remove"),
-            class = [btn, btn--danger, btn--xs],
-            on_click = remove(@r.id, @r.address),
-          )
+        }
+        "ready" {
+          each @recipients.data as r (fallback = NoRecipients, key = id) {
+            row(class = info-row) {
+              text("@r.name", class = [kv-list__val, kv-list__val--compact])
+              text("@r.address", class = u-muted)
+              column(class = u-fill)
+              button(
+                t("settings_email.send_test"),
+                if = @server_ready,
+                class = [btn, btn--ghost, btn--xs],
+                on_click = send_test(@r.id, @r.address),
+              )
+              button(
+                t("common.remove"),
+                class = [btn, btn--danger, btn--xs],
+                on_click = remove(@r.id, @r.address),
+              )
+            }
+          }
         }
       }
     }

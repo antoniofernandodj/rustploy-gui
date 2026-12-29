@@ -112,14 +112,18 @@ function M.login(
 end
 
 --- Executa um Command. Retorna (true, response_table) em sucesso HTTP, ou
---- (false, mensagem) em falha de transporte / corpo inválido.
-function M:rpc(command: Protocol.Command): (boolean, any)
+--- (false, mensagem) em falha de transporte / corpo inválido. O `signal` é o
+--- de uma consulta (`queries`): cancela a leitura que ficou velha.
+function M:rpc(
+    command: Protocol.Command,
+    signal: AbortController?
+): (boolean, any)
     -- `json.encode` aqui (e não o corpo-tabela do `http()`): um Command
     -- unitário é a STRING "DaemonStatus", que o cliente mandaria sem aspas.
     local http_response = self.client:post(
         "/api/rpc",
         json.encode(command),
-        { headers = JSON_HEADERS }
+        { headers = JSON_HEADERS, signal = signal }
     )
 
     if not http_response.ok then
@@ -128,7 +132,7 @@ function M:rpc(command: Protocol.Command): (boolean, any)
             then Legacy.old_command(command)
             else nil
         if old then
-            return self:rpc(old)
+            return self:rpc(old, signal)
         end
         return false, M.failure_text(http_response)
     end
@@ -142,8 +146,11 @@ function M:rpc(command: Protocol.Command): (boolean, any)
 end
 
 --- Como `rpc`, mas trata `Response::Err { code, message }` como falha.
-function M:rpc_checked(command: Protocol.Command): (boolean, any)
-    local rpc_ok, rpc_response = self:rpc(command)
+function M:rpc_checked(
+    command: Protocol.Command,
+    signal: AbortController?
+): (boolean, any)
+    local rpc_ok, rpc_response = self:rpc(command, signal)
 
     if not rpc_ok then
         return false, rpc_response
@@ -166,9 +173,10 @@ end
 --- dados (a string "Ok") vira `{ Ok = true }`. É a forma nova: o `rpc` e o
 --- `rpc_checked` devolvem `any` e ficam para o código que ainda não migrou.
 function M:fetch(
-    command: Protocol.Command
+    command: Protocol.Command,
+    signal: AbortController?
 ): (Protocol.ResponseFields?, string?)
-    local ok, response = self:rpc_checked(command)
+    local ok, response = self:rpc_checked(command, signal)
     if not ok then
         return nil, tostring(response)
     end

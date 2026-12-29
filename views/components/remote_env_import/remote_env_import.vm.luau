@@ -128,69 +128,6 @@ local function reset(vm: ComponentsRemoteEnvImportVm)
     vm.replace = false
 end
 
-local function load_servers(vm: ComponentsRemoteEnvImportVm)
-    local problem = RemoteNetwork.refresh_servers()
-    local options: { Option } = {}
-    for _, server in ipairs(RemoteNetwork.servers()) do
-        table.insert(options, { id = server.id, name = server.name })
-    end
-    vm.servers = json.array(options)
-    vm.no_servers = #options == 0
-    vm.problem = problem or ""
-end
-
-local function load_remote_projects(
-    vm: ComponentsRemoteEnvImportVm,
-    server_id: string
-)
-    vm.projects = json.array({})
-    vm.services = json.array({ whole_option() })
-    vm.source_project_id = ""
-    vm.source_service_id = WHOLE
-    if server_id == "" then
-        return
-    end
-    local response, problem = RemoteNetwork.rpc(server_id, "ProjectList")
-    if not response then
-        vm.problem = problem or ""
-        return
-    end
-    local options: { Option } = {}
-    -- O hospedeiro da Infra de lá não é projeto de ninguém (a árvore também
-    -- o esconde).
-    for _, project in ipairs(response.Projects or {}) do
-        if project.infra_host ~= true then
-            table.insert(options, { id = project.id, name = project.name })
-        end
-    end
-    vm.projects = json.array(options)
-    vm.problem = ""
-end
-
-local function load_remote_services(
-    vm: ComponentsRemoteEnvImportVm,
-    project_id: string
-)
-    vm.services = json.array({ whole_option() })
-    vm.source_service_id = WHOLE
-    if vm.server_id == "" or project_id == "" then
-        return
-    end
-    local response, problem = RemoteNetwork.rpc(
-        vm.server_id,
-        { ServiceList = { project_id = project_id } }
-    )
-    if not response then
-        vm.problem = problem or ""
-        return
-    end
-    local options: { Option } = { whole_option() }
-    for _, record in ipairs(response.Services or {}) do
-        table.insert(options, { id = record.id, name = record.spec.name })
-    end
-    vm.services = json.array(options)
-end
-
 local function source(
     vm: ComponentsRemoteEnvImportVm
 ): Protocol.RemoteSecretLocation
@@ -244,13 +181,14 @@ local function start(vm: ComponentsRemoteEnvImportVm)
             vm.source_project_id,
             service_or_nil(vm.source_service_id) or ""
         )
-        vm.no_servers = false
         vm.step = "destination"
         vm.step_number = 2
         return
     end
     vm.fixed_source = false
-    load_servers(vm)
+    vm.server_id = ""
+    vm.source_project_id = ""
+    vm.source_service_id = WHOLE
 end
 
 return {
@@ -265,12 +203,8 @@ return {
         pre_variables = json.array({}) :: { string },
         pre_secrets = json.array({}) :: { string },
         problem = "",
-        servers = json.array({}) :: { Option },
-        no_servers = false,
         server_id = "",
-        projects = json.array({}) :: { Option },
         source_project_id = "",
-        services = json.array({}) :: { Option },
         source_service_id = WHOLE,
         destination_projects = json.array({}) :: { Option },
         destination_project_id = "",
@@ -286,9 +220,119 @@ return {
         result = json.array({}) :: { ResultLine },
     },
 
+    -- Com a origem dada, não há o que buscar.
+    queries = {
+        servers = {
+            keys = { "session", "fixed_source" },
+            run = function(
+                vm: ComponentsRemoteEnvImportVm,
+                signal: AbortController
+            ): { Option }
+                local options: { Option } = json.array({})
+                if vm.fixed_source then
+                    return options
+                end
+                local problem = RemoteNetwork.refresh_servers(signal)
+                if problem then
+                    error(problem, 0)
+                end
+                for _, server in ipairs(RemoteNetwork.servers()) do
+                    table.insert(
+                        options,
+                        { id = server.id, name = server.name }
+                    )
+                end
+                return options
+            end,
+        },
+        projects = {
+            keys = { "server_id", "fixed_source" },
+            run = function(
+                vm: ComponentsRemoteEnvImportVm,
+                signal: AbortController
+            ): { Option }
+                local options: { Option } = json.array({})
+                if vm.fixed_source or vm.server_id == "" then
+                    return options
+                end
+                local response, problem =
+                    RemoteNetwork.rpc(vm.server_id, "ProjectList", signal)
+                if not response then
+                    error(problem or "", 0)
+                end
+                -- O hospedeiro da Infra de lá não é projeto de ninguém (a
+                -- árvore também o esconde).
+                for _, project in ipairs(response.Projects or {}) do
+                    if project.infra_host ~= true then
+                        table.insert(
+                            options,
+                            { id = project.id, name = project.name }
+                        )
+                    end
+                end
+                return options
+            end,
+        },
+        services = {
+            keys = { "server_id", "source_project_id", "fixed_source" },
+            run = function(
+                vm: ComponentsRemoteEnvImportVm,
+                signal: AbortController
+            ): { Option }
+                local options: { Option } = json.array({ whole_option() })
+                local project_id = vm.source_project_id
+                if
+                    vm.fixed_source
+                    or vm.server_id == ""
+                    or project_id == ""
+                then
+                    return options
+                end
+                local response, problem = RemoteNetwork.rpc(
+                    vm.server_id,
+                    { ServiceList = { project_id = project_id } },
+                    signal
+                )
+                if not response then
+                    error(problem or "", 0)
+                end
+                for _, record in ipairs(response.Services or {}) do
+                    table.insert(
+                        options,
+                        { id = record.id, name = record.spec.name }
+                    )
+                end
+                return options
+            end,
+        },
+    },
+
+    computed = {
+        no_servers = function(vm: ComponentsRemoteEnvImportVm)
+            local servers = vm.servers
+            return servers.status == "ready"
+                and not servers.refreshing
+                and #(servers.data or {}) == 0
+        end,
+        load_problem = function(vm: ComponentsRemoteEnvImportVm)
+            for _, query in ipairs { vm.servers, vm.projects, vm.services } do
+                if query.status == "error" then
+                    return query.error
+                end
+            end
+            return ""
+        end,
+    },
+
     commands = {
         open_wizard = function(vm: ComponentsRemoteEnvImportVm)
             start(vm)
+            vm:reload("servers")
+        end,
+        retry_load = function(vm: ComponentsRemoteEnvImportVm)
+            vm:reload("servers")
+            vm:reload("projects")
+            vm:reload("services")
         end,
         close_wizard = function(vm: ComponentsRemoteEnvImportVm)
             reset(vm)
@@ -317,14 +361,16 @@ return {
             server_id: string
         )
             vm.server_id = server_id
-            load_remote_projects(vm, server_id)
+            vm.source_project_id = ""
+            vm.source_service_id = WHOLE
+            vm.problem = ""
         end,
         pick_source_project = function(
             vm: ComponentsRemoteEnvImportVm,
             project_id: string
         )
             vm.source_project_id = project_id
-            load_remote_services(vm, project_id)
+            vm.source_service_id = WHOLE
         end,
         pick_destination_project = function(
             vm: ComponentsRemoteEnvImportVm,

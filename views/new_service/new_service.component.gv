@@ -235,8 +235,11 @@ component {
         }
 
         scrollable(direction = vertical, class = u-fill-all) {
-          column(class = kv-list) {
-            each @new_service_templates as modelo (fallback = SemTemplates) {
+          column(class = kv-list, virtualize = 64) {
+            each @new_service_templates as modelo (
+              key = id,
+              fallback = SemTemplates,
+            ) {
               TemplateRow(
                 spread = @modelo,
                 action = new_service_pick_template(@modelo.id)

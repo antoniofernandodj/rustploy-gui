@@ -66,20 +66,24 @@ component {
             )
           }
           scrollable(class = remote-import__list) {
-            column(class = remote-import__rows) {
+            column(class = remote-import__rows, virtualize = 22) {
               text(
                 t("remote_import.no_variables"),
                 class = u-muted,
                 if = @explorer_remote_vars_empty,
               )
               each @explorer_remote_vars as v {
-                row(class = remote-import__row) {
+                row(class = [remote-import__row, remote-import__line]) {
                   checkbox(
                     ::checked = @v.chosen,
                     on_toggle = toggle_variable(@v.key),
                     label = @v.key,
                   )
-                  text("@v.value_label", class = remote-import__value)
+                  text(
+                    "@v.value_label",
+                    class = [remote-import__value, u-one-line],
+                    tooltip = "@v.value_label",
+                  )
                 }
               }
             }
@@ -102,14 +106,14 @@ component {
             )
           }
           scrollable(class = remote-import__list) {
-            column(class = remote-import__rows) {
+            column(class = remote-import__rows, virtualize = 22) {
               text(
                 t("remote_import.no_secrets"),
                 class = u-muted,
                 if = @explorer_remote_secrets_empty,
               )
               each @explorer_remote_secrets as s {
-                row(class = remote-import__row) {
+                row(class = [remote-import__row, remote-import__line]) {
                   checkbox(
                     ::checked = @s.chosen,
                     on_toggle = toggle_secret(@s.name),

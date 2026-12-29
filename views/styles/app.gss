@@ -86,6 +86,8 @@
 .u-center-fill { width: fill; height: fill; align_x: center; align_y: center; }
 .u-align-y-end { align_y: end; }
 .u-muted       { size: 13; color: var(--muted); }
+/* Uma linha só: o que passar dela não é desenhado. */
+.u-one-line    { height: 17; }
 .u-label-cap   { size: 11; bold: true; color: var(--faint); }
 .u-error       { color: var(--error); }
 .u-ok          { color: var(--ok); }
@@ -519,6 +521,8 @@
   spacing: 0;
 }
 .kv-list__row  { width: fill; padding: 12 0; align_y: center; spacing: 6; }
+/* A altura do `virtualize` das execuções guardadas. */
+.kv-list__row--fixed { height: 60; }
 /* Linha agarrada durante o drag-and-drop (flag {var}.__dragging do
    glacier-ui): fundo elevado + borda de destaque enquanto o resto reflui. */
 .kv-list__row--dragging {
@@ -870,6 +874,8 @@
 .remote-import__rows    { width: fill; spacing: 8; }
 .remote-import__fields  { width: fill; spacing: 8; }
 .remote-import__actions { width: fill; spacing: 8; align_y: center; }
+/* A altura do `virtualize` da lista, igual nas linhas e nos rótulos. */
+.remote-import__line    { height: 22; }
 .remote-import__row     { width: fill; spacing: 12; align_y: center; }
 .remote-import__value   { width: fill; size: 13; color: var(--muted); }
 .remote-import__here    { size: 12; color: var(--muted); }

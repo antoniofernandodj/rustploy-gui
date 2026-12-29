@@ -38,32 +38,6 @@ local function confirm_removal(
     }
 end
 
-local function open_repo(vm: HomeRuntimeRegistryVm, name: string)
-    local client = api()
-    if not client then
-        return
-    end
-    vm.selected_repo = name
-    vm.tags_loading = true
-    local response, problem = registry_api().tag_list(client, name)
-    if response and response.RegistryTags then
-        vm.tags = format().registry_tags(response.RegistryTags)
-        vm.tags_count = #response.RegistryTags
-        vm.message = ""
-    else
-        vm.tags = json.array({})
-        vm.tags_count = 0
-        vm.message = i18n.tr("erro: ") .. tostring(problem)
-    end
-    vm.tags_loading = false
-end
-
-local function close_repo(vm: HomeRuntimeRegistryVm)
-    vm.selected_repo = ""
-    vm.tags = json.array({})
-    vm.tags_count = 0
-end
-
 return {
     store = Stores.of(
         Stores.executando_shared,
@@ -72,17 +46,36 @@ return {
     ),
     state = {
         selected_repo = "",
-        tags = json.array({}) :: { Registry.RegistryTagRow },
-        tags_count = 0,
-        tags_loading = false,
         message = "",
+    },
+    queries = {
+        -- As tags do repositório aberto; sem um, nenhuma.
+        tags = {
+            keys = { "selected_repo" },
+            run = function(
+                vm: HomeRuntimeRegistryVm,
+                signal: AbortController
+            ): { Registry.RegistryTagRow }
+                local client = api()
+                if not client or vm.selected_repo == "" then
+                    return json.array({})
+                end
+                local response, problem =
+                    registry_api().tag_list(client, vm.selected_repo, signal)
+                if not response then
+                    error(problem or "", 0)
+                end
+                return format().registry_tags(response.RegistryTags or {})
+            end,
+        },
     },
     commands = {
         registry_open_repo = function(vm: HomeRuntimeRegistryVm, name: string)
-            open_repo(vm, name)
+            vm.selected_repo = name
+            vm.message = ""
         end,
         registry_close_repo = function(vm: HomeRuntimeRegistryVm)
-            close_repo(vm)
+            vm.selected_repo = ""
         end,
         registry_remove_tag = function(
             vm: HomeRuntimeRegistryVm,
@@ -115,7 +108,7 @@ return {
                 registry_api().tag_delete(client, repo, tag_name)
             if response then
                 vm.message = i18n.tr("removida")
-                open_repo(vm, repo)
+                vm:reload("tags")
                 stream().refresh_now()
             else
                 vm.message = i18n.tr("erro: ") .. tostring(problem)
@@ -149,7 +142,7 @@ return {
             if response then
                 vm.message = i18n.tr("removido")
                 if vm.selected_repo == name then
-                    close_repo(vm)
+                    vm.selected_repo = ""
                 end
                 stream().refresh_now()
             else

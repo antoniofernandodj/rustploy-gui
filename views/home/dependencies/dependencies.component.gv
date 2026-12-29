@@ -103,8 +103,8 @@ component {
         container(class = dependencies__map) {
           if @display == "tree" && !(@branches is empty) {
             scroll(class = u-fill-all) {
-              column(class = dependencies__tree) {
-                each @branches as row {
+              column(class = dependencies__tree, virtualize = 32) {
+                each @branches as row (key = id) {
                   row(class = dependencies__branch) {
                     container(width = @row.indent, height = 32)
                     button(

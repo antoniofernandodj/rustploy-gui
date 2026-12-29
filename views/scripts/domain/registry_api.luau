@@ -9,9 +9,10 @@ local M = {}
 
 function M.tag_list(
     api: Api.Client,
-    repo: string
+    repo: string,
+    signal: AbortController?
 ): (Protocol.ResponseFields?, string?)
-    return api:fetch { RegistryTagList = { repo = repo } }
+    return api:fetch({ RegistryTagList = { repo = repo } }, signal)
 end
 
 function M.tag_delete(

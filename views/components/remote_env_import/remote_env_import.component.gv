@@ -48,33 +48,59 @@ component {
         )
         column(class = remote-import__fields) {
           text(t("remote_import.server"), class = remote-import__label)
-          select(
-            class = form-select,
-            ::options = @servers,
-            ::value = @server_id,
-            on_change = pick_server(),
-            :placeholder = t("remote_import.server"),
-            label_field = name,
-            value_field = id,
-          )
+          if @servers.status == "loading" || @servers.refreshing {
+            text(t("common.loading"), class = u-muted)
+          } else if @servers.status == "ready" {
+            select(
+              class = form-select,
+              ::options = @servers.data,
+              ::value = @server_id,
+              on_change = pick_server(),
+              :placeholder = t("remote_import.server"),
+              label_field = name,
+              value_field = id,
+            )
+          }
           text(t("remote_import.project"), class = remote-import__label)
-          select(
-            class = form-select,
-            ::options = @projects,
-            ::value = @source_project_id,
-            on_change = pick_source_project(),
-            :placeholder = t("remote_import.project"),
-            label_field = name,
-            value_field = id,
-          )
+          if @projects.status == "loading" || @projects.refreshing {
+            text(t("common.loading"), class = u-muted)
+          } else if @projects.status == "ready" {
+            select(
+              class = form-select,
+              ::options = @projects.data,
+              ::value = @source_project_id,
+              on_change = pick_source_project(),
+              :placeholder = t("remote_import.project"),
+              label_field = name,
+              value_field = id,
+            )
+          }
           text(t("remote_import.service"), class = remote-import__label)
-          select(
-            class = form-select,
-            ::options = @services,
-            ::value = @source_service_id,
-            :placeholder = t("remote_import.whole_project"),
-            label_field = name,
-            value_field = id,
+          if @services.status == "loading" || @services.refreshing {
+            text(t("common.loading"), class = u-muted)
+          } else if @services.status == "ready" {
+            select(
+              class = form-select,
+              ::options = @services.data,
+              ::value = @source_service_id,
+              :placeholder = t("remote_import.whole_project"),
+              label_field = name,
+              value_field = id,
+            )
+          }
+        }
+      }
+
+      if @step == "source" && @load_problem != "" {
+        row(class = remote-import__actions) {
+          text(
+            "@load_problem",
+            class = [remote-import__problem, u-fill],
+          )
+          button(
+            t("common.try_again"),
+            class = [btn, btn--ghost, btn--xs],
+            on_click = retry_load(),
           )
         }
       }
@@ -123,32 +149,42 @@ component {
           )
         }
         scrollable(class = remote-import__list) {
-          column(class = remote-import__rows) {
-            text(t("remote_import.variables"), class = remote-import__label)
+          column(class = remote-import__rows, virtualize = 22) {
+            text(
+              t("remote_import.variables"),
+              class = [remote-import__label, remote-import__line],
+            )
             text(
               t("remote_import.no_variables"),
-              class = u-muted,
+              class = [u-muted, remote-import__line],
               if = @variables_empty,
             )
             each @variables as v {
-              row(class = remote-import__row) {
+              row(class = [remote-import__row, remote-import__line]) {
                 checkbox(
                   ::checked = @v.chosen,
                   on_toggle = toggle_variable(@v.key),
                   label = @v.key,
                 )
-                text("@v.value_label", class = remote-import__value)
+                text(
+                  "@v.value_label",
+                  class = [remote-import__value, u-one-line],
+                  tooltip = "@v.value_label",
+                )
                 text("@v.here_label", class = remote-import__here)
               }
             }
-            text(t("remote_import.secrets"), class = remote-import__label)
+            text(
+              t("remote_import.secrets"),
+              class = [remote-import__label, remote-import__line],
+            )
             text(
               t("remote_import.no_secrets"),
-              class = u-muted,
+              class = [u-muted, remote-import__line],
               if = @secrets_empty,
             )
             each @secrets as s {
-              row(class = remote-import__row) {
+              row(class = [remote-import__row, remote-import__line]) {
                 checkbox(
                   ::checked = @s.chosen,
                   on_toggle = toggle_secret(@s.name),

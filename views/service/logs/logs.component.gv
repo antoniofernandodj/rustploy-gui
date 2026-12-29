@@ -54,9 +54,9 @@ component {
       }
 
       scrollable(direction = vertical, class = u-fill-all) {
-        column(class = kv-list) {
-          each @executions as e {
-            row(class = kv-list__row) {
+        column(class = kv-list, virtualize = 60) {
+          each @executions as e (key = key) {
+            row(class = [kv-list__row, kv-list__row--fixed]) {
               button(
                 "@e.mark",
                 class = [btn, btn--ghost, btn--sm],
@@ -64,8 +64,15 @@ component {
               )
 
               column(class = u-fill, spacing = 2) {
-                text("@e.range", class = [kv-list__val, kv-list__val--compact])
-                text("@e.summary", class = u-muted)
+                text(
+                  "@e.range",
+                  class = [kv-list__val, kv-list__val--compact, u-one-line],
+                )
+                text(
+                  "@e.summary",
+                  class = [u-muted, u-one-line],
+                  tooltip = "@e.summary",
+                )
               }
 
               text(

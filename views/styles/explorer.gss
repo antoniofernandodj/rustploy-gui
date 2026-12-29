@@ -41,8 +41,9 @@
   height: 1;
   background: #30363D;
 }
-.explorer-node-wrap { width: fill; spacing: 6; }
-.explorer-node { width: fill; height: 32; align_y: center; spacing: 0; }
+/* A altura é a do `virtualize` da árvore: a linha divisória cabe nela. */
+.explorer-node-wrap { width: fill; height: 32; spacing: 0; }
+.explorer-node { width: fill; height: fill; align_y: center; spacing: 0; }
 .explorer-node--d1 { padding: 0 0 0 16; }
 .explorer-node--d2 { padding: 0 0 0 32; }
 .explorer-node--d3 { padding: 0 0 0 48; }

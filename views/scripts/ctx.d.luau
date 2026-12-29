@@ -495,19 +495,15 @@ export type ComponentsRemoteEnvImportVm = {
     destination_service_id: string,
     destination_services: { { id: string, name: string } },
     fixed_source: boolean,
-    no_servers: boolean,
     plan_title: string,
     pre_secrets: { string },
     pre_variables: { string },
     problem: string,
-    projects: { { id: string, name: string } },
     replace: boolean,
     result: { { line: string } },
     secrets: { { name: string, scope_label: string, here_label: string, chosen: boolean } },
     secrets_empty: boolean,
     server_id: string,
-    servers: { { id: string, name: string } },
-    services: { { id: string, name: string } },
     source_label: string,
     source_project_id: string,
     source_service_id: string,
@@ -515,11 +511,17 @@ export type ComponentsRemoteEnvImportVm = {
     step_number: number,
     variables: { { key: string, value_label: string, secret: string, here_label: string, chosen: boolean } },
     variables_empty: boolean,
+    load_problem: unknown,
+    no_servers: unknown,
+    projects: { status: "loading" | "error" | "ready", data: ({ { id: string, name: string } })?, error: string, refreshing: boolean },
+    servers: { status: "loading" | "error" | "ready", data: ({ { id: string, name: string } })?, error: string, refreshing: boolean },
+    services: { status: "loading" | "error" | "ready", data: ({ { id: string, name: string } })?, error: string, refreshing: boolean },
     props: {
         session: number,
     },
     reset: (self: ComponentsRemoteEnvImportVm, ...string) -> (),
     valid: (self: ComponentsRemoteEnvImportVm, ...string) -> boolean,
+    reload: (self: ComponentsRemoteEnvImportVm, string) -> (),
 }
 
 -- components/running_card/running_card.vm.luau
@@ -693,12 +695,12 @@ export type HomeDependenciesVm = {
     dependencies_service: string,
     props: {
         rev: number,
-        from: string,
-        to: string,
-        reason: string,
         title: string,
         detail: string,
         icon: string,
+        from: string,
+        to: string,
+        reason: string,
     },
     reset: (self: HomeDependenciesVm, ...string) -> (),
     valid: (self: HomeDependenciesVm, ...string) -> boolean,
@@ -1188,9 +1190,6 @@ export type HomeRuntimeNetworksVm = {
 export type HomeRuntimeRegistryVm = {
     message: string,
     selected_repo: string,
-    tags: { { tag: string, digest: string, digest_full: string, media_type: string, size: string, updated: string } },
-    tags_count: number,
-    tags_loading: boolean,
     data_loading: boolean,
     deploy_engine_recent_sort: string,
     deployments_sort: string,
@@ -1213,9 +1212,11 @@ export type HomeRuntimeRegistryVm = {
     runtime_images_sort: string,
     runtime_networks_sort: string,
     runtime_volumes_sort: string,
+    tags: { status: "loading" | "error" | "ready", data: ({ { tag: string, digest: string, digest_full: string, media_type: string, size: string, updated: string } })?, error: string, refreshing: boolean },
     props: {},
     reset: (self: HomeRuntimeRegistryVm, ...string) -> (),
     valid: (self: HomeRuntimeRegistryVm, ...string) -> boolean,
+    reload: (self: HomeRuntimeRegistryVm, string) -> (),
 }
 
 -- home/runtime/retention_form/retention_form.vm.luau
@@ -1300,12 +1301,13 @@ export type HomeSettingsBackupsVm = {
 export type HomeSettingsEmailRecipientsVm = {
     mailbox: string,
     person: string,
-    recipient_rows: { { address: string, id: string, name: string } },
+    recipients: { status: "loading" | "error" | "ready", data: ({ { address: string, id: string, name: string } })?, error: string, refreshing: boolean },
     props: {
         server_ready: boolean,
     },
     reset: (self: HomeSettingsEmailRecipientsVm, ...string) -> (),
     valid: (self: HomeSettingsEmailRecipientsVm, ...string) -> boolean,
+    reload: (self: HomeSettingsEmailRecipientsVm, string) -> (),
 }
 
 -- home/settings/email_templates/email_templates.vm.luau
@@ -1317,10 +1319,11 @@ export type HomeSettingsEmailTemplatesVm = {
     subject: string,
     template_id: string,
     template_name: string,
-    template_rows: { { body: string, id: string?, name: string, subject: string } },
+    templates: { status: "loading" | "error" | "ready", data: ({ { body: string, id: string?, name: string, subject: string } })?, error: string, refreshing: boolean },
     props: {},
     reset: (self: HomeSettingsEmailTemplatesVm, ...string) -> (),
     valid: (self: HomeSettingsEmailTemplatesVm, ...string) -> boolean,
+    reload: (self: HomeSettingsEmailTemplatesVm, string) -> (),
 }
 
 -- home/settings/email/email.vm.luau
@@ -1977,7 +1980,6 @@ export type ServiceBackupPolicyVm = {
 
 -- service/connection/connection.vm.luau
 export type ServiceConnectionVm = {
-    internal_url: string,
     service_can_share: boolean,
     service_shared: boolean,
     container_port: unknown,
@@ -1988,8 +1990,10 @@ export type ServiceConnectionVm = {
     external_url: unknown,
     external_url_short: unknown,
     host_port: unknown,
+    internal_url: unknown,
     internal_url_short: unknown,
     tls: unknown,
+    connection_info: { status: "loading" | "error" | "ready", data: ({ service_id: string, internal_url: string })?, error: string, refreshing: boolean },
     props: {
         spec: { [string]: any },
         service_id: string,
@@ -1997,6 +2001,7 @@ export type ServiceConnectionVm = {
     },
     reset: (self: ServiceConnectionVm, ...string) -> (),
     valid: (self: ServiceConnectionVm, ...string) -> boolean,
+    reload: (self: ServiceConnectionVm, string) -> (),
 }
 
 -- service/dados/dados.vm.luau

@@ -81,21 +81,9 @@ local function running_containers(
     return {}
 end
 
--- A URL interna vem pronta do daemon (host real, usuário/senha/database); sem
--- resposta, o fallback calculado do spec.
-local function load_internal_url(vm: ServiceConnectionVm): ()
+-- A URL calculada do spec, para quando o daemon não responde.
+local function fallback_url(vm: ServiceConnectionVm): string
     local spec = spec_of(vm)
-    local service_id = tostring(vm.props.service_id or "")
-    local api = State.api
-    if api and service_id ~= "" then
-        local info_ok, info = api:rpc {
-            ServiceConnectionInfo = { service_id = service_id },
-        }
-        if info_ok and type(info) == "table" and info.ConnectionInfo then
-            vm.internal_url = info.ConnectionInfo.internal_url
-            return
-        end
-    end
     local compose_src = spec.source and spec.source.Compose
     local compose_host = compose_src
             and format.compose_host(
@@ -103,12 +91,25 @@ local function load_internal_url(vm: ServiceConnectionVm): ()
                 compose_src.ingress_service
             )
         or nil
-    vm.internal_url = format.internal_url(
+    return format.internal_url(
         spec.product,
         format.safe_name(spec.name or ""),
         spec.port,
         compose_host
     )
+end
+
+-- A URL interna vem pronta do daemon (host real, usuário/senha/database). A de
+-- outro serviço, ainda na tela enquanto a nova não chega, não vale.
+local function internal_url(vm: ServiceConnectionVm): string
+    local info = vm.connection_info
+    if info.status == "error" then
+        return fallback_url(vm)
+    end
+    local data = info.data
+    local is_current = data ~= nil
+        and data.service_id == tostring(vm.props.service_id or "")
+    return if data and is_current then data.internal_url else ""
 end
 
 function H.shared_enable(): ()
@@ -138,11 +139,32 @@ end
 
 return {
     store = Stores.of(Stores.connection, Stores.connection_shared),
-    state = { internal_url = "" },
-    reset_on = { "spec", "service_id" },
-    init = function(vm: ServiceConnectionVm)
-        load_internal_url(vm)
-    end,
+    state = {},
+    queries = {
+        connection_info = {
+            keys = { "spec", "service_id" },
+            run = function(
+                vm: ServiceConnectionVm,
+                signal: AbortController
+            ): { service_id: string, internal_url: string }
+                local service_id = tostring(vm.props.service_id or "")
+                local api = State.api
+                if not api or service_id == "" then
+                    error(i18n.tr("sem conexão"), 0)
+                end
+                local ok, info = api:rpc_checked({
+                    ServiceConnectionInfo = { service_id = service_id },
+                }, signal)
+                if not ok or not info.ConnectionInfo then
+                    error(tostring(info), 0)
+                end
+                return {
+                    service_id = service_id,
+                    internal_url = info.ConnectionInfo.internal_url,
+                }
+            end,
+        },
+    },
     computed = {
         host_port = function(vm: ServiceConnectionVm)
             local port = spec_of(vm).host_port
@@ -164,8 +186,11 @@ return {
         external_url_short = function(vm: ServiceConnectionVm)
             return format.ellipsis(external_url(vm), 20)
         end,
+        internal_url = function(vm: ServiceConnectionVm)
+            return internal_url(vm)
+        end,
         internal_url_short = function(vm: ServiceConnectionVm)
-            return format.ellipsis(vm.internal_url, 20)
+            return format.ellipsis(internal_url(vm), 20)
         end,
         database_kind = function(vm: ServiceConnectionVm)
             return spec_of(vm).product or "—"

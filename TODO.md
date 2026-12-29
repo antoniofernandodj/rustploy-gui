@@ -18,14 +18,34 @@ guardam os que mais de um arquivo usa).
 
 ## Consultas (`queries`)
 
-- [ ] Trocar o carregando, o erro e o descarte de resposta velha feitos à mão
-      por `queries` no ViewModel, com `match @x.status`.
-- [ ] Testar sem rede com `vm:resolve` e `vm:reject`.
+As leituras que só mostram dado usam `queries`: destinatários, modelos de
+e-mail, tags do registry, URL interna da conexão e o "Importar de outro
+servidor". Os testes ficam em `tests/viewmodel/queries.test.luau`.
+
+- [ ] Formulários de git (`general`, `gitsync_form`, `job_form`, `import_form`):
+      a resposta também preenche campos, e o `run` não escreve no estado. Pedem
+      separar a lista da escolha.
+- [ ] Mapa de dependências: a resposta vira o desenho, em 15 campos do `state`.
+      Pede passar o desenho para `computed`, que ainda não tem tipo no `check`.
+
+## Listas longas (`virtualize`)
+
+Seis listas usam: a árvore do Explorador, a das dependências, o catálogo de
+templates, as execuções guardadas e as duas de importação. A altura declarada
+na view é a mesma da classe no `.gss`: mude as duas juntas.
+
+- [ ] As 17 dicas que sobram no `glacier check` são colunas com itens de altura
+      variável, junto de formulários ou com arrastar. O motor supõe a mesma
+      altura em todos os filhos: exigem redesenhar a linha.
+- [ ] `tableview`: a 0.199 lê `row_height` e o ignora. Depende da `glacier-ui`.
 
 ## Resto da versão
 
 - [ ] `@container` onde o layout depende da largura do painel, não da janela.
-- [ ] `virtualize` onde o `glacier check` sugerir.
+- [ ] `glacier check --tipos-check` falha em cerca de metade das vezes sem nada
+      ter mudado: as props de `HomeDependenciesVm` saem em ordem aleatória no
+      `ctx.d.luau` (a tela tem dois componentes internos). Corrigir na
+      `glacier-ui`; até lá, rodar o CI de novo.
 - [ ] Testes: `find({ role = "button", name = "…" })`.
 - [ ] `glacier tree` e `glacier preview --size … --locale pt-BR,en` para
       conferir as telas.

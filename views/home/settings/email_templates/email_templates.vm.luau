@@ -12,16 +12,6 @@ type Vm = HomeSettingsEmailTemplatesVm
 
 local H = {}
 
-function H.load(vm: Vm): ()
-    local response = Notifications.fetch("NotificationTemplateList")
-    local found = response and response.NotificationTemplates
-    local rows: { Protocol.NotificationTemplate } = json.array({})
-    for _, template in ipairs(found or {}) do
-        table.insert(rows, template)
-    end
-    vm.template_rows = rows
-end
-
 function H.draft(vm: Vm): Protocol.NotificationTemplate
     return {
         id = vm.template_id,
@@ -53,7 +43,6 @@ end
 
 return {
     state = {
-        template_rows = json.array({}) :: { Protocol.NotificationTemplate },
         is_editing = false,
         template_id = "",
         template_name = "",
@@ -62,9 +51,21 @@ return {
         preview_subject = "",
         preview_text = "",
     },
-    init = function(vm: Vm)
-        H.load(vm)
-    end,
+    queries = {
+        templates = {
+            run = function(
+                _vm: Vm,
+                signal: AbortController
+            ): { Protocol.NotificationTemplate }
+                local response, problem =
+                    Notifications.fetch("NotificationTemplateList", signal)
+                if not response then
+                    error(problem or "", 0)
+                end
+                return json.array(response.NotificationTemplates or {})
+            end,
+        },
+    },
     commands = {
         create = function(vm: Vm)
             vm.template_id = ""
@@ -75,8 +76,7 @@ return {
             vm.is_editing = true
         end,
         edit = function(vm: Vm, id: string)
-            local _, rows = Helpers.decode_list(vm.template_rows)
-            for _, row: Protocol.NotificationTemplate in ipairs(rows) do
+            for _, row in ipairs(vm.templates.data or {}) do
                 if row.id == id then
                     vm.template_id = id
                     vm.template_name = row.name
@@ -117,7 +117,7 @@ return {
                 )
             then
                 vm.is_editing = false
-                H.load(vm)
+                vm:reload("templates")
             end
         end,
         remove = function(vm: Vm, id: string, name: string)
@@ -133,7 +133,7 @@ return {
                     i18n.tr("Modelo removido")
                 )
             then
-                H.load(vm)
+                vm:reload("templates")
             end
         end,
     },

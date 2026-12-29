@@ -23,23 +23,38 @@ component {
     }
 
     column(class = form, spacing = 8) {
-      each @template_rows as m (key = id) {
-        row(class = info-row) {
-          text("@m.name", class = [kv-list__val, kv-list__val--compact])
-          text("@m.subject", class = u-muted)
-          column(class = u-fill)
+      match @templates.status {
+        "loading" {
+          text(t("common.loading"), class = u-muted)
+        }
+        "error" {
+          text("@templates.error", class = u-error)
           button(
-            t("settings_email.template_edit"),
-            if = @m.id != "",
+            t("common.try_again"),
             class = [btn, btn--ghost, btn--xs],
-            on_click = edit(@m.id),
+            on_click = templates.reload(),
           )
-          button(
-            t("common.remove"),
-            if = @m.id != "",
-            class = [btn, btn--danger, btn--xs],
-            on_click = remove(@m.id, @m.name),
-          )
+        }
+        "ready" {
+          each @templates.data as m (key = id) {
+            row(class = info-row) {
+              text("@m.name", class = [kv-list__val, kv-list__val--compact])
+              text("@m.subject", class = u-muted)
+              column(class = u-fill)
+              button(
+                t("settings_email.template_edit"),
+                if = @m.id != "",
+                class = [btn, btn--ghost, btn--xs],
+                on_click = edit(@m.id),
+              )
+              button(
+                t("common.remove"),
+                if = @m.id != "",
+                class = [btn, btn--danger, btn--xs],
+                on_click = remove(@m.id, @m.name),
+              )
+            }
+          }
         }
       }
     }

@@ -1940,6 +1940,7 @@
   "Este projeto tem mais de um recurso aqui: escolha qual na aba Acessos.": "This project has more than one resource here: pick one in the Access tab.",
   "Excluir %s, de %s?": "Delete %s, from %s?",
   "Excluir recurso": "Delete resource",
+  "common.loading": "loading…",
   "common.try_again": "Try again",
   "Cancelar": "Cancel",
   "remote_import.title": "Import from another server",

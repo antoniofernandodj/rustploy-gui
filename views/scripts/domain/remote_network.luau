@@ -68,12 +68,15 @@ end
 
 --- Um Command qualquer no daemon local; `(resposta, nil)` ou `(nil, erro)`.
 --- A variante sem dados (a string "Ok") vira `{ Ok = true }`.
-function M.call(command: Protocol.Command): (Protocol.ResponseFields?, string?)
+function M.call(
+    command: Protocol.Command,
+    signal: AbortController?
+): (Protocol.ResponseFields?, string?)
     local api = State.api
     if not api then
         return nil, i18n.tr("sem conexão com o daemon")
     end
-    local ok, response = api:rpc_checked(command)
+    local ok, response = api:rpc_checked(command, signal)
     if not ok then
         return nil, tostring(response)
     end
@@ -91,16 +94,17 @@ end
 --- daemon só repassa o que a allowlist permite.
 function M.rpc(
     server_id: string,
-    command: Protocol.Command
+    command: Protocol.Command,
+    signal: AbortController?
 ): (Protocol.ResponseFields?, string?)
-    return M.call {
+    return M.call({
         RemoteRpc = { remote_server_id = server_id, command = command },
-    }
+    }, signal)
 end
 
 --- Busca a lista de servidores (Command::RemoteServerList).
-function M.refresh_servers(): string?
-    local response, problem = M.call("RemoteServerList")
+function M.refresh_servers(signal: AbortController?): string?
+    local response, problem = M.call("RemoteServerList", signal)
     if not response then
         return problem
     end

@@ -8,27 +8,27 @@ local Notifications =
 
 type Vm = HomeSettingsEmailRecipientsVm
 
-local H = {}
-
-function H.load(vm: Vm): ()
-    local response = Notifications.fetch("EmailSettingsGet")
-    local view = response and response.EmailSettings
-    local rows: { Protocol.EmailRecipient } = json.array({})
-    for _, recipient in ipairs((view and view.recipients) or {}) do
-        table.insert(rows, recipient)
-    end
-    vm.recipient_rows = rows
-end
-
 return {
     state = {
-        recipient_rows = json.array({}) :: { Protocol.EmailRecipient },
         person = "",
         mailbox = "",
     },
-    init = function(vm: Vm)
-        H.load(vm)
-    end,
+    queries = {
+        recipients = {
+            run = function(
+                _vm: Vm,
+                signal: AbortController
+            ): { Protocol.EmailRecipient }
+                local response, problem =
+                    Notifications.fetch("EmailSettingsGet", signal)
+                if not response then
+                    error(problem or "", 0)
+                end
+                local view = response.EmailSettings
+                return json.array((view and view.recipients) or {})
+            end,
+        },
+    },
     commands = {
         add = function(vm: Vm)
             local address = Helpers.trim(vm.mailbox)
@@ -46,7 +46,7 @@ return {
             then
                 vm.person = ""
                 vm.mailbox = ""
-                H.load(vm)
+                vm:reload("recipients")
             end
         end,
         send_test = function(_vm: Vm, id: string, address: string)
@@ -68,7 +68,7 @@ return {
                     i18n.tr("Destinatário removido")
                 )
             then
-                H.load(vm)
+                vm:reload("recipients")
             end
         end,
     },
