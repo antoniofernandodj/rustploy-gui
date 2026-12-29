@@ -81,10 +81,8 @@ component {
         padding: 9 12;
         height: 40;
       }
-      // Botão do olho: o `color` da classe é o FUNDO do botão — a cor do
-      // próprio cartão, para o botão sumir nele. Sem um `color`, a tag
-      // `button` herda o estilo builtin e vira o primário azul do tema.
-      .login__eye-btn { padding: 2; color: var(--raised); }
+      // Fundo do cartão: sem ele o botão herda o azul do tema.
+      .login__eye-btn { padding: 2; background: var(--raised); }
       .login__forget {
         padding: 9 12;
         spacing: 6;
