@@ -1683,9 +1683,9 @@ dependencies = [
 
 [[package]]
 name = "glacier-ui"
-version = "0.199.0"
+version = "0.199.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8500a3fd79d9b9e0d92c61c0dd4787860f2caf1c34c56872a41fb1a32869fac6"
+checksum = "85efe324f8d26899947a5728cd3fcdab8e71c74ed0987f2c20d5559a1ba62547"
 dependencies = [
  "base64",
  "console_error_panic_hook",

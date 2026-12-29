@@ -1,6 +1,6 @@
 # TODO: adotar o que a glacier-ui 0.196–0.199 trouxe
 
-A dependência já é a 0.199.0 do crates.io, com as telas compiladas no release
+A dependência já é a 0.199.1 do crates.io, com as telas compiladas no release
 (`compile_views` no `build.rs`, que inclui `.glacier/libs/`) e todo controle com
 nome para o leitor de tela. Requer o `glacier-cli` 0.47.0.
 
@@ -10,9 +10,10 @@ As props usam a forma enxuta, com união nas de valor fixo, e as listas do
 `state` dos ViewModels têm tipo (`views/scripts/types/rows.luau` e `kinds.luau`
 guardam os que mais de um arquivo usa).
 
-- [ ] Listas dos `app_store` (`infra/screen_stores.luau`): 61 dos 91
-      `each` leem delas, e a 0.199 só entende anotação no `state`. Depende de
-      mudança na `glacier-ui`.
+- [ ] Listas dos `app_store` (`infra/screen_stores.luau`): anotar a lista onde
+      o store é declarado (`json.array({}) :: { Linha }`), que a 0.199.1 passou
+      a ler. Cobre 51 `each`; outros 8 estão em arquivos sem ViewModel próprio,
+      que o `check` não confere.
 - [ ] Oito listas do `state` guardadas como texto JSON (`"[]"`): passar a tabela
       e anotar.
 
@@ -37,15 +38,13 @@ na view é a mesma da classe no `.gss`: mude as duas juntas.
 - [ ] As 17 dicas que sobram no `glacier check` são colunas com itens de altura
       variável, junto de formulários ou com arrastar. O motor supõe a mesma
       altura em todos os filhos: exigem redesenhar a linha.
-- [ ] `tableview`: a 0.199 lê `row_height` e o ignora. Depende da `glacier-ui`.
+- [ ] `tableview`: declarar `row_height` nas tabelas que crescem (imagens,
+      containers, histórico de deploys). Desde a 0.199.1 só as linhas visíveis
+      são montadas; o texto que não couber na altura é cortado.
 
 ## Resto da versão
 
 - [ ] `@container` onde o layout depende da largura do painel, não da janela.
-- [ ] `glacier check --tipos-check` falha em cerca de metade das vezes sem nada
-      ter mudado: as props de `HomeDependenciesVm` saem em ordem aleatória no
-      `ctx.d.luau` (a tela tem dois componentes internos). Corrigir na
-      `glacier-ui`; até lá, rodar o CI de novo.
 - [ ] Testes: `find({ role = "button", name = "…" })`.
 - [ ] `glacier tree` e `glacier preview --size … --locale pt-BR,en` para
       conferir as telas.
