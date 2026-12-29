@@ -83,142 +83,150 @@ component {
       text("@new_service_message", class = u-warn)
     }
 
-    // ── Passo 1: tipo de serviço ────────────────────────────────────────
-    if @new_service_step == "pick_type" {
-      column(class = form-panel) {
-        text(t("new_service.choose_the_service_type"), class = u-label-cap)
+    // Os dois passos de template rolam por conta própria.
+    scrollable(
+      direction = vertical,
+      class = u-fill-all,
+      if = @new_service_step != "pick_template"
+        && @new_service_step != "template_form",
+    ) {
+      column(class = env--flow) {
+        // ── Passo 1: tipo de serviço ────────────────────────────────────────
+        if @new_service_step == "pick_type" {
+          column(class = form-panel) {
+            text(t("new_service.choose_the_service_type"), class = u-label-cap)
 
-        column(class = kv-list) {
-          PickerRow(
-            if = !@infra_mode,
-            :title = t("new_service.application"),
-            :subtitle = t("new_service.web_app_via_git_or"),
-            :button_label = t("common.select"),
-            action = new_service_kind("application"),
-          )
+            column(class = kv-list) {
+              PickerRow(
+                if = !@infra_mode,
+                :title = t("new_service.application"),
+                :subtitle = t("new_service.web_app_via_git_or"),
+                :button_label = t("common.select"),
+                action = new_service_kind("application"),
+              )
 
-          PickerRow(
-            :title = t("new_service.database"),
-            :subtitle = t("new_service.managed_database"),
-            :button_label = t("common.select"),
-            action = new_service_kind("database"),
-          )
+              PickerRow(
+                :title = t("new_service.database"),
+                :subtitle = t("new_service.managed_database"),
+                :button_label = t("common.select"),
+                action = new_service_kind("database"),
+              )
 
-          PickerRow(
-            :title = t("new_service.broker"),
-            :subtitle = t("new_service.messaging_kafka_rabbitmq_nats"),
-            :button_label = t("common.select"),
-            action = new_service_kind("broker"),
-          )
+              PickerRow(
+                :title = t("new_service.broker"),
+                :subtitle = t("new_service.messaging_kafka_rabbitmq_nats"),
+                :button_label = t("common.select"),
+                action = new_service_kind("broker"),
+              )
 
-          PickerRow(
-            :title = t("new_service.storage"),
-            :subtitle = t("new_service.s3_compatible_rustfs_minio"),
-            :button_label = t("common.select"),
-            action = new_service_kind("storage"),
-          )
+              PickerRow(
+                :title = t("new_service.storage"),
+                :subtitle = t("new_service.s3_compatible_rustfs_minio"),
+                :button_label = t("common.select"),
+                action = new_service_kind("storage"),
+              )
 
-          PickerRow(
-            if = !@infra_mode,
-            :title = t("common.compose"),
-            :subtitle = t("new_service.docker_compose_stack"),
-            :button_label = t("common.select"),
-            action = new_service_kind("compose"),
-          )
+              PickerRow(
+                if = !@infra_mode,
+                :title = t("common.compose"),
+                :subtitle = t("new_service.docker_compose_stack"),
+                :button_label = t("common.select"),
+                action = new_service_kind("compose"),
+              )
 
-          PickerRow(
-            if = !@infra_mode,
-            :title = t("new_service.template"),
-            :subtitle = t("new_service.from_a_preset"),
-            :button_label = t("common.select"),
-            action = new_service_kind("template"),
-          )
+              PickerRow(
+                if = !@infra_mode,
+                :title = t("new_service.template"),
+                :subtitle = t("new_service.from_a_preset"),
+                :button_label = t("common.select"),
+                action = new_service_kind("template"),
+              )
 
-          PickerRow(
-            if = !@infra_mode,
-            :title = t("new_service.import"),
-            :subtitle = t("new_service.recreate_a_service_exported_from"),
-            :button_label = t("common.select"),
-            action = new_service_kind("import"),
+              PickerRow(
+                if = !@infra_mode,
+                :title = t("new_service.import"),
+                :subtitle = t("new_service.recreate_a_service_exported_from"),
+                :button_label = t("common.select"),
+                action = new_service_kind("import"),
+              )
+            }
+          }
+        }
+
+        // ── Importar serviço exportado ──────────────────────────────────
+        if @new_service_step == "import_form" {
+          ImportForm
+        }
+
+        // ── Passo 2 (Database): escolha do banco ───────────────────────────
+        if @new_service_step == "pick_db" {
+          column(class = form-panel) {
+            text(t("new_service.choose_the_database"), class = u-label-cap)
+
+            column(class = kv-list) {
+              PickerRow(
+                each = @new_service_databases as d,
+                title = @d.label,
+                subtitle = @d.image,
+                :button_label = t("common.select"),
+                action = new_service_database(@d.id),
+              )
+            }
+          }
+        }
+
+        // ── Passo 2 (Broker): escolha do broker ────────────────────────────
+        if @new_service_step == "pick_broker" {
+          column(class = form-panel) {
+            text(t("new_service.choose_the_broker"), class = u-label-cap)
+
+            column(class = kv-list) {
+              PickerRow(
+                each = @new_service_brokers as b,
+                title = @b.label,
+                subtitle = @b.image,
+                :button_label = t("common.select"),
+                action = new_service_broker(@b.id),
+              )
+            }
+          }
+        }
+
+        // ── Passo 2 (Storage): escolha do storage S3 ───────────────────────
+        if @new_service_step == "pick_storage" {
+          column(class = form-panel) {
+            text(t("new_service.choose_the_storage"), class = u-label-cap)
+
+            column(class = kv-list) {
+              PickerRow(
+                each = @new_service_storages as st,
+                title = @st.label,
+                subtitle = @st.image,
+                :button_label = t("common.select"),
+                action = new_service_storage(@st.id),
+              )
+            }
+          }
+        }
+
+        // ── Application ─────────────────────────────────────────────────────
+        if @new_service_step == "app_form" {
+          AppForm(kind = "application")
+        }
+
+        // ── Compose ─────────────────────────────────────────────────────────
+        if @new_service_step == "compose_form" {
+          AppForm(kind = "compose")
+        }
+
+        // ── Database (form do banco escolhido) ──────────────────────────────
+        if @new_service_step == "db_form" {
+          DatabaseForm(
+            session = @new_service_form_session,
+            default_db_name = @new_service_database_name,
+            default_user = @new_service_database_user
           )
         }
-      }
-    }
-
-    // ── Importar serviço exportado (handlers/services/bundle_import.luau) ───
-    if @new_service_step == "import_form" {
-      ImportForm
-    }
-
-    // ── Passo 2 (Database): escolha do banco ───────────────────────────
-    if @new_service_step == "pick_db" {
-      column(class = form-panel) {
-        text(t("new_service.choose_the_database"), class = u-label-cap)
-
-        column(class = kv-list) {
-          PickerRow(
-            each = @new_service_databases as d,
-            title = @d.label,
-            subtitle = @d.image,
-            :button_label = t("common.select"),
-            action = new_service_database(@d.id),
-          )
-        }
-      }
-    }
-
-    // ── Passo 2 (Broker): escolha do broker ────────────────────────────
-    if @new_service_step == "pick_broker" {
-      column(class = form-panel) {
-        text(t("new_service.choose_the_broker"), class = u-label-cap)
-
-        column(class = kv-list) {
-          PickerRow(
-            each = @new_service_brokers as b,
-            title = @b.label,
-            subtitle = @b.image,
-            :button_label = t("common.select"),
-            action = new_service_broker(@b.id),
-          )
-        }
-      }
-    }
-
-    // ── Passo 2 (Storage): escolha do storage S3 ───────────────────────
-    if @new_service_step == "pick_storage" {
-      column(class = form-panel) {
-        text(t("new_service.choose_the_storage"), class = u-label-cap)
-
-        column(class = kv-list) {
-          PickerRow(
-            each = @new_service_storages as st,
-            title = @st.label,
-            subtitle = @st.image,
-            :button_label = t("common.select"),
-            action = new_service_storage(@st.id),
-          )
-        }
-      }
-    }
-
-    // ── Application ─────────────────────────────────────────────────────
-    if @new_service_step == "app_form" {
-      AppForm(kind = "application")
-    }
-
-    // ── Compose ─────────────────────────────────────────────────────────
-    if @new_service_step == "compose_form" {
-      AppForm(kind = "compose")
-    }
-
-    // ── Database (form do banco escolhido) ──────────────────────────────
-    if @new_service_step == "db_form" {
-      scrollable(direction = vertical, class = u-fill-all) {
-        DatabaseForm(
-          session = @new_service_form_session,
-          default_db_name = @new_service_database_name,
-          default_user = @new_service_database_user
-        )
       }
     }
 
@@ -241,7 +249,10 @@ component {
               fallback = SemTemplates,
             ) {
               TemplateRow(
-                spread = @modelo,
+                name = @modelo.name,
+                description = @modelo.description,
+                logo = @modelo.logo,
+                logo_kind = @modelo.logo_kind,
                 action = new_service_pick_template(@modelo.id)
               )
             }

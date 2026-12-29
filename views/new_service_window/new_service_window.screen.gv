@@ -55,8 +55,8 @@ screen(
       )
     }
 
-    // Corpo do wizard, rolável (os passos db_form/template_form são altos).
-    scrollable(class = dialog__body, direction = vertical) {
+    // Cada passo do wizard rola por dentro.
+    column(class = dialog__body) {
       NewServiceWizard
     }
   }

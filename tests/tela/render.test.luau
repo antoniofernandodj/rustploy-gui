@@ -354,6 +354,28 @@ function test_janela_novo_servico_passos()
     end
 end
 
+-- Quantas áreas de rolagem há em volta de um texto; `nil` se ele não aparece.
+local function rolagens_em_volta(no, texto)
+    if no.text == texto then
+        return 0
+    end
+    for _, filho in no.children or {} do
+        local dentro = rolagens_em_volta(filho, texto)
+        if dentro then
+            return dentro + (if no.kind == "scrollable" then 1 else 0)
+        end
+    end
+    return nil
+end
+
+--- a lista de templates rola sozinha: dentro de outra rolagem, ela para nos
+--- primeiros itens
+function test_janela_novo_servico_lista_tem_uma_rolagem_so()
+    local tela = wizard()
+    tela:set("new_service_step", "pick_template")
+    assert_eq(rolagens_em_volta(tela:render(), "Forgejo"), 1)
+end
+
 --- o que se digita numa variável do template chega ao WizardCreate, na ordem
 --- declarada (o valor mora no store do formulário, não numa chave por
 --- variável)
