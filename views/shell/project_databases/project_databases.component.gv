@@ -2,12 +2,19 @@
 // projeto usa (a env var é do projeto, vale para todos os serviços dele),
 // editar, remover e "usar um banco compartilhado". Handlers em
 // scripts/handlers/project_databases.luau.
+type Database = {
+  id: string
+  name: string
+  server: string
+  env_var: string
+}
+
 component {
   props {
-    prop(name = project_id, type = string)
-    prop(name = databases, type = list)
-    prop(name = databases_count, type = number)
-    prop(name = servers_count, type = number)
+    project_id: string
+    databases: {Database}
+    databases_count: number
+    servers_count: number
   }
 
   viewmodel(src = "project_databases.vm.luau")

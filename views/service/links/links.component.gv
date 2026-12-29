@@ -10,9 +10,9 @@ component {
   }
 
   props {
-    prop(name = session, type = object)
-    prop(name = spec, type = object, default = "{}")
-    prop(name = service_id, type = string, default = "")
+    session: { [string]: any }
+    spec: { [string]: any } = {}
+    service_id: string = ""
   }
 
   column(class = form-panel) {

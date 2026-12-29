@@ -11,8 +11,8 @@ component {
   }
 
   props {
-    prop(name = session, type = object)
-    prop(name = spec, type = object, default = "{}")
+    session: { [string]: any }
+    spec: { [string]: any } = {}
   }
 
   column(class = form-panel) {

@@ -3,29 +3,29 @@ component {
   viewmodel(src = "service_card.vm.luau")
 
   props {
-    prop(name = id, type = string)
-    prop(name = name, type = string)
-    prop(name = description, type = string, default = "")
-    prop(name = description_whole, type = string, default = "")
-    prop(name = description_truncated, type = bool, default = false)
-    prop(name = description_popover_key, type = string, default = "")
-    prop(name = port, type = string)
-    prop(name = status_color, type = string)
-    prop(name = status_label, type = string)
-    prop(name = has_warm, type = bool)
-    prop(name = has_pending, type = bool, default = false)
-    prop(name = warm_label, type = string)
-    prop(name = warm_color, type = string)
-    prop(name = warm_reason, type = string)
-    prop(name = cpu, type = string)
-    prop(name = mem, type = string)
-    prop(name = filler, type = bool)
-    prop(name = can_delete, type = bool, default = true)
-    prop(name = container_name, type = string)
-    prop(name = container_id, type = string)
-    prop(name = container_name_full, type = string)
-    prop(name = container_id_full, type = string)
-    prop(name = container_extra, type = string)
+    id: string
+    name: string
+    description: string = ""
+    description_whole: string = ""
+    description_truncated: bool = false
+    description_popover_key: string = ""
+    port: string
+    status_color: string
+    status_label: string
+    has_warm: bool
+    has_pending: bool = false
+    warm_label: string
+    warm_color: string
+    warm_reason: string
+    cpu: string
+    mem: string
+    filler: bool
+    can_delete: bool = true
+    container_name: string
+    container_id: string
+    container_name_full: string
+    container_id_full: string
+    container_extra: string
   }
 
   resources {

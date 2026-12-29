@@ -95,7 +95,8 @@ as convenções que este repo segue e a sintaxe que o `views/` aceita.
 - Componente importa tudo o que usa. Não conte com o import da janela.
 - Texto visível sempre por `t("…")`, com a chave em `locales/en.json` e
   `locales/pt-BR.json`. No Luau, `i18n.t`/`i18n.tr`.
-- Toda prop tem `type =`. Conta ou condição repetida vira campo do ViewModel.
+- Toda prop tem tipo, na forma enxuta: `nome: string = ""`.
+  Conta ou condição repetida vira campo do ViewModel.
 - Comentário de uma linha. O porquê vai no `README.md`.
 
 ### `.gss`

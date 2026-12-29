@@ -3,7 +3,7 @@
 // manuais da aba Runtime, disparadas por agendamento em vez de clique.
 component {
   props {
-    prop(name = saved, type = object)
+    saved: { [string]: any }
   }
 
   viewmodel(src = "maintenance.vm.luau")

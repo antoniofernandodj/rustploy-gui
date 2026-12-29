@@ -7,10 +7,10 @@ component {
   viewmodel(src = "table_link.vm.luau")
 
   props {
-    prop(name = kind, type = string)
-    prop(name = id, type = string)
-    prop(name = label, type = string)
-    prop(name = is_warm, type = bool, default = false)
+    kind: string
+    id: string
+    label: string
+    is_warm: bool = false
   }
 
   resources {

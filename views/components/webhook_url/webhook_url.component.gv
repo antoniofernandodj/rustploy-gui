@@ -3,7 +3,7 @@ component {
   viewmodel(src = "webhook_url.vm.luau")
 
   props {
-    prop(name = url, type = string, default = "")
+    url: string = ""
   }
 
   inputgroup(:action = t("common.copy"), on_action = copy_url()) {

@@ -2,14 +2,14 @@
 // serviço.
 component {
   props {
-    prop(name = session, type = string)
-    prop(name = saved_enabled, type = bool)
-    prop(name = saved_kind, type = string)
-    prop(name = saved_hours, type = string)
-    prop(name = saved_time, type = string)
-    prop(name = saved_weekday, type = string)
-    prop(name = saved_keep, type = string)
-    prop(name = saved_stop, type = bool)
+    session: string
+    saved_enabled: bool
+    saved_kind: string
+    saved_hours: string
+    saved_time: string
+    saved_weekday: string
+    saved_keep: string
+    saved_stop: bool
   }
 
   viewmodel(src = "backup_policy.vm.luau")

@@ -22,13 +22,13 @@ component {
   }
 
   props {
-    prop(name = mode, type = string)
-    prop(name = job_id, type = string)
-    prop(name = session, type = number)
-    prop(name = project_id, type = string, default = "")
-    prop(name = trigger_service_id, type = string, default = "")
-    prop(name = api_url, type = string, default = "")
-    prop(name = api_token, type = string, default = "")
+    mode: string
+    job_id: string
+    session: number
+    project_id: string = ""
+    trigger_service_id: string = ""
+    api_url: string = ""
+    api_token: string = ""
   }
 
   column(class = [form, form--gap-10]) {

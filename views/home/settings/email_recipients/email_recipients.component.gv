@@ -3,7 +3,7 @@ component {
   viewmodel(src = "email_recipients.vm.luau")
 
   props {
-    prop(name = server_ready, type = bool, default = false)
+    server_ready: bool = false
   }
 
   resources {

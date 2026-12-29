@@ -12,7 +12,7 @@ component {
   }
 
   props {
-    prop(name = session, type = string, default = "")
+    session: string = ""
   }
 
   scrollable(direction = vertical, class = u-fill-all) {

@@ -3,10 +3,10 @@ component {
   viewmodel(src = "logs.vm.luau")
 
   props {
-    prop(name = service_id, type = string, default = "")
-    prop(name = service_name, type = string, default = "")
-    prop(name = api_url, type = string, default = "")
-    prop(name = api_token, type = string, default = "")
+    service_id: string = ""
+    service_name: string = ""
+    api_url: string = ""
+    api_token: string = ""
   }
 
   column(class = log-panel) {

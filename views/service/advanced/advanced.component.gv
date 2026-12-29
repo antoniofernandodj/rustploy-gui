@@ -5,8 +5,8 @@ component {
   viewmodel(src = "advanced.vm.luau")
 
   props {
-    prop(name = spec, type = object, default = "{}")
-    prop(name = service_id, type = string, default = "")
+    spec: { [string]: any } = {}
+    service_id: string = ""
   }
 
   resources {

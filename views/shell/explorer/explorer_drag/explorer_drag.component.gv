@@ -3,10 +3,10 @@
 // como estão.
 component(scope = parent) {
   props {
-    prop(name = kind, type = string, default = "")
-    prop(name = id, type = string, default = "")
-    prop(name = name, type = string, default = "")
-    prop(name = whole, type = bool, default = false)
+    kind: string = ""
+    id: string = ""
+    name: string = ""
+    whole: bool = false
   }
 
   column(:class.u-fill-all = @whole, :class.u-fill = !@whole) {

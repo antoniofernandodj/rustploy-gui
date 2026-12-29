@@ -3,9 +3,9 @@ component {
   viewmodel(src = "connection.vm.luau")
 
   props {
-    prop(name = spec, type = object, default = "{}")
-    prop(name = service_id, type = string, default = "")
-    prop(name = api_url, type = string, default = "")
+    spec: { [string]: any } = {}
+    service_id: string = ""
+    api_url: string = ""
   }
 
   resources {

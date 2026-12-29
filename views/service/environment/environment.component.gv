@@ -3,7 +3,7 @@ component {
   viewmodel(src = "environment.vm.luau")
 
   props {
-    prop(name = spec, type = object, default = "{}")
+    spec: { [string]: any } = {}
   }
 
   resources {

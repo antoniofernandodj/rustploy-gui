@@ -4,10 +4,10 @@
 // fecham, menos com algo em andamento (explorer.luau::press).
 component(scope = parent) {
   props {
-    prop(name = title, type = string)
-    prop(name = subtitle, type = string, default = "")
-    prop(name = problem, type = string, default = "")
-    prop(name = is_wide, type = bool, default = false)
+    title: string
+    subtitle: string = ""
+    problem: string = ""
+    is_wide: bool = false
   }
 
   column(class = explorer-dialog__layer, on_press = press("close_dialog")) {

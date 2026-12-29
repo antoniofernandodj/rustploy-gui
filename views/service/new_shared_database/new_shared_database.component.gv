@@ -1,7 +1,7 @@
 // Novo database num servidor compartilhado, para um projeto consumidor.
 component {
   props {
-    prop(name = service_id, type = string)
+    service_id: string
   }
 
   viewmodel(src = "new_shared_database.vm.luau")

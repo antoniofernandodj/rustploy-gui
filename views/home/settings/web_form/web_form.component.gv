@@ -1,8 +1,8 @@
 // E-mail do Let's Encrypt e domínio público do registry.
 component {
   props {
-    prop(name = saved_email, type = string)
-    prop(name = saved_registry_domain, type = string)
+    saved_email: string
+    saved_registry_domain: string
   }
 
   viewmodel(src = "web_form.vm.luau")

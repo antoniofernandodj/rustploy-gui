@@ -3,8 +3,8 @@
 // (desfaz). O rascunho é o estado do ViewModel (env_row.vm.luau).
 component {
   props {
-    prop(name = scope, type = string)
-    prop(name = row, type = object)
+    scope: string
+    row: { [string]: any }
   }
 
   viewmodel(src = "env_row.vm.luau")

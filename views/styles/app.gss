@@ -241,7 +241,7 @@
   border_color: #30363D;
   background: var(--raised);
 }
-.dialog__icon    { hidden: true; }
+.dialog__icon    { display: none; }
 .dialog__title   { size: 18; bold: true; color: var(--text); }
 .dialog__message { size: 13; color: var(--muted); }
 .dialog__detail  { background: var(--surface); color: var(--muted); }

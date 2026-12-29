@@ -1,10 +1,10 @@
 // Configuração do Git Sync: modo, repositório, conta e branch.
 component {
   props {
-    prop(name = saved_mode, type = string)
-    prop(name = saved_remote, type = string)
-    prop(name = saved_branch, type = string)
-    prop(name = saved_provider_id, type = string)
+    saved_mode: string
+    saved_remote: string
+    saved_branch: string
+    saved_provider_id: string
   }
 
   viewmodel(src = "gitsync_form.vm.luau")

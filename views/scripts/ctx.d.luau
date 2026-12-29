@@ -16,7 +16,7 @@ declare ctx: {
     can_delete: boolean,
     caption: string,
     checks: string,
-    choices: { [any]: any },
+    choices: { any },
     container_extra: string,
     container_id: string,
     container_id_full: string,
@@ -25,7 +25,7 @@ declare ctx: {
     count: number,
     cpu: string,
     current: string,
-    databases: { [any]: any },
+    databases: { Database },
     databases_count: number,
     default_database: string,
     default_db_name: string,
@@ -77,7 +77,7 @@ declare ctx: {
     port: string,
     problem: string,
     project_id: string,
-    providers: { [any]: any },
+    providers: { Provider },
     providers_count: number,
     public_base: string,
     reason: string,
@@ -90,12 +90,12 @@ declare ctx: {
     rev: number,
     reveal_label: string,
     revision: string,
-    row: { [any]: any },
-    rows: { [any]: any },
+    row: { [string]: any },
+    rows: { any },
     rule_number: string,
     run_args: string,
     running: boolean,
-    saved: { [any]: any },
+    saved: { [string]: any },
     saved_branch: string,
     saved_email: string,
     saved_enabled: boolean,
@@ -121,19 +121,19 @@ declare ctx: {
     servers_count: number,
     service_id: string,
     service_name: string,
-    service_spec: { [any]: any },
+    service_spec: { [string]: any },
     session: string,
     source_kind: string,
-    spec: { [any]: any },
+    spec: { [string]: any },
     stamp: string,
     status_color: string,
     status_label: string,
     subtitle: string,
-    suggestions: { [any]: any },
+    suggestions: { PortSuggestionRow },
     suggestions_count: number,
     target: string,
     target_id: string,
-    tcp_ports: { [any]: any },
+    tcp_ports: { TcpPort },
     tcp_ports_count: number,
     title: string,
     to: string,
@@ -160,6 +160,23 @@ declare ctx: {
 }
 
 -- 147 chave(s) em 145 vista(s) pelo scanner da árvore.
+
+-- ── Tipos das telas ─────────────────────────────────────────────────────────
+
+-- shell/project_databases/project_databases.component.gv
+export type Database = { id: string, name: string, server: string, env_var: string }
+
+-- service/domains/domains.component.gv
+export type Domain = { domain: string, port: string, tls_label: string }
+
+-- service/domains/domains.component.gv
+export type PortSuggestionRow = { port: string, text: string }
+
+-- home/settings/git/git.component.gv
+export type Provider = { id: string, name: string, kind: string, base_url: string, auth_mode: string, account: string }
+
+-- service/domains/domains.component.gv
+export type TcpPort = { host_port: string, container_port: string, label: string, tls_label: string, url: string }
 
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
@@ -676,12 +693,12 @@ export type HomeDependenciesVm = {
     dependencies_service: string,
     props: {
         rev: number,
-        title: string,
-        detail: string,
-        icon: string,
         from: string,
         to: string,
         reason: string,
+        title: string,
+        detail: string,
+        icon: string,
     },
     reset: (self: HomeDependenciesVm, ...string) -> (),
     valid: (self: HomeDependenciesVm, ...string) -> boolean,
@@ -1351,7 +1368,7 @@ export type HomeSettingsGitVm = {
     is_github: unknown,
     redirect: unknown,
     props: {
-        providers: { any },
+        providers: { Provider },
         providers_count: number,
         public_base: string,
     },
@@ -2065,11 +2082,11 @@ export type ServiceDomainsVm = {
     tls: boolean,
     props: {
         service_id: string,
-        domains: { any },
+        domains: { Domain },
         domains_count: number,
-        tcp_ports: { any },
+        tcp_ports: { TcpPort },
         tcp_ports_count: number,
-        suggestions: { any },
+        suggestions: { PortSuggestionRow },
         suggestions_count: number,
         action_message: string,
     },
@@ -2953,7 +2970,7 @@ export type ShellProjectDatabasesVm = {
     project_shared_servers: string,
     props: {
         project_id: string,
-        databases: { any },
+        databases: { Database },
         databases_count: number,
         servers_count: number,
     },

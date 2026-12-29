@@ -4,10 +4,10 @@ component {
   viewmodel(src = "template_var.vm.luau")
 
   props {
-    prop(name = var_number, type = string, default = "")
-    prop(name = var_label, type = string, default = "")
-    prop(name = var_hint, type = string, default = "")
-    prop(name = stamp, type = string, default = "")
+    var_number: string = ""
+    var_label: string = ""
+    var_hint: string = ""
+    stamp: string = ""
   }
 
   column(class = healthcheck__field) {

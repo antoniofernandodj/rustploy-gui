@@ -13,26 +13,26 @@ component {
   }
 
   props {
-    prop(name = filler, type = bool)
-    prop(name = id, type = string)
-    prop(name = name, type = string)
-    prop(name = port, type = string)
-    prop(name = status_label, type = string)
-    prop(name = status_color, type = string)
-    prop(name = kind_label, type = string)
-    prop(name = branch, type = string)
-    prop(name = detail, type = string)
-    prop(name = domains, type = string)
-    prop(name = cpu, type = string)
-    prop(name = mem, type = string)
-    prop(name = checks, type = string)
-    prop(name = has_webhook, type = bool)
-    prop(name = webhook, type = string)
-    prop(name = webhook_shown, type = string)
-    prop(name = reveal_label, type = string)
-    prop(name = has_warm, type = bool)
-    prop(name = warm_label, type = string)
-    prop(name = warm_color, type = string)
+    filler: bool
+    id: string
+    name: string
+    port: string
+    status_label: string
+    status_color: string
+    kind_label: string
+    branch: string
+    detail: string
+    domains: string
+    cpu: string
+    mem: string
+    checks: string
+    has_webhook: bool
+    webhook: string
+    webhook_shown: string
+    reveal_label: string
+    has_warm: bool
+    warm_label: string
+    warm_color: string
   }
 
   column(if = @filler, class = u-fill)

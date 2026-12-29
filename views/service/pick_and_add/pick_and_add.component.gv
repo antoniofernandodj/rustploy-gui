@@ -2,11 +2,11 @@
 // pré-deploy.
 component {
   props {
-    prop(name = kind, type = string)
-    prop(name = service_id, type = string)
-    prop(name = count, type = number)
-    prop(name = choices, type = list, default = "[]")
-    prop(name = label, type = string)
+    kind: string
+    service_id: string
+    count: number
+    choices: {any} = []
+    label: string
   }
 
   viewmodel(src = "pick_and_add.vm.luau")

@@ -2,14 +2,14 @@
 // escrito dentro da tag fica na tela e o tipo do item escolhe as entradas.
 component(scope = parent) {
   props {
-    prop(name = kind, type = string, default = "")
-    prop(name = id, type = string, default = "")
-    prop(name = has_content, type = bool, default = false)
-    prop(name = in_environment, type = bool, default = false)
-    prop(name = has_access, type = bool, default = false)
-    prop(name = has_resource, type = bool, default = false)
-    prop(name = grouped, type = bool, default = false)
-    prop(name = whole, type = bool, default = false)
+    kind: string = ""
+    id: string = ""
+    has_content: bool = false
+    in_environment: bool = false
+    has_access: bool = false
+    has_resource: bool = false
+    grouped: bool = false
+    whole: bool = false
   }
 
   column(:class.u-fill-all = @whole, :class.u-fill = !@whole) {

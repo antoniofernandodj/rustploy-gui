@@ -3,10 +3,10 @@ component {
   viewmodel(src = "warm_toggle.vm.luau")
 
   props {
-    prop(name = owner, type = string, default = "")
-    prop(name = server, type = bool, default = false)
-    prop(name = caption, type = string, default = "")
-    prop(name = locked, type = bool, default = false)
+    owner: string = ""
+    server: bool = false
+    caption: string = ""
+    locked: bool = false
   }
 
   toggle(

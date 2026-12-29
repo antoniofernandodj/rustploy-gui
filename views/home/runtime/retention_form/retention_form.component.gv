@@ -1,8 +1,8 @@
 // Retenção de tags do registry: ligar e quantas tags manter.
 component {
   props {
-    prop(name = saved_enabled, type = bool)
-    prop(name = saved_keep_last, type = string)
+    saved_enabled: bool
+    saved_keep_last: string
   }
 
   viewmodel(src = "retention_form.vm.luau")

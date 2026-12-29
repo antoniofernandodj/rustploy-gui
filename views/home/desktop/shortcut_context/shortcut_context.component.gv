@@ -1,8 +1,8 @@
 // O menu de botão direito de um atalho da área de trabalho.
 component(scope = parent) {
   props {
-    prop(name = kind, type = string)
-    prop(name = target_id, type = string)
+    kind: string
+    target_id: string
   }
   column(class = u-fill-all) {
     contextmenu {

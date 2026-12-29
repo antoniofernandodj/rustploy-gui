@@ -2,8 +2,8 @@
 // escolha de apagar os dados. O título vem de quem o mostra.
 component {
   props {
-    prop(name = session, type = string)
-    prop(name = name_hint, type = string)
+    session: string
+    name_hint: string
   }
 
   viewmodel(src = "destroy_environment.vm.luau")

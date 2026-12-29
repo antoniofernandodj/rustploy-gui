@@ -2,7 +2,7 @@
 // projeto. O tipo do item escolhe os campos.
 component {
   props {
-    prop(name = session, type = number, default = 0)
+    session: number = 0
   }
   viewmodel(src = "explorer_grant.vm.luau")
 

@@ -1,10 +1,10 @@
 // Edição de um database compartilhado: variável, limites e como entregar.
 component {
   props {
-    prop(name = session, type = number)
-    prop(name = saved_env, type = string)
-    prop(name = saved_limit, type = string)
-    prop(name = saved_timeout, type = string)
+    session: number
+    saved_env: string
+    saved_limit: string
+    saved_timeout: string
   }
 
   viewmodel(src = "edit_shared_database.vm.luau")

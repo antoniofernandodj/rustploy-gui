@@ -4,10 +4,10 @@ component {
   viewmodel(src = "new_job_env_row.vm.luau")
 
   props {
-    prop(name = var_number, type = string, default = "")
-    prop(name = secret, type = string, default = "")
-    prop(name = from_secret, type = bool, default = false)
-    prop(name = stamp, type = string, default = "")
+    var_number: string = ""
+    secret: string = ""
+    from_secret: bool = false
+    stamp: string = ""
   }
 
   row(class = kv-list__row) {

@@ -1,9 +1,9 @@
 // Novo banco, broker ou storage do tipo escolhido no passo anterior.
 component {
   props {
-    prop(name = session, type = string)
-    prop(name = default_db_name, type = string)
-    prop(name = default_user, type = string)
+    session: string
+    default_db_name: string
+    default_user: string
   }
 
   viewmodel(src = "database_form.vm.luau")

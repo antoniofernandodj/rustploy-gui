@@ -1,15 +1,32 @@
 // Domains (editável): lista de rotas HTTP (domínio → porta de container,
 // TLS por rota), mais o form de adição e a lista de portas TCP do host.
+type Domain = {
+  domain: string
+  port: string
+  tls_label: string
+}
+type TcpPort = {
+  host_port: string
+  container_port: string
+  label: string
+  tls_label: string
+  url: string
+}
+type PortSuggestionRow = {
+  port: string
+  text: string
+}
+
 component {
   props {
-    prop(name = service_id, type = string)
-    prop(name = domains, type = list)
-    prop(name = domains_count, type = number)
-    prop(name = tcp_ports, type = list)
-    prop(name = tcp_ports_count, type = number)
-    prop(name = suggestions, type = list)
-    prop(name = suggestions_count, type = number)
-    prop(name = action_message, type = string, default = "")
+    service_id: string
+    domains: {Domain}
+    domains_count: number
+    tcp_ports: {TcpPort}
+    tcp_ports_count: number
+    suggestions: {PortSuggestionRow}
+    suggestions_count: number
+    action_message: string = ""
   }
 
   resources {

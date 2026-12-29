@@ -2,7 +2,7 @@
 // `tree = true`, da árvore.
 component(scope = parent) {
   props {
-    prop(name = tree, type = bool, default = false)
+    tree: bool = false
   }
 
   column(class = u-fill-all) {

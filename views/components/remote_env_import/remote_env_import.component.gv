@@ -8,7 +8,7 @@ component {
 
   props {
     // Muda a cada abertura: o estado volta ao começo (reset_on).
-    prop(name = session, type = number, default = 0)
+    session: number = 0
   }
 
   column(class = remote-import) {

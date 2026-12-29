@@ -2,7 +2,7 @@
 // instância).
 component {
   props {
-    prop(name = service_id, type = string)
+    service_id: string
   }
 
   viewmodel(src = "infra_grant.vm.luau")

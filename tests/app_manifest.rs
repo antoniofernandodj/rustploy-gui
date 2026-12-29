@@ -259,6 +259,21 @@ fn comments_outside(src: &str) -> String {
         .join("\n")
 }
 
+/// O que vem depois das declarações `type X = …`/`type X from …` do topo do arquivo.
+fn after_file_types(source: &str) -> &str {
+    let mut rest = source.trim_start();
+    while rest.starts_with("type ") {
+        let line_end = rest.find('\n').unwrap_or(rest.len());
+        let end = if rest[..line_end].trim_end().ends_with('{') {
+            rest.find("\n}").map_or(rest.len(), |at| at + 2)
+        } else {
+            line_end
+        };
+        rest = rest[end..].trim_start();
+    }
+    rest
+}
+
 /// Todo `.gv` abre com a casca certa: `app` no manifesto (`views/app.gv`),
 /// `screen` nas telas abertas em outra janela e `component` no resto.
 #[test]
@@ -286,8 +301,7 @@ fn every_template_starts_with_a_header() {
             let src = std::fs::read_to_string(&caminho)
                 .unwrap_or_else(|e| panic!("ler {}: {e}", caminho.display()));
             let without_comments = comments_outside(&src);
-            let primeira: String = without_comments
-                .trim_start()
+            let primeira: String = after_file_types(&without_comments)
                 .chars()
                 .take_while(|c| c.is_alphanumeric() || *c == '_')
                 .collect();

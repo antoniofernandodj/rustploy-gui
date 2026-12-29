@@ -2,30 +2,30 @@
 // serviço. `filler` é o espaço vazio que completa a fileira da grade.
 component {
   props {
-    prop(name = filler, type = bool, default = false)
-    prop(name = id, type = string, default = "")
-    prop(name = name, type = string, default = "")
-    prop(name = description, type = string, default = "")
-    prop(name = description_whole, type = string, default = "")
-    prop(name = description_truncated, type = bool, default = false)
-    prop(name = description_popover_key, type = string, default = "")
-    prop(name = owner, type = string, default = "")
-    prop(name = recurrence, type = string, default = "")
-    prop(name = has_recurrence, type = bool, default = false)
-    prop(name = next_run_at, type = string, default = "")
-    prop(name = enabled, type = bool, default = true)
-    prop(name = running, type = bool, default = false)
-    prop(name = last_run_id, type = string, default = "")
-    prop(name = last_run_label, type = string, default = "")
-    prop(name = last_run_color, type = string, default = "#8B949E")
-    prop(name = warm_label, type = string, default = "")
-    prop(name = warm_color, type = string, default = "#79C0FF")
-    prop(name = warm_reason, type = string, default = "")
-    prop(name = is_warm, type = bool, default = false)
-    prop(name = has_repo_problem, type = bool, default = false)
-    prop(name = repo_label, type = string, default = "")
-    prop(name = repo_color, type = string, default = "#8B949E")
-    prop(name = repo_reason, type = string, default = "")
+    filler: bool = false
+    id: string = ""
+    name: string = ""
+    description: string = ""
+    description_whole: string = ""
+    description_truncated: bool = false
+    description_popover_key: string = ""
+    owner: string = ""
+    recurrence: string = ""
+    has_recurrence: bool = false
+    next_run_at: string = ""
+    enabled: bool = true
+    running: bool = false
+    last_run_id: string = ""
+    last_run_label: string = ""
+    last_run_color: string = "#8B949E"
+    warm_label: string = ""
+    warm_color: string = "#79C0FF"
+    warm_reason: string = ""
+    is_warm: bool = false
+    has_repo_problem: bool = false
+    repo_label: string = ""
+    repo_color: string = "#8B949E"
+    repo_reason: string = ""
   }
 
   viewmodel(src = "job_card.vm.luau")

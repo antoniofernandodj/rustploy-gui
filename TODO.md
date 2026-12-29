@@ -4,18 +4,13 @@ A dependência já é a 0.199.0 do crates.io, com as telas compiladas no release
 (`compile_views` no `build.rs`, que inclui `.glacier/libs/`) e todo controle com
 nome para o leitor de tela. Requer o `glacier-cli` 0.47.0.
 
-## No agregador
-
-- [ ] `.github/workflows/ci.yml`: `glacier-cli` 0.43.1 → 0.47.0 (versão e chave
-      do cache).
-- [ ] `tools/check-gui.sh`: ignorar as linhas `dica:`, que não reprovam no
-      `--strict` mas entram como achado novo na lista-base.
-
 ## Tipar as telas
 
-- [ ] `type` e `nome: T` em `props` e `state`, componente por componente.
-- [ ] Reaproveitar os tipos do Luau (`type X from "….luau"`).
-- [ ] Rodar `glacier check --tipos` e commitar o `ctx.d.luau`.
+As props já usam a forma enxuta, e as listas percorridas na tela têm tipo.
+
+- [ ] Uniões de texto onde a prop só aceita alguns valores (`kind`, `scope`).
+- [ ] Anotar as listas vazias do `state` dos ViewModels
+      (`json.array({}) :: { Linha }`), para o `check` conferir os `each`.
 
 ## Consultas (`queries`)
 

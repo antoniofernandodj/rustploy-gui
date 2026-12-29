@@ -5,16 +5,16 @@ component {
   viewmodel(src = "dependencies.vm.luau")
 
   props {
-    prop(name = rev, type = number, default = 0)
+    rev: number = 0
   }
 
   resources {
     // O miolo de um cartão, no mapa e na lista dos sem ligação.
     component(name = ProjectCard) {
       props {
-        prop(name = title, type = string, default = "")
-        prop(name = detail, type = string, default = "")
-        prop(name = icon, type = string, default = "")
+        title: string = ""
+        detail: string = ""
+        icon: string = ""
       }
       row(class = dependencies__card-body) {
         svg(class = dependencies__card-icon, src = @icon)
@@ -26,9 +26,9 @@ component {
     }
     component(name = Relation) {
       props {
-        prop(name = from, type = string, default = "")
-        prop(name = to, type = string, default = "")
-        prop(name = reason, type = string, default = "")
+        from: string = ""
+        to: string = ""
+        reason: string = ""
       }
       column(class = dependencies__relation) {
         text("@from → @to", class = dependencies__relation-text)

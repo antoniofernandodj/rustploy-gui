@@ -1,8 +1,8 @@
 // Migrar este banco para um servidor compartilhado
 component {
   props {
-    prop(name = service_id, type = string)
-    prop(name = default_database, type = string)
+    service_id: string
+    default_database: string
   }
 
   viewmodel(src = "migrar.vm.luau")

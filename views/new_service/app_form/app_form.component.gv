@@ -1,7 +1,7 @@
 // Nova aplicação ou stack Compose: só o nome; a origem se configura depois.
 component {
   props {
-    prop(name = kind, type = string)
+    kind: string
   }
 
   viewmodel(src = "app_form.vm.luau")

@@ -1,8 +1,8 @@
 // Healthcheck (editável)
 component {
   props {
-    prop(name = service_id, type = string)
-    prop(name = saved, type = object)
+    service_id: string
+    saved: { [string]: any }
   }
 
   resources {

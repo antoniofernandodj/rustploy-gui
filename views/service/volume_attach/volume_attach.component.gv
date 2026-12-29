@@ -2,7 +2,7 @@
 // novo), o caminho no container e só-leitura. Os campos são do ViewModel.
 component {
   props {
-    prop(name = service_id, type = string)
+    service_id: string
   }
 
   viewmodel(src = "volume_attach.vm.luau")

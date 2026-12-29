@@ -2,8 +2,8 @@
 component {
   viewmodel(src = "../../../service/service.vm.luau")
   props {
-    prop(name = spec, type = object, default = "{}")
-    prop(name = api_url, type = string, default = "")
+    spec: { [string]: any } = {}
+    api_url: string = ""
   }
   resources {
     link(
