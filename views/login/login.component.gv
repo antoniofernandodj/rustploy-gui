@@ -193,10 +193,12 @@ component {
         ) {
           // O erro vem do script (o ViewModel guarda {token_error}); o
           // `field` o põe sob o campo, no lugar onde o `text(if …)` ficava.
-          field(:label = t("login.saved_servers")) {
+          field(
+            :label = t("login.saved_servers"),
+            if = @saved_servers != "[]",
+          ) {
             row(class = login__servers-row) {
               select(
-                if = @saved_servers != "[]",
                 class = form-select,
                 ::options = @saved_servers,
                 ::value = @server_choice,
