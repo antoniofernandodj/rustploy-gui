@@ -13,7 +13,7 @@
 edition = "2024"
 name = "iced_tiny_skia"
 version = "0.14.0"
-authors = ["Héctor Ramón Jiménez <hector@hecrj.dev>"]
+# authors = ["Héctor Ramón Jiménez <hector@hecrj.dev>"]
 build = false
 autolib = false
 autobins = false

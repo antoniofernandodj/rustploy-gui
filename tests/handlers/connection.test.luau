@@ -145,6 +145,19 @@ function test_campo_do_token__a_lista_de_servidores_salvos_e_um_array_json()
     )
 end
 
+--- sem servidor salvo, nem o rótulo nem o botão "Esquecer" aparecem
+function test_servidores_salvos__so_aparecem_quando_ha_algum()
+    local tela = nova()
+    local login = tela:vm("Login")
+    login:set("saved_servers", "[]")
+    assert_eq(#tela:find_all({ class = "login__forget" }), 0)
+    assert_eq(table.find(tela:texts(), "saved servers"), nil)
+
+    login:set("saved_servers", '[{"label":"salvo:1","value":"t"}]')
+    assert_eq(#tela:find_all({ class = "login__forget" }), 1)
+    assert_true(table.find(tela:texts(), "saved servers") ~= nil)
+end
+
 --- sem token pede para colar
 function test_connect_so_o_que_falha_antes_da_rede__sem_token_pede_para_colar()
     local tela = nova()
