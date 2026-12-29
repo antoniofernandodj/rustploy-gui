@@ -5,6 +5,7 @@ component(scope = parent) {
     button(
       class = explorer__icon-btn,
       :disabled = !@explorer_can_back,
+      :aria_label = t("explorer.go_back"),
       on_click = back(),
     ) {
       container(class = u-center-fill) {
@@ -14,6 +15,7 @@ component(scope = parent) {
     button(
       class = explorer__icon-btn,
       :disabled = !@explorer_can_forward,
+      :aria_label = t("explorer.go_forward"),
       on_click = forward(),
     ) {
       container(class = u-center-fill) {
@@ -23,6 +25,7 @@ component(scope = parent) {
     button(
       class = explorer__icon-btn,
       :disabled = !@explorer_can_up,
+      :aria_label = t("explorer.go_up"),
       on_click = up(),
     ) {
       container(class = u-center-fill) {
@@ -57,7 +60,11 @@ component(scope = parent) {
           autofocus = true,
         )
       }
-      button(class = explorer__icon-btn, on_click = go_to_address()) {
+      button(
+        class = explorer__icon-btn,
+        :aria_label = t("explorer.go_to_address"),
+        on_click = go_to_address(),
+      ) {
         container(class = u-center-fill) {
           svg(
             class = [explorer-icon, explorer-icon--accent],

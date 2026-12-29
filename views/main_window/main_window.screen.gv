@@ -43,12 +43,21 @@ screen(title = Rustploy) {
             text(t("common.rustploy"), class = titlebar__title)
           }
 
-          button("—", class = titlebar__btn, on_click = window.minimize())
+          button(
+            "—",
+            class = titlebar__btn,
+            :aria_label = t("common.window_minimize"),
+            on_click = window.minimize(),
+          )
           // Quadrado = maximizar; dois sobrepostos = restaurar (a convenção
           // da barra nativa). O estado vem do daemon do glacier, a cada
           // resize.
           if @glacier_window_maximized {
-            button(class = titlebar__btn, on_click = window.maximize()) {
+            button(
+              class = titlebar__btn,
+              :aria_label = t("common.window_restore"),
+              on_click = window.maximize(),
+            ) {
               container(class = titlebar__icon-box) {
                 svg(
                   class = titlebar__icon,
@@ -57,7 +66,11 @@ screen(title = Rustploy) {
               }
             }
           } else {
-            button(class = titlebar__btn, on_click = window.maximize()) {
+            button(
+              class = titlebar__btn,
+              :aria_label = t("common.window_maximize"),
+              on_click = window.maximize(),
+            ) {
               container(class = titlebar__icon-box) {
                 svg(
                   class = titlebar__icon,
@@ -69,6 +82,7 @@ screen(title = Rustploy) {
           button(
             "✕",
             class = [titlebar__btn, titlebar__btn--close],
+            :aria_label = t("common.close"),
             on_click = window.close()
           )
         }

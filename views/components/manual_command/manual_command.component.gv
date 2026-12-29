@@ -10,6 +10,10 @@ component {
     :action = t("common.copy"),
     on_action = copy_value(@command_text)
   ) {
-    input(::value = @command_text, readonly = true)
+    input(
+      :aria_label = t("manual_command.command"),
+      ::value = @command_text,
+      readonly = true,
+    )
   }
 }

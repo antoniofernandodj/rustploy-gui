@@ -146,6 +146,7 @@ component(scope = parent) {
                             button(
                               class = explorer__row-hit,
                               :class.explorer__row-hit--on = @r.selected,
+                              :aria_label = @r.name,
                               on_click = tile(@r.id),
                             ) {
                               svg(
@@ -160,6 +161,7 @@ component(scope = parent) {
                               ) {
                                 textinput(
                                   class = explorer__rename,
+                                  :aria_label = t("explorer.new_name"),
                                   ::value = @explorer_rename_text,
                                   on_change = type_name(),
                                   autofocus = true,
@@ -248,6 +250,7 @@ component(scope = parent) {
                     ) {
                       button(
                         class = explorer-tile__hit,
+                        :aria_label = @r.name,
                         on_click = tile(@r.id),
                       ) {
                         container(class = explorer-tile__box) {
@@ -262,6 +265,7 @@ component(scope = parent) {
                         form(on_submit = commit_rename(), class = u-fill) {
                           textinput(
                             class = explorer__rename,
+                            :aria_label = t("explorer.new_name"),
                             ::value = @explorer_rename_text,
                             on_change = type_name(),
                             autofocus = true,

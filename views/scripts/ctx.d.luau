@@ -164,7 +164,7 @@ declare ctx: {
 -- ── ViewModels ──────────────────────────────────────────────────────────────
 -- O `vm` de cada `.vm.luau`: anote o parâmetro (`function(vm: NomeVm)`). Campo
 -- de `store` é só leitura (grava-se pelo `Stores.x.set`), e lista ou objeto de
--- store chega ao `vm` como o JSON em texto. Prop sem `type =` é `any`.
+-- store chega ao `vm` como o JSON em texto. Prop sem tipo é `any`.
 
 -- components/accept_links_toggle/accept_links_toggle.vm.luau
 export type ComponentsAcceptLinksToggleVm = {

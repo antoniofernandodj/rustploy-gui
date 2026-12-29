@@ -82,6 +82,10 @@ component {
             button(
               "✕",
               class = env__del,
+              :aria_label = t(
+                "deploy_engine_fila.cancel",
+                service = @q.service
+              ),
               on_click = queue_cancel(@q.deployment_id)
             )
           }

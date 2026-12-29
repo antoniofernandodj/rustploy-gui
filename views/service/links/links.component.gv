@@ -29,6 +29,7 @@ component {
           button(
             "✕",
             class = env__del,
+            :aria_label = t("common.remove_item", name = @l.name),
             on_click = link_delete(@l.id)
           )
 

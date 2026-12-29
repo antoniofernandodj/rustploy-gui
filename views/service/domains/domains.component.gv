@@ -48,6 +48,7 @@ component {
               button(
                 "✕",
                 class = env__del,
+                :aria_label = t("common.remove_item", name = @d.domain),
                 on_click = remove_domain(@d.domain)
               )
 
@@ -115,6 +116,7 @@ component {
               button(
                 "✕",
                 class = env__del,
+                :aria_label = t("common.remove_item", name = @p.host_port),
                 on_click = remove_tcp_port(@p.host_port)
               )
 

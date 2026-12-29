@@ -103,6 +103,7 @@ component {
                   button(
                     "✕",
                     class = env__del,
+                    :aria_label = t("common.remove_item", name = @e.key),
                     on_click = project_env_delete(@e.key)
                   )
 
@@ -136,6 +137,7 @@ component {
                   button(
                     "✕",
                     class = env__del,
+                    :aria_label = t("common.remove_item", name = @e.key),
                     on_click = project_env_delete(@e.key)
                   )
 

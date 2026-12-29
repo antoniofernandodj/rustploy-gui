@@ -36,6 +36,7 @@ component(scope = parent) {
                 button(
                   class = explorer-node__chev,
                   if = @n.chevron != "",
+                  :aria_label = t("common.toggle_item", name = @n.name),
                   on_click = toggle(@n.id),
                 ) {
                   svg(class = explorer-node__chev-icon, src = @n.chevron)

@@ -7,6 +7,10 @@ component {
   }
 
   inputgroup(:action = t("common.copy"), on_action = copy_url()) {
-    input(::value = @shown, readonly = true)
+    input(
+      :aria_label = t("webhook_url.url"),
+      ::value = @shown,
+      readonly = true,
+    )
   }
 }

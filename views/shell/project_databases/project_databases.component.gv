@@ -37,6 +37,7 @@ component {
           button(
             "✕",
             class = env__del,
+            :aria_label = t("common.remove_item", name = @d.name),
             on_click = delete(@d.id)
           )
 

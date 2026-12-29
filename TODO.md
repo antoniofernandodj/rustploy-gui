@@ -1,24 +1,15 @@
-# TODO: adotar a glacier-ui 0.196.0
+# TODO: adotar o que a glacier-ui 0.196–0.199 trouxe
 
-O que esta branch já fez: apontou `glacier-ui` e `glacier-build` para a branch
-de mesmo nome do motor, ligou `compile_views` no `build.rs` e
-`.compiled_views(…)` no daemon. **Nada foi compilado nem testado até o fim.**
+A dependência já é a 0.199.0 do crates.io, com as telas compiladas no release
+(`compile_views` no `build.rs`, que inclui `.glacier/libs/`) e todo controle com
+nome para o leitor de tela. Requer o `glacier-cli` 0.47.0.
 
-## Antes do merge
+## No agregador
 
-- [ ] `cargo build` (o build foi interrompido).
-- [ ] `glacier check --strict` e `../tools/check-gui.sh`. Controle sem nome para
-      o leitor de tela agora reprova: pôr `aria_label = t("…")`, com a chave em
-      `locales/en.json` e `locales/pt-BR.json`.
-- [ ] `glacier test --aot`, `glacier test` e os testes em Rust relacionados.
-- [ ] Rodar com `GLACIER_AOT=1` e conferir as telas na janela.
-- [ ] Publicada a 0.196.0, trocar as dependências `git` pela versão do
-      crates.io (regra do `AGENTS.md`).
-
-## Compilar as telas
-
-- [ ] `cargo build --release -vv` e ver o que ficou interpretado, e por quê.
-- [ ] Ver se as bibliotecas de `.glacier/libs/` entram no `compile_views`.
+- [ ] `.github/workflows/ci.yml`: `glacier-cli` 0.43.1 → 0.47.0 (versão e chave
+      do cache).
+- [ ] `tools/check-gui.sh`: ignorar as linhas `dica:`, que não reprovam no
+      `--strict` mas entram como achado novo na lista-base.
 
 ## Tipar as telas
 

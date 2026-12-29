@@ -74,6 +74,7 @@ component {
         textarea(
           class = env__editor,
           font = "JetBrains Mono",
+          :aria_label = t("new_service.service_variables_with_no_value"),
           ::value = @service_values_text
         )
       }
@@ -87,6 +88,7 @@ component {
         textarea(
           class = env__editor,
           font = "JetBrains Mono",
+          :aria_label = t("new_service.project_variables_with_no_value"),
           ::value = @project_values_text
         )
       }
@@ -103,6 +105,7 @@ component {
         textarea(
           class = env__editor,
           font = "JetBrains Mono",
+          :aria_label = t("new_service.secrets_this_project_does_not"),
           ::value = @secret_values_text
         )
       }

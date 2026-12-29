@@ -23,10 +23,16 @@ screen(:title = t("new_job_window.new_job_rustploy"), min_size = [560, 420]) {
         text(t("new_job_window.new_job_rustploy"), class = titlebar__title)
       }
 
-      button("—", class = titlebar__btn, on_click = window.minimize())
+      button(
+        "—",
+        class = titlebar__btn,
+        :aria_label = t("common.window_minimize"),
+        on_click = window.minimize(),
+      )
       button(
         "✕",
         class = [titlebar__btn, titlebar__btn--close],
+        :aria_label = t("common.close"),
         on_click = window.close()
       )
     }

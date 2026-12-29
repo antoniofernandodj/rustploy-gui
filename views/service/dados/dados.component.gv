@@ -156,6 +156,7 @@ component {
               button(
                 "✕",
                 class = [btn, btn--danger, btn--xs],
+                :aria_label = t("common.remove_item", name = @b.when),
                 on_click = service_backup_delete(@b.key)
               )
               text("@b.when", class = kv-list__val)

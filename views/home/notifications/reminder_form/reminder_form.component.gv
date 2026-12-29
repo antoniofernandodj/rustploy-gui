@@ -139,6 +139,7 @@ component {
                   button(
                     "✕",
                     class = reminder__chip-remove,
+                    :aria_label = t("common.remove_item", name = @a.caption),
                     on_click = remove_advance(@a.index),
                   )
                 }
@@ -248,6 +249,7 @@ component {
                   button(
                     "✕",
                     class = env__del,
+                    :aria_label = t("common.remove_item", name = @v.key),
                     on_click = remove_variable(@v.key),
                   )
                 }

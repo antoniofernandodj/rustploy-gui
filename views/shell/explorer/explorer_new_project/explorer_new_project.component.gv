@@ -6,6 +6,7 @@ component(scope = parent) {
       text(t("explorer.name"), class = explorer-dialog__label)
       textinput(
         class = field__input,
+        :aria_label = t("explorer.name"),
         ::value = @explorer_new_project_name,
         on_change = type_project_name(),
         autofocus = true,

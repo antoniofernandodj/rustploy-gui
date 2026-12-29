@@ -72,6 +72,7 @@ component {
               button(
                 "✕",
                 class = env__del,
+                :aria_label = t("common.remove_item", name = @d.name),
                 on_click = dependency_delete(@d.id)
               )
 
@@ -111,6 +112,7 @@ component {
               button(
                 "✕",
                 class = env__del,
+                :aria_label = t("common.remove_item", name = @c.name),
                 on_click = consumer_delete(@c.id)
               )
 

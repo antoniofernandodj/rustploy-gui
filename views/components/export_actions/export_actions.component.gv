@@ -54,6 +54,7 @@ component {
       textarea(
         class = dialog__yaml,
         font = "JetBrains Mono",
+        :aria_label = t("service_export_window.yaml_preview"),
         ::value = @yaml_preview
       )
       button(

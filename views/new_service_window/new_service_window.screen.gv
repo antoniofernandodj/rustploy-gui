@@ -44,11 +44,13 @@ screen(
       button(
         "—",
         class = titlebar__btn,
+        :aria_label = t("common.window_minimize"),
         on_click = window.minimize()
       )
       button(
         "✕",
         class = [titlebar__btn, titlebar__btn--close],
+        :aria_label = t("common.close"),
         on_click = window.close()
       )
     }

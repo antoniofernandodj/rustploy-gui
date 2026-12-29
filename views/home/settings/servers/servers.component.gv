@@ -90,7 +90,11 @@ component {
               )
 
               row(class = env__add, if = @renaming == @server.id) {
-                input(class = field__input, ::value = @rename_to)
+                input(
+                  class = field__input,
+                  :aria_label = t("settings_servers.new_name"),
+                  ::value = @rename_to,
+                )
                 button(
                   t("common.save"),
                   class = [btn, btn--primary, btn--xs],

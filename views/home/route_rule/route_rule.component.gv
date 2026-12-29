@@ -41,6 +41,7 @@ component {
       "✕",
       if = @removable,
       class = [btn, btn--ghost, btn--xs],
+      :aria_label = t("common.remove"),
       on_click = remove()
     )
   }

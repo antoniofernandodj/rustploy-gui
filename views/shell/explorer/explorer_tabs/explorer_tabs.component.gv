@@ -13,14 +13,22 @@ component(scope = parent) {
             text("@tab.title", class = explorer-tab__text)
           }
         }
-        button(class = explorer-tab__close, on_click = close_tab(@tab.id)) {
+        button(
+          class = explorer-tab__close,
+          :aria_label = t("common.close_item", name = @tab.title),
+          on_click = close_tab(@tab.id),
+        ) {
           container(class = u-center-fill) {
             text("✕", class = explorer-tab__glyph)
           }
         }
       }
     }
-    button(class = explorer-tab__close, on_click = new_tab()) {
+    button(
+      class = explorer-tab__close,
+      :aria_label = t("explorer.new_tab"),
+      on_click = new_tab(),
+    ) {
       container(class = u-center-fill) {
         text("+", class = explorer-tab__glyph)
       }

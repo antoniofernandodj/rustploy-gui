@@ -710,7 +710,7 @@ M.settings = app_store("settings", {
 M.shell = app_store("shell", {
     -- O spec do serviço aberto (handlers/services/detail/links.luau); chega às
     -- abas por prop.
-    service_spec = "{}",
+    service_spec = {} :: { [string]: unknown },
     connected_server = "",
     daemon_version = "",
     -- A área de trabalho, carregada depois do login (shell_loader.luau).

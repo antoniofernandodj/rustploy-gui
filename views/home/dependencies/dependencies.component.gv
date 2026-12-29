@@ -110,6 +110,7 @@ component {
                     button(
                       class = dependencies__chevron,
                       if = @row.chevron != "",
+                      :aria_label = t("common.toggle_item", name = @row.name),
                       on_click = toggle_branch(@row.id),
                     ) {
                       svg(class = explorer-node__chev-icon, src = @row.chevron)

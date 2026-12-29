@@ -502,6 +502,7 @@ component {
         button(
           class = [desktop__task-btn, desktop__task-btn--start],
           slot = anchor,
+          :aria_label = t("desktop.start_menu"),
           on_click = noop(),
         ) {
           row(spacing = 4, align_y = center) {
@@ -514,6 +515,7 @@ component {
       column(class = desktop__divider)
       button(
         class = [desktop__tray-btn, desktop__tray-btn--boxed],
+        :aria_label = t("desktop.open_explorer"),
         on_click = open_app("explorer"),
       ) {
         svg(
@@ -533,6 +535,7 @@ component {
           }
           button(
             class = desktop__pill-close,
+            :aria_label = t("common.close_item", name = @win.title),
             on_click = close_mini_app(@win.id),
           ) {
             container(class = u-center-fill) {
