@@ -1,8 +1,8 @@
-# TODO: adotar o que a glacier-ui 0.196–0.199 trouxe
+# TODO: adotar o que a glacier-ui 0.196–0.200 trouxe
 
-A dependência já é a 0.199.1 do crates.io, com as telas compiladas no release
+A dependência já é a 0.200.0 do crates.io, com as telas compiladas no release
 (`compile_views` no `build.rs`, que inclui `.glacier/libs/`) e todo controle com
-nome para o leitor de tela. Requer o `glacier-cli` 0.47.0.
+nome para o leitor de tela. Requer o `glacier-cli` 0.48.0.
 
 ## Tipar as telas
 

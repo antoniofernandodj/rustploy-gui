@@ -1672,9 +1672,9 @@ checksum = "ccc4967ac4db99b9c37c7d5745c8c80b59b3836a16d2eb994c140f76d439eff5"
 
 [[package]]
 name = "glacier-markup"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f685046c1f53483dc99c5abd0735652c11d7d421c75c45a11c2ae0f490a998a7"
+checksum = "4ea183e72f031edb9c6551147e268e162cea14ead2da3e5b3e38ad2ca1d4d4b4"
 dependencies = [
  "regex",
  "roxmltree 0.21.1",
@@ -1683,9 +1683,9 @@ dependencies = [
 
 [[package]]
 name = "glacier-ui"
-version = "0.199.1"
+version = "0.200.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85efe324f8d26899947a5728cd3fcdab8e71c74ed0987f2c20d5559a1ba62547"
+checksum = "0eca57e953724ee31d75ad130dc18dab8328f426a1af318372e2d7953e943993"
 dependencies = [
  "base64",
  "console_error_panic_hook",
